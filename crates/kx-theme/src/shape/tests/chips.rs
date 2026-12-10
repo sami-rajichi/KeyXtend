@@ -44,6 +44,43 @@ fn an_odd_keycap_size_is_refused_by_name() {
     ]);
 }
 
+#[test]
+fn translates_badge_takes_the_mock_up_sizes_and_an_odd_one_is_refused_by_name() {
+    let c = load().expect("shape.toml loads").chips;
+    assert_eq!(
+        (c.badge_px, c.badge_weight),
+        ([16.0, 5.0, 9.5, 6.0], 700),
+        ".tbadge"
+    );
+    let badge = "badge_px = [16.0, 5.0, 9.5, 6.0]";
+    refused_in(&[
+        (
+            "chips",
+            badge,
+            "badge_px = [16.0, 5.0, 0.0, 6.0]",
+            "chips.badge_px",
+        ),
+        (
+            "chips",
+            badge,
+            "badge_px = [16.0, -1.0, 9.5, 6.0]",
+            "chips.badge_px",
+        ),
+        (
+            "chips",
+            badge,
+            "badge_px = [16.0, 5.0, 9.5, -1.0]",
+            "chips.badge_px",
+        ),
+        (
+            "chips",
+            "badge_weight = 700",
+            "badge_weight = 950",
+            "chips.badge_weight",
+        ),
+    ]);
+}
+
 /// The gap between caps and the legend's weight are the theme's own (`.d-keys .key` padding `var(--gp)/2`,
 /// `font-weight: var(--fw)`), so a shared token for either is refused.
 #[test]

@@ -14,13 +14,13 @@ use kx_crypto::MemoryStore;
 use kx_mod_keyboard::BoardSpec;
 use kx_mod_keyboard::spec::RowKey;
 use kx_module_api::ports::{Date, Scan, TypingMode, TypingModeAsk};
-use kx_module_api::{Bus, Event, Subscription};
+use kx_module_api::{Bus, Event, HostOs, Subscription};
 use kx_platform::{AppDirs, PORTABLE_DIR};
 use kx_platform_fake::{
-    DEFAULT_LANGUAGE, FakeBoxes, FakeCalendar, FakeClipboard, FakeClipboardWriter, FakeClock,
-    FakeCloud, FakeFieldWatch, FakeFolderReveal, FakeInjector, FakeLayoutSource, FakeModelFiles,
-    FakePictures, FakePlaces, FakePlatform, FakePointerHook, FakePowerDialog, FakeRandom,
-    FakeReveal, FakeScrollTarget, FakeSealedStore, FakeSelectionWatch, FakeSessionWatch, FakeShelf,
+    FakeBoxes, FakeCalendar, FakeClipboard, FakeClipboardWriter, FakeClock, FakeCloud,
+    FakeFieldWatch, FakeFolderReveal, FakeInjector, FakeLayoutSource, FakeModelFiles, FakePictures,
+    FakePlaces, FakePlatform, FakePointerHook, FakePowerDialog, FakeRandom, FakeReveal,
+    FakeScrollTarget, FakeSealedStore, FakeSelectionWatch, FakeSessionWatch, FakeShelf,
     FakeShortcuts, FakeSpeech, FakeSystemLook, FakeTray, FakeWebLink, FakeWordPacks,
 };
 use kx_settings::Files;
@@ -41,8 +41,6 @@ pub const TODAY: (u16, u8, u8) = (2026, 10, 31);
 const NOW: (u8, u8, i16) = (16, 32, 60);
 /// The seed of Quick-fill's random bytes, so its ids repeat from run to run.
 const SEED: u64 = 9;
-/// The system's display language the tests build the modules with: the fake look's own.
-pub const OS: &str = DEFAULT_LANGUAGE;
 /// The app a hidden run is started from, a made-up short name as the probe gives it.
 pub const APP: &str = "Claude";
 
@@ -100,7 +98,7 @@ pub struct Rig {
     pub web: Arc<FakeWebLink>,
     /// Behind the folder reveal, which records each folder it shows.
     pub folders: Arc<FakeFolderReveal>,
-    /// Behind the system look, in `OS` until a test sets another language.
+    /// Behind the system look, in the fake's own language until a test sets another.
     pub look: Arc<FakeSystemLook>,
     /// Behind speech, which opens a run on each ask and tells its notes on cue.
     pub speech: FakeSpeech,
@@ -180,16 +178,16 @@ impl Rig {
 
     /// The app loaded over the fakes as `run` says, normal or hidden.
     pub fn load_as(&self, run: &Run) -> Boot {
-        self.load_with(run, self.services(run))
+        self.load_with(run, self.services(run), HostOs::Windows)
     }
 
-    /// The app loaded over `services` as `run` says, with the rig's UI ports.
-    pub fn load_with(&self, run: &Run, services: Services) -> Boot {
+    /// The app loaded over `services` as `run` says on `host`, with the rig's UI ports.
+    pub fn load_with(&self, run: &Run, services: Services, host: HostOs) -> Boot {
         let mut ports = ports(self.tray.clone());
         ports.reveal = self.reveal.clone();
         ports.look = self.look.clone();
         ports.esc = self.snip.esc.clone();
-        Boot::load(self.platform(), services, ports, run).unwrap()
+        Boot::load(self.platform(), services, ports, run, host).unwrap()
     }
 
     /// The services over the rig's fakes for `run`; Snip's follow the run, as the app's do.

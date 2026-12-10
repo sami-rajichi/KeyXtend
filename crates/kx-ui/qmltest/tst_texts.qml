@@ -66,7 +66,7 @@ Item {
             const app = createTemporaryObject(appC, root);
             Pointer.through([app.face]);
             tryVerify(() => app.face.visible, 2000, "the keyboard shows");
-            waitForRendering(app.face.contentItem);
+            verify(waitForPolish(app.face), "laid out");
             app.ui.notices = [{ id: 1, text: En.texts[noticeKey], retry: false }];
             app.ui.noticesWaiting();
             tryVerify(() => app.notice.visible, 2000, "the banner shows");
@@ -103,10 +103,10 @@ Item {
             verify(button(app, t.texts["key.esc"]), where + "readers hear the keys in it");
             compare(sizeButtons(app).map(b => b.text), t.lang.sizes.map(z => z.label), where + "the size letters");
             compare(Board.tipOf(app.face).name, "", where + "a tip in the last language closes");
-            const later = button(app, t.texts["key.settings"]);
+            const dim = button(app, t.texts["key.power"]);
             mouseMove(app.face.contentItem, 1, 1);
-            mouseMove(later, later.width / 2, later.height / 2);
-            compare(Board.tipOf(app.face).name, t.texts["key.settings"] + "\n" + t.texts["tip.later"], where + "the tip");
+            mouseMove(dim, dim.width / 2, dim.height / 2);
+            compare(Board.tipOf(app.face).name, t.texts["key.power"] + "\n" + t.texts["tip.power-off"], where + "the tip");
             compare(app.notice.shown.text, t.texts[noticeKey], where + "the banner");
             verify(named(app.notice.contentItem, Accessible.Button, t.texts["button.ok"]), where + "its button");
             compare(app.face.title, t.texts["window.keyboard"], where + "the window's name");

@@ -290,6 +290,10 @@ mod dots;
 mod fill;
 /// The scroll pad's arrows, Stop's speed dots and the target's outline.
 mod pad;
+/// The Settings window's frame, header and rail.
+mod settings;
+/// Arrange shortcuts' tiles and Keyboard parts' preview.
+mod settings_parts;
 /// Snip's capture windows and the editor's steps.
 mod snip;
 /// The dictation bar's and the Voice panel's own sizes.

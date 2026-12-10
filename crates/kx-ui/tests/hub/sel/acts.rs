@@ -28,6 +28,7 @@ fn a_click_on_an_old_round_a_ticked_strip_or_a_chip_not_shown_sends_nothing_quie
         spot: usual(),
         acted: None,
         legend: Legend::Both,
+        to: None,
     };
     let (copy, cut) = (sel_chip_id(SelChip::Copy), sel_chip_id(SelChip::Cut));
     let late = warnings_of(|| {

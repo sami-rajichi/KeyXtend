@@ -6,7 +6,7 @@ import QtQuick
 Item {
     id: f
 
-    // The key's face (KeyText): its language view and design, look, icons, fonts, size and legend colour.
+    // The key's face (KeyText): its language view and design, look, icons, fonts, size, legend colour and lit dot's.
     required property Item host
 
     readonly property var sh: host.lk.shape.lang
@@ -27,6 +27,7 @@ Item {
             res: f.host.res
             s: f.host.s
             ink: f.host.ink
+            dot: f.host.dot
             room: f.height
         }
     }

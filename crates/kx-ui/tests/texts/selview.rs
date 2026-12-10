@@ -1,6 +1,6 @@
 //! The selection strip's views the Qt Quick tests draw (`qmltest/fixtures/sel.js`), as the hub writes them in each
-//! language: every keycap with both legends, icons only, words only, and Copy ticked; and the gate-id group QML holds
-//! (SelNames.qml) with each keycap's id, its word's text key.
+//! language: every keycap with both legends, icons only, words only, Copy ticked, and Translate aimed at Arabic; and
+//! the gate-id group QML holds (SelNames.qml) with each keycap's id, its word's text key.
 
 use crate::qml::{HEAD, LANGS, fixture, hub, var};
 use kx_module_api::Bus;
@@ -27,12 +27,13 @@ const AREA: Rect = Rect {
     h: 1040,
 };
 
-/// Each view by name: the keycap ticked, if any, and the legend.
-const KINDS: [(&str, Option<SelChip>, Legend); 4] = [
-    ("both", None, Legend::Both),
-    ("icons", None, Legend::Icons),
-    ("words", None, Legend::Words),
-    ("ticked", Some(SelChip::Copy), Legend::Both),
+/// Each view by name: the keycap ticked, if any, the legend, and the language Translate aims at, if any.
+const KINDS: [(&str, Option<SelChip>, Legend, Option<&str>); 5] = [
+    ("both", None, Legend::Both, None),
+    ("icons", None, Legend::Icons, None),
+    ("words", None, Legend::Words, None),
+    ("ticked", Some(SelChip::Copy), Legend::Both, None),
+    ("aimed", None, Legend::Both, Some("ar")),
 ];
 
 /// The strip's gate-id group: its words' key group, so a keycap's id is its word's text key.
@@ -61,7 +62,7 @@ fn views(tag: &str) -> Value {
         last: LINE,
         screen,
     };
-    let shown = (1..).zip(KINDS).map(|(round, (name, acted, legend))| {
+    let shown = (1..).zip(KINDS).map(|(round, (name, acted, legend, to))| {
         let chips = SelChip::ALL.to_vec();
         let view = ChipsView::Shown {
             round,
@@ -69,6 +70,7 @@ fn views(tag: &str) -> Value {
             spot,
             acted,
             legend,
+            to: to.map(str::to_owned),
         };
         bus.publish(&view).expect("the view is sent");
         let v: Value = serde_json::from_str(&hub.sel_json()).expect("strip JSON");

@@ -1,4 +1,5 @@
-//! The front-window hook: tells the icon when the user brings a window outside the taskbar to the front.
+//! The front-window hook: tells the icon when the user brings a window outside the taskbar to the front, and notes
+//! each front window for the guard's last front window.
 
 use std::cell::Cell;
 
@@ -11,6 +12,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::HERE;
 use crate::tray::elsewhere;
+use crate::window::note;
 
 /// Longest class name Windows keeps, in UTF-16 units.
 const CLASS_CAP: usize = 256;
@@ -42,7 +44,8 @@ pub(super) fn unhook() {
     }
 }
 
-/// Tells the icon when a window outside the taskbar comes to the front.
+/// Tells the icon when a window outside the taskbar comes to the front, and notes it as the last front window for the
+/// guard's give-back (ADR-0064).
 #[allow(unsafe_code, reason = "The callback of our front-window hook.")]
 unsafe extern "system" fn front(
     _hook: HWINEVENTHOOK,
@@ -53,6 +56,7 @@ unsafe extern "system" fn front(
     _thread: u32,
     _time: u32,
 ) {
+    note(hwnd);
     if let Some(e) = away(hwnd) {
         HERE.with(|h| h.get().map(|here| here.tell(e)));
     }

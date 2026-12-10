@@ -1,13 +1,22 @@
 .pragma library
 // Written by kx-ui's texts test; do not edit.
 var settings = {
+  "bar": {
+    "mode": true,
+    "sizes": true,
+    "wordMenu": true
+  },
+  "clipGiveBackMs": 2000,
   "frameLog": false,
   "guardDelayMs": 300,
   "pageRows": 5,
   "pollMs": 16,
   "pressFrame": "now",
   "pressFrameMs": 50,
+  "settingsGiveBackMs": 2000,
+  "snipGiveBackMs": 2000,
   "tipMs": 500,
+  "tips": true,
   "trayGraceMs": 500
 };
 var lang = {
@@ -50,7 +59,6 @@ var texts = {
   "bar.mode": "التبديل إلى الوضع الداكن",
   "bar.mode_on": "التبديل إلى الوضع الفاتح",
   "bar.smaller": "أصغر",
-  "bar.theme": "تغيير السمة",
   "button.check": "تحقّق",
   "button.later": "لاحقًا",
   "button.no": "لا",
@@ -175,7 +183,7 @@ var texts = {
   "notice.keys-not-sent": "لم تصل بعض المفاتيح إلى التطبيق النشط. تحقّق مما كُتب.",
   "notice.lang-not-switched": "تعذّر على التطبيق النشط تبديل اللغة.",
   "notice.module-failed": "أدّى خطأ إلى إيقاف {$module}. باقي الميزات تعمل كالمعتاد.",
-  "notice.mouse-hook-failed": "تعذّر تشغيل مساعد الماوس لأن Windows رفض السماح له بمراقبة الماوس. اضغط على المفتاح مرة أخرى.",
+  "notice.mouse-hook-failed": "تعذّر تشغيل مساعد الماوس لأن النظام رفض السماح له بمراقبة الماوس. اضغط على المفتاح مرة أخرى.",
   "notice.mouse-reset": "واجه مساعد الماوس خطأً، فأُوقف تشغيل أوضاعه. اضغط على مفتاح أحد الأوضاع لتشغيله مرة أخرى.",
   "notice.mouse-stopped": "توقّف مساعد الماوس بسبب خطأ. أعد تشغيل KeyXtend لاستخدامه مرة أخرى.",
   "notice.power-failed": "تعذّر فتح نافذة الطاقة في النظام.",
@@ -246,6 +254,7 @@ var texts = {
   "shortcut.undo": "تراجع",
   "shortcut.zoom-in": "تكبير",
   "shortcut.zoom-out": "تصغير",
+  "size-tip": "{$name} · {$size}",
   "size.l": "ك",
   "size.m": "م",
   "size.s": "ص",
@@ -266,6 +275,7 @@ var texts = {
   "tip.rclick": "اضغط مطوّلًا دون تحريك المؤشر للنقر بالزر الأيمن؛ أما النقرات القصيرة فتبقى عادية",
   "tip.scroll-off": "لوحة التمرير متوقّفة",
   "tray.quit": "إنهاء",
+  "tray.settings": "الإعدادات",
   "tray.show": "إظهار لوحة المفاتيح",
   "tray.snip": "لقطة شاشة",
   "tray.voice": "إملاء",
@@ -279,6 +289,7 @@ var texts = {
   "window.notice": "إشعار KeyXtend",
   "window.outline": "إطار التمرير",
   "window.pointer": "مساعد المؤشر",
+  "window.settings": "إعدادات KeyXtend",
   "window.shadow": "ظلّ نافذة KeyXtend",
   "window.snip-ask": "سؤال اللقطة في KeyXtend",
   "window.snip-bar": "شريط الالتقاط في KeyXtend",
@@ -323,6 +334,7 @@ var more = [
 ];
 var assist = {
   "area": null,
+  "badge": true,
   "burst": null,
   "grab": "off",
   "live": false,

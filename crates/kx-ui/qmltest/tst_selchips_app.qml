@@ -1,8 +1,8 @@
 // The selection strip in the app: it pops in with its shadow, shows a click's tick for its time, fades and rises with
 // its shadow, then the hub forgets the round, and reduced motion skips only the pop and the fade. It shows while the
 // keyboard is minimised, keeps clear of our windows, places itself again as the keyboard or an open panel moves, reads
-// the hub again on new settings (the pill's checks from the spike), and on a large Arabic keyboard draws
-// keycaps one character key tall in the theme's Arabic font.
+// the hub again on new settings (the pill's checks from the spike), on a large Arabic keyboard draws keycaps one
+// character key tall in the theme's Arabic font, and lifts its shown tip in front.
 import QtQuick
 import QtTest
 import "../qml"
@@ -104,7 +104,7 @@ Item {
             const a = make();
             const strip = show(a, view("both", { round: 2 }));
             tryCompare(strip.body, "opacity", 1, 1000, "popped in");
-            waitForRendering(strip.contentItem);
+            verify(waitForPolish(strip), "laid out");
             mouseClick(key(strip, "copy"));
             compare(a.ui.selCalls, ["selAct 2 copy"]);
             a.ui.selView = view("ticked", { round: 2 });
@@ -190,9 +190,9 @@ Item {
             compare(a.face.s, 1.5, "the keyboard's size");
             const row = charOf(a.face.board);
             compare(row, charOf(Face.board) * 1.5, "its character keys grew");
-            compare(a.strip.rowOf(a.face.board), row, "the strip reads that row");
             const v = JSON.parse(JSON.stringify(Sel.views.ar.both));
             const strip = show(a, v);
+            compare(a.strip.rowOf(a.face.board), row, "the strip reads that row");
             verify(strip.ar, "the keyboard speaks Arabic");
             const caps = keys(strip);
             compare(caps.length, v.chips.length, "every chip");
@@ -203,6 +203,31 @@ Item {
                 compare(w.font.family, a.face.res.fam.arabic, k.chip.id + ": the theme's Arabic font");
             }
             compare(a.ui.selAsks[a.ui.selAsks.length - 1].size, 1.5, "the gap grows with it");
+        }
+
+        // With Translate aimed, the shadow and the press watch keep to the plate, not the badge's clear room.
+        function test_with_a_target_the_shadow_keeps_to_the_plate() {
+            const a = make();
+            const strip = show(a, view("aimed"));
+            verify(strip.over > 0, "room for the badge");
+            const shade = a.strip.shade;
+            compare([shade.width, shade.height], [strip.plate.width, strip.plate.height], "the plate's size");
+            compare(shade.y, strip.y + strip.over - a.strip.top + strip.body.y, "under the plate");
+            const watch = Board.all(strip.body, o => o.touched !== undefined && o.alone !== undefined)[0];
+            compare([watch.width, watch.height], [strip.body.width, strip.body.height], "presses on the plate");
+        }
+
+        // The guard may lift a banner after the strip, so the strip's tip lifts itself alone in front of our windows
+        // once it shows, by its title, as the keyboard's and the bubble's do (ADR-0013).
+        function test_the_strips_tip_lifts_itself_in_front_once_it_shows() {
+            const a = make();
+            const strip = show(a, view("icons"));
+            const tips = Board.tipOf(strip);
+            const lifts = () => a.keyboard.calls.filter(c => c === "liftAlone " + tips.title).length;
+            const k = key(strip, "copy");
+            mouseMove(k, k.width / 2, k.height / 2);
+            tryVerify(() => tips.visible, 2000, "the keycap's tip shows");
+            compare(lifts(), 1, "and lifts itself");
         }
     }
 }

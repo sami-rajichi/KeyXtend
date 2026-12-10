@@ -5,25 +5,39 @@
 use super::{Hub, Live, Shown, Wake, json};
 use crate::i18n::keys::{SIZE, SIZE_NAME, SIZES};
 use crate::{I18n, Lang, os_lang, pick};
-use kx_module_api::Notice;
 use kx_module_api::ports::KeyboardFace;
+use kx_module_api::{HostOs, Notice};
 use serde::Serialize;
 use std::sync::Arc;
 
-/// The keyboard's texts and the system's.
+/// The keyboard's texts and the system's, both on one host, and the language of the layout the keys show.
 pub(super) struct Texts {
     /// The keyboard's texts.
     keyboard: Arc<I18n>,
     /// The system's texts.
     tray: Arc<I18n>,
+    /// The language of the layout the keys show, as the face last named it.
+    layout: String,
+}
+
+/// What following a layout changed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Followed {
+    /// Nothing: the layout speaks the same language.
+    Same,
+    /// The keyboard's texts speak a new language.
+    Texts,
+    /// Only the keys show a layout in another language.
+    Keys,
 }
 
 impl Texts {
-    /// The texts for `[ui] language` value `setting`, a layout in language `layout` and a system in `os`.
-    pub(super) fn new(setting: &str, layout: &str, os: &str) -> Self {
+    /// The texts on `host` for `[ui] language` value `setting`, a layout in language `layout` and a system in `os`.
+    pub(super) fn new(setting: &str, layout: &str, os: &str, host: HostOs) -> Self {
         Self {
-            keyboard: Arc::new(I18n::new(pick(setting, layout))),
-            tray: Arc::new(I18n::new(os_lang(os))),
+            keyboard: Arc::new(I18n::new(pick(setting, layout), host)),
+            tray: Arc::new(I18n::new(os_lang(os), host)),
+            layout: layout.to_owned(),
         }
     }
 
@@ -32,14 +46,21 @@ impl Texts {
         &self.keyboard
     }
 
-    /// Follows `setting` and a layout in language `layout`; true when the keyboard's language changed.
-    fn follow(&mut self, setting: &str, layout: &str) -> bool {
+    /// The language of the layout the keys show.
+    pub(super) fn layout(&self) -> &str {
+        &self.layout
+    }
+
+    /// Follows `setting` and a layout in language `layout`: the keyboard's texts change first, else maybe the keys.
+    fn follow(&mut self, setting: &str, layout: &str) -> Followed {
+        let keys = self.layout != layout;
+        layout.clone_into(&mut self.layout);
         let lang = pick(setting, layout);
-        if lang.tag == self.keyboard.lang().tag {
-            return false;
+        if lang.tag != self.keyboard.lang().tag {
+            self.keyboard = Arc::new(I18n::new(lang, self.keyboard.host()));
+            return Followed::Texts;
         }
-        self.keyboard = Arc::new(I18n::new(lang));
-        true
+        if keys { Followed::Keys } else { Followed::Same }
     }
 }
 
@@ -105,6 +126,12 @@ impl Hub {
         })
     }
 
+    /// Size button `name`'s tip with `size`, the size it gives or the size now, in the keyboard's language.
+    #[must_use]
+    pub fn size_tip(&self, name: &str, size: f64) -> String {
+        self.i18n().size_tip(name, size)
+    }
+
     /// Queues `notice` for the banner, unless the same one waits or shows.
     pub fn notice(&self, notice: Notice) {
         if self.lock().notices.push(notice) {
@@ -112,12 +139,22 @@ impl Hub {
         }
     }
 
-    /// The waiting notices in the keyboard's language; the banner shows them from now on.
+    /// Wakes a new Ui object while a notice waits or shows, so a banner made at its first notice shows them.
+    pub(super) fn rewake_notices(&self) {
+        if self.lock().notices.held() {
+            self.wake(Wake::Notices);
+        }
+    }
+
+    /// The waiting notices in the keyboard's language, a question's answers with its asker's list, read for the waiting
+    /// questions alone; the banner shows them from now on.
     #[must_use]
     pub fn take_notices(&self) -> Vec<Shown> {
+        let wanted = self.lock().notices.wanted();
+        let picks = self.picks(&wanted);
         let mut live = self.lock();
         let Live { texts, notices, .. } = &mut *live;
-        notices.take(texts.keyboard())
+        notices.take(texts.keyboard(), &picks)
     }
 
     /// OK on shown notice `id`: it closes, and one that asks answers No.
@@ -125,7 +162,7 @@ impl Hub {
         let _ = self.answer(id, false);
     }
 
-    /// The notices the banner shows, told again in the keyboard's language now.
+    /// The notices the banner shows, told again in the keyboard's language now, each with the picks it showed.
     #[must_use]
     pub fn shown_notices(&self) -> Vec<Shown> {
         let live = self.lock();
@@ -133,21 +170,27 @@ impl Hub {
     }
 
     /// Follows the language of the layout `face` shows; a new one wakes the UI to read the keyboard's texts again,
-    /// Quick-fill hears the label names in it, and a shown selection strip or voice view is worded again.
+    /// Quick-fill hears the label names in it, and a shown selection strip, voice view or Settings window is worded again.
+    /// Keys in another language that leave the texts as they are wake only the give-back's rule (ADR-0023).
     pub(super) fn follow(&self, face: &dyn KeyboardFace) {
         let layout = face.lang();
-        let changed = {
+        let followed = {
             let mut live = self.lock();
             let Live {
                 settings, texts, ..
             } = &mut *live;
             texts.follow(&settings.language, &layout)
         };
-        if changed {
-            self.wake(Wake::Texts);
-            self.fill_relang();
-            self.sel_reword();
-            self.voice_reword();
+        match followed {
+            Followed::Texts => {
+                self.wake(Wake::Texts);
+                self.fill_relang();
+                self.sel_reword();
+                self.voice_reword();
+                self.settings_reword();
+            }
+            Followed::Keys => self.wake(Wake::Layout),
+            Followed::Same => {}
         }
     }
 }

@@ -21,6 +21,11 @@ guard_tries = 10
 # A second copy reads these from the settings file without changing it.
 send_tries = 10
 send_wait_ms = 100
+# How long a second copy goes on trying while the running copy ends, in ms, so it runs once that copy has gone. A copy
+# still stuck after it, having taken Quit, is ended; 0 ends it right after the tries.
+end_wait_ms = 10000
+# How long a second copy waits for a stuck copy it ended to go, in ms.
+kill_wait_ms = 2000
 # How long the tray menu stays open when another window comes to the front just after it opens, in ms; 0 turns it off.
 tray_grace_ms = 500
 # How many times one run tries to make the windows again on a new graphics device after the device is lost or a window
@@ -39,6 +44,15 @@ update_idle_ms = 5
 present_vsync = true
 # Freed vertex and index buffers each window keeps, in bytes of each; 0 keeps none (ADR-0028), Qt 2 MiB. Read at start.
 buffer_pool_bytes = 0
+# How long after the clipboard panel closes its freed memory goes back to the system, in ms; reopening it first
+# cancels that (ADR-0023).
+clip_give_back_ms = 2000
+# How long after the Settings window closes its freed memory goes back to the system, in ms; reopening it first
+# cancels that (ADR-0023).
+settings_give_back_ms = 2000
+# How long after Snip's windows go, once a snip ends, their freed memory goes back to the system, in ms; the next snip
+# first cancels that (ADR-0023).
+snip_give_back_ms = 2000
 # A pressed key draws its press frame at once, then types ("now", ADR-0025); "after" types first, "first" once it's out.
 press_frame = "now"
 # The longest "first" waits for the press's frame before it types anyway, in ms.
@@ -59,3 +73,24 @@ sound_drop = true
 sound_volume = 15
 # How long the speaker stays ready after the last sound, in ms; the next sound after that wakes it.
 sound_idle_ms = 3000
+# The ring that fills while a mouse hold waits, the badge naming the mouse mode, and the buttons' tips show.
+hold_ring = true
+mode_badge = true
+tips = true
+# Top-bar parts the user hid: "sizes", "mode" or "word_menu"; the grip, Minimise and Close always stay.
+bar_hide = []
+# How long Settings gathers clicks on one section into one write, in ms.
+apply_ms = 400
+# How many open apps Settings lists to add, at most, and how long that list waits for one window's icon and for all
+# of them, in ms; past those waits a row takes the icon its program registered, or none.
+open_apps = 40
+app_icon_wait_ms = 50
+app_list_wait_ms = 500
+# The guard lifts our windows back at most lift_max times within lift_window_s seconds, then pauses until it ends.
+lift_max = 30
+lift_window_s = 60
+# Where the user last put the Settings window, in physical pixels; used only when `settings_placed` is true, else it
+# centres on the keyboard's screen.
+settings_x = 0
+settings_y = 0
+settings_placed = false

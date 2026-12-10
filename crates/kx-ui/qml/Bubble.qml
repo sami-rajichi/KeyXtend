@@ -4,11 +4,12 @@ import QtQuick
 Window {
     id: bub
 
-    // The look, fonts, icons and texts, how long the pointer rests before its tip shows, and how its tip lifts itself
-    // in front of our windows (`Tip.lift`).
+    // The look, fonts, icons and texts, how long the pointer rests before its tip shows and whether tips show at all,
+    // and how its tip lifts itself in front of our windows (`Tip.lift`).
     required property var lk
     required property var res
     required property int tipMs
+    required property bool tips
     required property var lift
 
     signal clicked
@@ -79,6 +80,7 @@ Window {
         lk: bub.lk
         res: bub.res
         ms: bub.tipMs
+        shows: bub.tips
         lift: bub.lift
     }
 }

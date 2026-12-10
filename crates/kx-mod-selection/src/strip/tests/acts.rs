@@ -47,6 +47,7 @@ fn acting_shows_the_tick_on_the_same_round_then_ends_the_strip() {
         spot: on_line(40),
         acted: Some(Cut),
         legend: Legend::Both,
+        to: None,
     };
     assert_eq!(ticked, Some(want));
     assert_eq!(rig.strip.view(), ChipsView::Hidden);

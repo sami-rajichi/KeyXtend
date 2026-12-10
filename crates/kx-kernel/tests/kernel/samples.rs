@@ -119,6 +119,9 @@ pub static LEVEL_SPEC: SettingsSpec = SettingsSpec {
     defaults: "level = 1\n",
     migrations: &[],
     validate: validate_as::<Level>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// A spec at version 2 with no migration to reach it, which the store calls broken.
@@ -226,6 +229,7 @@ pub fn sample(id: ModuleId) -> Shape {
         provides: &[],
         capabilities: &[],
         settings: None,
+        essential: false,
     };
     let (switch, strict) = (Switch::new(Mode::Succeed), true);
     Shape {
@@ -254,6 +258,12 @@ impl Shape {
 
     pub fn settings(mut self, spec: &'static SettingsSpec) -> Self {
         self.manifest.settings = Some(spec);
+        self
+    }
+
+    /// The app cannot run without it, so it is never switched off.
+    pub fn essential(mut self) -> Self {
+        self.manifest.essential = true;
         self
     }
 

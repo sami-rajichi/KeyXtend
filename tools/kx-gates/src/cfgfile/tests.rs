@@ -25,8 +25,10 @@ const SHIPPED_P10: &str = include_str!("../../kx-gates-p10.toml");
 const SHIPPED_P11: &str = include_str!("../../kx-gates-p11.toml");
 /// The shipped settings P12 adds.
 const SHIPPED_P12: &str = include_str!("../../kx-gates-p12.toml");
+/// The shipped settings P13 adds.
+const SHIPPED_P13: &str = include_str!("../../kx-gates-p13.toml");
 /// Every shipped settings file, by name.
-const SHIPPED_ALL: [(&str, &str); 10] = [
+const SHIPPED_ALL: [(&str, &str); 11] = [
     (FILE, SHIPPED),
     (P3_FILE, SHIPPED_P3),
     (P4_FILE, SHIPPED_P4),
@@ -37,6 +39,7 @@ const SHIPPED_ALL: [(&str, &str); 10] = [
     (P10_FILE, SHIPPED_P10),
     (P11_FILE, SHIPPED_P11),
     (P12_FILE, SHIPPED_P12),
+    (P13_FILE, SHIPPED_P13),
 ];
 /// The workspace manifest, whose `[workspace.metadata.tidy]` holds the file size rule.
 const WORKSPACE: &str = include_str!("../../../../Cargo.toml");

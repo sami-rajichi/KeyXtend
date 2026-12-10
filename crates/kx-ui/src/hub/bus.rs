@@ -1,14 +1,14 @@
 //! The hub on the kernel's bus: it hears notices, the mouse module's state, pointer and notes, the scroll module's
-//! state, outline and page turns, the chip lane, the panels, the selection strip, voice typing and Snip, each through a
-//! handler that holds the hub weakly, then asks the scroll, prediction, vault and voice modules for their state, and it
-//! sends the notices' answers. The keyboard's wake, power and vault changes and the Dictation and Snip lights included,
-//! is heard only while a face is attached, after the face's own handlers.
+//! state, outline and page turns, the chip lane, the panels, the selection strip, voice typing, Snip and the gear key's
+//! ask to open Settings, each through a handler that holds the hub weakly, then asks the scroll, prediction, vault and
+//! voice modules for their state, and it sends the notices' answers. The keyboard's wake, power and vault changes and
+//! the Dictation and Snip lights included, is heard only while a face is attached, after the face's own handlers.
 
 use super::{Hub, Wake, sound};
 use crate::ui_module::MANIFEST;
 use kx_module_api::ports::{
     AssistChanged, AssistNote, FillLive, LatchesUsed, PointerMoved, PowerChanged, ScrollAimed,
-    ScrollAsk, ScrollChanged, ScrollPage, SnipLit, VoiceLit,
+    ScrollAsk, ScrollChanged, ScrollPage, SettingsOpen, SnipLit, VoiceLit,
 };
 use kx_module_api::{Bus, Event, EventError, Notice, NoticeAnswered, Subscription};
 use std::sync::{Arc, MutexGuard, PoisonError};
@@ -31,11 +31,11 @@ pub(super) fn send<E: Event>(handle: Option<Bus>, event: &E, what: &str) {
 }
 
 impl Hub {
-    /// Hears every notice, mouse-assist and scroll event, the chip lane, the panels, the selection strip, voice typing
-    /// and Snip on `bus` until the subscriptions drop; a pad page turns the open panel, else our open list. It keeps
-    /// `bus` for the keyboard's wake and a copy limited to the `ui` module's grants for the answers, and asks the
-    /// scroll, prediction, vault and voice modules for their state, so any start order works; the app calls it before
-    /// the kernel loads.
+    /// Hears every notice, mouse-assist and scroll event, the chip lane, the panels, the selection strip, voice typing,
+    /// Snip and the gear key on `bus` until the subscriptions drop; a pad page turns the open panel, else our open
+    /// list. It keeps `bus` for the keyboard's wake and a copy limited to the `ui` module's grants for the answers, and
+    /// asks the scroll, prediction, vault and voice modules for their state, so any start order works; the app calls
+    /// it before the kernel loads.
     ///
     /// # Errors
     /// `EventError` when the bus refuses a subscription or an ask.
@@ -53,8 +53,9 @@ impl Hub {
             self.hear(bus, |hub, now: &ScrollChanged| hub.scroll_changed(*now))?,
             self.hear(bus, |hub, aimed: &ScrollAimed| hub.scroll_aimed(*aimed))?,
             self.hear(bus, |hub, page: &ScrollPage| hub.pad_page(page.back))?,
+            self.hear(bus, |hub, _: &SettingsOpen| hub.settings_ask())?,
         ];
-        heard.push(self.hear_words(bus)?);
+        heard.extend(self.hear_words(bus)?);
         heard.extend(self.hear_clip(bus)?);
         heard.extend(self.hear_fill(bus)?);
         heard.extend(self.hear_sel(bus)?);

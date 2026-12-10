@@ -33,6 +33,8 @@ struct Live {
     round: u32,
     /// What it shows.
     draft: Draft,
+    /// The target it carries, kept for its whole life so a new choice never redraws it.
+    to: Option<String>,
 }
 
 impl Live {
@@ -44,6 +46,7 @@ impl Live {
             spot: self.draft.spot,
             acted,
             legend: self.draft.legend,
+            to: self.to.clone(),
         }
     }
 
@@ -137,6 +140,11 @@ impl Strip {
         self.caret.map(|c| c.until)
     }
 
+    /// Translate opens in `code` from now on; the next strip carries it.
+    pub fn retarget(&mut self, code: &str) {
+        self.cfg.to = Some(code.to_owned());
+    }
+
     /// The strip shown now.
     #[must_use]
     pub fn view(&self) -> ChipsView {
@@ -212,6 +220,7 @@ impl Strip {
         let live = Live {
             round: self.round,
             draft,
+            to: self.cfg.to.clone(),
         };
         let view = live.view(None);
         self.live = Some(live);

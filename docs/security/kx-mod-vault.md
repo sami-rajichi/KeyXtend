@@ -1,7 +1,7 @@
 # Security note: kx-mod-vault
 
 - **Owner:** product owner
-- **Last review:** 2026-11-21 (P11 part 2, task 24 fix F7: after a Paste take, the clipboard history's Paste at once never writes the taken text back and leaves the clipboard empty); 2026-11-20 (P11 part 2, task 23: a `ClipTaken` counts only for its own asker and round (`ClipTaken::is_for`), so voice typing's key Paste never lands in a field, against the code); 2026-11-06 (P9 Task 27: the search line's text reaches prediction's memory while aimed at). Older reviews are in git history.
+- **Last review:** 2026-12-10 (P13 final review: `FillBackup` from Settings' Backup page, against the code); 2026-11-21 (P11 part 2, task 24 fix F7: after a Paste take, the clipboard history's Paste at once never writes the taken text back and leaves the clipboard empty); 2026-11-20 (P11 part 2, task 23: a `ClipTaken` counts only for its own asker and round (`ClipTaken::is_for`), so voice typing's key Paste never lands in a field, against the code); 2026-11-06 (P9 Task 27: the search line's text reaches prediction's memory while aimed at). Older reviews are in git history.
 - **Status:** Reviewed
 - **Scope:** `crates/kx-mod-vault`: the manifest, the settings, the tables, the entry rules, the notebook and its store, search, order and Make one, the panel, the fills, Paste, the backup (setup, writes, memory checks, Bring back, a box from another computer) and the KeePass import. It runs inside the uiAccess `keyxtend` process and reaches the OS only through its ports (ADR-0038, ADR-0039).
 
@@ -13,7 +13,7 @@
 | `ReadClipboard` | It gates Paste's `ClipTake` and `ClipTaken`. The grant also opens the other gated clipboard events and the clipboard services, which it does not use; `manifest.rs` tests pin what it holds. | The module does not start, as it subscribes to `ClipTaken`. |
 
 - It provides no service. The `Calendar` and `Random` ports it takes need no capability, and it holds no `InjectInput` or `WriteClipboard`: the keyboard types each fill.
-- `FillOpen`, `FillClose`, `FillAsk`, `Notice` and `NoticeAnswered` carry no value and need no capability.
+- `FillOpen`, `FillBackup`, `FillClose`, `FillAsk` and `Notice` carry no value, and `NoticeAnswered` carries at most an optional pick, which the vault ignores; none needs a capability.
 - `ships/vault.rs` in the app's life tests pins each holder and that the three services reach the vault alone.
 
 ## Data handled
@@ -51,7 +51,7 @@
 | `FillAct` and `FillKey` from the ui and the keyboard | A row, field or fill click names its view's round, and an older round is dropped so nothing fills unseen; each place is checked against the page | One act per click | Property tests of the panel (`panel/props.rs`) |
 | `FillTyped` | Only the waiting fill's round counts; a fill while one waits is refused, never queued | One answer per fill | Actor tests |
 | `FillNames` from the ui | Only matched against table labels for search and shown nowhere | The labels table | No |
-| `NoticeAnswered`, ungated | Read only for the offer and the memory check, and it carries no data (see Threats) | One per notice | Actor tests |
+| `NoticeAnswered`, ungated | Read only for the offer and the memory check, by its Yes or No; its optional pick, a value another question offered, is ignored (see Threats) | One per notice | Actor tests |
 | What the worker gives | The host checks each frame and reply (`kx-platform.md`); a part passes the store's reader and an entry the rules below | `MAX_BOX_BYTES`, `box_mb`; `vault_ms` per call | See `keyxtend-worker.md` |
 | KeePass entries | The text rules per field: custom strings start hidden and first lose LRM, RLM and ALM; a password with any mark is refused. Over-cap entries and fields are left out and counted, so one oversize value does not fail the whole import. A duplicate is one kind with the same non-empty name and User as search folds them | `MAX_KEEPASS_BYTES` before the file reaches the worker; `max_entries`, `max_fields` | Property tests (`import/props.rs`) |
 | Places, folder lists and picked files | A pick is checked with `Places::state` before any password, and the data folder, above or below it, is refused (`PlaceState::Refused`). A path that is not UTF-8 is `ReadOnly`, as the blob keeps text. A box is read within `box_mb` | One job at a time on `kx-vault-box`; lists capped by the adapter's table | Unit tests over the fake places |
@@ -60,8 +60,8 @@
 ## Threats (STRIDE-lite)
 - **Spoofing:**
   - A module without `Vault` can neither hear a value nor ask a fill, as the bus refuses it; only the vault holds `VaultData`, so no other module reaches the notebook, the boxes or the places (`only_the_vault_holds_vault_data`, `the_boxes_and_the_places_reach_the_vault_alone`).
-  - A forged `FillOpen`, `FillClose` or `FillAsk` only opens or closes the panel, or makes the module say its state again to gated listeners.
-  - A forged `NoticeAnswered` can only open setup or a memory check, or put a check off until `later_h`, as the answer carries no value and no password.
+  - A forged `FillOpen`, `FillBackup`, `FillClose` or `FillAsk` only opens or closes the panel, shows its backup pages but never over an unsaved edit, or makes the module say its state again to gated listeners.
+  - A forged `NoticeAnswered` can only open setup or a memory check, or put a check off until `later_h`: the vault reads only its Yes or No, never its pick, and no answer carries a password.
   - A box from another computer proves nothing about who wrote it: its entries come in only after its own password opens it.
 - **Tampering:**
   - A changed notebook or backup blob fails its tag (`kx-crypto.md`) or its reader, and is set aside with a notice. A notebook that did not read holds every box until Bring back or Replace's Yes (`actor/tests/backup/held.rs`).
@@ -102,7 +102,7 @@ Paths are under `crates/kx-mod-vault/src` unless they name another root.
 - None open.
 - Done (P9 review): a failed notebook or backup blob save was only logged while the panel showed the change as saved, so a new password could vanish at a restart with no sign. `SaveFailed` now shows until a save works, and each is tried again every `place_check_s` (`the_note_stays_over_other_clicks_until_a_save_works`, `a_failed_blob_save_says_so_until_the_next_change_saves_it`, `a_failed_save_is_tried_again_every_place_check_s_and_logged_once`).
 ### Should fix (tracked issue)
-- **A weak backup password:** the only rule is the count (`backup/setup.rs:212`), so `12345678` passes, and a box in a cloud folder has only scrypt and the password against offline guessing. Refuse one repeated character, a plain sequence and a short shipped list of common passwords, the list after `kx-licence-check` (`docs/items/P13.md`).
+- **A weak backup password:** the only rule is the count (`backup/setup.rs:212`), so `12345678` passes, and a box in a cloud folder has only scrypt and the password against offline guessing. Refuse one repeated character, a plain sequence and a short shipped list of common passwords, the list after `kx-licence-check` (`docs/items/P9.md`).
 - Done (P9 security check): only the ui had a source test, so the coarse gate's reason below held untested. Prediction and the keyboard now have one each, and the ui's list names `FillKey` (`prediction_names_only_the_vaults_emails`, `the_keyboard_never_names_the_panels_view_its_clicks_or_the_emails`).
 ### Accepted (with reason)
 - Anyone using the signed-in PC can fill, as in the browsers (ADR-0038 decision 2).

@@ -14,6 +14,8 @@ pub type Service = Box<dyn Any + Send + Sync>;
 pub enum Owner {
     /// The platform adapter, before any module starts.
     Platform,
+    /// The kernel itself, for the Settings desk; like the platform's, its services never go.
+    Kernel,
     /// A module, whose services go when it stops or fails.
     Module(ModuleId),
 }

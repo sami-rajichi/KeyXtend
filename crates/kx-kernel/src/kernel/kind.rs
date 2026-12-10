@@ -17,6 +17,8 @@ const NOT_STARTABLE: &str = "module cannot start";
 const WRONG_PHASE: &str = "wrong kernel phase";
 /// The log name of a `KernelError::KeptOff`.
 const KEPT_OFF: &str = "module kept off for this run";
+/// The log name of a `KernelError::Essential`.
+const ESSENTIAL: &str = "module cannot be switched off";
 /// The log name of a `KernelError::SwitchKey`.
 const SWITCH_KEY: &str = "disabled list changes only by switching";
 /// The log name of a `KernelError::Service`.
@@ -36,6 +38,7 @@ impl KernelError {
             Self::NotStartable(_) => NOT_STARTABLE,
             Self::WrongPhase(_) => WRONG_PHASE,
             Self::KeptOff(_) => KEPT_OFF,
+            Self::Essential(_) => ESSENTIAL,
             Self::SwitchKey => SWITCH_KEY,
             Self::Service(_) => SERVICE,
             Self::Settings(StoreError::Settings(e)) => e.kind(),
@@ -70,6 +73,7 @@ mod tests {
             KernelError::NotStartable(id),
             KernelError::WrongPhase(Phase::Setup),
             KernelError::KeptOff(id),
+            KernelError::Essential(id),
             KernelError::SwitchKey,
             KernelError::Service(ServiceError::Missing(ServiceId::new("s"))),
             KernelError::Settings(StoreError::Reserved),

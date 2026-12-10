@@ -19,9 +19,10 @@ fn with(scroll: ScrollChanged) -> StateView {
 
 #[test]
 fn the_board_gives_the_pad_its_box_and_name_only() {
-    let v = board_view(&spec(), &settings(), 1.0);
-    assert_eq!(v.dpad.name, DPAD_NAME);
-    let json = serde_json::to_value(&v.dpad).unwrap();
+    let v = board_view(&spec(), &settings(), 1.0, HOST);
+    let pad = v.dpad.unwrap();
+    assert_eq!(pad.name, DPAD_NAME);
+    let json = serde_json::to_value(&pad).unwrap();
     let mut fields: Vec<&String> = json.as_object().unwrap().keys().collect();
     fields.sort_unstable();
     assert_eq!(fields, ["h", "name", "w", "x", "y"]);

@@ -7,7 +7,7 @@
 )]
 
 use kx_module_api::{ModuleId, Settings, SettingsError, SettingsSpec, validate_as};
-use kx_settings::{Files, LoadReport, Store, StoreError};
+use kx_settings::{FILE_HEADER, Files, LoadReport, Store, StoreError};
 use kx_test_support::tempdir::TempDir;
 use serde::{Deserialize, Serialize};
 use std::panic;
@@ -64,6 +64,9 @@ static LEVEL: SettingsSpec = SettingsSpec {
     defaults: "level = 1",
     migrations: &[explode],
     validate: validate_as::<Level>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// Settings whose defaults make the validator panic.
@@ -96,10 +99,8 @@ fn a_panicking_validator_fails_only_its_module_and_its_section_survives() {
     assert_eq!(store.get(CALM), Some(&level(5)));
     store.save().unwrap();
     let saved = std::fs::read_to_string(&files.settings).unwrap();
-    assert_eq!(
-        saved,
-        "[boom]\nlevel = 13\n\n[calm]\nversion = 2\nlevel = 5\n"
-    );
+    let body = "[boom]\nlevel = 13\n\n[calm]\nversion = 2\nlevel = 5\n";
+    assert_eq!(saved, format!("{FILE_HEADER}{body}"));
 }
 
 #[test]
@@ -109,7 +110,7 @@ fn a_panicking_migration_fails_only_its_module_and_its_section_survives() {
     assert_eq!(report.broken, [BOOM]);
     assert_eq!(store.get(CALM), Some(&level(5)));
     let kept = "[boom]\nlevel = 2\nversion = 1\n\n[calm]\nversion = 2\nlevel = 5\n";
-    assert_eq!(store.to_text().unwrap(), kept);
+    assert_eq!(store.to_text().unwrap(), format!("{FILE_HEADER}{kept}"));
 }
 
 #[test]
@@ -128,4 +129,12 @@ fn a_panicking_validator_in_set_changes_nothing() {
     assert!(!store.needs_save());
     store.set(CALM, "level", Value::Integer(7)).unwrap();
     assert_eq!(store.get(CALM), Some(&level(7)));
+}
+
+#[test]
+fn a_panicking_validator_in_a_check_is_panicked_too() {
+    let (_dir, _files, store, _) = open("[calm]\nlevel = 5\n", &LEVEL);
+    let hit = store.check_all(CALM, &level(TRIGGER));
+    assert!(matches!(hit, Err(StoreError::Panicked(id)) if id == CALM));
+    assert_eq!(store.check_all(CALM, &level(7)).ok(), Some(()));
 }

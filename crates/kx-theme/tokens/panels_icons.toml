@@ -1,0 +1,237 @@
+
+# The panels' icons: the clipboard panel's, Quick-fill's, the dictation bar's and the Voice panel's; the loader joins
+# this file after icons.toml.
+
+# The clipboard panel (spec §7; mock-up buildClip and TYPEICON, lines 877 and 1563): its title, which the empty line
+# shares, the search line and Close; each row kind's icon by the hub's kind id (a file shows the plain file);
+# the pin, the footer's actions, No's cancel, the shown filter's check, the storage line, Open folder and Back.
+[clip]
+title = "clipboard-clock"
+search = "search"
+close = "x"
+kind_text = "file-text"
+kind_link = "link"
+kind_image = "image"
+kind_file = "file"
+kind_media = "film"
+pin = "pin"
+unpin = "pin-off"
+preview = "eye"
+delete = "trash-2"
+insert = "clipboard-paste"
+cancel = "x"
+shown = "check"
+room = "hard-drive"
+folder = "folder-open"
+back = "arrow-left"
+
+# Quick-fill (design "The panel"; mock-up buildFill, lines 1597-1612): its title, which the empty notebook's invitation
+# shares, the search line and the header's New, Backup and Close; the pages' Back, Edit, Save, Cancel, Delete entry,
+# Add a field and Your own label, and the shown filter's check; each kind's icon by the vault's kind id and a label's
+# tag; the row buttons by id (Both types a Tab, so it wears the Tab key's icon); the field buttons, the hidden switch
+# as a tick box, and the footer's waiting line.
+[fill]
+title = "key-round"
+search = "search"
+new = "plus"
+backup = "archive"
+close = "x"
+back = "arrow-left"
+edit = "text-select"
+save = "check"
+cancel = "x"
+delete = "trash-2"
+add_field = "plus"
+own_label = "tag"
+shown = "check"
+kind_person = "user"
+kind_login = "globe"
+kind_wifi = "wifi"
+kind_card = "id-card"
+kind_note = "sticky-note"
+kind_other = "key-round"
+label = "tag"
+user = "user"
+password = "key-round"
+both = "arrow-right-to-line"
+insert = "clipboard-paste"
+open = "chevron-right"
+show = "eye"
+hide = "eye-off"
+hidden_on = "check"
+hidden_off = "square"
+paste = "clipboard-paste"
+make = "wand-sparkles"
+waiting = "archive"
+# The backup and import pages (design "The backup box" and "Import"): Remove, as the opposite of Add place, and Choose;
+# each place by its kind; the Backup page's buttons and its memory checks switch, a tick box as the hidden switch is;
+# Another folder, Use this folder and Done; and the password page's lock.
+remove = "minus"
+pick = "check"
+place_cloud = "cloud"
+place_removable = "usb"
+place_drive = "hard-drive"
+place_folder = "folder"
+place_file = "file-input"
+back_up_now = "archive"
+add_place = "plus"
+change_password = "key-round"
+checks_on = "check"
+checks_off = "square"
+bring_back = "history"
+keepass = "file-input"
+other_folder = "folder-open"
+here = "check"
+done = "check"
+lock = "lock"
+
+# The dictation bar (design/voice-bar.js bar(), lines 97-115): each button by the hub's id (Listen again as the
+# Dictation key, Copy turning to its tick once copied, Open service as a page, or a key on the key note), the gear, the
+# chip's picture by its kind (a cloud, or for a model on this PC the processor, as the Device page draws it), the mark
+# before Transcribing, a text and a password box's dots, and before each note by its hint id; `note` for the rest.
+[voice]
+cancel = "x"
+stop = "square"
+gear = "settings-2"
+close = "x"
+copy = "copy"
+copied = "check"
+undo = "undo-2"
+anyway = "rotate-ccw"
+again = "rotate-ccw"
+listen = "mic"
+download = "download"
+service = "file"
+service_key = "key-round"
+local = "cpu"
+cloud = "cloud"
+device = "cpu"
+transcribing = "audio-lines"
+text = "captions"
+password = "lock"
+note = "square-x"
+
+# The microphone's faults show it off, a model's room its drive, a language its languages, the memory the processor,
+# and a download's faults their own mark.
+[voice.notes]
+cancelled = "x"
+nothing = "mic-off"
+no-mic = "mic-off"
+mic-busy = "mic-off"
+mic-refused = "mic-off"
+unplugged = "mic-off"
+no-model = "hard-drive"
+language = "languages"
+no-language = "languages"
+checking = "refresh-cw"
+no-fit = "cpu"
+print = "download"
+taken = "file"
+full = "hard-drive"
+folder = "folder"
+net = "wifi"
+
+# The Voice panel (design/voice-bar.js PAGE, lines 120-217): the folder line, a stepper's minus and plus, a place's
+# chevrons, a pinned text, the tick where one row is picked, Unpin, the slow-PC and untested lines, a folder row; each
+# page's header icon (also a home row's tile), each button by the hub's id or its kind (Start reading is `compare`),
+# each mark, line above a list and Device kind by id. An id left out shows no icon, as Default and Waiting in the
+# mock-up.
+[voice.panel]
+room = "hard-drive"
+minus = "minus"
+plus = "plus"
+before = "chevron-left"
+after = "chevron-right"
+pinned = "pin"
+ticked = "check"
+unpin = "pin-off"
+slow = "cpu"
+untested = "languages"
+folder = "folder"
+
+[voice.panel.pages]
+home = "mic"
+models = "audio-lines"
+device = "cpu"
+compare = "scale"
+history = "history"
+options = "settings-2"
+folders = "folder-open"
+cloud = "cloud"
+card = "file-text"
+service = "key-round"
+
+[voice.panel.buttons]
+back = "arrow-left"
+close = "x"
+use = "check"
+download = "download"
+delete = "trash-2"
+check = "activity"
+again = "rotate-ccw"
+rerun = "rotate-ccw"
+insert = "clipboard-paste"
+copy = "copy"
+pin = "pin"
+delete-all = "trash-2"
+cancel = "x"
+change = "folder"
+open = "folder-open"
+here = "check"
+compare = "mic"
+pause = "pause"
+resume = "play"
+on = "power"
+off = "power"
+facts = "file-text"
+lines = "key-round"
+paste = "clipboard-paste"
+test = "activity"
+remove = "trash-2"
+link = "link"
+
+[voice.panel.marks]
+used = "check"
+ready = "check"
+download = "download"
+not-here = "x"
+other = "file"
+passed = "check"
+failed = "x"
+done = "check"
+run-failed = "x"
+off = "power"
+needs-key = "key-round"
+needs-address = "globe"
+on = "check"
+untested = "activity"
+unavailable = "x"
+cloud = "cloud"
+
+[voice.panel.tops]
+best = "check"
+failed = "x"
+step = "scale"
+kept = "check"
+
+[voice.panel.kinds]
+auto = "arrow-left-right"
+cpu = "cpu"
+card = "gpu"
+built-in = "gpu"
+
+# The cloud pages (design/voice-cloud.js): the switch band, the line while cloud is off, the day facts were read, the
+# Untested line, where keys are made, and a key test's answers by their id; a warning shows no icon of its own.
+[voice.panel.cloud]
+switch = "cloud"
+off = "power"
+read = "history"
+untested = "activity"
+site = "key-round"
+ok = "check"
+testing = "activity"
+no-test = "activity"
+
+# Each Options hint row's bare icon by its option's key (design/voice-bar.js options()): Paste at once's hint.
+[voice.panel.hints]
+insert = "clipboard-paste"

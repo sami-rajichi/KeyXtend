@@ -1,6 +1,7 @@
 //! The dictation's start and stop sounds (edge 40): the bar asks for them as it starts and stops listening, each plays
-//! its take at the `[ui]` volume, and none plays with `[voice] sounds` off, before any view, or at volume 0. A press on a
-//! key page's line plays the key sound once, as on Quick-fill's lines; a late or wrong click plays none.
+//! its take at the `[ui]` volume, and none plays with `[voice] sounds` off, before any view, or at volume 0; the `[ui]`
+//! sound switches leave them alone. A press on a key page's line plays the key sound once, as on Quick-fill's lines; a
+//! late or wrong click plays none.
 
 use super::cloud::typing::typed_panel;
 use super::{heard, listening_bar, page};
@@ -62,16 +63,21 @@ fn no_sound_plays_at_volume_zero() {
 }
 
 #[test]
-fn the_key_sound_switch_leaves_the_dictation_sounds_alone() {
-    let (rig, _face, _host) = rig_with(|s| s.sound_key = false);
+fn the_ui_sound_switches_leave_the_dictation_sounds_alone() {
+    let (rig, _face, _host) = rig_with(|s| {
+        (s.sound_key, s.sound_rclick) = (false, false);
+        (s.sound_pick, s.sound_drop) = (false, false);
+    });
     let heard = heard(&rig);
     heard.shown(&rig, page(1, listening_bar(), None));
     rig.hub.voice_chime(true);
+    rig.hub.voice_chime(false);
     let volume = UiSettings::from_defaults().unwrap().sound_volume;
-    assert_plays(
-        &rig.speaker.take_plays(),
-        &takes(Event::VoiceStart, 1, volume),
-    );
+    let want = [
+        takes(Event::VoiceStart, 1, volume),
+        takes(Event::VoiceStop, 1, volume),
+    ];
+    assert_plays(&rig.speaker.take_plays(), &want.concat());
 }
 
 #[test]

@@ -9,8 +9,9 @@ use crate::lane::{Chips, Sources};
 use crate::manifest::ASKER;
 use crate::pack::Pack;
 use crate::score::{Learned, NoLearned, knows};
+use crate::settings::CHIPS;
 use crate::track::Show;
-use kx_module_api::ports::{FieldKind, Lane, PressesWanted, Suggested};
+use kx_module_api::ports::{FieldKind, Lane, PressesWanted, Suggested, lane_room};
 use kx_module_api::{Event, Notice, NoticeArg, args, keys};
 use std::collections::BTreeSet;
 
@@ -86,7 +87,7 @@ impl Actor {
     fn chips_of(&self, seed: Option<&Pack<'_>>, show: &Show) -> Chips {
         let view = self.learner.as_ref().map(|l| l.view(seed));
         let learned: &dyn Learned = view.as_ref().map_or(&NoLearned, |v| v);
-        let limit = usize::from(self.settings.chips);
+        let limit = usize::from(lane_room(self.settings.chips, self.extra, *CHIPS.end()));
         let src = Sources {
             iso: &self.code,
             seed,

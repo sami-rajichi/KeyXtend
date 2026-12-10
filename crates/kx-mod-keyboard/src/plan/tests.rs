@@ -114,6 +114,11 @@ fn named_keys_send_latch_tap_caps_or_ask_the_face() {
     assert_eq!(g.plan(Role::Caps, Some(CAPS)), Plan::Caps(CAPS));
     assert_eq!(g.plan(Role::Lang, None), Plan::Lang);
     assert_eq!(g.plan(Role::Later, None), Plan::Later);
+    assert_eq!(
+        g.plan(Role::Settings, None),
+        Plan::Settings,
+        "the face asks the ui"
+    );
     assert_eq!(g.plan(Role::Send, None), Plan::Later, "no code to send");
     let grab = g.plan(Role::Assist(Assist::Grab), None);
     assert_eq!(grab, Plan::Assist(Toggle::Grab), "the face asks the mouse");

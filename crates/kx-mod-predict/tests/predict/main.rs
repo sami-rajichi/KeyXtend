@@ -21,6 +21,7 @@ mod module;
 mod packs;
 mod props;
 mod rig;
+mod room;
 mod saved;
 mod saves;
 mod thread;

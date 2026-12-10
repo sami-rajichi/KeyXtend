@@ -1,7 +1,7 @@
 //! A shortcut's tip in this language: its name and its keys as keyboards print them, in the order `tip.keys` gives.
 
 use super::keys::{COMBO_JOIN, COMBO_THEN, KEYNAME, KEYS_TIP, LABEL};
-use super::{I18n, find_in, join};
+use super::{I18n, join};
 use fluent_bundle::FluentArgs;
 use kx_module_api::ports::KeyName;
 
@@ -20,20 +20,24 @@ impl I18n {
     #[must_use]
     pub fn key_name(&self, name: &KeyName) -> Option<String> {
         let name = name.as_str();
-        let text = |group: &&str| find_in(&self.bundles, &join(group, name), None);
+        let text = |group: &&str| self.find(&join(group, name), None);
         let named = [LABEL, KEYNAME].iter().find_map(text);
         named.or_else(|| as_itself(name).then(|| name.to_ascii_uppercase()))
     }
 
-    /// The keys of a shortcut's `steps`, each its key names with the tapped key last, such as `Ctrl+A, Ctrl+C`; a
-    /// name no rule covers shows in upper case, and an empty step is left out.
+    /// Key `name` as a shortcut's keys show it: as keyboards print it, else the name in upper case.
+    #[must_use]
+    pub fn printed(&self, name: &KeyName) -> String {
+        self.key_name(name)
+            .unwrap_or_else(|| name.as_str().to_ascii_uppercase())
+    }
+
+    /// The keys of a shortcut's `steps`, each its printed key names with the tapped key last, such as
+    /// `Ctrl+A, Ctrl+C`; an empty step is left out.
     #[must_use]
     pub fn keys(&self, steps: &[Vec<KeyName>]) -> String {
         let plus = self.text(COMBO_JOIN);
-        let shown = |n: &KeyName| {
-            self.key_name(n)
-                .unwrap_or_else(|| n.as_str().to_ascii_uppercase())
-        };
+        let shown = |n: &KeyName| self.printed(n);
         let step = |s: &Vec<KeyName>| s.iter().map(shown).collect::<Vec<_>>().join(&plus);
         let steps: Vec<String> = steps.iter().filter(|s| !s.is_empty()).map(step).collect();
         steps.join(&self.text(COMBO_THEN))

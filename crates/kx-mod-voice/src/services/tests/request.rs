@@ -1,4 +1,4 @@
-//! What a request to a row takes: a model's own form (`OpenAI`'s `languages[]`, ruling 2026-11-17), the keep-nothing
+//! What a request to a row takes: a model's own form (`OpenAI`'s `languages[]`), the keep-nothing
 //! field while its switch is on, and an address and test only on the row's own host or the typed one (edge 13).
 
 use super::*;

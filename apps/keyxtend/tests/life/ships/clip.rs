@@ -4,7 +4,7 @@
 //! alone asks for the watch, and the watch, the writer and the shelf each reach only the modules holding their gate.
 
 use super::{asking, defaults, features, holders, reached};
-use crate::rig::{OS, Rig};
+use crate::rig::Rig;
 use keyxtend::boot::modules;
 use keyxtend::hidden::Run;
 use kx_module_api::ports::{
@@ -27,7 +27,7 @@ pub(super) fn readers() -> BTreeSet<ModuleId> {
 #[test]
 fn mod_clipboard_is_a_default_feature_and_the_default_build_ships_it() {
     assert!(defaults(&features()).contains(&CLIP_FEATURE));
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     let ids: Vec<ModuleId> = shipped.iter().map(|m| m.manifest().id).collect();
     assert!(ids.contains(&kx_mod_clipboard::ID), "{ids:?}");
 }

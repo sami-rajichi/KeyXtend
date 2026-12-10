@@ -7,7 +7,7 @@ Moved from [ARCHITECTURE.md](../../ARCHITECTURE.md), which keeps the overview, t
 - Keyboard windows are `Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus`; click-through windows add `Qt.WindowTransparentForInput`.
 - The Windows adapter guards every window we create except Settings:
   - In `WM_STYLECHANGING`, it puts back `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST`, and refuses click-through on a window that took clicks when first guarded.
-  - In `WM_WINDOWPOSCHANGED`, it lifts a window that left the topmost band straight back, as `HWND_NOTOPMOST` never reaches `WM_STYLECHANGING`. After such a drop by another program, the keyboard comes back above a shown banner or list until a guard run names that pop-up as `top`.
+  - In `WM_WINDOWPOSCHANGED`, it lifts a window that left the topmost band straight back, as `HWND_NOTOPMOST` never reaches `WM_STYLECHANGING`. Past `[ui] lift_max` lifts within `lift_window_s`, it pauses for one window and logs once, then a timer on the told window and on the owner it would lift lifts a window still down (ADR-0064). After such a drop by another program, the keyboard comes back above a shown banner or list until a guard run names that pop-up as `top`.
   - It returns `MA_NOACTIVATE` for `WM_MOUSEACTIVATE`.
   - Every window it covers must start topmost (Qt's `WindowStaysOnTopHint`); guarding a plain hidden window can leave it below the topmost band.
 - Never call `requestActivate()` on a no-focus window. Only the full Settings window takes focus, and it gives it back when it closes.
@@ -18,4 +18,6 @@ Moved from [ARCHITECTURE.md](../../ARCHITECTURE.md), which keeps the overview, t
 - A hidden window shows again at its old place, so a pop-up's guard run names it as `top` to land in front.
 - Arabic flips text only: no window or control mirrors, and Arabic text reads right to left in the theme's Arabic font (ADR-0020).
 - Every window draws on one shared graphics device, on the GUI thread (Qt's basic render loop) and without a depth buffer; a lost device, or a window that cannot draw, brings the windows back over the same hub, with the keyboard shown, closed or minimised as the user left it, up to `[ui] device_rebuilds` times, and Qt's loop runs between tries (ADR-0021).
+- Keys, tips and the typing field draw text as curves; Settings' text, the Look page's previews and the clipboard titles draw by distance field with grey edges (`LongLabel.qml`, ADR-0069).
+- Each JS garbage collection runs whole: `harden::GC_VARS` sets `QV4_GC_TIMELIMIT=0` after the clear, as Qt 6.11.2's step runs can free a new window's children while Qt makes it (ADR-0071).
 - Only the shown theme's bundled fonts stay in Qt's font list: the hub loads them from the resources before the QML and again on each theme switch (ADR-0021).

@@ -13,6 +13,8 @@ Row {
     required property real s
     required property color ink
     required property real room
+    // The current layout's dot: the legend colour, or Highlight in high contrast (PageDots).
+    property color dot: ink
 
     readonly property var sh: lk.shape.lang
     readonly property var cy: sh.cycle
@@ -52,6 +54,7 @@ Row {
         lk: cyc.lk
         s: cyc.s
         ink: cyc.ink
+        litInk: cyc.dot
         room: cyc.room
     }
 

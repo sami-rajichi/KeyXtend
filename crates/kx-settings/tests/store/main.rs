@@ -2,6 +2,7 @@
 
 mod change;
 mod fresh;
+mod header;
 mod load;
 mod peeked;
 mod props;

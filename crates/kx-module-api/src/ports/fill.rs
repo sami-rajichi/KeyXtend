@@ -1,6 +1,6 @@
 //! Quick-fill's bus events (ADR-0038 decisions 3 and 4): whether the vault runs, the panel's state, its keys
-//! and clicks, the label names, the fills and the emails need `Vault`; the open toggle, the close and the ask carry
-//! nothing.
+//! and clicks, the label names, the fills and the emails need `Vault`; the open toggle, the backup ask, the close
+//! and the ask carry nothing.
 
 mod act;
 mod backup;
@@ -25,7 +25,7 @@ use crate::{Capability, Event, Secret, is_hidden};
 use std::sync::Arc;
 use std::time::Duration;
 
-/// The gate of every event here but `FillOpen`, `FillClose` and `FillAsk`, and of `FillNames`.
+/// The gate of every event here but `FillOpen`, `FillBackup`, `FillClose` and `FillAsk`, and of `FillNames`.
 const GATE: Option<Capability> = Some(Capability::Vault);
 
 /// From the keyboard or the ui: the side block's Quick-fill key, or the word row's Quick-fill chip, toggles the panel.
@@ -34,6 +34,15 @@ pub struct FillOpen;
 
 impl Event for FillOpen {
     const NAME: &'static str = "fill-open";
+}
+
+/// From the ui: Settings' Backup page button opens the panel on its backup pages, never over an unsaved edit; no secret
+/// is typed into Settings (ADR-0040).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct FillBackup;
+
+impl Event for FillBackup {
+    const NAME: &'static str = "fill-backup";
 }
 
 /// From the keyboard: the clipboard panel opened, so an open panel closes as its close button does, and

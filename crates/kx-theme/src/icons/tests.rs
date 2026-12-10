@@ -6,6 +6,9 @@ fn text() -> String {
     crate::ICONS.to_string()
 }
 
+/// The top bar's grip line, which the refusal tests spoil.
+const GRIP: &str = "grip = \"grip-horizontal\"";
+
 /// The owner's icon for each shortcut with one (P6 plan, 2026-10-23); F1 to F12 show their text.
 const SHORTCUTS: [(&str, &str); 25] = [
     ("copy", "copy"),
@@ -36,14 +39,16 @@ const SHORTCUTS: [(&str, &str); 25] = [
 ];
 
 #[test]
-fn the_icons_load_with_the_theme_button_on_the_palette() {
+fn the_icons_load_with_no_theme_button_as_settings_picks_the_theme() {
     let i = parse(crate::ICONS).expect("icons.toml loads");
-    assert_eq!(i.bar.theme, "palette", "the theme button");
+    let old = text().replacen(GRIP, &format!("{GRIP}\ntheme = \"palette\""), 1);
+    let e = parse(&old).expect_err("Settings picks the theme (P13)");
+    assert!(e.contains("theme"), "{e}");
     assert_eq!(
         (i.bar.mode.as_str(), i.bar.mode_on.as_str()),
         ("moon", "sun")
     );
-    assert_eq!(i.keys["win"], "win-logo", "our own drawing");
+    assert!(!i.keys.contains_key("win"), "[system_key] decides it");
     assert_eq!(i.keys["enter"], "corner-down-left", "mock-up keyInner");
     assert_eq!(
         (i.lang.cycle.as_str(), i.lang.list.as_str()),
@@ -60,7 +65,7 @@ fn the_icons_load_with_the_theme_button_on_the_palette() {
         (i.tray.show.as_str(), i.tray.quit.as_str()),
         ("keyboard", "power")
     );
-    assert!(i.names().contains(&"palette"));
+    assert!(i.names().contains(&"palette"), "Settings' Look section");
 }
 
 #[test]
@@ -84,9 +89,9 @@ fn each_shortcut_shows_the_owners_icon_and_the_f_keys_show_their_text() {
 #[test]
 fn a_name_that_is_not_a_plain_file_name_is_refused() {
     for bad in ["../x", "Palette", "", "a b", "x.svg"] {
-        let t = text().replacen("theme = \"palette\"", &format!("theme = {bad:?}"), 1);
+        let t = text().replacen(GRIP, &format!("grip = {bad:?}"), 1);
         let e = parse(&t).expect_err(bad);
-        assert!(e.contains("bar.theme"), "{bad}: {e}");
+        assert!(e.contains("bar.grip"), "{bad}: {e}");
     }
 }
 
@@ -145,8 +150,8 @@ fn a_bad_words_icon_is_refused_with_where_it_is_used() {
 
 #[test]
 fn a_misspelt_or_missing_button_is_refused() {
-    let typo = text().replacen("theme = \"palette\"", "theem = \"palette\"", 1);
-    assert!(parse(&typo).expect_err("a typo").contains("theem"));
+    let typo = text().replacen(GRIP, "gripp = \"grip-horizontal\"", 1);
+    assert!(parse(&typo).expect_err("a typo").contains("gripp"));
 }
 
 #[test]
@@ -286,5 +291,9 @@ fn the_voice_panel_shows_the_mock_ups_icons() {
     );
 }
 
+/// The Settings window's header and tray row.
+mod settings;
 /// Snip's keys, tools and tray row.
 mod snip;
+/// The system key's icon per host.
+mod system;

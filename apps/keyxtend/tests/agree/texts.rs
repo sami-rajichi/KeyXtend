@@ -14,8 +14,8 @@ use kx_mod_keyboard::view::{
     EMPTY_NAME, FILL_OFF_TIP, LABEL_PREFIX, LONE_TIP, NAME_PREFIX, NO_SHORTCUTS_TIP, POWER_OFF_TIP,
     PREP_NAME, SCROLL_OFF_TIP, SHORTCUT_NAME_PREFIX,
 };
+use kx_module_api::HostOs;
 use kx_module_api::ports::{Fact, FactValue};
-use kx_platform_fake::DEFAULT_LANGUAGE;
 use kx_theme::assets::{MARK_CIRCLE, MARKS};
 use kx_ui::i18n::keys::{
     COMBO_JOIN, COMBO_THEN, KEYS_TIP, LABEL, LANG_KEY, LAYER_PAGE, MODULE, VOICE_PREPARING,
@@ -24,9 +24,11 @@ use kx_ui::i18n::keys::{
 use kx_ui::{Hub, I18n, LANGS};
 use std::collections::BTreeSet;
 
-/// The keys of `wanted` some shipped language has no text for, with that language's tag.
+/// The keys of `wanted` some shipped language has no text for on some system, with that language's tag.
 pub(crate) fn missing(wanted: &BTreeSet<String>) -> Vec<(&'static str, &String)> {
-    let langs = LANGS.iter().map(|l| (l.tag, I18n::new(l)));
+    let langs = LANGS
+        .iter()
+        .flat_map(|l| HostOs::ALL.map(|os| (l.tag, I18n::new(l, os))));
     let gaps = langs.flat_map(|(tag, t)| {
         let absent: Vec<&String> = wanted.iter().filter(|k| !t.has(k)).collect();
         absent.into_iter().map(move |k| (tag, k))
@@ -55,7 +57,7 @@ fn every_name_label_and_tip_the_face_draws_has_its_text() {
             let tip = k.tip.map(str::to_owned);
             wanted.extend([k.name.clone(), k.label.clone(), tip].into_iter().flatten());
         }
-        wanted.insert(view.dpad.name.to_owned());
+        wanted.extend(view.dpad.map(|d| d.name.to_owned()));
     }
     let named = wanted
         .iter()
@@ -97,8 +99,8 @@ fn every_mark_the_face_names_is_one_the_mark_fonts_are_checked_for_on_their_circ
 
 #[test]
 fn every_shipped_module_and_the_kernel_have_a_name() {
-    let (hub, _requests) = Hub::new(ports(tray())).unwrap();
-    let ids = modules(&hub, DEFAULT_LANGUAGE, &Run::Normal)
+    let (hub, _requests) = Hub::new(ports(tray()), HostOs::Windows).unwrap();
+    let ids = modules(&hub, &Run::Normal)
         .into_iter()
         .map(|m| m.manifest().id)
         .chain([KERNEL]);
@@ -238,7 +240,7 @@ fn every_fact_in_the_services_table_reads_whole_in_every_language() {
     let facts = table_facts();
     let colon = |lead: &str| lead.trim_end().ends_with(':');
     for l in &LANGS {
-        let t = I18n::new(l);
+        let t = I18n::new(l, HostOs::Windows);
         for (group, fact) in &facts {
             let said = t.voice_fact(group, fact);
             let (key, text) = (fact_key(group, &fact.id), &said.text);
@@ -265,7 +267,7 @@ fn the_dictation_key_says_the_same_word_as_its_name() {
         .map(|r| r.0)
         .collect();
     assert_eq!(voice.len(), 1, "one Dictation key");
-    let view = crate::board(LangKey::Cycle);
+    let view = crate::board(LangKey::Cycle, HostOs::Windows);
     let key = view.keys.iter().find(|k| k.id == voice[0]).unwrap();
     let name = key.name.clone().unwrap();
     let label = key
@@ -273,7 +275,7 @@ fn the_dictation_key_says_the_same_word_as_its_name() {
         .clone()
         .unwrap_or_else(|| format!("{LABEL_PREFIX}{}", key.id));
     for l in &LANGS {
-        let t = I18n::new(l);
+        let t = I18n::new(l, HostOs::Windows);
         assert_eq!(t.text(&name), t.text(&label), "{}", l.tag);
     }
 }

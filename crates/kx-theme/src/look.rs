@@ -1,8 +1,9 @@
-//! A theme's shape and type, shared by both modes: radii, gaps, fonts, glows, how caps are built and the D-pad's colours.
+//! A theme's shape and type, shared by both modes: radii, gaps, fonts, glows, how caps are built, the D-pad's colours
+//! and the Settings parts' shadows.
 
 use serde::{Deserialize, Serialize};
 
-use crate::palette::Palette;
+use crate::palette::{Palette, Shadow};
 use crate::rgba::Rgba;
 use crate::theme::FONT_WEIGHTS;
 
@@ -148,6 +149,24 @@ impl DpadRefs {
     }
 }
 
+/// The shadows of the Settings parts a theme draws its own way (design/settings-parts.css), the same in both modes.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SettingsShadows {
+    /// Under the lit segment of Native's sunken selector.
+    #[serde(default)]
+    pub lift: Vec<Shadow>,
+    /// Inside Dolch's switch well while off.
+    #[serde(default)]
+    pub pit: Vec<Shadow>,
+    /// Inside the well while on.
+    #[serde(default)]
+    pub pit_on: Vec<Shadow>,
+    /// Under the well's knob.
+    #[serde(default)]
+    pub knob: Vec<Shadow>,
+}
+
 /// A theme's shape and type, shared by both modes.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -185,6 +204,9 @@ pub struct Look {
     pub lock_glow_mix: f32,
     /// How caps are built.
     pub cap: Cap,
+    /// The Settings parts' shadows; none in high contrast, as effects are off.
+    #[serde(default)]
+    pub settings: SettingsShadows,
     /// Takes the system accent on Enter, on and locked keys when the user asks (`[ui] follow_accent`).
     pub accent: bool,
     /// The D-pad's colours.

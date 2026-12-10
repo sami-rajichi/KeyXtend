@@ -1,7 +1,7 @@
 //! The Win32 side of shortcuts: the table's keys through the injector's `SendInput`, the session lock, and the history
 //! chord read in the layout of the app in front.
 
-use kx_module_api::ports::{Scan, ShortcutError, ShortcutId, ShortcutInfo, Shortcuts};
+use kx_module_api::ports::{KeyName, Scan, ShortcutError, ShortcutId, ShortcutInfo, Shortcuts};
 use windows::Win32::System::Shutdown::LockWorkStation;
 
 use super::{Call, Plan, deliver_keys, history, plan, table};
@@ -25,6 +25,10 @@ impl Shortcuts for WinShortcuts {
 
     fn is_history(&self, held: &[Scan], key: Scan) -> bool {
         history(&Win32, table(), held, key)
+    }
+
+    fn history_keys(&self) -> Option<Vec<KeyName>> {
+        table().history_keys()
     }
 }
 

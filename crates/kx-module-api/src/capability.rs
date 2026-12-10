@@ -75,6 +75,8 @@ capabilities! {
     /// Hear the microphone and turn speech into text in the worker's speech jobs; the voice module alone holds it
     /// (ADR-0058).
     Speech => "speech",
+    /// Read every module's settings and their pages, and ask the kernel to change them; the ui alone holds it.
+    EditSettings => "edit-settings",
 }
 
 /// True for a kebab-case name, as capability and event names must be.
@@ -213,6 +215,17 @@ mod tests {
         let snip = at(Capability::Snip);
         assert_eq!(at(speech), snip.map(|i| i + 1), "ADR-0058");
         let others = Capability::ALL.iter().filter(|&&c| c != speech);
+        assert_eq!(others.count(), Capability::ALL.len() - 1, "listed once");
+    }
+
+    #[test]
+    fn edit_settings_follows_speech_and_is_listed_once() {
+        let edit = Capability::EditSettings;
+        assert_eq!(edit.name(), "edit-settings");
+        let at = |cap| Capability::ALL.iter().position(|&c| c == cap);
+        let speech = at(Capability::Speech);
+        assert_eq!(at(edit), speech.map(|i| i + 1), "ADR-0063");
+        let others = Capability::ALL.iter().filter(|&&c| c != edit);
         assert_eq!(others.count(), Capability::ALL.len() - 1, "listed once");
     }
 

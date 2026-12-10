@@ -6,7 +6,8 @@ use super::keys::{
     FILL_FIELDS, FILL_FOREIGN_UNDATED, FILL_LABEL, FILL_NOTE, FILL_REMOVE_PLACE, FILL_UPDATED_DATE,
     FILL_UPDATED_TODAY, FILL_UPDATED_YESTERDAY, FILL_WAITING, fill_note_id,
 };
-use super::{I18n, find_in, split};
+use super::{I18n, split};
+use kx_module_api::HostOs;
 use kx_module_api::ports::{FillNote, NoteCounts, When};
 use std::collections::BTreeMap;
 
@@ -21,18 +22,23 @@ impl I18n {
     /// Table label `id`'s text, or `id` itself when no language has one.
     #[must_use]
     pub fn fill_label(&self, id: &str) -> String {
-        find_in(&self.bundles, &format!("{FILL_LABEL}{id}"), None).unwrap_or_else(|| id.to_owned())
+        self.find(&format!("{FILL_LABEL}{id}"), None)
+            .unwrap_or_else(|| id.to_owned())
     }
 
     /// Every table label's text by its id, as the vault's search and By label match what the user reads; the ids are
-    /// the fallback's, so a label this language lacks still shows in English.
+    /// the fallback's, so a label this language lacks still shows in English, and a host's own label reads under its
+    /// plain id.
     #[must_use]
     pub fn fill_labels(&self) -> BTreeMap<String, String> {
         let (group, prefix) = split(FILL_LABEL);
         let prefix = prefix.unwrap_or_default();
         let message = self.bundles.last().and_then(|b| b.get_message(group));
         let ids = message.into_iter().flat_map(|m| m.attributes());
-        let ids = ids.filter_map(|a| a.id().strip_prefix(prefix).map(str::to_owned));
+        let ids = ids.filter_map(|a| a.id().strip_prefix(prefix));
+        let ids = ids
+            .filter(|id| HostOs::owner(id).is_none())
+            .map(str::to_owned);
         ids.map(|id| {
             let text = self.fill_label(&id);
             (id, text)

@@ -6,6 +6,7 @@ mod props;
 use crate::app::keeper;
 use crate::logs::lines_of;
 use crate::{DPI, Rig, main_screen};
+use kx_module_api::HostOs;
 use kx_module_api::ports::{
     AssistChanged, AssistNote, GrabState, Point, PointerMoved, Rect, Screen,
 };
@@ -68,7 +69,7 @@ fn the_state_starts_off_with_nothing_shown_and_the_usual_pointer() {
     let rig = Rig::new();
     let want = json!({
         "live": false, "rclick": false, "grab": "off", "mode": null, "scroll": null,
-        "point": null, "ring": null, "burst": null,
+        "point": null, "ring": null, "burst": null, "badge": true,
         "pointerPx": SysLook::POINTER_PX, "pointerBase": SysLook::POINTER_PX, "area": null, "seq": 0
     });
     assert_eq!(state(&rig), want);
@@ -255,7 +256,7 @@ fn a_hold_or_a_fire_with_no_mode_on_shows_nothing() {
 #[test]
 fn a_wake_qml_never_read_goes_to_the_next_waker() {
     let rig = Rig::new();
-    let (hub, _requests) = Hub::new(rig.ports()).unwrap();
+    let (hub, _requests) = Hub::new(rig.ports(), HostOs::Windows).unwrap();
     let bus = Bus::new(Arc::new(FakeCore::default()));
     let _subs = hub.listen(&bus).unwrap();
     bus.publish(&RCLICK).unwrap();

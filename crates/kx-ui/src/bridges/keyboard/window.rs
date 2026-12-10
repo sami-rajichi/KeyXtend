@@ -1,6 +1,8 @@
-//! The keyboard window's own window calls: its cut to the plate, a tip lifted alone, and the no-focus guard.
+//! The keyboard window's own window calls: its cut to the plate, a tip lifted alone, a size button's tip, and the
+//! no-focus guard.
 
 use super::qobject;
+use crate::bridges::qs;
 use crate::geom::Area;
 use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
@@ -25,6 +27,12 @@ impl qobject::Keyboard {
             .hub
             .as_deref()
             .is_some_and(|h| h.lift_alone(&title))
+    }
+
+    pub(super) fn size_tip(&self, name: &QString, size: f64) -> QString {
+        let name = name.to_string();
+        let hub = self.rust().hub.as_deref();
+        qs(&hub.map_or_else(|| name.clone(), |h| h.size_tip(&name, size)))
     }
 
     pub(super) fn guard(self: Pin<&mut Self>, top: &QString) -> bool {

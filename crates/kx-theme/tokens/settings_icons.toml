@@ -1,0 +1,86 @@
+
+# The Settings window (design/settings-scene.js head(), page(), footer() and the row parts); the loader joins this file
+# after snip_icons.toml. The app tile's gear, also drawn at run time as the window's taskbar icon, then the header's
+# grip, Minimise and Close.
+[settings]
+app = "settings-2"
+grip = "grip-horizontal"
+minimise = "minus"
+close = "x"
+# The page's Back and Advanced (.pbtn), the crumb between a page's name and its sub-page's (.cr), and the footer's notes
+# (.note): changes apply at once, a newer version's section reads only, and, after a key, Settings works by clicking.
+back = "arrow-left"
+advanced = "sliders-horizontal"
+crumb = "chevron-right"
+applies = "check"
+newer = "lock"
+click_only = "mouse-pointer-click"
+# The pager's and a choice's chevrons (.pgb), a stepper's minus and plus, and the keycap of a row that opens a sub-page
+# (.go).
+previous = "chevron-left"
+next = "chevron-right"
+minus = "minus"
+plus = "plus"
+go = "chevron-right"
+# The chosen card's check (.chk).
+chosen = "check"
+# Arrange shortcuts' Clear and Save order, and its saved line (.intro.ok); the mock-up's circle-check is not bundled, so
+# the check stands in for it.
+clear = "eraser"
+save = "check"
+saved = "check"
+
+# Each section's icon on the rail and the page's heading, by id (settings-data.js FEATS).
+[settings.sections]
+look = "palette"
+sounds = "volume-2"
+keyboard = "keyboard"
+languages = "languages"
+mouse = "mouse-pointer-click"
+scroll = "mouse"
+predict = "text-cursor-input"
+clipboard = "clipboard-list"
+quickfill = "key-round"
+selection = "text-select"
+voice = "mic"
+snip = "scissors"
+system = "blocks"
+
+# A button row's keycap, by its act: putting the size back, the settings folder, and the panels it opens (.go).
+[settings.acts]
+reset_size = "rotate-ccw"
+backup = "arrow-up-right"
+voice_panel = "arrow-up-right"
+snip_panel = "arrow-up-right"
+settings_folder = "folder-open"
+
+# The lists (settings-pages.js appsView, appsAddView, emailsView, lineView): an app whose window shows no icon of its
+# own, an ending's tile, a ticked row's check, Remove, Add and Cancel; the typed line's check as it passes and as it
+# fails, and its hint's keyboard. The mock-up's circle-check is not bundled, so the check stands in as it passes.
+[settings.lists]
+app = "app-window"
+ending = "at-sign"
+ticked = "check"
+remove = "trash-2"
+add = "plus"
+cancel = "x"
+ok = "check"
+bad = "circle-alert"
+typed = "keyboard"
+# A feature's status (featuresView .stat) while it is not running and while it starts again, its loader turning as
+# `[moves] spin` says, and Try again (.rst).
+waiting = "circle-alert"
+starting = "loader-circle"
+retry = "rotate-ccw"
+
+# Each feature's tile on Features on or off, by its module's id (settings-data.js FEATURE_SW).
+[settings.features]
+mouse = "mouse-pointer-click"
+scroll = "mouse"
+predict = "text-cursor-input"
+clipboard = "clipboard-list"
+vault = "key-round"
+selection = "text-select"
+voice = "mic"
+snip = "scissors"
+power = "power"

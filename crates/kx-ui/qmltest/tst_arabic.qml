@@ -5,6 +5,7 @@ import QtQuick
 import QtTest
 import "../qml"
 import "fixtures/face.js" as Face
+import "board.js" as Board
 import "fixtures/ui-ar.js" as Ar
 import "fixtures/assets.js" as Assets
 import "../../kx-theme/fixtures/look-native-light.js" as N
@@ -23,7 +24,8 @@ Item {
         bar: id => id,
         dpad: id => id,
         uid: (group, id) => group + "." + id,
-        space: parts => parts.join(" · ")
+        space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(Ar)
     })
     // The Arabic states that show marks: with Shift and with AltGr latched.
     readonly property var states: [Face.states["ar-shift"], Face.states["ar-altgr"]]

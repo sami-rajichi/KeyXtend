@@ -79,7 +79,7 @@ Item {
         function app() {
             const a = createTemporaryObject(appC, root);
             tryVerify(() => a.face.visible, 2000, "the keyboard shows");
-            waitForRendering(a.face.contentItem);
+            verify(waitForPolish(a.face), "laid out");
             return a;
         }
         // Doubles window `w`'s scale; the pop-up spots answer `spot` in physical pixels from then on.

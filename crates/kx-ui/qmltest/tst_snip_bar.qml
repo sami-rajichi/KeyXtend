@@ -35,7 +35,7 @@ Item {
             const look = lk || N.lk;
             const aims = [];
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: look, res: Kit.resOf(look, tag || "en"), aim: () => aims.push(true)
+                snip: snip, tips: Kit.tips, lk: look, res: Kit.resOf(look, tag || "en"), aim: () => aims.push(true)
             });
             snip.page = Kit.view(name);
             tryVerify(() => app.shown === app.stage, 2000, "the stage shows");
@@ -108,7 +108,7 @@ Item {
                 const s = make(name);
                 const bar = s.app.bar.bar;
                 tryVerify(() => bar.visible);
-                waitForRendering(bar.contentItem);
+                verify(waitForPolish(bar), "laid out");
                 for (const id of ["video-region", "video-full"]) {
                     const k = Kit.button(bar, id);
                     compare(k.Accessible.description, Kit.text("en", why), id);
@@ -132,7 +132,7 @@ Item {
             }
             const bar = make("region", "en", H.lk).app.bar.bar;
             tryVerify(() => bar.visible);
-            waitForRendering(bar.contentItem);
+            verify(waitForPolish(bar), "laid out");
             const video = Kit.button(bar, "video-region");
             mousePress(video);
             verify(video.down, "held down");
@@ -144,7 +144,7 @@ Item {
             const s = make("region");
             const bar = s.app.bar.bar;
             tryVerify(() => bar.visible);
-            waitForRendering(bar.contentItem);
+            verify(waitForPolish(bar), "laid out");
             mouseClick(Kit.button(bar, "window"));
             compare(s.aims.length, 1, "the press aims the letters at Snip");
             compare(s.snip.heard("act"), [{ act: "bar", id: "window", arg: 0, round: Snip.views.region.round }]);

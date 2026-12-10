@@ -30,7 +30,7 @@ The layouts module: it reads the keyboard layouts installed in the OS and provid
 
 | Key | Default | Meaning |
 |---|---|---|
-| `short` | `{ ar = "ع" }` | What the language key shows for a language, by its ISO 639 code (one that `kx_module_api::ports::fits_iso` takes, so no reserved device name); a language not listed shows its code in capitals. A short name may not be blank, and holds at most `MAX_SHORT_CHARS` characters so it fits on the key. A user's map replaces the default one. |
+| `short` | `{ ar = "ع" }` | What the language key shows for a language, by its ISO 639 code (one that `kx_module_api::ports::fits_iso` takes, so no reserved device name); a language not listed shows its code in capitals. Each name loses its hidden marks (ADR-0022) and holds at most `MAX_SHORT_LETTERS` letters so it fits on the key, a letter's harakat counting with it. At each start a bad entry (another key, a blank name, or one too long) drops alone, and one warning names its code, never its name. A user's map replaces the default one. |
 
 The defaults live only in `defaults.toml`. The space bar's joiner is not a setting: the UI joins the name parts with a translated text.
 
@@ -40,4 +40,4 @@ The defaults live only in `defaults.toml`. The space bar's joiner is not a setti
 
 ## Security
 
-See `docs/security/kx-mod-layouts.md`. The module never logs, and it holds no typed text: only what keys type in each layout and the language names.
+See `docs/security/kx-mod-layouts.md`. At start it logs one warning naming the short names it dropped, by code only; it holds no typed text, only what keys type in each layout and the language names.

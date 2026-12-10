@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{AppRef, ClipKind, Pixels, RGBA_BYTES};
+use kx_module_api::text::fold_any;
 use kx_platform_fake::FakeShelf;
 use proptest::collection::vec;
 use proptest::option;
@@ -89,7 +90,8 @@ fn built((ids, texts, sizes): (Ids, Texts, Sizes)) -> Entry {
         stored,
         shown,
         title: Redacted::new(title),
-        search: Redacted::new(search),
+        // Search text is always folded, as `Entry::new` makes it.
+        search: Redacted::new(fold_any(&search)),
         hash,
         parts,
         thumb,

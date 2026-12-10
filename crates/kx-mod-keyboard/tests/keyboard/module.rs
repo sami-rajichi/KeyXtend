@@ -18,8 +18,8 @@ use kx_module_api::ports::{
     KeyboardFaceKey, LayoutsKey, PasteAsk, Scan, ShortcutsKey, SnipLit, TextRoute, TypeWord,
 };
 use kx_module_api::{
-    Bus, Capability, Event, EventError, Module, ModuleCx, ModuleError, Redacted, ServiceError,
-    ServiceKey, SettingsError,
+    Bus, Capability, Event, EventError, HostOs, Module, ModuleCx, ModuleError, Redacted,
+    ServiceError, ServiceKey, SettingsError,
 };
 use kx_platform_fake::Stroke;
 use std::sync::Arc;
@@ -32,7 +32,7 @@ fn all() -> Vec<Capability> {
 }
 
 fn start(host: &mut FakeHost) -> Result<(), ModuleError> {
-    KeyboardModule::default().start(&mut ModuleCx::new(host))
+    KeyboardModule::new(HostOs::Windows).start(&mut ModuleCx::new(host))
 }
 
 #[test]

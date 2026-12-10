@@ -142,7 +142,13 @@ fn number(t: &I18n, unit: OptionUnit, value: u32, auto: Option<u32>) -> String {
         None => {}
     }
     match unit {
-        OptionUnit::Count => value.to_string(),
+        // Settings' own units read bare here too: the Voice panel's options use none of them, and Settings texts them.
+        OptionUnit::Count
+        | OptionUnit::Percent
+        | OptionUnit::FactorAsPercent
+        | OptionUnit::Days
+        | OptionUnit::Hours
+        | OptionUnit::Pixels => value.to_string(),
         OptionUnit::Seconds => t.counted(VOICE_SECONDS, n(value)),
         // Whole seconds take their plural form, as `done_ms` steps by a second.
         OptionUnit::MsAsSeconds if value.is_multiple_of(MS_PER_S) => {

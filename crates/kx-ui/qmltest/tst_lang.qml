@@ -23,7 +23,8 @@ Item {
         bar: id => id,
         dpad: id => id,
         uid: (group, id) => group + "." + id,
-        space: parts => parts.join(" · ")
+        space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En)
     })
 
     Component { id: uiC; FakeUi {} }
@@ -72,6 +73,13 @@ Item {
         function pageNumber(list) {
             return Board.all(list.contentItem, o => o.Accessible.role === Accessible.StaticText && !o.Accessible.ignored)[0];
         }
+        // Opens `list` and waits until its pop-in rests and it is laid out: the pop-in moves and scales the box, so a
+        // place read during it is off by the rise.
+        function opened(list) {
+            list.open();
+            tryVerify(() => list.body.y === 0 && list.body.scale === 1 && list.body.opacity === 1, 2000, "the pop-in rests");
+            verify(waitForPolish(list), "laid out");
+        }
 
         function test_the_list_pages_five_rows_and_shows_the_page_of_the_highlight() {
             compare(En.settings.pageRows, 5, "the [ui] page_rows default");
@@ -93,8 +101,7 @@ Item {
             const v = view(7, 0, 0, 2);
             v.rows[1] = { short: "ع", name: ["العربية", "Arabic 101"], rtl: true, arabic: true, current: false, icon: null };
             const list = makeList(v, ar);
-            list.open();
-            waitForRendering(list.contentItem);
+            opened(list);
             const back = button(list.contentItem, Ar.texts["page.back"]);
             const row = rowsOf(list)[0];
             const [pagerX, rowX] = [back, row].map(o => o.mapToItem(list.contentItem, 0, 0).x);
@@ -112,8 +119,7 @@ Item {
         function test_a_pager_taller_than_its_rows_stays_inside_the_box() {
             const ui = createTemporaryObject(uiC, root);
             const list = createTemporaryObject(listC, root, { ui: ui, lk: N.lk, res: root.res, s: 1, view: view(7, 0, 0, 4), rows: 2, title: "list" });
-            list.open();
-            waitForRendering(list.contentItem);
+            opened(list);
             const back = button(list.contentItem, En.texts["page.back"]);
             const on = button(list.contentItem, En.texts["page.on"]);
             verify(back.mapToItem(list.contentItem, 0, 0).y >= 0, "the top button shows");
@@ -137,8 +143,7 @@ Item {
             const v = view(7, 0, 1, 2);
             v.page.back = false;
             const list = makeList(v);
-            list.open();
-            waitForRendering(list.contentItem);
+            opened(list);
             compare(rowsOf(list).map(r => r.row.short), ["L5", "L6"], "the second page, whatever the highlight");
             compare(pageNumber(list).text, list.ui.pageText(2, 2));
             verify(!button(list.contentItem, En.texts["page.back"]).enabled, "the keyboard says no page lies back");
@@ -149,8 +154,7 @@ Item {
             const list = makeList(view(7, 6, 1, 2));
             const pick = createTemporaryObject(spyC, root, { target: list, signalName: "pick" });
             const page = createTemporaryObject(spyC, root, { target: list, signalName: "page" });
-            list.open();
-            waitForRendering(list.contentItem);
+            opened(list);
             mouseClick(rowsOf(list)[1]);
             compare(pick.signalArguments[0][0], 6, "counted over the whole list");
             verify(!button(list.contentItem, En.texts["page.on"]).enabled, "readers hear there is no next page");
@@ -165,8 +169,7 @@ Item {
             const list = makeList(view(3, 0));
             const spy = createTemporaryObject(spyC, root, { target: list, signalName: "touched" });
             const pick = createTemporaryObject(spyC, root, { target: list, signalName: "pick" });
-            list.open();
-            waitForRendering(list.contentItem);
+            opened(list);
             mouseClick(rowsOf(list)[1]);
             compare(spy.count, 1, "seen, so the tray menu closes");
             compare(pick.signalArguments[0][0], 1, "and the row is still picked");
@@ -177,8 +180,7 @@ Item {
         function test_a_reader_press_or_toggle_picks_a_row() {
             const list = makeList(view(3, 0));
             const pick = createTemporaryObject(spyC, root, { target: list, signalName: "pick" });
-            list.open();
-            waitForRendering(list.contentItem);
+            opened(list);
             rowsOf(list)[1].Accessible.pressAction();
             rowsOf(list)[2].Accessible.toggleAction();
             compare(pick.signalArguments.map(a => a[0]), [1, 2], "press and toggle each pick their row");
@@ -224,7 +226,7 @@ Item {
             const kb = createTemporaryObject(kbC, root, { board: board, state: Face.states.list });
             const win = createTemporaryObject(winC, root, { ui: ui, keyboard: kb });
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             for (const id of ["up", "down", "left", "right", "enter", "esc"])
                 mouseClick(button(win.contentItem, En.texts["key." + id]));
             // A character key types as usual, by its press and let-go: the key at US "q" in this French state.
@@ -235,7 +237,7 @@ Item {
             const panel = [...win.data].find(o => o.item && o.item.win === win).item;
             const list = [...panel.data].find(o => o.view !== undefined);
             tryVerify(() => list.visible && panel.visible, 2000, "the list and its shadow show");
-            waitForRendering(list.contentItem);
+            verify(waitForPolish(list), "laid out");
             mouseClick(rowsOf(list)[0]);
             verify(kb.calls.some(c => c.startsWith("langPick")), kb.calls.join());
             const placed = () => ui.calls.filter(c => c === "popAt over left").length;

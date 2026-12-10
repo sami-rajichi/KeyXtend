@@ -1,7 +1,8 @@
 //! The tray side of the hub: the icon's picture and tooltip, its clicks, which reach the UI as wakes, and the menu's
-//! Dictation and Snip rows.
+//! Dictation, Snip and Settings rows.
 
 use super::aside::Way;
+use super::settings::SettingsWake;
 use super::{Hub, Mode, Wake};
 use crate::i18n::keys::WINDOW_KEYBOARD;
 use kx_module_api::ports::{SnipClick, VoiceOpen};
@@ -52,10 +53,15 @@ impl Hub {
     /// The tray menu's Dictation row: a hidden or minimised keyboard shows first, then the Voice panel opens (P11
     /// design, edge 41). Call it on the Qt thread.
     pub fn voice_open(&self) {
+        self.show_first();
+        self.voice_send(&VoiceOpen);
+    }
+
+    /// A closed or minimised keyboard shows, never taking the focus, so a panel drawn by it shows too.
+    pub(super) fn show_first(&self) {
         if self.mode() != Mode::Shown {
             self.wake_or_wait(Wake::Show);
         }
-        self.voice_send(&VoiceOpen);
     }
 
     /// The tray menu's Snip row: a closed or minimised keyboard shows first, unless a capture hides it, then the Snip
@@ -66,6 +72,12 @@ impl Hub {
             self.wake_or_wait(Wake::Show);
         }
         self.snip_now(SnipClick::Open);
+    }
+
+    /// The tray menu's Settings row and the gear key: the Settings window opens, or comes forward when it shows (edges
+    /// 8 and 9). The keyboard stays as it is, so the tray reaches Settings while the side block is hidden.
+    pub fn settings_ask(&self) {
+        self.settings_call(SettingsWake::Open);
     }
 
     /// Removes the tray icon for good, so no dead icon stays in the taskbar; call it before the app ends.

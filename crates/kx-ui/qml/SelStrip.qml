@@ -20,7 +20,7 @@ Glow {
     transientParent: null
     lk: face.lk
     res: face.res
-    box: Qt.rect(chips.x, chips.y, chips.width, chips.height)
+    box: Qt.rect(chips.x + chips.plate.x, chips.y + chips.plate.y, chips.plate.width, chips.plate.height)
     radius: face.lk ? face.lk.look.window_radius_px : 0
     follow: chips.body
 
@@ -55,6 +55,9 @@ Glow {
         ar: !!sel.face.tongue && !!sel.face.tongue.rtl
         clear: () => JSON.parse(sel.kept)
         logical: (x, y) => sel.face.spots.logical(x, y)
+        lift: t => sel.app.keyboard.liftAlone(t)
+        tipMs: sel.face.cfg ? sel.face.cfg.tipMs : 0
+        tips: sel.face.cfg ? sel.face.cfg.tips : false
         onShowing: on => sel.app.shadow(sel, on, chips)
         onTouched: sel.app.menu.shut()
     }

@@ -3,6 +3,7 @@
 
 mod asks;
 mod chip;
+mod room;
 // It uses `crate::sound`'s helpers, which need `qt`'s sound table.
 #[cfg(feature = "qt")]
 mod sounds;

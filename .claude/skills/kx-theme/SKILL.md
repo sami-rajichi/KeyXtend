@@ -7,9 +7,10 @@ description: Use when adding or changing a KeyXtend keyboard theme or any colour
 
 - Tokens live in `crates/kx-theme/tokens/`, compiled in and checked by the `kx-theme` crate (ADR-0016):
   - the `themes/` folder: each theme's colours for light and dark, fonts and shape, a file per theme (`native.toml`, `et66.toml`, `dolch.toml`) after `common.toml`;
-  - `shape.toml`: sizes all themes share;
+  - `shape.toml`: sizes all themes share, joined with `panels.toml`, `snip.toml` and `settings.toml`;
   - `motion.toml`: each animation's length and curve, plus the reduced set;
-  - `icons.toml`: the icon each part shows (Lucide files in `assets/icons/lucide/`);
+  - `icons.toml`: the icon each part shows (Lucide files in `assets/icons/lucide/`), joined with `panels_icons.toml`,
+    `snip_icons.toml` and `settings_icons.toml`;
   - `sounds.toml`: the sound format, how the speaker plays, and each event's files (in `assets/sounds/`);
   - `font_files.toml`: each bundled font family's files (in `assets/fonts/`, ADR-0021).
 - The reference values are in `design/keyboard-style-lab.html`, in the CSS blocks `[data-style=...][data-mode=...]`. Cite the mock-up line in the token's comment.

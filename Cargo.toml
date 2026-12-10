@@ -141,6 +141,11 @@ apart = [
     { package = "keyxtend-worker", module = "src/record", banned = ["kx-platform-net", "transcribe-cpp"] },
     { package = "keyxtend-worker", module = "src/pick", banned = ["kx-platform-net", "cpal", "transcribe-cpp"] },
 ]
+# User texts (tidy F6, ADR-0065): every `.ftl` file under a folder named `i18n`. No message, term or attribute text names
+# a system below unless its key ends in that system's suffix, as a per-host text does; comments are not user texts.
+text_dir = "i18n"
+text_ext = "ftl"
+host_words = [{ word = "Windows", suffix = "-windows" }]
 
 [workspace.metadata.dco]
 # Commit trailer that counts as a sign-off.

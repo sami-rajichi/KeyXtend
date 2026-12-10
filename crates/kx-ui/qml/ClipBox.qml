@@ -224,15 +224,15 @@ Window {
             onTouched: box.touched()
             onAlone: box.aiming()
         }
-        // Hidden lines laid out as the rows' labels are, which round each line up, so a row always fits them.
-        Label {
+        // Hidden lines laid out as each row's title and meta lines, which round each line up, so a row fits them.
+        LongLabel {
             id: latinLine
             visible: false
             text: " "
             font.family: box.res.fam.latin
             font.pixelSize: box.pn.row_text_px[0] * box.s
         }
-        Label {
+        LongLabel {
             id: arabicLine
             visible: false
             text: " "

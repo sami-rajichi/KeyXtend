@@ -1,10 +1,14 @@
 use super::*;
 use kx_platform_fake::FakeInstance;
 
-/// Three tries, 7 ms apart.
+mod ending;
+
+/// Three tries, 7 ms apart, with no wait for an ending copy.
 const REACH: Reach = Reach {
     tries: 3,
     wait: Duration::from_millis(7),
+    ending: Duration::ZERO,
+    kill_wait: Duration::from_millis(5),
 };
 
 /// Starts a copy in `session` that never waits; it records each pause instead.
@@ -17,7 +21,7 @@ fn the_first_copy_runs_and_holds_the_session() {
     let session = FakeInstance::new();
     let mut pauses = Vec::new();
     let first = run(&session, Command::Show, &mut pauses);
-    assert!(matches!(first, Start::Run(_)));
+    assert!(matches!(first, Start::Run { ended: false, .. }));
     assert!(session.claim().is_err(), "the session is held");
     assert!(pauses.is_empty());
 }
@@ -46,6 +50,7 @@ fn a_later_copy_hands_its_command_over_and_ends() {
         assert!(pauses.is_empty(), "the first try reached it");
     }
     assert_eq!(session.sent(), [Command::Show, Command::Quit]);
+    assert_eq!(session.ends(), 0, "a listening copy is never ended");
 }
 
 #[test]
@@ -57,6 +62,7 @@ fn a_copy_that_never_listens_is_tried_then_given_up() {
     assert!(matches!(later, Start::Unanswered(UiError::NoWindow)));
     assert_eq!(pauses, [REACH.wait; 2], "a pause between each two tries");
     assert!(session.sent().is_empty());
+    assert_eq!(session.ends(), 0, "not quitting, so not ended");
 }
 
 #[test]
@@ -79,6 +85,9 @@ fn the_reach_follows_the_ui_defaults() {
     let reach = Reach::of(&settings);
     assert_eq!(reach.tries, settings.send_tries);
     assert_eq!(reach.wait, Duration::from_millis(settings.send_wait_ms));
+    assert_eq!(reach.ending, Duration::from_millis(settings.end_wait_ms));
+    let kill_wait = Duration::from_millis(settings.kill_wait_ms);
+    assert_eq!(reach.kill_wait, kill_wait);
 }
 
 #[test]
@@ -88,7 +97,10 @@ fn a_copy_that_quits_during_the_tries_leaves_the_session_to_this_one() {
     let later = start(&session.clone(), Command::Show, REACH, |_| {
         drop(held.take());
     });
-    assert!(matches!(later, Start::Run(_)), "this copy runs instead");
+    assert!(
+        matches!(later, Start::Run { ended: false, .. }),
+        "this copy runs"
+    );
     assert!(session.sent().is_empty());
 }
 
@@ -110,9 +122,12 @@ fn file(ui: &str) -> toml::Table {
 
 #[test]
 fn the_reach_follows_the_users_file() {
-    let reach = Reach::from_file(Some(&file("send_tries = 3\nsend_wait_ms = 40"))).unwrap();
+    let ui = "send_tries = 3\nsend_wait_ms = 40\nend_wait_ms = 400\nkill_wait_ms = 30";
+    let reach = Reach::from_file(Some(&file(ui))).unwrap();
     assert_eq!(reach.tries, 3);
     assert_eq!(reach.wait, Duration::from_millis(40));
+    assert_eq!(reach.ending, Duration::from_millis(400));
+    assert_eq!(reach.kill_wait, Duration::from_millis(30));
 }
 
 #[test]
@@ -122,6 +137,8 @@ fn a_bad_or_missing_ui_section_gives_the_defaults() {
         None,
         Some(file("send_tries = 0")),
         Some(file("send_wait_ms = \"x\"")),
+        Some(file("end_wait_ms = -1")),
+        Some(file("kill_wait_ms = 0")),
         Some(toml::Table::new()),
     ] {
         assert_eq!(Reach::from_file(f.as_ref()).unwrap(), defaults, "{f:?}");

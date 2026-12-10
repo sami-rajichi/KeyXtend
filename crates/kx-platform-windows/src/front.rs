@@ -2,7 +2,7 @@
 //! The layout of the app in front comes from `WinLayouts::foreground`, the one reader of it.
 
 #[cfg(windows)]
-pub use os::{app, app_of, focus, focus_of, path_of, thread_layout, window};
+pub use os::{app, app_at, app_of, focus, focus_of, path_of, thread_layout, window};
 
 /// The separators in a Windows program path.
 const PATH_SEPARATORS: [char; 2] = ['\\', '/'];
@@ -35,16 +35,19 @@ mod os {
     use windows::core::PWSTR;
 
     use super::{app_name, number};
+    use crate::window;
 
     /// Longest program path read, in UTF-16 units: Windows' own path limit.
     const PATH_CAP: usize = 32_767;
 
-    /// The window with the keyboard in the app in front; `None` with no app in front.
+    /// The window with the keyboard in the app in front; `None` with no app in front. The window in front is noted
+    /// as the last front window when it is another app's, as the layout reader asks often (ADR-0064).
     #[must_use]
-    #[allow(unsafe_code, reason = "A plain window query.")]
     pub fn focus() -> Option<HWND> {
-        // SAFETY: a plain query; no window in front gives a null window, which `focus_of` refuses.
-        focus_of(unsafe { GetForegroundWindow() })
+        let front = window::foreground();
+        window::note(front);
+        // No window in front gives a null window, which `focus_of` refuses.
+        focus_of(front)
     }
 
     /// The window that gets `window`'s keys: the focus of its input queue, which may sit on another
@@ -91,11 +94,17 @@ mod os {
 
     /// The program file name of the app in front, or `None` when Windows refuses.
     #[must_use]
-    #[allow(unsafe_code, reason = "Plain window and process-id queries.")]
     pub fn app() -> Option<String> {
+        app_at(window::foreground())
+    }
+
+    /// The program file name of `window`'s process, or `None` when Windows refuses.
+    #[must_use]
+    #[allow(unsafe_code, reason = "A plain process-id query.")]
+    pub fn app_at(window: HWND) -> Option<String> {
         let mut pid = 0u32;
-        // SAFETY: plain queries; `pid` is a local that outlives the call.
-        unsafe { GetWindowThreadProcessId(GetForegroundWindow(), Some(&raw mut pid)) };
+        // SAFETY: a plain query; `pid` is a local that outlives the call, and a gone window leaves it 0.
+        unsafe { GetWindowThreadProcessId(window, Some(&raw mut pid)) };
         app_of(pid)
     }
 

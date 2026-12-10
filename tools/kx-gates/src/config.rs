@@ -1,4 +1,4 @@
-//! Loads and checks `kx-gates.toml` and the files each phase adds (`kx-gates-p3.toml` to `kx-gates-p12.toml`);
+//! Loads and checks `kx-gates.toml` and the files each phase adds (`kx-gates-p3.toml` to `kx-gates-p13.toml`);
 //! `cfgfile` finds their folder and `cfgload` reads them.
 #![cfg(windows)]
 
@@ -11,7 +11,7 @@ use crate::boxed::BoxProofs;
 use crate::capture::Capture;
 use crate::cfgfile::{self, FILE, OWN};
 use crate::cfgload;
-use crate::featcfg::{self, EditKeys, G7, G19, G20, G21, G25};
+use crate::featcfg::{self, EditKeys, G19, G20, G21, G25};
 use crate::fit::{self, Fit};
 use crate::g8cfg::G8;
 use crate::g8lit::Osk;
@@ -27,6 +27,7 @@ use crate::p8cfg::{self, G8Clip, G20Product};
 use crate::p9cfg::{self, G23};
 use crate::p10cfg::{self, G19Product};
 use crate::p12cfg::{self, G24};
+use crate::p13cfg::{self, G7, G8Lang, SettingsLook};
 use crate::probecfg::{Probes, Sim};
 use crate::text::Charsets;
 use crate::weakcfg::Weak;
@@ -74,7 +75,7 @@ pub struct GatesConfig {
     pub g12: G12,
     /// Editing shortcuts of the stage-1b probes.
     pub edit_keys: EditKeys,
-    /// G7 settings.
+    /// G7 on the Settings window.
     pub g7: G7,
     /// G19 settings.
     pub g19: G19,
@@ -138,6 +139,10 @@ pub struct GatesConfig {
     pub g20_product: G20Product,
     /// G8's clipboard part.
     pub g8_clip: G8Clip,
+    /// G8's language part.
+    pub g8_lang: G8Lang,
+    /// The Settings window's Look section, where G8 picks themes.
+    pub settings_look: SettingsLook,
     /// Folder the file was read from; relative paths start here.
     #[serde(skip)]
     pub dir: PathBuf,
@@ -268,6 +273,7 @@ pub fn load() -> Result<GatesConfig, String> {
     p9cfg::check(&config)?;
     p10cfg::check(&config)?;
     p12cfg::check(&config)?;
+    p13cfg::check(&config)?;
     config.g22_bench.check()?;
     config.g22_product.check(&config.g22_bench)?;
     config.g22_cloud.check()?;

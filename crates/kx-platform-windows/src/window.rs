@@ -11,11 +11,15 @@
 
 mod band;
 #[cfg(windows)]
+mod cap;
+#[cfg(windows)]
 pub(crate) mod entry;
 #[cfg(windows)]
 mod focus;
 #[cfg(windows)]
 mod guard;
+mod last;
+mod memo;
 #[cfg(windows)]
 mod pages;
 #[cfg(windows)]
@@ -33,9 +37,10 @@ mod watch;
 mod win;
 
 #[cfg(windows)]
-pub use focus::{foreground, give_back};
+pub use focus::{foreground, give_back, last_front, note};
 #[cfg(windows)]
 pub use guard::guarded;
+pub(crate) use last::Traits;
 #[cfg(windows)]
 pub(crate) use pages::{paging, whose};
 #[cfg(windows)]
@@ -43,14 +48,16 @@ pub use shape::shape;
 #[cfg(windows)]
 pub use win::{WinGuard, from_raw, guard_own, is_ours, own_bounds, own_titled, own_windows, title};
 #[cfg(windows)]
-pub(crate) use win::{cloaked, ex_of, on_ours, top_level, visible, window_at};
+pub(crate) use win::{cloaked, ex_of, on_ours, shell, top_level, traits, visible, window_at};
 
 /// `WS_EX_TOPMOST`: above every window that is not topmost.
 const WS_EX_TOPMOST: u32 = 0x0000_0008;
 /// `WS_EX_TRANSPARENT`: clicks go to the window below.
 const WS_EX_TRANSPARENT: u32 = 0x0000_0020;
 /// `WS_EX_TOOLWINDOW`: no taskbar button and no Alt+Tab entry.
-const WS_EX_TOOLWINDOW: u32 = 0x0000_0080;
+pub(crate) const WS_EX_TOOLWINDOW: u32 = 0x0000_0080;
+/// `WS_EX_APPWINDOW`: a taskbar button even for an owned window.
+const WS_EX_APPWINDOW: u32 = 0x0004_0000;
 /// `WS_EX_LAYERED`: needed with `WS_EX_TRANSPARENT` for clicks to pass through.
 const WS_EX_LAYERED: u32 = 0x0008_0000;
 /// `WS_EX_NOACTIVATE`: a click never gives the window the focus.
@@ -115,10 +122,10 @@ fn ours_by(pid: u32, me: u32, console: bool) -> bool {
     pid == me && !console
 }
 
-/// The focus goes back to the noted window only when it still exists, one of ours is in front, and it is
-/// not ours, so we never take the focus from another app.
-fn should_give_back(noted: bool, ours_in_front: bool, noted_ours: bool) -> bool {
-    noted && ours_in_front && !noted_ours
+/// The focus goes back only while one of ours is in front and it is not the one that keeps it, so we never take the
+/// focus from another app, nor from Settings on a guard run (ADR-0064).
+fn should_give_back(ours_in_front: bool, kept_in_front: bool) -> bool {
+    ours_in_front && !kept_in_front
 }
 
 #[cfg(test)]
@@ -225,16 +232,12 @@ mod rules {
     }
 
     #[test]
-    fn the_focus_goes_back_only_from_us_to_another_app() {
-        assert!(should_give_back(true, true, false));
-        assert!(!should_give_back(false, true, false), "no noted window");
+    fn the_focus_goes_back_only_from_ours_and_never_from_the_window_that_keeps_it() {
+        assert!(should_give_back(true, false));
+        assert!(!should_give_back(false, false), "another app is in front");
         assert!(
-            !should_give_back(true, false, false),
-            "another app is in front"
-        );
-        assert!(
-            !should_give_back(true, true, true),
-            "the noted window is ours"
+            !should_give_back(true, true),
+            "Settings keeps it through a guard run"
         );
     }
 }

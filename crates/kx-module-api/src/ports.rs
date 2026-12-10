@@ -1,21 +1,5 @@
 //! Ports: the service traits and plain data types that modules, adapters and the UI talk through.
 
-/// Declares a plain enum with `ALL`, every variant in declaration order, so a variant is listed by being declared.
-macro_rules! listed {
-    ($(#[$meta:meta])* $vis:vis enum $name:ident ($all:literal) { $($(#[$doc:meta])* $variant:ident,)+ }) => {
-        $(#[$meta])*
-        #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-        $vis enum $name {
-            $($(#[$doc])* $variant,)+
-        }
-
-        impl $name {
-            #[doc = $all]
-            pub const ALL: [Self; [$(stringify!($variant)),+].len()] = [$(Self::$variant),+];
-        }
-    };
-}
-
 /// The name of the first of `$value`'s fields outside its range, if any, so a field and the name it is refused by are
 /// written once.
 macro_rules! first_bad {
@@ -38,6 +22,7 @@ mod clip;
 mod clips;
 mod cloud;
 mod code;
+mod desk;
 mod face;
 mod field;
 mod fill;
@@ -94,8 +79,12 @@ pub use cloud::{
     MAX_FIELD_VALUE, MAX_FIXED, MAX_KEY_BYTES, OwnFields,
 };
 pub use code::CodeError;
+pub use desk::{
+    Feature, FeatureState, OwnerSection, SectionState, SettingsDesk, SettingsDeskKey, SettingsOpen,
+};
 pub use face::{
-    FaceAction, FaceError, FaceReply, KeyId, KeyboardFace, KeyboardFaceKey, MAX_PRESETS,
+    FaceAction, FaceError, FaceReply, FaceShortcut, KeyId, KeyboardFace, KeyboardFaceKey,
+    MAX_PRESETS,
 };
 pub use field::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun, FieldWatch,
@@ -103,11 +92,11 @@ pub use field::{
 };
 pub use fill::{
     BackupAsk, BackupSheet, BoxState, EditSheet, EntryKind, EntryRow, EntrySheet, FieldButton,
-    FieldLine, FieldValue, FillAct, FillAsk, FillButton, FillClick, FillClose, FillFilter, FillKey,
-    FillLine, FillLive, FillNames, FillNote, FillOpen, FillPage, FillPanel, FillPart, FillText,
-    FillType, FillTyped, FillView, FolderSheet, FoundRow, Hint, Label, LabelCount, LabelValue,
-    NoteCounts, PageNote, PasswordAsk, PasswordSheet, Pick, PlaceRow, RowButton, Sheet, Spot,
-    Typing, VaultEmails,
+    FieldLine, FieldValue, FillAct, FillAsk, FillBackup, FillButton, FillClick, FillClose,
+    FillFilter, FillKey, FillLine, FillLive, FillNames, FillNote, FillOpen, FillPage, FillPanel,
+    FillPart, FillText, FillType, FillTyped, FillView, FolderSheet, FoundRow, Hint, Label,
+    LabelCount, LabelValue, NoteCounts, PageNote, PasswordAsk, PasswordSheet, Pick, PlaceRow,
+    RowButton, Sheet, Spot, Typing, VaultEmails,
 };
 pub use geom::{BASE_DPI, Corner, Point, Rect, Screen, Strip, anchor, physical};
 pub use input::{InjectError, InputInjector, InputInjectorKey, Scan, TextRoute};
@@ -154,7 +143,7 @@ pub use session::{SessionError, SessionNote, SessionRun, SessionWatch, SessionWa
 pub use shelf::{Room, SealedShelf, SealedShelfKey, VoiceShelfKey};
 pub use shortcut::{
     COPY_ID, COPY_TERM_ID, CUT_ID, KeyName, MAX_ID_LEN, PASTE_ID, PASTE_TERM_ID, ShortcutError,
-    ShortcutId, ShortcutInfo, Shortcuts, ShortcutsKey, Step,
+    ShortcutId, ShortcutInfo, Shortcuts, ShortcutsKey, Step, arrange,
 };
 pub use snip::{
     AskError, AskKey, BGRX_BYTES, BarKey, CaptureSheet, CloseAsk, Countdown, Crop, CropFrame,
@@ -188,8 +177,9 @@ pub use voice::{
     VoicePage, VoicePanel, VoiceSheet, VoiceTab, VoiceText, VoiceView,
 };
 pub use words::{
-    AimedLine, Chip, ChipKind, ChipPicked, Lane, ListPage, PanelPressesWanted, Piece, PressAsker,
-    PressesAsk, PressesWanted, Suggested, TypeWord, Typed, TypingMode, TypingModeAsk, WordsAsk,
+    AimedLine, CHIPS_KEY, Chip, ChipKind, ChipPicked, ChipRoom, ChipRoomAsk, Lane, ListPage,
+    PanelPressesWanted, Piece, PressAsker, PressesAsk, PressesWanted, Suggested, TypeWord, Typed,
+    TypingMode, TypingModeAsk, WordsAsk, lane_room,
 };
 
 use crate::Redacted;

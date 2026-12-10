@@ -43,6 +43,7 @@ fn the_shipped_table_holds_google_as_agreed() {
         ("fil", "tl"),
         ("nb", "no"),
         ("nn", "no"),
+        ("zh", "zh-CN"),
         ("zh-HK", "zh-TW"),
         ("zh-Hans", "zh-CN"),
         ("zh-Hant", "zh-TW"),

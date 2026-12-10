@@ -1,10 +1,14 @@
 use super::*;
 use kx_module_api::parse_as;
+use kx_platform::ui::BackdropKind;
 use kx_theme::contrast::{MAX_CONTRAST, WCAG_AA};
 use toml::{Table, Value};
 
+mod give;
+mod page;
 mod pool;
 mod sound;
+mod window;
 
 /// The defaults with `key` set to `value`.
 fn with(key: &str, value: impl Into<Value>) -> Table {
@@ -33,6 +37,7 @@ fn the_defaults_are_the_plan_v1_values() {
     assert_eq!(s.tray_grace_ms, 500);
     assert_eq!((s.guard_tries, s.page_rows), (10, 5));
     assert_eq!((s.send_tries, s.send_wait_ms), (10, 100));
+    assert_eq!((s.end_wait_ms, s.kill_wait_ms), (10_000, 2_000));
     assert_eq!((s.device_rebuilds, s.device_retry_ms), (3, 500));
     assert!((s.min_contrast - WCAG_AA).abs() < f32::EPSILON);
     assert_eq!(SPEC.version, 1);
@@ -100,6 +105,7 @@ fn zero_timings_and_rows_are_refused() {
         "guard_tries",
         "send_tries",
         "send_wait_ms",
+        "kill_wait_ms",
         "page_rows",
     ] {
         assert!(invalid(&with(key, 0)), "{key}");
@@ -125,6 +131,7 @@ fn timings_and_rows_past_their_range_are_refused() {
         past(u64::from(*SEND_TRIES.end()))
     )));
     assert!(invalid(&with("send_wait_ms", past(*SEND_WAIT_MS.end()))));
+    assert!(invalid(&with("kill_wait_ms", past(*KILL_WAIT_MS.end()))));
     let rows = u64::try_from(*PAGE_ROWS.end()).unwrap();
     assert!(invalid(&with("page_rows", past(rows))));
     let top = i64::try_from(*TIP_MS.end()).unwrap();
@@ -132,15 +139,17 @@ fn timings_and_rows_past_their_range_are_refused() {
 }
 
 #[test]
-fn the_tray_grace_may_be_off_but_not_past_its_range() {
-    assert_eq!(validate_as::<UiSettings>(&with("tray_grace_ms", 0)), Ok(()));
-    let end = i64::try_from(*TRAY_GRACE_MS.end()).unwrap();
-    assert_eq!(
-        validate_as::<UiSettings>(&with("tray_grace_ms", end)),
-        Ok(())
-    );
-    assert!(invalid(&with("tray_grace_ms", end + 1)));
-    assert!(unparsed(&with("tray_grace_ms", -1)));
+fn the_tray_grace_and_end_wait_may_be_off_but_not_past_their_range() {
+    for (key, range) in [
+        ("tray_grace_ms", &TRAY_GRACE_MS),
+        ("end_wait_ms", &END_WAIT_MS),
+    ] {
+        assert_eq!(validate_as::<UiSettings>(&with(key, 0)), Ok(()), "{key}");
+        let end = i64::try_from(*range.end()).unwrap();
+        assert_eq!(validate_as::<UiSettings>(&with(key, end)), Ok(()), "{key}");
+        assert!(invalid(&with(key, end + 1)), "{key}");
+        assert!(unparsed(&with(key, -1)), "{key}");
+    }
 }
 
 #[test]

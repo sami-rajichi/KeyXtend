@@ -1,12 +1,13 @@
 //! Snip's grants (ADR-0056 decision 10, ADR-0057 decision 5, ADR-0058): its feature is a default and the build ships
 //! it, the keyboard and the ui hold `Snip` as an event gate only, the module alone holds `ScreenCapture`, `SaveFile`
 //! and `Microphone` and asks for the freeze, the recorder, the microphone's passes, the Snips folder, the dialogs and
-//! the player, each port reaches the module alone but the player, which voice may reach too, and, handed by the app,
-//! the module alone gets it, in either run.
+//! the player, each port reaches the module alone but the player, which every `OpenFolder` holder may reach, and,
+//! handed by the app, the module alone gets it, in either run.
 
+use super::folder::OPENERS;
 use super::voice::held;
 use super::{asking, defaults, features, holders, reached};
-use crate::rig::{APP, OS, Rig};
+use crate::rig::{APP, Rig};
 use keyxtend::boot::{Services, modules};
 use keyxtend::hidden::Run;
 use keyxtend::snip::Ports;
@@ -30,7 +31,7 @@ fn snip() -> BTreeSet<ModuleId> {
 #[test]
 fn mod_snip_is_a_default_feature_and_the_default_build_ships_it() {
     assert!(defaults(&features()).contains(&SNIP_FEATURE));
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     assert!(shipped.iter().any(|m| m.manifest().id == kx_mod_snip::ID));
 }
 
@@ -63,7 +64,7 @@ fn only_snip_asks_for_its_ports() {
 }
 
 #[test]
-fn each_snip_port_reaches_snip_alone_but_the_player_which_voice_may_reach_and_never_asks_for() {
+fn each_snip_port_reaches_snip_alone_but_the_player_which_the_folder_openers_may_reach() {
     let rig = Rig::new();
     let ports = rig.snip.ports(&Run::Normal);
     let passes: Arc<dyn MicPasses> = Arc::new(ports.seal.clone());
@@ -77,9 +78,9 @@ fn each_snip_port_reaches_snip_alone_but_the_player_which_voice_may_reach_and_ne
     assert_eq!(passes, snip(), "Microphone: ADR-0058 decision 2");
     let dialogs = reached::<FileAskKey>(&rig, &ports.dialogs);
     assert_eq!(dialogs, snip(), "SaveFile");
-    let both = BTreeSet::from([kx_mod_voice::ID, kx_mod_snip::ID]);
     let player = reached::<MediaOpenKey>(&rig, &ports.player);
-    assert_eq!(player, both, "OpenFolder: ADR-0058 decision 3");
+    let openers = BTreeSet::from(OPENERS);
+    assert_eq!(player, openers, "OpenFolder: ADR-0058 decision 3, P13");
 }
 
 /// The holders of the port `pick` names among `run`'s Snip ports, beyond its own, once the app started, then once it

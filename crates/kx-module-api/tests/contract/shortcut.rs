@@ -18,6 +18,7 @@ static KEYBOARD: Manifest = Manifest {
     provides: &[],
     capabilities: &[InjectInput, Scroll],
     settings: None,
+    essential: false,
 };
 
 /// Left Ctrl, latched around a send.

@@ -83,7 +83,24 @@ var texts = {
           "US"
         ],
         "state": "en",
-        "text": "English · US"
+        "text": "English · US",
+        "view": {
+          "pieces": [
+            {
+              "ar": false,
+              "text": "English"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "US"
+            }
+          ],
+          "rtl": true
+        }
       },
       {
         "parts": [
@@ -91,7 +108,24 @@ var texts = {
           "French (Legacy, AZERTY)"
         ],
         "state": "fr",
-        "text": "français · French (Legacy, AZERTY)"
+        "text": "français · French (Legacy, AZERTY)",
+        "view": {
+          "pieces": [
+            {
+              "ar": false,
+              "text": "français"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "French (Legacy, AZERTY)"
+            }
+          ],
+          "rtl": true
+        }
       },
       {
         "parts": [
@@ -99,7 +133,24 @@ var texts = {
           "Arabic (102) AZERTY"
         ],
         "state": "ar",
-        "text": "العربية · Arabic (102) AZERTY"
+        "text": "العربية · Arabic (102) AZERTY",
+        "view": {
+          "pieces": [
+            {
+              "ar": true,
+              "text": "العربية"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "Arabic (102) AZERTY"
+            }
+          ],
+          "rtl": true
+        }
       }
     ],
     "tips": [
@@ -142,7 +193,24 @@ var texts = {
           "US"
         ],
         "state": "en",
-        "text": "English · US"
+        "text": "English · US",
+        "view": {
+          "pieces": [
+            {
+              "ar": false,
+              "text": "English"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "US"
+            }
+          ],
+          "rtl": false
+        }
       },
       {
         "parts": [
@@ -150,7 +218,24 @@ var texts = {
           "French (Legacy, AZERTY)"
         ],
         "state": "fr",
-        "text": "français · French (Legacy, AZERTY)"
+        "text": "français · French (Legacy, AZERTY)",
+        "view": {
+          "pieces": [
+            {
+              "ar": false,
+              "text": "français"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "French (Legacy, AZERTY)"
+            }
+          ],
+          "rtl": false
+        }
       },
       {
         "parts": [
@@ -158,7 +243,24 @@ var texts = {
           "Arabic (102) AZERTY"
         ],
         "state": "ar",
-        "text": "العربية · Arabic (102) AZERTY"
+        "text": "العربية · Arabic (102) AZERTY",
+        "view": {
+          "pieces": [
+            {
+              "ar": true,
+              "text": "العربية"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "Arabic (102) AZERTY"
+            }
+          ],
+          "rtl": false
+        }
       }
     ],
     "tips": [
@@ -201,7 +303,24 @@ var texts = {
           "US"
         ],
         "state": "en",
-        "text": "English · US"
+        "text": "English · US",
+        "view": {
+          "pieces": [
+            {
+              "ar": false,
+              "text": "English"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "US"
+            }
+          ],
+          "rtl": false
+        }
       },
       {
         "parts": [
@@ -209,7 +328,24 @@ var texts = {
           "French (Legacy, AZERTY)"
         ],
         "state": "fr",
-        "text": "français · French (Legacy, AZERTY)"
+        "text": "français · French (Legacy, AZERTY)",
+        "view": {
+          "pieces": [
+            {
+              "ar": false,
+              "text": "français"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "French (Legacy, AZERTY)"
+            }
+          ],
+          "rtl": false
+        }
       },
       {
         "parts": [
@@ -217,7 +353,24 @@ var texts = {
           "Arabic (102) AZERTY"
         ],
         "state": "ar",
-        "text": "العربية · Arabic (102) AZERTY"
+        "text": "العربية · Arabic (102) AZERTY",
+        "view": {
+          "pieces": [
+            {
+              "ar": true,
+              "text": "العربية"
+            },
+            {
+              "ar": false,
+              "text": " · "
+            },
+            {
+              "ar": false,
+              "text": "Arabic (102) AZERTY"
+            }
+          ],
+          "rtl": false
+        }
       }
     ],
     "tips": [

@@ -118,10 +118,7 @@ pub fn centre(r: &RECT) -> POINT {
     }
 }
 
-/// True when boxes `a` and `b` share a pixel.
-pub fn meet(a: &RECT, b: &RECT) -> bool {
-    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-}
+pub use crate::win::meet;
 
 /// The shown windows of copy `pid`, topmost first, with what each is.
 pub fn ours(pid: u32, titles: &Titles) -> Vec<(HWND, Kind)> {

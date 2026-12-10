@@ -7,6 +7,7 @@ pub(crate) mod files;
 pub(crate) mod spawns;
 #[cfg(test)]
 pub(crate) mod testkit;
+pub(crate) mod texts;
 
 use crate::text::plural;
 use crate::workspace::Workspace;
@@ -37,6 +38,8 @@ pub(crate) const F4: &str = "F4";
 /// F5: a file of a module listed in `apart` names a crate banned there, outside comments and literals. It reads names
 /// only, so an alias made outside the module, a re-export or a renamed dependency slips past it.
 pub(crate) const F5: &str = "F5";
+/// F6: a user text names a `host_words` system outside a key ending in its suffix (ADR-0065); comments are not texts.
+pub(crate) const F6: &str = "F6";
 
 /// How serious a tidy [`Violation`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,7 +70,7 @@ const WARNING: &str = "warning";
 /// The label [`summary`] prints its line under.
 const SUMMARY_LABEL: &str = "tidy";
 
-/// Runs every tidy rule against `ws`, in a fixed order: D1-D7, then F1-F5.
+/// Runs every tidy rule against `ws`, in a fixed order: D1-D7, then F1-F6.
 pub(crate) fn run(ws: &Workspace) -> Vec<Violation> {
     let mut violations = deps::d1_module_isolation(ws);
     violations.extend(deps::d2_app_only_platform_and_module(ws));
@@ -81,6 +84,7 @@ pub(crate) fn run(ws: &Workspace) -> Vec<Violation> {
     violations.extend(bridges::f3_bridge_unsafe(ws));
     violations.extend(spawns::f4_no_spawn(ws));
     violations.extend(apart::f5_apart(ws));
+    violations.extend(texts::f6_host_words(ws));
     violations
 }
 

@@ -8,10 +8,11 @@ Window {
     // The window whose buttons it names owns it: Windows keeps an owned window above its owner, also after the guard
     // lifts the owner, whereas a hidden window shows again where it was (ADR-0013).
     required transientParent
-    // The look, fonts and the hover time.
+    // The look, fonts and the hover time, and whether tips show at all (`[ui] tips`, beside the time in the settings).
     required property var lk
     required property var res
     required property int ms
+    required property bool shows
     // Lifts our shown window titled as given alone in front of our others: the guard may lift a banner or the list after
     // the owner, and a hidden tip shows again below them.
     required property var lift
@@ -41,8 +42,11 @@ Window {
 
     // New texts or a new look close it, so it never shows a word in the last language (ADR-0020).
     onResChanged: hint("", null)
+    // Tips turned off close a shown one at once; turned on, the next hover shows one.
+    onShowsChanged: if (!shows) hint("", null)
 
-    // Shows `text` over `item` after the hover time; an empty text hides it, unless it comes late from another button.
+    // Shows `text` over `item` after the hover time while tips show; an empty text hides it, unless it comes late from
+    // another button.
     function hint(text, item) {
         if (text.length === 0 && item && item !== at)
             return;
@@ -50,7 +54,7 @@ Window {
         visible = false;
         name = text;
         at = text.length > 0 ? item : null;
-        if (at)
+        if (at && shows)
             wait.start();
     }
 

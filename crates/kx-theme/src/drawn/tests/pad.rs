@@ -1,7 +1,8 @@
 //! The scroll pad as drawn: a pressed arrow on the keys' press shade with their press text, and Stop's speed dots,
-//! whose unlit one is faded in high contrast too, as Cycle's.
+//! whose unlit one is faded in high contrast too, as a Highlight lit dot would not show on Stop's Highlight disc.
 
 use super::*;
+use crate::drawn::dpad::SPEED_DOT;
 
 /// Each look: every theme in both modes, then in high contrast.
 fn every_view(t: &Themes) -> Vec<(String, LookView<'_>)> {
@@ -36,7 +37,7 @@ fn a_pressed_arrow_sits_on_the_keys_press_shade_and_takes_their_press_text() {
 #[test]
 fn an_unlit_speed_dot_is_drawn_against_a_lit_one_in_every_look() {
     let t = themes();
-    // High contrast fades it too, as Cycle's dots, since a hollow ring that small reads as filled.
+    // High contrast fades it too, as Stop is Highlight there and a lit dot in Highlight, as Cycle's, would not show.
     for (at, v) in every_view(&t) {
         let (d, share) = (&v.dpad, v.shape.dpad.dot_off);
         let all = drawn(&v, TEST_ROW_PX);

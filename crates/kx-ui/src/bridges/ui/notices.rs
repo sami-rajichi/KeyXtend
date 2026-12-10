@@ -1,4 +1,4 @@
-//! `Ui`'s notices: the banner takes them and tells them again, and answers each with Try again, OK, Yes or No.
+//! `Ui`'s notices: the banner takes them and tells them again, and answers each with Try again, OK, Yes, No or a pick.
 
 use super::qobject;
 use crate::bridges::qs;
@@ -27,5 +27,10 @@ impl qobject::Ui {
     pub(super) fn answer(&self, id: i64, yes: bool) -> bool {
         let id = u64::try_from(id).unwrap_or_default();
         self.with(false, |h| h.answer(id, yes))
+    }
+
+    pub(super) fn pick(&self, id: i64, value: &QString) -> bool {
+        let (id, value) = (u64::try_from(id).unwrap_or_default(), value.to_string());
+        self.with(false, |h| h.pick(id, &value))
     }
 }

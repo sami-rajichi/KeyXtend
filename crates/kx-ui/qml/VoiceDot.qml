@@ -1,5 +1,5 @@
 // The red dot while the microphone listens (design/voice-bar.css .dot): it pulses each `[moves] dot` down to
-// `pulse_low`; high contrast draws it in Highlight, a system colour (drawn/voice.rs).
+// `pulse_low` while its window shows; high contrast draws it in Highlight, a system colour (drawn/voice.rs).
 import QtQuick
 
 Rectangle {
@@ -14,6 +14,8 @@ Rectangle {
 
     // The pulse runs, for the tests.
     readonly property bool pulsing: pulse.running
+    // Its own window shows: an item stays visible in a hidden window, whose pulse would tick for nothing (P13 idle CPU).
+    readonly property bool shown: !!Window.window && Window.window.visible
 
     width: px
     height: width
@@ -22,7 +24,7 @@ Rectangle {
 
     SequentialAnimation on opacity {
         id: pulse
-        running: dot.visible && dot.move.ms > 0
+        running: dot.visible && dot.shown && dot.move.ms > 0
         loops: Animation.Infinite
         onStopped: dot.opacity = 1
 

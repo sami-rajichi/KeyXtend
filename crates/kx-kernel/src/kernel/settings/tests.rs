@@ -3,6 +3,8 @@
 use super::*;
 use crate::log::LOG_LEVELS;
 
+mod page;
+
 /// Kernel settings that pass `check`.
 fn sample() -> KernelSettings {
     KernelSettings {

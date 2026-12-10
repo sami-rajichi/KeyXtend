@@ -13,7 +13,7 @@ use tracing::{Event, Metadata, Subscriber};
 
 use super::rig::Rig;
 use super::spots::sel;
-use crate::settings::TRANSLATE_OK_KEY;
+use crate::settings::{TRANSLATE_OK_KEY, TRANSLATE_TO_KEY};
 
 /// A selection that appears nowhere else.
 const SECRET: &str = "zebra-quartz";
@@ -83,16 +83,24 @@ fn translate(rig: &mut Rig) {
     rig.act(SelChip::Translate);
 }
 
+/// A rig whose user chose French and said `ok` to Translate.
+fn chosen(ok: bool) -> Rig {
+    Rig::build(|h| {
+        h.put(TRANSLATE_OK_KEY, Value::Boolean(ok));
+        h.put(TRANSLATE_TO_KEY, Value::String("fr".into()));
+    })
+}
+
 #[test]
 fn a_failed_read_open_or_save_logs_no_text_link_or_box() {
     let lines = lines_of(|| {
-        let mut rig = Rig::build(|h| h.put(TRANSLATE_OK_KEY, Value::Boolean(true)));
+        let mut rig = chosen(true);
         rig.watch.fail_reads(SelError::Refused);
         translate(&mut rig);
         rig.watch.heal();
         rig.web.set_error(Some(LinkError::Unavailable));
         translate(&mut rig);
-        let mut rig = Rig::new();
+        let mut rig = chosen(false);
         rig.host.sink.refuse(Some(WriteError::Unsaved));
         translate(&mut rig);
         rig.reply(true);

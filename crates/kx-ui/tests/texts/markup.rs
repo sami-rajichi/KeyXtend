@@ -3,8 +3,9 @@
 
 use crate::qml_files;
 
-/// Qt Quick's elements that draw or edit text.
-const TEXT_TYPES: [&str; 5] = ["Text", "TextEdit", "TextInput", "TextArea", "TextField"];
+/// Qt Quick's elements that draw or edit text and can read markup; `TextInput` is left out, as it shows plain text
+/// only and has no `textFormat`.
+const TEXT_TYPES: [&str; 4] = ["Text", "TextEdit", "TextArea", "TextField"];
 /// The property that sets how text is read, and the one value allowed.
 const FORMAT: &str = "textFormat";
 const PLAIN: &str = "Text.PlainText";
@@ -148,7 +149,8 @@ fn a_text_that_could_read_markup_is_found() {
     assert_eq!(markup("x.qml", &qml), ["x.qml:5", "x.qml:8", "x.qml:14"]);
 }
 
-/// A one-line element, one with no space before its brace, and braces or a type name inside strings are all read.
+/// A one-line element, one with no space before its brace, and braces or a type name inside strings are all read; a
+/// `TextInput`, plain text only, is not one.
 #[test]
 fn one_line_texts_tight_braces_and_braces_in_strings_are_read() {
     let qml = [
@@ -161,6 +163,7 @@ fn one_line_texts_tight_braces_and_braces_in_strings_are_read() {
         "    }",
         "    Text { text: \"}\"; textFormat: Text.PlainText }",
         "    Label { text: \"Text { }\" }",
+        "    TextInput { text: name }",
         "}",
     ]
     .join("\n");

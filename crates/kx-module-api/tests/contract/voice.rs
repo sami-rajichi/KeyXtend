@@ -43,6 +43,7 @@ static VOICE: Manifest = Manifest {
         OpenFolder,
     ],
     settings: None,
+    essential: false,
 };
 
 /// The module's powers besides `Voice`, none of which opens a voice event.

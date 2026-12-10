@@ -1,0 +1,230 @@
+
+# The Settings window (design/settings.css, settings-data.js WIN), in logical pixels; the loader joins this file after
+# snip.toml. A normal window, so it never takes the keyboard's size.
+[settings]
+# The window (WIN w, h).
+size_px = [880.0, 560.0]
+# The header (.wh): height (--hd), padding at the start and end, and the gap between its parts.
+head_px = 46.0
+head_pad_px = [10.0, 6.0]
+head_gap_px = 6.0
+# The app tile (.appi): side, how much rounder than a key (r-key + 2px), and the gear (.appi .i).
+app_px = [28.0, 2.0, 17.0]
+# The header's line (.wt b): size and weight; a lit rail button takes the weight too (.rk.on).
+title_px = 13.5
+title_weight = 600
+# A header button (.ib): width, height, and its icon (.i).
+button_px = [36.0, 32.0, 16.0]
+# The body (.wb): the gap between the rail and the page, and the padding at its sides and bottom.
+body_px = [10.0, 10.0]
+# The rail (--rail, .rail gap, .rk padding at the sides) and a rail button's text (.rk).
+rail_px = [212.0, 3.0, 12.0]
+rail_text_px = 12.5
+# The taskbar icon, the app tile drawn at this side and the screen's scale; the system scales it to each place it shows.
+icon_px = 64.0
+# A rail button's icon (.rk .i) and the gap to its name (.rk gap).
+rail_icon_px = [16.0, 10.0]
+# Native's lit rail button's bar at its start, in the ring's colour (.rk.on::after): width and height.
+rail_bar_px = [3.0, 16.0]
+
+# The page beside the rail (.page): its heading, rows, footer and pager.
+[settings.page]
+# The heading (.ph): height, the room under it (padding-bottom) and the gap between its parts.
+head_px = [44.0, 6.0, 10.0]
+# The section's name (.ph h2) and a crumb (.cr): text sizes and the gap between them (h2 gap); the name's weight.
+heading_px = [16.0, 14.0, 8.0]
+heading_weight = 600
+# The heading's icon tile (.phi): side and icon.
+tile_px = [32.0, 16.0]
+# Advanced and Back (.pbtn): height, padding at the start and end, gap, text and icon.
+button_px = [34.0, 10.0, 13.0, 7.0, 12.5, 16.0]
+# A row (--slot, --sgap): height, and the gap between rows.
+slot_px = [74.0, 6.0]
+# A row's padding at the start and end, and the gap to its control (.row).
+row_px = [16.0, 12.0, 14.0]
+# A row's label and hint (.lb b, .lb small): sizes and the gap between them; the label's weight, a crumb's too.
+label_px = [13.5, 11.5, 3.0]
+label_weight = 500
+# A hint keeps two lines at most (.lb small).
+hint_lines = 2
+# The footer (.pf): height, the room over it (padding-top) and the gap between its parts.
+foot_px = [48.0, 8.0, 8.0]
+# The footer's note (.note): text, icon and the gap between them.
+note_px = [12.0, 15.0, 7.0]
+# The pager (.pgb, .pager): a button's width, height and icon, and the gap between the pager's parts.
+pager_px = [52.0, 40.0, 18.0, 6.0]
+# The page number (.pgn): least width and text size; its weight.
+number_px = [64.0, 12.5]
+number_weight = 600
+# How far the pager's centre may sit from the page's, as the tests check it.
+centre_px = 1.0
+# How far a text or a row's words may pass their box, as the tests check it.
+fit_px = 0.5
+# A row not live shows its hint, or why it is off, at this opacity (.row.off .lb small).
+off_hint_share = 0.85
+# The note under a row, as the Look page's under Light or dark (.intro.dim): text size, and padding above and below,
+# and at its sides.
+aside_px = [12.5, 12.0, 2.0]
+
+# A row's controls (settings-parts.css).
+[settings.controls]
+# A stepper's or a choice's button (.stp .kc): side and icon; the gap between the stepper's parts.
+step_px = [42.0, 18.0, 6.0]
+# The value's well (.val): least width, height and padding at its sides.
+well_px = [116.0, 42.0, 10.0]
+# The value and its range (.val b, .val small): text sizes; the value's weight.
+value_px = [14.5, 10.5]
+value_weight = 600
+# A switch (.sw, .st): its word's least width (5.6em) and size, and the gap to its track.
+switch_px = [70.0, 12.5, 10.0]
+# The flat track (.trk, .kn): width, height, line, knob and the knob's inset.
+track_px = [44.0, 22.0, 1.5, 12.0, 4.0]
+# The latching keycap a convex or sculpted theme's switch is (ET66 .trk): width and height.
+latch_px = [52.0, 30.0]
+# A segment, chip or flag (.sg, .k4 .kc): height, padding, padding when crowded (.seg.five), gap, text and icon.
+segment_px = [36.0, 14.0, 10.0, 5.0, 12.5, 16.0]
+# From this many segments on, each takes the crowded padding.
+crowd = 5
+# The keycap of a row that opens something (.go): side and icon.
+go_px = [36.0, 16.0]
+# The shortcut example before a switch (.ctl gap, .combo): the gap to the switch, the gap between its parts, and text.
+combo_px = [8.0, 5.0, 12.0]
+# Its keycaps (.kk, .kk .i): height, least width, padding at the sides, the gap between icon and name, text and icon.
+chord_px = [28.0, 30.0, 8.0, 5.0, 11.5, 13.0]
+# Native's sunken selector (.seg, .kc.on::after): padding, the gap between segments, how much rounder than a key it is,
+# and the lit segment's bar: width, height and room under it; the lit segment's weight.
+selector_px = [2.0, 2.0, 2.0, 16.0, 3.0, 3.0]
+selector_weight = 600
+# Dolch's switch (.trk, .kn): the well's width, height and corner, then the cap's side, room from the well's ends,
+# corner and skirt; the well is the plate darkened by this much black (color-mix 88%).
+pit_px = [50.0, 26.0, 6.0, 22.0, 2.0, 4.0, 4.0]
+pit_shade = 0.12
+
+# A choice drawn as cards in place of its row (settings-parts.css .cards, .tc, .chk, .mkb, .lkc; settings-pages.js
+# lookView and langView): the themes, each with its keyboard in miniature, and the language key's designs.
+[settings.cards]
+# The cards take this many row slots, with no head row above them (.cards: three slots and their gaps).
+span = 3
+# The gap between cards, a card's padding and the gap between its parts, and how much rounder than a key it is (.tc).
+card_px = [10.0, 12.0, 7.0, 3.0]
+# A chosen card's ring (.tc[aria-checked] box-shadow).
+ring_px = 2.0
+# The card's name (.tc .nm): size and the room over it; its weight.
+name_px = [14.0, 4.0]
+name_weight = 600
+# The line under the name (.tc .tg): size, and the lines it keeps at most, as a language key design's takes three.
+line_px = 11.5
+line_lines = 3
+# The chosen card's check (.chk): side, icon, and inset from the card's top right corner.
+check_px = [22.0, 14.0, 8.0]
+# A theme's keyboard in miniature (.mkb, .mkr): height, padding, and the gap between rows and between keys.
+mini_px = [58.0, 5.0, 3.0]
+# Its corners: the plate's share of the theme's window corner (.6), a key's share of its key corner (1/3), and a key's
+# least corner.
+mini_corner = [0.6, 0.3333, 1.5]
+# The share of a cap's insets a mini key keeps, so Dolch's skirt still shows (.mkr i, inset 0 -2px 0).
+mini_cap = 0.5
+# Its rows (MINI_ROWS), each from the left: the palette fill each key takes, its width in keys, and how many in a run.
+# Esc, the letters and Backspace; Tab, the letters and the end key; Caps, the home row and Enter in the accent; then
+# the bottom row round the space bar.
+mini_rows = [
+    [{ fill = "danger", w = 1.0 }, { fill = "key", w = 1.0, n = 10 }, { fill = "danger", w = 1.6 }],
+    [{ fill = "key_mod", w = 1.5 }, { fill = "key", w = 1.0, n = 10 }, { fill = "key_mod", w = 1.1 }],
+    [{ fill = "key_mod", w = 1.8 }, { fill = "key", w = 1.0, n = 9 }, { fill = "enter", w = 1.8 }],
+    [
+        { fill = "key_mod", w = 1.3 }, { fill = "key_mod", w = 1.0, n = 2 }, { fill = "key", w = 5.6 },
+        { fill = "key_mod", w = 1.0, n = 3 },
+    ],
+]
+# The language key drawn on its card (.lkc .lkey): width and height.
+lang_key_px = [128.0, 46.0]
+
+# Arrange shortcuts (settings-parts.css .intro, .grid, .stl, .nb; settings-data.js TILES): the grid's columns and rows,
+# which set the tiles a page holds, and the gap between tiles.
+[settings.tiles]
+grid = [4, 3]
+gap_px = 8.0
+# A tile (.stl): padding, the gap between its icon and name, its icon and its text.
+tile_px = [8.0, 8.0, 20.0, 12.5]
+# The tick's number (.nb): side, padding at its sides, text, and inset from the tile's corner; its weight.
+badge_px = [22.0, 6.0, 12.0, 6.0]
+badge_weight = 600
+# The line over the grid (.intro, .intro.ok): text, and the saved line's icon and the gap to it; its weight.
+intro_px = [12.5, 16.0, 8.0]
+intro_weight = 600
+# A footer action (.abtn): height, padding at the start and end, the gap to its icon, text and icon.
+action_px = [40.0, 12.0, 16.0, 7.0, 12.5, 16.0]
+
+# Keyboard parts (settings-parts.css .row.short, .pv, .mini, .mtop, .mch, .mbody, .mside, .mcorner, .pvn): a switch
+# row's height on this page.
+[settings.preview]
+row_px = 56.0
+# The panel (.pv): the gap between its parts, padding at the top and bottom, and at its sides.
+panel_px = [6.0, 10.0, 14.0]
+# The keyboard in miniature (.mini): width, the gap between its bar and body, padding at the top, sides and bottom.
+mini_px = [520.0, 5.0, 6.0, 7.0, 7.0]
+# Its top bar (.mtop, .tb): height and gap; a button's width, height, corner and icon.
+bar_px = [22.0, 3.0, 22.0, 20.0, 4.0, 13.0]
+# A size letter (.sml): width, text and the lit one's line under it; its weight.
+size_px = [18.0, 10.5, 2.0]
+size_weight = 600
+# A word chip (.mch span): height, padding at its sides, corner and text.
+chip_px = [18.0, 8.0, 4.0, 10.5]
+# Its body (.mbody, .mmain): height, the gap between blocks, the gap between keys and a key's corner.
+body_px = [40.0, 6.0, 2.0, 3.0]
+# The main keys' columns and rows, and the side block's.
+keys = [14, 3]
+side_keys = [3, 3]
+# The side block (.mside): width, padding, corner, its dashed outline and the outline's offset.
+side_px = [64.0, 2.0, 5.0, 1.5, 1.0]
+# The corner handle (.mcorner): side, how far it hangs past the corner, and its icon.
+corner_px = [18.0, 7.0, 11.0]
+# The line under it (.pvn): text and the gap between its parts.
+note_px = [11.5, 12.0]
+
+# The sub-pages that list items (settings-parts.css .llist, .lrow, .tile, .ck, .rm; settings-pages.js appsView,
+# appsAddView, emailsView, lineView, featuresView): a row's height (.llist .lrow), the gap between rows (.llist), its
+# padding at the sides and the gap between its parts (.lrow).
+[settings.lists]
+row_px = [54.0, 5.0, 12.0, 12.0]
+# A row's tile (.tile): width, height, corner and icon; an open app's own icon is asked at this icon size.
+tile_px = [44.0, 34.0, 6.0, 18.0]
+# A ticked row's box (.ck): side, corner, line and its check.
+tick_px = [24.0, 6.0, 1.5, 14.0]
+# Remove (.rm): height, padding at the start and end, the gap to its icon, text and icon.
+remove_px = [34.0, 9.0, 12.0, 6.0, 12.0, 16.0]
+# The typed line's card (.lineview): padding, and the gap between its parts.
+line_px = [18.0, 12.0]
+# Its field (.fld, .caret): height, padding at the sides, the gap after the @, text, and the caret's and the accent
+# line's width.
+field_px = [56.0, 14.0, 4.0, 17.0, 2.0]
+# Its check (.chkline, .chkline.bad): text, the gap to its icon, icon, and a refused check's band padding above and at
+# the sides; its weight.
+check_px = [13.0, 8.0, 16.0, 6.0, 12.0]
+check_weight = 500
+# Its hint (.hintline): text, the gap to its icon, and icon.
+hint_px = [12.0, 8.0, 16.0]
+# A feature's status (.stat): text, the gap to its icon, icon, and its band's padding above and at the sides; its
+# weight.
+status_px = [11.5, 6.0, 13.0, 3.0, 9.0]
+status_weight = 600
+# Try again (.rst): height, padding at the start and end, the gap to its icon, text, icon, and the gap before it.
+retry_px = [42.0, 10.0, 12.0, 6.0, 12.0, 16.0, 4.0]
+
+# Translate into (settings-parts.css .band, .strip, .tipb, .code, .own; settings-pages.js translateView, band): the
+# band's height, the gap between its words and the strip, its padding at the sides, and its words' widest width.
+[settings.langs]
+band_px = [96.0, 18.0, 16.0, 150.0]
+# The strip as it will look (.strip .kc): a keycap's height, and the room above the strip for its tip.
+strip_px = [34.0, 22.0]
+# Translate's tip (.tipb): padding above and at the sides, corner, text, the gap to the keycap, its arrow's size, and
+# the arrow's place from the tip's end (::after right).
+tip_px = [5.0, 9.0, 4.0, 11.5, 8.0, 5.0, 14.0]
+# A row's code (.code): least width, height, padding at the sides, corner and text; its weight.
+code_px = [40.0, 26.0, 6.0, 6.0, 12.0]
+code_weight = 600
+# Your keyboard's tag (.own): padding above and at the sides, and text; its weight.
+own_px = [2.0, 8.0, 10.5]
+own_weight = 600
+# The chosen row's tick (.lrow .tick .i).
+tick_px = 16.0

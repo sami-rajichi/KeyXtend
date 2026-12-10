@@ -4,6 +4,7 @@ use super::{KERNEL, Kernel};
 use crate::log;
 use kx_module_api::{ModuleId, Settings, SettingsError, SettingsSpec, parse_as, validate_as};
 use serde::{Deserialize, Serialize};
+use toml::Table;
 
 /// The smallest log file cap, in MiB.
 pub(crate) const MIN_LOG_MB: u32 = 1;
@@ -21,6 +22,9 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     defaults: include_str!("../../defaults.toml"),
     migrations: &[],
     validate: validate_as::<KernelSettings>,
+    page: include_str!("../../settings-page.toml"),
+    live: false,
+    offers: None,
 };
 
 /// The kernel's settings: switched-off modules, the log limits and the hidden copies kept.
@@ -75,11 +79,16 @@ impl Kernel {
         parse_as(&table).ok()
     }
 
-    /// The ids the user switched off; none before load.
+    /// The ids the user switched off, never an essential module's, even in a hand-edited file; none before load.
     pub(super) fn disabled(&self) -> Vec<String> {
-        self.kernel_settings()
+        let mut list = (self.kernel_settings())
             .map(|s| s.disabled)
-            .unwrap_or_default()
+            .unwrap_or_default();
+        let essential = |d: &String| {
+            (self.slots.iter()).any(|s| s.manifest.essential && s.manifest.id.as_str() == d)
+        };
+        list.retain(|d| !essential(d));
+        list
     }
 
     pub(super) fn is_disabled(&self, id: ModuleId) -> bool {
@@ -90,6 +99,11 @@ impl Kernel {
 /// True when module `id` is in `list`, the ids the user switched off.
 pub(super) fn switched_off(list: &[String], id: ModuleId) -> bool {
     list.iter().any(|d| d == id.as_str())
+}
+
+/// True when a write of `values` to `owner` touches the disabled list, which only `set_enabled` changes.
+pub(crate) fn switch_key(owner: ModuleId, values: &Table) -> bool {
+    owner == KERNEL && values.contains_key(DISABLED_KEY)
 }
 
 #[cfg(test)]

@@ -2,7 +2,8 @@
 //! keyboard sends when the clipboard or selection module asks.
 
 use super::*;
-use kx_module_api::ports::{COPY_ID, COPY_TERM_ID, CUT_ID, PASTE_ID, PASTE_TERM_ID};
+use kx_module_api::SYSTEM_KEY;
+use kx_module_api::ports::{COPY_ID, COPY_TERM_ID, CUT_ID, KeyName, PASTE_ID, PASTE_TERM_ID};
 
 /// The keyboard's Win latch and V, which the fake's AZERTY keeps at the QWERTY place.
 const WIN: Scan = Scan::new(0xE05B);
@@ -47,6 +48,16 @@ fn a_table_without_a_history_chord_never_takes_one_and_a_broken_one_is_refused()
         Some(TableError::UnknownName)
     );
     assert!(matches!(with("[\"Win\"]"), Err(TableError::Parse(_))));
+}
+
+#[test]
+fn the_history_chords_key_names_are_the_system_key_then_v() {
+    let names = table().history_keys().unwrap();
+    let names: Vec<&str> = names.iter().map(KeyName::as_str).collect();
+    assert_eq!(names, [SYSTEM_KEY, "v"]);
+    let entry = "shortcuts = [{ id = \"x\", steps = [[\"v\"]] }]";
+    let plain = Table::parse(entry, "v = 0x56").unwrap();
+    assert_eq!(plain.history_keys(), None, "a table without a chord");
 }
 
 #[test]

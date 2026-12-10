@@ -25,6 +25,11 @@ fn snip() -> kx_mod_snip::SnipSettings {
     kx_mod_snip::SnipSettings::from_defaults().expect("the snip defaults")
 }
 
+/// kx-ui's `[ui]` defaults, which the gate's copy runs on, as its settings file holds no `[ui]`.
+fn copy_ui() -> uilook::UiLook {
+    uilook::shipped().expect("the [ui] defaults")
+}
+
 #[test]
 fn the_shipped_settings_load_and_pass() {
     let c = load().expect("loads");
@@ -107,7 +112,10 @@ fn each_close_of_a_kept_video_may_wait_its_own_time() {
     let mut longer = c.clone();
     longer.g24.close_ms += 1;
     let closes = KEPT_CLOSES * c.g24.close_tries;
-    assert_eq!(g24_ms(&longer) - g24_ms(&c), times(closes, 1));
+    assert_eq!(
+        g24_ms(&longer, &copy_ui()) - g24_ms(&c, &copy_ui()),
+        times(closes, 1)
+    );
 }
 
 #[test]
@@ -193,7 +201,7 @@ fn a_wait_past_the_mouse_guard_or_of_nothing_is_refused() {
         (|g| g.wait_ms = 0, "g24.wait_ms"),
         (|g| g.ready_ms = 0, "g24.ready_ms"),
         (|g| g.settle_ms = u64::MAX, "g24.settle_ms"),
-        (|g| g.idle_ms = 0, "g24.idle_ms"),
+        (|g| g.give_back_margin_ms = 0, "g24.give_back_margin_ms"),
         (|g| g.cover_ms = 0, "g24.cover_ms"),
         (|g| g.speed_wait_ms = 0, "g24.speed_wait_ms"),
         (|g| g.gone_ms = 0, "g24.gone_ms"),
@@ -206,7 +214,7 @@ fn a_wait_past_the_mouse_guard_or_of_nothing_is_refused() {
 #[test]
 fn the_trap_part_fits_the_guard_in_a_fraction_of_the_full_run() {
     let c = load().expect("loads");
-    let (trap, full) = (trap_ms(&c), g24_ms(&c));
+    let (trap, full) = (trap_ms(&c), g24_ms(&c, &copy_ui()));
     assert!(trap * 3 < full, "{trap} ms of {full} ms");
     let mut longer = c.clone();
     longer.g24.order_ms += 1;
@@ -222,7 +230,10 @@ fn each_order_check_may_wait_its_own_time() {
     let c = load().expect("loads");
     let mut longer = c.clone();
     longer.g24.order_ms += 1;
-    assert_eq!(g24_ms(&longer) - g24_ms(&c), times(ORDERS, 1));
+    assert_eq!(
+        g24_ms(&longer, &copy_ui()) - g24_ms(&c, &copy_ui()),
+        times(ORDERS, 1)
+    );
 }
 
 #[test]
@@ -231,9 +242,37 @@ fn each_recording_may_wait_for_its_clock_and_the_shipped_run_still_fits_the_guar
     let mut longer = c.clone();
     longer.g24.wait_ms += 1;
     let waits = SNIPS * (SNIP_WAITS + c.g24.reset_passes) + RECORDINGS;
-    assert_eq!(g24_ms(&longer) - g24_ms(&c), times(waits, 1));
-    let need = g24_ms(&c) + c.fit.guard_headroom_ms;
+    assert_eq!(
+        g24_ms(&longer, &copy_ui()) - g24_ms(&c, &copy_ui()),
+        times(waits, 1)
+    );
+    let need = g24_ms(&c, &copy_ui()) + c.fit.guard_headroom_ms;
     assert!(need <= c.mouse_guard.limit_ms, "{need} ms");
+}
+
+/// Each memory reading follows a snip's end, so it waits out the copy's own Snip give-back, then the margin.
+#[test]
+fn each_memory_reading_waits_the_copys_snip_give_back_and_the_margin() {
+    let (c, ui) = (load().expect("loads"), copy_ui());
+    let g = &c.g24;
+    assert_eq!(g.idle_ms(&ui), ui.snip_give_back_ms + g.give_back_margin_ms);
+    let slower = uilook::UiLook {
+        snip_give_back_ms: ui.snip_give_back_ms + 1_000,
+        ..ui.clone()
+    };
+    assert_eq!(
+        g24_ms(&c, &slower) - g24_ms(&c, &ui),
+        times(IDLES, 1_000),
+        "both readings wait it"
+    );
+}
+
+#[test]
+fn the_file_keeps_a_margin_past_the_products_wait_not_a_guess_at_it() {
+    let file: toml::Table = SHIPPED.parse().expect("parses");
+    let section = file["g24"].as_table().expect("a section");
+    assert!(!section.contains_key("idle_ms"), "the [ui] key holds it");
+    assert!(section.contains_key("give_back_margin_ms"));
 }
 
 #[test]

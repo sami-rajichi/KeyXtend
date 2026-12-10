@@ -40,7 +40,7 @@ Item {
             const w = createTemporaryObject(winC, root, { ui: ui, keyboard: createTemporaryObject(kbC, root) });
             Pointer.through([w]);
             w.visible = true;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             return w;
         }
         // The shown controls under `item` with UI Automation id `id`, and the one control with it.
@@ -91,10 +91,10 @@ Item {
             keyed(w.contentItem, "words.locked");
             compare(ids(w.contentItem, "words.fill").length, 0, "the chip is gone");
             w.ui.lane = Words.lanes.locked;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             keyed(w.contentItem, "words.fill");
             w.ui.lane = Words.lanes.lockedOff;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             compare(ids(w.contentItem, "words.fill").length, 0, "it goes again");
         }
 
@@ -104,7 +104,7 @@ Item {
             const w = win(Words.lanes.chips);
             for (const name of lanes) {
                 w.ui.lane = Words.lanes[name];
-                waitForRendering(w.contentItem);
+                verify(waitForPolish(w), "laid out");
                 compare(ids(w.contentItem, "words.fill").length, 0, name);
             }
             w.ui.lane = Words.lanes.locked;
@@ -120,7 +120,7 @@ Item {
             compare([known.chip.icon, saved.chip.icon], [NL.lk.icons.words.email, NL.lk.icons.words.saved]);
             compare(iconOf(saved), NL.lk.icons.words.saved);
             w.ui.lane = Words.lanes.list;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             const kinds = Words.lanes.list.list.items.map(i => i.kind);
             const icons = kinds.map(k => k === "saved" ? NL.lk.icons.words.saved : NL.lk.icons.words.email);
             verify(kinds.indexOf("saved") >= 0 && kinds.indexOf("email") >= 0, "both kinds on the page");
@@ -132,7 +132,7 @@ Item {
         function test_a_long_arabic_note_elides_and_the_quick_fill_chip_stays_whole() {
             const props = { box: Face.board.bar, lk: NL.lk, res: Board.resOf(NL.lk, Ar), s: 1, preset: 0, presets: Face.board.presets.length, sizes: Ar.lang.sizes, dark: false, lane: Words.lanes.locked, rtl: true };
             const b = createTemporaryObject(barC, root, props);
-            waitForRendering(b);
+            verify(waitForPolish(b.Window.window), "laid out");
             const box = keyed(b, "words.locked");
             const note = Board.all(box, o => o.truncated !== undefined)[0];
             compare(note.text, Ar.texts["chip.locked"]);
@@ -141,7 +141,7 @@ Item {
             const room = box.width - note.width + note.implicitWidth / 2 + row.spacing + fill.full;
             b.box = Object.assign({}, Face.board.bar, { w: Face.board.bar.w - (row.width - room) });
             tryVerify(() => Math.abs(row.width - room) < 0.01, 1000, "room for half the note");
-            waitForRendering(b);
+            verify(waitForPolish(b.Window.window), "laid out");
             verify(note.truncated && note.width < note.implicitWidth, "the note elides");
             verify(Math.abs(fill.width - fill.full) < 0.01, "the chip keeps its whole width");
             verify(fill.x + fill.width <= row.width + 0.01, "the chip shows whole: " + fill.x + ", " + row.width);

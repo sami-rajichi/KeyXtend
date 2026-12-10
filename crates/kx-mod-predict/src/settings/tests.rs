@@ -7,6 +7,8 @@ use crate::pack::layout::MAX_CHAIN;
 use crate::score::{BACKOFFS, WEIGHTS};
 use kx_module_api::parse_as;
 
+mod page;
+
 /// The defaults as a table.
 fn defaults() -> toml::Table {
     SPEC.defaults.parse().unwrap()

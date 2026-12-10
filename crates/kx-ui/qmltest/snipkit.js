@@ -12,6 +12,8 @@ var picture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0
 // The languages, and each one's UI fixture.
 var langs = ["en", "fr", "ar"];
 var ui = { en: En, fr: Fr, ar: Ar };
+// Whether buttons show their tips, as the hub's settings carry it; every SnipApp a test makes takes it.
+var tips = En.settings.tips;
 
 // A copy of view `name`, each frozen screen and the editor's picture drawn as `picture`, with `more` laid over it.
 function view(name, more) {

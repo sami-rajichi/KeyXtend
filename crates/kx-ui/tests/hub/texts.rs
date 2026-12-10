@@ -2,6 +2,7 @@
 //! system (ADR-0020).
 
 use crate::{FakeFace, Rig, failed};
+use kx_module_api::HostOs;
 use kx_module_api::ports::{FaceAction, FaceReply, KeyboardFace};
 use kx_platform::ui::TrayImage;
 use kx_test_support::host::FakeHost;
@@ -25,7 +26,7 @@ const STATE: FaceReply = FaceReply {
 
 /// The text of `key` in shipped language `tag`.
 fn word(tag: &str, key: &str) -> String {
-    I18n::new(find(tag).expect("a shipped language")).text(key)
+    I18n::new(find(tag).expect("a shipped language"), HostOs::Windows).text(key)
 }
 
 /// A rig on a system in `os`, whose face shows a layout in `layout`, attached with `[ui] language` `setting`.
@@ -102,7 +103,11 @@ fn a_set_language_pins_the_keyboards_texts() {
     assert_eq!(rig.hub.i18n().lang().tag, "fr");
     switch(&rig, &face, "ar");
     assert_eq!(rig.hub.i18n().lang().tag, "fr");
-    assert!(rig.wakes().is_empty(), "nothing to read again");
+    assert_eq!(
+        rig.wakes(),
+        [Wake::Layout],
+        "no texts to read again, only keys in another language"
+    );
 }
 
 #[test]
@@ -134,7 +139,7 @@ fn the_tray_speaks_the_systems_language_whatever_the_keyboard_speaks() {
 fn until_a_layout_names_its_language_the_keyboard_speaks_english() {
     let rig = Rig::new();
     rig.look.set_language("ar-TN");
-    let (hub, _requests) = Hub::new(rig.ports()).unwrap();
+    let (hub, _requests) = Hub::new(rig.ports(), HostOs::Windows).unwrap();
     assert_eq!(hub.i18n().lang().tag, "en", "no keyboard yet");
     let mut host = FakeHost::new(&MANIFEST);
     hub.attach(
@@ -161,7 +166,7 @@ fn the_banner_tells_its_notices_again_in_the_new_language() {
     assert_eq!(again[0].id, first[0].id);
     assert_eq!(
         again[0].text,
-        I18n::new(find("fr").unwrap()).notice(&failed())
+        I18n::new(find("fr").unwrap(), HostOs::Windows).notice(&failed())
     );
     assert_ne!(again[0].text, first[0].text);
 }
@@ -183,4 +188,15 @@ fn qml_reads_the_size_letters_in_the_keyboards_language() {
             "UI Automation's id, in every language"
         );
     }
+}
+
+/// A size button's tip names its size, a preset's or the size now, in the keyboard's language.
+#[test]
+fn a_size_tip_names_the_size_in_the_keyboards_language() {
+    let (rig, face, _host) = rig("en-US", "en", AUTO);
+    assert_eq!(rig.hub.size_tip("Medium", 1.25), "Medium · 125%");
+    switch(&rig, &face, "fr");
+    assert_eq!(rig.hub.size_tip("Moyen", 1.25), "Moyen · 125\u{a0}%");
+    switch(&rig, &face, "ar");
+    assert_eq!(rig.hub.size_tip("متوسط", 1.5), "متوسط · 150%");
 }

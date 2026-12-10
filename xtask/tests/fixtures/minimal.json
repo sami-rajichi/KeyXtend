@@ -59,6 +59,9 @@
       "spawn_extensions": ["rs", "h", "cpp"],
       "banned_spawns": ["std::process::Command", "QProcess"],
       "apart": [],
+      "text_dir": "i18n",
+      "text_ext": "ftl",
+      "host_words": [{ "word": "Windows", "suffix": "-windows" }],
       "build_scripts": ["build.rs", "qtbuild.rs"]
     },
     "dco": {

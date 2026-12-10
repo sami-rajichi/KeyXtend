@@ -17,6 +17,8 @@ pub struct Manifest {
     pub capabilities: &'static [Capability],
     /// The module's settings section, if it has one.
     pub settings: Option<&'static SettingsSpec>,
+    /// The app cannot run without it: the kernel never switches it off and Settings never offers its switch.
+    pub essential: bool,
 }
 
 impl Manifest {
@@ -73,6 +75,7 @@ mod tests {
         provides: &[TIMER],
         capabilities: &[Capability::Network],
         settings: None,
+        essential: false,
     };
 
     #[test]

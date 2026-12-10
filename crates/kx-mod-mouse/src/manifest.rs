@@ -22,6 +22,7 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::KeyboardUi,
     ],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]

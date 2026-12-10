@@ -18,6 +18,7 @@ static POWER: Manifest = Manifest {
     provides: &[],
     capabilities: &[Power, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// A host granted `granted`, holding the shared fake dialog as the platform would provide it.

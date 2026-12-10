@@ -8,14 +8,17 @@ mod aside;
 mod assist;
 mod bus;
 mod clip;
+mod drawn;
 mod face;
 mod fill;
 mod fonts;
 mod look;
 mod notices;
 mod ports;
+mod requests;
 mod scroll;
 mod sel;
+mod settings;
 mod snip;
 mod sound;
 mod spots;
@@ -24,6 +27,7 @@ mod timings;
 mod tray;
 mod unread;
 mod voice;
+mod wake;
 mod wiped;
 mod words;
 
@@ -31,87 +35,38 @@ pub use app::Mode;
 #[cfg(feature = "qt")]
 pub(crate) use clip::PICTURES;
 pub use clip::acts as clip_acts;
+pub use drawn::Drawn;
 pub use face::{Redraw, Resize};
 pub use fill::{FillWaker, acts as fill_acts};
 pub use fonts::FontBook;
-pub use notices::{Answers, Shown};
+pub use notices::{Answers, NoticePick, Shown};
 pub use ports::UiPorts;
+pub use requests::Request;
+#[cfg(feature = "qt")]
+pub(crate) use settings::{APP_ICONS, NO_WAIT};
+pub use settings::{
+    FeatureRefused, SettingsWake, SettingsWaker, Ticks, acts as settings_acts,
+    lists as settings_lists,
+};
 #[cfg(feature = "qt")]
 pub(crate) use snip::SHOTS;
 pub use snip::{EditorAt, SnipCounted, SnipOpened, SnipWake, SnipWaker, acts as snip_acts};
 pub use voice::{VoiceWake, VoiceWaker, acts as voice_acts};
+pub use wake::{Wake, Waker};
 pub use words::asks;
 
 use crate::settings::UiSettings;
 use kx_module_api::ports::KeyboardFace;
-use kx_module_api::{ModuleId, Notice, SettingsError, SettingsHandle};
-use kx_platform::ui::{FocusToken, SysLook, TrayEvent};
+use kx_module_api::{HostOs, SettingsError, SettingsHandle};
+use kx_platform::ui::SysLook;
 use kx_theme::assets::FontFiles;
 use kx_theme::{ThemeError, Themes};
 use notices::Notices;
 use serde::Serialize;
-use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use texts::Texts;
 use thiserror::Error;
-
-/// What the UI asks of the app, which owns the kernel and drains these on its thread until the queue ends.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Request {
-    /// Try again on a failed module.
-    Retry(ModuleId),
-    /// Yes or No on an asking notice, so the app hears answers to its own; modules hear `NoticeAnswered`.
-    Answered {
-        /// The notice answered.
-        notice: Notice,
-        /// The user chose Yes.
-        yes: bool,
-    },
-    /// The user or a second copy chose Quit: stop the modules, then call `Hub::end_ui`; the queue ends after it.
-    Quit,
-}
-
-/// What changed, so the bridges redraw on the Qt thread.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum Wake {
-    /// The `[ui]` settings or the face, and with them the texts: read everything again.
-    Settings,
-    /// The keyboard's language changed: read only its texts again.
-    Texts,
-    /// The look to draw.
-    Look,
-    /// Notices wait for the banner.
-    Notices,
-    /// A second copy asks to show the keyboard.
-    Show,
-    /// The app stopped the modules: the UI ends.
-    End,
-    /// The tray icon heard a click, with where its menu opens, or a click elsewhere.
-    Tray(TrayEvent),
-    /// The pointer overlay's state changed; no other comes until QML reads it.
-    Assist,
-    /// A mouse mode, a used latch, the scroll pad or a page turn changed the keyboard: it reads its state again.
-    Keys,
-    /// The scroll state or its outline changed; no other comes until QML reads it.
-    Scroll,
-    /// A new chip lane: the top bar reads `words_json` again.
-    Words,
-    /// The pad turns our open list a page, back or on: call `turn_page` on the Qt thread.
-    Page {
-        /// Turn back a page.
-        back: bool,
-    },
-    /// The clipboard panel shows a new view or closes; no other comes until QML reads `clip_json`.
-    Clip,
-    /// The selection strip shows a new view or hides; no other comes until QML reads `sel_json`.
-    Sel,
-    /// The keyboard steps aside for a capture or comes back: call `shield_aside`, then read the mode again.
-    Aside,
-}
-
-/// Hands a `Wake` to the Qt thread; it must not block.
-pub type Waker = Box<dyn Fn(Wake) + Send + Sync>;
 
 /// Why the hub could not start.
 #[derive(Debug, Error)]
@@ -146,21 +101,42 @@ struct Live {
     requests: Option<Sender<Request>>,
 }
 
+impl Live {
+    /// The state before the `ui` module starts on `host`: `settings`, the texts they pick, no face and no notice.
+    fn new(settings: UiSettings, ports: &UiPorts, host: HostOs, requests: Sender<Request>) -> Self {
+        Self {
+            texts: Texts::new(&settings.language, "", &ports.look.ui_language(), host),
+            settings,
+            face: None,
+            store: None,
+            sys: ports.look.read(),
+            notices: Notices::default(),
+            pending: Vec::new(),
+            waker: None,
+            ended: false,
+            mode: Mode::Shown,
+            aside: None,
+            stay: false,
+            requests: Some(requests),
+        }
+    }
+}
+
 /// The shared UI state; the app makes one and hands it to the `ui` module and the bridges.
 pub struct Hub {
     ports: UiPorts,
+    /// The system the app runs on, which picks the per-host texts and icons (ADR-0065).
+    host: HostOs,
     themes: Themes,
     /// Each bundled font family's files.
     font_files: FontFiles,
-    /// The window that had the focus before ours, so the guard can give it back.
-    focus: FocusToken,
     live: Mutex<Live>,
     /// The tray icon while it shows; only the UI thread sets it.
     tray: Mutex<tray::TraySlot>,
     /// The font book and the files it holds; only the UI thread uses it.
     fonts: Mutex<fonts::Fonts>,
-    /// True once the memory port refused a give-back, which warns only the first time.
-    refused: AtomicBool,
+    /// The windows given a material, and whether the memory port refused a give-back.
+    look: look::Kept,
     /// Each sound's cue and turn.
     sounds: sound::Sounds,
     /// The pointer overlay's state.
@@ -181,43 +157,30 @@ pub struct Hub {
     voice: voice::Voice,
     /// Snip's windows, and its object's waker.
     snip: snip::Snip,
+    /// The Settings window: where it stands, the writes that wait, and its object's waker.
+    window: settings::Window,
 }
 
 impl Hub {
-    /// A hub on the `[ui]` defaults until the `ui` module starts, and the requests the app drains.
-    /// Call it before any window of ours exists, so the focus it notes is the user's app.
+    /// A hub on `host`, on the `[ui]` defaults until the `ui` module starts, the guard's lift cap too, and the requests
+    /// the app drains.
     ///
     /// # Errors
     /// `HubError` when the embedded defaults or theme tokens are broken.
-    pub fn new(ports: UiPorts) -> Result<(Arc<Self>, Receiver<Request>), HubError> {
-        let settings = UiSettings::from_defaults()?;
+    pub fn new(ports: UiPorts, host: HostOs) -> Result<(Arc<Self>, Receiver<Request>), HubError> {
+        let (settings, (requests, drain)) = (UiSettings::from_defaults()?, mpsc::channel());
         let (themes, font_files) = (Themes::shipped()?, FontFiles::shipped()?);
         let sounds = sound::Sounds::new(&*ports.speaker, settings.sound_idle_ms);
-        let (requests, drain) = mpsc::channel();
-        let live = Live {
-            texts: Texts::new(&settings.language, "", &ports.look.ui_language()),
-            settings,
-            face: None,
-            store: None,
-            sys: ports.look.read(),
-            notices: Notices::default(),
-            pending: Vec::new(),
-            waker: None,
-            ended: false,
-            mode: Mode::Shown,
-            aside: None,
-            stay: false,
-            requests: Some(requests),
-        };
+        let live = Live::new(settings, &ports, host, requests);
         let hub = Self {
-            focus: ports.guard.remember(),
             ports,
+            host,
             themes,
             font_files,
             live: Mutex::new(live),
             tray: Mutex::default(),
             fonts: Mutex::default(),
-            refused: AtomicBool::default(),
+            look: look::Kept::default(),
             sounds,
             assist: assist::Assist::default(),
             scroll: scroll::Scroll::default(),
@@ -228,7 +191,9 @@ impl Hub {
             sel: sel::Sel::default(),
             voice: voice::Voice::default(),
             snip: snip::Snip::default(),
+            window: settings::Window::default(),
         };
+        hub.cap_lifts();
         Ok((Arc::new(hub), drain))
     }
 
@@ -237,9 +202,9 @@ impl Hub {
     }
 
     /// Takes the `ui` module's settings, the keyboard face and the module's own settings handle; the keyboard's texts
-    /// follow the layout's language, a new `sound_idle_ms` prepares the speaker again, the clipboard, Quick-fill and
-    /// Voice panels hear their rows, and a shown strip or voice view is worded again. The keyboard's wake is heard from
-    /// now on, after the face's.
+    /// follow the layout's language, the speaker and the overlay follow the settings, the guard takes the lift cap, the
+    /// clipboard, Quick-fill and Voice panels hear their rows, a shown strip or voice view is worded again, and
+    /// prediction hears the lane's room. The keyboard's wake is heard from now on, after the face's.
     pub fn attach(
         self: &Arc<Self>,
         settings: UiSettings,
@@ -248,20 +213,21 @@ impl Hub {
     ) {
         self.hear_keys();
         let system = self.ports.look.ui_language();
-        let texts = Texts::new(&settings.language, &face.lang(), &system);
-        let idle = settings.sound_idle_ms;
+        let texts = Texts::new(&settings.language, &face.lang(), &system, self.host);
         let before = {
             let mut live = self.lock();
             live.texts = texts;
             live.face = Some(face);
             live.store = Some(store);
-            std::mem::replace(&mut live.settings, settings).sound_idle_ms
+            std::mem::replace(&mut live.settings, settings)
         };
-        self.idle_changed(before, idle);
+        self.ui_followed(&before);
+        self.cap_lifts();
         self.clip_rows();
         self.fill_start();
         self.sel_reword();
         self.voice_start();
+        self.tell_room();
         self.wake(Wake::Settings);
     }
 
@@ -274,6 +240,12 @@ impl Hub {
             live.store = None;
         }
         self.wake(Wake::Settings);
+    }
+
+    /// The system the app runs on, as it handed it over.
+    #[must_use]
+    pub const fn host(&self) -> HostOs {
+        self.host
     }
 
     /// The `[ui]` settings now.

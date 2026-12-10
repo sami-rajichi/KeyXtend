@@ -3,10 +3,10 @@
 //! whose manifest declares their capability, `KeyboardUi` goes only to the ui and its sources, `ReadFocusedText` only
 //! to the modules that read typed text, and the shortcuts reach the keyboard's layer. `clip` pins the clipboard's
 //! gates and services, `vault` Quick-fill's, `sel` the selection chips', `folder` the folder reveal's, `voice` voice
-//! typing's, `snip` Snip's, and `tree` keeps the media decoders, the box formats, the recorder and the speech, audio
-//! and network crates out of the app.
+//! typing's, `snip` Snip's, `desk` the Settings desk's, and `tree` keeps the media decoders, the box formats, the
+//! recorder and the speech, audio and network crates out of the app.
 
-use crate::rig::{OS, Rig};
+use crate::rig::Rig;
 use keyxtend::boot::{modules, policy};
 use keyxtend::hidden::Run;
 use kx_kernel::Kernel;
@@ -28,6 +28,7 @@ use std::sync::Arc;
 
 mod ci;
 mod clip;
+mod desk;
 mod folder;
 mod sel;
 mod snip;
@@ -69,6 +70,7 @@ impl<K: ServiceKey> Probe<K> {
             provides: &[],
             capabilities: Box::leak(caps.into_boxed_slice()),
             settings: None,
+            essential: false,
         };
         Self {
             manifest: Box::leak(Box::new(manifest)),
@@ -90,7 +92,7 @@ impl<K: ServiceKey> Module for Probe<K> {
 
 /// The shipped modules under whose id a probe gets `service` from the platform, with the app's grants.
 fn reached<K: ServiceKey>(rig: &Rig, service: &Arc<K::Api>) -> BTreeSet<ModuleId> {
-    let shipped = modules(&rig.load().hub, OS, &Run::Normal);
+    let shipped = modules(&rig.load().hub, &Run::Normal);
     let grants = policy(&shipped);
     let gets = |id: ModuleId| {
         let mut kernel = Kernel::new(rig.platform(), grants.clone());
@@ -135,7 +137,7 @@ fn every_module_feature_is_on_by_default_the_scroll_and_power_ones_too() {
 #[test]
 fn mod_predict_is_a_default_feature_and_the_default_build_ships_predict() {
     assert!(defaults(&features()).contains(&PREDICT_FEATURE));
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     assert!(
         shipped
             .iter()
@@ -222,7 +224,7 @@ fn read_focused_text_goes_only_to_the_keyboard_predict_selection_voice_and_the_u
 
 /// The shipped modules whose manifest declares `cap`, in any order.
 fn holders(cap: Capability) -> BTreeSet<ModuleId> {
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     let declares = |m: &&Manifest| m.capabilities.contains(&cap);
     shipped
         .iter()
@@ -234,7 +236,7 @@ fn holders(cap: Capability) -> BTreeSet<ModuleId> {
 
 /// The shipped modules whose manifest asks for any of `keys`.
 fn asking(keys: &[ServiceId]) -> BTreeSet<ModuleId> {
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     let asks = |id: &ServiceId| keys.contains(id);
     let manifests = shipped.iter().map(|m| m.manifest());
     manifests

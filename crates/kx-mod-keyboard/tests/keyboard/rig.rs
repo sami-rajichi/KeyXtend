@@ -7,11 +7,11 @@
 )]
 
 use crate::host::{FakeHost, Fakes, fake, id};
-use kx_mod_keyboard::{KeyboardModule, MANIFEST};
+use kx_mod_keyboard::{BoardSpec, Face, KeyboardModule, KeyboardSettings, MANIFEST, Pause, Ports};
 use kx_module_api::ports::{
     FaceAction, FaceError, FaceReply, KeyId, KeyboardFace, KeyboardFaceKey,
 };
-use kx_module_api::{BusCore, Module, ModuleCx, ServiceKey};
+use kx_module_api::{BusCore, HostOs, Module, ModuleCx, ServiceKey};
 use kx_test_support::host::FakeCore;
 use serde_json::Value;
 use std::sync::Arc;
@@ -59,6 +59,9 @@ pub const HELD: FaceReply = FaceReply {
     notice: None,
     holding: true,
 };
+
+/// The system the tests' board is for: the golden files draw Windows' system key.
+const HOST: HostOs = HostOs::Windows;
 
 /// The started module, its host and fakes, and the face it provides.
 pub struct Rig {
@@ -110,7 +113,7 @@ impl Rig {
         change: Option<(&str, toml::Value)>,
         core: Arc<dyn BusCore>,
     ) -> Self {
-        let mut module = KeyboardModule::with_pause(fakes.pause.clone());
+        let mut module = KeyboardModule::with_pause(fakes.pause.clone(), HOST);
         let (host, face) = start(&mut module, &fakes, change, &core);
         Self {
             host,
@@ -129,6 +132,16 @@ impl Rig {
         let (host, face) = start(&mut self.module, &self.fakes, change, &self.core);
         self.host = host;
         self.face = face;
+    }
+
+    /// A face of board copy `spec` over this host's services, as a later version's board would be; the module keeps its
+    /// own.
+    pub fn reface(&mut self, spec: BoardSpec) {
+        let pause: Arc<dyn Pause> = self.fakes.pause.clone();
+        let cx = ModuleCx::new(&mut self.host);
+        let settings = cx.settings::<KeyboardSettings>().unwrap();
+        let ports = Ports::from_cx(&cx, pause).unwrap();
+        self.face = Arc::new(Face::new(spec, HOST, ports, settings, cx.settings_handle()));
     }
 
     /// Does `action`, as the face answers it, with no state read after.

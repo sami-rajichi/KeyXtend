@@ -4,7 +4,7 @@ Decided with the owner on 2026-11-23, from the mock-up [`design/snip.html`](../.
 
 ## Why
 
-- With one finger and no keyboard, Print Screen, Win+Shift+S and Win+Alt+R are out of reach, and Windows' Snipping Tool needs a drag for a region.
+- With clicks only and no physical keyboard, Print Screen, Win+Shift+S and Win+Alt+R are out of reach, and Windows' Snipping Tool needs a drag for a region.
 - The owner wants "a Snipping Tool, not all of it": pictures of a part, a window or the screen, short videos, a light editor, and nothing kept unless asked (owner, 2026-11-23).
 - References: Windows Snipping Tool (ways, auto copy, its editor's pens and shapes), Firefox and Zen screenshots (a bar of actions under the picked part), the macOS Screenshot bar (photo and video ways side by side), and P10's keycap strip.
 
@@ -137,7 +137,7 @@ Decided with the owner on 2026-11-23, from the mock-up [`design/snip.html`](../.
 
 ## As built (P12, 2026-11-25)
 
-Where the build settles or departs from the text above, one or two sentences each; the P12 plan's rulings and task reports are the record. The owner's hands-on check confirms each look; the owner accepted ADR-0057 and ADR-0058 on 2026-11-25.
+Where the build settles or departs from the text above, one or two sentences each; the P12 plan and its commits are the record. The owner's hands-on check confirms each look; the owner accepted ADR-0057 and ADR-0058 on 2026-11-25.
 
 ### Start and picking
 

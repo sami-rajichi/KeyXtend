@@ -1,13 +1,12 @@
 //! The board as the UI draws it at one size, with the shortcuts layer hidden: each key's cell, names and icon, which
 //! keys are dimmed or repeat, and the rules and times the UI reads with it.
 
-use super::{
-    BoardView, DPAD_NAME, DpadView, ICON_PREFIX, KeyView, LABEL_PREFIX, LATER_TIP, NAME_PREFIX,
-};
+use super::{BoardView, DPAD_NAME, DpadView, KeyView, LABEL_PREFIX, LATER_TIP, NAME_PREFIX};
 use crate::geom::{KeyBox, board};
 use crate::settings::{KeyboardSettings, LangKey};
 use crate::sizer::Limits;
 use crate::spec::{BoardSpec, KeyKind, Role};
+use kx_module_api::HostOs;
 use std::collections::HashSet;
 
 /// The Cycle design's globe, by its `icons.toml` key.
@@ -15,20 +14,26 @@ pub const CYCLE_ICON: &str = "lang.cycle";
 /// The List design's chevron, by its `icons.toml` key.
 pub const LIST_ICON: &str = "lang.list";
 
-/// The board of `spec` at `size`, with the rules and design of `settings`; with repeat off, no key repeats.
+/// The board of `spec` at `size` on `host`, with the rules and design of `settings`; with repeat off, no key repeats,
+/// and with the side block off, it has no side keys and no pad.
 #[must_use]
-pub fn board_view(spec: &BoardSpec, settings: &KeyboardSettings, size: f64) -> BoardView {
-    let b = board(spec, 0.0, size);
-    let dpad = DpadView {
+pub fn board_view(
+    spec: &BoardSpec,
+    settings: &KeyboardSettings,
+    size: f64,
+    host: HostOs,
+) -> BoardView {
+    let b = board(&spec.shown(settings.side), 0.0, size);
+    let dpad = settings.side.then_some(DpadView {
         area: b.dpad,
         name: DPAD_NAME,
-    };
+    });
     let repeating = if settings.repeat {
         spec.repeating()
     } else {
         HashSet::new()
     };
-    let key = |k: &KeyBox| key_view(k, settings.lang_key, repeating.contains(&k.id));
+    let key = |k: &KeyBox| key_view(k, settings.lang_key, repeating.contains(&k.id), host);
     BoardView {
         size,
         preset: Limits::of(settings).preset_of(size),
@@ -46,14 +51,19 @@ pub fn board_view(spec: &BoardSpec, settings: &KeyboardSettings, size: f64) -> B
     }
 }
 
-/// Key `k` as the board draws it, with the language key in design `style`; it repeats while held when `repeat`.
-fn key_view(k: &KeyBox, style: LangKey, repeat: bool) -> KeyView {
+/// Key `k` as the board draws it on `host`, with the language key in design `style`; it repeats while held when
+/// `repeat`.
+fn key_view(k: &KeyBox, style: LangKey, repeat: bool, host: HostOs) -> KeyView {
     let text = |prefix: &str| Some(format!("{prefix}{}", k.id));
     let (icon, label, name) = match k.kind {
         KeyKind::Char => (None, None, None),
         KeyKind::Space => (None, None, text(NAME_PREFIX)),
         KeyKind::Lang => (lang_icon(style), None, text(NAME_PREFIX)),
-        _ => (text(ICON_PREFIX), text(LABEL_PREFIX), text(NAME_PREFIX)),
+        _ => (
+            Some(host.key_icon(&k.id)),
+            text(LABEL_PREFIX),
+            text(NAME_PREFIX),
+        ),
     };
     let dim = k.role == Role::Later;
     KeyView {

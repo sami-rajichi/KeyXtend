@@ -4,6 +4,8 @@ import QtQuick
 import QtTest
 import "../qml"
 import "fixtures/face.js" as Face
+import "board.js" as Board
+import "fixtures/ui-en.js" as En
 import "fixtures/assets.js" as Assets
 import "pointer.js" as Pointer
 import "../../kx-theme/fixtures/look-native-light.js" as F
@@ -28,7 +30,8 @@ Item {
         bar: id => id,
         dpad: id => id,
         uid: (group, id) => group + "." + id,
-        space: parts => parts.join(" · ")
+        space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En)
     })
     readonly property var paintRec: ({ fill: "rec", ink: "rec_ink", skirt: "rec" })
     // English, then Arabic reached by a step forward, then Arabic reached another way.
@@ -65,6 +68,7 @@ Item {
     Component { id: padC; DPad {} }
 
     TestCase {
+        id: test
         name: "motion"
         when: windowShown
 
@@ -92,6 +96,10 @@ Item {
             const row = find(l, o => o.data !== undefined && o.data.some(turn));
             return row ? row.data.find(turn) : null;
         }
+        // Key `k` as its window draws it, in device pixels at any display scale.
+        function shot(k) {
+            return Board.grab(test, k, k.Window.window.devicePixelRatio);
+        }
         // The colour most of picture `img` shows, in 0-255 steps: a key's fill, past its legends and edges.
         function fillOf(img) {
             const [seen, best] = [{}, { n: 0, c: "" }];
@@ -114,13 +122,13 @@ Item {
         function test_a_press_shows_in_full_on_the_next_frame_in_every_look() {
             for (const [name, lk] of root.looks) {
                 const k = makeKey(lk, false);
-                const rest = grabImage(k);
+                const rest = shot(k);
                 mouseMove(k);
-                const hovered = grabImage(k);
+                const hovered = shot(k);
                 verify(!hovered.equals(rest), name + ": the hover is drawn");
                 mousePress(k);
                 compare(k.sink, 1, name + ": the cap sinks at once");
-                const pressed = grabImage(k);
+                const pressed = shot(k);
                 verify(!pressed.equals(hovered), name + ": the next frame shows the press");
                 const [r, h, d] = [fillOf(rest), fillOf(hovered), fillOf(pressed)];
                 verify(step(h, d) > 1 && step(r, d) > 1, name + ": its own shade, " + [r, h, d].join(" / "));
@@ -227,6 +235,19 @@ Item {
             const r = makeText("char", R.lk);
             r.lang = root.lang2;
             tryVerify(() => !r.clip, 50, "reduced motion ends at once");
+        }
+
+        // A 0 ms move starts no rise at all, as a zero-length rise left Qt's animation timer stopping a driver it never
+        // ran (its "stopAnimationDriver" warning at a reduced-motion start).
+        function test_reduced_motion_starts_no_rise() {
+            const r = makeText("char", R.lk);
+            const rise = find(r, o => o.running !== undefined && o.from !== undefined && o.move !== undefined);
+            const both = Array.from(rise.resources).find(o => o.loops !== undefined);
+            let started = 0;
+            both.started.connect(() => started++);
+            r.lang = root.lang2;
+            compare(started, 0, "no rise ran");
+            compare(rise.opacity, 1, "the legend shows in full");
         }
 
         function test_stop_pops_in_with_a_spring() {

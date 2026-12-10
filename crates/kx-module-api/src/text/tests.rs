@@ -33,6 +33,28 @@ fn tatweel_harakat_the_alef_forms_and_alef_maksura_all_fold() {
     assert_eq!(fold_any("على"), "علي", "alef maksura");
 }
 
+/// Persian "the books", joined by ZWNJ as it is written.
+const BOOKS: &str = "کتاب\u{200c}ها";
+/// A family of three joined by ZWJ: one emoji.
+const FAMILY: &str = "\u{1f468}\u{200d}\u{1f469}\u{200d}\u{1f467}";
+
+#[test]
+fn search_ignores_zwnj_and_zwj_both_ways() {
+    assert_eq!(fold_any(BOOKS), fold_any("کتابها"));
+    assert!(finds(BOOKS, "کتابها") && finds("کتابها", BOOKS));
+    assert_eq!(fold_any(FAMILY), "\u{1f468}\u{1f469}\u{1f467}");
+}
+
+#[test]
+fn prediction_keeps_joiners_where_the_packs_keep_them_and_drops_them_elsewhere() {
+    for iso in ["fa", "hi", "bn", "ar", "ur"] {
+        assert_eq!(fold(BOOKS, Casing::of(iso)), BOOKS, "{iso}");
+    }
+    for iso in ["en", "fr", "de"] {
+        assert_eq!(fold(BOOKS, Casing::of(iso)), "کتابها", "{iso}");
+    }
+}
+
 #[test]
 fn a_capital_i_folds_to_i_in_any_language() {
     assert_eq!(fold_any("ILIK"), "ilik", "never the Turkish dotless ı");

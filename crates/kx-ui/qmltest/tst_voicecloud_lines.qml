@@ -220,7 +220,7 @@ Item {
         function test_an_empty_paste_says_so_under_its_line_data() {
             return langs_data();
         }
-        // The owner's ruling (2026-11-22): one line under the line pasted, the same words on each line.
+        // The owner's choice (2026-11-22): one line under the line pasted, the same words on each line.
         function test_an_empty_paste_says_so_under_its_line(d) {
             const ids = ["address", "model", "key"];
             const said = [];

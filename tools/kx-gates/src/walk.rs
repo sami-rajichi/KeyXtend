@@ -3,22 +3,23 @@
 //! these; G2 and G4 click the character keys that type.
 #![cfg(windows)]
 
-use kx_mod_keyboard::legend;
+use kx_mod_keyboard::{LegendMods, legend};
 use kx_module_api::ports::{KeyChars, LayoutId, LayoutSource, Scan, Slot};
 use kx_platform_windows::{WinLayouts, layouts};
 
 use crate::board;
 use crate::keymap::KeyRead;
 
-/// A character key in one layout: its scan code and id, what it types with no modifier (empty when nothing), which
-/// gives its name, and what one press types at once (none for a dead key or one that types nothing printable).
+/// A character key in one layout: its scan code and id, what it types with no modifier, or with Caps Lock alone when
+/// read so (empty when nothing), which gives its name, and what one press types at once (none for a dead key or one
+/// that types nothing printable).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CharKey {
     /// Its scan code.
     pub scan: Scan,
     /// Its board id.
     pub id: String,
-    /// What it types with no modifier.
+    /// What it types with no modifier, or with Caps Lock alone when read so.
     pub base: String,
     /// What one press types at once.
     pub types: Option<String>,
@@ -45,16 +46,39 @@ pub fn typed_by(k: &KeyChars) -> Option<String> {
 
 /// The board's character keys in `layout`.
 pub fn char_keys(layout: LayoutId) -> Result<Vec<CharKey>, String> {
+    char_keys_in(layout, false)
+}
+
+/// The board's character keys in `layout` as the keyboard names them with Caps Lock `caps` and no latch.
+pub fn char_keys_in(layout: LayoutId, caps: bool) -> Result<Vec<CharKey>, String> {
+    let key = |((scan, id), c): KeyAt| char_key(scan, id, &c, caps);
+    Ok(key_chars(layout)?.into_iter().map(key).collect())
+}
+
+/// A board character key's scan code and id, with all one layout types with it, slot by slot.
+pub type KeyAt = ((Scan, String), KeyChars);
+
+/// The board's character keys in `layout`.
+pub fn key_chars(layout: LayoutId) -> Result<Vec<KeyAt>, String> {
     let keys = board::char_keys()?;
     let scans: Vec<_> = keys.iter().map(|(sc, _)| *sc).collect();
     let chars = WinLayouts.keys(layout, &scans);
-    let key = |((scan, id), c)| CharKey {
+    Ok(keys.into_iter().zip(chars).collect())
+}
+
+/// Key `id` at `scan` typing `c`, its `base` what it types with Caps Lock `caps` and no latch, by the keyboard's own
+/// rule (`legend::typed`); `types` stays what a press with neither types.
+pub fn char_key(scan: Scan, id: String, c: &KeyChars, caps: bool) -> CharKey {
+    let mods = LegendMods {
+        caps,
+        ..LegendMods::default()
+    };
+    CharKey {
         scan,
         id,
-        types: typed_by(&c),
-        base: c.base,
-    };
-    Ok(keys.into_iter().zip(chars).map(key).collect())
+        types: typed_by(c),
+        base: legend::typed(c, mods).to_owned(),
+    }
 }
 
 /// The first button UI Automation lists with board id `id`.
@@ -161,6 +185,25 @@ mod tests {
         for nothing in ["", " ", "\r", "\u{1b}"] {
             assert_eq!(typed_by(&k(nothing, vec![])), None, "{nothing:?}");
         }
+    }
+
+    #[test]
+    fn with_caps_lock_on_a_key_is_named_as_it_types_then() {
+        let k = |base: &str, caps: &str| KeyChars {
+            base: base.into(),
+            shift: caps.into(),
+            caps: caps.into(),
+            ..KeyChars::default()
+        };
+        let named = |c: &KeyChars, caps| char_key(Scan::new(0x10), "c-0x0010".into(), c, caps).base;
+        assert_eq!(named(&k("q", "Q"), false), "q");
+        assert_eq!(named(&k("q", "Q"), true), "Q", "a letter takes its capital");
+        assert_eq!(named(&k("&", "1"), true), "1", "AZERTY's digit row flips");
+        assert_eq!(
+            named(&k("ض", ""), true),
+            "ض",
+            "Caps Lock that types nothing falls back"
+        );
     }
 
     #[test]

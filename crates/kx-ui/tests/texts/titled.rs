@@ -4,7 +4,7 @@
 use crate::qml_files;
 use crate::windows::{root, titles};
 use kx_ui::i18n::keys::{
-    CATCH, SEL_NAME, WINDOW_CLIP, WINDOW_FILL, WINDOW_OUTLINE, WINDOW_SNIP_EDGE,
+    CATCH, SEL_NAME, WINDOW_CLIP, WINDOW_FILL, WINDOW_OUTLINE, WINDOW_SETTINGS, WINDOW_SNIP_EDGE,
     WINDOW_SNIP_SCREEN, WINDOW_VOICE, WINDOW_VOICE_PANEL,
 };
 use std::collections::BTreeSet;
@@ -22,7 +22,7 @@ const QUOTE: char = '"';
 /// What names a block's QML id.
 const ID: &str = "id:";
 /// Window types whose title a hub view or their maker hands them, by the key it reads.
-const GIVEN: [(&str, &str); 9] = [
+const GIVEN: [(&str, &str); 10] = [
     ("ClipBox", WINDOW_CLIP),
     ("QuickFillBox", WINDOW_FILL),
     ("VoiceBar", WINDOW_VOICE),
@@ -32,6 +32,7 @@ const GIVEN: [(&str, &str); 9] = [
     ("Edge", WINDOW_OUTLINE),
     ("SnipSide", WINDOW_SNIP_EDGE),
     ("SnipOverlay", WINDOW_SNIP_SCREEN),
+    ("SettingsWindow", WINDOW_SETTINGS),
 ];
 /// Windows with no title, each with why no capture can show it.
 const UNTITLED: [(&str, &str); 1] = [(

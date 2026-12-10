@@ -132,11 +132,12 @@ fn mapped(keys: &[KeyName], names: &BTreeMap<KeyName, u16>) -> Result<Vec<u16>, 
     keys.iter().map(vk).collect()
 }
 
-/// The parsed tables: each shortcut in table order, and the history chord's virtual keys, the key last.
+/// The parsed tables: each shortcut in table order, and the history chord's virtual keys and names, the key last.
 #[derive(Default)]
 pub(crate) struct Table {
     entries: Vec<Entry>,
     history: Option<Vec<u16>>,
+    history_names: Option<Vec<KeyName>>,
 }
 
 impl Table {
@@ -151,8 +152,21 @@ impl Table {
             }
             entries.push(Entry::new(entry, &names)?);
         }
-        let history = raw.history.map(|h| mapped(&h, &names)).transpose()?;
-        Ok(Self { entries, history })
+        let history = raw
+            .history
+            .as_deref()
+            .map(|h| mapped(h, &names))
+            .transpose()?;
+        Ok(Self {
+            entries,
+            history,
+            history_names: raw.history,
+        })
+    }
+
+    /// The history chord's key names, the key last; `None` for a table without one.
+    pub(crate) fn history_keys(&self) -> Option<Vec<KeyName>> {
+        self.history_names.clone()
     }
 
     /// Every shortcut with its steps, in table order.

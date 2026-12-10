@@ -3,6 +3,7 @@
 
 use crate::logs::warnings_of;
 use crate::{Rig, failed};
+use kx_module_api::HostOs;
 use kx_module_api::{ModuleId, Notice};
 use kx_platform::ui::Command;
 use kx_ui::{Hub, Mode, Request, Wake};
@@ -78,7 +79,7 @@ fn the_app_ends_the_ui_once_the_modules_stopped() {
 
 #[test]
 fn show_and_end_wait_for_the_waker_then_reach_the_ui_in_order() {
-    let (hub, _requests) = Hub::new(Rig::new().ports()).unwrap();
+    let (hub, _requests) = Hub::new(Rig::new().ports(), HostOs::Windows).unwrap();
     hub.command(Command::Show);
     hub.end_ui();
     let seen = Arc::new(Mutex::new(Vec::new()));

@@ -18,6 +18,8 @@ QtObject {
             uid: (group, id) => group + "." + id,
             dpad: id => ui.nameOf("dpad", id),
             space: parts => ui.space(JSON.stringify(parts)),
+            // The space bar's pieces and the way they read (`SpaceView`), from the OS's names.
+            spaceView: parts => JSON.parse(ui.spaceView(JSON.stringify(parts))),
             // A tip with a note, such as when a dimmed button comes: its name, then the note, on two lines.
             noteTip: (name, note) => name + "\n" + note,
             // A shortcut's tip by its name key and steps (board JSON): its name and keys, as `tip.keys` orders them.

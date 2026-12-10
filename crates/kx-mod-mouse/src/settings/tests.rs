@@ -1,5 +1,7 @@
 use super::*;
 
+mod page;
+
 /// Each bounded key and the range it takes.
 const BOUNDS: [(&str, RangeInclusive<u32>); 6] = [
     ("hold_ms", HOLD_MS),

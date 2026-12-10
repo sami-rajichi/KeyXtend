@@ -1,13 +1,15 @@
-// Stands in for the hub's Ui object: it answers from the hub's fixtures and records the calls QML makes; the selection
-// strip's part is FakeSelUi's. qmltestrunner cannot load KeyXtend.Ui, which is linked into Rust binaries.
+// Stands in for the hub's Ui object: it answers from the hub's fixtures and records the calls QML makes; the clipboard
+// panel's part is FakeClipUi's and the selection strip's FakeSelUi's. qmltestrunner cannot load KeyXtend.Ui, which is
+// linked into Rust binaries.
 import QtQuick
 import QtQml.Models
+import "board.js" as Board
 import "fixtures/ui-en.js" as En
 import "fixtures/assets.js" as Assets
 import "fixtures/words.js" as Words
 import "../../kx-theme/fixtures/look-native-light.js" as Look
 
-FakeSelUi {
+FakeClipUi {
     id: stub
 
     // What the hub gives: settings, the keyboard's language and texts, the tray's texts, the look and the pointer
@@ -30,9 +32,8 @@ FakeSelUi {
     property int scrollReads: 0
     property int notYet: 0
     property int unpaged: 0
-    // The backdrop answer, and every call so far.
+    // The backdrop answer.
     property bool frosted: false
-    property var calls: []
     // Notices the hub holds for the banner, those it shows told again in a new language, the banner's counts by how
     // many wait, and the tray picture's side.
     property var notices: []
@@ -56,16 +57,11 @@ FakeSelUi {
     // The keyboard's language and texts as the calls read them, copied on each change where no binding sees it, as the
     // real object's calls are not tracked: QML must read them again on `textsChanged`.
     readonly property var said: ({ lang: En.lang, texts: En.texts })
-    // The clipboard panel's view as the hub writes it, null while closed; setting it sends `clipChanged`.
-    property var clipView: null
-    // The round each clipboard click named, oldest first.
-    property var clipRounds: []
 
     onLangChanged: said.lang = lang
     onTextsChanged: said.texts = texts
     onAssistChanged: newest = assist
     onLaneChanged: wordsChanged()
-    onClipViewChanged: clipChanged()
     Component.onCompleted: {
         said.lang = lang;
         said.texts = texts;
@@ -82,7 +78,6 @@ FakeSelUi {
         }
     }
     signal fontsChanged
-
     // A second copy asks to show the keyboard; the app ended the UI.
     signal showAsked
     signal quitAsked
@@ -94,14 +89,9 @@ FakeSelUi {
     signal keysChanged
     // A new chip lane: read `words` again.
     signal wordsChanged
-    // The clipboard panel shows a new view or closes: read `clip` again.
-    signal clipChanged
     // The keyboard steps aside for a capture or comes back: read `modeJson` again, whose `aside` a test sets.
     signal asideAsked
 
-    function note(call) {
-        calls = calls.concat([call]);
-    }
     function settingsJson() {
         return JSON.stringify(settings);
     }
@@ -169,6 +159,9 @@ FakeSelUi {
     function space(parts) {
         return JSON.parse(parts).join(" · ");
     }
+    function spaceView(parts) {
+        return JSON.stringify(Board.spaceViewOf(said)(JSON.parse(parts)));
+    }
     function flipMode() {
         note("flipMode");
         return true;
@@ -199,6 +192,10 @@ FakeSelUi {
     }
     function answer(id, yes) {
         note("answer " + id + " " + yes);
+        return true;
+    }
+    function pick(id, value) {
+        note("pick " + id + " " + value);
         return true;
     }
     function moreText(n) {
@@ -278,16 +275,5 @@ FakeSelUi {
     }
     function tapped() {
         note("tapped");
-    }
-    // The clipboard panel's view, a click on it, noted as `clipAct kind arg` with its round kept, and Open folder.
-    function clip() {
-        return JSON.stringify(clipView);
-    }
-    function clipAct(kind, arg, round) {
-        clipRounds = clipRounds.concat([round]);
-        note("clipAct " + kind + " " + arg);
-    }
-    function openFolder() {
-        note("openFolder");
     }
 }

@@ -234,11 +234,7 @@ fn a_piece_fits_both_the_rows_size_and_its_time_in_whole_samples() {
 fn the_caps_are_the_plans_and_hold_each_other() {
     assert_eq!(NET_JOB, "speech-net", "ADR-0047 decision 1");
     assert_eq!(*NET_MAX_S.start(), u16::from(*PIECE_S.start()));
-    assert_eq!(
-        *NET_MAX_S.end(),
-        600,
-        "the controller's ruling: ten minutes"
-    );
+    assert_eq!(*NET_MAX_S.end(), 600, "the plan's cap: ten minutes");
     let text = |s: &u16| MAX_TEXT_BYTES * usize::from(s / u16::from(*PIECE_S.end()));
     assert_eq!(MAX_NET_TEXT_BYTES, text(NET_MAX_S.end()));
     assert_eq!(MAX_NET_RUN_TEXT_BYTES, text(RECORD_MAX_S.end()));

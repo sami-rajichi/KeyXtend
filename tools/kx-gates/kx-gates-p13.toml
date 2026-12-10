@@ -1,0 +1,79 @@
+# Settings P13 adds: G8's language part (`g8 lang`, `[g8_lang]`), the Settings window's Look section, where G8's
+# churn and `g8 lang` pick themes (`[settings_look]`), and G7 on the Settings window (`[g7]`). kx-gates reads them with
+# kx-gates.toml, from its folder; a section sits in one file only.
+
+# `g7 keyxtend` (roadmap G7, ADR-0020): Settings opens with a click on the keyboard's Settings key in base's layout,
+# then in lang's, and goes down path to the field, where lang's visit types word and presses keys. The parts in places
+# must not move, the typed ink must sit at field_start and the caret stop only between letters; every path leaves by
+# cancel and puts the layout back.
+[g7]
+# The languages by ISO 639 code: the left-to-right one Settings is read in first, then the right-to-left one.
+base = "en"
+lang = "ar"
+# The UI Automation ids pressed in order to reach the field: the rail's Word prediction, the Email endings row, Add.
+path = ["settings.rail.predict", "settings.row.predict.domains", "settings.foot.add"]
+# The pager's next-page button, pressed while a part of the way in sits on a later page ([ui] page_rows).
+next = "settings.foot.next"
+# The most pages looked through for each part, the first included: Email endings is Word prediction's fourth row, on
+# the fourth page at one row a page.
+pages = 4
+# Wait on each page but the last for the part to show before turning on, in ms.
+page_ms = 1000
+# The free-text field: Email endings' typed line, which takes any text and saves nothing until Add.
+field = "settings.field.endings"
+# The ids pressed in order to leave the field without saving: Cancel.
+cancel = ["settings.foot.back"]
+# The parts that keep their places in both languages: rail buttons, the header's buttons and the field.
+places = ["settings.rail.look", "settings.rail.predict", "settings.rail.system", "settings.head.grip", "settings.head.minimise", "settings.head.close", "settings.field.endings"]
+# How far a part may sit from its place in the other language, in Settings' logical pixels, scaled by its DPI before
+# the physical boxes are compared: fonts move a part a little, and mirroring moves it by at least the field's @.
+place_px = 6
+# The field's designed start edge, where its text sits in every language: SetTyped.qml aligns it left, unmirrored.
+field_start = "left"
+# The field's picture after typing: the border left out on each side and the widest run of ink columns taken for the
+# caret (past the theme's caret width), in logical pixels, and the channel difference from the background that a
+# pixel must pass to count as ink.
+inset_px = 2
+caret_px = 3
+ink_diff = 64
+# Marhaban with harakat. The caret keys cross every letter both ways and push once past each end.
+word = "مَرْحَبًا"
+keys = ["end", "right", "right", "right", "right", "right", "right", "home", "left", "left", "left", "left", "left", "left"]
+# Longest wait for each step: Settings opening and reading its way, each part showing or going, and the word held,
+# in ms.
+wait_ms = 5000
+# Rest after each key click or caret key, in ms.
+key_ms = 300
+
+# `g8 lang` (edge 19): G8's cold start with [g8] arabic's layout in front, then switches through target-window round
+# these languages, one look change and back in Settings, and the clipboard panel opened and closed once, the owner's
+# layout coming back at the end even when the run breaks. Every step reads commit and working set; last, one switch to
+# each language checks the layout the keyboard's keys name.
+[g8_lang]
+# The languages by ISO 639 code, in switch order; each one's first installed layout is used.
+langs = ["en", "fr", "ar"]
+# Switches in all, round the languages from the first.
+switches = 30
+# Wait after each switch or step before memory or the keyboard's keys are read, in ms.
+settle_ms = 3000
+# Wait before each give-back reading, past the running copy's [ui] settings_give_back_ms after the look change's
+# Settings closed and past its clip_give_back_ms after the panel's close, in ms.
+give_back_margin_ms = 1000
+# Most commit growth over the switches after the first round, in MB (edge 19).
+growth_mb = 5.0
+# Longest wait for the clipboard panel to open or close, in ms.
+panel_wait_ms = 3000
+
+# The Settings window's Look section by UI Automation id, as kx-ui's SetNames.qml names its parts. The
+# gates open it with the board's Settings key, pick theme cards there and close it.
+[settings_look]
+# The rail's Look button: the rail's group, a dot and the section's id.
+section = "settings.rail.look"
+# The theme cards' group: each card's id is this, a dot and its theme's id.
+card = "settings.theme"
+# The header's Close button.
+close = "settings.head.close"
+# Longest wait for the window to show the cards, or to go, in ms.
+wait_ms = 5000
+# Rest after each card pick past the running copy's [ui] apply_ms, so the write and the new look have landed, in ms.
+pick_ms = 1000

@@ -120,7 +120,7 @@ Item {
             anchors.rightMargin: trail.width > 0 ? r.gap : 0
             anchors.verticalCenter: parent.verticalCenter
             // The first two lines, with an ellipsis when longer; user text, so its direction is the hub's.
-            Label {
+            LongLabel {
                 width: parent.width
                 text: r.filled ? r.entry.title : ""
                 wrapMode: Text.Wrap

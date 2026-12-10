@@ -1,0 +1,46 @@
+# The [snip] rows of the Settings window (ADR-0063, design "Sections and rows"): Snip; the rest stay on the Snip
+# panel. Ranges stay in src/settings.rs and the ports; a step the check refuses is skipped.
+
+# Opens the Snip panel itself.
+[[rows]]
+key = "snip_panel"
+kind = "button"
+section = "snip"
+order = 10
+action = "snip_panel"
+
+[[rows]]
+key = "copied_days"
+kind = "number"
+section = "snip"
+order = 20
+advanced = true
+unit = "days"
+step = 1
+
+[[rows]]
+key = "min_free_mb"
+kind = "number"
+section = "snip"
+order = 30
+advanced = true
+unit = "mb"
+steps = [512, 1024, 2048, 5120, 10240, 20480]
+
+[[rows]]
+key = "undo_max"
+kind = "number"
+section = "snip"
+order = 40
+advanced = true
+unit = "count"
+step = 10
+
+[[rows]]
+key = "frame_min_px"
+kind = "number"
+section = "snip"
+order = 50
+advanced = true
+unit = "pixels"
+steps = [1, 2, 4, 8, 16, 32, 64]

@@ -22,7 +22,7 @@ function make(t, parts, root, at) {
     Pointer.through([win].concat(covers));
     win.place();
     win.visible = true;
-    t.waitForRendering(win.contentItem);
+    t.verify(t.waitForPolish(win), "laid out");
     const rescale = Board.all(win.contentItem, o => o.keep !== undefined)[0];
     const placing = Board.all(win.contentItem, o => o.owed !== undefined)[0];
     return { win: win, kb: kb, mover: mover, rescale: rescale, placing: placing };

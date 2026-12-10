@@ -60,9 +60,10 @@ fn arabic_takes_the_arabic_font_and_reads_right_to_left() {
 }
 
 #[test]
-fn the_face_names_the_language_of_the_layout_shown() {
+fn the_face_names_the_language_of_the_layout_shown_and_of_every_layout() {
     let r = Rig::new(&GOLDEN, None);
     assert_eq!(r.face.lang(), "en");
+    assert_eq!(r.face.langs(), ["en", "fr", "ar"], "in the key's order");
     for (name, iso) in [("fr-fr", "fr"), ("ar-tn", "ar"), ("en-us", "en")] {
         r.switch(name);
         assert_eq!(r.face.lang(), iso, "{name}");

@@ -45,7 +45,7 @@ Item {
         function bar(lane, rtl, lk) {
             const props = { box: Face.board.bar, lk: lk || NL.lk, res: root.res, s: 1, preset: 0, presets: Face.board.presets.length, sizes: En.lang.sizes, dark: false, lane: lane, rtl: !!rtl };
             const b = createTemporaryObject(barC, root, props);
-            waitForRendering(b);
+            verify(waitForPolish(b.Window.window), "laid out");
             return b;
         }
         // A keyboard window over fresh stand-ins whose hub gives `lane`, shown; the real pointer passes through it.
@@ -54,7 +54,7 @@ Item {
             const w = createTemporaryObject(winC, root, { ui: ui, keyboard: createTemporaryObject(kbC, root) });
             Pointer.through([w]);
             w.visible = true;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             return w;
         }
         // Every lane chip under `item`, shown or not, in lane order.
@@ -92,7 +92,7 @@ Item {
             const room = five + gap + all[5].width / 2;
             b.box = Object.assign({}, Face.board.bar, { w: Face.board.bar.w - (row.width - room) });
             tryVerify(() => Math.abs(row.width - room) < 0.01, 1000, "room for five and a half");
-            waitForRendering(b);
+            verify(waitForPolish(b.Window.window), "laid out");
             compare(shown(b).map(c => c.chip.text), words.slice(0, 5), "best first, the rest dropped");
             for (const c of shown(b))
                 verify(c.x + c.width <= row.width, c.chip.text + " is whole");

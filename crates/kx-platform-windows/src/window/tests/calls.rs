@@ -1,11 +1,12 @@
-//! The guard's own OS calls, one at a time: the kept styles, the click region, raw handles and giving the focus back.
+//! The guard's own OS calls, one at a time: the kept styles, the click region, raw handles and where the focus may go
+//! back to.
 
 use kx_module_api::ports::Rect;
 use kx_platform::ui::{FocusToken, UiError};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Gdi::{DeleteObject, HRGN, PtInRegion};
 
-use super::super::focus::{gives_back, token_of, window_of};
+use super::super::focus::{token_of, typable};
 use super::super::from_raw;
 use super::super::guard::add_kept;
 use super::super::shape::region;
@@ -89,14 +90,14 @@ fn a_raw_handle_and_a_focus_token_read_back() {
     let window = Hidden::new("KeyXtend test: raw");
     assert_eq!(from_raw(window.0.0.addr().cast_signed()), window.0);
     let token = FocusToken::new(u64::try_from(window.0.0.addr()).unwrap());
-    assert_eq!(window_of(token), Some(window.0));
     assert_eq!(token_of(window.0), token);
 }
 
-/// Holds whatever is in front: another test's hidden window can be, while UI Automation works on it.
+/// The real check `give_back` aims by: never our own window, never none. It never calls `give_back` itself, which could
+/// move the focus of the terminal the tests run in.
 #[test]
 fn giving_back_never_aims_at_our_own_window_or_at_none() {
     let window = Hidden::new("KeyXtend test: give back");
-    assert!(!gives_back(window.0), "our own window");
-    assert!(!gives_back(HWND::default()), "no window");
+    assert!(!typable(window.0), "our own window");
+    assert!(!typable(HWND::default()), "no window");
 }

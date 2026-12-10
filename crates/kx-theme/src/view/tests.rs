@@ -252,7 +252,6 @@ fn the_look_carries_the_icons() {
         ROWS,
     )
     .expect("et66");
-    assert_eq!(v.icons.bar.theme, "palette", "the theme button");
     assert_eq!(v.icons, &t.icons);
 }
 

@@ -22,7 +22,7 @@ fn row<E: Event>() -> (&'static str, Option<Capability>) {
 }
 
 /// The words events, in the order `events_have_their_names` checks.
-fn words() -> [(&'static str, Option<Capability>); 11] {
+fn words() -> [(&'static str, Option<Capability>); 13] {
     [
         row::<Typed>(),
         row::<TypingMode>(),
@@ -32,6 +32,8 @@ fn words() -> [(&'static str, Option<Capability>); 11] {
         row::<ChipPicked>(),
         row::<WordsAsk>(),
         row::<AimedLine>(),
+        row::<ChipRoom>(),
+        row::<ChipRoomAsk>(),
         row::<PressesWanted>(),
         row::<PanelPressesWanted>(),
         row::<PressesAsk>(),
@@ -109,6 +111,8 @@ fn events_have_their_names() {
         "chip-picked",
         "words-ask",
         "aimed-line",
+        "chip-room",
+        "chip-room-ask",
         "presses-wanted",
         "panel-presses-wanted",
         "presses-ask",
@@ -119,7 +123,7 @@ fn events_have_their_names() {
 #[test]
 fn every_event_but_the_press_events_needs_read_focused_text() {
     let want = [
-        READ, READ, READ, READ, READ, READ, READ, READ, None, None, None,
+        READ, READ, READ, READ, READ, READ, READ, READ, READ, READ, None, None, None,
     ];
     assert_eq!(
         words().map(|r| r.1),
@@ -271,4 +275,18 @@ fn a_press_request_names_its_asker() {
 #[test]
 fn the_mode_tells_no_cap_until_the_keyboard_does() {
     assert_eq!(TypingMode::default().cap, None);
+}
+
+/// Each hidden part adds a chip, up to the top of the chips' range.
+#[test]
+fn the_lane_room_adds_the_freed_chips_up_to_the_top() {
+    assert_eq!(lane_room(5, 0, 7), 5);
+    assert_eq!(lane_room(5, 2, 7), 7);
+    assert_eq!(lane_room(6, 2, 7), 7, "never past the top");
+    assert_eq!(lane_room(3, 1, 7), 4);
+    assert_eq!(lane_room(u8::MAX, u8::MAX, 7), 7, "no overflow");
+    assert_eq!(
+        format!("{:?}", ChipRoom { extra: 2 }),
+        "ChipRoom { extra: 2 }"
+    );
 }

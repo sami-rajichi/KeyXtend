@@ -1,0 +1,116 @@
+# The [clipboard] rows of the Settings window (ADR-0063, design "Sections and rows"): Clipboard history.
+# Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and key.
+
+[[rows]]
+key = "keep_days"
+kind = "number"
+section = "clipboard"
+order = 10
+unit = "days"
+step = 1
+
+[[rows]]
+key = "media_days"
+kind = "number"
+section = "clipboard"
+order = 20
+unit = "days"
+step = 1
+
+[[rows]]
+key = "max_entries"
+kind = "number"
+section = "clipboard"
+order = 30
+unit = "count"
+steps = [1, 10, 50, 100, 250, 500, 1000, 2000, 5000]
+
+# The system's clipboard shortcut opens our history; its keys come from the platform's table.
+[[rows]]
+key = "history_key"
+kind = "switch"
+section = "clipboard"
+order = 40
+style = "chord"
+
+[[rows]]
+key = "max_mb"
+kind = "number"
+section = "clipboard"
+order = 50
+advanced = true
+unit = "mb"
+steps = [64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]
+
+[[rows]]
+key = "min_free_mb"
+kind = "number"
+section = "clipboard"
+order = 60
+advanced = true
+unit = "mb"
+steps = [256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536]
+
+[[rows]]
+key = "max_entry_mb"
+kind = "number"
+section = "clipboard"
+order = 70
+advanced = true
+unit = "mb"
+steps = [1, 2, 4, 8, 16, 32, 64]
+
+[[rows]]
+key = "clear_follow_s"
+kind = "number"
+section = "clipboard"
+order = 80
+advanced = true
+unit = "seconds_or_minutes"
+steps = [10, 30, 60, 120, 300, 600]
+
+[[rows]]
+key = "join_breaks"
+kind = "number"
+section = "clipboard"
+order = 90
+advanced = true
+unit = "count"
+step = 1
+
+# The separator line between joined texts (ADR-0034): none (the line breaks alone), dashes or stars.
+[[rows]]
+key = "join_rule"
+kind = "choice"
+section = "clipboard"
+order = 100
+advanced = true
+choices = ["", "---", "* * *"]
+names = ["none", "dashes", "stars"]
+
+[[rows]]
+key = "title_chars"
+kind = "number"
+section = "clipboard"
+order = 110
+advanced = true
+unit = "count"
+steps = [40, 80, 150, 300, 450, 600]
+
+[[rows]]
+key = "preview_chars"
+kind = "number"
+section = "clipboard"
+order = 120
+advanced = true
+unit = "count"
+steps = [1000, 5000, 10000, 20000, 50000, 100000]
+
+[[rows]]
+key = "thumb_px"
+kind = "number"
+section = "clipboard"
+order = 130
+advanced = true
+unit = "pixels"
+steps = [32, 64, 128, 256, 512]

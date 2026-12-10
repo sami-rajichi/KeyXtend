@@ -99,6 +99,19 @@ fn letters_digits_and_f1_to_f24_print_as_themselves() {
 }
 
 #[test]
+fn a_keys_printed_name_is_its_text_else_its_capitals() {
+    let fr = lang("fr");
+    for (name, text) in [
+        ("ctrl", "Ctrl"),
+        ("v", "V"),
+        ("pgup", "PGUP"),
+        ("f25", "F25"),
+    ] {
+        assert_eq!(fr.printed(&key(name)), text, "{name}");
+    }
+}
+
+#[test]
 fn an_unknown_name_shows_in_upper_case() {
     let tip = lang("fr").keys(&steps(&[&["ctrl", "pgup"], &["f25"]]));
     assert_eq!(tip, "Ctrl+PGUP, F25");

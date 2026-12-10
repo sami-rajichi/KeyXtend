@@ -1,6 +1,7 @@
 # Sizes all three themes share, from the mock-up's CSS (design/keyboard-style-lab.html), in pixels at size 1 unless a section says
 # otherwise.
-# Lists follow the order their comment gives.
+# Lists follow the order their comment gives. This file holds the keyboard, its pointer marks and the tray icon; the
+# panels and bars over it are in panels.toml.
 [bar]
 # Top-bar buttons: width and height, icon, S/M/L text with its weight unlit (mock-up .tb) and lit, radius as a share of the key
 # radius, gap.
@@ -27,7 +28,7 @@ gap_px = 4.0
 [legend]
 # Corner legends: sizes as shares of the main one (second, third), distance in from the face the theme draws (top,
 # bottom, side), weight. Small and tucked into their corner, so they leave the main legend clear (owner 2026-10-10);
-# 2.5 px at the top keeps ET66's secondary capitals at 4.5:1 near its convex cap's top (the drawn check's span).
+# legend_2 keeps 4.5:1 even at the face's edge (the drawn check's headroom), so tucking closer needs no colour change.
 corner_scale = [0.496, 0.48]
 corner_px = [2.5, 1.5, 3.0]
 corner_weight = 400
@@ -77,6 +78,7 @@ px = 3.0
 on_px = 4.5
 gap_px = 2.0
 # 2026-10-02: an unlit dot still counts the layouts or pages, so it keeps 3:1 where it sits on every cap (mock-up .3).
+# High contrast draws it unfaded in its key's ink and the lit dot in Highlight, as Windows marks a selection (2026-12-03).
 off = 0.72
 # Where the Next key's dots start in its chevron's box, as a share of it: two units under chevron-right's ink, which
 # ends at 19 of its 24 units, so the chevron sits as every side icon does and the larger lit dot clears it.
@@ -148,125 +150,10 @@ font_px = 11.5
 icon_px = 13.0
 icon_gap_px = 5.0
 gap_px = 8.0
-
-[caption]
-# The dictation bar (design/voice-bar.css .vbar): padding around its parts and room beside a status, text or note
-# (.st, .vtx padding-inline), padding around words (.vtx), the gap between its parts and from the dot to the status
-# (.vbar, .st), status text size and weight, words size (Latin, Arabic), recording dot, icon size (.i), the bar's height
-# (3 + 6 + the 26 px wave + 3), radius around words (.vbar.wide).
-pad_px = 3.0
-inset_px = 2.0
-words_pad_px = 10.0
-gap_px = 6.0
-status_px = 12.5
-status_weight = 600
-words_px = [14.0, 15.0]
-dot_px = 8.0
-icon_px = 15.0
-bar_px = 38.0
-words_radius_px = 14.0
-# The shimmer while the words are on their way (.shimmer): height and radius, and how many bar widths its band spans.
-shimmer_px = [10.0, 6.0]
-shimmer_span = 2.0
-
-[panel]
-# The Arabic test panel (mock-up .pop, .clip width): width, radius share of the window radius, header padding (top, end,
-# bottom, start) and gap, title size and weight, icon buttons (.ib: side, radius, icon, also the header's icon), list padding
-# (top, sides, bottom), list-to-pager gap.
-width_px = 480.0
-radius_share = 0.9
-head_pad_px = [7.0, 8.0, 7.0, 12.0]
-head_gap_px = 8.0
-title_px = 13.0
-title_weight = 600
-button_px = [28.0, 6.0, 15.0]
-body_pad_px = [4.0, 8.0, 8.0]
-body_gap_px = 6.0
-# Rows (.lrow: height, gap, side padding, radius) and their text (Latin, Arabic); page buttons (.pg: width, height, radius, icon),
-# pager gap, a page button's opacity when it cannot be used, page number (.pgn) size and weight, footer padding (.lfoot).
-row_px = [46.0, 2.0, 8.0, 8.0]
-row_text_px = [12.5, 14.0]
-page_px = [38.0, 46.0, 9.0, 18.0]
-pager_gap_px = 4.0
-off_share = 0.35
-count_px = 11.0
-count_weight = 600
-foot_pad_px = [7.0, 12.0]
-# The text field is not in the mock-up: height, radius (.btn), side padding, text size (.field). The panel sits gap_px[0] above
-# the keyboard, or below it when there is no room, and at least gap_px[1] inside the screen (placePop). A panel that fits
-# neither shrinks to the room, but never below min_fit of its size (spec §3.4).
-field_px = [34.0, 7.0, 10.0, 14.5]
-gap_px = [10.0, 8.0]
-min_fit = 0.8
-# The list parts the clipboard and Quick-fill share (mock-up .clip and .fill), so one edit changes both: the empty line's
-# and a question's icon (.locked-box .i); a line that takes the letters, not in the mock-up: its icon, the caret's width
-# and its gap to the hint, and the ring-coloured line under it, as WinUI's focused TextBox draws its 2 px accent line.
-empty_px = 30.0
-line_px = [15.0, 2.0, 2.0, 2.0]
-# The filters' gap and a chip (.fl): height, side padding, the shown one's check icon and its gap; its text is [chip]'s.
-# 28 px high over the mock-up's 21, so each is a big target (WCAG 2.5.8); 10 px at the sides, so Quick-fill's seven fit
-# in Arabic.
-filter_gap_px = 4.0
-filter_px = [28.0, 10.0, 12.0, 5.0]
-# A row (.lrow): the gap between its parts and its least padding top and bottom, trimmed so the panel fits above the
-# keyboard; its tile (.th2: width, height, radius, icon) and its hint line (.tt .m: size, gap above); the gap between a
-# question's icon, text and buttons; and the most lines a question flat on one row takes, so the row keeps its height.
-row_gap_px = 9.0
-row_pad_px = 2.0
-tile_px = [46.0, 34.0, 6.0, 17.0]
-hint_px = [10.5, 1.0]
-question_gap_px = 12.0
-question_lines = 2
-# One notch of the mouse wheel in Qt's angleDelta, eighths of a degree: 15 degrees, which turns one page (ADR-0040).
-wheel_notch = 120.0
-# How long the wheel rests, in seconds, before steps short of a notch are dropped: long enough for a fine wheel's slow steps
-# to add up, and Qt's WheelHandler.activeTimeout counts in seconds.
-wheel_rest_s = 1.0
-
-[notice]
-# The notice banner, which grows with the keyboard and sits panel.gap_px[0] above it (mock-up .toast, lines 398-400):
-# padding (top and bottom, sides), gap between icon, text and buttons, text size, icon size, and corner radius as a share
-# of the window radius (.pop, line 289); then its buttons (.btn, line 301): padding, radius, text size and weight.
-pad_px = [7.0, 14.0]
-gap_px = 7.0
-font_px = 12.5
-icon_px = 14.0
-radius_share = 0.9
-button_pad_px = [6.0, 11.0]
-button_radius_px = 7.0
-button_px = 12.0
-button_weight = 600
-
-[menu]
-# The tray menu (mock-up .ctx, lines 359-365), not scaled with the keyboard: least width, padding, corner radius, text size;
-# items: padding (top and bottom, sides), radius, gap to the icon, icon size and opacity; the rule between items: margin
-# (top and bottom, sides).
-width_px = 200.0
-pad_px = 4.0
-radius_px = 8.0
-font_px = 13.0
-item_pad_px = [7.0, 10.0]
-item_radius_px = 5.0
-gap_px = 10.0
-icon_px = 15.0
-icon_share = 0.8
-rule_px = [4.0, 2.0]
-
-[list]
-# The language list panel, which grows with the keyboard and pages with the panel's page buttons (mock-up .langs and .lg-it,
-# lines 350-357): width, padding; rows: padding (top and bottom, sides), radius, gap; the short-name badge: width, height,
-# radius, text size (Latin, Arabic), weight; the name's size, the layout's size under it, and the current row's icon size.
-width_px = 220.0
-pad_px = 5.0
-row_pad_px = [7.0, 8.0]
-row_radius_px = 7.0
-gap_px = 10.0
-badge_px = [28.0, 22.0, 5.0]
-badge_text_px = [12.0, 14.0]
-badge_weight = 600
-name_px = 12.5
-sub_px = 10.5
-icon_px = 14.0
+# Translate's badge naming its target at the cap's top corner (design/settings-parts.css .tbadge): height, padding at
+# the sides, text size and how far it reaches past the corner, at size 1; its weight.
+badge_px = [16.0, 5.0, 9.5, 6.0]
+badge_weight = 700
 
 [tray]
 # The tray icon's drawing (not in the mock-up): the badge's corner radius and the glyph's size, as shares of the icon's
@@ -309,75 +196,3 @@ sep_share = 0.4
 corner_px = [20.0, 12.0]
 bubble_px = [46.0, 20.0, 12.0]
 strip_px = [28.0, 6.0, 8.0, 12.0]
-
-[clip]
-# The clipboard panel (spec §7; mock-up .clip and buildClip, lines 312-341 and 1563-1577) on [panel]'s frame, header,
-# rows, pager, footer padding, search field and list parts: the kept line's size (.sm), and the filters' padding
-# (.filters: top, sides, bottom).
-kept_px = 11.0
-filters_pad_px = [6.0, 10.0, 2.0]
-# A row's tick box (.ck: side, radius, border, number size) and its number's weight; the picture's inset in its tile;
-# the pin (.pin .i); the expires chip (.exp: text size, padding top and bottom, sides), 11 px over the mock-up's 10 so
-# it reads.
-tick_px = [22.0, 6.0, 1.5, 11.0]
-tick_weight = 600
-thumb_inset_px = 2.0
-pin_px = 13.0
-expires_px = [11.0, 2.0, 8.0]
-# Buttons (.btn): height, radius, side padding, text size, icon, icon gap, and the text's weight; 32 px high so each is a
-# big target. The gap between the footer's buttons (.lfoot). Quick-fill takes these too.
-button_px = [32.0, 7.0, 11.0, 12.0, 14.0, 6.0]
-button_weight = 600
-foot_gap_px = 8.0
-# The note band, which takes the storage line's place while it shows (padding, radius, text size), the storage line
-# (padding top and bottom, text size, icon) and the preview's text size (Latin, Arabic).
-note_px = [7.0, 8.0, 12.0]
-room_px = [4.0, 11.0, 13.0]
-preview_px = [13.0, 14.5]
-
-[fill]
-# Quick-fill (design "The panel"; mock-up .fill and buildFill, lines 337-346 and 1597-1611) on [panel]'s frame, header,
-# rows, page buttons, footer padding, text field and list parts, and the clipboard panel's buttons and note band. 600 px
-# wide over the mock-up's 420, so a login's User, Password and Both, or a field's four buttons, sit beside a name in any
-# language.
-width_px = 600.0
-# Two lines over the rows: the search line, or what the page shows, then the filters, or the page's buttons, a button
-# high. The gap above the first, between them and below the second (.filters padding, trimmed to fit above the keyboard).
-top_px = [6.0, 6.0, 2.0]
-# An own label takes this share of its field's line, the value the rest; the mask spaces its dots by this share of its
-# size (.masked letter-spacing .14em, line 345).
-own_share = 0.4
-mask_em = 0.14
-# New's kind chips in the rows' place (not in the mock-up): gap, radius, icon, gap to the label, and the rows they take,
-# so the six kinds sit two rows of three.
-kind_px = [8.0, 10.0, 24.0, 6.0]
-kind_rows = 2
-
-[voice]
-# The dictation bar's and the Voice panel's own parts (design/voice-bar.html --voice-*, classes in voice-bar.css). The
-# bar's width while it listens or writes, then with a text or a note; the wave's bars: width, gap, height at rest and at
-# full level (.wave b, voice-bar-scene.js frame()'s 3 + 21); the lines a text or a note shows before it is cut.
-bar_px = [500.0, 650.0]
-wave_px = [4.0, 3.0, 3.0, 24.0]
-text_lines = 2
-# The panel: a download's progress bar (.prog), an option's switch: width, height and knob (.sw), a stepper's value box
-# (.ctl .v) and a number column of the Compare table.
-progress_px = 4.0
-switch_px = [40.0, 22.0, 12.0]
-value_px = 92.0
-col_px = 84.0
-# The Voice panel's width (.vp, 600 as the mock-up draws it), its own so Quick-fill's can change alone. Compare's writing
-# line (.prog.run): the moving part's share of its track, and the whole line's opacity while motion is reduced (.still).
-panel_px = 600.0
-run_share = [0.4, 0.5]
-# A cloud card's label column (design/voice-cloud.css .facts, --voice-fact-px).
-fact_px = 200.0
-# Compare's cloud picks, which have no mock-up of their own: how many share a row once they pair, each at that share,
-# and the least a cut name keeps, about 15 characters at the chip's size, before its service's mark is cut too.
-pick_across = 2
-pick_name_px = 96.0
-# The bar's chip naming a cloud service or the model on this PC (owner, 2026-11-22): the widest a model's name shows,
-# about 20 characters, holding each table model's short name. The wave's or shimmer's least room, about seven bars:
-# the bar widens for it up to its text width, then the chip's name is cut in the middle.
-chip_name_px = 128.0
-wave_room_px = 48.0

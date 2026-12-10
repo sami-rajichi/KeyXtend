@@ -9,6 +9,8 @@ const FACE_RS: &str = include_str!("../../../../crates/kx-ui/src/hub/face.rs");
 /// The spec, whose §10 sets the budgets G8 holds the product to.
 const SPEC: &str =
     include_str!("../../../../docs/superpowers/specs/2026-09-26-accessible-keyboard-design.md");
+/// How many times the start's limit weak mode's start may take, as spec §10 says.
+const WEAK_TIMES: f64 = 2.0;
 
 fn shipped() -> G8 {
     crate::config::load().expect("kx-gates.toml loads").g8
@@ -25,17 +27,59 @@ fn spec_limits(metric: &str) -> Vec<f64> {
         .collect()
 }
 
+/// Spec §10's limits for `metric`, split after the first `n`: version 1's, then the goals (ADR-0070).
+fn v1_then_goals(metric: &str, n: usize) -> (Vec<f64>, Vec<f64>) {
+    let mut v1 = spec_limits(metric);
+    let goals = v1.split_off(n.min(v1.len()));
+    (v1, goals)
+}
+
+/// True when `goals` hold limits, in turns of `ours.len()`, and each is at most ours at its place.
+fn within(goals: &[f64], ours: &[f64]) -> bool {
+    let fits =
+        |turn: &[f64]| turn.len() == ours.len() && turn.iter().zip(ours).all(|(g, o)| g <= o);
+    !goals.is_empty() && goals.chunks(ours.len()).all(fits)
+}
+
 #[test]
-fn the_shipped_budgets_are_spec_10s() {
+fn the_v1_start_memory_and_idle_limits_are_spec_10s_and_its_goals_stay_within_them() {
     let g = shipped();
-    assert_eq!(g.check(), Ok(()));
-    let memory = spec_limits("Main process memory, idle");
-    assert_eq!(
-        memory,
-        [g.memory_mb, g.commit_mb],
-        "working set, then commit"
+    let memory = [g.memory_mb, g.commit_mb];
+    let (v1, goals) = v1_then_goals("Main process memory, idle", memory.len());
+    assert_eq!(v1, memory, "working set, then commit");
+    assert!(within(&goals, &memory), "{goals:?}");
+    let (v1, goals) = v1_then_goals("Cold start to visible keyboard", 1);
+    assert_eq!(v1, [g.start_ms]);
+    assert!(within(&goals, &[g.start_ms]), "{goals:?}");
+    assert_eq!(spec_limits("CPU while idle"), [g.idle_core_pct]);
+    let weak = WEAK_TIMES * g.start_ms;
+    assert!(
+        (g.weak_start_ms - weak).abs() < f64::EPSILON,
+        "weak mode may take twice the start, as spec §10 says"
     );
-    assert_eq!(spec_limits("Cold start to visible keyboard"), [g.start_ms]);
+}
+
+#[test]
+fn a_weak_start_limit_below_the_start_limit_is_refused() {
+    let g = shipped();
+    let even = G8 {
+        weak_start_ms: g.start_ms,
+        ..g.clone()
+    };
+    assert_eq!(even.check(), Ok(()));
+    let short = G8 {
+        weak_start_ms: g.start_ms - 1.0,
+        ..g
+    };
+    let e = short
+        .check()
+        .expect_err("weak mode would have to start faster");
+    assert!(e.contains("weak_start_ms"), "{e}");
+}
+
+#[test]
+fn the_shipped_click_and_highlight_budgets_are_spec_10s() {
+    let g = shipped();
     assert_eq!(
         spec_limits("Key click to character in target app"),
         [g.char_ms]
@@ -45,7 +89,12 @@ fn the_shipped_budgets_are_spec_10s() {
         [g.highlight_frames, g.highlight_worst_frames],
         "the median press, then the slowest (ADR-0025)"
     );
-    assert!(g.start_ms < g.weak_start_ms, "weak mode may start slower");
+}
+
+#[test]
+fn the_shipped_settings_pass_their_check_and_name_no_presentmon() {
+    let g = shipped();
+    assert_eq!(g.check(), Ok(()));
     assert!(
         g.presentmon_exe.is_empty(),
         "each PC names its own PresentMon"

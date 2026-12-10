@@ -38,10 +38,10 @@ fn step(s: &Snip, f: impl FnOnce() -> Result<Value, String>) -> Value {
     part(got)
 }
 
-/// The copy's memory after `[g24] idle_ms`, once the snip ended.
+/// The copy's memory once the snip ended, after its Snip give-back and `[g24] give_back_margin_ms`.
 fn idle(s: &Snip) -> Result<Memory, String> {
     s.ended()?;
-    sleep_ms(s.g.idle_ms);
+    sleep_ms(s.idle_ms);
     Process::to_measure(s.pid)?.memory()
 }
 

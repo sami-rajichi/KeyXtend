@@ -123,17 +123,26 @@ fn off(k: &Value) -> bool {
 }
 
 #[test]
-fn the_board_makes_both_keys_checkable_and_never_dims_them_and_the_later_side_keys_come_later() {
+fn the_board_makes_both_keys_checkable_and_never_dims_them_and_every_side_key_is_live() {
     let b = Bench::quiet(None);
     let board = b.rig.board();
     let keys = board["keys"].as_array().unwrap();
     for k in keys.iter().filter(|k| k["side"] == true) {
         let assist = k["id"] == "rclick" || k["id"] == "grab";
         let live = assist
-            || ["shortcuts", "mic", "clip", "snip", "fill", "power"]
-                .iter()
-                .any(|id| k["id"] == *id);
-        assert_eq!(k["checkable"], live && k["id"] != "power", "{}", k["id"]);
+            || [
+                "shortcuts",
+                "mic",
+                "clip",
+                "snip",
+                "fill",
+                "power",
+                "settings",
+            ]
+            .iter()
+            .any(|id| k["id"] == *id);
+        let push = k["id"] == "power" || k["id"] == "settings";
+        assert_eq!(k["checkable"], live && !push, "{}", k["id"]);
         assert_eq!(k["dim"], !live, "{}", k["id"]);
         assert_eq!(k["repeat"], false, "{}", k["id"]);
         let tip = if live { Value::Null } else { LATER_TIP.into() };

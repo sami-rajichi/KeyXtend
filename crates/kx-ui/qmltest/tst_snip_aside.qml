@@ -1,7 +1,8 @@
 // The keyboard stepping aside while Snip captures, over the real App and stand-ins (spec "Keyboard during a capture",
 // edge 16): Bubble turns it into its bubble at once and a bubble click mid-recording brings it back, while Hidden hides
 // all of ours but Snip's capture windows for as long as it lasts, the Snip panel too, then brings back only what still
-// has something to show; the tray's Snip row opens Snip, and a press on Snip's windows aims the keyboard's letters.
+// has something to show; Snip's windows wait for the first snip, the tray's Snip row opens Snip, and a press on Snip's
+// windows aims the keyboard's letters.
 import QtQuick
 import QtTest
 import "../qml"
@@ -31,6 +32,8 @@ Item {
             snip: FakeSnip {}
         }
     }
+    Component { id: snipC; FakeSnip {} }
+    Component { id: namesC; SnipNames {} }
 
     TestCase {
         name: "snipaside"
@@ -86,20 +89,67 @@ Item {
         function hovered(tip) {
             [...tip.data].find(o => o && o.interval !== undefined && o.triggered !== undefined).triggered();
         }
-        // Every window of ours that may show, with its shadow, the Voice panel's and the language list's included.
+        // Every window of ours made so far that may show, with its shadow, the Voice panel's and the language list's
+        // included.
         function ours(app) {
-            const [a, f, p] = [app, app.face, app.dictation.panel];
+            const [a, f, s, d] = [app, app.face, app.strip, app.dictation];
+            const p = d ? d.panel : null;
             const all = [a.face, a.kbGlow, a.bubble, a.bubbleGlow, a.menu, a.menuGlow, a.notice, a.noticeGlow];
-            const more = [a.strip, a.strip.chips, a.dictation, a.dictation.bar, Board.tipOf(f), Board.tipOf(a.bubble)];
+            const more = [s, s ? s.chips : null, d, d ? d.bar : null, Board.tipOf(f), Board.tipOf(a.bubble)];
             const panels = [p, p ? p.pane : null, f.panel, f.panel ? f.panel.list : null];
             return all.concat(more, panels, edges(app)).filter(w => !!w);
         }
 
-        function test_the_app_makes_snips_windows_and_the_tray_row_opens_snip() {
+        // P13 memory: no Snip window at start nor for an idle view; the first snip makes them all, each capture window
+        // shielded before the view reaches any (tst_snip_free: they go once it ends).
+        function test_snips_windows_wait_for_the_first_snip() {
             const app = make();
-            verify(app.snips.item, "Snip's windows are made");
-            const capture = Object.keys(Snip.capture).length;
-            compare(app.snip.heard("shield").length, capture, "each capture window shielded as it is made");
+            verify(!app.snips.item, "no Snip window at start");
+            app.snip.page = Kit.view("idle");
+            verify(!app.snips.item, "nor for an idle view");
+            app.snip.page = Kit.view("strip");
+            verify(app.snips.item, "the first snip makes them");
+            const calls = app.snip.calls;
+            const shields = app.snip.heard("shield").length;
+            compare(shields, Object.keys(Snip.capture).length, "each capture window shielded as it is made");
+            // A snip's start sends the theme's sizes as the windows first read its view.
+            const read = calls.findIndex(c => c.fit !== undefined);
+            verify(read > 0, "the view reached them: " + calls.map(c => Object.keys(c)[0]));
+            verify(calls.slice(read).every(c => c.shield === undefined && c.make === undefined), "after every make");
+            tryVerify(() => app.snips.item.strip.strip.visible, 2000, "the strip shows");
+        }
+
+        // A first snip that froze nothing shows only its note, which makes the windows too.
+        function test_a_first_note_makes_the_windows() {
+            const app = make();
+            app.snip.page = Kit.view("note");
+            verify(app.snips.item, "the note's windows are made");
+            tryVerify(() => app.snips.item.hint.visible, 2000, "the note shows");
+        }
+
+        // Each view field that SnipNames says shows a window makes them on its own, as a stage does; a fixture's
+        // view brings each, so a field added there without a fixture fails here.
+        function test_each_field_that_shows_a_window_makes_them() {
+            const from = { note: "note", panel: "panel-capture", ask: "ask-edit" };
+            const names = createTemporaryObject(namesC, root);
+            verify(!names.shows(Kit.view("idle")), "an idle view shows nothing");
+            for (const field of names.showing) {
+                verify(!!from[field], "a fixture brings " + field);
+                const app = make();
+                app.snip.page = Kit.view("idle", { [field]: Kit.view(from[field])[field] });
+                verify(app.snips.item, field + " makes the windows");
+            }
+        }
+
+        // Windows made again mid-snip, as after a lost graphics device, show that snip at once.
+        function test_windows_made_again_mid_snip_show_it() {
+            const snip = createTemporaryObject(snipC, root, { page: Kit.view("strip") });
+            const app = createTemporaryObject(appC, root, { snip: snip });
+            tryVerify(() => !!app.snips.item && app.snips.item.strip.strip.visible, 2000, "the strip shows");
+        }
+
+        function test_the_tray_row_opens_snip() {
+            const app = make();
             app.menu.openSnip();
             compare(app.snip.heard("open").length, 1);
         }
@@ -109,7 +159,7 @@ Item {
             app.snip.page = Kit.view("strip");
             const strip = app.snips.item.strip.strip;
             tryVerify(() => strip.visible, 2000, "the strip shows");
-            waitForRendering(strip.contentItem);
+            verify(waitForPolish(strip), "laid out");
             mouseClick(Kit.button(strip, "edit"));
             compare(app.keyboard.calls.filter(c => c === "aimSnip").length, 1, "App.qml's aim reaches the keyboard");
         }

@@ -1,6 +1,8 @@
 use super::*;
 use kx_module_api::within;
 
+mod page;
+
 /// Each bounded key with no partner rule at its ends, and the range it takes.
 const BOUNDS: [(&str, RangeInclusive<u32>); 5] = [
     ("limit_s", LIMIT_S),

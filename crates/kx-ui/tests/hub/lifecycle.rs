@@ -2,6 +2,7 @@
 //! and last, and no Show or End is lost while wakers come and go; once ended, the next waker hears End.
 
 use crate::{KEYBOARD, Rig, failed};
+use kx_module_api::HostOs;
 use kx_platform::ui::Command;
 use kx_ui::{Hub, Mode, Request, Wake};
 use proptest::collection::vec;
@@ -196,7 +197,7 @@ fn drained(w: &World, m: &Model) -> Result<(), TestCaseError> {
 proptest! {
     #[test]
     fn the_mode_holds_quit_comes_once_and_last_and_no_show_or_end_is_lost(ops in vec(op(), 0..40)) {
-        let (hub, requests) = Hub::new(Rig::new().ports()).unwrap();
+        let (hub, requests) = Hub::new(Rig::new().ports(), HostOs::Windows).unwrap();
         let mut w = World { hub, requests: Some(requests), logs: Vec::new() };
         let mut m = Model::default();
         let shows = ops.iter().filter(|o| matches!(o, Op::Show)).count();

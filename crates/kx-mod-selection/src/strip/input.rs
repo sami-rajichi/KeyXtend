@@ -8,7 +8,7 @@ use kx_module_api::ports::{Legend, SelChip, SelKind, SelSpot};
 use crate::chips::Rules;
 
 /// What the strip's rules and its view take from `[selection]`.
-#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StripConfig {
     /// Which keycaps may show.
     pub rules: Rules,
@@ -18,6 +18,8 @@ pub struct StripConfig {
     pub caret: Duration,
     /// What each keycap shows, which every view carries.
     pub look: Legend,
+    /// The language Translate opens in, by its code, which each new strip carries; `None` until one is chosen.
+    pub to: Option<String>,
 }
 
 /// One thing the strip hears.

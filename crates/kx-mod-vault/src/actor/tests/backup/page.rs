@@ -1,5 +1,6 @@
-//! The Backup page and the first offer over the actor: the offer's Yes and Later, Remove place and its question,
-//! Change password with a place gone, Back up now, a write due at the stop, and the checks switch; `held` has the hold.
+//! The Backup page and the first offer over the actor: the offer's Yes and Later, Settings' Backup page button, Remove
+//! place and its question, Change password with a place gone, Back up now, a write due at the stop, and the checks
+//! switch; `held` has the hold.
 
 use std::path::Path;
 
@@ -80,6 +81,22 @@ fn the_offers_yes_over_an_edit_opens_setup_once_the_edit_is_saved_or_cancelled()
             "{button:?}"
         );
     }
+}
+
+/// Settings' Backup page button opens a shut panel on its backup pages, as the offer's Yes does, never over an edit.
+#[test]
+fn the_settings_backup_ask_opens_the_backup_pages_but_never_over_an_unsaved_edit() {
+    let mut rig = Rig::kept(Vec::new(), &Kept::default());
+    rig.open();
+    save_note(&mut rig, "Shed");
+    press(&mut rig, FillButton::Close);
+    assert_eq!(rig.panels().last(), Some(&false));
+    rig.send(Msg::Backup);
+    assert_eq!(rig.panels().last(), Some(&true), "the shut panel opens");
+    assert!(matches!(rig.page().sheet, Sheet::Places(_)));
+    press(&mut rig, FillButton::New);
+    rig.send(Msg::Backup);
+    assert!(matches!(rig.page().sheet, Sheet::Edit(_)), "the edit stays");
 }
 
 #[test]

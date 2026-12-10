@@ -26,6 +26,7 @@ static VAULT: Manifest = Manifest {
     provides: &[],
     capabilities: &[Vault, VaultData, ReadClipboard, SecretStore, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// A platform whose store is locked, whose worker fails and whose places are all gone.

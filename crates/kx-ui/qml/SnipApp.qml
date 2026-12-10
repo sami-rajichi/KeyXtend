@@ -1,7 +1,8 @@
 // Snip's windows over the Snip object (design "What the user sees"): a window per frozen screen, the capture bar and its
 // hint, the strip, the countdown, the red edge and the record bar, then the editor, the close question and the Snip
-// panel. It reads the view at each change, sends the theme's sizes as a snip starts and as each editor opens, and shows
-// the windows over the frozen screens once those are up, which then go under every other window of ours.
+// panel. Its maker reads the first view once every window is made and frees them all once a view rests (SnipHost);
+// meanwhile it reads each change, sends the theme's sizes as a snip starts and as each editor opens, and shows the
+// windows over the frozen screens once those are up, which then go under every other window of ours.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -14,14 +15,17 @@ QtObject {
     required property var lk
     required property var res
     property var aim: () => {}
-    // How long the pointer rests on a key before its tip shows, in ms (settings).
+    // How long the pointer rests on a key before its tip shows, in ms, and whether tips show at all (settings).
     property int tipMs: 0
+    required property bool tips
     // The screens, each with its corner in physical pixels and size in Qt units; tests give scaled ones.
     property var screens: Qt.application.screens
     // The keyboard window, whose pointer, poll time, state, size and spots the editor and panel use; null shows neither.
     property var win: null
     // The keyboard is aside and Hidden, so the Snip panel hides too (Aside.qml).
     property bool hush: false
+    // False once its maker lets the windows go (SnipHost), so they read no view while Qt has yet to free them.
+    property bool live: true
 
     // The view as last read (`Snip.view`), null before any; the stage whose windows show, set once the frozen screens
     // are up so they show above them; and the pointer in physical pixels, which every frozen screen follows.
@@ -152,6 +156,7 @@ QtObject {
     }
     property Connections woke: Connections {
         target: snips.snip
+        enabled: snips.live
         function onViewChanged() {
             snips.read();
         }
@@ -184,7 +189,9 @@ QtObject {
     property SnipRecord record: SnipRecord {
         snips: snips
     }
-    // The editor, question and panel stack in declaration order, as each makes its windows when it completes.
+    // The editor, question and panel stack in declaration order, as each makes its windows when it completes. A view
+    // field that shows a window with no stage up, as these or a note's hint, is listed in `SnipNames.showing`, so its
+    // first view makes Snip's windows.
     property SnipEditor editor: SnipEditor {
         snips: snips
     }
@@ -195,7 +202,6 @@ QtObject {
         snips: snips
     }
 
-    Component.onCompleted: read()
     // A new language retitles the frozen screens, and the hub lays them low by the new title.
     onScreenTitleChanged: order()
 }

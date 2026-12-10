@@ -10,6 +10,8 @@ use crate::extras::{
 mod check;
 mod clip;
 mod fill;
+mod settings;
+mod settings_page;
 mod snip;
 mod snip_sizes;
 mod voice;
@@ -17,6 +19,9 @@ mod whole;
 
 pub use clip::ClipShape;
 pub use fill::FillShape;
+pub use settings::{MiniFill, MiniKey, SettingsCards, SettingsShape};
+pub use settings::{SettingsLangs, SettingsLists, SettingsPreview, SettingsTiles};
+pub use settings_page::{SettingsControls, SettingsPage};
 pub use snip::SnipShape;
 pub use voice::VoiceShape;
 pub use whole::{BackdropShape, DimShape, DotsShape, WidthShape};
@@ -252,6 +257,8 @@ pub struct Shape {
     pub caption: CaptionShape,
     /// Snip's capture windows and editor, from `snip.toml`.
     pub snip: SnipShape,
+    /// The Settings window, from `settings.toml`.
+    pub settings: SettingsShape,
     /// The Arabic test panel.
     pub panel: PanelShape,
     /// The hold ring.

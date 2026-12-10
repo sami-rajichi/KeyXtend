@@ -199,29 +199,23 @@ fn the_sites_limit_caps_translate_chars() {
 }
 
 #[test]
-fn the_target_follows_translate_to_else_the_os_language() {
-    assert_eq!(google().target("fr", "ar-TN"), "fr");
-    assert_eq!(google().target("", "ar-TN"), "ar");
-    assert_eq!(google().target("", "fr-FR"), "fr");
-    assert_eq!(google().target("FR-ca", ""), "fr");
-    assert_eq!(google().target("", "es-419"), "es");
-    assert_eq!(
-        google().target("", "fr_FR"),
-        "fr",
-        "an OS tag may use an underscore"
-    );
+fn the_target_follows_the_tag_given_by_its_language() {
+    assert_eq!(google().target("fr"), "fr");
+    assert_eq!(google().target("ar"), "ar");
+    assert_eq!(google().target("FR-ca"), "fr");
+    assert_eq!(google().target("es-419"), "es");
 }
 
 #[test]
-fn whole_tags_keep_the_sites_spelling() {
-    assert_eq!(google().target("", "zh-CN"), "zh-CN");
-    assert_eq!(google().target("zh-tw", "fr"), "zh-TW");
-    assert_eq!(google().target("", "zh"), "zh");
+fn whole_tags_keep_the_sites_spelling_and_chinese_alone_is_simplified() {
+    assert_eq!(google().target("zh-CN"), "zh-CN");
+    assert_eq!(google().target("zh-tw"), "zh-TW");
+    assert_eq!(google().target("zh"), "zh-CN");
 }
 
 #[test]
 fn aliases_map_the_whole_tag_then_language_and_script_then_language() {
-    let to = |os: &str| google().target("", os);
+    let to = |set: &str| google().target(set);
     assert_eq!(to("zh-HK"), "zh-TW", "the whole tag");
     assert_eq!(to("zh-MO"), "zh-TW");
     assert_eq!(to("zh-SG"), "zh-CN");
@@ -233,15 +227,14 @@ fn aliases_map_the_whole_tag_then_language_and_script_then_language() {
     assert_eq!(to("nn-NO"), "no");
     assert_eq!(to("fil-PH"), "tl");
     assert_eq!(to("NB"), "no", "any case");
-    assert_eq!(to("zh_HK"), "zh-TW", "an OS tag with an underscore");
-    assert_eq!(google().target("fil", "fr-FR"), "tl", "translate_to too");
+    assert_eq!(to("fil"), "tl");
     assert_eq!(to("sr-Latn-RS"), "sr", "no alias: the language");
 }
 
 #[test]
 fn an_empty_or_unusable_tag_gives_the_sites_fallback() {
-    for os in ["", "-fr", "123", "é", &"x".repeat(TAG_CHARS + 1)] {
-        assert_eq!(google().target("", os), "en", "{os:?}");
+    for set in ["", "-fr", "123", "é", "fr_FR", &"x".repeat(TAG_CHARS + 1)] {
+        assert_eq!(google().target(set), "en", "{set:?}");
     }
 }
 

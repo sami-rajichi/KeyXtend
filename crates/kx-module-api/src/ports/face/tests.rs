@@ -247,3 +247,44 @@ fn a_pad_hover_needs_on() {
     let off = serde_json::from_str::<FaceAction>(r#"{"act":"pad_hover","on":false}"#).unwrap();
     assert_eq!(off, FaceAction::PadHover { on: false });
 }
+
+/// A face with no shortcuts layer, as a stand-in face is.
+struct Bare;
+
+impl KeyboardFace for Bare {
+    fn board_json(&self) -> String {
+        String::new()
+    }
+
+    fn state_json(&self, _: usize) -> String {
+        String::new()
+    }
+
+    fn lang(&self) -> String {
+        String::new()
+    }
+
+    fn row_px(&self) -> f64 {
+        0.0
+    }
+
+    fn act(&self, _: FaceAction) -> Result<FaceReply, FaceError> {
+        Ok(FaceReply::default())
+    }
+}
+
+#[test]
+fn a_face_without_a_layer_lists_no_shortcuts_and_a_shortcut_prints_nothing() {
+    assert!(Bare.shortcuts().is_empty());
+    let copy = FaceShortcut {
+        id: crate::ports::ShortcutId::new("copy").unwrap(),
+        name: "shortcut.copy".to_owned(),
+        icon: "shortcuts.copy".to_owned(),
+    };
+    assert_eq!(format!("{copy:?}"), REDACTED_MARKER);
+}
+
+#[test]
+fn a_face_without_layouts_names_no_language() {
+    assert!(Bare.langs().is_empty());
+}

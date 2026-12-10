@@ -1199,7 +1199,7 @@
       "dim": false,
       "dots": false,
       "h": 31.0,
-      "icon": "keys.win",
+      "icon": "system_key.windows",
       "icon_only": false,
       "id": "win",
       "kind": "mod",

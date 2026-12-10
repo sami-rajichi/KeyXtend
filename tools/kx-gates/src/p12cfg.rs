@@ -11,6 +11,7 @@ use crate::config::GatesConfig;
 use crate::fit::{held_fits, times, total};
 use crate::p7cfg::runs::end_ms;
 use crate::p8cfg::wait;
+use crate::uilook::{self, UiLook};
 pub use names::{SnipClock, SnipIds, SnipTitles};
 
 /// The copies G24 starts: its keyboard as a bubble, then hidden.
@@ -58,8 +59,8 @@ pub struct G24 {
     pub ready_ms: u64,
     /// Pause after each click, in ms.
     pub settle_ms: u64,
-    /// Pause after a snip ends before memory is read, in ms.
-    pub idle_ms: u64,
+    /// Wait past the copy's `[ui] snip_give_back_ms` after a snip ends, before memory is read, in ms.
+    pub give_back_margin_ms: u64,
     /// The most time from the Snip click until the frozen screen covers, in ms.
     pub cover_ms: u64,
     /// The most passes a reset makes to close what a failed part left open, each up to `wait_ms`.
@@ -206,29 +207,32 @@ impl G24 {
         at.unwrap_or_default()
     }
 
+    /// The wait after a snip ends before memory is read: Snip's give-back in the copy's `[ui]` `ui`, then the margin.
+    pub fn idle_ms(&self, ui: &UiLook) -> u64 {
+        total(&[ui.snip_give_back_ms, self.give_back_margin_ms])
+    }
+
     /// Refuses a wait outside 1 ms to `most_ms`, the mouse guard's limit.
     fn check_waits(&self, most_ms: u64) -> Result<(), String> {
         let waits = [
             ("g24.wait_ms", self.wait_ms),
             ("g24.ready_ms", self.ready_ms),
             ("g24.settle_ms", self.settle_ms),
-            ("g24.idle_ms", self.idle_ms),
+            ("g24.give_back_margin_ms", self.give_back_margin_ms),
             ("g24.cover_ms", self.cover_ms),
             ("g24.speed_wait_ms", self.speed_wait_ms),
             ("g24.gone_ms", self.gone_ms),
             ("g24.order_ms", self.order_ms),
             ("g24.close_ms", self.close_ms),
         ];
-        waits
-            .iter()
-            .try_for_each(|(key, ms)| wait(key, *ms, most_ms))
+        waits.iter().try_for_each(|(k, ms)| wait(k, *ms, most_ms))
     }
 }
 
 /// The longest G24 on the product may hold the mouse: target-window, both copies, every snip's clicks, waits and
-/// reset, the memory pauses, the three recordings with their clock waits, the order checks, the kept videos' Close
-/// tries, the sped copy's wait and the workers' end.
-pub fn g24_ms(c: &GatesConfig) -> u64 {
+/// reset, the memory pauses past Snip's give-back in the copy's `[ui]` settings `ui`, the three recordings with their
+/// clock waits, the order checks, the kept videos' Close tries, the sped copy's wait and the workers' end.
+pub fn g24_ms(c: &GatesConfig, ui: &UiLook) -> u64 {
     let (g, target, copy) = (&c.g24, target_ms(c), copy_ms(c));
     let snip = total(&[
         times(SNIP_CLICKS, g.settle_ms),
@@ -241,7 +245,7 @@ pub fn g24_ms(c: &GatesConfig) -> u64 {
         target,
         times(COPIES, copy),
         times(SNIPS, snip),
-        times(IDLES, g.idle_ms),
+        times(IDLES, g.idle_ms(ui)),
         g.warm_s.saturating_mul(ms),
         g.record_s.saturating_mul(ms),
         g.long_s.saturating_mul(ms),
@@ -281,14 +285,15 @@ pub fn trap_ms(c: &GatesConfig) -> u64 {
     ])
 }
 
-/// Refuses P12 settings that could judge nothing, name no button or window, or wait past the mouse guard.
+/// Refuses P12 settings that could judge nothing, name no button or window, or wait past the mouse guard. The copy's
+/// settings file holds no `[ui]`, so it runs kx-ui's defaults (`copyset`).
 pub fn check(c: &GatesConfig) -> Result<(), String> {
     let g = &c.g24;
     g.check_values()?;
     g.check_names()?;
     g.check_waits(c.mouse_guard.limit_ms)?;
     held_fits(c, "g24: the trap part", trap_ms(c))?;
-    held_fits(c, "g24: G24 on the product", g24_ms(c))
+    held_fits(c, "g24: G24 on the product", g24_ms(c, &uilook::shipped()?))
 }
 
 #[cfg(test)]

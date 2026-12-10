@@ -32,6 +32,10 @@ on_ink = "on_ink"
 stop = "rec"
 stop_ink = "rec_ink"
 
+# Settings: the lit segment of the sunken selector lifts off its well (design/settings-parts.css .seg .kc.on).
+[theme.settings]
+lift = [{ x = 0.0, y = 1.0, blur = 3.0, spread = 0.0, color = "#0000002E" }]
+
 [theme.light]
 # The mock-up's 88% #F3F3F3 frosted plate as it shows over its wallpaper.
 plate = "#E9EBEB"

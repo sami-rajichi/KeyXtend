@@ -214,6 +214,17 @@ mod tests {
     }
 
     #[test]
+    fn switching_from_a_material_to_solid_sets_no_material_and_puts_the_frame_back() {
+        for kind in [BackdropKind::Mica, BackdropKind::Acrylic] {
+            let (on, _) = changes(kind, Ok(()));
+            let (off, result) = changes(BackdropKind::None, Ok(()));
+            assert_eq!(on.last(), Some(&Change::Frame(SHEET)), "{kind:?}");
+            assert_eq!(off, [Change::Material(DWMSBT_NONE), Change::Frame(0)]);
+            assert_eq!(result, Ok(()));
+        }
+    }
+
+    #[test]
     fn none_puts_the_frame_back_even_without_system_backdrops() {
         let (asked, result) = changes(BackdropKind::None, Err(UiError::Refused(UNSUPPORTED)));
         assert_eq!(asked, [Change::Material(DWMSBT_NONE), Change::Frame(0)]);

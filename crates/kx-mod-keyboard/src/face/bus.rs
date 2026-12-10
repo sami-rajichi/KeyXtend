@@ -1,18 +1,18 @@
 //! The face on the kernel's bus (spec §4.4, §5.1, §5.2, §6, §7, §8.1, §8.2, §8.5): the side keys ask the mouse module
-//! to flip a mode and the power module for its dialog, the other modules' states come back, the latched set goes out
-//! for modifier + click, the typing mode for word prediction, the wish for presses for the panels' aim, picked words
-//! come in, which a press outside our windows stops, and so do paste, edit, fill and text requests. Handlers run on the
-//! sender's thread, so nothing is sent while the face's lock is held.
+//! to flip a mode, the power module for its dialog and the ui for the Settings window, the other modules' states come
+//! back, the latched set goes out for modifier + click, the typing mode for word prediction, the wish for presses for
+//! the panels' aim, picked words come in, which a press outside our windows stops, and so do paste, edit, fill and
+//! text requests. Handlers run on the sender's thread, so nothing is sent while the face's lock is held.
 
 use super::Face;
 use super::outbox::Outbox;
 use crate::panel::Panel;
 use kx_module_api::ports::{
-    AssistAsk, AssistChanged, AssistToggle, ClipLine, ClipPanel, EditAsk, FillAsk, FillLine,
-    FillLive, FillPanel, FillType, HistoryAsk, HistoryWanted, LatchesAsk, LatchesChanged,
+    AssistAsk, AssistChanged, AssistToggle, ClipLine, ClipPanel, EditAsk, FaceReply, FillAsk,
+    FillLine, FillLive, FillPanel, FillType, HistoryAsk, HistoryWanted, LatchesAsk, LatchesChanged,
     LatchesUsed, PanelPressesWanted, PasteAsk, PointerPressed, PowerAsk, PowerAsked, PowerChanged,
-    PressesAsk, Scan, ScrollAsk, ScrollChanged, SnipAsk, SnipLine, SnipLit, TextAsk, Toggle,
-    TypeWord, TypingMode, TypingModeAsk, VoiceAsk, VoiceLine, VoiceLit,
+    PressesAsk, Scan, ScrollAsk, ScrollChanged, SettingsOpen, SnipAsk, SnipLine, SnipLit, TextAsk,
+    Toggle, TypeWord, TypingMode, TypingModeAsk, VoiceAsk, VoiceLine, VoiceLit,
 };
 use kx_module_api::{Event, EventError, ModuleCx};
 use std::sync::atomic::AtomicBool;
@@ -130,8 +130,21 @@ impl Face {
         }
     }
 
-    /// A click on the Power key: asks the power module for the system's dialog while it runs, else does nothing.
-    pub(super) fn power(&self) {
+    /// The mouse module's new state; with the side block off, each mode it shows on has no key, so it is asked off.
+    fn assisted(&self, now: AssistChanged) {
+        let off = {
+            let mut inner = self.lock();
+            inner.heard(now);
+            inner.stranded()
+        };
+        for which in off {
+            self.toggle(which);
+        }
+    }
+
+    /// A click on the Power key: asks the power module for the system's dialog while it runs, else does nothing;
+    /// nothing to redraw.
+    pub(super) fn power(&self) -> FaceReply {
         let bus = {
             let inner = self.lock();
             inner.powers().then(|| inner.bus())
@@ -140,6 +153,15 @@ impl Face {
             // The power events need no capability, so none is refused.
             let _ = bus.publish(&PowerAsked);
         }
+        FaceReply::default()
+    }
+
+    /// A click on the gear key: asks the ui to open the Settings window, or bring it forward; nothing to redraw.
+    pub(super) fn settings_open(&self) -> FaceReply {
+        let bus = self.lock().bus();
+        // `SettingsOpen` needs no capability, so none is refused.
+        let _ = bus.publish(&SettingsOpen);
+        FaceReply::default()
     }
 
     /// A mouse click used the latches: they let go as their mode says, and the bus hears it.
@@ -181,7 +203,7 @@ impl Face {
 /// requests need, `Vault`, which Quick-fill's state and fills need, `Selection`, which edit requests need, `Voice`,
 /// which the Dictation key's light and texts need, or `Snip`, which the Snip key's light and line need.
 pub(crate) fn listen(cx: &mut ModuleCx<'_>, face: &Arc<Face>) -> Result<(), EventError> {
-    on(cx, face, |f, e: &AssistChanged| f.lock().heard(*e))?;
+    on(cx, face, |f, e: &AssistChanged| f.assisted(*e))?;
     on(cx, face, |f, _: &LatchesUsed| f.used())?;
     on(cx, face, |f, _: &LatchesAsk| f.tell(true))?;
     on(cx, face, |f, e: &ScrollChanged| f.scrolled(*e))?;

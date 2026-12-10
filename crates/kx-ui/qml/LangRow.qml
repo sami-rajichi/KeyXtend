@@ -2,6 +2,7 @@
 // the layout shown now. The highlighted row wears the ring (.lrow.hi); a padding row is blank and takes no clicks.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "icons.js" as Icons
 
 Item {
     id: r
@@ -104,7 +105,7 @@ Item {
             id: tick
             anchors.verticalCenter: parent.verticalCenter
             // The module names the icon's token, such as `lang.current`.
-            icon: r.filled && r.row.icon ? r.row.icon.split(".").reduce((o, k) => o ? o[k] : "", r.lk.icons) : ""
+            icon: r.filled ? Icons.of(r.lk.icons, r.row.icon) : ""
             base: r.res.icons
             ext: r.res.ext
             px: r.sh.icon_px * r.s

@@ -14,6 +14,7 @@ pub static MANIFEST: Manifest = Manifest {
     provides: &[],
     capabilities: &[Capability::Power],
     settings: None,
+    essential: false,
 };
 
 #[cfg(test)]

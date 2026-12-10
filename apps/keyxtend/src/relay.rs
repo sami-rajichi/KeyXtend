@@ -32,8 +32,8 @@ impl Relay {
         }
     }
 
-    /// Hands the waiting commands to `hub` in order, then every later one. The lock keeps the order; the hub never
-    /// calls back here, and its `command` never blocks.
+    /// Hands the waiting commands to `hub` in order, then every later one. The lock keeps that order while `command`
+    /// runs, so a `hear` waits for it: Quit's may write the `[ui]` settings file, and the hub never calls back here.
     pub fn attach(&self, hub: &Arc<Hub>) {
         let mut stage = self.lock();
         let before = std::mem::replace(&mut *stage, Stage::Hub(Arc::clone(hub)));

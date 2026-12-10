@@ -1,21 +1,22 @@
 //! Voice typing's grants (ADR-0042, ADR-0046, ADR-0047, ADR-0058): its feature is a default and the build ships it,
 //! the keyboard and the ui hold `Voice` as an event gate only, the module alone holds speech and the network, Snip
-//! alone the microphone, and both the folder reveal; it alone asks for speech, cloud speech, the model files, the
-//! session watch and its shelf, and speech, cloud speech and the model files reach it alone; `OpenLink` and
+//! alone the microphone, and both and the ui the folder reveal; it alone asks for speech, cloud speech, the model
+//! files, the session watch and its shelf, and speech, cloud speech and the model files reach it alone; `OpenLink` and
 //! `ReadClipboard` each gain exactly the voice module, its shelf and the cloud port reach only it in a run, either run,
 //! and the session watch needs no gate.
 
 use super::clip::readers;
+use super::folder::OPENERS;
 use super::sel::linkers;
 use super::{asking, defaults, features, holders, reached};
-use crate::rig::{APP, OS, Rig};
+use crate::rig::{APP, Rig};
 use keyxtend::boot::{Services, modules};
 use keyxtend::hidden::Run;
 use kx_module_api::ports::{
     CloudSpeech, CloudSpeechKey, ModelFiles, ModelFilesKey, SealedShelf, SessionWatch,
     SessionWatchKey, Speech, SpeechKey, VoiceShelfKey,
 };
-use kx_module_api::{Capability, ModuleId, ServiceKey};
+use kx_module_api::{Capability, HostOs, ModuleId, ServiceKey};
 use kx_platform_fake::{FakeCloud, FakeModelFiles, FakeSessionWatch, FakeShelf, FakeSpeech};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -27,7 +28,7 @@ const GATES: [ModuleId; 2] = [kx_mod_keyboard::ID, kx_ui::ID];
 
 /// Every shipped module's id.
 fn shipped() -> BTreeSet<ModuleId> {
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     shipped.iter().map(|m| m.manifest().id).collect()
 }
 
@@ -49,16 +50,17 @@ fn voice_goes_to_the_module_and_as_an_event_gate_to_the_keyboard_and_the_ui() {
 }
 
 #[test]
-fn voice_alone_holds_speech_and_the_network_snip_alone_the_microphone_and_both_the_folder_reveal() {
+fn voice_alone_holds_speech_and_the_network_snip_alone_the_microphone_and_the_openers_the_folder_reveal()
+ {
     assert_eq!(holders(Capability::Speech), voice(), "ADR-0058 decision 1");
     assert_eq!(holders(Capability::Network), voice(), "ADR-0047");
     let snip = BTreeSet::from([kx_mod_snip::ID]);
     assert_eq!(holders(Capability::Microphone), snip, "ADR-0058 decision 2");
-    let both = BTreeSet::from([kx_mod_voice::ID, kx_mod_snip::ID]);
+    let openers = BTreeSet::from(OPENERS);
     assert_eq!(
         holders(Capability::OpenFolder),
-        both,
-        "ADR-0056 decision 10"
+        openers,
+        "ADR-0056 decision 10, P13"
     );
 }
 
@@ -131,7 +133,7 @@ pub(super) fn held<T: ?Sized>(
     }
     let mut services = rig.services(run);
     put(&mut services, Arc::clone(api));
-    let mut boot = rig.load_with(run, services);
+    let mut boot = rig.load_with(run, services, HostOs::Windows);
     let own = Arc::strong_count(api);
     boot.start().unwrap();
     let running = Arc::strong_count(api) - own;

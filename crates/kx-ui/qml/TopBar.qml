@@ -1,8 +1,9 @@
-// The top bar: move grip, the chip lane and its menu button, light or dark, the theme, the size buttons, minimise and
-// close (mock-up topBar plus the owner's sizes and theme button). It never mirrors: in Arabic only its texts change
-// (ADR-0020).
+// The top bar: move grip, the chip lane and its menu button, light or dark, the size buttons, minimise and close
+// (mock-up topBar plus the owner's sizes); Settings picks the theme and hides the parts the owner picks, and the lane
+// takes their room (P13). It never mirrors: in Arabic only its texts change (ADR-0020).
 pragma ComponentBehavior: Bound
 import QtQuick
+import "icons.js" as Icons
 
 Item {
     id: bar
@@ -21,6 +22,12 @@ Item {
     // as the bar's own texts on chips do.
     property var lane: null
     property bool rtl: false
+    // The parts that show (`[ui] bar_hide`): the size buttons, the light or dark button and the words menu's button.
+    property var parts: ({ sizes: true, mode: true, wordMenu: true })
+    // Each preset's size, the size now, and a size button's tip from its name and a size.
+    property var factors: []
+    property real size
+    property var sizeTip: (name, size) => name
 
     // One signal per button; sizes carry their index, a chip click its lane's round and its place, and a menu, list or
     // control chip tap its `Ui.wordsAsk` kind and number. `tapped` is a lane tap the bar handles alone, such as the menu
@@ -30,7 +37,6 @@ Item {
     signal ask(string kind, int arg)
     signal tapped
     signal flip
-    signal theme
     signal smaller
     signal bigger
     signal pickSize(int i)
@@ -43,7 +49,7 @@ Item {
     readonly property var p: lk.palette
     readonly property real radius: lk.look.key_radius_px * sh.radius_share
     // The light or dark switch shows what a click gives.
-    readonly property string mode: dark ? "mode_on" : "mode"
+    readonly property string mode: Icons.mode(dark)
 
     x: box.x
     y: box.y
@@ -57,6 +63,8 @@ Item {
         property string text: ""
         property string icon: part ? bar.lk.icons.bar[part] : ""
         property string name: bar.res.bar(part)
+        // Its tip: its name, or a size button's name with its size.
+        property string said: name
         // The gates find each button by this id, whatever the language.
         property string uid: part ? bar.res.uid("bar", part) : ""
         property bool lit: false
@@ -112,7 +120,7 @@ Item {
             id: area
             anchors.fill: parent
             hoverEnabled: true
-            onContainsMouseChanged: bar.tip(containsMouse ? b.name : "", b)
+            onContainsMouseChanged: bar.tip(containsMouse ? b.said : "", b)
             onActed: {
                 bar.tip("", b);
                 b.clicked();
@@ -135,7 +143,7 @@ Item {
     WordLane {
         id: words
         anchors.left: leftRow.right
-        anchors.right: menuButton.left
+        anchors.right: menuButton.visible ? menuButton.left : rightRow.left
         anchors.leftMargin: bar.sh.gap_px * bar.s
         anchors.rightMargin: bar.sh.gap_px * bar.s
         height: parent.height
@@ -151,11 +159,11 @@ Item {
         onTip: (name, at) => bar.tip(name, at)
     }
 
-    // The words menu's button at the lane's right end, gone while no module runs; the menu opens on this row, in the
-    // chips' place.
+    // The words menu's button at the lane's right end, gone while no module runs or the owner hides it; the menu opens
+    // on this row, in the chips' place.
     Button {
         id: menuButton
-        visible: !words.stopped
+        visible: !words.stopped && bar.parts.wordMenu
         anchors.right: rightRow.left
         anchors.rightMargin: bar.sh.gap_px * bar.s
         anchors.verticalCenter: parent.verticalCenter
@@ -178,32 +186,34 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: bar.sh.gap_px * bar.s
         Button {
+            visible: bar.parts.mode
             part: bar.mode
             onClicked: bar.flip()
         }
         Button {
-            part: "theme"
-            onClicked: bar.theme()
-        }
-        Button {
+            visible: bar.parts.sizes
             part: "smaller"
+            said: bar.sizeTip(name, bar.size)
             onClicked: bar.smaller()
         }
         // One button per preset; the keyboard's settings allow no more presets than the sizes named here.
         Repeater {
-            model: bar.presets
+            model: bar.parts.sizes ? bar.presets : 0
             delegate: Button {
                 required property int index
                 readonly property var says: bar.sizes[index]
                 text: says.label
                 name: says.name
+                said: bar.sizeTip(says.name, bar.factors[index])
                 uid: bar.res.uid("size", says.id)
                 lit: bar.preset === index
                 onClicked: bar.pickSize(index)
             }
         }
         Button {
+            visible: bar.parts.sizes
             part: "bigger"
+            said: bar.sizeTip(name, bar.size)
             onClicked: bar.bigger()
         }
         Button {

@@ -247,7 +247,7 @@ impl Hub {
         let t = if shown.lang().tag == lang.tag {
             &*shown
         } else {
-            other = I18n::new(lang);
+            other = I18n::new(lang, self.host);
             &other
         };
         t.has(VOICE_READ_TEXT).then(|| t.text(VOICE_READ_TEXT))

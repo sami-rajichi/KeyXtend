@@ -2,6 +2,8 @@
 
 use super::*;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
+
+mod end;
 use std::time::Duration;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowThreadProcessId, PostThreadMessageW, SendMessageW, WM_CLOSE, WM_QUIT,
@@ -229,6 +231,27 @@ fn a_dropped_claim_closes_its_window() {
     claim.listen(on).unwrap();
     drop(claim);
     assert_eq!(running.send(Command::Show), Err(UiError::NoWindow));
+}
+
+#[test]
+fn a_deafened_claim_closes_its_window_and_keeps_the_session() {
+    let running = app("deaf");
+    let mut claim = running.claim().unwrap();
+    let (on, rx) = heard_list();
+    claim.listen(on).unwrap();
+    claim.deafen();
+    assert_eq!(running.send(Command::Show), Err(UiError::NoWindow));
+    assert!(
+        matches!(running.claim(), Err(Running)),
+        "the session stays held"
+    );
+    assert_eq!(
+        rx.try_recv(),
+        Err(TryRecvError::Disconnected),
+        "heard nothing"
+    );
+    drop(claim);
+    assert!(running.claim().is_ok());
 }
 
 #[test]

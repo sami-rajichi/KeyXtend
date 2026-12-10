@@ -45,7 +45,7 @@ fn the_shipped_settings_pass_with_the_owners_figure() {
     assert_eq!(langs, ["en", "fr", "ar"]);
     assert!((c.g8_predict.owner_mb - 2.0).abs() < f64::EPSILON);
     let judged = c.g8_predict.case(&c.g27).map(|k| k.lang.as_str());
-    assert_eq!(judged, Ok("en"), "the owner's ruling: one language judged");
+    assert_eq!(judged, Ok("en"), "the owner's choice: one language judged");
 }
 
 #[test]

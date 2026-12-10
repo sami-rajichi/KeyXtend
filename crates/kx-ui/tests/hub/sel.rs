@@ -102,6 +102,7 @@ pub fn strip(round: u32, spot: StripSpot, acted: Option<SelChip>, legend: Legend
         spot,
         acted,
         legend,
+        to: None,
     }
 }
 
@@ -224,6 +225,7 @@ fn a_view_with_an_unknown_screen_or_absurd_boxes_shows_nothing() {
         spot: usual(),
         acted: None,
         legend: Legend::Both,
+        to: None,
     };
     bus.publish(&none).unwrap();
     assert_eq!(rig.hub.sel_json(), "null", "no chips");

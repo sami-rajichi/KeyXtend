@@ -18,8 +18,6 @@ use kx_test_support::host::{FakeHost, Stored};
 
 /// The longest a test waits for the module's thread; a pass takes milliseconds.
 pub const WAIT: Duration = Duration::from_secs(10);
-/// The system's display language the tests build the module with.
-pub const OS: &str = "en-GB";
 
 /// The fakes behind the module's services.
 #[derive(Clone)]
@@ -62,9 +60,9 @@ pub fn host_of(
     host
 }
 
-/// A module built with `OS`.
+/// A module, as the app builds it.
 pub fn module() -> SelectionModule {
-    SelectionModule::new(OS)
+    SelectionModule::default()
 }
 
 /// Starts `module` on `host`.

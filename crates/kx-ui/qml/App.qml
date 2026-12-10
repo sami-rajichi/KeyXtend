@@ -1,20 +1,22 @@
-// The app's windows over the Ui, Keyboard, QuickFill, Voice and Snip objects: the keyboard, its minimise bubble, the
-// notice banner, the tray menu, the selection strip and the dictation bar, each over a click-through shadow window, the
-// pointer overlay, the scroll outline, Snip's windows and the tray icon's picture. A shadow window owns its window, so
-// Windows keeps the window just above it; owners show first.
+// The app's windows over the Ui, Keyboard, QuickFill, Voice, Snip and Settings objects: the keyboard, its minimise
+// bubble, the notice banner, the tray menu, the selection strip and the dictation bar, each just above a click-through
+// shadow window that owns it and shows first, then the pointer overlay, the scroll outline, Snip's windows, the
+// Settings window and the tray icon's picture. The banner, the strip and the bar are made at the first hub state that
+// shows each, so each reads null until then.
 pragma ComponentBehavior: Bound
 import QtQuick
 
 QtObject {
     id: app
 
-    // The hub's Ui, Keyboard, QuickFill, Voice and Snip objects, or the tests' stand-ins; without the last three no
-    // Quick-fill, dictation bar or snip shows.
+    // The hub's Ui, Keyboard, QuickFill, Voice, Snip and Settings objects, or the tests' stand-ins; without the last
+    // four no Quick-fill, dictation bar, snip or Settings window shows.
     required property QtObject ui
     required property QtObject keyboard
     property QtObject fill: null
     property QtObject voice: null
     property QtObject snip: null
+    property QtObject settings: null
     // The clock in ms for the tray menu and the overlay's reads; tests set their own.
     property var now: () => Date.now()
     // Minimise or Close put the keyboard away; it comes back from the bubble or a second copy's Show.
@@ -29,34 +31,15 @@ QtObject {
     // The windows, for the tests.
     readonly property alias face: face
     readonly property alias bubble: bubble
-    readonly property Notice notice: noticeGlow.notice
+    readonly property Notice notice: noticeGlow ? noticeGlow.notice : null
     readonly property alias menu: trayMenu
+    // The banner, the strip and the bar with their shadows, each null until its host makes it.
+    readonly property NoticeGlow noticeGlow: noticeHost.item
+    readonly property SelStrip strip: stripHost.item
+    readonly property VoiceGlow dictation: dictationHost.item
 
-    property Connections hub: Connections {
-        target: app.ui
-        function onQuitAsked() {
-            trayMenu.shut();
-            app.ui.trayHide();
-            app.done();
-        }
-        function onShowAsked() {
-            app.open();
-        }
-        function onTrayClicked(x, y) {
-            trayMenu.toggle(x, y);
-        }
-        function onTrayAway() {
-            trayMenu.away();
-        }
-        function onLookChanged() {
-            Qt.callLater(app.trayPicture.draw);
-        }
-        function onSettingsChanged() {
-            Qt.callLater(app.trayPicture.draw);
-        }
-        function onAssistChanged() {
-            reader.woke();
-        }
+    property AppWakes hub: AppWakes {
+        app: app
     }
 
     property Glow kbGlow: Glow {
@@ -92,6 +75,7 @@ QtObject {
             lk: face.lk
             res: face.res
             tipMs: face.cfg.tipMs
+            tips: face.cfg.tips
             lift: t => app.keyboard.liftAlone(t)
             onRescaled: Qt.callLater(app.rebubble)
             onClicked: {
@@ -101,10 +85,11 @@ QtObject {
         }
     }
     // Notices show above the keyboard, or at the bottom of the main screen while it is away.
-    property NoticeGlow noticeGlow: NoticeGlow {
+    property NoticeHost noticeHost: NoticeHost {
         app: app
     }
-    // The tray icon's menu: Show keyboard, Dictation and Quit; a press on any of our windows closes it too.
+    // The tray icon's menu: Show keyboard, Dictation, Screen snip, Settings and Quit; a press on any of our windows
+    // closes it too.
     property Glow menuGlow: Glow {
         transientParent: null
         lk: face.lk
@@ -127,15 +112,16 @@ QtObject {
             onShowKeyboard: app.open()
             onOpenVoice: if (app.voice) app.voice.open()
             onOpenSnip: if (app.snip) app.snip.open()
+            onOpenSettings: if (app.settings) app.settings.ask()
             onQuitApp: app.ui.quit()
         }
     }
     // The selection strip by the selected text, over its own shadow, which shows while the keyboard is minimised too.
-    property SelStrip strip: SelStrip {
+    property SelHost stripHost: SelHost {
         app: app
     }
     // The dictation bar where the hub places it, over its own shadow, which stays while the keyboard hides.
-    property VoiceGlow dictation: VoiceGlow {
+    property VoiceHost dictationHost: VoiceHost {
         app: app
     }
     // The pointer overlay's state as last read: a wake reads it on the event loop's next pass, never on a frame, at
@@ -157,7 +143,7 @@ QtObject {
             st: app.assist
             spots: face.spots
             hush: app.aside.hidden
-            ours: [face, bubble, app.notice, trayMenu, app.strip.chips, app.dictation.bar, app.dictation.panel ? app.dictation.panel.pane : null, face.panel ? face.panel.list : null, face.clips ? face.clips.pane : null, face.fills ? face.fills.pane : null]
+            ours: [face, bubble, app.notice, trayMenu, app.strip ? app.strip.chips : null, app.dictation ? app.dictation.bar : null, app.dictation && app.dictation.panel ? app.dictation.panel.pane : null, face.panel ? face.panel.list : null, face.clips ? face.clips.pane : null, face.fills ? face.fills.pane : null, app.settingsWin.item]
             // A quiet run: a key's tip and a pop-up's place stay, as the overlay draws nothing over our windows.
             onVisibleChanged: if (visible) face.guardQuiet()
         }
@@ -167,18 +153,21 @@ QtObject {
         ui: app.ui
         face: face
     }
-    // Snip's capture windows, made once the look is in; a press on one with a line aims the keyboard's letters at Snip.
-    property Loader snips: Loader {
-        active: !!app.snip && !!face.lk
-        sourceComponent: SnipApp {
-            snip: app.snip
-            lk: face.lk
-            res: face.res
-            tipMs: face.cfg.tipMs
-            aim: () => face.redraw(app.keyboard.aimSnip())
-            win: face
-            hush: app.aside.hidden
-        }
+    // Snip's windows, made at each snip and freed once it ends; a press on one with a line aims the keyboard's letters at
+    // Snip.
+    property SnipHost snips: SnipHost {
+        app: app
+    }
+    // The Settings window, made at the first ask of the gear key or the tray's Settings row, through the hub, and kept.
+    // Not tied to the keyboard, so it stays as it is while the keyboard module starts again (edge 13).
+    property SettingsHost settingsWin: SettingsHost {
+        settings: app.settings
+        keyboard: app.keyboard
+        ui: app.ui
+        lk: face.lk
+        res: face.res
+        cfg: face.cfg
+        near: face
     }
     // The keyboard steps aside while Snip captures, and comes back.
     property Aside aside: Aside {

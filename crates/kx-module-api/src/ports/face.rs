@@ -1,6 +1,6 @@
 //! The keyboard face: what the UI draws and the clicks it sends back.
 
-use super::{Dir, Rect, Screen};
+use super::{Dir, Rect, Screen, ShortcutId};
 use crate::{Capability, REDACTED_MARKER, ServiceId, ServiceKey};
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -33,6 +33,23 @@ impl fmt::Debug for KeyId {
 
 /// The most size presets a face offers: one per size button the UI names.
 pub const MAX_PRESETS: usize = 3;
+
+/// A shortcut the platform knows, as the shortcuts layer names and draws it; its `Debug` hides it, as a tip would.
+#[derive(Clone, PartialEq, Eq)]
+pub struct FaceShortcut {
+    /// The shortcut.
+    pub id: ShortcutId,
+    /// Its name, by translation key, such as `shortcut.copy`.
+    pub name: String,
+    /// Its icon, by `icons.toml` key, such as `shortcuts.copy`; a look without it shows the name alone.
+    pub icon: String,
+}
+
+impl fmt::Debug for FaceShortcut {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(REDACTED_MARKER)
+    }
+}
 
 /// A click the UI forwards to the keyboard, sent as JSON named by `act`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -169,8 +186,20 @@ pub trait KeyboardFace: Send + Sync {
     /// The language of the layout shown, as `LangLabel::iso`; it only reads, so any thread may ask.
     fn lang(&self) -> String;
 
+    /// The languages of the installed layouts, as `LangLabel::iso`, in the order the language key steps through them;
+    /// a face with no layouts has none. It only reads, so any thread may ask.
+    fn langs(&self) -> Vec<String> {
+        Vec::new()
+    }
+
     /// The board's row height at size 1, in logical pixels, which the theme's drawn check measures caps by.
     fn row_px(&self) -> f64;
+
+    /// The shortcuts the platform knows, in its order, named and drawn as the shortcuts layer does; the Settings
+    /// window's Arrange page shows them. A face without the layer has none; it only reads, so any thread may ask.
+    fn shortcuts(&self) -> Vec<FaceShortcut> {
+        Vec::new()
+    }
 
     /// Does `action` and says what to redraw; a send or switch that failed comes back as a notice in the reply.
     ///

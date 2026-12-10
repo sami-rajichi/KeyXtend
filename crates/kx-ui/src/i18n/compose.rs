@@ -1,25 +1,22 @@
 //! Texts built from parts: a notice with its arguments, a list with "and N more", a sentence's list ending with "and",
-//! the space bar, the banner's count, a pager's or the shortcuts layer's page, a chip's name, and the arguments of a
-//! counted text.
+//! the banner's count, a pager's or the shortcuts layer's page, a chip's name, and the arguments of a counted text.
 
 use super::I18n;
 use super::keys::{
     BANNER_MORE, CHIP_FORGET_NAME, CHIP_NAME, LAYER_PAGE, LIST_AND, LIST_AND_JOIN, LIST_COUNT,
-    LIST_JOIN, LIST_MORE, MODULE, PAGE_OF, SPACE,
+    LIST_JOIN, LIST_MORE, MODULE, PAGE_OF,
 };
 use fluent_bundle::{FluentArgs, FluentValue};
-use kx_module_api::{Notice, NoticeArg, args, is_hidden};
+/// The cleaning every OS name, argument and legend gets (ADR-0022 decision 3), shared with the modules.
+pub(crate) use kx_module_api::clean;
+use kx_module_api::{Notice, NoticeArg, args};
 
 /// `list.more`'s variable for the named items.
 const LIST_VAR: &str = "list";
-/// `lang.space`'s variable for the language.
-const LANG_VAR: &str = "lang";
-/// `lang.space`'s variable for the layout.
-const LAYOUT_VAR: &str = "layout";
 /// `page.of`'s variable for the page shown.
 const AT_VAR: &str = "at";
 /// The variable for how many a counted text has, and `page.of`'s for how many pages there are.
-const COUNT_VAR: &str = "count";
+pub(super) const COUNT_VAR: &str = "count";
 /// `key.layer-page`'s variable for the page shown.
 const PAGE_VAR: &str = "page";
 /// `key.layer-page`'s variable for how many pages there are.
@@ -137,20 +134,6 @@ impl I18n {
         self.format(key, Some(&values))
     }
 
-    /// The space bar's text from `parts`, the OS's names: the language, then the layout when known. Each loses its
-    /// hidden marks, and a part that was only marks is left out.
-    #[must_use]
-    pub fn space(&self, parts: &[String]) -> String {
-        let mut rest = parts.iter().map(|p| clean(p)).filter(|p| !p.is_empty());
-        let first = rest.next().unwrap_or_default();
-        rest.fold(first, |lang, layout| {
-            let mut values = FluentArgs::new();
-            values.set(LANG_VAR, lang);
-            values.set(LAYOUT_VAR, layout);
-            self.format(SPACE, Some(&values))
-        })
-    }
-
     /// `$count` at `n`, grouped by threes, and `$form`, the plural form `n` takes.
     pub(super) fn count_args(&self, n: usize) -> FluentArgs<'static> {
         let mut values = FluentArgs::new();
@@ -159,14 +142,6 @@ impl I18n {
         values.set(FORM_VAR, form(n));
         values
     }
-}
-
-/// `text` without hidden marks (`is_hidden`), so an argument can neither split a text nor turn it around. It is sized
-/// once, as it never grows past `text`, so a wiped holder leaves no grown copy behind.
-pub(crate) fn clean(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    out.extend(text.chars().filter(|c| !is_hidden(*c)));
-    out
 }
 
 /// `n` as a Fluent number, capped so the plural rules never fail on a huge count.

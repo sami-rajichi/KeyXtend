@@ -26,6 +26,7 @@ Item {
     Component { id: spyC; SignalSpy {} }
 
     TestCase {
+        id: test
         name: "letgo_window"
         when: windowShown
 
@@ -55,7 +56,7 @@ Item {
             Pointer.through([app.face, app.bubble]);
             tryVerify(() => app.face.visible, 2000, "the keyboard shows");
             Pointer.through(covers(app.face));
-            waitForRendering(app.face.contentItem);
+            verify(waitForPolish(app.face), "laid out");
             return app;
         }
         // The catchers of keyboard window `win`, one per screen.
@@ -89,8 +90,7 @@ Item {
             const app = make();
             const win = app.face;
             const cases = [
-                ["bar.mode", "bar.theme", app.ui, "flipMode"],
-                ["bar.theme", "bar.mode", app.ui, "stepTheme"],
+                ["bar.mode", "bar.smaller", app.ui, "flipMode"],
                 ["bar.smaller", "size.s", app.keyboard, "smaller"],
                 ["size.s", "size.m", app.keyboard, "preset 0"],
                 ["size.l", "bar.bigger", app.keyboard, "preset 2"],
@@ -105,7 +105,7 @@ Item {
                 mouseMove(b, to.x, to.y, -1, Qt.LeftButton);
                 mouseRelease(b, to.x, to.y);
                 const heard = since(app.ui, ui).concat(since(app.keyboard, kb));
-                compare(heard.filter(c => /^(flipMode|stepTheme|smaller|bigger|preset)\b/.test(c)), [call], id);
+                compare(heard.filter(c => /^(flipMode|smaller|bigger|preset)\b/.test(c)), [call], id);
             }
             win.visible = false;
         }
@@ -130,7 +130,7 @@ Item {
             verify(app.minimised && app.bubble.visible, "minimised");
             verify(app.face.presses.waiting === null, "no key press waits, which the hide would drop");
             compare(since(app.keyboard, calls).filter(c => /^(tap|press|letGo)\b/.test(c)), [], "no key got it");
-            waitForRendering(app.bubble.contentItem);
+            Pointer.sized(test, app.bubble);
             const disc = app.bubble.contentItem;
             slip(disc, outside(disc));
             verify(app.face.visible && !app.bubble.visible, "the bubble's slip still brings the keyboard back");
@@ -169,7 +169,7 @@ Item {
             const c = createTemporaryObject(catchC, root, { area: Qt.application.screens[0], uid: "catch", name: "catch" });
             Pointer.through([c]);
             c.visible = true;
-            waitForRendering(c.contentItem);
+            Pointer.sized(test, c);
             const picked = createTemporaryObject(spyC, root, { target: c, signalName: "picked" });
             mouseDoubleClickSequence(c.contentItem, c.width / 2, c.height / 2);
             compare(picked.count, 1);
@@ -184,7 +184,7 @@ Item {
             verify(win.mover.busy, "the first click starts");
             const cover = covers(win)[0];
             const c = all(cover.contentItem, o => o.Accessible.id === "catch")[0];
-            waitForRendering(cover.contentItem);
+            Pointer.sized(test, cover);
             slip(c, outside(c));
             verify(!win.mover.busy, "the catcher's click ends it");
             const heard = since(app.keyboard, 0);

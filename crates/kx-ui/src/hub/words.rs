@@ -2,11 +2,12 @@
 //! taps and the password box's Quick-fill chip through a handle limited to the `ui` module's capabilities, so the
 //! bus's gate holds for the UI too.
 
+mod room;
 mod view;
 
 use super::{Hub, Wake, bus, json};
 use crate::ui_module::MANIFEST;
-use kx_module_api::ports::{ChipPicked, FillOpen, Suggested, WordsAsk};
+use kx_module_api::ports::{ChipPicked, FillBackup, FillOpen, Suggested, WordsAsk};
 use kx_module_api::{Bus, Event, EventError, Subscription};
 use std::sync::{Arc, MutexGuard, PoisonError};
 
@@ -46,15 +47,16 @@ pub(super) struct Words {
 }
 
 impl Hub {
-    /// Hears the chip lane through a handle limited to the `ui` module's capabilities, keeps that handle for the taps,
-    /// and asks for the lane again.
-    pub(super) fn hear_words(self: &Arc<Self>, bus: &Bus) -> Result<Subscription, EventError> {
+    /// Hears the chip lane and prediction's ask for the lane's room through a handle limited to the `ui` module's
+    /// capabilities, keeps that handle for the taps, and asks for the lane again.
+    pub(super) fn hear_words(self: &Arc<Self>, bus: &Bus) -> Result<Vec<Subscription>, EventError> {
         let gated = bus.restricted(MANIFEST.capabilities);
         let heard = self.hear(&gated, |hub, lane: &Suggested| hub.suggested(lane.clone()))?;
+        let room = self.hear_room(&gated)?;
         gated.check::<ChipPicked>()?;
         gated.publish(&WordsAsk::Again)?;
         self.words().bus = Some(gated);
-        Ok(heard)
+        Ok(vec![heard, room])
     }
 
     /// The chip lane as JSON for the top bar: its round and kind, the chips with the names readers hear, the menu's
@@ -98,6 +100,17 @@ impl Hub {
         if kind != asks::AGAIN {
             self.tapped();
         }
+    }
+
+    /// Settings' Backup page button: a put-away keyboard shows first, as the panel draws on it, then the vault module is
+    /// asked to open Quick-fill on its backup pages; false while it does not run.
+    pub(super) fn fill_backup(&self) -> bool {
+        let live = self.words().fill;
+        if live {
+            self.show_first();
+            self.send(&FillBackup);
+        }
+        live
     }
 
     /// Keeps whether the vault runs, and a change wakes the top bar, so the Quick-fill chip comes and goes at once.

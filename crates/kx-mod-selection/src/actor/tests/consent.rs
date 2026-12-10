@@ -1,16 +1,17 @@
-//! Translate's one question: nothing is read before its own Yes within `consent_s`, the Yes is saved, and Later, a late
-//! answer, another notice or a forged one opens nothing (plan edge case 11).
+//! Translate's one question once a language is chosen: nothing is read before its own Yes within `consent_s`, the Yes
+//! is saved, and Later, a late answer, another notice or a forged one opens nothing (plan edge case 11).
 
 use std::time::Duration;
 
 use kx_module_api::ports::{SelChip, SelKind, SelSpot};
-use kx_module_api::{Notice, NoticeArg, NoticeAsk, args, keys};
+use kx_module_api::{Notice, NoticeAnswered, NoticeArg, NoticeAsk, args, keys};
+use toml::Value;
 
 use super::super::Msg;
 use super::rig::Rig;
 use super::spots::sel;
 use crate::ID;
-use crate::settings::SelSettings;
+use crate::settings::{SelSettings, TRANSLATE_TO_KEY};
 
 /// The smallest step of time.
 const TICK: Duration = Duration::from_micros(1);
@@ -20,9 +21,14 @@ fn limit() -> Duration {
     SelSettings::from_defaults().unwrap().consent()
 }
 
+/// A rig whose user chose French and has not said yes yet.
+fn chosen() -> Rig {
+    Rig::build(|h| h.put(TRANSLATE_TO_KEY, Value::String("fr".into())))
+}
+
 /// A rig with a read-only selection of some text, its Translate clicked once.
 fn asked() -> Rig {
-    let mut rig = Rig::new();
+    let mut rig = chosen();
     rig.watch.set_text("bonjour");
     rig.focus(sel(SelKind::ReadOnly, 40));
     rig.act(SelChip::Translate);
@@ -154,21 +160,18 @@ fn others(ask: &Notice) -> [Notice; 4] {
 
 #[test]
 fn a_forged_or_other_answer_opens_nothing_and_leaves_the_question() {
-    let mut rig = Rig::new();
+    let mut rig = chosen();
     rig.watch.set_text("bonjour");
     rig.focus(sel(SelKind::ReadOnly, 40));
     let forged = Notice {
         ask: Some(&NoticeAsk::YES_LATER),
         ..Notice::about(keys::TRANSLATE_ASK, ID)
     };
-    rig.send(Msg::Answered {
-        notice: forged,
-        yes: true,
-    });
+    rig.send(Msg::Answered(NoticeAnswered::said(forged, true)));
     assert!(untouched(&rig), "no question was raised");
     rig.act(SelChip::Translate);
     for notice in others(&rig.question().unwrap()) {
-        rig.send(Msg::Answered { notice, yes: true });
+        rig.send(Msg::Answered(NoticeAnswered::said(notice, true)));
     }
     assert!(untouched(&rig));
     rig.reply(true);
@@ -203,7 +206,7 @@ fn a_box_that_turned_closed_during_the_wait_is_never_read() {
 /// One act per strip is in flight, so a Yes while that strip's Copy flies is kept but opens nothing.
 #[test]
 fn a_yes_while_another_keycap_of_its_strip_acts_is_saved_and_opens_nothing() {
-    let mut rig = Rig::new();
+    let mut rig = chosen();
     rig.watch.set_text("bonjour");
     rig.focus(sel(SelKind::Editable, 40));
     rig.act(SelChip::Translate);

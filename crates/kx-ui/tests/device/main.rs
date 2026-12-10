@@ -1,7 +1,7 @@
 //! One graphics device for every window (ADR-0021), over the app's QML and a hub with a fake face: the shared device,
-//! the release and give-back after a look change, the soft shadows' adopter, losses, failed windows, fonts and the
-//! fallback, each step told in `rig::run`. Qt wants its app object on the main thread, so this binary runs without the
-//! test harness, and its probes exist only in debug builds, so release builds check nothing.
+//! the release and give-back after a look, language or clipboard change, the soft shadows' adopter, losses, failed
+//! windows, fonts and the fallback, each step told in `rig::run`. Qt wants its app object on the main thread, so this
+//! binary runs without the test harness, and its probes exist only in debug builds, so release builds check nothing.
 
 #![allow(
     clippy::expect_used,
@@ -15,6 +15,10 @@ mod board;
 mod checks;
 #[cfg(debug_assertions)]
 mod face;
+#[cfg(debug_assertions)]
+mod give;
+#[cfg(debug_assertions)]
+mod lang;
 #[cfg(debug_assertions)]
 mod left;
 #[cfg(debug_assertions)]

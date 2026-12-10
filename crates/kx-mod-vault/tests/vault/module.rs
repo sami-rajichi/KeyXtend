@@ -10,9 +10,9 @@ use kx_mod_vault::entry::{Draft, Stamp};
 use kx_mod_vault::store::Store;
 use kx_mod_vault::{MANIFEST, VaultModule, VaultSettings};
 use kx_module_api::ports::{
-    BlobName, Boxes, BoxesKey, Calendar, CalendarKey, Date, EntryKind, FillAsk, FillLive,
-    FillPanel, Places, PlacesKey, Random, RandomKey, SealedError, SealedStore, VaultEmails,
-    VaultStoreKey,
+    BlobName, Boxes, BoxesKey, Calendar, CalendarKey, Date, EntryKind, FillAsk, FillBackup,
+    FillLive, FillPanel, Places, PlacesKey, Random, RandomKey, SealedError, SealedStore,
+    VaultEmails, VaultStoreKey,
 };
 use kx_module_api::{
     Capability, Host, Module, ModuleCx, ModuleError, Notice, Redacted, ServiceError, ServiceKey,
@@ -138,6 +138,18 @@ fn fill_ask_on_the_bus_reaches_the_actor_which_answers_the_panel_and_the_emails(
     host.bus().publish(&FillAsk).unwrap();
     assert_eq!(ears.panels.recv_timeout(WITHIN), Ok(false));
     assert_eq!(ears.emails.recv_timeout(WITHIN), Ok(Vec::new()));
+}
+
+/// Settings' Backup page button reaches the actor, which opens the panel on its backup pages.
+#[test]
+fn the_settings_backup_ask_on_the_bus_opens_the_panel() {
+    let sealed = FakeSealedStore::new();
+    let mut host = host(&ALL, &sealed);
+    let ears = ears(&host);
+    let mut module = VaultModule::default();
+    start(&mut module, &mut host).unwrap();
+    host.bus().publish(&FillBackup).unwrap();
+    assert_eq!(ears.panels.recv_timeout(WITHIN), Ok(true));
 }
 
 #[test]

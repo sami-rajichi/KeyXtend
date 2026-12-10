@@ -1,7 +1,7 @@
 //! Settings through the kernel: changes saved alone, restarts, unwritable folders and every notice.
 
 use crate::record::{Did, Mode, Switch};
-use crate::rig::{Rig, Seen, failed};
+use crate::rig::{Rig, Seen, failed, saved_level};
 use crate::samples::{
     Alpha, DEFAULT_LEVEL, LEVEL_KEY, LEVEL_SPEC, LOOSE_SPEC, MAX_LEVEL, NEW_LEVEL, sample,
 };
@@ -44,7 +44,7 @@ fn a_setting_is_saved_alone_announced_and_seen_after_a_restart() {
     rig.log.clear();
     set(&mut rig, NEW_LEVEL).unwrap();
     let text = fs::read_to_string(rig.files().settings).unwrap();
-    assert_eq!(text, format!("[a]\nversion = 1\nlevel = {NEW_LEVEL}\n"));
+    assert_eq!(text, saved_level(A, NEW_LEVEL));
     assert_eq!(changed.all(), [SettingsChanged { module: A }]);
     let restart = [
         Did::Stop(B),
@@ -109,7 +109,7 @@ fn a_new_value_leaves_a_module_waiting_for_its_failed_provider_failed_and_quiet(
     assert_eq!([A, B].map(|m| rig.state(m)), [Some(Failed), Some(Failed)]);
     assert_eq!(rig.notices(), [failed(A), failed(B)], "no new failure");
     let text = fs::read_to_string(rig.files().settings).unwrap();
-    assert_eq!(text, format!("[b]\nversion = 1\nlevel = {NEW_LEVEL}\n"));
+    assert_eq!(text, saved_level(B, NEW_LEVEL));
 }
 
 #[test]
@@ -183,15 +183,7 @@ fn stopping_makes_one_last_save_of_a_change_that_failed_to_save() {
     fs::remove_file(rig.data()).unwrap();
     rig.kernel.stop_all();
     let text = fs::read_to_string(rig.files().settings).unwrap();
-    assert_eq!(
-        text,
-        format!(
-            "[a]
-version = 1
-level = {NEW_LEVEL}
-"
-        )
-    );
+    assert_eq!(text, saved_level(A, NEW_LEVEL));
     fs::remove_file(rig.files().settings).unwrap();
     rig.kernel.stop_all();
     assert!(
@@ -239,10 +231,7 @@ fn a_repair_whose_save_fails_warns_once_and_a_later_save_catches_up() {
     fs::remove_dir(&files.temp).unwrap();
     set(&mut rig, NEW_LEVEL + 1).unwrap();
     let text = fs::read_to_string(&files.settings).unwrap();
-    assert_eq!(
-        text,
-        format!("[a]\nversion = 1\nlevel = {}\n", NEW_LEVEL + 1)
-    );
+    assert_eq!(text, saved_level(A, NEW_LEVEL + 1));
 }
 
 /// Another program held the settings file at load: defaults run, the user is told once, and nothing is written

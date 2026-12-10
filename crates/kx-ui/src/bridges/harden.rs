@@ -1,9 +1,9 @@
 //! Qt's start, hardened for the uiAccess process: no variable Qt reads survives but the graphics adapter, the drawing
-//! variables and the frame timing and buffer pool the app picks, Qt Quick keeps no shader cache on disk, and when
-//! pinned only the app's own folders give plugins and QML modules.
+//! and garbage collection variables and the frame timing and buffer pool the app picks, Qt Quick keeps no shader cache
+//! on disk, and when pinned only the app's own folders give plugins and QML modules.
 
 use crate::UiSettings;
-use crate::harden::{DRAW_VARS, qt_names, swap_interval, timing_vars};
+use crate::harden::{DRAW_VARS, GC_VARS, qt_names, swap_interval, timing_vars};
 use cxx_qt_lib::{QQmlApplicationEngine, QString, QStringList};
 use std::path::{MAIN_SEPARATOR, Path};
 use std::pin::Pin;
@@ -102,9 +102,21 @@ pub fn pin_adapter(index: u32) -> bool {
 /// False when one could not be set.
 #[must_use]
 pub fn pin_drawing() -> bool {
-    let failed = DRAW_VARS
+    set_all(&DRAW_VARS)
+}
+
+/// Sets every variable of `GC_VARS` where Qt reads it; call it after `harden_qt` and before Qt's app object exists.
+/// False when one could not be set.
+#[must_use]
+pub fn pin_gc() -> bool {
+    set_all(&GC_VARS)
+}
+
+/// Sets every variable of `vars` where Qt reads it, each even when an earlier one failed; false when one failed.
+fn set_all<V: AsRef<str>>(vars: &[(&str, V)]) -> bool {
+    let failed = vars
         .iter()
-        .filter(|(name, value)| !ffi::set_env(name, value));
+        .filter(|(name, value)| !ffi::set_env(name, value.as_ref()));
     failed.count() == 0
 }
 
@@ -113,11 +125,7 @@ pub fn pin_drawing() -> bool {
 #[must_use]
 pub fn pin_timing(s: &UiSettings) -> bool {
     ffi::set_swap_interval(swap_interval(s));
-    let vars = timing_vars(s);
-    let failed = vars
-        .iter()
-        .filter(|(name, value)| !ffi::set_env(name, value));
-    failed.count() == 0
+    set_all(&timing_vars(s))
 }
 
 /// The swap interval a new Qt Quick window asks for, as `pin_timing` set it.

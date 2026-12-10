@@ -4,6 +4,7 @@ import QtQuick
 import QtTest
 import "../qml"
 import "fixtures/face.js" as Face
+import "board.js" as Board
 import "fixtures/ui-en.js" as En
 import "fixtures/ui-ar.js" as Ar
 import "fixtures/assets.js" as Assets
@@ -27,6 +28,7 @@ Item {
         uid: (group, id) => group + "." + id,
         dpad: id => En.texts["dpad." + id],
         space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En),
         noteTip: (name, note) => name + "\n" + note
     })
 
@@ -79,6 +81,12 @@ Item {
             const kv = Object.assign({}, c, { x: c.x * z, y: c.y * z, w: c.w * z, h: c.h * z });
             return createTemporaryObject(keyC, root, { kv: kv, ks: root.ks(id), lk: lk || N.lk, lang: Face.states.en.lang, design: Face.board.lang_key, res: root.res, s: z });
         }
+        // The Settings key as a key coming in a later version: the board dims it, paints it dim and gives it the later tip.
+        function makeLater() {
+            const kv = Object.assign({}, root.kv("settings"), { dim: true, tip: "tip.later" });
+            const ks = Object.assign({}, root.ks("settings"), { paint: { fill: "dim", ink: "dim_ink", skirt: "dim" } });
+            return createTemporaryObject(keyC, root, { kv: kv, ks: ks, lk: N.lk, lang: Face.states.en.lang, design: Face.board.lang_key, res: root.res, s: 1 });
+        }
         // Every item under `item` for which `ok` holds, and the first one.
         function all(item, ok, found) {
             found = found || [];
@@ -102,6 +110,7 @@ Item {
         function test_an_icon_takes_its_tint() {
             const tint = "#FF005FB8";
             const i = createTemporaryObject(iconC, root, { icon: "minus", base: root.res.icons, ext: "svg", px: 48, tint: tint });
+            // A drawn frame: the test reads its pixels.
             waitForRendering(i);
             const shot = grabImage(i);
             // The grab is in device pixels from the icon's corner, so the window's scale finds a point; offscreen cuts it at
@@ -187,7 +196,7 @@ Item {
         }
 
         function test_a_dimmed_key_neither_sinks_nor_marks_the_hover() {
-            const k = makeKey("settings");
+            const k = makeLater();
             verify(Qt.colorEqual(k.fillColour, N.lk.palette.dim), "dimmed");
             mousePress(k);
             verify(!k.down, "a press does not hold it down");
@@ -221,7 +230,7 @@ Item {
         }
 
         function test_a_dimmed_key_tip_says_when_it_comes() {
-            const k = makeKey("settings");
+            const k = makeLater();
             const spy = createTemporaryObject(spyC, root, { target: k, signalName: "tip" });
             mouseMove(k, k.width / 2, k.height / 2);
             compare(spy.count, 1);
@@ -275,6 +284,7 @@ Item {
 
         function test_text_has_no_colour_fringes() {
             const plate = createTemporaryObject(plateC, root);
+            // A drawn frame: the test reads its pixels.
             waitForRendering(plate);
             const shot = grabImage(plate);
             let most = 0;

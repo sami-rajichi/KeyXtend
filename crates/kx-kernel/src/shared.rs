@@ -38,6 +38,11 @@ impl Shared {
         lock(&self.store).as_ref()?.get(module).cloned()
     }
 
+    /// What `read` makes of the store under one lock; `None` before load. `read` never runs a module or publishes.
+    pub fn peek<R>(&self, read: impl FnOnce(&Store) -> R) -> Option<R> {
+        lock(&self.store).as_ref().map(read)
+    }
+
     /// Sets one value of `module`'s section; true when the stored value changed.
     ///
     /// # Errors

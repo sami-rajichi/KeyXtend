@@ -137,7 +137,7 @@ const HIST = [
   ['en','Please book a table for four on Saturday at eight.','wed','12:30','parakeet',false],
   ['ar','وصل الطلب اليوم، وسأتصل بك غدًا لتحديد موعد التسليم.','mon','17:45','turbo',false],
   ['fr','Peux-tu m’envoyer la liste des courses avant midi\u202F?','mon','09:20','parakeet',false],
-  ['en','Draft: the new keyboard layout works well with one finger.','mon','08:55','parakeet',false]];
+  ['en','Draft: the new keyboard layout works well with clicks only.','mon','08:55','parakeet',false]];
 const DEV = [{id:'auto', icon:'arrow-left-right'}, {id:'cpu', icon:'cpu', cores:8, mem:16, free:9.4},
   {id:'nv', icon:'gpu', name:'NVIDIA GeForce RTX 4060 Laptop GPU', mem:8, free:7.1, gain:9},
   {id:'amd', icon:'gpu', name:'AMD Radeon 780M Graphics', built:true, mem:4, free:2.6, diff:3}];

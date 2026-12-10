@@ -1,0 +1,139 @@
+/* Settings mock-up: the page, the control bar, the desktop and the window frame. Every colour comes from KeyXtend's themes. */
+:root{--hd:46px; --rail:212px; --slot:74px; --sgap:6px; --lrow:62px; --pf:48px}
+html,body{height:100%}
+*{box-sizing:border-box}
+body{margin:0; overflow:hidden; background:var(--pop-bg,#F9F9F9); color:var(--pop-ink,#1B1B1B); font:13px/1.35 var(--f-latin,"Segoe UI",sans-serif);
+  padding:10px max(16px, env(safe-area-inset-left, 0px)); display:flex; flex-direction:column; gap:8px}
+button{font:inherit; color:inherit}
+button:focus-visible{outline:2px solid var(--ring); outline-offset:2px}
+#bar{flex:none; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:flex-end}
+.grp{display:flex; flex-direction:column; gap:3px; min-width:0}
+.grp>b{font-size:11px; font-weight:600; color:var(--pop-muted)}
+.opts{display:flex; flex-wrap:wrap; gap:3px}
+.o{min-height:32px; padding:0 12px; border:1px solid var(--pop-line); border-radius:var(--r-key); background:transparent; color:var(--pop-ink); font-weight:500; cursor:pointer}
+.o:hover{background:var(--pop-hover)}
+.o[aria-pressed="true"]{background:var(--pop-sel); border-color:var(--ring)}
+#say{flex:none; min-height:36px; color:var(--pop-muted); max-width:130ch}
+#say strong{color:var(--pop-ink); font-weight:600}
+#fit{flex:1; min-height:0; position:relative; overflow:hidden}
+#stage{position:absolute; left:0; top:0; transform-origin:0 0; overflow:hidden; border-radius:var(--r-win); background:var(--wall)}
+.i{display:block; flex:none; width:16px; height:16px}
+.i-fb{display:grid; place-items:center; font-size:11px; font-weight:600}
+.t{min-width:0}
+.t:dir(rtl){font-family:var(--f-arabic); font-size:calc(1em * var(--ar)); text-align:start}
+.num{font-variant-numeric:tabular-nums; white-space:nowrap}
+@keyframes winIn{from{opacity:0; transform:translateY(8px) scale(.985)}}
+@keyframes viewIn{from{opacity:0; transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important; transition:none!important}}
+
+/* The keycap every theme draws (keyboard-style-lab.html .key/.cap): flat in Native, convex in ET66, a sculpted skirt in Dolch. */
+.kc{--top:var(--key); --ink:var(--legend); --sk:var(--key-sk); position:relative; border:0; margin:0; padding:0; cursor:pointer; background:var(--top); color:var(--ink);
+  border-radius:var(--r-key); box-shadow:var(--key-shadow); font-weight:var(--fw); transition:transform .09s ease, background-color .15s, color .15s, box-shadow .15s, filter .15s}
+.kc.b2{--top:var(--key); --ink:var(--legend)}
+.kc.pri{--top:var(--enter); --ink:var(--enter-ink); --sk:var(--enter-sk)}
+.kc.dng{--top:var(--danger); --ink:var(--danger-ink); --sk:var(--danger-sk)}
+.kc.on{--top:var(--on); --ink:var(--on-ink); --sk:var(--on-sk)}
+.kc:hover{filter:brightness(1.04)}
+.kc:active{transform:translateY(1px) scale(.97); filter:brightness(.94)}
+.kc[disabled]{opacity:.35; cursor:default; filter:none; transform:none}
+.kc>:not(.abs){position:relative; z-index:1}
+.led{position:absolute; z-index:2; top:5px; right:5px; width:5px; height:5px; border-radius:50%; background:var(--led-off); transition:background .15s, box-shadow .15s}
+.on>.led,[aria-checked="true"]>.led{background:var(--led-on); box-shadow:0 0 5px var(--led-on)}
+[data-style="native"] .led{display:none}
+[data-style="et66"] .kc{background:linear-gradient(180deg,color-mix(in srgb,var(--top) 93%,#fff) 0%,var(--top) 55%,color-mix(in srgb,var(--top) 93%,#000) 100%)}
+[data-style="et66"] .kc:active{background:linear-gradient(0deg,color-mix(in srgb,var(--top) 95%,#fff),var(--top) 50%,color-mix(in srgb,var(--top) 92%,#000))}
+[data-style="et66"] .kc.on{transform:translateY(1px); box-shadow:inset 0 1px 2px #00000026, 0 0 0 1px var(--pop-line);
+  background:linear-gradient(0deg,color-mix(in srgb,var(--top) 95%,#fff),var(--top) 50%,color-mix(in srgb,var(--top) 94%,#000))}
+[data-style="dolch"] .kc{background:var(--sk)}
+[data-style="dolch"] .kc.b2{--top:var(--key-mod); --ink:var(--legend-mod); --sk:var(--mod-sk)}
+[data-style="dolch"] .kc::before{content:""; position:absolute; z-index:0; inset:1px 3px 4px; border-radius:4px; background:linear-gradient(180deg,color-mix(in srgb,var(--top) 88%,#fff),var(--top) 70%); transition:inset .09s}
+[data-style="dolch"] .kc:active::before{inset:2px 3px 2px}
+[data-style="dolch"] .kc>:not(.abs){top:-1.5px}
+[data-style="dolch"] .kc.on{box-shadow:var(--key-shadow), 0 0 8px color-mix(in srgb,var(--on) 55%,transparent)}
+
+/* The desktop: the window, its minimised tile and the tray's way back in. */
+.win{position:absolute; display:flex; flex-direction:column; background:var(--plate); color:var(--legend); border-radius:var(--r-win); box-shadow:var(--win-shadow);
+  font-family:var(--f-latin); overflow:hidden; animation:winIn .22s cubic-bezier(.2,.8,.2,1)}
+[data-style="native"] .win{background:color-mix(in srgb,var(--plate) 94%,transparent); backdrop-filter:blur(30px) saturate(1.3)}
+.win.moving{box-shadow:var(--win-shadow), 0 0 0 2px var(--ring)}
+.catch{position:absolute; inset:0; z-index:5; cursor:move}
+.task{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; height:44px; padding:0 16px 0 8px; border:0; cursor:pointer;
+  background:var(--plate); color:var(--legend); border-radius:var(--r-win); box-shadow:var(--win-shadow); font-weight:600}
+.task .appi,.reopen .appi{width:30px; height:30px}
+
+/* The header: the app icon, the grip, the title and feature, then Minimise and Close (no maximise). */
+.wh{flex:none; height:var(--hd); display:flex; align-items:center; gap:6px; padding:0 6px 0 10px}
+.appi{flex:none; width:28px; height:28px; border-radius:calc(var(--r-key) + 2px); background:var(--enter); color:var(--enter-ink); display:grid; place-items:center; box-shadow:var(--key-shadow)}
+.appi .i{width:17px; height:17px}
+[data-style="et66"] .appi{background:linear-gradient(180deg,color-mix(in srgb,var(--enter) 90%,#fff),var(--enter) 55%,color-mix(in srgb,var(--enter) 92%,#000))}
+[data-style="dolch"] .appi{box-shadow:inset 0 -4px 0 var(--enter-sk), var(--key-shadow)}
+[data-style="dolch"] .appi .i{margin-top:-3px}
+.wt{flex:1; min-width:0; display:flex; align-items:baseline; gap:8px; white-space:nowrap; overflow:hidden; padding-inline-start:4px}
+.wt[dir=rtl]{justify-content:flex-end; padding-inline:0 4px}
+.wt b{font-size:13.5px; font-weight:600; color:var(--legend)}
+.wt .dot{color:var(--legend-2p)}
+.wt .sub{font-size:13px; color:var(--legend-2p); overflow:hidden; text-overflow:ellipsis}
+.ib{flex:none; width:36px; height:32px; border:0; padding:0; border-radius:var(--r-key); background:transparent; color:var(--legend-2p); display:grid; place-items:center; cursor:pointer}
+.ib:hover{background:var(--pop-hover); color:var(--legend)}
+.ib.x:hover{background:var(--rec); color:var(--rec-ink)}
+.ib.grip{cursor:move}
+.ib.grip[aria-pressed="true"]{color:var(--acc-ink); background:var(--pop-hover)}
+.hbk{height:32px; padding:0 12px 0 9px; display:inline-flex; align-items:center; gap:6px; font-size:12.5px; flex:none}
+
+/* The body: Layout A puts a rail of feature keys beside the page; Layout B a Home page of tiles. */
+.wb{flex:1; min-height:0; display:flex; gap:10px; padding:0 10px 10px}
+.rail{flex:none; width:var(--rail); display:flex; flex-direction:column; gap:3px}
+.rk{flex:1; min-height:0; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:12.5px; text-align:start}
+.rk .i{color:var(--legend-2)}
+.rk .t{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rk.on{font-weight:600}
+.rk.on .i{color:inherit}
+[data-style="native"] .rk.on{--top:var(--pop-sel); --ink:var(--pop-ink)}
+[data-style="native"] .rk.on .i{color:var(--ring)}
+[data-style="native"] .rk.on::after{content:""; position:absolute; left:0; top:50%; width:3px; height:16px; margin-top:-8px; border-radius:2px; background:var(--ring)}
+.home{flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; padding:4px 6px 0; animation:viewIn .18s ease-out}
+.home>p{margin:0; color:var(--legend-2p); font-size:13px}
+.hts{display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; gap:12px}
+.ht{width:156px; height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:10px; text-align:center; font-size:13px}
+.ht .i{width:26px; height:26px; color:var(--acc-ink)}
+[data-style="dolch"] .ht .i{color:var(--legend)}
+.ht .t{line-height:1.25}
+
+/* The page: its header (Back, title, Advanced), five rows and a footer with the pager, a note and its actions. */
+.page{flex:1; min-width:0; display:flex; flex-direction:column; animation:viewIn .18s ease-out}
+.ph{flex:none; height:44px; display:flex; align-items:center; gap:10px; padding-bottom:6px}
+.phi{flex:none; width:32px; height:32px; border-radius:var(--r-key); display:grid; place-items:center; background:var(--pop-bg); color:var(--acc-ink); box-shadow:0 0 0 1px var(--pop-line)}
+.ph h2{margin:0; min-width:0; display:flex; align-items:baseline; gap:8px; font-size:16px; font-weight:600; color:var(--legend); white-space:nowrap; overflow:hidden}
+.ph h2>.t{flex:0 3 auto; overflow:hidden; text-overflow:ellipsis}
+.ph h2 .cr{flex:none; font-size:14px; font-weight:500; color:var(--legend-2p)}
+.ph h2 .cr:last-child{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--legend)}
+.ph .fill{flex:1}
+.pbtn{height:34px; padding:0 13px 0 10px; display:inline-flex; align-items:center; gap:7px; font-size:12.5px; flex:none}
+.rows{flex:none; height:calc(var(--slot) * 5 + var(--sgap) * 4); display:flex; flex-direction:column; gap:var(--sgap); min-height:0}
+.pf{flex:none; height:var(--pf); margin-top:auto; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; padding-top:8px}
+.pager{display:flex; align-items:center; gap:6px; flex:none}
+.pgb{height:40px; width:52px; justify-content:center; padding:0; display:inline-flex; align-items:center; gap:6px; font-size:12.5px}
+.pgb .i{width:18px; height:18px}
+.pgn{min-width:64px; text-align:center; font-size:12.5px; font-weight:600; color:var(--legend-2p)}
+.note{flex:1; min-width:0; display:flex; align-items:center; gap:7px; color:var(--legend-2p); font-size:12px}
+.note .i{width:15px; height:15px}
+.note .t{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.3}
+.note.ok{color:var(--legend)}
+.note.ok .i{color:var(--acc-ink)}
+.acts{display:flex; gap:8px; justify-self:end}
+.lft{display:flex; justify-self:start}
+.abtn{height:40px; padding:0 16px 0 12px; display:inline-flex; align-items:center; gap:7px; font-size:12.5px}
+button.row:active .go{transform:translateY(1px) scale(.97)}
+button.row[disabled],button.lrow[disabled]{cursor:default}
+button.row[disabled] .ctl{opacity:.35}
+button.row[disabled]:hover{background:var(--pop-bg)}
+.center{position:absolute; inset:0; display:grid; place-items:center}
+.reopen{height:48px; padding:0 18px 0 10px; display:inline-flex; align-items:center; gap:10px; font-size:14px}
+
+/* Views animate only when they change, never on a plain click; the caret, the hold ring and a spinner always run. */
+.win:not(.in),.page:not(.anim),.page:not(.anim) *,.home:not(.anim),.home:not(.anim) *{animation:none}
+.page .caret{animation:blink 1.1s steps(1) infinite!important}
+.page .ringd .w{animation:shrink var(--dur) cubic-bezier(.45,0,.55,1) infinite!important}
+.page .ringd .w2{animation-delay:calc(var(--dur) * .2)!important}
+.page .stat.run .i{animation:spin 1s linear infinite!important}
+@media (prefers-reduced-motion:reduce){.page .caret,.page .ringd .w,.page .stat.run .i{animation:none!important}.page .ringd .w{opacity:.6}}

@@ -69,6 +69,10 @@ QtObject {
     function preset(index) {
         return note("preset " + index);
     }
+    // A size button's tip: its name, then the size, joined as a stand-in.
+    function sizeTip(name, size) {
+        return name + " " + size;
+    }
     function resizeBegin() {
         return note("resizeBegin");
     }

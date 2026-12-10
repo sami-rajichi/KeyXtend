@@ -49,7 +49,7 @@ Item {
             Pointer.through([bar]);
             voice.page = v;
             tryVerify(() => bar.visible, 2000, "it shows");
-            waitForRendering(bar.contentItem);
+            verify(waitForPolish(bar), "laid out");
             return bar;
         }
         // The bar's shown buttons, left to right on screen.
@@ -119,7 +119,7 @@ Item {
             let t = d.from;
             const show = name => {
                 bar.voice.page = JSON.parse(JSON.stringify(Voice.views[t][name]));
-                waitForRendering(bar.contentItem);
+                verify(waitForPolish(bar), "laid out");
             };
             const lines = text => Board.all(bar.contentItem, o => o.visible && o.text === text && o.font !== undefined);
             for (t of [d.from, d.to]) {

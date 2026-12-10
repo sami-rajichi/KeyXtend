@@ -177,7 +177,7 @@ impl G19Product {
         let site = sites().ok().and_then(|t| t.get(&s.translate_site));
         let site = site.ok_or("the selection module's translate_site names no site")?;
         let key = g19chips::site_key(&s).ok_or("the site's link names no key for its text")?;
-        let sent = site.link(&long, &site.target(&s.translate_to, ""), s.translate_chars);
+        let sent = site.link(&long, &site.target(&s.translate_to), s.translate_chars);
         let whole = sent.and_then(|l| text_of(l.expose(), &key));
         if whole.as_deref() != Some(&long) {
             return Err(wrong());

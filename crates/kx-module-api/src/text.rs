@@ -10,7 +10,7 @@ pub use fold::{apostrophe, fold, fold_any_into, is_apostrophe};
 pub use line::{SPACE, one_line};
 
 /// `text` folded for search in any language: Unicode's default lower case, then the shared table, so accents,
-/// harakat, tatweel and the alef forms go and ى reads as ي.
+/// harakat, tatweel, the alef forms and the joiners ZWNJ and ZWJ go, and ى reads as ي.
 #[must_use]
 pub fn fold_any(text: &str) -> String {
     fold(text, Casing::root())

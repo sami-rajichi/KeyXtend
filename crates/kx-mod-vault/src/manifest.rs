@@ -28,14 +28,15 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::ReadClipboard,
     ],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use kx_module_api::ports::{
-        ClipTake, ClipTaken, FillAct, FillAsk, FillClose, FillKey, FillLine, FillLive, FillNames,
-        FillOpen, FillPanel, FillType, FillTyped, FillView, VaultEmails,
+        ClipTake, ClipTaken, FillAct, FillAsk, FillBackup, FillClose, FillKey, FillLine, FillLive,
+        FillNames, FillOpen, FillPanel, FillType, FillTyped, FillView, VaultEmails,
     };
     use kx_module_api::{Event, Notice, NoticeAnswered};
 
@@ -95,6 +96,7 @@ mod tests {
         assert_eq!([ClipTake::CAPABILITY, ClipTaken::CAPABILITY], [read, read]);
         let open = [
             FillOpen::CAPABILITY,
+            FillBackup::CAPABILITY,
             FillClose::CAPABILITY,
             FillAsk::CAPABILITY,
             Notice::CAPABILITY,

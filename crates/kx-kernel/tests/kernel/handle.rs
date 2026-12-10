@@ -1,7 +1,7 @@
 //! A module's live settings handle: its own section only, checked, saved at once, never a restart.
 
 use crate::record::{Did, Grab};
-use crate::rig::{Rig, Seen};
+use crate::rig::{Rig, Seen, saved_level};
 use crate::samples::{LEVEL_KEY, LEVEL_SPEC, MAX_LEVEL, NEW_LEVEL, sample};
 use kx_module_api::ModuleState::{Active, Stopped};
 use kx_module_api::{
@@ -26,6 +26,7 @@ static WRITER: Manifest = Manifest {
     provides: &[],
     capabilities: &[],
     settings: Some(&LEVEL_SPEC),
+    essential: false,
 };
 
 impl Module for Writer {
@@ -63,7 +64,7 @@ fn a_module_write_is_saved_at_once_with_no_restart_and_no_announcement() {
     rig.kernel.boot().unwrap();
     a.get().set(LEVEL_KEY, level(NEW_LEVEL)).unwrap();
     let text = fs::read_to_string(rig.files().settings).unwrap();
-    assert_eq!(text, format!("[a]\nversion = 1\nlevel = {NEW_LEVEL}\n"));
+    assert_eq!(text, saved_level(A, NEW_LEVEL));
     assert_eq!(rig.log.starts(), [A, B], "each started once");
     assert_eq!(changed.all(), [], "nothing announced");
     assert_eq!(rig.state(A), Some(Active));
@@ -100,7 +101,7 @@ fn set_all_saves_every_value_or_none() {
     assert!(!rig.files().settings.exists(), "not even the good value");
     a.get().set_all(Table::from_iter([good])).unwrap();
     let text = fs::read_to_string(rig.files().settings).unwrap();
-    assert_eq!(text, format!("[a]\nversion = 1\nlevel = {NEW_LEVEL}\n"));
+    assert_eq!(text, saved_level(A, NEW_LEVEL));
 }
 
 #[test]

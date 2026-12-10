@@ -15,6 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{PCWSTR, w};
 
 use super::band::{dropped, family, first_error, is_top, no_focus, to_lift, to_raise};
+use super::cap;
 use super::guard::{ex_of, guarded};
 use super::win::{is_ours, own_titled, own_windows, owner, title, top_level};
 use crate::refused;
@@ -55,6 +56,19 @@ pub(super) fn recheck(hwnd: HWND) {
     let was = RECHECKING.replace(true);
     keep_top(hwnd);
     RECHECKING.set(was);
+}
+
+/// Answers the guard's own messages to our window `hwnd`, its posted check and the cap's timer as a pause ends; false
+/// for any other message.
+pub(super) fn answered(hwnd: HWND, msg: u32, wparam: WPARAM) -> bool {
+    if recheck_id() == Some(msg) {
+        recheck(hwnd);
+    } else if cap::rang(msg, wparam) {
+        cap::resume(hwnd);
+    } else {
+        return false;
+    }
+    true
 }
 
 /// True while the guard lifts windows back on this thread.
@@ -129,8 +143,8 @@ fn owned_here() -> Vec<(HWND, HWND)> {
 }
 
 /// Lifts our window back to the top of the topmost band when a move took it, or an owner, out, as `HWND_NOTOPMOST`
-/// from another program does. The furthest guarded owner goes up, then every window it owns, each above its owner;
-/// the window is checked again after it has answered the move.
+/// from another program does, while the lift cap allows, else as its pause ends (ADR-0064). The furthest guarded owner
+/// goes up, then every window it owns, each above its owner; the window is checked again once it answered the move.
 pub(super) fn keep_top(hwnd: HWND) {
     let chain = chain(hwnd);
     let states: Vec<(bool, bool)> = LIFTING.with_borrow(|l| {
@@ -140,7 +154,10 @@ pub(super) fn keep_top(hwnd: HWND) {
     if dropped(&states) {
         post_recheck(hwnd);
     }
-    let Some(root) = to_lift(&states).map(|i| chain[i]) else {
+    let Some(root) = to_lift(&states)
+        .map(|i| chain[i])
+        .filter(|&root| cap::allow(hwnd, root))
+    else {
         return;
     };
     LIFTING.with_borrow_mut(|l| l.extend(&chain));

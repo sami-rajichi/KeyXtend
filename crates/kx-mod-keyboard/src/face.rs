@@ -25,8 +25,8 @@ use crate::settings::KeyboardSettings;
 use crate::spec::{BoardSpec, Nav};
 use bus::Told;
 use inner::{Inner, Went};
-use kx_module_api::ports::{FaceAction, FaceError, FaceReply, KeyboardFace};
-use kx_module_api::{SettingsHandle, keys};
+use kx_module_api::ports::{FaceAction, FaceError, FaceReply, FaceShortcut, KeyboardFace};
+use kx_module_api::{HostOs, SettingsHandle, keys};
 use outbox::Outbox;
 use pad::Peeks;
 use std::collections::HashMap;
@@ -48,9 +48,10 @@ const REDRAW: FaceReply = FaceReply {
     ..STATE
 };
 
-/// The keyboard as the UI sees it: the typing state, size, place and language key behind one lock.
+/// The keyboard as the UI sees it on its host: the typing state, size, place and language key behind one lock.
 pub struct Face {
     spec: BoardSpec,
+    host: HostOs,
     /// Every key at size 1, for the state and the key checks.
     keys: Vec<KeyBox>,
     /// The board keys that drive the open language list.
@@ -78,23 +79,25 @@ impl fmt::Debug for Face {
 }
 
 impl Face {
-    /// The face of board `spec` over `ports`, with `settings`; `store` saves the size and place the user sets.
+    /// The face of board `spec` on `host` over `ports`, with `settings`; `store` saves the size and place the user sets.
     #[must_use]
     pub fn new(
         spec: BoardSpec,
+        host: HostOs,
         ports: Ports,
         settings: KeyboardSettings,
         store: SettingsHandle,
     ) -> Self {
         let b = board(&spec, 0.0, 1.0);
         let navs = navs(&spec);
-        let inner = Inner::new(&spec, b.plate, ports, settings, store);
+        let inner = Inner::new(&spec, ports, settings, store);
         Self {
             keys: b.keys,
             navs: navs.iter().cloned().collect(),
             nav_keys: navs,
             uses: panel_uses(&spec),
             spec,
+            host,
             inner: Mutex::new(inner),
             told: Told::default(),
             peeks: Peeks::default(),
@@ -104,9 +107,11 @@ impl Face {
     }
 
     /// Takes new services and settings after a restart, keeping the latches, a dead key's wait and an open list whose
-    /// design stays; the start then tells the bus the latches and asks the other modules' states anew.
+    /// design stays; a scroll stops if the side block goes. The start then asks the other modules' states anew.
     pub fn renew(&self, ports: Ports, settings: KeyboardSettings, store: SettingsHandle) {
-        self.lock().renew(ports, settings, store);
+        let scrolling = self.lock().scrolling();
+        self.lock().renew(&self.spec, ports, settings, store);
+        self.stop_hidden(scrolling);
     }
 
     fn lock(&self) -> MutexGuard<'_, Inner> {
@@ -155,18 +160,6 @@ impl Face {
         })
     }
 
-    /// Refuses a key that is neither on the board nor drawn by the layer now, or that the layer hides, changing
-    /// nothing, since the UI redraws nothing on an error.
-    fn known(&self, id: &str) -> Result<(), FaceError> {
-        let inner = self.lock();
-        let board = self.keys.iter().any(|k| k.id == id) && !self.hides(&inner, id);
-        if board || inner.drawn(id) {
-            Ok(())
-        } else {
-            Err(FaceError::UnknownKey)
-        }
-    }
-
     /// What to redraw after `went`: as its typing says, and the state too when a burst ended.
     fn reply(&self, went: Went) -> Result<FaceReply, FaceError> {
         let reply = self.answer(went.tapped)?;
@@ -185,10 +178,8 @@ impl Face {
                 self.toggle(which);
                 Ok(FaceReply::default())
             }
-            Ok(Tapped::Power) => {
-                self.power();
-                Ok(FaceReply::default())
-            }
+            Ok(Tapped::Power) => Ok(self.power()),
+            Ok(Tapped::Settings) => Ok(self.settings_open()),
             Ok(Tapped::Clip) => {
                 self.clip_open();
                 Ok(STATE)
@@ -261,7 +252,7 @@ impl Face {
 
 impl KeyboardFace for Face {
     fn board_json(&self) -> String {
-        json(&self.lock().board(&self.spec))
+        json(&self.lock().board(&self.spec, self.host))
     }
 
     fn state_json(&self, rows: usize) -> String {
@@ -279,8 +270,17 @@ impl KeyboardFace for Face {
         layouts.current().label.iso.clone()
     }
 
+    fn langs(&self) -> Vec<String> {
+        let layouts = self.lock().layouts();
+        layouts.list().into_iter().map(|l| l.iso).collect()
+    }
+
     fn row_px(&self) -> f64 {
         self.spec.row_px
+    }
+
+    fn shortcuts(&self) -> Vec<FaceShortcut> {
+        self.lock().shortcuts()
     }
 
     /// Sends a fill's part whose gap has passed, does `action`, then tells the bus the pieces it typed, and the latched

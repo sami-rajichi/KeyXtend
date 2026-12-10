@@ -10,6 +10,7 @@ use std::time::Duration;
 mod cloud;
 mod drop;
 mod insert;
+mod page;
 mod picks;
 mod wiring;
 

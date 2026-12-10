@@ -66,7 +66,7 @@ pub fn text_of(address: &str, key: &str) -> Option<String> {
 /// The query key the module's site puts the text in, found where its link puts `MARKER`.
 pub fn site_key(s: &SelSettings) -> Option<String> {
     let site = sites().ok()?.get(&s.translate_site)?;
-    let marked = site.link(MARKER, &site.target(&s.translate_to, ""), s.translate_chars)?;
+    let marked = site.link(MARKER, &site.target(&s.translate_to), s.translate_chars)?;
     key_of(marked.expose(), MARKER).map(String::from)
 }
 

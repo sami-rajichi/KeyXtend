@@ -35,11 +35,11 @@ fn ids(ids: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn every_key_but_the_character_language_power_dictation_and_snip_keys_gets_a_step() {
+fn every_key_but_the_character_language_power_dictation_snip_and_gear_keys_gets_a_step() {
     let skipped = |r: &Role| {
         matches!(
             r,
-            Role::Char | Role::Lang | Role::Power | Role::Voice | Role::Snip
+            Role::Char | Role::Lang | Role::Power | Role::Voice | Role::Snip | Role::Settings
         )
     };
     let want: Vec<String> = roles()
@@ -61,6 +61,10 @@ fn every_key_but_the_character_language_power_dictation_and_snip_keys_gets_a_ste
     assert!(
         !got.contains(&"snip".to_string()),
         "it would freeze the screens"
+    );
+    assert!(
+        !got.contains(&"settings".to_string()),
+        "it would open Settings, which takes the focus"
     );
 }
 
@@ -192,12 +196,23 @@ fn the_owner_checks_a_latch_that_never_read_or_that_a_failed_step_may_have_left_
     );
 }
 
+/// No shipped key comes later now, so a copy of the board marks Quick-fill as one.
 #[test]
 fn a_key_of_a_later_version_must_send_nothing() {
-    let later = step_of(false, "settings");
+    let mut later = roles();
+    later
+        .iter_mut()
+        .find(|(id, ..)| id == "fill")
+        .expect("the fill key")
+        .1 = Role::Later;
+    let made = plan(&later, PROBE, false).expect("enter is a send key");
+    let step = made
+        .into_iter()
+        .find(|s| s.key == "fill")
+        .expect("a step for the key");
     assert_eq!(
-        (later.presses, later.expect),
-        (ids(&["settings"]), Expect::Nothing)
+        (step.presses, step.expect),
+        (ids(&["fill"]), Expect::Nothing)
     );
 }
 
@@ -224,7 +239,7 @@ fn only_the_keys_pressed_twice_put_their_mode_back_even_after_the_guard_stops() 
     for id in ["rclick", "grab", "shortcuts", "clip", "fill"] {
         assert!(step_of(false, id).puts_back, "{id}");
     }
-    for id in ["esc", "caps", "shift", "settings"] {
+    for id in ["esc", "caps", "shift"] {
         assert!(!step_of(true, id).puts_back, "{id}");
     }
 }

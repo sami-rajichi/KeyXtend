@@ -10,12 +10,20 @@ use crate::text::fold;
 const CASES: u32 = 256;
 
 #[test]
-fn the_table_parses_and_holds_greek_dutch_and_turkish() {
+fn the_table_parses_and_holds_its_eight_languages_and_others_case_as_the_root() {
     let langs = LANGS.as_ref().unwrap();
     let mut isos: Vec<&String> = langs.keys().collect();
     isos.sort();
-    assert_eq!(isos, ["el", "nl", "tr"]);
+    assert_eq!(isos, ["ar", "bn", "el", "fa", "hi", "nl", "tr", "ur"]);
     assert!(std::ptr::eq(Casing::of("fr"), Casing::root()));
+}
+
+#[test]
+fn a_section_may_only_keep_characters_and_cases_as_the_default() {
+    let langs = parse("[xx]\nkeep = [\"\\u200c\"]").unwrap();
+    let xx = &langs["xx"];
+    assert!(xx.keeps('\u{200c}') && !xx.keeps('\u{200d}'));
+    assert_eq!(xx.lower("ABC"), "abc");
 }
 
 #[test]

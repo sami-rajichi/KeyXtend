@@ -6,7 +6,7 @@ Work happens one item per session. Each item's notes and saved ideas are in `doc
 
 ## Part 1 — Version 1.0 (Windows), in order
 
-These are the roadmap phases (`docs/roadmap.md`). Each one needs the one before it.
+These are the roadmap phases (`docs/roadmap.md`), in the order they run. Each one needs the one above it; P15 runs before P14, so the release comes last (owner, 2026-12-10).
 
 | # | What | Status |
 |---|---|---|
@@ -23,9 +23,10 @@ These are the roadmap phases (`docs/roadmap.md`). Each one needs the one before 
 | P10 | Selection helper | Done (v0.6) |
 | P11 | Voice typing ([design](superpowers/specs/2026-11-10-voice-typing-design.md)) | Done (v0.7) |
 | P12 | Snip and screen recording | Done (v0.8) |
-| P13 | ET66 and Dolch themes, quick settings strip and settings window, EN/FR/AR interface | Ready |
-| P14 | Release pipeline and v1.0 | Waiting |
+| P13 | ET66 and Dolch themes, settings window, EN/FR/AR interface | Done (v0.9) |
+| P13.5 | Voice typing models: new and replaced dictation models | Ready |
 | P15 | macOS, then Linux | Waiting |
+| P14 | Release pipeline and v1.0 | Waiting |
 
 ## Part 2 — New features after v1.0
 

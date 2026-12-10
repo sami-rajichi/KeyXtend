@@ -34,6 +34,7 @@ static DECLARED: Manifest = Manifest {
     provides: &[],
     capabilities: &[NEED, Microphone],
     settings: None,
+    essential: false,
 };
 
 fn refused() -> EventError {

@@ -3,6 +3,7 @@
 // language key has only one language, or the keys a shortcut sends.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "icons.js" as Icons
 
 Item {
     id: key
@@ -66,7 +67,7 @@ Item {
     readonly property real radius: look.key_radius_px
     readonly property color onColour: p.on
     // The icon file the theme gives this key; without one the key shows its label.
-    readonly property string icon: iconOf(kv.icon)
+    readonly property string icon: Icons.of(lk.icons, kv.icon)
     readonly property string label: !icon && kv.label ? res.tr(kv.label) : ""
     // The state may give a name readers hear in place of its own, as the Dictation key's while it prepares.
     readonly property string name: ks && ks.spoken ? res.tr(ks.spoken) : kv.name ? res.tr(kv.name) : (ks ? said(ks) : "")
@@ -119,12 +120,6 @@ Item {
         if (kv.icon_only && icon)
             return res.keysTip(kv.name, kv.steps);
         return icon || kv.icon_only ? name : "";
-    }
-    // The file name `icons.toml` gives for `path`, such as `keys.bksp`, or empty.
-    function iconOf(path) {
-        const [group, id] = path ? path.split(".") : [];
-        const set = group ? lk.icons[group] : null;
-        return set && set[id] ? set[id] : "";
     }
     // The pointer went down on it at `at`: a repeating key holds, any other clicks, the language key on the part
     // pressed; a dimmed key does nothing.
@@ -222,6 +217,7 @@ Item {
             s: key.s
             ink: key.pressInk || key.ink
             ink2: key.pressInk || key.p.legend_2
+            dot: key.pressInk || key.lk.dot_lit || key.ink
             icon: key.icon
             label: key.label
         }

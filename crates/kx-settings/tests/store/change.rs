@@ -1,6 +1,6 @@
 //! Changing and saving: checked changes, changes-only text and the unsaved notice.
 
-use crate::spec::{DEFAULTS, HOLD, defaults_with, folder, open, table, with_file};
+use crate::spec::{DEFAULTS, HOLD, defaults_with, folder, open, saved, table, with_file};
 use kx_module_api::{ModuleId, Notice, SettingsError, SettingsSpec, keys};
 use kx_settings::{Files, NOT_A_SETTING, SaveError, Store, StoreError, VERSION_KEY};
 use std::fs;
@@ -21,6 +21,9 @@ static LAX_SPEC: SettingsSpec = SettingsSpec {
     defaults: "level = 1\n",
     migrations: &[],
     validate: anything,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// The notice for a failed save.
@@ -36,10 +39,10 @@ fn set_to_a_default_removes_the_key_from_the_text() {
     assert_eq!(store.get(HOLD), Some(&defaults_with("sound = false")));
     assert_eq!(
         store.to_text().unwrap(),
-        "[hold]\nversion = 3\nsound = false\n"
+        saved("[hold]\nversion = 3\nsound = false\n")
     );
     store.set(HOLD, "sound", Value::Boolean(true)).unwrap();
-    assert_eq!(store.to_text().unwrap(), "");
+    assert_eq!(store.to_text().unwrap(), saved(""));
     assert!(store.needs_save());
 }
 
@@ -76,7 +79,7 @@ fn set_refuses_unknown_modules_newer_sections_and_the_version_key() {
     let (mut store, _) = open(&files);
     let newer = store.set(HOLD, "max_ms", Value::Integer(900));
     assert!(matches!(newer, Err(StoreError::Newer(id)) if id == HOLD));
-    assert_eq!(store.to_text().unwrap(), "[hold]\nversion = 4\n");
+    assert_eq!(store.to_text().unwrap(), saved("[hold]\nversion = 4\n"));
 }
 
 #[test]
@@ -122,6 +125,38 @@ fn set_all_checks_the_values_together_and_changes_all_or_nothing() {
 }
 
 #[test]
+fn check_all_answers_as_set_all_and_changes_nothing() {
+    let (_dir, files) = with_file("check", "[hold]\nmax_ms = 900\n");
+    let (mut store, _) = open(&files);
+    let before = store.to_text().unwrap();
+    let batches = [
+        "min_ms = 800",
+        "min_ms = 950",
+        "sound = 1",
+        "stray = 1",
+        "version = 3",
+    ];
+    for batch in batches {
+        let checked = store.check_all(HOLD, &table(batch));
+        assert_eq!(store.to_text().unwrap(), before, "checking changes nothing");
+        assert!(!store.needs_save());
+        let set = store.set_all(HOLD, table(batch)).map(drop);
+        assert_eq!(format!("{checked:?}"), format!("{set:?}"), "{batch}");
+        store = open(&files).0;
+    }
+    let other = ModuleId::new("other");
+    let unknown = store.check_all(other, &table("min_ms = 1"));
+    assert!(matches!(unknown, Err(StoreError::Unknown(id)) if id == other));
+    assert_eq!(store.defaults(HOLD), Some(&table(DEFAULTS)));
+    assert!(!store.is_newer(HOLD) && store.defaults(other).is_none());
+    let (_dir, files) = with_file("checknewer", "[hold]\nversion = 4\n");
+    let (store, _) = open(&files);
+    let newer = store.check_all(HOLD, &table("max_ms = 900"));
+    assert!(matches!(newer, Err(StoreError::Newer(id)) if id == HOLD));
+    assert!(store.is_newer(HOLD));
+}
+
+#[test]
 fn setting_the_current_value_changes_nothing() {
     let (_dir, files) = folder("same");
     let (mut store, _) = open(&files);
@@ -146,7 +181,7 @@ fn the_text_puts_the_version_first_then_the_changes() {
     let (mut store, _) = open(&files);
     store.set(HOLD, "sound", Value::Boolean(false)).unwrap();
     store.set(HOLD, "max_ms", Value::Integer(900)).unwrap();
-    let text = "[hold]\nversion = 3\nmax_ms = 900\nsound = false\n";
+    let text = saved("[hold]\nversion = 3\nmax_ms = 900\nsound = false\n");
     assert_eq!(store.to_text().unwrap(), text);
 }
 

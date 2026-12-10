@@ -66,7 +66,7 @@ fn taskbar_dpi() -> u32 {
 
 /// An icon we own, destroyed once when dropped.
 #[derive(Debug)]
-pub(super) struct Icon(HICON);
+pub(crate) struct Icon(HICON);
 
 // SAFETY: an icon is a process-wide user object; any thread may hand it to the taskbar or destroy it.
 #[allow(unsafe_code, reason = "An icon handle may move between threads.")]
@@ -81,7 +81,7 @@ impl Icon {
     /// # Errors
     /// `Refused` when Windows will not make the bitmaps or the icon.
     #[allow(unsafe_code, reason = "Makes an icon from two bitmaps of ours.")]
-    pub(super) fn new(image: &TrayImage) -> Result<Self, UiError> {
+    pub(crate) fn new(image: &TrayImage) -> Result<Self, UiError> {
         let side = |n: u32| i32::try_from(n).map_err(|_| failed());
         let (w, h) = (side(image.width())?, side(image.height())?);
         // The mask first, so a mask that cannot be made leaves no colour bitmap behind.
@@ -103,7 +103,7 @@ impl Icon {
     }
 
     /// The handle, for the taskbar call.
-    pub(super) fn handle(&self) -> HICON {
+    pub(crate) fn handle(&self) -> HICON {
         self.0
     }
 }

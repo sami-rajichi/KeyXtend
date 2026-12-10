@@ -17,6 +17,9 @@ const LOG_FILE: &str = "keyxtend.log";
 /// The log file of the run before, inside the logs folder.
 const LOG_PREVIOUS_FILE: &str = "keyxtend.previous.log";
 
+/// The comment line that opens every saved settings file; a load drops it with the other comments.
+pub const FILE_HEADER: &str = "# A value out of its range is put back to its default.\n";
+
 /// The largest settings file that is read, 1 MiB; the file cannot set its own limit.
 pub const MAX_FILE_BYTES: u64 = 1024 * 1024;
 
@@ -109,6 +112,14 @@ mod tests {
         ];
         let unique: HashSet<_> = all.iter().collect();
         assert_eq!(unique.len(), all.len());
+    }
+
+    #[test]
+    fn the_header_is_one_comment_line_that_reads_as_nothing() {
+        assert_eq!(FILE_HEADER.lines().count(), 1);
+        assert!(FILE_HEADER.starts_with('#') && FILE_HEADER.ends_with('\n'));
+        let read: toml::Table = FILE_HEADER.parse().unwrap();
+        assert!(read.is_empty());
     }
 
     #[test]

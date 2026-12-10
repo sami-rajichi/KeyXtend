@@ -225,6 +225,11 @@ pub fn rect(hwnd: HWND) -> Result<RECT, String> {
     Ok(r)
 }
 
+/// True when boxes `a` and `b` share a pixel.
+pub fn meet(a: &RECT, b: &RECT) -> bool {
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+}
+
 /// Asks `hwnd` to close.
 #[allow(unsafe_code, reason = "Posting to any window handle is allowed.")]
 pub fn close(hwnd: HWND) -> Result<(), String> {

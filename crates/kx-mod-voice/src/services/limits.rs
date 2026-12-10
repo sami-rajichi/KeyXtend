@@ -1,4 +1,4 @@
-//! A row's limits (ruling 2026-11-17): the frames' ranges, and a largest piece, by size and by time, that leaves
+//! A row's limits: the frames' ranges, and a largest piece, by size and by time, that leaves
 //! `room_kb` for the WAV header and the form's other parts under the service's own cap, grown by a third when the shape
 //! sends Base64.
 

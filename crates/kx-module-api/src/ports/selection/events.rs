@@ -102,6 +102,8 @@ pub enum ChipsView {
         acted: Option<SelChip>,
         /// What each keycap shows, from the module's settings.
         legend: Legend,
+        /// The language Translate opens in, by its code in the module's table; `None` until one is chosen.
+        to: Option<String>,
     },
     /// No strip, as before the module speaks and after it stops.
     Hidden,

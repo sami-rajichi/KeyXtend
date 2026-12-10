@@ -6,12 +6,13 @@ use crate::capability::is_kebab;
 use crate::ports::{
     AimedLine, AssistAsk, AssistChanged, AssistNote, AssistToggle, Board, BoardPlace,
     BoardPlaceAsk, ChipPicked, ClipAct, ClipKey, ClipLine, ClipOpen, ClipPanel, ClipTake,
-    ClipTaken, ClipView, FillAct, FillAsk, FillClose, FillKey, FillLine, FillLive, FillNames,
-    FillOpen, FillPanel, FillType, FillTyped, FillView, HistoryAsk, HistoryWanted, LatchesAsk,
-    LatchesChanged, LatchesUsed, LayoutAsk, LayoutChanged, PanelPressesWanted, PasteAsk, Pasted,
-    PointerMoved, PointerPressed, PointerReleased, PowerAsk, PowerAsked, PowerChanged, PressesAsk,
-    PressesWanted, ScrollAimed, ScrollAsk, ScrollChanged, ScrollPage, ScrollPeek, ScrollStop,
-    ScrollTap, Suggested, TypeWord, Typed, TypingMode, TypingModeAsk, VaultEmails, WordsAsk,
+    ClipTaken, ClipView, FillAct, FillAsk, FillBackup, FillClose, FillKey, FillLine, FillLive,
+    FillNames, FillOpen, FillPanel, FillType, FillTyped, FillView, HistoryAsk, HistoryWanted,
+    LatchesAsk, LatchesChanged, LatchesUsed, LayoutAsk, LayoutChanged, PanelPressesWanted,
+    PasteAsk, Pasted, PointerMoved, PointerPressed, PointerReleased, PowerAsk, PowerAsked,
+    PowerChanged, PressesAsk, PressesWanted, ScrollAimed, ScrollAsk, ScrollChanged, ScrollPage,
+    ScrollPeek, ScrollStop, ScrollTap, Suggested, TypeWord, Typed, TypingMode, TypingModeAsk,
+    VaultEmails, WordsAsk,
 };
 use crate::{ModuleStateChanged, Notice, NoticeAnswered, REDACTED_MARKER, SettingsChanged};
 use std::collections::HashSet;
@@ -97,7 +98,7 @@ fn earlier() -> [&'static str; 37] {
 }
 
 /// The clipboard history's and Quick-fill's event names.
-fn panels() -> [&'static str; 25] {
+fn panels() -> [&'static str; 26] {
     [
         ClipOpen::NAME,
         ClipPanel::NAME,
@@ -112,6 +113,7 @@ fn panels() -> [&'static str; 25] {
         ClipTaken::NAME,
         ClipLine::NAME,
         FillOpen::NAME,
+        FillBackup::NAME,
         FillClose::NAME,
         FillAsk::NAME,
         FillLive::NAME,
@@ -150,6 +152,7 @@ fn shown() -> ChipsView {
         },
         acted: Some(SelChip::Copy),
         legend: Legend::Words,
+        to: Some("ar".to_owned()),
     }
 }
 
@@ -233,6 +236,7 @@ fn a_view_hides_the_strips_boxes_and_shows_the_rest() {
         "acted: Some(Copy)",
         "dpi: 120",
         "legend: Words",
+        "to: Some(\"ar\")",
     ];
     for part in parts {
         assert!(text.contains(part), "{text} lacks {part}");

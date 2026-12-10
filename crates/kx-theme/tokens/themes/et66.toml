@@ -44,7 +44,8 @@ danger = "#CDBBA7"
 danger_ink = "#1D1B18"
 legend = "#1D1B18"
 legend_mod = "#1D1B18"
-legend_2 = "#5D5850"  # 2026-10-11: AA under the press shade (was #666057, first #6B655C)
+# 2026-12-03: nudged so it keeps AA even if its corner legends sat at the face's edge; no legend moved.
+legend_2 = "#5A554D"  # was #5D5850, first #6B655C
 legend_2_plate = "#69635B"  # owner 2026-09-30: nudged to AA on the plate (was #6B655C)
 legend_act = "#1D1B18"
 on = "#FFFFFF"
@@ -91,7 +92,8 @@ danger = "#6B5645"
 danger_ink = "#F0ECE4"  # 2026-10-02: AA under the hover (was #EDE8DF)
 legend = "#EDE8DF"
 legend_mod = "#F3EEE6"
-legend_2 = "#C6C0B9"  # 2026-10-02: AA where it sits, under the hover (was #B3ACA2)
+# 2026-12-03: nudged so it keeps AA even if its corner legends sat at the face's edge; no legend moved.
+legend_2 = "#CBC5BE"  # was #C6C0B9, first #B3ACA2
 legend_act = "#EDE8DF"
 on = "#3F3B37"  # 2026-10-02: AA under the hover (was #44403C)
 on_ink = "#E6BE3A"

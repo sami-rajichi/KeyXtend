@@ -4,6 +4,7 @@ We build **one module at a time**. A module is finished only when it meets the D
 
 - Each phase starts with its own implementation plan in `docs/superpowers/plans/`, written with the `kx-plan` skill (steps only, no code).
 - Phase N is item **PN** in `docs/FEATURES.md`. Start one with `/kx-feature PN`.
+- Phases run in the order below: P13.5 follows P13, and P15 comes before P14, so the release is last (owner, 2026-12-10).
 
 Versions are pre-1.0 until the Windows feature set is complete.
 
@@ -79,7 +80,7 @@ Versions are pre-1.0 until the Windows feature set is complete.
 | G5 Hold engine (core) | With Right-click on, over normal windows by the gate and over an admin window in the owner's hands-on check: short clicks and drags are unaffected, a 1.5 s still hold becomes a right-click, and the hook never times out |
 | G6 Scroll (core) | Scrolls up and down in a long Notepad text, a Chrome page and an Explorer list, and left and right where the content overflows sideways (always in Chrome), using the last point outside the keyboard as the target. Word was dropped, as its sign-in and subscription windows block every test (owner, 2026-10-16) |
 | G7 Arabic UI | Joined legends, `لا`, harakat on ◌ (Rubik for Dolch, with Noto Sans Arabic as fallback), a panel whose Arabic text reads right to left in place (ADR-0020), and an Arabic text field whose caret moves correctly |
-| G8 Budgets | Spec §10 targets on the development PC and in weak mode: after a warm-up, and again after a sweep over every key with a mouse mode on (ADR-0028), at most 100 MB of private working set and 140 MB of private commit, staying flat while tips, the language list and themes come and go (churn, ADR-0021). One run has the Arabic layout in front. From P7, a typing churn (`g8 predict`) types `[g8_predict]` words of one language through the product's chips after a warm-up, and private memory grows at most `[g8] churn_growth_mb`. Its growth with every language in turn, and the idle predict memory against the owner's accepted figure, are readings, never a fail. Frame times measured with PresentMon; a pressed key lights up within the next frame at the median and one refresh later at worst, as Windows' On-Screen Keyboard (ADR-0025) |
+| G8 Budgets | Spec §10 targets on the development PC and in weak mode, with v1's limits (ADR-0070): a cold start within 800 ms (1600 in weak mode), idle CPU within 0.5 %, and after a warm-up, and again after a sweep over every key with a mouse mode on (ADR-0028), at most 130 MB of private working set and 170 MB of private commit; spec §10's 500 ms and 100 / 140 MB stay goals. Memory stays flat while tips, the language list and themes in Settings come and go (churn, ADR-0021), judged on the last 20 of 40 rounds. One run has the Arabic layout in front. From P7, a typing churn (`g8 predict`) types `[g8_predict]` words of one language through the product's chips after a warm-up, and private memory grows at most `[g8] churn_growth_mb`. Its growth with every language in turn, and the idle predict memory against the owner's accepted figure, are readings, never a fail. Frame times measured with PresentMon; a pressed key lights up within the next frame at the median and one refresh later at worst, as Windows' On-Screen Keyboard (ADR-0025) |
 | G9 Window flags survive | No-focus, tool-window and topmost flags stay set after hide/show, a topmost toggle, a click-through toggle and a resize |
 | G10 Screen readers | Narrator and NVDA read and activate every key. Each key is also hit-tested at its centre, as Narrator's mouse mode reads what is under the pointer, and must be found there |
 | G11 DPI | 100 %, 150 % and the largest scale Windows offers on the development PC's one screen (175 % at 1920×1080) keep the size and sharpness. The move between mixed-DPI monitors is checked by beta testers in P14 |
@@ -130,7 +131,7 @@ Versions are pre-1.0 until the Windows feature set is complete.
 - `kx-mod-keyboard`: key model (§4.1) with the side block dimmed until its phases, modifiers kx-style (§4.4), Caps, the language key (Carousel, Cycle or List), panel key routing for the language list, size and place per screen DPI, and the face the UI draws.
 - `kx-platform-windows`: `SendInput` Unicode + VK, `dwExtraInfo` tag, the key-press route for `key_apps`, the no-activate topmost window and its guard, per-monitor DPI v2, the system look, backdrops, one running copy and the tray icon.
 - `kx-theme`: all three themes' tokens from the spike, the look view, WCAG contrast and the high-contrast palette, with no Qt (ADR-0016).
-- `kx-ui` (Qt Quick, ADR-0013): the keyboard view in all three themes (light + soft dark), top bar with a theme button (a trial), sun/moon, move (click, move, click), resize, minimise to bubble, size S/M/L plus steps, tips, the notice banner, the tray menu, and EN/FR/AR texts in the keyboard's language (ADR-0017, ADR-0020).
+- `kx-ui` (Qt Quick, ADR-0013): the keyboard view in all three themes (light + soft dark), top bar with a theme button (a trial, dropped in P13 for Settings' Look section), sun/moon, move (click, move, click), resize, minimise to bubble, size S/M/L plus steps, tips, the notice banner, the tray menu, and EN/FR/AR texts in the keyboard's language (ADR-0017, ADR-0020).
 - `apps/keyxtend`: the app over the kernel and Qt, with the log, the panic hook, `--show` and `--quit`, and a hardened Qt start for the uiAccess build.
 - **Moves in:** the keyboard, layouts, window guard, theme and Qt face parts of the spike (move map, P3).
 - **Gates to pass here:** G8 budgets (development PC and weak mode), G9 window flags, G10 Narrator and NVDA, G11 DPI, G13 live following of accent, dark mode and high contrast plus the frosted-glass tries, G26 other languages. G1–G4 and G25's language part run on the product.
@@ -251,11 +252,25 @@ Versions are pre-1.0 until the Windows feature set is complete.
 
 ## Phase 13 — Themes, settings, i18n — v0.9
 
+- The Settings window and P13's hardening (ADR-0063 to ADR-0071, [design](superpowers/specs/2026-11-28-settings-design.md)); where the design differs from the lines below, it wins.
+- G8's v1 limits come from P13's live runs (ADR-0070), and `g8 lang` measures language switches, the first look change and the clipboard panel's give-back.
 - ET66 and Modern Dolch (light + soft dark): built in P3; here the theme choice moves into Settings.
 - The complete settings window (paged, steppers): a separate window with its own icon, in the keyboard's language, carrying each theme's character as strongly as the keyboard does (owner, 2026-09-29).
 - The paged list panel rebuilt to the full mock-up design.
-- The quick settings strip (theme, light or dark, size), shown only when asked; "Reset size" and the bubble corner in Settings.
+- The quick settings strip (theme, light or dark, size), shown only when asked: out (owner, 2026-11-28). "Reset size" and the bubble corner in Settings.
 - UI translations in EN/FR/AR; the settings window's Arabic text reads right to left in place (ADR-0020).
+
+## Phase 13.5 — Voice typing models
+
+- New and replaced dictation models for P11's voice typing, plus one more change the owner names in its session; notes in `docs/items/P13.5.md`.
+- Every model passes `kx-licence-check`, and only models the owner can test by hand ship.
+
+## Phase 15+ — macOS, then Linux
+
+- macOS: `kx-platform-macos` (NSPanel, CGEventTap, CGEventPost, Keychain).
+- Linux: `kx-platform-linux` (X11 first; Wayland through the RemoteDesktop portal and LayerShellQt; GNOME's own secondary click).
+- G15: on GitHub's macOS and Ubuntu machines the keyboard builds, stays on top and never takes focus.
+- G16: in a Linux virtual PC (GNOME and KDE, Wayland and X11) the keyboard stays on top without focus, types, and scales.
 
 ## Phase 14 — Release pipeline — v1.0 (Windows)
 
@@ -270,13 +285,6 @@ Versions are pre-1.0 until the Windows feature set is complete.
   - a GitHub Release.
 - Sign releases with a paid signature, as the free SignPath route needs an open-source licence (ADR-0030): Azure Artifact Signing, a certificate authority or the Microsoft Store. Until then: unsigned releases with a clear README.
 - winget manifest; Scoop Extras.
-
-## Phase 15+ — macOS, then Linux
-
-- macOS: `kx-platform-macos` (NSPanel, CGEventTap, CGEventPost, Keychain).
-- Linux: `kx-platform-linux` (X11 first; Wayland through the RemoteDesktop portal and LayerShellQt; GNOME's own secondary click).
-- G15: on GitHub's macOS and Ubuntu machines the keyboard builds, stays on top and never takes focus.
-- G16: in a Linux virtual PC (GNOME and KDE, Wayland and X11) the keyboard stays on top without focus, types, and scales.
 
 ## After v1.0
 

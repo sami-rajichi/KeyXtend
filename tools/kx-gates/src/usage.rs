@@ -24,7 +24,12 @@ fn names(apps: &[AppKind]) -> String {
 /// The help lines of the gates aimed at the product or its test build.
 fn product_lines() -> String {
     let (weak, arabic, lit, osk) = (g8::WEAK, g8lang::ARABIC, g8lit::LIT, g8lit::OSK);
-    let (hook, hook_weak, predict) = (g8hook::HOOK, g8hook::HOOK_WEAK, g8predict::PREDICT);
+    let (hook, hook_weak, predict, lang) = (
+        g8hook::HOOK,
+        g8hook::HOOK_WEAK,
+        g8predict::PREDICT,
+        g8lang::LANG,
+    );
     let (apps, records, clip) = (names(&g6::APPS), g6rec::NAMES.join("|"), g8clip::CLIP);
     let (bench, staged, device) = (g22::BENCH, g22::STAGED, g22::DEVICE_FLAG);
     let trap = g24::TRAP;
@@ -33,7 +38,8 @@ fn product_lines() -> String {
        {PROG} g3 <{NAME}>
        {PROG} g4 <{NAME}> [--clicks N] [--seed S]
        {PROG} g6 <{apps}|{records}>
-       {PROG} g8 <{NAME}|{weak}|{arabic}|{lit}|{osk}|{hook}|{hook_weak}|{clip}|{predict}>
+       {PROG} g7 <{NAME}>
+       {PROG} g8 <{NAME}|{weak}|{arabic}|{lang}|{lit}|{osk}|{hook}|{hook_weak}|{clip}|{predict}>
        {PROG} g9 <{NAME}>
        {PROG} g10 <{NAME}>
        {PROG} g11 <{NAME}>
@@ -48,12 +54,9 @@ fn product_lines() -> String {
     )
 }
 
-/// The help lines of the gates that still drive the frozen spike face, or either.
+/// The help line of `close`, the one gate that still takes the frozen spike face, or the product.
 fn face_lines() -> String {
-    format!(
-        "       {PROG} g7 <{FACE}>
-       {PROG} close <{NAME}|{FACE}>",
-    )
+    format!("       {PROG} close <{NAME}|{FACE}>")
 }
 
 /// The help lines of P12's snip gate.
@@ -132,12 +135,15 @@ g19 {look} starts nothing and moves nothing: it runs the product's selection loo
     )
 }
 
-/// The help lines of G8's parts on a layout, a key light or the hook.
+/// The help lines of G8's parts on a layout, a key light or the hook, and of G7, which switches layouts as they do.
 fn g8_notes() -> String {
-    let (arabic, lit, osk) = (g8lang::ARABIC, g8lit::LIT, g8lit::OSK);
+    let (arabic, lang, lit, osk) = (g8lang::ARABIC, g8lang::LANG, g8lit::LIT, g8lit::OSK);
     let (hook, hook_weak) = (g8hook::HOOK, g8hook::HOOK_WEAK);
     format!(
         "g8 {arabic} puts an Arabic layout in front before the cold start and the owner's layout back after.
+g8 {lang} starts as g8 {arabic}, then reads memory over each layout switch, a look change and the clipboard panel; the owner's layout comes back after.
+g7 {NAME} opens the running product's Settings in [g7] base's layout, then lang's, types in Email endings' typed line \
+         and cancels it; the owner's layout comes back after.
 g8 {lit} times the running product's key light only; g8 {osk} times the shown On-Screen Keyboard's, which it never starts.
 g8 {hook} and {hook_weak} judge the hook's p99 and lost echoes on the product's test build, driven with G5's cases; the second in weak mode."
     )

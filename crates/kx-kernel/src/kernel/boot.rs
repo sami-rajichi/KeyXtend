@@ -37,6 +37,7 @@ impl Kernel {
         let broken = self.read_settings();
         self.plan = self.plan_order();
         self.block(&broken);
+        self.post_features();
         Ok(self.store.collected())
     }
 
@@ -61,11 +62,12 @@ impl Kernel {
             }
         }
         self.save();
+        self.post_features();
         Ok(self.store.collected())
     }
 
-    /// Loads the store, kernel section first, tells its notices and returns the broken specs. A fresh run reads no
-    /// file and keeps its off list off.
+    /// Loads the store, kernel section first, lists the same owners on the desk, tells the store's notices and returns
+    /// the broken specs. A fresh run reads no file and keeps its off list off.
     fn read_settings(&mut self) -> Vec<ModuleId> {
         let modules = self.slots.iter();
         let specs: Vec<_> = iter::once((KERNEL, &SPEC))
@@ -77,6 +79,7 @@ impl Kernel {
             Store::load(Files::new(self.platform.dirs().data_dir().path()), &specs)
         };
         self.store.put(store);
+        self.desk.open(&specs);
         self.keep_off();
         for notice in report.notices {
             self.notify(notice);

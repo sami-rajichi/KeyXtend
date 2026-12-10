@@ -89,6 +89,7 @@ fn shown(round: u32, acted: Option<SelChip>, sane: bool, chips: bool) -> ChipsVi
         spot,
         acted,
         legend: Legend::Both,
+        to: None,
     }
 }
 

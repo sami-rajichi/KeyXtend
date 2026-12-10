@@ -7,6 +7,8 @@ use kx_module_api::ports::{
     MAX_VAULT_FIELDS, MB, MIN_BOX_WORK,
 };
 
+mod page;
+
 /// The defaults as a table.
 fn defaults() -> toml::Table {
     SPEC.defaults.parse().unwrap()

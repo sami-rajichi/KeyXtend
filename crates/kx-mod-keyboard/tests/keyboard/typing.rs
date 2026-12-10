@@ -238,7 +238,7 @@ fn a_key_app_gets_text_as_key_presses_matched_without_case() {
 }
 
 #[test]
-fn the_language_key_later_keys_and_mouse_assist_keys_send_nothing() {
+fn the_language_gear_and_mouse_assist_keys_send_nothing() {
     let mut r = Rig::new("en-us", |_| ());
     let io = Io {
         injector: &r.injector,
@@ -251,7 +251,7 @@ fn the_language_key_later_keys_and_mouse_assist_keys_send_nothing() {
         r.typing.tap(&io, "lang", true),
         Ok(Tapped::Lang { back: true })
     );
-    assert_eq!(r.tap("settings"), Ok(Tapped::Later));
+    assert_eq!(r.tap("settings"), Ok(Tapped::Settings));
     assert_eq!(r.tap("mic"), Ok(Tapped::Voice));
     assert_eq!(r.tap("rclick"), Ok(Tapped::Assist(Toggle::RightClick)));
     assert_eq!(r.tap("shortcuts"), Ok(Tapped::Layer));

@@ -58,7 +58,7 @@ Item {
             voice.page = v;
             if (v.bar.state !== "hidden") {
                 tryVerify(() => bar.visible, 2000, "it shows");
-                waitForRendering(bar.contentItem);
+                verify(waitForPolish(bar), "laid out");
             }
             return bar;
         }

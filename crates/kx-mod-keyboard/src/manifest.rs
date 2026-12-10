@@ -44,6 +44,7 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::Snip,
     ],
     settings: Some(&SPEC),
+    essential: true,
 };
 
 #[cfg(test)]

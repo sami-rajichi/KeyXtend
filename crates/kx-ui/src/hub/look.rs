@@ -1,4 +1,4 @@
-//! The look side of the hub: the look view QML draws, following the system look, the theme button, the light or
+//! The look side of the hub: the look view QML draws, following the system look, the churn's theme step, the light or
 //! dark switch, the backdrop, and the free memory a look change leaves, which goes back to the system (ADR-0023).
 
 use super::{Hub, NULL, Wake, json};
@@ -7,9 +7,18 @@ use crate::settings::{Backdrop, UiSettings};
 use kx_module_api::WriteError;
 use kx_platform::ui::{SysLook, UiError, WatchGuard};
 use kx_theme::{Mode, ModeChoice, look_view, mode_for};
-use std::sync::Arc;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 use toml::Value;
+
+/// What the look side keeps between calls.
+#[derive(Default)]
+pub(super) struct Kept {
+    /// The titles of the windows a material was put behind, which a later None clears.
+    backed: Mutex<Vec<String>>,
+    /// True once the memory port refused a give-back, which warns only the first time.
+    refused: AtomicBool,
+}
 
 /// The `[ui]` key of the theme.
 const THEME_KEY: &str = "theme";
@@ -21,7 +30,7 @@ const MODE_KEY: &str = "mode";
     clippy::cast_possible_truncation,
     reason = "a keyboard row is tens of pixels, which f32 holds exactly enough"
 )]
-fn narrow(row_px: f64) -> f32 {
+pub(super) fn narrow(row_px: f64) -> f32 {
     row_px as f32
 }
 
@@ -62,8 +71,8 @@ impl Hub {
         }))
     }
 
-    /// Shows the next theme, in the order the theme button cycles, and saves it; false when it did not change. Its
-    /// fonts load as QML reads the look, and the last theme's stay until `drop_fonts`.
+    /// Shows the next shipped theme and saves it, as the debug churn steps the themes; false when it did not change.
+    /// Its fonts load as QML reads the look, and the last theme's stay until `drop_fonts`.
     pub fn step_theme(&self) -> bool {
         let now = self.lock().settings.theme.clone();
         let list = &self.themes.list;
@@ -75,7 +84,7 @@ impl Hub {
         self.save(THEME_KEY, Value::String(id.clone()), |s| s.theme = id)
     }
 
-    /// How many themes the theme button cycles through.
+    /// How many themes the churn steps through.
     #[must_use]
     pub fn theme_count(&self) -> usize {
         self.themes.list.len()
@@ -97,23 +106,51 @@ impl Hub {
         self.save(MODE_KEY, value, |s| s.mode = mode)
     }
 
-    /// Puts the chosen backdrop behind window `title` in the mode shown; true when the plate may be see-through.
-    /// Call it on the UI thread, once the window shows.
+    /// Puts the chosen backdrop behind window `title` in the mode shown, on the UI thread once the window shows; true
+    /// when the plate may be see-through. None asks the port only while a window has a material, and clears every one,
+    /// as a title follows the language.
     pub fn backdrop(&self, title: &str) -> bool {
         let (settings, sys) = {
             let live = self.lock();
             (live.settings.clone(), live.sys)
         };
         let kind = settings.backdrop.kind();
-        if settings.backdrop == Backdrop::None {
+        let Some(others) = self.backed(title, settings.backdrop != Backdrop::None) else {
             return false;
-        }
+        };
         let dark = mode_for(settings.mode, &sys) == Mode::Dark;
         let tried = self.ports.backdrop.apply(title, kind, dark);
         if let Err(e) = tried {
             tracing::warn!(error = %e, "backdrop refused; the plate stays solid");
         }
+        for other in others {
+            // A window renamed since has gone by its old title, which leaves nothing to clear.
+            if let Err(e) = self.ports.backdrop.apply(&other, kind, dark) {
+                tracing::debug!(error = %e, "an earlier backdrop's window is gone or renamed");
+            }
+        }
         plate_after(kind, tried) == Plate::SeeThrough
+    }
+
+    /// Notes whether window `title` now gets a `material`: `None` when the port need not be asked, as for None while no
+    /// window has one; else the other titles given one, which a None clears too and forgets.
+    fn backed(&self, title: &str, material: bool) -> Option<Vec<String>> {
+        let mut backed = self
+            .look
+            .backed
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if material {
+            if !backed.iter().any(|t| t == title) {
+                backed.push(title.to_owned());
+            }
+            return Some(Vec::new());
+        }
+        if backed.is_empty() {
+            return None;
+        }
+        let all = std::mem::take(&mut *backed);
+        Some(all.into_iter().filter(|t| t != title).collect())
     }
 
     /// Gives the heaps' free pages back to the system, once every window dropped what it cached for the last look
@@ -122,7 +159,7 @@ impl Hub {
         let Err(e) = self.ports.memory.decommit() else {
             return;
         };
-        if !self.refused.swap(true, Ordering::Relaxed) {
+        if !self.look.refused.swap(true, Ordering::Relaxed) {
             tracing::warn!(error = %e, "free memory could not go back to the system");
         }
     }

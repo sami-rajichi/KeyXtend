@@ -1,6 +1,8 @@
-//! `Ui`'s clipboard panel: the panel as JSON, its clicks sent on to the clipboard module, and Open folder.
+//! `Ui`'s clipboard panel: the panel as JSON, its clicks sent on to the clipboard module, Open folder, and the
+//! give-back once its windows are gone.
 
 use super::qobject;
+use crate::bridges::device::release_after_frame;
 use crate::bridges::qs;
 use crate::hub::{Hub, NULL};
 use cxx_qt_lib::QString;
@@ -17,5 +19,10 @@ impl qobject::Ui {
 
     pub(super) fn open_folder(&self) {
         self.with(false, Hub::open_folder);
+    }
+
+    #[allow(clippy::unused_self, reason = "cxx-qt invokables take the object")]
+    pub(super) fn give_back(&self) {
+        release_after_frame();
     }
 }

@@ -1,5 +1,6 @@
 // The email list over the keys, drawn from the lanes the hub writes: at most five rows, left to right in every
-// language, paged, picked and closed through the hub's asks, inside the keyboard window, and the keys under it rest.
+// language, paged, picked and closed through the hub's asks, inside the keyboard window, and the keys under it rest;
+// without the side block it covers the keys alone.
 import QtQuick
 import QtTest
 import "../qml"
@@ -32,13 +33,15 @@ Item {
         function init() {
             failOnWarning(/./);
         }
-        // A keyboard window over fresh stand-ins whose hub gives `lane`, shown; the real pointer passes through it.
-        function win(lane) {
+        // A keyboard window over fresh stand-ins whose hub gives `lane`, and the face `board` if given, shown; the real
+        // pointer passes through it.
+        function win(lane, board) {
             const ui = createTemporaryObject(uiC, root, { lane: lane });
-            const w = createTemporaryObject(winC, root, { ui: ui, keyboard: createTemporaryObject(kbC, root) });
+            const kb = createTemporaryObject(kbC, root, board ? { board: board } : {});
+            const w = createTemporaryObject(winC, root, { ui: ui, keyboard: kb });
             Pointer.through([w]);
             w.visible = true;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             return w;
         }
         // The hub's list lane showing page `over` instead of its own.
@@ -98,7 +101,7 @@ Item {
             mouseClick(on);
             compare(asks(w), ["wordsAsk " + Words.asks.page + " 1"]);
             w.ui.lane = listing({ items: root.page.items.slice(0, 2), page: 1 });
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             compare(rows(w).length, 2, "the last page");
             mouseClick(keyed(w.contentItem, "words.list-back"));
             mouseClick(rows(w)[1]);
@@ -106,6 +109,19 @@ Item {
             const sent = ["wordsAsk " + Words.asks.page + " -1", "wordsAsk " + Words.asks.pick + " 1", "wordsAsk " + Words.asks.cancel + " 0"];
             compare(asks(w), sent);
             compare(keyed(w.contentItem, "words.list-cancel").Accessible.name, En.texts["words.cancel"]);
+        }
+
+        // Without the side block the board has no pad: none draws, and the list covers the keys alone.
+        function test_without_the_side_block_no_pad_draws_and_the_list_covers_the_keys() {
+            const board = Object.assign({}, Face.board);
+            delete board.dpad;
+            const w = win(Words.lanes.list, board);
+            compare(ids(w.contentItem, Face.board.dpad.name).length, 0, "no pad");
+            const list = keyed(w.contentItem, "words.list");
+            const left = Math.min(...board.keys.map(b => b.x)), top = Math.min(...board.keys.map(b => b.y));
+            const right = Math.max(...board.keys.map(b => b.x + b.w)), bottom = Math.max(...board.keys.map(b => b.y + b.h));
+            const at = list.mapToItem(w.contentItem, 0, 0);
+            compare([at.x, at.y, list.width, list.height], [left, top, right - left, bottom - top], "over the keys");
         }
 
         function test_one_page_has_no_pager() {
@@ -120,7 +136,7 @@ Item {
             const w = win(Words.lanes.list);
             w.ui.lang = Ar.lang;
             w.ui.texts = Ar.texts;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             compare(keyed(w.contentItem, "words.list-cancel").Accessible.name, Ar.texts["words.cancel"]);
             const row = rows(w)[0];
             const text = Board.all(row, o => o.font !== undefined && o.text === root.page.items[0].text)[0];
@@ -147,7 +163,7 @@ Item {
             mouseClick(w.contentItem, mid.x, mid.y);
             compare(heard(), [], "no key heard it");
             w.ui.lane = Words.lanes.chips;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             mouseClick(w.contentItem, mid.x, mid.y);
             verify(heard().length > 0, "the key is there: " + key.Accessible.id);
         }

@@ -2,6 +2,7 @@
 //! start-up lines, says when the warm-up before the memory sample ends, and what a run that broke off left.
 #![cfg(windows)]
 
+use std::ops::Deref;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -28,6 +29,47 @@ impl Started {
     pub fn shown_ms(&self) -> Option<f64> {
         self.shown_at
             .map(|t| budget::ms(t.saturating_duration_since(self.at)))
+    }
+}
+
+/// A started copy held until `end`; one dropped unended, after a panic, is ended as a gate ends its copies.
+pub struct Held<'a> {
+    ctx: &'a Ctx<'a>,
+    copy: Started,
+    ended: bool,
+}
+
+impl<'a> Held<'a> {
+    /// Holds `copy`, which `ctx`'s gate started.
+    pub fn new(ctx: &'a Ctx<'a>, copy: Started) -> Self {
+        Self {
+            ctx,
+            copy,
+            ended: false,
+        }
+    }
+
+    /// Ends the copy through `copyend` and says how it went.
+    pub fn end(mut self) -> Ended {
+        self.ended = true;
+        copyend::end(self.ctx, &self.copy.process)
+    }
+}
+
+impl Deref for Held<'_> {
+    type Target = Started;
+
+    fn deref(&self) -> &Started {
+        &self.copy
+    }
+}
+
+impl Drop for Held<'_> {
+    /// After a panic, ends the copy, so no uiAccess test copy stays running.
+    fn drop(&mut self) {
+        if !self.ended {
+            let _ = copyend::end(self.ctx, &self.copy.process);
+        }
     }
 }
 

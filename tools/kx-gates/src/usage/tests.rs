@@ -51,6 +51,17 @@ fn g12_runs_on_the_product_and_g8_lists_its_hook_names() {
         .lines()
         .find(|l| l.contains(&format!("g8 {}", g8lang::ARABIC)));
     assert!(arabic.is_some_and(|l| l.contains("back")), "{text}");
+    let lang = g8lang::LANG;
+    assert!(
+        text.lines()
+            .any(|l| l.contains("g8 <") && l.contains(&format!("|{lang}|"))),
+        "{text}"
+    );
+    let told = text.lines().find(|l| l.contains(&format!("g8 {lang} ")));
+    assert!(
+        told.is_some_and(|l| l.contains("switch") && l.contains("back")),
+        "{text}"
+    );
 }
 
 #[test]

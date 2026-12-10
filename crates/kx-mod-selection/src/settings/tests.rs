@@ -6,6 +6,8 @@ use crate::link::TAG_CHARS;
 use kx_module_api::parse_as;
 use std::time::Duration;
 
+mod page;
+
 /// The defaults as a table.
 fn defaults() -> toml::Table {
     SPEC.defaults.parse().unwrap()
@@ -232,7 +234,10 @@ fn each_switch_reaches_its_rule() {
     let mut s = base;
     s.minimised = false;
     s.look = Legend::Icons;
+    assert_eq!(s.strip_config(true).to, None, "no target chosen yet");
+    s.translate_to = "ar".to_owned();
     let strip = s.strip_config(true);
     assert!(!strip.minimised);
     assert_eq!(strip.look, Legend::Icons, "the look reaches the strip");
+    assert_eq!(strip.to.as_deref(), Some("ar"), "the target too");
 }

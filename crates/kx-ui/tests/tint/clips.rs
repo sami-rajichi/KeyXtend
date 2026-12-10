@@ -1,14 +1,15 @@
 //! The clipboard panel's picture provider serves the kept view's pixels at their own size, row by row, for its round
 //! only, and one clear pixel for an old round, a row with no picture or a closed panel.
 
+use kx_module_api::HostOs;
 use kx_module_api::ports::{
     BASE_DPI, ClipKind, ClipPage, ClipPanel, ClipRow, ClipView, Date, Filter, Pages, Pixels, Point,
     Preview, Rect, Room, Screen, When,
 };
 use kx_module_api::{Bus, Redacted};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeReveal, FakeScreens, FakeSpeaker, FakeSystemLook,
-    FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
+    FakeSystemLook, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::host::FakeCore;
 use kx_ui::{Hub, UiPorts};
@@ -51,8 +52,11 @@ pub fn fresh(guard: Arc<FakeWindowGuard>) -> Result<Arc<Hub>, String> {
         speaker: Arc::new(FakeSpeaker::new()),
         reveal: Arc::new(FakeReveal::new()),
         esc: Arc::new(FakeEscWatch::new()),
+        apps: Arc::new(FakeOpenApps::default()),
     };
-    Ok(Hub::new(ports).map_err(|e| e.to_string())?.0)
+    Ok(Hub::new(ports, HostOs::Windows)
+        .map_err(|e| e.to_string())?
+        .0)
 }
 
 /// Image row `id` copied today, with `thumb`.

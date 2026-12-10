@@ -1,5 +1,6 @@
 //! Arabic marks: which characters are marks, the dotted circle they sit on, their font flag and their names.
 
+use super::super::marks::HARAKAT;
 use super::*;
 
 #[test]
@@ -73,6 +74,24 @@ fn only_marks_on_their_circle_are_flagged_for_the_mark_font() {
     assert!(!carried.main_mark, "a letter carries its mark");
     let plain = legend(&keys("e", "E", "€"), LegendMods::default(), true, false);
     assert!(!(plain.main_mark || plain.second_mark || plain.third_mark));
+}
+
+#[test]
+fn a_legend_loses_its_hidden_marks_and_one_of_marks_alone_draws_nothing() {
+    // An OS table may give a letter after a bidi mark, a haraka after one, or a key that types a mark alone.
+    let beh = keys("\u{200f}ب", "", "\u{200e}");
+    let l = legend(&beh, LegendMods::default(), false, true);
+    assert_eq!((l.main.as_str(), l.third.as_str()), ("ب", ""));
+    assert!(l.main_ar && !l.third_ar && !l.third_mark);
+    let fatha = keys("\u{2067}\u{64E}\u{2069}", "", "");
+    let l = legend(&fatha, LegendMods::default(), false, true);
+    assert_eq!(l.main, "\u{25CC}\u{64E}");
+    assert!(l.main_mark, "the haraka still sits on its circle");
+    assert_eq!(
+        typed(&beh, LegendMods::default()),
+        "\u{200f}ب",
+        "it types as the layout says"
+    );
 }
 
 #[test]

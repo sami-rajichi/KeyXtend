@@ -28,6 +28,8 @@ Loader {
     readonly property var amt: lk.motion.amount
     // Second legends' colour; a pressed key in high contrast passes its press text.
     property color ink2: lk.palette.legend_2
+    // A lit page or layout dot's colour: the legend colour, or Highlight in high contrast (Key).
+    property color dot: ink
     // Dolch's sculpted caps lift centred legends to their lighter top's middle (mock-up line 217), and labels fit it.
     readonly property bool sculpted: look.cap.kind === "skirt"
     readonly property real lift: sculpted ? look.cap.legend_lift_px * s : 0

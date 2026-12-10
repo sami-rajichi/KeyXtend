@@ -61,10 +61,28 @@ impl Face {
         FaceReply::default()
     }
 
-    /// The scroll module's new state; one that comes live while the pointer rests on the pad hears so.
+    /// The scroll module's new state; one that comes live while the pointer rests on the pad hears so, and a scroll
+    /// with the side block off stops, as the pad and its Stop are gone.
     pub(super) fn scrolled(&self, now: ScrollChanged) {
-        self.lock().heard_scroll(now);
+        let scrolling = {
+            let mut inner = self.lock();
+            inner.heard_scroll(now);
+            inner.scrolling()
+        };
+        self.stop_hidden(scrolling);
         self.peek();
+    }
+
+    /// Stops a scroll the pad can no longer stop: `scrolling` while the side block is off.
+    pub(super) fn stop_hidden(&self, scrolling: bool) {
+        let bus = {
+            let inner = self.lock();
+            (scrolling && !inner.side()).then(|| inner.bus())
+        };
+        if let Some(bus) = bus {
+            // As with the clicks, `ScrollStop` needs no capability.
+            let _ = bus.publish(&ScrollStop);
+        }
     }
 
     /// Tells the scroll module where the pointer is, through the outbox, so the last peek it hears is the newest.

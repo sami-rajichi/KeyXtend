@@ -23,6 +23,7 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::OpenLink,
     ],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]

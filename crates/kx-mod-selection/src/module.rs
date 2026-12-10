@@ -27,23 +27,13 @@ const OPENER: &str = "kx-selection-open";
 const NO_THREAD: &str = "the selection actor's thread did not start";
 
 /// The selection chips module: Copy, Cut, Paste and Translate keycaps by the focused box's selection.
+#[derive(Default)]
 pub struct SelectionModule {
-    /// The system's display language, which Translate targets when `translate_to` is empty.
-    os: String,
     /// The running actor's inbox and thread, from start to stop.
     run: Option<(Sender<Msg>, JoinHandle<()>)>,
 }
 
 impl SelectionModule {
-    /// A module whose Translate follows the system's display language `os`, a BCP 47 tag such as `fr-FR`.
-    #[must_use]
-    pub fn new(os: &str) -> Self {
-        Self {
-            os: os.to_owned(),
-            run: None,
-        }
-    }
-
     /// Tells the actor to quit and waits for its thread, which no open holds; a panic there is logged, with no text.
     fn halt(&mut self) {
         if let Some((tx, thread)) = self.run.take() {
@@ -87,7 +77,7 @@ impl Module for SelectionModule {
             back: tx.clone(),
             spawn: detached,
         };
-        let (actor, bus) = (Actor::new(ports, &settings, &self.os), cx.bus());
+        let (actor, bus) = (Actor::new(ports, &settings), cx.bus());
         let thread = thread::Builder::new()
             .name(THREAD.to_owned())
             .spawn(move || run_actor(actor, &inbox, &bus))
@@ -173,9 +163,8 @@ fn answers(cx: &mut ModuleCx<'_>, tx: &Sender<Msg>) -> Result<(), EventError> {
     let tx = tx.clone();
     cx.subscribe(move |e: &NoticeAnswered| {
         if e.notice.module == Some(ID) {
-            let (notice, yes) = (e.notice.clone(), e.yes);
             // Only a stopped actor misses this, and its handlers leave the bus before it stops.
-            let _ = tx.send(Msg::Answered { notice, yes });
+            let _ = tx.send(Msg::Answered(e.clone()));
         }
     })
 }

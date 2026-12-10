@@ -164,3 +164,28 @@ fn the_hidden_run_notices_keep_their_keys_and_are_listed() {
     ];
     assert!(hidden.iter().all(|k| ALL_KEYS.contains(k)));
 }
+
+#[test]
+fn todays_asks_pick_nothing_and_the_languages_ask_picks_from_the_askers_languages() {
+    let today = [
+        NoticeAsk::YES_NO,
+        NoticeAsk::CHECK_LATER,
+        NoticeAsk::YES_LATER,
+    ];
+    assert!(today.iter().all(|a| a.picks.is_none()));
+    let langs = NoticeAsk::LANGS_LATER;
+    assert_eq!(langs.picks, Some(crate::page::ChoiceSource::Langs));
+    assert_eq!(langs.no, NoticeAsk::YES_LATER.no, "Later, as today");
+}
+
+#[test]
+fn an_answer_carries_the_code_picked_from_the_askers_list_and_none_for_yes_or_no() {
+    let asking = Notice {
+        ask: Some(&NoticeAsk::LANGS_LATER),
+        ..plain()
+    };
+    let picked = NoticeAnswered::picked(asking.clone(), "ar");
+    assert_eq!((picked.yes, picked.pick.as_deref()), (true, Some("ar")));
+    let later = NoticeAnswered::said(asking, false);
+    assert_eq!((later.yes, later.pick), (false, None));
+}

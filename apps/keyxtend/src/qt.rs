@@ -1,11 +1,12 @@
 //! Qt on the main thread: hardened first, kept on the lowest-power graphics adapter and drawing every window on this
-//! thread with the `[ui]` frame timing and buffer pool, then the app object, the shared graphics device with the root
-//! QML over the installed hub, and the event loop, run again each time the windows are made again or wait for the next
-//! try at a device.
+//! thread with whole garbage collections and the `[ui]` frame timing and buffer pool, then the app object, the shared
+//! graphics device with the root QML over the installed hub, and the event loop, run again each time the windows are
+//! made again or wait for the next try at a device.
 
 use cxx_qt_lib::QGuiApplication;
 use kx_ui::{
-    After, FrameLog, Pick, Shell, UiSettings, harden_qt, pin_adapter, pin_drawing, pin_timing,
+    After, FrameLog, Pick, Shell, UiSettings, harden_qt, pin_adapter, pin_drawing, pin_gc,
+    pin_timing,
 };
 use std::path::Path;
 use std::process::ExitCode;
@@ -23,7 +24,13 @@ pub fn run(pinned: Option<&Path>, pick: Pick, ui: &UiSettings, end: impl FnOnce(
     if !pin_drawing() {
         tracing::warn!("Qt's drawing variables could not be set, so each window draws as Qt picks");
     }
-    timing(ui);
+    let whole_gc = pin_gc();
+    if !whole_gc {
+        tracing::warn!(
+            "Qt's garbage collection variable could not be set, so it runs step by step"
+        );
+    }
+    timing(ui, whole_gc);
     let mut app = QGuiApplication::new();
     let frames = ui.frame_log.then(log_frames).flatten();
     let mut shell = Shell::open(pinned, pick);
@@ -65,8 +72,9 @@ fn looped(mut exec: impl FnMut() -> Option<i32>, shell: &mut impl Rebuild) -> Op
     }
 }
 
-/// Sets Qt's frame timing and buffer pool from `ui` and logs them, so a measured run says which it had.
-fn timing(ui: &UiSettings) {
+/// Sets Qt's frame timing and buffer pool from `ui` and logs them with `whole_gc`, whether each garbage collection runs
+/// whole, so a measured run says which it had.
+fn timing(ui: &UiSettings, whole_gc: bool) {
     if !pin_timing(ui) {
         tracing::warn!(
             "Qt's frame timing or buffer pool could not be set, so some of it stays Qt's own"
@@ -80,6 +88,7 @@ fn timing(ui: &UiSettings) {
         press_frame = ?ui.press_frame,
         frame_log = ui.frame_log,
         buffer_pool_bytes = ui.buffer_pool_bytes,
+        whole_gc,
         "Qt's frame timing and buffer pool are set"
     );
 }

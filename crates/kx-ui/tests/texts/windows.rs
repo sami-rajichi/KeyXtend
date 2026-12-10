@@ -1,13 +1,17 @@
-//! Our windows as the guard finds them: each title names one kind of window in every language, and every window file
-//! asks Qt to start on top.
+//! Our windows as the guard finds them: each title names one kind of window in every language, every window file but
+//! Settings asks Qt to start on top, and Settings is a normal window that takes the focus (ADR-0064).
 
 use crate::{all, qml_files};
-use kx_ui::i18n::keys::{SNIP_WINDOWS, TRAY_WINDOWS, WINDOWS};
+use kx_ui::i18n::keys::{
+    SET_CLOSE, SET_GRIP, SET_HEADER, SET_MINIMISE, SNIP_WINDOWS, TRAY_SETTINGS, TRAY_WINDOWS,
+    WINDOW_SETTINGS, WINDOWS,
+};
 use std::collections::BTreeMap;
 
-/// Every window title the UI names, from the lists the hub keeps them in: ours, the tray's and Snip's.
+/// Every window title the UI names, from the lists the hub keeps them in: ours, the tray's, Snip's and Settings'.
 pub fn titles() -> impl Iterator<Item = &'static str> {
-    WINDOWS.into_iter().chain(TRAY_WINDOWS).chain(SNIP_WINDOWS)
+    let ours = WINDOWS.into_iter().chain(TRAY_WINDOWS);
+    ours.chain(SNIP_WINDOWS).chain([WINDOW_SETTINGS])
 }
 /// What may come before a file's root type: comments, pragmas and imports.
 const HEAD: [&str; 3] = ["//", "pragma ", "import "];
@@ -19,11 +23,22 @@ const FLAGS: &str = "flags:";
 const ON_TOP: &str = "Qt.WindowStaysOnTopHint";
 /// A window file the check must find, so a broken root reader cannot pass it.
 const KEYBOARD: &str = "KbWindow.qml";
+/// The one window of ours that takes the focus: a normal window, never on top, owned by none.
+const SETTINGS: &str = "SettingsWindow.qml";
+/// Flags the Settings window never has: on top, refusing the focus, or a tool window out of the taskbar.
+const NEVER: [&str; 3] = [ON_TOP, "Qt.WindowDoesNotAcceptFocus", "Qt.Tool"];
+/// What leaves a window owned by none, so the keyboard's moves never carry it.
+const UNOWNED: &str = "transientParent: null";
 
 /// The root type's line of `qml`: its first line that is not blank or a head line.
 pub fn root(qml: &str) -> Option<&str> {
     let head = |l: &str| l.is_empty() || HEAD.iter().any(|h| l.starts_with(h));
     qml.lines().map(str::trim).find(|l| !head(l))
+}
+
+/// The flags line of `qml`, if any.
+fn flags(qml: &str) -> Option<&str> {
+    qml.lines().map(str::trim).find(|l| l.starts_with(FLAGS))
 }
 
 /// The tray menu speaks the system's language and the other windows the keyboard's, so titles differ across languages
@@ -43,20 +58,47 @@ fn each_window_title_names_one_kind_of_window_in_every_language() {
     }
 }
 
-/// The guard keeps a window topmost only when it starts so; the Settings window it spares will need its own rule here.
+/// The guard keeps a window topmost only when it starts so; Settings, which it spares, has its own rule below.
 #[test]
-fn every_window_file_starts_on_top() {
+fn every_window_file_but_settings_starts_on_top() {
     let mut found = Vec::new();
     for (name, text) in qml_files() {
-        if root(&text) != Some(WINDOW_ROOT) {
+        if root(&text) != Some(WINDOW_ROOT) || name == SETTINGS {
             continue;
         }
-        let flags = text.lines().map(str::trim).find(|l| l.starts_with(FLAGS));
-        assert!(
-            flags.is_some_and(|l| l.contains(ON_TOP)),
-            "{name} starts on top"
-        );
+        let on_top = flags(&text).is_some_and(|l| l.contains(ON_TOP));
+        assert!(on_top, "{name} starts on top");
         found.push(name);
     }
     assert!(found.iter().any(|n| n == KEYBOARD), "found {found:?}");
+}
+
+/// Settings is a normal window in the taskbar that takes the focus, never on top and owned by none (edge 6).
+#[test]
+fn the_settings_window_is_a_normal_window_that_takes_the_focus() {
+    let files = qml_files();
+    let text = files.iter().find(|(n, _)| n == SETTINGS).map(|(_, t)| t);
+    let text = text.expect("the Settings window file");
+    assert_eq!(root(text), Some(WINDOW_ROOT));
+    let flags = flags(text).expect("its flags");
+    let wrong: Vec<&str> = NEVER.into_iter().filter(|f| flags.contains(f)).collect();
+    assert!(wrong.is_empty(), "{wrong:?}");
+    assert!(text.lines().any(|l| l.trim() == UNOWNED), "owned by none");
+}
+
+/// The window's title, its header's words and the tray's Settings row, in every language.
+#[test]
+fn the_settings_window_and_its_tray_row_are_named_in_every_language() {
+    let keys = [
+        WINDOW_SETTINGS,
+        TRAY_SETTINGS,
+        SET_HEADER,
+        SET_MINIMISE,
+        SET_CLOSE,
+        SET_GRIP,
+    ];
+    for t in all() {
+        let missing: Vec<&str> = keys.into_iter().filter(|k| !t.has(k)).collect();
+        assert!(missing.is_empty(), "{}: {missing:?}", t.lang().tag);
+    }
 }

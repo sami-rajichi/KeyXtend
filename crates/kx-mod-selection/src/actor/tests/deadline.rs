@@ -10,7 +10,7 @@ use toml::Value;
 use super::super::Msg;
 use super::rig::Rig;
 use super::spots::sel;
-use crate::settings::TRANSLATE_OK_KEY;
+use crate::settings::{TRANSLATE_OK_KEY, TRANSLATE_TO_KEY};
 
 /// The `edit_ms` these tests set.
 const EDIT_MS: u32 = 2_000;
@@ -52,7 +52,10 @@ fn an_edit_the_keyboard_never_answers_hides_its_strip_and_says_so_past_edit_ms()
 
 #[test]
 fn an_open_the_shell_holds_hides_its_strip_and_says_the_page_did_not_open() {
-    let mut rig = rig(|h| h.put(TRANSLATE_OK_KEY, Value::Boolean(true)));
+    let mut rig = rig(|h| {
+        h.put(TRANSLATE_OK_KEY, Value::Boolean(true));
+        h.put(TRANSLATE_TO_KEY, Value::String("fr".into()));
+    });
     rig.hold_opens();
     rig.watch.set_text("hello");
     rig.focus(sel(SelKind::ReadOnly, 40));

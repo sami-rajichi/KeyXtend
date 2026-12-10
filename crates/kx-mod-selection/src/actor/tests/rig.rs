@@ -9,7 +9,7 @@ use std::time::Duration;
 use kx_module_api::ports::{
     ChipAct, ChipsView, EditAsk, EditDone, Piece, SelChip, SelSpot, SelectionWatch,
 };
-use kx_module_api::{Bus, ModuleCx, Mono, Notice, Redacted, Subscription, keys};
+use kx_module_api::{Bus, ModuleCx, Mono, Notice, NoticeAnswered, Redacted, Subscription, keys};
 use kx_platform_fake::{FakeClock, FakeSelectionWatch, FakeWebLink};
 use kx_test_support::host::FakeHost;
 
@@ -18,8 +18,6 @@ use super::taps::{Counted, Heard, held, in_place, listen, release};
 use crate::MANIFEST;
 use crate::settings::SelSettings;
 
-/// The system's display language the rig's module was built with.
-pub(super) const OS: &str = "fr-FR";
 /// When the rig's clock starts.
 const START: Mono = Mono::from_us(1_000);
 
@@ -69,7 +67,7 @@ impl Rig {
             back: tx,
             spawn: in_place,
         };
-        let mut actor = Actor::new(ports, &settings, OS);
+        let mut actor = Actor::new(ports, &settings);
         actor.begin();
         let mut rig = Self {
             watch,
@@ -143,10 +141,10 @@ impl Rig {
         self.send(Msg::Done(EditDone { round, ok }));
     }
 
-    /// The user answers the last Translate question.
+    /// The user answers the last Translate question Yes, or Later.
     pub fn reply(&mut self, yes: bool) {
         let notice = self.question().unwrap();
-        self.send(Msg::Answered { notice, yes });
+        self.send(Msg::Answered(NoticeAnswered::said(notice, yes)));
     }
 
     /// Moves the clock on by `by` and ticks.

@@ -35,7 +35,15 @@ impl Module for LayoutsModule {
 
     fn start(&mut self, cx: &mut ModuleCx<'_>) -> Result<(), ModuleError> {
         let source = cx.service::<LayoutSourceKey>()?;
-        let settings = cx.settings::<LayoutsSettings>()?;
+        let mut settings = cx.settings::<LayoutsSettings>()?;
+        let dropped = settings.drop_bad();
+        if !dropped.is_empty() {
+            // Codes only: a short name is the user's setting, so it never reaches a log.
+            tracing::warn!(
+                ?dropped,
+                "short names the language key cannot show were left out"
+            );
+        }
         let scans = scans().map_err(|_| ModuleError::Start(SCANS_BROKEN))?;
         let service = Arc::new(LayoutsService::new(source, settings, scans, cx.bus()));
         let teller = Arc::clone(&service);

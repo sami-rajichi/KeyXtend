@@ -21,6 +21,7 @@ static VOICE: Manifest = Manifest {
     provides: &[],
     capabilities: &[Voice, Speech, Network],
     settings: None,
+    essential: false,
 };
 
 /// A platform that writes each piece's place as its text, and counts the runs dropped.

@@ -161,8 +161,9 @@ fn a_working_set_or_a_commit_over_its_budget_fails_its_part() {
 #[test]
 fn weak_mode_allows_a_slower_cold_start_only() {
     let (g, m, o) = sample();
-    assert_eq!(failed(&parts(&g, Some(700.0), &m, false, &o)), ["start_ms"]);
-    assert!(budget::all_pass(&parts(&g, Some(700.0), &m, true, &o)));
+    let slow = Some(g.start_ms.midpoint(g.weak_start_ms));
+    assert_eq!(failed(&parts(&g, slow, &m, false, &o)), ["start_ms"]);
+    assert!(budget::all_pass(&parts(&g, slow, &m, true, &o)));
     assert_eq!(
         failed(&parts(&g, None, &m, true, &o)),
         ["start_ms"],

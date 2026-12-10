@@ -24,6 +24,7 @@ Item {
         }
     }
 
+    Component { id: setC; FakeSettings {} }
     SignalSpy {
         id: widths
         signalName: "widthChanged"
@@ -255,6 +256,20 @@ Item {
             tryVerify(() => o.badge.shown, 2000, "beside the list");
             a.ui.assist = state(over(a, list));
             tryVerify(() => !o.badge.shown, 2000, "over the list");
+        }
+
+        // The Settings window hides the badge as every other window of ours does.
+        function test_the_badge_hides_over_the_settings_window() {
+            const a = app({ settings: createTemporaryObject(setC, root) });
+            a.menu.openSettings();
+            tryVerify(() => !!a.settingsWin.item && a.settingsWin.item.visible, 2000, "Settings shows");
+            const win = a.settingsWin.item;
+            a.ui.assist = state(beside(a, win));
+            tryVerify(() => a.pointer.item !== null && a.pointer.item.badge.shown, 2000, "beside Settings");
+            const o = a.pointer.item;
+            a.ui.assist = state(over(a, win));
+            tryVerify(() => !o.badge.shown, 2000, "over Settings");
+            win.shut();
         }
     }
 }

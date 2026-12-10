@@ -93,6 +93,7 @@ Item {
     }
 
     TestCase {
+        id: test
         name: "pictures"
         when: windowShown
 
@@ -113,6 +114,10 @@ Item {
             const f = { folder: o.folder, base: o.base, scratch: o.scratch };
             o.destroy();
             return f;
+        }
+        // Item `item` as its window draws it, in device pixels, which the saved pictures hold.
+        function picture(item) {
+            return Board.grab(test, item, item.Window.window.devicePixelRatio);
         }
         // A file URL for local path `path`.
         function url(path) {
@@ -141,8 +146,9 @@ Item {
             tryVerify(() => saved.status !== Image.Loading, 5000, name + " loads");
             if (saved.status !== Image.Ready)
                 return name + ": no baseline";
+            // A drawn frame: the picture is compared pixel by pixel.
             waitForRendering(saved);
-            const was = grabImage(saved);
+            const was = picture(saved);
             saved.destroy();
             return was.equals(shot) ? "" : name + ": " + differ(shot, was);
         }
@@ -158,8 +164,9 @@ Item {
                 mousePress(key, key.width / 2, key.height / 2);
                 tryCompare(key, "sink", 1, 2000, "the key went down");
             }
+            // A drawn frame: the picture is compared pixel by pixel.
             waitForRendering(board);
-            const shot = grabImage(board);
+            const shot = picture(board);
             if (key)
                 mouseRelease(key, key.width / 2, key.height / 2);
             board.destroy();
@@ -178,16 +185,17 @@ Item {
         function test_a_picture_unlike_its_baseline_is_named() {
             const out = folders().scratch;
             const box = createTemporaryObject(boxC, root, { color: N.lk.palette.plate });
+            // Drawn frames: the pictures are compared pixel by pixel.
             waitForRendering(box);
-            grabImage(box).save(out + "/box.png");
-            compare(unlike(out, "box.png", grabImage(box)), "", "a picture matches itself");
+            picture(box).save(out + "/box.png");
+            compare(unlike(out, "box.png", picture(box)), "", "a picture matches itself");
             box.color = N.lk.palette.ring;
             waitForRendering(box);
-            const note = unlike(out, "box.png", grabImage(box));
+            const note = unlike(out, "box.png", picture(box));
             verify(note.startsWith("box.png: ") && note.indexOf(" pixels differ") > 0, note);
             // Qt warns of a missing file, which fails the picture test at that picture.
             ignoreWarning(/Cannot open: .*\/none\.png$/);
-            compare(unlike(out, "none.png", grabImage(box)), "none.png: no baseline");
+            compare(unlike(out, "none.png", picture(box)), "none.png: no baseline");
         }
 
         function test_each_look_pictures_the_board_in_each_state() {

@@ -41,7 +41,7 @@ Item {
             const win = createTemporaryObject(winC, root, props);
             Pointer.through([win]);
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             return win;
         }
 

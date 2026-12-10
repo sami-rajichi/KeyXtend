@@ -298,13 +298,3 @@ ready_ms = 3000
 # `capture-layouts` writes one golden table per language, from the first installed layout of each. The keys it reads
 # are kx-mod-layouts' scans.toml, the table the product reads, so the range lives in one place.
 languages = ["en", "fr", "ar"]
-
-[g7]
-# The frozen spike face's name for its Settings key, which opens the panel (spike.toml [keys] ended in P3 Task 22).
-opener = "Settings"
-# The Arabic panel check: marhaban with harakat is typed into the panel's field, then these caret keys are pressed.
-# They cross every letter both ways and push once past each end; timing.key_settle_ms follows each key.
-word = "مَرْحَبًا"
-keys = ["end", "right", "right", "right", "right", "right", "right", "home", "left", "left", "left", "left", "left", "left"]
-# Longest wait for the panel to open, in ms.
-open_ms = 3000

@@ -4,7 +4,7 @@
 #[cfg(test)]
 mod fake_shell;
 mod front;
-mod icon;
+pub(crate) mod icon;
 mod msgs;
 #[cfg(test)]
 mod tests;

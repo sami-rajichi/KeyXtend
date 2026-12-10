@@ -52,6 +52,8 @@ kx-theme = { path = "../kx-theme", features = ["files"] }
 kx-test-support = { path = "../kx-test-support" }
 # The fit fixtures measure the voice module's own services table: its cards and its Cloud page's rows.
 kx-mod-voice = { path = "../kx-mod-voice" }
+# The endings fixture reads the predict module's own limit on email endings.
+kx-mod-predict = { path = "../kx-mod-predict" }
 proptest.workspace = true
 
 # The Qt Quick tests' QML plugin, which the texts test lays out beside the icons (Windows, where they run).

@@ -105,7 +105,8 @@ Window {
             wave.heard(bar.voice.level());
         }
     }
-    Component.onCompleted: read()
+    // The first read waits for the loop's next pass, so a bar shows only once its maker has made it (VoiceHost).
+    Component.onCompleted: Qt.callLater(read)
     onWidthChanged: follow()
     onHeightChanged: follow()
 
@@ -116,7 +117,7 @@ Window {
         const was = view;
         view = JSON.parse(voice.view());
         hold();
-        if (!view || mode === names.states.hidden)
+        if (!names.barShows(view))
             return shut();
         const fresh = !was || was.bar.state !== mode;
         if (listens && (fresh || was.round !== view.round))

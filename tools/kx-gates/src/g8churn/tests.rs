@@ -68,14 +68,14 @@ fn a_churn_reads_memory_before_its_rounds_and_after_each_one_and_its_result_list
     let listed = shown["per_round"].as_array().expect("a list");
     assert_eq!(listed.len(), n);
     assert_eq!(listed[0], json!({ "working_mb": 1.0, "commit_mb": 0.0 }));
-    // Five rounds at each end of twenty: rounds 1-5 have the median 3, and rounds 16-20 the median 18.
+    // Five rounds at each end of forty: rounds 1-5 have the median 3, and rounds 36-40 the median 38.
     assert_eq!(
         shown["first_median"],
         json!({ "working_mb": 3.0, "commit_mb": 0.0 })
     );
     assert_eq!(
         shown["last_median"],
-        json!({ "working_mb": 18.0, "commit_mb": 0.0 })
+        json!({ "working_mb": 38.0, "commit_mb": 0.0 })
     );
 }
 
@@ -91,8 +91,8 @@ fn a_churn_records_its_warm_up_rounds_from_the_settings_beside_its_readings() {
     assert_eq!(listed.len(), g.churn_rounds);
     let none = Churn::measured(&g, before, vec![]);
     assert_eq!(
-        (none.first_median, none.last_median),
-        (before, before),
+        (none.first_median, none.tail_median, none.last_median),
+        (before, before, before),
         "no round"
     );
 }
@@ -138,11 +138,11 @@ fn a_round_that_fails_mid_churn_keeps_the_readings_so_far_in_its_error_in_mb() {
 }
 
 #[test]
-fn growth_is_the_median_of_the_last_rounds_less_the_median_of_the_first_so_a_spike_that_falls_back_passes()
- {
+fn growth_is_the_last_median_less_the_one_that_opens_the_tail_so_a_spike_that_falls_back_passes() {
     let g = shipped();
     let (before, over) = (mem(98.0, 138.0), g.churn_growth_mb + 1.0);
-    let spike = flat_but(before, g.churn_rounds, g.churn_rounds / 2, over);
+    let opens = g.churn_rounds - g.churn_tail_rounds;
+    let spike = flat_but(before, g.churn_rounds, opens, over);
     assert!(failed(&tracked(before, spike)).is_empty(), "it fell back");
     let jumped = mem(before.working_mb + over, before.commit_mb + over);
     let c = tracked(before, vec![jumped; g.churn_rounds]);
@@ -177,10 +177,12 @@ fn a_steady_climb_of_three_quarters_of_an_mb_a_round_fails() {
 fn one_high_reading_at_the_start_or_the_end_does_not_decide_the_growth() {
     let (g, before) = (shipped(), mem(98.0, 138.0));
     let over = g.churn_growth_mb + 1.0;
-    for spike in [0, g.churn_rounds - 1] {
+    let opens = g.churn_rounds - g.churn_tail_rounds;
+    for spike in [0, opens, g.churn_rounds - 1] {
         let c = tracked(before, flat_but(before, g.churn_rounds, spike, over));
         assert!(failed(&c).is_empty(), "round {spike}");
-        assert_eq!((c.first_median, c.last_median), (before, before));
+        let medians = (c.first_median, c.tail_median, c.last_median);
+        assert_eq!(medians, (before, before, before));
     }
 }
 
@@ -243,55 +245,5 @@ fn a_churn_needs_every_scroll_and_a_control_that_left_it_out_is_never_whole() {
     assert!(!control.whole(), "[g8_scroll] churn left the scroll out");
 }
 
-#[test]
-fn churn_settings_that_churn_nothing_are_refused() {
-    assert_eq!(check(&shipped()), Ok(()));
-    let bad: [fn(&mut G8); 8] = [
-        |g| g.churn_rounds = 0,
-        |g| g.churn_growth_mb = 0.0,
-        |g| g.churn_growth_mb = f64::INFINITY,
-        |g| g.churn_tips.clear(),
-        |g| g.churn_tips.push("c-0xFFFF".into()),
-        |g| g.churn_theme.clear(),
-        |g| g.churn_median_rounds = 0,
-        |g| g.churn_median_rounds = g.churn_rounds / 2 + 1,
-    ];
-    for (i, f) in bad.iter().enumerate() {
-        let mut g = shipped();
-        f(&mut g);
-        assert!(check(&g).is_err(), "case {i}");
-    }
-}
-
-#[test]
-fn the_medians_may_take_half_the_rounds_each_but_no_more() {
-    let mut g = shipped();
-    g.churn_median_rounds = g.churn_rounds / 2;
-    assert_eq!(check(&g), Ok(()));
-    g.churn_median_rounds += 1;
-    let e = check(&g).expect_err("the two ends would share rounds");
-    assert!(e.contains("churn_median_rounds"), "{e}");
-}
-
-#[test]
-fn the_shipped_churn_warms_up_for_five_rounds_as_memory_settles_over_them() {
-    assert_eq!(shipped().churn_warm_rounds, 5, "the owner's choice, P3.md");
-}
-
-#[test]
-fn the_shipped_churn_compares_the_medians_of_five_rounds_at_each_end() {
-    assert_eq!(
-        shipped().churn_median_rounds,
-        5,
-        "the owner's choice, P3.md"
-    );
-}
-
-#[test]
-fn each_hovered_key_has_an_icon_so_its_tip_shows() {
-    // A key's tip shows its name when it has an icon (Key.qml); every theme shares icons.toml.
-    let icons = Themes::shipped().expect("the tokens read").icons.keys;
-    for id in &shipped().churn_tips {
-        assert!(icons.contains_key(id), "{id}");
-    }
-}
+mod settings;
+mod tail;

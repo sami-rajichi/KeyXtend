@@ -55,6 +55,7 @@ static BARE: Manifest = Manifest {
     provides: &[],
     capabilities: &[],
     settings: None,
+    essential: false,
 };
 
 static FULL: Manifest = Manifest {
@@ -64,6 +65,7 @@ static FULL: Manifest = Manifest {
     provides: &[Greeter::ID, Mic::ID],
     capabilities: &[Capability::Microphone],
     settings: None,
+    essential: false,
 };
 
 #[derive(Serialize, Deserialize)]

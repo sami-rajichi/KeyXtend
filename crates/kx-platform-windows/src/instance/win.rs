@@ -13,9 +13,11 @@ use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, HWND_MESSAGE, PostMessageW, WM_APP};
 use windows::core::PCWSTR;
 
-use super::{Hold, class_name, code, from_code, hold_of, mutex_name};
+use super::{Hold, class_name, code, ending_name, from_code, hold_of, mutex_name};
 use crate::hidden::{Hidden, Kind, answer};
 use crate::{lock, refused, wide};
+
+mod end;
 
 /// The message a later copy posts, with the command's code as its first value.
 const COMMAND_MSG: u32 = WM_APP;
@@ -35,15 +37,17 @@ thread_local! {
 pub struct WinInstance {
     mutex: Vec<u16>,
     class: Vec<u16>,
+    ending: Vec<u16>,
 }
 
 impl WinInstance {
-    /// The instance of app `app`, whose name makes the mutex and the command window's class.
+    /// The instance of app `app`, whose name makes the mutex and the command and ending windows' classes.
     #[must_use]
     pub fn new(app: &str) -> Self {
         Self {
             mutex: wide(&mutex_name(app)),
             class: wide(&class_name(app)),
+            ending: wide(&ending_name(app)),
         }
     }
 }
@@ -54,8 +58,10 @@ impl Instance for WinInstance {
         Ok(Box::new(WinClaim {
             mutex,
             class: self.class.clone(),
+            ending: self.ending.clone(),
             slot: Slot::default(),
             listener: None,
+            marker: None,
         }))
     }
 
@@ -71,6 +77,10 @@ impl Instance for WinInstance {
         let (wparam, lparam) = (WPARAM(code(command)), LPARAM(0));
         // SAFETY: posts a plain number; nothing points into our memory.
         unsafe { PostMessageW(Some(window), COMMAND_MSG, wparam, lparam) }.map_err(|e| refused(&e))
+    }
+
+    fn end_stuck(&self, wait: std::time::Duration) -> Result<(), UiError> {
+        end::end_stuck(&self.ending, wait)
     }
 }
 
@@ -105,12 +115,14 @@ impl Drop for Owned {
     }
 }
 
-/// The running copy's claim: the session mutex and, once it listens, the command window.
+/// The running copy's claim: the session mutex, the command window once it listens, and the ending window once deaf.
 struct WinClaim {
     mutex: Option<Owned>,
     class: Vec<u16>,
+    ending: Vec<u16>,
     slot: Slot,
     listener: Option<Hidden>,
+    marker: Option<Hidden>,
 }
 
 impl Claim for WinClaim {
@@ -131,12 +143,30 @@ impl Claim for WinClaim {
         }
         Ok(())
     }
+
+    /// Closes the command window as a drop does and lets go of the listener, keeping the session mutex. It then shows
+    /// the ending window, which hears nothing; without it a later copy can only wait, never end this one.
+    fn deafen(&mut self) {
+        if let Some(listener) = self.listener.take() {
+            listener.stop();
+        }
+        let gone = lock(&self.slot).take();
+        drop(gone);
+        if self.marker.is_none() {
+            let shown = Hidden::start(self.ending.clone(), Kind::MessageOnly, Some(answer), || {});
+            if let Err(e) = &shown {
+                tracing::warn!(error = %e, "no ending window, so a later copy cannot end this one if it sticks");
+            }
+            self.marker = shown.ok();
+        }
+    }
 }
 
 impl Drop for WinClaim {
     fn drop(&mut self) {
-        if let Some(listener) = self.listener.take() {
-            listener.stop();
+        let windows = [self.listener.take(), self.marker.take()];
+        for window in windows.into_iter().flatten() {
+            window.stop();
         }
         drop(self.mutex.take());
     }

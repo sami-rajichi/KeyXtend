@@ -1,4 +1,5 @@
-//! Tests of G8's churn rounds: what counts as a pop-up, the bubble swap, the list skip, the theme cycle and the buttons.
+//! Tests of G8's churn rounds: what counts as a pop-up, the bubble swap, the list skip and the buttons; `setlook`
+//! tests the theme cycle.
 
 use super::*;
 
@@ -37,14 +38,6 @@ fn the_list_step_runs_only_in_the_list_design_with_two_layouts_and_says_why_not(
     assert!(one.contains("one layout"), "{one}");
     let carousel = skip_list(LangKey::Carousel, 3).expect("the Carousel has no list");
     assert!(carousel.contains("not the List design"), "{carousel}");
-}
-
-#[test]
-fn a_theme_cycle_that_ends_elsewhere_stops_the_churn_and_says_how_to_undo_it() {
-    assert_eq!(back_to("native", "native"), Ok(()));
-    let e = back_to("native", "et66").expect_err("the owner's theme moved");
-    assert!(e.contains("native") && e.contains("et66"), "{e}");
-    assert!(e.contains(THEME_LEFT), "{e}");
 }
 
 /// The windows whose buttons the bubble step presses.

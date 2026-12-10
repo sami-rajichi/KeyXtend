@@ -43,6 +43,8 @@ pub enum Tapped {
     Voice,
     /// The Snip key: nothing was sent and the latches stay; the face asks the snip module to start or end a capture.
     Snip,
+    /// The gear key: nothing was sent and the latches stay; the face asks the ui to open the Settings window.
+    Settings,
     /// The layer's Next key: nothing was sent and the latches stay; the face turns the page.
     Next,
     /// A key from a later version: nothing happened.

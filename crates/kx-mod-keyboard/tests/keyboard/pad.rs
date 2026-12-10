@@ -8,6 +8,7 @@
 
 mod layer;
 mod peeks;
+mod side;
 
 use crate::assist::{Bench, ear};
 use crate::rig::STATE;

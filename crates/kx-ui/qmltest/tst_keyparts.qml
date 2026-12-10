@@ -4,6 +4,7 @@ import QtQuick
 import QtTest
 import "../qml"
 import "fixtures/face.js" as Face
+import "board.js" as Board
 import "fixtures/ui-en.js" as En
 import "fixtures/assets.js" as Assets
 import "../../kx-theme/fixtures/look-native-light.js" as N
@@ -19,6 +20,7 @@ Item {
         ext: Assets.assets.ext,
         tr: k => En.texts[k] !== undefined ? En.texts[k] : k,
         space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En),
         noteTip: (name, note) => name + "\n" + note
     })
     // The parts a key may hold, by type.
@@ -73,7 +75,7 @@ Item {
 
         function test_each_kind_holds_only_its_own_part() {
             compare(made(makeKey("space")), ["SpaceText"]);
-            compare(texts(makeKey("space")), [root.res.space(Face.states.en.lang.space)]);
+            compare(texts(makeKey("space")), root.res.spaceView(Face.states.en.lang.space).pieces.map(p => p.text));
             compare(made(makeKey("bksp")), ["NamedFace", "Icon"], "an icon key");
             compare(texts(makeKey("bksp")), [], "and no label");
             compare(made(makeKey("esc")), ["NamedFace"], "a label key makes no icon");

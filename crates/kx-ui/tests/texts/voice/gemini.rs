@@ -12,7 +12,7 @@ use kx_ui::i18n::keys::{
 
 /// The UI languages, in the order the tables give their words.
 const TAGS: [&str; 3] = ["en", "fr", "ar"];
-/// The one free-allowance term, in each language (ruling 8).
+/// The one free-allowance term, in each language.
 const FREE_TERM: [&str; 3] = ["free allowance", "quota gratuit", "الحصة المجانية"];
 /// The paid tier's one term, in each language, as Google's own pages name it.
 const PAID_TERM: [&str; 3] = ["paid tier", "niveau payant", "المستوى المدفوع"];

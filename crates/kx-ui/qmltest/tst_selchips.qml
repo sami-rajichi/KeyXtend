@@ -53,7 +53,8 @@ Item {
             const ui = createTemporaryObject(uiC, root, { selView: v });
             const strip = createTemporaryObject(stripC, root, {
                 ui: ui, lk: p.lk, res: Board.resOf(p.lk, p.texts), s: p.s, row: root.row * p.s, ar: p.ar,
-                clear: () => root.boxes, logical: p.logical || ((x, y) => ({ x: x, y: y }))
+                clear: () => root.boxes, logical: p.logical || ((x, y) => ({ x: x, y: y })), lift: t => {},
+                tips: ui.settings.tips
             });
             tryVerify(() => strip.visible, 2000, "it shows");
             return strip;
@@ -159,7 +160,7 @@ Item {
         // A keycap acts at the press, as a key does, with its round and chip; a ticked strip takes no click.
         function test_a_click_calls_the_hub_with_its_round_and_chip() {
             const strip = make(view("en", "both", { round: 9 }));
-            waitForRendering(strip.contentItem);
+            verify(waitForPolish(strip), "laid out");
             mousePress(key(strip, "cut"));
             compare(strip.ui.selCalls, ["selAct 9 cut"], "at the press");
             compare(inside(key(strip, "cut"), o => o.hovered !== undefined && o.sink !== undefined).sink, 1, "its cap sinks at once");
@@ -179,7 +180,7 @@ Item {
             for (const [tag, texts] of [["en", En], ["ar", Ar]]) {
                 const v = view(tag, "both", { round: 6 });
                 const strip = make(v, { ar: tag === "ar", texts: texts });
-                waitForRendering(strip.contentItem);
+                verify(waitForPolish(strip), "laid out");
                 const asked = [];
                 v.chips.forEach((c, i) => {
                     const [byId, byName] = [withId(strip, Sel.ids[i]), named(strip, c.word)];

@@ -23,14 +23,14 @@ pub mod sounds;
 mod ui_module;
 
 #[cfg(feature = "qt")]
-pub use bridges::clip::serve_clips;
+pub use bridges::clip::{serve_app_icons, serve_clips};
 #[cfg(feature = "qt")]
 pub use bridges::device::Device;
 #[cfg(feature = "qt")]
 pub use bridges::frames::FrameLog;
 #[cfg(feature = "qt")]
 pub use bridges::harden::{
-    ADAPTER_VAR, QML_DIR, drawing_pinned, harden_qt, pin_adapter, pin_drawing, pin_imports,
+    ADAPTER_VAR, QML_DIR, drawing_pinned, harden_qt, pin_adapter, pin_drawing, pin_gc, pin_imports,
     pin_timing, qt_reads, qt_sees, swap_interval_set,
 };
 #[cfg(feature = "qt")]
@@ -59,12 +59,13 @@ pub use bridges::{
 pub use churn::{caps_flipped, flip_caps};
 pub use geom::{Area, Fitted};
 pub use hub::{
-    Answers, EditorAt, FillWaker, FontBook, Hub, HubError, Mode, Redraw, Request, Resize, Shown,
-    SnipCounted, SnipOpened, SnipWake, SnipWaker, UiPorts, VoiceWake, VoiceWaker, Wake, Waker,
-    asks, clip_acts, fill_acts, snip_acts, voice_acts,
+    Answers, Drawn, EditorAt, FeatureRefused, FillWaker, FontBook, Hub, HubError, Mode, NoticePick,
+    Redraw, Request, Resize, SettingsWake, SettingsWaker, Shown, SnipCounted, SnipOpened, SnipWake,
+    SnipWaker, Ticks, UiPorts, VoiceWake, VoiceWaker, Wake, Waker, asks, clip_acts, fill_acts,
+    settings_acts, settings_lists, snip_acts, voice_acts,
 };
 pub use i18n::{AUTO, I18n, LANGS, Lang, find, os_lang, pick, spoken};
-pub use settings::{Backdrop, PressFrame, SPEC, UiSettings};
+pub use settings::{BAR_HIDE, Backdrop, BarPart, PressFrame, SPEC, UiSettings, freed};
 #[cfg(feature = "qt")]
 pub use shell::{After, Pick, Shell};
 pub use ui_module::{ID, MANIFEST, UiModule};

@@ -41,14 +41,12 @@ pub(crate) struct Read {
 
 /// How a section's version compares with the spec's.
 enum Age {
-    /// The spec's version, or no version key.
+    /// The spec's version, no version key, or one that is not a positive integer.
     Current,
     /// An older version, which the migrations upgrade.
     Older(u32),
     /// A newer version, kept as it is.
     Newer,
-    /// Not a positive integer.
-    Bad,
 }
 
 /// Checks the spec and reads the module's raw section; `None` when the spec is broken or the module's code panics.
@@ -78,22 +76,22 @@ fn read(id: ModuleId, spec: &'static SettingsSpec, defaults: Table, raw: Option<
     let Value::Table(mut values) = raw else {
         return Read::bad(id, Section::fresh(spec, defaults), reset_args(&[]));
     };
-    let named = key_list(&values);
     match age(&values, spec.version) {
         Age::Newer => Read::newer(id, Section::fresh(spec, defaults), Value::Table(values)),
-        Age::Bad => Read::bad(id, Section::fresh(spec, defaults), named),
         Age::Current => Read::repaired(id, spec, defaults, strip(values)),
-        Age::Older(from) => match migrate(&mut values, spec, from) {
-            Ok(()) => Read::repaired(id, spec, defaults, strip(values)),
-            Err(_) => Read::bad(id, Section::fresh(spec, defaults), named),
-        },
+        Age::Older(from) => {
+            let named = key_list(&values);
+            match migrate(&mut values, spec, from) {
+                Ok(()) => Read::repaired(id, spec, defaults, strip(values)),
+                Err(_) => Read::bad(id, Section::fresh(spec, defaults), named),
+            }
+        }
     }
 }
 
-/// The section's version against the spec's.
+/// The section's version against the spec's; a malformed one reads as current, so each value is repaired alone.
 fn age(values: &Table, current: u32) -> Age {
     match values.get(VERSION_KEY) {
-        None => Age::Current,
         Some(Value::Integer(n)) if *n >= 1 => match u32::try_from(*n) {
             Ok(version) => match version.cmp(&current) {
                 Ordering::Equal => Age::Current,
@@ -102,7 +100,7 @@ fn age(values: &Table, current: u32) -> Age {
             },
             Err(_) => Age::Newer,
         },
-        Some(_) => Age::Bad,
+        _ => Age::Current,
     }
 }
 
@@ -226,15 +224,26 @@ impl Section {
         self.spec.version
     }
 
-    /// Sets every key of `values` when the spec accepts them together, and says whether anything changed.
+    /// The defaults, which a reset writes back.
+    pub(crate) fn defaults(&self) -> &Table {
+        &self.defaults
+    }
+
+    /// The effective values with `values` laid over them, when the spec accepts them together.
     /// A key the defaults lack is refused, as a load's repair would reset it, even when the validator lets it through.
-    pub(crate) fn set_all(&mut self, values: Table) -> Result<bool, SettingsError> {
+    pub(crate) fn next(&self, values: &Table) -> Result<Table, SettingsError> {
         let mut next = self.effective.clone();
         next.extend(values.clone());
         (self.spec.validate)(&next)?;
         if values.keys().any(|key| !self.defaults.contains_key(key)) {
             return Err(SettingsError::Invalid(NOT_A_SETTING.to_owned()));
         }
+        Ok(next)
+    }
+
+    /// Sets every key of `values` when `next` accepts them, and says whether anything changed.
+    pub(crate) fn set_all(&mut self, values: Table) -> Result<bool, SettingsError> {
+        let next = self.next(&values)?;
         if next == self.effective {
             return Ok(false);
         }

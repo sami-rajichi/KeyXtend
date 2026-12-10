@@ -1,17 +1,18 @@
 //! Qt's start in the uiAccess process: Qt variables another program planted reach neither Qt's plugin folders nor the
 //! QML import paths, nor Qt's narrow or wide reads, pinned plugins and imports hold only the app's folders and the
-//! compiled-in modules, and only the graphics adapter, the drawing variables and the frame timing and buffer pool the
-//! app picks reach Qt; the frame log starts only once drawing is pinned. The variables must be set before the process
-//! starts, so the test runs itself again, as a child, with them set.
+//! compiled-in modules, and only the graphics adapter, the drawing and garbage collection variables and the frame
+//! timing and buffer pool the app picks reach Qt; the frame log starts only once drawing is pinned. The variables must
+//! be set before the process starts, so the test runs itself again, as a child, with them set.
 
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QStringList};
 use kx_test_support::tempdir::TempDir;
-use kx_ui::harden::{DRAW_VARS, LATENCY_VAR, POOL_VAR, is_qt, swap_interval, timing_vars};
-use kx_ui::{FrameLog, UiSettings};
+use kx_ui::FrameLog;
 use std::env;
 use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use std::pin::Pin;
 use std::process::{Command, ExitCode};
+
+mod vars;
 
 /// Marks the child run; its value is the folder the parent planted.
 const CHILD: &str = "KX_HARDEN_CHILD";
@@ -24,16 +25,6 @@ const PLANTED: [&str; 4] = [
     "qml_import_path",
     kx_ui::ADAPTER_VAR,
 ];
-/// The adapter the child pins, as the app pins the lowest-power one.
-const ADAPTER: u32 = 1;
-/// A render loop another program chose, which the app's own value must replace (ADR-0021).
-const OUTSIDE: (&str, &str) = ("QSG_RENDER_LOOP", "threaded");
-/// A frame latency another program chose, unlike the default, which the `[ui]` setting must replace.
-const LATE: (&str, &str) = (LATENCY_VAR, "3");
-/// A buffer pool another program chose, which the `[ui]` setting must replace (ADR-0028).
-const POOL: (&str, &str) = (POOL_VAR, "65536");
-/// Another scene graph variable from outside; nothing of ours sets it, so it must stay cleared.
-const STRAY: (&str, &str) = ("QSG_VISUALIZE", "overdraw");
 /// Names the C runtime narrows to a Qt variable with the ANSI code page's best fit: a fullwidth `ＱＴ`, and a
 /// non-ASCII last letter. Each pairs the planted name with the name Qt then reads.
 const ALIASES: [(&str, &str); 2] = [
@@ -80,7 +71,7 @@ fn parent() -> Outcome {
     std::fs::copy(from, pinned.path().join(folder).join(plugin)).map_err(|e| e.to_string())?;
     let mut run = Command::new(env::current_exe().map_err(|e| e.to_string())?);
     run.env(CHILD, planted.path()).env(PINNED, pinned.path());
-    for (name, value) in [OUTSIDE, LATE, POOL, STRAY] {
+    for (name, value) in vars::FROM_OUTSIDE {
         run.env(name, value);
     }
     for name in PLANTED.into_iter().chain(ALIASES.map(|(alias, _)| alias)) {
@@ -148,9 +139,7 @@ fn child(planted: &Path, pinned: &Path) -> Outcome {
     if FrameLog::start().is_some() {
         return Err("the frame log started while Qt may draw off the GUI thread".into());
     }
-    adapter()?;
-    drawing()?;
-    timing()?;
+    vars::pin_all()?;
     let app = QGuiApplication::new();
     if FrameLog::start().is_none() {
         return Err("the frame log did not start once drawing was pinned".into());
@@ -163,99 +152,6 @@ fn child(planted: &Path, pinned: &Path) -> Outcome {
     let mut engine = QQmlApplicationEngine::new();
     let e = engine.as_mut().ok_or("the engine did not start")?;
     imports(e, planted)
-}
-
-/// After the clear, Qt reads the adapter the app pins, and only that.
-fn adapter() -> Outcome {
-    if !kx_ui::pin_adapter(ADAPTER) {
-        return Err("the adapter was not pinned".into());
-    }
-    let read = env::var(kx_ui::ADAPTER_VAR).ok();
-    if !kx_ui::qt_sees(kx_ui::ADAPTER_VAR) || read != Some(ADAPTER.to_string()) {
-        return Err(format!("Qt's adapter is {read:?}, not {ADAPTER}"));
-    }
-    Ok(())
-}
-
-/// Qt's ASCII variables are exactly the adapter and `names`, so no other one from outside came back.
-fn exactly(names: &[&str]) -> Outcome {
-    let mut want: Vec<String> = names
-        .iter()
-        .chain([&kx_ui::ADAPTER_VAR])
-        .map(|n| n.to_uppercase())
-        .collect();
-    // Qt's text read matches only its own ASCII names; a planted non-ASCII alias stays in the wide copy, unread.
-    let mut set: Vec<String> = env::vars_os()
-        .filter_map(|(name, _)| name.into_string().ok())
-        .filter(|name| name.is_ascii() && is_qt(name.as_bytes()))
-        .map(|name| name.to_uppercase())
-        .collect();
-    want.sort();
-    set.sort();
-    if set != want {
-        return Err(format!("Qt reads {set:?}, not {want:?}"));
-    }
-    Ok(())
-}
-
-/// After the clear and the pins, Qt reads exactly the adapter and the drawing variables, with the app's values, so the
-/// outside render loop is replaced.
-fn drawing() -> Outcome {
-    if !kx_ui::pin_drawing() {
-        return Err("the drawing variables were not set".into());
-    }
-    exactly(&DRAW_VARS.map(|(name, _)| name))?;
-    let wrong: Vec<&str> = DRAW_VARS
-        .iter()
-        .filter(|(name, value)| {
-            env::var(name).ok().as_deref() != Some(*value) || !kx_ui::qt_sees(name)
-        })
-        .map(|(name, _)| *name)
-        .collect();
-    let replaced = DRAW_VARS
-        .iter()
-        .any(|(name, value)| *name == OUTSIDE.0 && *value != OUTSIDE.1);
-    if !wrong.is_empty() || !replaced || !kx_ui::drawing_pinned() {
-        return Err(format!(
-            "{wrong:?} hold other values, {} was not replaced, or Qt's byte read differs",
-            OUTSIDE.0
-        ));
-    }
-    Ok(())
-}
-
-/// After the drawing pins, Qt reads the frame timing and buffer pool of the `[ui]` defaults in place of outside ones,
-/// every window asks for the defaults' swap interval, and no other Qt variable from outside, as `STRAY`, came back.
-fn timing() -> Outcome {
-    let s = UiSettings::from_defaults().map_err(|e| e.to_string())?;
-    if !kx_ui::pin_timing(&s) {
-        return Err("the frame timing was not set".into());
-    }
-    let vars = timing_vars(&s);
-    let wrong: Vec<&str> = vars
-        .iter()
-        .filter(|(name, value)| {
-            env::var(name).ok().as_deref() != Some(value.as_str()) || !kx_ui::qt_sees(name)
-        })
-        .map(|(name, _)| *name)
-        .collect();
-    let interval = kx_ui::swap_interval_set();
-    let kept: Vec<&str> = [LATE, POOL]
-        .into_iter()
-        .filter(|(out, planted)| !vars.iter().any(|(name, v)| name == out && v != planted))
-        .map(|(out, _)| out)
-        .collect();
-    if !wrong.is_empty() || !kept.is_empty() || interval != swap_interval(&s) {
-        return Err(format!(
-            "{wrong:?} hold other values, {kept:?} were not replaced, or the swap interval is {interval}"
-        ));
-    }
-    let ours = DRAW_VARS.map(|(name, _)| name).into_iter();
-    exactly(
-        &ours
-            .chain(vars.iter().map(|(name, _)| *name))
-            .collect::<Vec<_>>(),
-    )
 }
 
 /// Qt's plugin folders hold the pinned folder, and neither the planted one nor Qt's own.

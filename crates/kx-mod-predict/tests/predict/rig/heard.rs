@@ -1,6 +1,8 @@
 //! What the rig hears: every event the actor publishes, kept in order.
 
-use kx_module_api::ports::{FillAsk, LayoutAsk, PressesWanted, Suggested, TypeWord, TypingModeAsk};
+use kx_module_api::ports::{
+    ChipRoomAsk, FillAsk, LayoutAsk, PressesWanted, Suggested, TypeWord, TypingModeAsk,
+};
 use kx_module_api::{Bus, Event, Notice, Subscription};
 use std::sync::{Arc, Mutex};
 
@@ -21,6 +23,8 @@ pub enum Heard {
     ModeAsk,
     /// An ask for Quick-fill's state, the notebook's emails among it.
     FillAsk,
+    /// An ask for the room the top bar's hidden parts free.
+    RoomAsk,
 }
 
 /// Hears every event the actor publishes.
@@ -33,6 +37,7 @@ pub fn listen(bus: &Bus, heard: &Arc<Mutex<Vec<Heard>>>) -> Vec<Subscription> {
         ear(bus, heard, |_: &LayoutAsk| Heard::Ask),
         ear(bus, heard, |_: &TypingModeAsk| Heard::ModeAsk),
         ear(bus, heard, |_: &FillAsk| Heard::FillAsk),
+        ear(bus, heard, |_: &ChipRoomAsk| Heard::RoomAsk),
     ]
 }
 

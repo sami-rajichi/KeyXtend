@@ -11,6 +11,7 @@ use crate::config::GatesConfig;
 use crate::g5play::{Case, cases};
 use crate::gatecfg::G2;
 use crate::p7cfg::runs::end_ms;
+use crate::p13cfg::route_ms;
 
 /// `[fit]`: what a run spends beyond the steps counted here; times in ms.
 #[derive(Debug, Clone, Deserialize)]
@@ -42,15 +43,43 @@ fn ms_of(secs: u64) -> u64 {
     u64::try_from(Duration::from_secs(secs).as_millis()).unwrap_or(u64::MAX)
 }
 
+/// What the run lengths read from the product's shipped files.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Shipped {
+    /// The board's keys.
+    pub keys: usize,
+    /// The themes, one card each in Settings' Look section.
+    pub themes: usize,
+    /// Settings' write delay, kx-ui's `[ui] apply_ms` default.
+    pub apply_ms: u64,
+}
+
+impl Shipped {
+    /// The shipped board, themes and `[ui]` defaults.
+    pub fn read() -> Result<Self, String> {
+        Ok(Self {
+            keys: crate::board::ids()?.len(),
+            themes: crate::setlook::themes()?.len(),
+            apply_ms: crate::uilook::shipped()?.apply_ms,
+        })
+    }
+}
+
 /// The least time G8 holds the mouse: its steps through G2's clicks, then the use step's rest on each of the board's
-/// `keys` and its wait, and the scroll and its wait, or its `PresentMon` capture when that ends later; then each churn
-/// round resting on each tip and scrolling once, and its copy's end as the P7 gates count it.
-fn g8_ms(c: &GatesConfig, keys: usize) -> u64 {
+/// keys and its wait, and the scroll and its wait, or its `PresentMon` capture when that ends later; then each churn
+/// round resting on each tip, picking each theme in Settings and scrolling once, and its copy's end as the P7 gates
+/// count it.
+fn g8_ms(c: &GatesConfig, s: &Shipped) -> u64 {
     let (g, scroll_ms) = (&c.g8, c.g8_scroll.scroll_ms);
     let rounds = g.churn_warm_rounds.saturating_add(g.churn_rounds);
     let rests = rounds.saturating_mul(g.churn_tips.len());
-    let churn = total(&[times(rests, g.churn_tip_ms), times(rounds, scroll_ms)]);
-    let used = total(&[g8_captured_ms(c), times(keys, g.use_hover_ms), g.warm_ms]);
+    let route = route_ms(&c.settings_look, s.themes, s.apply_ms);
+    let churn = total(&[
+        times(rests, g.churn_tip_ms),
+        times(rounds, route),
+        times(rounds, scroll_ms),
+    ]);
+    let used = total(&[g8_captured_ms(c), times(s.keys, g.use_hover_ms), g.warm_ms]);
     let scrolled = total(&[used, scroll_ms, g.warm_ms]);
     total(&[ms_of(g.presentmon_secs).max(scrolled), churn, end_ms(c)])
 }
@@ -160,7 +189,7 @@ pub fn check(c: &GatesConfig) -> Result<(), String> {
     clicks_fit(c, "g4", c.g4.clicks)?;
     held_fits(c, "g5", rounds_ms(c, c.g5.rounds, hold_ms))?;
     held_fits(c, "g8 hook", rounds_ms(c, c.g8_hook.rounds, hold_ms))?;
-    held_fits(c, "g8", g8_ms(c, crate::board::ids()?.len()))
+    held_fits(c, "g8", g8_ms(c, &Shipped::read()?))
 }
 
 #[cfg(test)]

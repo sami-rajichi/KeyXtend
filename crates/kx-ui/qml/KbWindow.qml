@@ -34,6 +34,8 @@ Window {
     property bool frosted: false
     // The keyboard has placed the window (Placing).
     property alias placed: placing.placed
+    // The window showed and ran its first guard, which closes a waiting tip.
+    property bool guarded: false
     // The guard keeps the pointer's last point outside this window at each entry, for the scroll pad's target.
     property bool watched: false
     // The scroll module runs (`scrollJson`'s `live`); the entries are watched only then.
@@ -51,6 +53,8 @@ Window {
     readonly property alias panel: lists.item
     readonly property alias clips: clipLoader.item
     readonly property alias fills: fillLoader.item
+    // The wait after the clipboard panel's windows go before its freed memory goes back.
+    readonly property alias clipGive: clipLoader.give
 
     // The minimise or close button was clicked; `putAway` leaves Window.close() unshadowed.
     signal minimise
@@ -197,6 +201,7 @@ Window {
     function shown() {
         reshape();
         guardRun();
+        guarded = true;
     }
     // Cuts the window to `boxes`, so clicks around the keyboard reach the app below; a hidden window waits for `shown`.
     function reshape() {
@@ -254,10 +259,6 @@ Window {
     }
     function flip() {
         if (ui.flipMode())
-            relook();
-    }
-    function restyle() {
-        if (ui.stepTheme())
             relook();
     }
 

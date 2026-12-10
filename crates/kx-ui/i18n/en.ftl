@@ -5,6 +5,7 @@
 -app = KeyXtend
 
 ## Named keys by board.toml id, the shortcuts layer's Next key and the page readers hear after it ($page of $pages), then .empty for a character key that types nothing now: the name that tips and screen readers use.
+## A name ending in -windows, -macos or -linux is that system's own, read before the plain name (ADR-0065).
 key =
     .esc = Escape
     .bksp = Backspace
@@ -17,8 +18,12 @@ key =
     .up = Up arrow
     .menu = Menu key
     .ctrl = Ctrl
-    .win = Windows key
+    .ctrl-macos = Control
+    .win-windows = Windows key
+    .win-macos = Command
+    .win-linux = Super key
     .alt = Alt
+    .alt-macos = Option
     .lang = Language
     .space = Space
     .altgr = Alt Gr
@@ -39,7 +44,7 @@ key =
     .layer-page = Page { $page } of { $pages }
     .empty = Empty key
 
-## The short word on a key, or under its icon at large sizes, as real keyboards print it.
+## The short word on a key, or under its icon at large sizes, as real keyboards print it; a system's own ends in its name.
 label =
     .esc = Esc
     .bksp = Back
@@ -52,8 +57,12 @@ label =
     .up = Up
     .menu = Menu
     .ctrl = Ctrl
-    .win = Win
+    .ctrl-macos = control
+    .win-windows = Win
+    .win-macos = command
+    .win-linux = Super
     .alt = Alt
+    .alt-macos = option
     .altgr = AltGr
     .left = Left
     .down = Down
@@ -152,7 +161,6 @@ bar =
     .grip = Move the keyboard: click, move, click
     .mode = Switch to dark mode
     .mode_on = Switch to light mode
-    .theme = Change theme
     .smaller = Smaller
     .bigger = Bigger
     .minimise = Minimise to a bubble
@@ -169,6 +177,9 @@ sizename =
     .s = Small
     .m = Medium
     .l = Large
+
+## A size button's tip: its name, then the size it gives or the size now.
+size-tip = { $name } · { $size }
 
 ## The D-pad's arrows and its Stop button, by icons.toml [dpad] id.
 dpad =
@@ -188,10 +199,14 @@ chip =
     .none = No suggestions
     .locked = Password box: nothing is suggested or learned
 
+## The suggestions menu's name, as its button says it and inside a sentence.
+-words-menu = Suggestions menu
+-words-menu-inline = suggestions menu
+
 ## The suggestions menu: its button, its rows with their short labels, and the Cancel that ends forget mode or closes
 ## the email list.
 words =
-    .menu = Suggestions menu
+    .menu = { -words-menu }
     .forget = Forget a word
     .forget-short = Forget
     .cancel = Cancel
@@ -204,7 +219,7 @@ words =
     .on = Turn suggestions on
     .on-short = On
 
-## Light, dark or following Windows, by [ui] mode value.
+## Light, dark or following the system, by [ui] mode value.
 mode =
     .light = Light
     .dark = Dark
@@ -235,6 +250,7 @@ window =
     .snip-editor = { -app } snip editor
     .snip-ask = { -app } snip question
     .shadow = { -app } window shadow
+    .settings = { -app } settings
 
 ## What screen readers name the cover that ends a move or resize.
 catch = Click to finish moving or resizing
@@ -247,12 +263,13 @@ badge =
     .fast = fast
     .join = {", "}
 
-## The tray menu's rows; Dictation opens the Voice panel and Screen snip the Snip panel.
+## The tray menu's rows; Dictation opens the Voice panel, Screen snip the Snip panel and Settings its window.
 tray =
     .show = Show keyboard
     .voice = Dictation
     .quit = Quit
     .snip = Screen snip
+    .settings = Settings
 
 ## Buttons on a notice.
 button =
@@ -288,7 +305,7 @@ notice =
     .module-failed = { $module } stopped after an error. Everything else still works.
     .keys-not-sent = Some keys did not reach the app in front. Check what was typed.
     .lang-not-switched = The app in front could not switch the language.
-    .mouse-hook-failed = Mouse assist could not start, as Windows refused its mouse watcher. Try the key again.
+    .mouse-hook-failed = Mouse assist could not start, as the system refused its mouse watcher. Try the key again.
     .mouse-reset = Mouse assist hit an error, so its modes turned off. Tap a mode key to start it again.
     .mouse-stopped = Mouse assist stopped after an error. Restart { -app } to use it again.
     .scroll-point = Point at what you want to scroll, then tap an arrow.
@@ -307,7 +324,7 @@ notice =
     .voice-numbers-damaged = Part of the dictation measurements was damaged, so the affected card checks, model comparisons or usage counts start over.
     .voice-locked = Dictation history could not be opened, so texts are not kept this time.
     .voice-unsaved = Dictation history could not be saved. It will be tried again with the next change.
-    .hidden-run = { -app } was started from inside { $app }, where Windows hides what { -app } saves, so nothing is saved this time. Quit { -app }, then start it from the Start menu.
+    .hidden-run-windows = { -app } was started from inside { $app }, where Windows hides what { -app } saves, so nothing is saved this time. Quit { -app }, then start it from the Start menu.
     .hidden-copy = A hidden copy of { -app }'s data is in { $app }'s folder. Delete it for good?
     .hidden-copy-failed = The hidden copy in { $app }'s folder could not be deleted. { -app } will ask again next time.
     .vault-damaged = Quick-fill's saved entries were damaged, so they were set aside. You can bring them back from your backup.

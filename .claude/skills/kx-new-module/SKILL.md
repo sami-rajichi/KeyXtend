@@ -13,10 +13,11 @@ description: Use when starting a new feature module (kx-mod-*) or a new platform
 1. **Create** `crates/kx-mod-<name>/` with:
    - `Cargo.toml`: `version = "0.0.0"`, `publish = false`, `license-file.workspace = true`. Dependencies: only `kx-module-api` plus pure utility crates (`serde` for the settings). Dev-dependencies: `kx-platform-fake`, `kx-test-support`, `proptest`.
    - `src/lib.rs`: `#![forbid(unsafe_code)]`, `#![warn(missing_docs)]`, and a `pub struct <Name>Module` that implements `Module`.
-   - `src/manifest.rs`: a `static MANIFEST: Manifest` with `id`, `version: env!("CARGO_PKG_VERSION")`, `requires`, `provides`, the **smallest** `capabilities` list that works, and `settings: Some(&SPEC)`.
-   - `src/settings.rs`: the settings struct, and `SPEC`, a `SettingsSpec` with `version: 1`, the embedded `defaults.toml`, the `migrations` list, and `validate: validate_as::<T>` (`T` is the settings struct).
+   - `src/manifest.rs`: a `static MANIFEST: Manifest` with `id`, `version: env!("CARGO_PKG_VERSION")`, `requires`, `provides`, the **smallest** `capabilities` list that works, `settings: Some(&SPEC)`, and `essential: false` (only the ui, the keyboard and the layouts are essential: the app cannot run without them, so they never switch off).
+   - `src/settings.rs`: the settings struct, and `SPEC`, a `SettingsSpec` with `version: 1`, the embedded `defaults.toml`, the `migrations` list, `validate: validate_as::<T>` (`T` is the settings struct), `page: include_str!("../settings-page.toml")` (or `""` when Settings shows no page, as `kx-mod-layouts` does), `live: false` and `offers: None`, as `kx-mod-snip/src/settings.rs` does (ADR-0063).
      - The struct derives serde with `#[serde(deny_unknown_fields)]`, implements `Settings` (`check` holds the range rules) and has **no `Default` values**.
      - `defaults.toml`, beside `Cargo.toml`, is the only place the defaults live: every setting, no `version` key.
+     - `settings-page.toml`, beside it, lays out the module's Settings page: its rows, controls and ranges (ADR-0063).
    - `src/logic/`: pure state machines and algorithms. No I/O. Time comes from `Clock`.
    - `tests/`: integration tests through `kx_test_support::host::FakeHost`, with `kx-platform-fake` services. Golden files go through `kx_test_support::golden` (`assert_golden`), not `insta`.
    - `README.md`: a purpose paragraph, the services used and provided, the capabilities with a one-line reason each, and the settings.

@@ -2,7 +2,7 @@
 
 use crate::spec::{
     DEFAULTS, HOLD, Hold, SPEC, VERSION, defaults_with, folder, newer, open, reset, reset_count,
-    table, with_file,
+    saved, table, with_file,
 };
 use kx_module_api::{ModuleId, SettingsSpec, validate_as};
 use kx_settings::Store;
@@ -23,7 +23,7 @@ fn a_missing_section_gives_the_defaults_and_no_notice() {
     assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)));
     assert!(report.notices.is_empty() && report.broken.is_empty());
     assert!(!store.needs_save());
-    assert_eq!(store.to_text().unwrap(), "");
+    assert_eq!(store.to_text().unwrap(), saved(""));
 }
 
 #[test]
@@ -36,7 +36,7 @@ fn one_bad_value_resets_alone_and_is_named() {
     assert!(store.needs_save());
     assert_eq!(
         store.to_text().unwrap(),
-        "[hold]\nversion = 3\nmax_ms = 900\n"
+        saved("[hold]\nversion = 3\nmax_ms = 900\n")
     );
 }
 
@@ -62,8 +62,11 @@ fn a_pair_valid_only_together_survives_one_bad_value() {
     assert_eq!(store.get(HOLD), Some(&pair));
     assert_eq!(report.notices, vec![reset(&["sound"])]);
     store.save().unwrap();
-    let saved = fs::read_to_string(&files.settings).unwrap();
-    assert_eq!(saved, "[hold]\nversion = 3\nmax_ms = 9000\nmin_ms = 6000\n");
+    let text = fs::read_to_string(&files.settings).unwrap();
+    assert_eq!(
+        text,
+        saved("[hold]\nversion = 3\nmax_ms = 9000\nmin_ms = 6000\n")
+    );
 }
 
 #[test]
@@ -79,7 +82,7 @@ fn a_value_that_fits_only_beside_another_survives_a_bad_value() {
     assert_eq!(report.notices, vec![reset(&["sound"])]);
     assert_eq!(
         store.to_text().unwrap(),
-        "[hold]\nversion = 3\nmax_ms = 50\nmin_ms = 10\n"
+        saved("[hold]\nversion = 3\nmax_ms = 50\nmin_ms = 10\n")
     );
 }
 
@@ -111,7 +114,7 @@ fn a_section_without_a_version_counts_as_current() {
     assert!(report.notices.is_empty());
     assert_eq!(
         store.to_text().unwrap(),
-        "[hold]\nversion = 3\nmax_ms = 900\n"
+        saved("[hold]\nversion = 3\nmax_ms = 900\n")
     );
 }
 
@@ -122,30 +125,32 @@ fn a_section_that_is_not_a_table_is_a_bad_section_counted_as_one() {
     assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)));
     assert_eq!(report.notices, vec![reset_count(1)]);
     assert!(store.needs_save());
-    assert_eq!(store.to_text().unwrap(), "");
+    assert_eq!(store.to_text().unwrap(), saved(""));
 }
 
 #[test]
-fn a_version_that_is_not_a_positive_integer_is_a_bad_section() {
-    for version in ["0", "-2", "\"3\"", "1.5"] {
-        let text = format!("[hold]\nversion = {version}\nsound = false\nmax_ms = 900\n");
+fn a_malformed_version_repairs_each_value_alone_instead_of_resetting_the_section() {
+    for version in ["\"2\"", "0", "-1", "1.5"] {
+        let text =
+            format!("[hold]\nversion = {version}\nsound = false\nmax_ms = 900\nmin_ms = \"x\"\n");
         let (_dir, files) = with_file("badversion", &text);
         let (store, report) = open(&files);
-        assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)), "{version}");
-        assert_eq!(
-            report.notices,
-            vec![reset(&["max_ms", "sound"])],
-            "{version}"
-        );
-        assert_eq!(store.to_text().unwrap(), "", "{version}");
+        let kept = defaults_with("sound = false\nmax_ms = 900");
+        assert_eq!(store.get(HOLD), Some(&kept), "{version}");
+        assert_eq!(report.notices, vec![reset(&["min_ms"])], "{version}");
+        assert!(store.needs_save(), "{version}");
+        let body = "[hold]\nversion = 3\nmax_ms = 900\nsound = false\n";
+        assert_eq!(store.to_text().unwrap(), saved(body), "{version}");
     }
 }
 
 #[test]
-fn a_bad_section_with_only_a_version_counts_one_and_names_none() {
+fn a_section_of_only_a_malformed_version_gives_the_defaults_and_no_notice_not_a_reset() {
     let (_dir, files) = with_file("onlyversion", "[hold]\nversion = 0\n");
-    let (_, report) = open(&files);
-    assert_eq!(report.notices, vec![reset_count(1)]);
+    let (store, report) = open(&files);
+    assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)));
+    assert!(report.notices.is_empty());
+    assert!(!store.needs_save(), "as for a section with no version");
 }
 
 #[test]
@@ -156,12 +161,12 @@ fn a_v1_section_runs_both_migrations_in_order() {
     assert_eq!(store.get(HOLD), Some(&expected));
     assert!(report.notices.is_empty());
     store.save().unwrap();
-    let saved = fs::read_to_string(&files.settings).unwrap();
+    let text = fs::read_to_string(&files.settings).unwrap();
     let golden: PathBuf = [env!("CARGO_MANIFEST_DIR")]
         .into_iter()
         .chain(MIGRATED_GOLDEN)
         .collect();
-    assert_golden(golden, &saved);
+    assert_golden(golden, &text);
 }
 
 #[test]
@@ -181,7 +186,7 @@ fn a_failing_migration_gives_a_bad_section() {
     assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)));
     assert_eq!(report.notices, vec![reset(&["delay_s", "max_ms"])]);
     assert!(store.needs_save());
-    assert_eq!(store.to_text().unwrap(), "");
+    assert_eq!(store.to_text().unwrap(), saved(""));
 }
 
 #[test]
@@ -193,7 +198,7 @@ fn newer_unknown_and_top_level_entries_survive_word_for_word() {
     assert_eq!(report.notices, vec![newer()]);
     assert!(!store.needs_save());
     store.save().unwrap();
-    assert_eq!(fs::read_to_string(&files.settings).unwrap(), text);
+    assert_eq!(fs::read_to_string(&files.settings).unwrap(), saved(text));
 }
 
 #[test]
@@ -202,7 +207,7 @@ fn a_version_too_big_for_the_spec_counts_as_newer() {
     let (_dir, files) = with_file("huge", text);
     let (store, report) = open(&files);
     assert_eq!(report.notices, vec![newer()]);
-    assert_eq!(store.to_text().unwrap(), text);
+    assert_eq!(store.to_text().unwrap(), saved(text));
 }
 
 #[test]
@@ -228,7 +233,7 @@ fn a_broken_spec_is_reported_and_the_others_load() {
     assert_eq!(store.get(HOLD), Some(&defaults_with("max_ms = 900")));
     assert_eq!(
         store.to_text().unwrap(),
-        "[a]\nkeep = \"me\"\n\n[hold]\nversion = 3\nmax_ms = 900\n"
+        saved("[a]\nkeep = \"me\"\n\n[hold]\nversion = 3\nmax_ms = 900\n")
     );
 }
 
@@ -238,6 +243,9 @@ const HOLD_V1: SettingsSpec = SettingsSpec {
     defaults: DEFAULTS,
     migrations: &[],
     validate: validate_as::<Hold>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// Broken: its defaults are not TOML.
@@ -269,6 +277,6 @@ fn a_module_registered_twice_is_broken_the_second_time() {
     assert_eq!(store.get(HOLD), Some(&defaults_with("max_ms = 900")));
     assert_eq!(
         store.to_text().unwrap(),
-        "[hold]\nversion = 3\nmax_ms = 900\n"
+        saved("[hold]\nversion = 3\nmax_ms = 900\n")
     );
 }

@@ -5,6 +5,7 @@ use crate::A_KEY;
 use crate::rig::{APP, Rig, char_key};
 use keyxtend::drain;
 use keyxtend::hidden::Run;
+use kx_module_api::HostOs;
 use kx_module_api::ModuleState::{Active, Stopped};
 use kx_module_api::Redacted;
 use kx_module_api::ports::{FaceAction, KeyId};
@@ -56,12 +57,12 @@ fn a_hidden_run_writes_nothing_in_its_data_folder_and_shows_its_banner() {
     };
     let _ = boot.hub.act(tap);
     assert!(!rig.injector.strokes().is_empty(), "it still types");
-    let en = I18n::new(kx_ui::find("en").unwrap());
+    let en = I18n::new(kx_ui::find("en").unwrap(), HostOs::Windows);
     let banner = en.notice(&run.banner().unwrap());
     let shown = boot.hub.take_notices();
     assert!(shown.iter().any(|n| n.text == banner), "{shown:?}");
     let hub = Arc::clone(&boot.hub);
-    let thread = drain::spawn(boot.kernel, Arc::clone(&hub), boot.requests, None).unwrap();
+    let thread = drain::spawn(boot.kernel, Arc::clone(&hub), boot.requests, None, None).unwrap();
     assert!(drain::stop(&hub, thread));
     drop(boot.heard);
     assert_eq!(

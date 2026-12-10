@@ -14,7 +14,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{PCWSTR, w};
 
 use super::prop::{clear, put, value};
-use super::top::{keep_top, lift, on_this_thread, recheck, recheck_id};
+use super::top::{answered, keep_top, lift, on_this_thread};
 use super::{KEPT, holds_kept, is_through, kept_ex};
 use super::{entry, pages};
 use crate::last_refused;
@@ -160,11 +160,10 @@ pub(super) fn next(own: usize) -> WNDPROC {
 }
 
 /// Keeps every show and move passive and in the topmost band, answers clicks with no activation, keeps the styles,
-/// watches the pointer's entries and unhooks at the end; the guard's own posted check goes no further.
+/// watches the pointer's entries and unhooks at the end; the guard's own check and pause timer go no further.
 #[allow(unsafe_code, reason = "The procedure of our guarded windows.")]
 unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
-    if recheck_id() == Some(msg) {
-        recheck(hwnd);
+    if answered(hwnd, msg, wparam) {
         return LRESULT(0);
     }
     let own = value(hwnd, PROP);

@@ -29,8 +29,6 @@ Item {
     readonly property var lane: words(win.ui, win.texts, woke)
     property int woke: 0
 
-    onLayeredChanged: if (!layered) padSwap.play()
-
     // Board key `kv` is a side cell new to the side block since the board was last read; none is on the first board.
     function fresh(kv) {
         return !!kv && !!win.sideWas && kv.side && win.sideWas.indexOf(kv.id) < 0;
@@ -84,12 +82,15 @@ Item {
             dark: body.lk.dark
             lane: body.lane
             rtl: !!body.win.tongue.rtl
+            parts: body.win.cfg.bar
+            factors: body.board.presets
+            size: body.board.size
+            sizeTip: (name, size) => body.win.keyboard.sizeTip(name, size)
             onGrip: mover.startMove()
             onPick: (round, index) => body.win.ui.pickChip(round, index)
             onAsk: (kind, arg) => body.win.ui.wordsAsk(kind, arg)
             onTapped: body.win.ui.tapped()
             onFlip: body.win.flip()
-            onTheme: body.win.restyle()
             onSmaller: body.win.redraw(body.win.keyboard.smaller())
             onBigger: body.win.redraw(body.win.keyboard.bigger())
             onPickSize: i => body.win.redraw(body.win.keyboard.preset(i))
@@ -107,29 +108,40 @@ Item {
             plate: body
             keys: body.sides
         }
-        DPad {
-            id: pad
-            // It is swapping back in now.
-            readonly property bool swapping: padSwap.running
-            // Its box and name come with the board; whether it works, and how it scrolls, with the state.
-            box: Object.assign({}, body.board.dpad, body.st.dpad)
-            visible: !body.layered
-            transform: Translate {
-                id: padRise
-            }
-            lk: body.lk
-            res: body.res
-            s: body.s
-            onTip: (name, at) => body.win.hint(name, at)
-            onTapped: dir => body.win.redraw(body.win.keyboard.pad(dir))
-            onHovered: on => body.win.redraw(body.win.keyboard.padHover(on))
-
-            Swap {
-                id: padSwap
-                target: pad
-                shift: padRise
+        // The D-pad, with the side block only: the minimal keyboard has none.
+        Loader {
+            active: !!body.board.dpad
+            sourceComponent: DPad {
+                id: pad
+                // It is swapping back in now.
+                readonly property bool swapping: padSwap.running
+                // Its box and name come with the board; whether it works, and how it scrolls, with the state.
+                box: Object.assign({}, body.board.dpad, body.st.dpad)
+                visible: !body.layered
+                transform: Translate {
+                    id: padRise
+                }
                 lk: body.lk
+                res: body.res
                 s: body.s
+                onTip: (name, at) => body.win.hint(name, at)
+                onTapped: dir => body.win.redraw(body.win.keyboard.pad(dir))
+                onHovered: on => body.win.redraw(body.win.keyboard.padHover(on))
+
+                Swap {
+                    id: padSwap
+                    target: pad
+                    shift: padRise
+                    lk: body.lk
+                    s: body.s
+                }
+                Connections {
+                    target: body
+                    function onLayeredChanged() {
+                        if (!body.layered)
+                            padSwap.play();
+                    }
+                }
             }
         }
         // The email list over the keys and the pad while the lane holds one; it pops in once as it opens.

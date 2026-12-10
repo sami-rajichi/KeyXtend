@@ -106,7 +106,7 @@ Item {
         function test_the_trays_dictation_row_opens_the_panel() {
             const a = make();
             a.menu.toggle(300, 500);
-            waitForRendering(a.menu.contentItem);
+            verify(waitForPolish(a.menu), "laid out");
             const row = Board.all(a.menu.contentItem, o => o.Accessible.role === Accessible.MenuItem && o.part === "voice")[0];
             mouseClick(row);
             verify(!a.menu.visible, "the menu closed");

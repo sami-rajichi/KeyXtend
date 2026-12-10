@@ -1,6 +1,6 @@
-//! `Ui`'s wakes on the Qt thread: the object takes the hub's wakes as it starts, each tells QML what changed, a new
-//! theme's fonts load before QML reads the new look and the last theme's go after, and only a look that changed has the
-//! windows drop what Qt cached for the last one.
+//! `Ui`'s wakes on the Qt thread: the object takes the hub's wakes as it starts and each tells QML what changed. A wake
+//! that changed what the windows draw, the look or a language, runs the redraw steps once: the new look's fonts load
+//! before QML reads it, each shown window drops what Qt cached for the last one, and the last fonts go (ADR-0023).
 
 use super::qobject;
 use crate::bridges::device::release_after_frame;
@@ -18,7 +18,8 @@ static HANDLED: AtomicUsize = AtomicUsize::new(0);
 #[cfg(debug_assertions)]
 static RELOOKS: AtomicUsize = AtomicUsize::new(0);
 
-/// How many wakes the Qt thread handled, and how many of them had the windows drop their graphics; for tests.
+/// How many wakes the Qt thread handled, and how many of them ran the redraw steps, with the windows' release and the
+/// font drop; for tests.
 #[cfg(debug_assertions)]
 #[must_use]
 pub fn wakes() -> (usize, usize) {
@@ -45,15 +46,15 @@ impl cxx_qt::Initialize for qobject::Ui {
     }
 }
 
-/// Tells QML what changed, so no text asks Qt for a family it lacks: `fonts_changed` comes after the look's signal.
-/// When the look QML reads is new, each shown window then drops what Qt cached for the last one once it drew it.
+/// Tells QML what changed, so no text asks Qt for a family it lacks: `fonts_changed` comes after the wake's signal.
+/// When what the windows draw is new, each shown window then drops what Qt cached for the last one once it drew it.
 fn woken(mut ui: Pin<&mut qobject::Ui>, wake: Wake) {
-    let relook = matches!(wake, Wake::Settings | Wake::Look);
-    let loaded = relook && ui.with(false, Hub::load_fonts);
-    let release = relook && ui.as_mut().relooked();
+    let redraw = ui.as_mut().redrawn(wake);
     match wake {
         Wake::Settings => ui.as_mut().settings_changed(),
         Wake::Texts => ui.as_mut().texts_changed(),
+        // QML drew the keys at the relabel that switched them, so only the redraw steps run.
+        Wake::Layout => {}
         Wake::Look => ui.as_mut().look_changed(),
         Wake::Notices => ui.as_mut().notices_waiting(),
         Wake::Show => ui.as_mut().show_asked(),
@@ -73,29 +74,27 @@ fn woken(mut ui: Pin<&mut qobject::Ui>, wake: Wake) {
             ui.with((), |h| h.aside_shown(shielded));
         }
     }
-    let dropped = relook && ui.with(false, Hub::drop_fonts);
-    if loaded || dropped {
+    if redraw && ui.with(false, Hub::drop_fonts) {
         ui.as_mut().fonts_changed();
     }
-    if release {
+    if redraw {
         release_after_frame();
     }
     #[cfg(debug_assertions)]
     {
         HANDLED.fetch_add(1, Ordering::Relaxed);
-        RELOOKS.fetch_add(usize::from(release), Ordering::Relaxed);
+        RELOOKS.fetch_add(usize::from(redraw), Ordering::Relaxed);
     }
 }
 
 impl qobject::Ui {
-    /// True when the look QML is about to read differs from the one the windows drew before, which it keeps instead;
-    /// noted before QML reads it, so a change landing meanwhile still differs at its own wake.
-    fn relooked(mut self: Pin<&mut Self>) -> bool {
-        let now = self.with(String::new(), Hub::look_json);
-        if self.rust().drawn == now {
+    /// True when `wake` changed what the windows draw from what they drew before, which it keeps instead (the hub's
+    /// `redrawn`); noted before QML reads it, so a change landing meanwhile still differs at its own wake. Reading it
+    /// loads the new look's fonts.
+    fn redrawn(mut self: Pin<&mut Self>, wake: Wake) -> bool {
+        let Some(hub) = self.rust().hub.clone() else {
             return false;
-        }
-        self.as_mut().rust_mut().drawn = now;
-        true
+        };
+        hub.redrawn(wake, &mut self.as_mut().rust_mut().drawn)
     }
 }

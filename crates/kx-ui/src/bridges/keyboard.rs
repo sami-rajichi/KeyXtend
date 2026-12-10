@@ -74,6 +74,10 @@ pub mod qobject {
         #[qinvokable]
         fn preset(&self, index: i32) -> QString;
 
+        /// A size button's tip: `name`, then `size` as a percent, in the keyboard's language.
+        #[qinvokable]
+        fn size_tip(&self, name: &QString, size: f64) -> QString;
+
         /// A resize starts where the pointer is.
         #[qinvokable]
         fn resize_begin(&self) -> QString;

@@ -77,11 +77,13 @@ jobs:
       # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
       - run: cargo test -p kx-ui --test texts --locked
       - name: Qt Quick tests
-        # A test that hangs fails here after 20 minutes, not at the job's 6-hour limit; the suite took about 12 (P11).
-        timeout-minutes: 20
+        # A hung test fails here after 35 minutes, not at the job's 6-hour limit; the suite took 20–21 offscreen (P13).
+        timeout-minutes: 35
         env:
           # Each QML file compiles afresh, so a stale cache never hides a change.
           QML_DISABLE_DISK_CACHE: "1"
+          # Whole garbage collections, as the app pins them; Qt 6.11.2's step-by-step ones free new windows' parts.
+          QV4_GC_TIMELIMIT: "0"
         run: |
           # Qt's test log reaches a file, never a redirected stdout (`-o -,txt` printed nothing on the dev PC).
           qmltestrunner -input crates/kx-ui/qmltest -o "$env:QML_LOG,txt"

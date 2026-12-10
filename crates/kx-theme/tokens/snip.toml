@@ -1,6 +1,6 @@
 
 # Snip's capture windows and editor (design/snip-parts.css, snip-scene.js, snip-editor.js), in logical pixels; the
-# loader joins this file after shape.toml. Snip's windows sit on the live or frozen screen, so they never take the
+# loader joins this file after panels.toml. Snip's windows sit on the live or frozen screen, so they never take the
 # keyboard's size.
 [snip]
 # The size tag above a region (.tag): text size, weight, padding (top and bottom, sides), radius, and how far its top
@@ -15,7 +15,7 @@ hole_px = 1.5
 hover_px = 3.0
 hover_radius_px = 8.0
 # A frame's handles after a region's second corner or a crop's (Lightshot's dashed region with its eight squares): the
-# square drawn at each corner and side, and its click area, at least WCAG 2.2's 24 by 24 target so one finger finds it.
+# square drawn at each corner and side, and its click area, at least WCAG 2.2's 24 by 24 target so a click finds it.
 handle_px = 10.0
 handle_hit_px = 32.0
 # The capture bar B "Keycaps" (.cbar top 12, .cb-keys padding 3, .cw 34 high, padding 0 11 or 0 9 for an icon alone,

@@ -146,7 +146,7 @@ impl Actor {
     }
 
     /// Opens the panel on `opening`, or once an unsaved edit closes.
-    fn open_for(&mut self, opening: Opening) {
+    pub(super) fn open_for(&mut self, opening: Opening) {
         let Some(opened) = self.panel.show_backup() else {
             self.opening = Some(opening);
             return;

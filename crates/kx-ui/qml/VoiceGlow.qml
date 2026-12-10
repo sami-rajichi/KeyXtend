@@ -16,6 +16,8 @@ Glow {
     readonly property Window face: app.face
     // The last view that carried a panel, which the panel keeps while a view without one takes it away.
     property var held: null
+    // The view the bar starts from, as its maker last read it (VoiceHost); null for none.
+    property var before: null
 
     transientParent: null
     lk: face.lk
@@ -26,6 +28,7 @@ Glow {
 
     VoiceBar {
         id: bar
+        view: glow.before
         voice: glow.app.voice
         lk: glow.face.lk
         res: glow.face.res
@@ -40,7 +43,7 @@ Glow {
     // Made while the view carries a panel and freed once it does not.
     Loader {
         id: panels
-        active: glow.face.ready && !!bar.view && !!bar.view.panel && glow.held !== null
+        active: glow.face.ready && bar.names.panelShows(bar.view) && glow.held !== null
         sourceComponent: VoicePanel {
             hush: glow.hush
             win: glow.face

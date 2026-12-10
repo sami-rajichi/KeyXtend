@@ -3,6 +3,7 @@
 //! `editor`.
 
 mod editor;
+mod page;
 
 use super::*;
 use std::time::Duration;

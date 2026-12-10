@@ -22,6 +22,7 @@ static CATCH: Manifest = Manifest {
     provides: &[],
     capabilities: &[Capability::ScreenCapture, Capability::Microphone],
     settings: None,
+    essential: false,
 };
 
 /// The ports `Catch` took.

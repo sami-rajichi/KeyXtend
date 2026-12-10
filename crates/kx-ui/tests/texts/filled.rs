@@ -7,6 +7,7 @@ use crate::files::keys_of;
 use crate::markup::code;
 use crate::qml::spaces;
 use crate::{CONTROLS, keyboard_defaults, qml_files};
+use kx_module_api::HostOs;
 use kx_module_api::keys::{ALL_KEYS, SETTINGS_RESET};
 use kx_module_api::{Notice, NoticeArg, args};
 use kx_ui::i18n::keys::MODULE;
@@ -25,8 +26,8 @@ const NAMED: usize = 2;
 const OS_NAMES: [&str; 2] = ["العربية", "Arabic (102)"];
 /// Where QML reads OS names from the face: a list row's names and the space bar's parts.
 const OS_NAME_READS: [&str; 2] = ["row.name", "lang.space"];
-/// The hub's call that cleans OS names, as QML makes it.
-const SPACE_CALL: &str = "space(";
+/// The hub's calls that clean OS names, as QML makes them: the filled text and the space bar's pieces.
+const SPACE_CALLS: [&str; 2] = ["space(", "spaceView("];
 
 /// Every module id the texts name, then one they do not.
 fn modules(t: &I18n) -> Vec<String> {
@@ -87,7 +88,7 @@ fn notices(t: &I18n) -> Vec<String> {
 }
 
 /// The space bar for the face's states, and marked OS names together and one by one, as the space bar and the
-/// language list draw them.
+/// language list draw them, the space bar's pieces among them.
 fn os_texts(t: &I18n) -> Vec<String> {
     let controls: String = CONTROLS.iter().collect();
     let marked: Vec<String> = OS_NAMES
@@ -97,7 +98,12 @@ fn os_texts(t: &I18n) -> Vec<String> {
     let alone = marked.iter().map(|n| t.space(std::slice::from_ref(n)));
     let states = spaces();
     let space = states.iter().map(|(_, parts)| t.space(parts));
-    space.chain(alone).chain([t.space(&marked)]).collect()
+    let pieces = t.space_view(&marked).pieces.into_iter().map(|p| p.text);
+    space
+        .chain(alone)
+        .chain([t.space(&marked)])
+        .chain(pieces)
+        .collect()
 }
 
 /// The words a list of `names` gains when `more` are left out, such as "and 3 more", so a test finds the whole count
@@ -125,11 +131,12 @@ fn tips(t: &I18n) -> Vec<Value> {
 pub fn order() -> Value {
     let mut by_lang = serde_json::Map::new();
     for l in &LANGS {
-        let t = I18n::new(l);
-        let space: Vec<Value> = spaces()
-            .iter()
-            .map(|(state, parts)| json!({ "state": state, "parts": parts, "text": t.space(parts) }))
-            .collect();
+        let t = I18n::new(l, HostOs::Windows);
+        let space = |(state, parts): &(String, Vec<String>)| {
+            let view = t.space_view(parts);
+            json!({ "state": state, "parts": parts, "text": t.space(parts), "view": view })
+        };
+        let space: Vec<Value> = spaces().iter().map(space).collect();
         let names = setting_names();
         let reset = notice(&t, SETTINGS_RESET, UNKNOWN, &names, LEFT_OUT);
         let more = count_words(&t, &names, LEFT_OUT);
@@ -147,7 +154,7 @@ pub fn order() -> Value {
 #[test]
 fn no_text_the_hub_gives_holds_a_bidi_control() {
     for l in &LANGS {
-        let t = I18n::new(l);
+        let t = I18n::new(l, HostOs::Windows);
         let keys = l.files().flat_map(keys_of).map(|k| t.text(&k));
         let fill = crate::fill::filled(&t).into_iter().map(|(_, text)| text);
         let filled = [
@@ -182,7 +189,8 @@ fn qml_draws_os_names_only_through_the_hubs_cleaning() {
         for (n, line) in text.lines().map(code).enumerate() {
             let reads = os_name_reads(&line);
             let at = format!("{file}:{}: {line}", n + 1);
-            assert!(reads.is_empty() || line.contains(SPACE_CALL), "{at}");
+            let cleaned = SPACE_CALLS.iter().any(|call| line.contains(call));
+            assert!(reads.is_empty() || cleaned, "{at}");
             seen.extend(reads);
         }
     }

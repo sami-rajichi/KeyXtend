@@ -1,13 +1,22 @@
 .pragma library
 // Written by kx-ui's texts test; do not edit.
 var settings = {
+  "bar": {
+    "mode": true,
+    "sizes": true,
+    "wordMenu": true
+  },
+  "clipGiveBackMs": 2000,
   "frameLog": false,
   "guardDelayMs": 300,
   "pageRows": 5,
   "pollMs": 16,
   "pressFrame": "now",
   "pressFrameMs": 50,
+  "settingsGiveBackMs": 2000,
+  "snipGiveBackMs": 2000,
   "tipMs": 500,
+  "tips": true,
   "trayGraceMs": 500
 };
 var lang = {
@@ -50,7 +59,6 @@ var texts = {
   "bar.mode": "Switch to dark mode",
   "bar.mode_on": "Switch to light mode",
   "bar.smaller": "Smaller",
-  "bar.theme": "Change theme",
   "button.check": "Check",
   "button.later": "Later",
   "button.no": "No",
@@ -175,7 +183,7 @@ var texts = {
   "notice.keys-not-sent": "Some keys did not reach the app in front. Check what was typed.",
   "notice.lang-not-switched": "The app in front could not switch the language.",
   "notice.module-failed": "{$module} stopped after an error. Everything else still works.",
-  "notice.mouse-hook-failed": "Mouse assist could not start, as Windows refused its mouse watcher. Try the key again.",
+  "notice.mouse-hook-failed": "Mouse assist could not start, as the system refused its mouse watcher. Try the key again.",
   "notice.mouse-reset": "Mouse assist hit an error, so its modes turned off. Tap a mode key to start it again.",
   "notice.mouse-stopped": "Mouse assist stopped after an error. Restart KeyXtend to use it again.",
   "notice.power-failed": "The system's power dialog could not open.",
@@ -246,6 +254,7 @@ var texts = {
   "shortcut.undo": "Undo",
   "shortcut.zoom-in": "Zoom in",
   "shortcut.zoom-out": "Zoom out",
+  "size-tip": "{$name} · {$size}",
   "size.l": "L",
   "size.m": "M",
   "size.s": "S",
@@ -266,6 +275,7 @@ var texts = {
   "tip.rclick": "Hold still to right-click; short clicks stay normal",
   "tip.scroll-off": "The scroll pad is off",
   "tray.quit": "Quit",
+  "tray.settings": "Settings",
   "tray.show": "Show keyboard",
   "tray.snip": "Screen snip",
   "tray.voice": "Dictation",
@@ -279,6 +289,7 @@ var texts = {
   "window.notice": "KeyXtend notice",
   "window.outline": "Scroll outline",
   "window.pointer": "Pointer helper",
+  "window.settings": "KeyXtend settings",
   "window.shadow": "KeyXtend window shadow",
   "window.snip-ask": "KeyXtend snip question",
   "window.snip-bar": "KeyXtend capture bar",
@@ -323,6 +334,7 @@ var more = [
 ];
 var assist = {
   "area": null,
+  "badge": true,
   "burst": null,
   "grab": "off",
   "live": false,

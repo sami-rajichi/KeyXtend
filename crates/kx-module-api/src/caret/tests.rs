@@ -25,6 +25,14 @@ fn a_letter_and_its_marks_count_once_and_hidden_marks_not_at_all() {
 }
 
 #[test]
+fn harakat_shadda_and_the_superscript_alef_add_no_letter() {
+    assert_eq!(graphemes("عَرَب"), 3, "two fathas");
+    assert_eq!(graphemes("محمّد"), 4, "a shadda");
+    assert_eq!(graphemes("هٰذا"), 3, "a superscript alef");
+    assert_eq!(graphemes("مُحَمَّدٌ"), 4, "shadda with a fatha, and tanwin");
+}
+
+#[test]
 fn a_step_takes_a_base_letter_and_its_harakat_as_one() {
     assert_eq!(on(BEH_FATHA_TEH, 0), BEH_FATHA);
     assert_eq!(on(BEH_FATHA_TEH, BEH_FATHA), BEH_FATHA_TEH.len());

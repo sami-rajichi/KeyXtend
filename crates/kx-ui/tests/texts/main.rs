@@ -17,21 +17,35 @@ mod files;
 mod fill;
 mod filled;
 mod fillview;
+mod hosts;
 mod lanes;
 mod lights;
 mod markup;
+#[path = "../shared/pages.rs"]
+mod pages;
 mod pictures;
 mod plugin;
 mod plural;
 mod qml;
+#[path = "../shared/rule.rs"]
+mod rule;
 mod sel;
 mod selview;
+mod setnotes;
+mod settings;
+mod settingscards;
+mod settingslists;
+mod settingsparts;
+mod settingstranslate;
+mod settingsview;
 mod snip;
 mod snipedit;
 mod snipedits;
 mod snipframes;
 mod snipview;
 mod snipwords;
+mod space;
+mod speaks;
 #[path = "../shared/suggest.rs"]
 mod suggest;
 mod sync;
@@ -42,6 +56,7 @@ mod voiceview;
 mod windows;
 mod words;
 
+use kx_module_api::HostOs;
 use kx_ui::{I18n, LANGS};
 use std::path::Path;
 
@@ -77,14 +92,17 @@ fn keyboard_defaults() -> toml::Table {
     toml::from_str(&text).expect("the keyboard defaults parse")
 }
 
-/// The texts of every shipped language.
+/// The texts of every shipped language, on Windows.
 fn all() -> impl Iterator<Item = I18n> {
-    LANGS.iter().map(I18n::new)
+    LANGS.iter().map(|l| I18n::new(l, HostOs::Windows))
 }
 
 /// The texts of shipped language `tag`.
 fn lang(tag: &str) -> I18n {
-    I18n::new(kx_ui::find(tag).expect("a shipped language"))
+    I18n::new(
+        kx_ui::find(tag).expect("a shipped language"),
+        HostOs::Windows,
+    )
 }
 
 /// `names` as a notice list.

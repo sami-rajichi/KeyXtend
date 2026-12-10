@@ -1,4 +1,4 @@
-//! Where a row's requests go (ADR-0047 decision 6, ruling 2026-11-17): the row's own address on its own host, or the
+//! Where a row's requests go (ADR-0047 decision 6): the row's own address on its own host, or the
 //! address the user types, an HTTPS host name under the row's domain when it names one. The key's test goes to the
 //! same host, as `speech-net` sees one address only.
 

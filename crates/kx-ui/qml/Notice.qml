@@ -1,6 +1,7 @@
 // The notice banner above the keyboard (mock-up .toast, with the panel's .btn buttons): one notice at a time, with Try
-// again when the app can restart what failed, and OK, or Yes and No when it asks; it counts the notices still waiting.
-// It never takes focus.
+// again when the app can restart what failed, and OK, or Yes and No when it asks; a question that offers its asker's
+// list shows each pick in Yes's place, on a line under the words. It counts the notices still waiting, and never takes
+// focus.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -16,7 +17,8 @@ Window {
     required property real widest
     required property var spot
 
-    // The notice shown, then those waiting: `{id, text, retry, ask}` each, `ask` being `{yes, no}` texts or null.
+    // The notice shown, then those waiting: `{id, text, retry, ask}` each, `ask` being `{yes, no, picks}` or null, and
+    // each pick `{value, name}`.
     property var queue: []
 
     // The banner shows (true) or hides (false); its shadow follows.
@@ -28,6 +30,9 @@ Window {
     readonly property alias body: body
     readonly property var shown: queue.length > 0 ? queue[0] : null
     readonly property var ask: shown && shown.ask ? shown.ask : null
+    // The picks that stand in for Yes; they take a line of their own under the words.
+    readonly property var picks: ask && ask.picks ? ask.picks : []
+    readonly property bool listed: picks.length > 0
     // Read again when the texts change, as `res` does.
     readonly property string more: queue.length > 1 && res ? ui.moreText(queue.length - 1) : ""
     readonly property var sh: lk.shape.notice
@@ -35,17 +40,27 @@ Window {
     readonly property real radius: lk.look.window_radius_px * sh.radius_share
     readonly property real side: sh.pad_px[1] * s
     readonly property real gap: sh.gap_px * s
-    // What the icon, the buttons, the padding and the gaps take; the words get the rest, up to the widest width.
-    readonly property real fixed: 2 * side + icon.width + buttons.width + 2 * gap
+    // What the icon, the buttons beside the words, the padding and the gaps take; the words get the rest, up to the
+    // widest width.
+    readonly property real fixed: 2 * side + icon.width + gap + (listed ? 0 : buttons.width + gap)
     readonly property real wordsW: Math.max(0, Math.min(Math.ceil(Math.max(msgSize.advanceWidth, moreSize.advanceWidth)), widest - fixed))
+    // The words' line, and what the picks' lines add under it.
+    readonly property real top: Math.max(words.height, icon.height, listed ? 0 : buttons.height)
+    readonly property real under: listed ? gap + buttons.height : 0
+    // The buttons on one line, summed as the positioner sums them (each width, then a gap, the last width alone) and
+    // over the ones it places (shown, with a size), so a line that fits never wraps by rounding.
+    readonly property real line: {
+        const shown = Array.from(buttons.children).filter(b => b.visible && b.width > 0 && b.height > 0);
+        return shown.reduce((w, b, i) => (i > 0 ? w + gap : w) + b.width, 0);
+    }
 
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
     title: res.tr("window.notice")
     color: "transparent"
     visible: false
     // Whole units up, as a window's size is whole.
-    width: rescale.keep(Math.ceil(fixed + wordsW))
-    height: rescale.keep(Math.ceil(Math.max(words.height, buttons.height, icon.height) + 2 * sh.pad_px[0] * s))
+    width: rescale.keep(Math.ceil(Math.max(fixed + wordsW, listed ? buttons.width + 2 * side : 0)))
+    height: rescale.keep(Math.ceil(top + under + 2 * sh.pad_px[0] * s))
 
     // Keeps the size above across display scale changes, and the place over the keyboard on a new scale.
     Rescale {
@@ -127,6 +142,17 @@ Window {
             ui.retry(shown.id);
         else
             ui.dismiss(shown.id);
+        next();
+    }
+    // Answers the shown question with `value`, one of its picks, which stands in for Yes.
+    function pick(value) {
+        if (!shown)
+            return;
+        ui.pick(shown.id, value);
+        next();
+    }
+    // The shown notice is done: the next one shows in its place, or the banner hides.
+    function next() {
         queue = queue.slice(1);
         if (shown) {
             Qt.callLater(place);
@@ -168,6 +194,7 @@ Window {
             anchors.left: parent.left
             anchors.leftMargin: note.side
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -note.under / 2
             icon: note.lk.icons.notice.icon
             base: note.res.icons
             ext: note.res.ext
@@ -179,6 +206,7 @@ Window {
             anchors.left: icon.right
             anchors.leftMargin: note.gap
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -note.under / 2
             width: note.wordsW
             Label {
                 id: msg
@@ -200,67 +228,49 @@ Window {
                 color: note.p.pop_muted
             }
         }
-        Row {
+        // One line beside the words; a question's picks wrap within the widest width rather than widen the banner.
+        Flow {
             id: buttons
+            width: note.listed ? Math.min(note.line, note.widest - 2 * note.side) : undefined
             anchors.right: parent.right
             anchors.rightMargin: note.side
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: note.listed ? (note.top + note.gap) / 2 : 0
             spacing: note.gap
-            // Yes or Try again, then No or OK.
+            // Each pick in Yes's place, each by its own name; Yes or Try again; then No or OK.
+            Repeater {
+                model: note.picks
+                delegate: NoticeButton {
+                    required property var modelData
+                    lk: note.lk
+                    res: note.res
+                    s: note.s
+                    text: modelData.name
+                    main: true
+                    onClicked: note.pick(modelData.value)
+                }
+            }
             NoticeButton {
                 id: first
-                visible: !!note.ask || (!!note.shown && note.shown.retry)
+                lk: note.lk
+                res: note.res
+                s: note.s
+                visible: !note.listed && (!!note.ask || (!!note.shown && note.shown.retry))
                 text: note.ask ? note.ask.yes : note.res.tr("button.retry")
                 main: true
                 onClicked: note.answer(true)
             }
             NoticeButton {
+                lk: note.lk
+                res: note.res
+                s: note.s
                 text: note.ask ? note.ask.no : note.res.tr("button.ok")
-                main: !first.visible
+                main: !first.visible && !note.listed
                 onClicked: note.answer(false)
             }
         }
         PressWatch {
             onTouched: note.touched()
-        }
-    }
-
-    // A banner button (mock-up .btn): the main one is ink on the panel, the other a ghost on the hover tint.
-    component NoticeButton: Rectangle {
-        id: b
-        required property string text
-        property bool main: false
-        signal clicked
-        readonly property color ink: main ? note.p.pop_bg : note.lk.sel_ink
-        width: label.implicitWidth + 2 * note.sh.button_pad_px[1] * note.s
-        height: label.implicitHeight + 2 * note.sh.button_pad_px[0] * note.s
-        radius: note.sh.button_radius_px * note.s
-        color: main ? note.p.pop_ink : note.p.pop_hover
-        Accessible.role: Accessible.Button
-        Accessible.name: text
-        Accessible.onPressAction: b.clicked()
-        Hover {
-            lk: note.lk
-            radius: b.radius
-            visible: area.containsMouse
-        }
-        Label {
-            id: label
-            anchors.centerIn: parent
-            text: b.text
-            font.family: note.res.fam.ui
-            font.pixelSize: note.sh.button_px * note.s
-            font.weight: note.sh.button_weight
-            color: b.ink
-        }
-        // It acts at let-go, wherever the pointer went (ADR-0024).
-        Act {
-            id: area
-            anchors.fill: parent
-            hoverEnabled: true
-            // The second click of a double click answers nothing, so a shaky click never skips the next notice.
-            doubles: false
-            onActed: b.clicked()
         }
     }
 

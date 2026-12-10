@@ -15,6 +15,7 @@ pub static MANIFEST: Manifest = Manifest {
     provides: &[],
     capabilities: &[Capability::Scroll],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]

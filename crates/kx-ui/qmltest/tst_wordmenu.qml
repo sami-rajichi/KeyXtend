@@ -45,7 +45,7 @@ Item {
             const w = createTemporaryObject(winC, root, { ui: ui, keyboard: createTemporaryObject(kbC, root) });
             Pointer.through([w]);
             w.visible = true;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             return w;
         }
         // The shown controls under `item` with UI Automation id `id`.
@@ -168,7 +168,7 @@ Item {
             const w = win(Words.lanes.locked);
             w.ui.lang = Ar.lang;
             w.ui.texts = Ar.texts;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             const note = keyed(w.contentItem, "words.locked");
             const text = Board.all(note, o => o.font !== undefined)[0];
             compare([note.Accessible.name, text.text], [Ar.texts["chip.locked"], Ar.texts["chip.locked"]]);

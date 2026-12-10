@@ -52,7 +52,7 @@ Item {
         function pad(lk, s, state, parent) {
             const box = Object.assign({ x: 10, y: 10, w: 120 * s, h: 120 * s, name: Face.board.dpad.name }, { dim: false, tip: null, dir: null, fast: false }, state || {});
             const p = createTemporaryObject(padC, parent || root, { box: box, lk: lk, res: Board.resOf(lk, En), s: s });
-            waitForRendering(p);
+            verify(waitForPolish(p.Window.window), "laid out");
             return p;
         }
         // Arrow `id`'s turned shape or Stop, the item readers and voice control find for it, its icon and its pointer area.
@@ -152,9 +152,9 @@ Item {
             }
         }
 
-        // In high contrast an unlit dot is faded as Cycle's are, since a hollow ring that small reads as filled; kx-theme
-        // keeps it 3:1 from a lit one.
-        function test_in_high_contrast_an_unlit_dot_is_faded_as_cycles_are() {
+        // In high contrast Cycle's and Next's lit dot is Highlight and their unlit ones ButtonText, but Stop's disc is
+        // Highlight, so its unlit dot stays faded there; kx-theme keeps it 3:1 from a lit one.
+        function test_in_high_contrast_an_unlit_dot_is_faded_on_stops_highlight_disc() {
             for (const s of [Face.sizeMin, 1]) {
                 const p = pad(NC.lk, s, { dir: "up" }), stop = arrow(p, "stop"), d = NC.lk.dpad;
                 tryCompare(stop, "scale", 1, 2000);
@@ -268,6 +268,7 @@ Item {
             mouseMove(root, root.width - 1, root.height - 1);
             win.visible = true;
             tryVerify(() => p.shown, 2000);
+            // A drawn frame: Qt looks at the hover again after a frame, which must tell nothing here.
             waitForRendering(p);
             wait(0);
             compare(told, [true, false], "the pointer is elsewhere");

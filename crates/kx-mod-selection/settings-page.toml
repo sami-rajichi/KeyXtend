@@ -1,0 +1,57 @@
+# The [selection] rows of the Settings window (ADR-0063, design "Sections and rows"): the Selection helper.
+# Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and key.
+
+[[rows]]
+key = "on"
+kind = "switch"
+section = "selection"
+order = 10
+
+# The Copy, Cut, Paste and Translate keycaps, on one row.
+[[rows]]
+key = "keys"
+kind = "toggles"
+section = "selection"
+order = 20
+keys = ["copy", "cut", "paste", "translate"]
+under = "on"
+
+[[rows]]
+key = "caret_paste"
+kind = "switch"
+section = "selection"
+order = 30
+under = "on"
+
+[[rows]]
+key = "caret_s"
+kind = "number"
+section = "selection"
+order = 40
+unit = "seconds"
+step = 1
+under = "caret_paste"
+
+[[rows]]
+key = "minimised"
+kind = "switch"
+section = "selection"
+order = 50
+under = "on"
+
+[[rows]]
+key = "translate_to"
+kind = "page"
+section = "selection"
+order = 60
+opens = "translate"
+under = "on"
+
+# The sites come from sites.toml, never listed here.
+[[rows]]
+key = "translate_site"
+kind = "choice"
+section = "selection"
+order = 70
+choices_from = "sites"
+under = "on"

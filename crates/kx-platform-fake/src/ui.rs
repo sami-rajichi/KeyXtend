@@ -4,7 +4,8 @@ use crate::lock;
 use kx_module_api::ports::{Point, Rect, Screen};
 use kx_platform::ui::{Backdrop, BackdropKind, FocusToken, Screens, UiError, Watched, WindowGuard};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::Duration;
 
 /// Screens with work areas and a pointer the test sets.
 #[derive(Debug, Default)]
@@ -75,10 +76,12 @@ pub enum GuardCall {
     MarkPages(String),
     /// `shield(title, on)`.
     Shield(String, bool),
-    /// `remember`, with the token it gave.
-    Remember(FocusToken),
-    /// `give_back(token)`.
-    GiveBack(FocusToken),
+    /// `last_front`, with its answer.
+    LastFront(Option<FocusToken>),
+    /// `give_back(keep)`, with the last front window it gave the focus to then.
+    GiveBack(Option<String>, Option<FocusToken>),
+    /// `cap_lifts(max, window)`.
+    CapLifts(u32, Duration),
 }
 
 /// A window guard that records every call, refused or not; `guard_own` reports the count the test chose.
@@ -94,7 +97,8 @@ pub struct FakeWindowGuard {
     /// The titles shielded now, the latest last.
     shields: Mutex<Vec<String>>,
     calls: Mutex<Vec<GuardCall>>,
-    last: AtomicU64,
+    /// What `last_front` answers.
+    front: Mutex<Option<FocusToken>>,
 }
 
 impl FakeWindowGuard {
@@ -105,6 +109,11 @@ impl FakeWindowGuard {
             count: AtomicUsize::new(count),
             ..Self::default()
         }
+    }
+
+    /// Makes later `last_front` calls answer `front`, as when the user moves to another app or it closes.
+    pub fn set_last_front(&self, front: Option<FocusToken>) {
+        *lock(&self.front) = front;
     }
 
     /// Sets how many windows later `guard_own` calls report.
@@ -225,14 +234,20 @@ impl WindowGuard for FakeWindowGuard {
         Ok(())
     }
 
-    fn remember(&self) -> FocusToken {
-        let token = FocusToken::new(self.last.fetch_add(1, Ordering::SeqCst) + 1);
-        lock(&self.calls).push(GuardCall::Remember(token));
-        token
+    fn last_front(&self) -> Option<FocusToken> {
+        let front = *lock(&self.front);
+        lock(&self.calls).push(GuardCall::LastFront(front));
+        front
     }
 
-    fn give_back(&self, token: FocusToken) {
-        lock(&self.calls).push(GuardCall::GiveBack(token));
+    fn give_back(&self, keep: Option<&str>) {
+        let to = *lock(&self.front);
+        let call = GuardCall::GiveBack(keep.map(str::to_owned), to);
+        lock(&self.calls).push(call);
+    }
+
+    fn cap_lifts(&self, max: u32, window: Duration) {
+        lock(&self.calls).push(GuardCall::CapLifts(max, window));
     }
 }
 

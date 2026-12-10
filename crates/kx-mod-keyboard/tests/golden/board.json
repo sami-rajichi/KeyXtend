@@ -1199,7 +1199,7 @@
       "dim": false,
       "dots": false,
       "h": 31.0,
-      "icon": "keys.win",
+      "icon": "system_key.windows",
       "icon_only": false,
       "id": "win",
       "kind": "mod",
@@ -1496,7 +1496,7 @@
     },
     {
       "checkable": false,
-      "dim": true,
+      "dim": false,
       "dots": false,
       "h": 31.0,
       "icon": "keys.settings",
@@ -1509,7 +1509,7 @@
       "row": 4,
       "side": true,
       "steps": [],
-      "tip": "tip.later",
+      "tip": null,
       "w": 40.26,
       "x": 583.26,
       "y": 158.0

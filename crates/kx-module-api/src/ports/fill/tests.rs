@@ -45,9 +45,10 @@ fn row<E: Event>() -> (&'static str, Option<Capability>) {
 }
 
 /// Quick-fill's events, in the order `events_have_their_names` checks.
-fn fills() -> [(&'static str, Option<Capability>); 13] {
+fn fills() -> [(&'static str, Option<Capability>); 14] {
     [
         row::<FillOpen>(),
+        row::<FillBackup>(),
         row::<FillClose>(),
         row::<FillAsk>(),
         row::<FillLive>(),
@@ -134,6 +135,7 @@ fn clips() -> [&'static str; 12] {
 fn events_have_their_names() {
     let want = [
         "fill-open",
+        "fill-backup",
         "fill-close",
         "fill-ask",
         "fill-live",
@@ -151,11 +153,12 @@ fn events_have_their_names() {
 }
 
 #[test]
-fn every_event_needs_vault_but_the_open_toggle_the_close_and_the_ask() {
+fn every_event_needs_vault_but_the_open_toggle_the_backup_ask_the_close_and_the_ask() {
     let want = [
-        None, None, None, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT,
+        None, None, None, None, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT, VAULT,
+        VAULT,
     ];
-    assert_eq!(fills().map(|r| r.1), want, "these three carry nothing");
+    assert_eq!(fills().map(|r| r.1), want, "these four carry nothing");
 }
 
 #[test]

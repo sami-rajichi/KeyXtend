@@ -1,5 +1,5 @@
-//! The look: the look view JSON, following the system look, the theme button, the light or dark switch, backdrops and
-//! the accent, which the drawn check measures on the face's own board row.
+//! The look: the look view JSON, following the system look, the debug churn's theme step, the light or dark switch,
+//! backdrops and the accent, which the drawn check measures on the face's own board row.
 
 use crate::Rig;
 use kx_module_api::WriteError;
@@ -47,7 +47,7 @@ fn the_watch_follows_the_system_until_it_drops() {
 }
 
 #[test]
-fn the_theme_button_cycles_every_theme_in_order_and_saves_it() {
+fn the_theme_step_cycles_every_theme_in_order_and_saves_it() {
     let (rig, _face, host) = Rig::with_face();
     let ids: Vec<String> = Themes::shipped()
         .unwrap()
@@ -109,6 +109,53 @@ fn a_backdrop_is_tried_only_when_chosen_and_a_refusal_leaves_the_plate_solid() {
     );
     rig.backdrop.set_error(Some(UiError::Refused(1)));
     assert!(!rig.hub.backdrop("kb"));
+}
+
+#[test]
+fn switching_from_a_material_to_none_clears_it_once() {
+    let (rig, face, mut host) = Rig::with_face();
+    let mut s = UiSettings::from_defaults().unwrap();
+    s.backdrop = Backdrop::Mica;
+    rig.hub.attach(s.clone(), face.clone(), host.handle());
+    assert!(rig.hub.backdrop("kb"));
+    s.backdrop = Backdrop::None;
+    rig.hub.attach(s, face, host.handle());
+    assert!(!rig.hub.backdrop("kb"), "a solid plate");
+    assert!(!rig.hub.backdrop("kb"));
+    assert!(!rig.hub.backdrop("list"), "a window never given one");
+    let none = ("kb".into(), BackdropKind::None, false);
+    assert_eq!(
+        rig.backdrop.applied(),
+        [("kb".into(), BackdropKind::Mica, false), none]
+    );
+}
+
+/// Review M5: the keyboard window's title follows its language, so a None after a rename still clears the material,
+/// asking for the window by its new title and the old one, then nothing more.
+#[test]
+fn a_window_renamed_after_its_material_still_loses_it_at_none() {
+    let (rig, face, mut host) = Rig::with_face();
+    let mut s = UiSettings::from_defaults().unwrap();
+    s.backdrop = Backdrop::Mica;
+    rig.hub.attach(s.clone(), face.clone(), host.handle());
+    assert!(rig.hub.backdrop("keyboard"));
+    s.backdrop = Backdrop::None;
+    rig.hub.attach(s, face, host.handle());
+    assert!(!rig.hub.backdrop("clavier"), "a solid plate");
+    assert!(!rig.hub.backdrop("clavier"));
+    let none = |t: &str| (t.into(), BackdropKind::None, false);
+    let mica = ("keyboard".into(), BackdropKind::Mica, false);
+    assert_eq!(
+        rig.backdrop.applied(),
+        [mica, none("clavier"), none("keyboard")]
+    );
+}
+
+#[test]
+fn the_default_theme_is_a_shipped_one() {
+    let theme = UiSettings::from_defaults().unwrap().theme;
+    let t = Themes::shipped().unwrap();
+    assert!(t.find(&theme).is_some(), "{theme}");
 }
 
 /// A Windows teal accent as the system gives it, which Native takes in light mode.

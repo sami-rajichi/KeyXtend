@@ -10,6 +10,7 @@ use kx_kernel::log::LOG_LEVELS;
 use kx_kernel::{KernelError, Phase};
 use kx_module_api::ModuleState::{Active, Failed, Pending};
 use kx_module_api::{ModuleId, ServiceKey};
+use kx_settings::FILE_HEADER;
 use std::fs;
 use toml::Value;
 
@@ -119,6 +120,9 @@ fn stopping_after_a_load_saves_its_repairs_and_starts_nothing() {
     rig.add(sample(B).settings(&LEVEL_SPEC));
     rig.kernel.load().unwrap();
     rig.kernel.stop_all();
-    assert_eq!(fs::read_to_string(rig.files().settings).unwrap(), "");
+    assert_eq!(
+        fs::read_to_string(rig.files().settings).unwrap(),
+        FILE_HEADER
+    );
     assert_eq!(rig.log.all(), [], "nothing started or stopped");
 }

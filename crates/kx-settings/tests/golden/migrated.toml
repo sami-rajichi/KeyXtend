@@ -1,3 +1,4 @@
+# A value out of its range is put back to its default.
 theme = "dark"
 
 [hold]

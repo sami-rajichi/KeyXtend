@@ -24,6 +24,10 @@ pub struct ChipsShape {
     pub icon_gap_px: f32,
     /// Gap between the selected line and the strip at size 1; `gap` grows it with the keyboard.
     pub gap_px: f32,
+    /// Translate's badge naming its target: height, padding at the sides, text size and reach past the cap's corner.
+    pub badge_px: [f32; 4],
+    /// The badge's text weight.
+    pub badge_weight: u16,
 }
 
 impl ChipsShape {
@@ -180,6 +184,8 @@ pub struct NoticeShape {
     pub button_px: f32,
     /// Button text weight.
     pub button_weight: u16,
+    /// The most answers a question takes from its asker's list, beside Later.
+    pub picks: u8,
 }
 
 /// The tray menu (mock-up `.ctx`); it does not grow with the keyboard.

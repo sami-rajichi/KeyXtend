@@ -1,15 +1,19 @@
-//! Translate: the one consent question, the one read at a click after a yes, and the page opened off the actor.
+//! Translate: the one consent question, with the user's languages while none is chosen, the one read at a click after
+//! a yes, and the page opened off the actor.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
 use kx_module_api::ports::{Link, SelChip, SelKind};
-use kx_module_api::{Mono, Notice, NoticeArg, NoticeAsk, Redacted, Secret, Zeroizing, args, keys};
-use toml::Value;
+use kx_module_api::{
+    Mono, Notice, NoticeAnswered, NoticeArg, NoticeAsk, Redacted, Secret, Zeroizing, args, keys,
+};
+use toml::{Table, Value};
 
 use super::{Actor, Asking, Job, Msg};
+use crate::langs::offered;
 use crate::manifest::ID;
-use crate::settings::{SelSettings, TRANSLATE_OK_KEY};
+use crate::settings::{SelSettings, TRANSLATE_OK_KEY, TRANSLATE_TO_KEY};
 use crate::strip::{Input, Pick};
 
 /// The boxes whose selection may be read.
@@ -26,10 +30,12 @@ enum Fetch {
 }
 
 impl Actor {
-    /// Translate on the strip of `round`: at once after the user's yes, else the one question, which a click while it
-    /// waits only points at the latest strip.
+    /// Translate on the strip of `round`: at once once a language is chosen and the user said yes, else the one
+    /// question, with the user's languages as its answers while none is chosen; a click while it waits only points at
+    /// the latest strip.
     pub(super) fn translate(&mut self, round: u32, pick: Pick) {
-        if self.settings.translate_ok {
+        let chosen = self.settings.target().is_some();
+        if chosen && self.settings.translate_ok {
             return self.go(round, pick);
         }
         let now = self.ports.clock.now();
@@ -44,8 +50,13 @@ impl Actor {
         let Some(site) = self.site else {
             return;
         };
+        let ask = if chosen {
+            &NoticeAsk::YES_LATER
+        } else {
+            &NoticeAsk::LANGS_LATER
+        };
         let mut notice = Notice {
-            ask: Some(&NoticeAsk::YES_LATER),
+            ask: Some(ask),
             ..Notice::about(keys::TRANSLATE_ASK, ID)
         };
         let name = NoticeArg::Text(site.name.clone());
@@ -59,31 +70,46 @@ impl Actor {
         });
     }
 
-    /// The user answered `notice`: only the question's own Yes within `consent_s` is saved, and it opens the page only
-    /// while the strip asked about still shows, as a moved or new selection gets a new round. A late Yes is told.
-    pub(super) fn answered(&mut self, notice: &Notice, yes: bool) {
-        let Some(asking) = self.asking.take_if(|a| a.notice == *notice) else {
+    /// The user answered: only the question's own Yes within `consent_s` counts, and the languages' question takes
+    /// only a code from the module's table, so its Yes without one ends it as Later does. A counted Yes is saved, with
+    /// the language picked, and opens the page only while the strip asked about still shows, as a moved or new
+    /// selection gets a new round; a late Yes is told.
+    pub(super) fn answered(&mut self, answer: &NoticeAnswered) {
+        let Some(asking) = self.asking.take_if(|a| a.notice == answer.notice) else {
             return;
         };
-        if !yes {
+        let picks = asking.notice.ask.is_some_and(|a| a.picks.is_some());
+        let picked = answer.pick.as_deref().filter(|_| picks);
+        let code = picked.and_then(offered).map(str::to_owned);
+        if !answer.yes || (picks && code.is_none()) {
             return;
         }
         if late(&asking, self.ports.clock.now(), &self.settings) {
             return self.say(keys::TRANSLATE_FAILED);
         }
-        let saved = self
-            .ports
-            .handle
-            .set(TRANSLATE_OK_KEY, Value::Boolean(true));
-        if let Err(error) = saved {
-            // The yes still holds for this run.
-            tracing::warn!(kind = error.kind(), "the translate consent was not saved");
-        }
-        self.settings.translate_ok = true;
+        self.agree(code);
         // Otherwise the strip asked about has gone, or another of its keycaps acts and ends it, so nothing opens.
         let free = !self.busy.iter().any(|b| b.round == asking.round);
         if free && self.strip.pick(asking.round, SelChip::Translate).is_some() {
             self.go(asking.round, asking.pick);
+        }
+    }
+
+    /// Saves the user's Yes, with the language `code` when one was picked, and follows both for this run.
+    fn agree(&mut self, code: Option<String>) {
+        let mut values = Table::from_iter([(TRANSLATE_OK_KEY.to_owned(), Value::Boolean(true))]);
+        if let Some(code) = &code {
+            values.insert(TRANSLATE_TO_KEY.to_owned(), Value::String(code.clone()));
+        }
+        if let Err(error) = self.ports.handle.set_all(values) {
+            // The yes and the language still hold for this run.
+            tracing::warn!(kind = error.kind(), "the translate consent was not saved");
+        }
+        self.settings.translate_ok = true;
+        if let Some(code) = code {
+            self.code = self.site.map(|s| s.target(&code)).unwrap_or_default();
+            self.strip.retarget(&code);
+            self.settings.translate_to = code;
         }
     }
 

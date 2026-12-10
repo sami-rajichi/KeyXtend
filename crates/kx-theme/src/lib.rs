@@ -28,29 +28,29 @@ pub use common::Common;
 pub use hc::{contrast_common, contrast_palette, hover_line};
 pub use icons::{
     BarIcons, ChipsIcons, ClipIcons, DpadIcons, FillIcons, Icons, LangIcons, LayerIcons,
-    NoticeIcons, PageIcons, SnipIcons, TrayIcons, VoiceIcons,
+    NoticeIcons, PageIcons, SettingsIcons, SettingsListIcons, SnipIcons, TrayIcons, VoiceIcons,
 };
-pub use look::{Cap, Dpad, DpadRefs, Gradient, Look};
+pub use look::{Cap, Dpad, DpadRefs, Gradient, Look, SettingsShadows};
 pub use mode::{Mode, ModeChoice, mode_for};
 pub use motion::{Amounts, CLIP_MOVES, FILL_MOVES, MOVES, Motion, Motions, SHOWS, Timed};
 pub use palette::{Palette, Shadow, Skirt};
 pub use rgba::Rgba;
 pub use ringmove::{RingAmounts, RingMotion};
-pub use shape::{ClipShape, FillShape, Shape, SnipShape, VoiceShape};
+pub use shape::{
+    ClipShape, FillShape, MiniFill, MiniKey, SettingsCards, SettingsControls, SettingsLangs,
+    SettingsLists, SettingsPage, SettingsPreview, SettingsShape, SettingsTiles, Shape, SnipShape,
+    VoiceShape,
+};
 pub use theme::Theme;
 pub use view::{LookChoice, LookView, look_view, reach};
 
 use thiserror::Error;
 
-/// Name of the shared sizes files, for errors.
-const SHAPE_FILE: &str = "shape.toml or snip.toml";
 /// Name of the motion file, for errors.
 const MOTION_FILE: &str = "motion.toml";
-/// Name of the icons files, for errors.
-const ICONS_FILE: &str = "icons.toml or snip_icons.toml";
 /// Name of the sounds file, for errors.
 const SOUNDS_FILE: &str = "sounds.toml";
-/// The themes' parts in `tokens/themes/`, named once: the shared colours, then each theme in the theme button's order.
+/// The themes' parts in `tokens/themes/`, named once: the shared colours, then each theme in its Settings card's order.
 macro_rules! theme_parts {
     ($($part:literal),+) => {
         /// The themes, their parts joined in order and compiled in, so the app reads nothing it draws from disk
@@ -65,18 +65,31 @@ macro_rules! theme_parts {
     };
 }
 theme_parts!("common", "native", "et66", "dolch");
-/// The shared sizes, compiled in: the keyboard's and panels', then Snip's.
-const SHAPE: &str = concat!(
-    include_str!("../tokens/shape.toml"),
-    include_str!("../tokens/snip.toml")
-);
+/// `a, b, c`: the files of a joined set, for its errors.
+macro_rules! listed {
+    ($last:literal) => {
+        $last
+    };
+    ($first:literal, $($rest:literal),+) => {
+        concat!($first, ", ", listed!($($rest),+))
+    };
+}
+/// A set of token files the loader joins in order, named once: the joined text compiled in, its files for errors, and
+/// for the tests each file's name and text.
+macro_rules! joined {
+    ($text:ident, $names:ident, $files:ident: $($file:literal),+) => {
+        const $text: &str = concat!($(include_str!(concat!("../tokens/", $file))),+);
+        const $names: &str = listed!($($file),+);
+        #[cfg(test)]
+        const $files: &[(&str, &str)] = &[$(($file, include_str!(concat!("../tokens/", $file)))),+];
+    };
+}
+// The shared sizes: the keyboard's, the panels', then Snip's and the Settings window's.
+joined!(SHAPE, SHAPE_FILE, SHAPE_FILES: "shape.toml", "panels.toml", "snip.toml", "settings.toml");
 /// The motion, compiled in.
 const MOTION: &str = include_str!("../tokens/motion.toml");
-/// The icon names, compiled in: the keyboard's and panels', then Snip's.
-const ICONS: &str = concat!(
-    include_str!("../tokens/icons.toml"),
-    include_str!("../tokens/snip_icons.toml")
-);
+// The icon names: the keyboard's, the panels', then Snip's and the Settings window's.
+joined!(ICONS, ICONS_FILE, ICONS_FILES: "icons.toml", "panels_icons.toml", "snip_icons.toml", "settings_icons.toml");
 /// The sound tokens' file, written once for `include_str!` and `SOUNDS_PATH`.
 macro_rules! sounds_path {
     () => {
@@ -101,7 +114,7 @@ pub struct ThemeError {
 /// Every theme, in file order, and the colours, sizes, motion and icons they share.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Themes {
-    /// The themes, in the order the theme button cycles them.
+    /// The themes, in the order Settings shows their cards and the debug churn steps them.
     pub list: Vec<Theme>,
     /// Shared colours.
     pub common: Common,
@@ -143,3 +156,6 @@ impl Themes {
         self.list.iter().find(|t| t.look.id == id)
     }
 }
+
+#[cfg(test)]
+mod tests;

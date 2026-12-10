@@ -56,6 +56,16 @@ fn the_defaults_validate_and_hold_the_agreed_values() {
 }
 
 #[test]
+fn the_side_block_shows_unless_switched_off() {
+    assert!(KeyboardSettings::from_defaults().unwrap().side);
+    assert_eq!(
+        validate_as::<KeyboardSettings>(&with("side", false)),
+        Ok(())
+    );
+    assert!(unparsed(&with("side", "hidden")));
+}
+
+#[test]
 fn each_choice_takes_only_its_names() {
     assert!(!invalid(&with("modifiers", "stay")) && !unparsed(&with("modifiers", "stay")));
     for (key, good) in [
@@ -258,5 +268,6 @@ fn the_saved_place_holds_only_once_placed() {
 mod cap;
 mod gap;
 mod late;
+mod page;
 mod pages;
 mod repeat;

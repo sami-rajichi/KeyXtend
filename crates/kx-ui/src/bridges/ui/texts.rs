@@ -3,7 +3,8 @@
 
 use super::qobject;
 use crate::bridges::qs;
-use crate::hub::{Hub, NULL};
+use crate::hub::{Hub, NULL, json};
+use crate::i18n::SpaceView;
 use cxx_qt_lib::QString;
 use kx_module_api::ports::KeyName;
 
@@ -28,11 +29,14 @@ impl qobject::Ui {
     }
 
     pub(super) fn space(&self, parts: &QString) -> QString {
-        let Ok(parts) = serde_json::from_str::<Vec<String>>(&parts.to_string()) else {
-            tracing::warn!("QML sent space bar parts that do not read");
-            return QString::default();
-        };
+        let parts = parts_of(&parts.to_string());
         qs(&self.with(String::new(), |h| h.i18n().space(&parts)))
+    }
+
+    pub(super) fn space_view(&self, parts: &QString) -> QString {
+        let parts = parts_of(&parts.to_string());
+        let none = json(&SpaceView::default());
+        qs(&self.with(none, |h| json(&h.i18n().space_view(&parts))))
     }
 
     pub(super) fn more_text(&self, n: i32) -> QString {
@@ -63,6 +67,14 @@ impl qobject::Ui {
     }
 }
 
+/// The space bar's parts from QML's JSON `json`; none when it does not read.
+fn parts_of(json: &str) -> Vec<String> {
+    serde_json::from_str(json).unwrap_or_else(|_| {
+        tracing::warn!("QML sent space bar parts that do not read");
+        Vec::new()
+    })
+}
+
 /// A shortcut's steps from QML's JSON `json`; none when it does not read, as a key name of a bad form or length.
 fn steps_of(json: &str) -> Vec<Vec<KeyName>> {
     let steps = serde_json::from_str::<Vec<Vec<KeyName>>>(json);
@@ -80,6 +92,14 @@ mod tests {
     /// `names` as key names.
     fn step(names: &[&str]) -> Vec<KeyName> {
         names.iter().map(|n| KeyName::new(n).unwrap()).collect()
+    }
+
+    #[test]
+    fn space_bar_parts_read_from_qmls_json_and_bad_ones_give_none() {
+        assert_eq!(parts_of(r#"["English", "US"]"#), ["English", "US"]);
+        for bad in ["oops", "", "[1]", r#"{"a": "b"}"#] {
+            assert!(parts_of(bad).is_empty(), "{bad}");
+        }
     }
 
     #[test]

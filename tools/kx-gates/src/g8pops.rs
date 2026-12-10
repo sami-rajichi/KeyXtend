@@ -1,6 +1,6 @@
-//! One round of G8's churn: key tips, the language list in the List design, the bubble, a full theme cycle and a
-//! scroll (`g8scroll`). It moves the real pointer but never clicks, presses buttons by UI Automation and counts what
-//! showed.
+//! One round of G8's churn: key tips, the language list in the List design, the bubble, a full theme cycle in Settings
+//! (`setlook`) and a scroll (`g8scroll`). It moves the real pointer but never clicks, presses buttons by UI Automation
+//! and counts what showed.
 #![cfg(windows)]
 
 use std::collections::HashSet;
@@ -10,7 +10,6 @@ use kx_mod_keyboard::langkey::lone;
 use kx_mod_keyboard::{LangKey, Role};
 use kx_module_api::ports::LayoutSource;
 use kx_platform_windows::WinLayouts;
-use kx_theme::Themes;
 use windows::Win32::Foundation::{HWND, POINT};
 
 use crate::apps::Ctx;
@@ -20,11 +19,10 @@ use crate::g8steps::Step;
 use crate::g8tips::{self, Hover, Keys};
 use crate::keymap::Reader;
 use crate::product::{self, Keyboard};
+use crate::setlook::{self, Route};
 use crate::win::{self, sleep_ms};
 use crate::{board, g8ui, mouse, uilook};
 
-/// What a round that broke off mid-cycle leaves, for its error.
-const THEME_LEFT: &str = "the theme may differ now: press the theme button to bring yours back";
 /// Why the list step is skipped: only the List design has a list.
 const NOT_LIST: &str = "the language key is not the List design, so the list step was skipped";
 /// Why the list step is skipped: with one layout the key opens nothing.
@@ -50,8 +48,8 @@ pub struct Plan {
     pub lang: Option<String>,
     /// Why the list step is skipped, when it is.
     pub skip: Option<&'static str>,
-    /// Theme button presses that bring the theme back: one per shipped theme.
-    themes: usize,
+    /// The theme cards each cycle picks in Settings: one per shipped theme, the owner's last.
+    cards: Vec<String>,
     /// The owner's theme, which each cycle must end on.
     theme: String,
     /// The keyboard's window, which hides while the bubble shows.
@@ -89,7 +87,6 @@ pub fn plan(ctx: &Ctx) -> Result<Plan, String> {
         .is_none()
         .then(|| board::id_of(Role::Lang))
         .transpose()?;
-    let themes = Themes::shipped().map_err(|e| format!("the shipped themes: {e}"))?;
     let look = uilook::running()?;
     Ok(Plan {
         tips,
@@ -99,7 +96,7 @@ pub fn plan(ctx: &Ctx) -> Result<Plan, String> {
         pid: win::owner(kb.hwnd).0,
         lang,
         skip,
-        themes: themes.list.len(),
+        cards: setlook::cycle(&setlook::themes()?, &look.theme)?,
         theme: look.theme,
         keyboard: kb.hwnd,
         hide: g9.put_away.clone(),
@@ -205,26 +202,26 @@ fn bubble(g: &G8, reader: &Reader, plan: &Plan, seen: &mut Seen) -> Result<(), S
     Ok(())
 }
 
-/// Nothing when a theme cycle that started on theme `was` ended on it, `now`; else why the churn stops.
-fn back_to(was: &str, now: &str) -> Result<(), String> {
-    if was == now {
-        Ok(())
-    } else {
-        Err(format!(
-            "a theme cycle from {was} ended on {now}, so {THEME_LEFT}"
-        ))
-    }
+/// What a round works with: the settings, the reader, the plan, the Settings route and the hold after it.
+pub struct Turn<'a> {
+    /// G8's settings.
+    pub g: &'a G8,
+    /// The UI Automation client that presses the buttons.
+    pub reader: &'a Reader,
+    /// What each round does.
+    pub plan: &'a Plan,
+    /// The Settings window's Look section.
+    pub route: &'a Route<'a>,
+    /// Brings the run's own window back to the front after Settings, which takes it, closes.
+    pub back: &'a dyn Fn() -> Result<(), String>,
 }
 
-/// Presses the theme button once per theme, then checks the running copy is back on the owner's theme.
-fn themes(g: &G8, reader: &Reader, plan: &Plan) -> Result<(), String> {
-    let n = plan.themes;
-    for i in 0..n {
-        let left = |e| format!("{e}; pressed {i} of {n} times, so {THEME_LEFT}");
-        product::invoke(reader, &g.churn_theme).map_err(left)?;
-        sleep_ms(g.churn_settle_ms);
-    }
-    back_to(&plan.theme, &uilook::running()?.theme)
+/// Picks each theme once in Settings, the owner's last; an error when a step failed or the owner's theme is not back.
+fn themes(t: &Turn) -> Result<(), String> {
+    let picked = t
+        .route
+        .pick(&t.plan.cards, &t.plan.theme, &mut || Ok(()), t.back);
+    picked.result()
 }
 
 /// Scrolls once with `scroller`, counting a pad that lit and an outline that showed.
@@ -235,14 +232,15 @@ fn scroll(scroller: &Scroller, seen: &mut Seen) -> Result<(), String> {
     Ok(())
 }
 
-/// One round: the tips, the list when the language key opens one, the bubble, a full theme cycle, and a scroll when
-/// there is a `scroller`; `after` runs after each step, as when it reads memory.
+/// One round with `t`: the tips, the list when the language key opens one, the bubble, a full theme cycle in Settings,
+/// and a scroll when there is a `scroller`; `after` runs after each step, as when it reads memory.
 pub fn round(
-    (g, reader, plan): (&G8, &Reader, &Plan),
+    t: &Turn,
     scroller: Option<&Scroller>,
     seen: &mut Seen,
     after: &mut dyn FnMut(Step) -> Result<(), String>,
 ) -> Result<(), String> {
+    let (g, reader, plan) = (t.g, t.reader, t.plan);
     hover(plan, seen)?;
     sleep_ms(g.churn_settle_ms);
     after(Step::Tips)?;
@@ -252,7 +250,7 @@ pub fn round(
     }
     bubble(g, reader, plan, seen)?;
     after(Step::Bubble)?;
-    themes(g, reader, plan)?;
+    themes(t)?;
     after(Step::Themes)?;
     if let Some(s) = scroller {
         scroll(s, seen)?;

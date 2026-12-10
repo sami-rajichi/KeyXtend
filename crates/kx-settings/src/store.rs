@@ -1,11 +1,12 @@
 //! The `Store`: every module's settings, read with repair, changed with checks, saved as changes only.
 
 use crate::file::{self, Loaded, Outcome, SaveError};
-use crate::names::{Files, VERSION_KEY};
+use crate::names::{FILE_HEADER, Files, VERSION_KEY};
 use crate::section::{self, Section};
 use kx_module_api::{ModuleId, Notice, SettingsError, SettingsSpec, keys};
 use serde::ser::{Serialize, SerializeMap, Serializer};
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Deref;
 use std::panic::{self, AssertUnwindSafe};
 use thiserror::Error;
 use toml::{Table, Value};
@@ -179,21 +180,35 @@ impl Store {
     /// # Errors
     /// `Unknown`, `Newer`, `Reserved`, `Panicked`, or the validator's `Settings` error; nothing changes then.
     pub fn set_all(&mut self, module: ModuleId, values: Table) -> Result<bool, StoreError> {
-        let section = self
-            .sections
-            .get_mut(&module)
-            .ok_or(StoreError::Unknown(module))?;
-        if section.newer.is_some() {
-            return Err(StoreError::Newer(module));
-        }
-        if values.contains_key(VERSION_KEY) {
-            return Err(StoreError::Reserved);
-        }
+        let section = self.sections.get_mut(&module);
+        let section = open(module, section, &values)?;
         // Nothing changes before the validator returns, so a panic leaves the section as it was.
-        let changed = panic::catch_unwind(AssertUnwindSafe(|| section.set_all(values)))
-            .map_err(|_| StoreError::Panicked(module))??;
+        let changed = guarded(module, || section.set_all(values))?;
         self.unsaved |= changed;
         Ok(changed)
+    }
+
+    /// Checks `values` as `set_all` would, and changes nothing.
+    ///
+    /// # Errors
+    /// As `set_all`.
+    pub fn check_all(&self, module: ModuleId, values: &Table) -> Result<(), StoreError> {
+        let section = open(module, self.sections.get(&module), values)?;
+        guarded(module, || section.next(values)).map(drop)
+    }
+
+    /// The module's defaults, which Reset writes back; `None` when the store does not hold it.
+    #[must_use]
+    pub fn defaults(&self, module: ModuleId) -> Option<&Table> {
+        self.sections.get(&module).map(Section::defaults)
+    }
+
+    /// True when the module's section comes from a newer version, so it cannot change.
+    #[must_use]
+    pub fn is_newer(&self, module: ModuleId) -> bool {
+        self.sections
+            .get(&module)
+            .is_some_and(|s| s.newer.is_some())
     }
 
     /// True when the file does not match the store yet, after a repair at load or a change.
@@ -203,7 +218,7 @@ impl Store {
         self.unsaved && !self.locked && self.files.is_some()
     }
 
-    /// The file text: each module's changes after its version, and every kept entry as it was.
+    /// The file text: the header line, each module's changes after its version, and every kept entry as it was.
     ///
     /// # Errors
     /// `Text` when TOML cannot represent a value.
@@ -221,7 +236,7 @@ impl Store {
             };
             doc.insert(id.as_str(), entry);
         }
-        Ok(toml::to_string(&doc)?)
+        Ok(format!("{FILE_HEADER}{}", toml::to_string(&doc)?))
     }
 
     /// Writes `to_text` to the settings file safely; a fresh store writes nothing and succeeds.
@@ -256,4 +271,29 @@ impl Store {
             }
         }
     }
+}
+
+/// `module`'s section when `values` may change it: held, not from a newer version, and without the version key.
+fn open<S: Deref<Target = Section>>(
+    module: ModuleId,
+    section: Option<S>,
+    values: &Table,
+) -> Result<S, StoreError> {
+    let section = section.ok_or(StoreError::Unknown(module))?;
+    if section.newer.is_some() {
+        return Err(StoreError::Newer(module));
+    }
+    if values.contains_key(VERSION_KEY) {
+        return Err(StoreError::Reserved);
+    }
+    Ok(section)
+}
+
+/// Runs `check`, which calls `module`'s settings code; a panic in it is `Panicked`.
+fn guarded<T>(
+    module: ModuleId,
+    check: impl FnOnce() -> Result<T, SettingsError>,
+) -> Result<T, StoreError> {
+    let run = panic::catch_unwind(AssertUnwindSafe(check));
+    Ok(run.map_err(|_| StoreError::Panicked(module))??)
 }

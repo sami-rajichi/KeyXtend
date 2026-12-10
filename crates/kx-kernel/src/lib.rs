@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bus;
+mod desk;
 mod grants;
 mod host;
 mod kernel;

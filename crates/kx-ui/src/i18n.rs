@@ -7,14 +7,22 @@ mod combo;
 mod compose;
 mod fill;
 pub mod keys;
+mod langs;
+mod lists;
+mod parts;
+mod settings;
+mod space;
 mod voice;
 
 pub use cloud::{Said, SaidPart};
 pub(crate) use compose::clean;
+pub use settings::{aside_key, line_key, row_key, spelled};
+pub use space::{SpacePiece, SpaceView};
 
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource};
 use fluent_langneg::{NegotiationStrategy, negotiate_languages};
+use kx_module_api::HostOs;
 use unic_langid::LanguageIdentifier;
 
 /// One language the UI speaks, with its Fluent files.
@@ -27,7 +35,8 @@ pub struct Lang {
     /// Its main Fluent file, compiled in.
     pub ftl: &'static str,
     /// Its feature files, the clipboard panel's, Quick-fill's, the selection strip's, voice typing's and its cloud
-    /// services', compiled in and loaded into the same texts.
+    /// services', Snip's, the Settings window's, its rows' and the languages' names, compiled in and loaded into the same
+    /// texts.
     pub extra: &'static [&'static str],
 }
 
@@ -52,6 +61,9 @@ pub static LANGS: [Lang; 3] = [
             include_str!("../i18n/voice/en.ftl"),
             include_str!("../i18n/cloud/en.ftl"),
             include_str!("../i18n/snip/en.ftl"),
+            include_str!("../i18n/settings/en.ftl"),
+            include_str!("../i18n/rows/en.ftl"),
+            include_str!("../i18n/langs/en.ftl"),
         ],
     },
     Lang {
@@ -65,6 +77,9 @@ pub static LANGS: [Lang; 3] = [
             include_str!("../i18n/voice/fr.ftl"),
             include_str!("../i18n/cloud/fr.ftl"),
             include_str!("../i18n/snip/fr.ftl"),
+            include_str!("../i18n/settings/fr.ftl"),
+            include_str!("../i18n/rows/fr.ftl"),
+            include_str!("../i18n/langs/fr.ftl"),
         ],
     },
     Lang {
@@ -78,6 +93,9 @@ pub static LANGS: [Lang; 3] = [
             include_str!("../i18n/voice/ar.ftl"),
             include_str!("../i18n/cloud/ar.ftl"),
             include_str!("../i18n/snip/ar.ftl"),
+            include_str!("../i18n/settings/ar.ftl"),
+            include_str!("../i18n/rows/ar.ftl"),
+            include_str!("../i18n/langs/ar.ftl"),
         ],
     },
 ];
@@ -89,7 +107,7 @@ pub const AUTO: &str = "auto";
 const DOT: char = '.';
 
 /// What separates a language tag's parts: BCP-47's hyphen, and the underscore some systems write.
-const TAG_SEPARATORS: [char; 2] = ['-', '_'];
+pub(crate) const TAG_SEPARATORS: [char; 2] = ['-', '_'];
 
 /// A language's texts, safe to share between threads.
 type Bundle = FluentBundle<FluentResource>;
@@ -167,13 +185,19 @@ fn bundle(lang: &Lang) -> Bundle {
     b
 }
 
-/// The first text of `key` among `bundles`, with `args`; Fluent marks a missing argument in the text itself.
-fn find_in(bundles: &[Bundle], key: &str, args: Option<&FluentArgs>) -> Option<String> {
+/// The first text of `key` among `bundles` on `host`, with `args`: in each bundle, an attribute's per-host text comes
+/// before its plain one, in `HostOs::look_up`'s order. Fluent marks a missing argument in the text.
+fn find_in(
+    bundles: &[Bundle],
+    host: HostOs,
+    key: &str,
+    args: Option<&FluentArgs>,
+) -> Option<String> {
     let (id, attr) = split(key);
     bundles.iter().find_map(|b| {
         let message = b.get_message(id)?;
         let pattern = match attr {
-            Some(name) => message.get_attribute(name)?.value(),
+            Some(name) => host.look_up(name, |n| message.get_attribute(n))?.value(),
             None => message.value()?,
         };
         let mut errors = Vec::new();
@@ -181,29 +205,32 @@ fn find_in(bundles: &[Bundle], key: &str, args: Option<&FluentArgs>) -> Option<S
     })
 }
 
-/// The texts of one language, with English behind it for any key it lacks.
+/// The texts of one language on one host, with English behind it for any key it lacks.
 pub struct I18n {
     /// The language shown.
     lang: &'static Lang,
+    /// The system whose per-host texts it reads.
+    host: HostOs,
     /// Its texts first, then the fallback's.
     bundles: Vec<Bundle>,
 }
 
 impl I18n {
-    /// The texts of `lang`, falling back to English.
+    /// The texts of `lang` on `host`, falling back to English.
     #[must_use]
-    pub fn new(lang: &'static Lang) -> Self {
-        Self::of(lang, &LANGS[0])
+    pub fn new(lang: &'static Lang, host: HostOs) -> Self {
+        Self::of(lang, &LANGS[0], host)
     }
 
-    /// The texts of `lang`, falling back to `fallback`.
-    fn of(lang: &'static Lang, fallback: &'static Lang) -> Self {
+    /// The texts of `lang` on `host`, falling back to `fallback`.
+    fn of(lang: &'static Lang, fallback: &'static Lang, host: HostOs) -> Self {
         let mut langs = vec![lang];
         if fallback.tag != lang.tag {
             langs.push(fallback);
         }
         Self {
             lang,
+            host,
             bundles: langs.into_iter().map(bundle).collect(),
         }
     }
@@ -214,10 +241,17 @@ impl I18n {
         self.lang
     }
 
+    /// The system whose per-host texts it reads.
+    #[must_use]
+    pub fn host(&self) -> HostOs {
+        self.host
+    }
+
     /// True when the language itself, without the fallback, has a text for `key`.
     #[must_use]
     pub fn has(&self, key: &str) -> bool {
-        find_in(self.bundles.get(..1).unwrap_or_default(), key, None).is_some()
+        let own = self.bundles.get(..1).unwrap_or_default();
+        find_in(own, self.host, key, None).is_some()
     }
 
     /// The text of `key`; a key no language has shows as itself.
@@ -229,12 +263,18 @@ impl I18n {
     /// The text of `id` in `group`, such as a module or theme name, or `id` itself when no language has it.
     #[must_use]
     pub fn name_of(&self, group: &str, id: &str) -> String {
-        find_in(&self.bundles, &join(group, id), None).unwrap_or_else(|| id.to_owned())
+        self.find(&join(group, id), None)
+            .unwrap_or_else(|| id.to_owned())
     }
 
     /// The text of `key` with `args`, or the key itself.
     fn format(&self, key: &str, args: Option<&FluentArgs>) -> String {
-        find_in(&self.bundles, key, args).unwrap_or_else(|| key.to_owned())
+        self.find(key, args).unwrap_or_else(|| key.to_owned())
+    }
+
+    /// The text of `key` with `args` on this host, if any language has it.
+    fn find(&self, key: &str, args: Option<&FluentArgs>) -> Option<String> {
+        find_in(&self.bundles, self.host, key, args)
     }
 }
 

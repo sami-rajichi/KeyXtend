@@ -1,7 +1,7 @@
 //! The device test's steps without a loss, each over the running app's windows.
 
 use crate::rebuild::watched;
-use crate::rig::{FIRST, GUARDED, Outcome, Rig, TRAY_AT, ticks, wait};
+use crate::rig::{FIRST, GUARDED, Outcome, QUIET, Rig, TRAY_AT, ticks, wait};
 use cxx::UniquePtr;
 use cxx_qt_lib::QGuiApplication;
 use kx_theme::Themes;
@@ -17,8 +17,6 @@ use tracing::Level;
 /// The themes the font step shows in turn: two with bundled fonts, then the one Windows draws, which loads none. The
 /// look steps switch between the first two.
 const THEMES: [&str; 3] = ["dolch", "et66", "native"];
-/// Ticks a step runs to see that nothing happened meanwhile: many frames long.
-const QUIET: usize = 10;
 /// What a font that did not load logs, and what each warning of a device that could not be shared holds.
 const NOT_LOADED: &str = "did not load";
 const GRAPHICS: &str = "graphics";

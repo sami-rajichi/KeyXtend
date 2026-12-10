@@ -69,6 +69,7 @@ fn an_odd_quick_fill_or_list_size_is_refused_by_name() {
             "fill.width_px",
         ),
         ("fill", "kind_rows = 2", "kind_rows = 0", "fill.kind_rows"),
+        ("notice", "picks = 4", "picks = 0", "notice.picks"),
         (
             "panel",
             "question_lines = 2",

@@ -4,6 +4,7 @@ import QtQuick
 import QtTest
 import "../qml"
 import "fixtures/face.js" as Face
+import "pointer.js" as Pointer
 
 Item {
     id: root
@@ -31,6 +32,7 @@ Item {
     }
 
     TestCase {
+        id: test
         name: "mode"
         when: windowShown
 
@@ -95,7 +97,7 @@ Item {
             const c = f.spots.physical(f.at.x + f.drawn.width / 2, f.at.y + f.drawn.height / 2);
             same(app.keyboard.bubbleFrom, { x: c.x, y: c.y }, "the bubble's corner is found from there");
             same(app.ui.mode, minimised);
-            waitForRendering(app.bubble.contentItem);
+            Pointer.sized(test, app.bubble);
             mouseClick(app.bubble.contentItem);
             verify(app.face.visible, "a click brings the keyboard");
         }

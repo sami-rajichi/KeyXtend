@@ -34,6 +34,7 @@ mod words;
 
 use kx_mod_keyboard::view::{BoardView, board_view, with_layer};
 use kx_mod_keyboard::{BoardSpec, KeyboardSettings, LangKey, Layer, SPEC};
+use kx_module_api::HostOs;
 use kx_module_api::ports::ShortcutId;
 use std::collections::HashSet;
 
@@ -46,12 +47,12 @@ fn designs() -> [LangKey; 3] {
     [LangKey::Carousel, LangKey::Cycle, LangKey::List].map(listed)
 }
 
-/// The shipped board at its default size, with the language key in `design`.
-fn board(design: LangKey) -> BoardView {
+/// The shipped board at its default size on `host`, with the language key in `design`.
+fn board(design: LangKey, host: HostOs) -> BoardView {
     let spec = BoardSpec::shipped().unwrap();
     let mut settings: KeyboardSettings = SPEC.defaults_as().unwrap();
     settings.lang_key = design;
-    board_view(&spec, &settings, settings.size)
+    board_view(&spec, &settings, settings.size, host)
 }
 
 /// The owner's shortcut pages, the default.
@@ -61,16 +62,24 @@ fn pages() -> Vec<Vec<ShortcutId>> {
         .shortcut_pages
 }
 
-/// The board with the language key in `design`: the layer hidden, then shown on each of its pages.
+/// The board on each system with the language key in `design`: the layer hidden, then shown on each of its pages.
 fn views(design: LangKey) -> Vec<BoardView> {
+    HostOs::ALL
+        .into_iter()
+        .flat_map(|host| hosted(design, host))
+        .collect()
+}
+
+/// The board on `host` with the language key in `design`, the layer hidden, then shown on each of its pages.
+fn hosted(design: LangKey, host: HostOs) -> Vec<BoardView> {
     let spec = BoardSpec::shipped().unwrap();
     let pages = pages();
     let known: HashSet<ShortcutId> = pages.iter().flatten().cloned().collect();
     let mut layer = Layer::new(spec.layer_grid(), &pages, &known);
-    let mut views = vec![board(design)];
+    let mut views = vec![board(design, host)];
     layer.toggle();
     for _ in &pages {
-        let mut view = board(design);
+        let mut view = board(design, host);
         with_layer(&mut view, &spec, &layer, &[]);
         views.push(view);
         layer.next_page();

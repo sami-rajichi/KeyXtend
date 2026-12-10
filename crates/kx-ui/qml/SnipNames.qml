@@ -40,6 +40,19 @@ QtObject {
             record: "record",
             edit: "edit"
         })
+    // The view's fields that show a window while no stage is up: the Snip panel, the close question and a note. A new
+    // one joins here, so its first view makes Snip's windows (SnipHost).
+    readonly property var showing: ["panel", "ask", "note"]
+
+    // Whether view `v` shows any of Snip's windows: a stage is up, a frozen screen shows, or a field of `showing` is set.
+    function shows(v) {
+        return !!v && (v.stage !== stages.idle || v.frozen.length > 0 || showing.some(f => !!v[f]));
+    }
+    // Whether view `v` lets Snip's windows go (SnipHost): none shows and no save waits on the system dialog (`low`).
+    function rests(v) {
+        return !shows(v) && !(v && v.low);
+    }
+
     // The editor's, question's and panel's ids by name: the hub's keys, then the ones the views add (`i18n::keys`), the
     // editor's own keys, the Capture page's rows, the steppers and why a key waits.
     readonly property var edit: ({

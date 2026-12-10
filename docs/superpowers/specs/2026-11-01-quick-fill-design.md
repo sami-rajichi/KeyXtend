@@ -4,9 +4,9 @@ Decided with the owner on 2026-11-01, from four mock-ups shown in the session. T
 
 ## Why
 
-- Many users keep passwords and personal details in a plain text note and type them by hand: slow with one finger, and unsafe.
+- Many users keep passwords and personal details in a plain text note and type them by hand: slow with an on-screen keyboard, and unsafe.
 - Quick-fill is a notebook of saved values. One click types a value at the caret, as the clipboard's Insert does.
-- The notebook must survive a broken, lost or wiped laptop, without handing readable data to a cloud company, and without steps that tire a one-finger user.
+- The notebook must survive a broken, lost or wiped laptop, without handing readable data to a cloud company, and without steps that tire a user who clicks every key.
 - A KeyXtend started from inside another app's package saves into that app's hidden copy. The owner lost history and learned words that way (`docs/items/P9.md`).
 
 ## Goals, non-goals, anti-goals

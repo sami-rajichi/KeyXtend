@@ -72,6 +72,30 @@ fn the_short_setting_names_the_language_key() {
 }
 
 #[test]
+fn a_bad_short_name_drops_alone_and_a_kept_one_loses_its_hidden_marks() {
+    let (mut host, _) = host(&[InjectInput], true);
+    let settings =
+        "short = { en = \"\u{200f}En\u{200e}\", fr = \"\u{2068}\u{2069}\", ar = \"عربيات\" }";
+    host.settings = settings.parse().unwrap();
+    assert_eq!(start(&mut host), Ok(()));
+    let shorts: Vec<String> = layouts(&host).list().into_iter().map(|l| l.short).collect();
+    assert_eq!(
+        shorts,
+        ["En", "FR", "AR"],
+        "a dropped language shows its code in capitals"
+    );
+}
+
+#[test]
+fn harakat_do_not_count_in_a_short_name() {
+    let (mut host, _) = host(&[InjectInput], true);
+    host.settings = "short = { ar = \"عَرَب\" }".parse().unwrap();
+    assert_eq!(start(&mut host), Ok(()));
+    let shorts: Vec<String> = layouts(&host).list().into_iter().map(|l| l.short).collect();
+    assert_eq!(shorts, ["EN", "FR", "عَرَب"]);
+}
+
+#[test]
 fn without_inject_input_it_cannot_read_the_source() {
     let (mut host, _) = host(&[], true);
     let refused = ServiceError::NotGranted(LayoutSourceKey::ID, InjectInput);
@@ -87,12 +111,12 @@ fn without_a_source_it_fails_to_start() {
 }
 
 #[test]
-fn bad_settings_fail_the_start_instead_of_a_panic() {
+fn settings_that_do_not_read_fail_the_start_instead_of_a_panic() {
     let (mut host, _) = host(&[InjectInput], true);
-    host.settings = "short = { AR = \"x\" }".parse().unwrap();
+    host.settings = "short = { ar = 1 }".parse().unwrap();
     let err = start(&mut host).unwrap_err();
     assert!(
-        matches!(err, ModuleError::Settings(SettingsError::Invalid(_))),
+        matches!(err, ModuleError::Settings(SettingsError::Parse(_))),
         "{err}"
     );
     assert!(!host.services.contains_key(&LayoutsKey::ID));

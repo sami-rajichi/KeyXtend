@@ -42,7 +42,10 @@ ignore = true
 yanked = "deny"
 # Unmaintained-crate advisories are checked for every crate in the workspace.
 unmaintained = "workspace"
-ignore = []
+# The one place for each ignore's reason; `.cargo/audit.toml` gives `cargo audit` the same ids.
+ignore = [
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 comes through x25519-dalek and age in keyxtend-worker only; the bug needs a nightly build on an AVX-512 processor, and rust-toolchain.toml pins stable. Drop this once age moves to curve25519-dalek 5.1 or later" },
+]
 
 [bans]
 # Multiple versions of the same crate only warn.

@@ -31,6 +31,7 @@ static CLIP: Manifest = Manifest {
     provides: &[],
     capabilities: &[ReadClipboard, WriteClipboard, SecretStore, InjectInput],
     settings: None,
+    essential: false,
 };
 
 mod kept;
