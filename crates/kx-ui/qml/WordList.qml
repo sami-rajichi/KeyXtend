@@ -31,7 +31,7 @@ Item {
     readonly property real pad: sh.pad_px * s
     // The box the keys and the pad take, which the list covers.
     readonly property var over: {
-        const all = board.keys.concat([board.dpad]);
+        const all = board.keys.concat(board.dpad ? [board.dpad] : []);
         const x = Math.min(...all.map(k => k.x)), y = Math.min(...all.map(k => k.y));
         const right = Math.max(...all.map(k => k.x + k.w)), bottom = Math.max(...all.map(k => k.y + k.h));
         return Qt.rect(x, y, right - x, bottom - y);

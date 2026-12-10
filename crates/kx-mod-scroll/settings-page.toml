@@ -1,0 +1,42 @@
+# The [scroll] rows of the Settings window (ADR-0063, design "Sections and rows"): the Scroll pad.
+# Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and key.
+
+[[rows]]
+key = "slow"
+kind = "number"
+section = "scroll"
+order = 10
+unit = "count"
+step = 1
+tie = "fast"
+
+[[rows]]
+key = "fast"
+kind = "number"
+section = "scroll"
+order = 20
+unit = "count"
+step = 1
+tie = "slow"
+
+# 0 reads as Never.
+[[rows]]
+key = "limit_s"
+kind = "number"
+section = "scroll"
+order = 30
+unit = "seconds_or_minutes"
+steps = [0, 10, 30, 60, 120, 300, 600, 1800]
+never = true
+
+[[rows]]
+key = "stop_at_end"
+kind = "switch"
+section = "scroll"
+order = 40
+
+[[rows]]
+key = "stop_on_press"
+kind = "switch"
+section = "scroll"
+order = 50

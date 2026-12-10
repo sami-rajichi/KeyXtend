@@ -38,11 +38,12 @@ use crate::view::{StateInput, StateView, state_view};
 use aim::Aim;
 use caps::CapsLook;
 use fill::Waiting;
+use fit::plate_of;
 use held::timed;
 use kx_module_api::SettingsHandle;
 use kx_module_api::ports::{
     AssistChanged, FaceAction, FaceError, FaceReply, FillLive, LayoutId, Layouts, Point,
-    PowerChanged, Screen, ScrollChanged, ShortcutInfo, VoiceLit,
+    PowerChanged, Screen, ScrollChanged, ShortcutInfo, Toggle, VoiceLit,
 };
 use lines::Lines;
 use snip::Snip;
@@ -70,6 +71,8 @@ pub(super) struct Inner {
     caps: CapsLook,
     /// The mouse module's state, as the bus last told it.
     assist: AssistChanged,
+    /// The mouse modes asked off as keyless while the side block is off, until the mouse module shows them off.
+    asked_off: Vec<Toggle>,
     /// The scroll module's state, as the bus last told it.
     scroll: ScrollChanged,
     /// The pointer is on the scroll pad.
@@ -107,7 +110,6 @@ impl Inner {
     /// Nothing latched, no list open and the layer hidden, at the saved size; placed once the UI reports its screens.
     pub(super) fn new(
         spec: &BoardSpec,
-        plate: Area,
         ports: Ports,
         settings: KeyboardSettings,
         store: SettingsHandle,
@@ -119,14 +121,15 @@ impl Inner {
             sizer: Sizer::new(&settings, store.clone()),
             placer: Placer::new(&settings, store),
             turn: Turn::new(ports.layouts.current().label.id),
+            plate: plate_of(spec, &settings),
             ports,
             settings,
             screens: Vec::new(),
-            plate,
             overhang: 0.0,
             list: None,
             caps: CapsLook::default(),
             assist: AssistChanged::OFF,
+            asked_off: Vec::new(),
             scroll: ScrollChanged::OFF,
             hover: false,
             run: 0,
@@ -145,10 +148,11 @@ impl Inner {
         }
     }
 
-    /// New services and settings; the latches, wait and layer stay, the size and place come from the settings again. A
-    /// held key is dropped, and its burst ends.
+    /// New services and settings; the latches, wait and layer stay, the size, place and plate of `spec` come from the
+    /// settings again. A held key is dropped, and its burst ends.
     pub(super) fn renew(
         &mut self,
+        spec: &BoardSpec,
         ports: Ports,
         settings: KeyboardSettings,
         store: SettingsHandle,
@@ -158,6 +162,7 @@ impl Inner {
         self.typing.update(&settings);
         self.sizer = Sizer::new(&settings, store.clone());
         self.placer = Placer::new(&settings, store);
+        self.plate = plate_of(spec, &settings);
         if !self.screens.is_empty() {
             self.start_place();
         }

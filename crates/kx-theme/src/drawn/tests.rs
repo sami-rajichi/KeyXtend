@@ -11,9 +11,12 @@ use crate::mode::{Mode, ModeChoice};
 use crate::view::{LookChoice, look_view};
 mod chips;
 mod clip;
+mod corners;
 mod fill;
+mod hc;
 mod layer;
 mod pad;
+mod settings;
 mod snip;
 mod voice;
 mod voicepanel;
@@ -71,12 +74,6 @@ fn hc() -> SysLook {
 #[test]
 fn every_pair_the_keyboard_draws_reaches_its_minimum_in_every_theme_and_mode() {
     let low = all_low(&SysLook::default());
-    assert!(low.is_empty(), "{low:#?}");
-}
-
-#[test]
-fn high_contrast_draws_every_pair_readably() {
-    let low = all_low(&hc());
     assert!(low.is_empty(), "{low:#?}");
 }
 
@@ -248,50 +245,6 @@ fn the_bubble_the_tray_menu_icons_and_a_hovered_rows_badge_are_checked() {
             let badge = find("list badge on a hovered row");
             let twice = p.pop_hover.on(p.pop_hover.on(p.pop_bg));
             assert_eq!((badge.ink, badge.bg), (v.sel_ink, twice), "{at}");
-        }
-    }
-}
-
-/// The pairs Windows' contrast themes are made to read: text on its own background, Highlight marks on a window, and
-/// the window's pair swapped.
-fn system_pairs() -> Vec<(Rgba, Rgba)> {
-    let c = |x: [u8; 4]| Rgba::from(x);
-    vec![
-        (c(HC.window_text), c(HC.window)),
-        (c(HC.highlight), c(HC.window)),
-        (c(HC.button_text), c(HC.button)),
-        (c(HC.highlight_text), c(HC.highlight)),
-        (c(HC.window), c(HC.window_text)),
-    ]
-}
-
-#[test]
-fn in_high_contrast_each_opaque_pair_is_one_windows_pairs() {
-    let t = themes();
-    let pairs = system_pairs();
-    let system = [
-        HC.window,
-        HC.window_text,
-        HC.highlight,
-        HC.highlight_text,
-        HC.button,
-        HC.button_text,
-    ]
-    .map(Rgba::from);
-    for (at, v) in views(&t, &hc()) {
-        // Faded marks blend their ink; only full-strength inks are system colours. A step's number on its ink is the
-        // picture's own colour, which high contrast keeps.
-        let opaque = drawn(&v, TEST_ROW_PX)
-            .into_iter()
-            .filter(|d| system.contains(&d.ink) && !d.name.starts_with(crate::drawn::snip::NUMBER));
-        for d in opaque {
-            assert!(
-                pairs.contains(&(d.ink, d.bg)),
-                "{at}: {} mixes {:?} on {:?}",
-                d.name,
-                d.ink,
-                d.bg
-            );
         }
     }
 }

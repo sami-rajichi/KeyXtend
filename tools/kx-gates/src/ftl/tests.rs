@@ -40,6 +40,18 @@ fn arabic_text_comes_back_as_written() {
     );
 }
 
+/// ADR-0065: the gates run on Windows, so its own text comes first and another system's never shows.
+#[test]
+fn windows_own_text_comes_before_the_plain_one() {
+    let ftl = "notice =\n    .run-windows = On Windows\n    .run = Plain\n    .only-macos = Mac\n";
+    assert_eq!(text(ftl, "notice.run").as_deref(), Some("On Windows"));
+    assert_eq!(text(ftl, "notice.only"), None, "another system's text");
+    assert_eq!(
+        text(FTL, "window.outline").as_deref(),
+        Some("Scroll outline")
+    );
+}
+
 #[test]
 fn the_languages_are_exactly_the_files_kx_ui_ships() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../crates/kx-ui/i18n");

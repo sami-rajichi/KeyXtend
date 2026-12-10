@@ -1,5 +1,5 @@
 //! The `[keyboard]` settings: modifiers, the language key, key repeat, size, place, the bubble corner, the
-//! shortcut pages, the text cap and erase gap of a picked word, and how late a fill may go.
+//! shortcut pages, the side block, the text cap and erase gap of a picked word, and how late a fill may go.
 
 pub use kx_module_api::ports::Corner;
 
@@ -66,6 +66,9 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     defaults: include_str!("../defaults.toml"),
     migrations: &[],
     validate: validate_as::<KeyboardSettings>,
+    page: include_str!("../settings-page.toml"),
+    live: false,
+    offers: None,
 };
 
 /// When latched modifiers let go.
@@ -135,6 +138,8 @@ pub struct KeyboardSettings {
     pub bubble_corner: Corner,
     /// The shortcuts layer's pages in order, by shortcut id.
     pub shortcut_pages: Vec<Vec<ShortcutId>>,
+    /// The side block shows.
+    pub side: bool,
 }
 
 impl KeyboardSettings {

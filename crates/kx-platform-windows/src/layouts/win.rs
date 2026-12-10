@@ -9,7 +9,7 @@ use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_INPUTLANGCHANGERE
 
 use super::{KeyState, Os};
 use crate::keys::VK_CAPITAL;
-use crate::{front, langinfo};
+use crate::{front, langinfo, window};
 
 /// `ToUnicodeEx` flag: leave the keyboard state unchanged (Windows 10 1607 and later).
 const NO_STATE_CHANGE: u32 = 0x4;
@@ -48,7 +48,7 @@ impl LayoutSource for WinLayouts {
     }
 
     fn request(&self, layout: LayoutId) -> Result<(), SwitchError> {
-        super::request(&Win32, Win32.focus(), layout)
+        super::switch(&Win32, layout)
     }
 }
 
@@ -106,6 +106,14 @@ impl Os for Win32 {
 
     fn focus(&self) -> Option<HWND> {
         front::focus()
+    }
+
+    fn ours(&self, window: HWND) -> bool {
+        window::is_ours(window)
+    }
+
+    fn last_other(&self) -> Option<HWND> {
+        window::last_front().and_then(front::focus_of)
     }
 
     fn layout_of(&self, window: HWND) -> Option<LayoutId> {

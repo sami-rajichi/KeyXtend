@@ -6,6 +6,7 @@ import "../qml"
 import "fixtures/face.js" as Face
 import "fixtures/ui-en.js" as En
 import "fixtures/ui-fr.js" as Fr
+import "pointer.js" as Pointer
 
 Item {
     id: root
@@ -23,6 +24,7 @@ Item {
     Component { id: spyC; SignalSpy {} }
 
     TestCase {
+        id: test
         name: "app"
         when: windowShown
 
@@ -46,14 +48,14 @@ Item {
         function make() {
             const app = createTemporaryObject(appC, root);
             tryVerify(() => app.face.visible, 2000, "the keyboard shows");
-            waitForRendering(app.face.contentItem);
+            verify(waitForPolish(app.face), "laid out");
             return app;
         }
         // A click on the tray icon, which opens the menu.
         function open(app) {
             app.ui.trayClicked(300, 500);
             verify(app.menu.visible, "the menu opens");
-            waitForRendering(app.menu.contentItem);
+            verify(waitForPolish(app.menu), "laid out");
         }
         function item(app, key) {
             return named(app.menu.contentItem, Accessible.MenuItem, En.texts[key]);
@@ -99,7 +101,7 @@ Item {
             app.minimise();
             verify(app.bubble.visible, "minimised");
             open(app);
-            waitForRendering(app.bubble.contentItem);
+            Pointer.sized(test, app.bubble);
             mouseClick(app.bubble.contentItem);
             verify(!app.menu.visible, "the bubble");
             verify(app.face.visible, "which brings the keyboard back");
@@ -111,7 +113,7 @@ Item {
             app.ui.noticesWaiting();
             tryVerify(() => app.notice.visible, 2000, "the banner shows");
             open(app);
-            waitForRendering(app.notice.contentItem);
+            verify(waitForPolish(app.notice), "laid out");
             mouseClick(named(app.notice.contentItem, Accessible.Button, En.texts["button.ok"]));
             verify(!app.menu.visible);
             compare(app.ui.calls.filter(c => c.startsWith("dismiss")), ["dismiss 1"]);
@@ -121,7 +123,7 @@ Item {
             const app = make();
             const list = openList(app);
             open(app);
-            waitForRendering(list.contentItem);
+            verify(waitForPolish(list), "laid out");
             mouseClick(all(list.contentItem, o => o.Accessible.role === Accessible.ListItem && !o.Accessible.ignored)[0]);
             verify(!app.menu.visible);
         }
@@ -255,7 +257,7 @@ Item {
             verify(app.bubble.visible && app.bubbleGlow.visible, "the bubble comes back");
             verify(!app.face.visible && !app.kbGlow.visible, "the keyboard stays minimised");
             verify(app.keyboard.calls.indexOf("bubbleAt left") >= 0, "in the new corner");
-            waitForRendering(app.bubble.contentItem);
+            Pointer.sized(test, app.bubble);
             mouseClick(app.bubble.contentItem);
             verify(app.face.visible && !app.bubble.visible, "a click brings the keyboard");
         }

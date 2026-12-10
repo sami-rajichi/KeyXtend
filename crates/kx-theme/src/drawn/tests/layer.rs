@@ -47,10 +47,13 @@ fn the_unlit_dot_is_checked_on_both_keys_that_draw_dots() {
         for (at, v) in views(&t, &sys) {
             let all = drawn(&v, TEST_ROW_PX);
             let p = &v.palette;
+            // Faded in the themes; in high contrast the key's ink itself, a system colour visible on the key.
+            let share = if v.contrast { 1.0 } else { v.shape.dots.off };
             for (name, ink) in [(CYCLE_DOT, p.legend_mod), (NEXT_DOT, p.legend_act)] {
                 let rest = rows(&all, &[name], &at)[0];
-                let faded = ink.over(rest.bg, v.shape.dots.off);
-                assert_eq!((rest.ink, rest.min), (faded, WCAG_SHAPES), "{at}: {name}");
+                let shown = ink.over(rest.bg, share);
+                assert_eq!((rest.ink, rest.min), (shown, WCAG_SHAPES), "{at}: {name}");
+                assert!(rest.ratio() >= WCAG_SHAPES, "{at}: {name} on the key");
             }
         }
     }
@@ -96,9 +99,7 @@ fn the_next_chevron_sits_as_the_side_icons_do_and_its_dots_clear_its_ink_inside_
 fn an_unlit_dot_faded_too_far_is_named_on_both_keys() {
     let t = themes();
     let (_, v) = views(&t, &SysLook::default()).swap_remove(0);
-    let mut shape = v.shape.clone();
-    shape.dots.off = 0.05;
-    let v = LookView { shape: &shape, ..v };
+    let v = LookView { dot_off: 0.05, ..v };
     let low = low(&v, TEST_ROW_PX);
     for name in [CYCLE_DOT, NEXT_DOT] {
         assert!(low.iter().any(|l| l.starts_with(name)), "{name}: {low:?}");

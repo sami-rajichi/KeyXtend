@@ -80,6 +80,7 @@ fn config() -> impl Strategy<Value = StripConfig> {
         minimised: b[6],
         caret: Duration::from_secs(caret_s.into()),
         look,
+        to: None,
     })
 }
 
@@ -217,8 +218,8 @@ proptest! {
         cfg in config(),
         steps in vec(step(), 0..=MAX_STEPS),
     ) {
-        let (mut strip, mut now) = (Strip::new(cfg), Mono::default());
         let mut told = Told { look: cfg.look, ..Told::default() };
+        let (mut strip, mut now) = (Strip::new(cfg), Mono::default());
         for step in steps {
             let before = strip.view();
             let sent = feed(&mut strip, &mut told, step, &mut now);

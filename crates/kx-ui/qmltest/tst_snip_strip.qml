@@ -35,11 +35,11 @@ Item {
             const aims = [];
             const look = lk || N.lk;
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: look, res: Kit.resOf(look, tag || "en"), aim: () => aims.push(true)
+                snip: snip, tips: Kit.tips, lk: look, res: Kit.resOf(look, tag || "en"), aim: () => aims.push(true)
             });
             snip.page = Kit.view(name);
             tryVerify(() => app.strip.strip.visible, 2000, "the strip shows");
-            waitForRendering(app.strip.strip.contentItem);
+            verify(waitForPolish(app.strip.strip), "laid out");
             return { snip: snip, app: app, aims: aims, win: app.strip.strip };
         }
         // The words view `name`'s keys say in language `tag`.

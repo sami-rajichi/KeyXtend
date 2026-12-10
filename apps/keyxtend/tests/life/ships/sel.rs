@@ -3,7 +3,7 @@
 //! asks for the watch, and the link goes to it and to voice typing alone (ADR-0047 decision 11), reaching only them.
 
 use super::{asking, defaults, features, holders, reached};
-use crate::rig::{OS, Rig};
+use crate::rig::Rig;
 use keyxtend::boot::modules;
 use keyxtend::hidden::Run;
 use kx_module_api::ports::{SelectionWatch, SelectionWatchKey, WebLink, WebLinkKey};
@@ -23,7 +23,7 @@ pub(super) fn linkers() -> BTreeSet<ModuleId> {
 #[test]
 fn mod_selection_is_a_default_feature_and_the_default_build_ships_it() {
     assert!(defaults(&features()).contains(&SEL_FEATURE));
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     let ids: Vec<ModuleId> = shipped.iter().map(|m| m.manifest().id).collect();
     assert!(ids.contains(&kx_mod_selection::ID), "{ids:?}");
 }

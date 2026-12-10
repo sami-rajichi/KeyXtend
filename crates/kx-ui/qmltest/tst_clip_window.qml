@@ -39,7 +39,7 @@ Item {
             const win = createTemporaryObject(winC, root, { ui: ui, keyboard: createTemporaryObject(kbC, root) });
             Pointer.through([win]);
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             return win;
         }
 

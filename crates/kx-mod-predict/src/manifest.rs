@@ -23,15 +23,16 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::Vault,
     ],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use kx_module_api::ports::{
-        AimedLine, BoxesKey, ChipPicked, LayoutAsk, LayoutChanged, PlacesKey, PointerPressed,
-        PressesAsk, PressesWanted, Suggested, TypeWord, Typed, TypingMode, TypingModeAsk,
-        VaultEmails, VaultStoreKey, WordsAsk,
+        AimedLine, BoxesKey, ChipPicked, ChipRoom, ChipRoomAsk, LayoutAsk, LayoutChanged,
+        PlacesKey, PointerPressed, PressesAsk, PressesWanted, Suggested, TypeWord, Typed,
+        TypingMode, TypingModeAsk, VaultEmails, VaultStoreKey, WordsAsk,
     };
     use kx_module_api::{Event, Notice};
 
@@ -71,6 +72,8 @@ mod tests {
             Suggested::CAPABILITY,
             ChipPicked::CAPABILITY,
             WordsAsk::CAPABILITY,
+            ChipRoom::CAPABILITY,
+            ChipRoomAsk::CAPABILITY,
         ];
         assert!(gated.iter().all(|g| *g == read));
         let open = [

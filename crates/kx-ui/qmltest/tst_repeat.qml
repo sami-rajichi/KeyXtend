@@ -35,7 +35,7 @@ Item {
             const win = createTemporaryObject(winC, root, { ui: ui, keyboard: kb });
             Pointer.through([win]);
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             return win;
         }
         // The key UI Automation finds by `id`.
@@ -104,7 +104,7 @@ Item {
             const panel = [...win.data].find(o => o.item && o.item.win === win).item;
             const list = [...panel.data].find(o => o.view !== undefined);
             tryVerify(() => list.visible && panel.visible, 2000, "the list shows");
-            waitForRendering(list.contentItem);
+            verify(waitForPolish(list), "laid out");
             mouseRelease(down);
             compare(sent(win), ["press down", "leave"], "the let-go adds nothing");
             win.visible = false;
@@ -217,7 +217,9 @@ Item {
         }
 
         function test_the_language_key_named_keys_and_dimmed_keys_keep_their_click() {
-            const win = make();
+            // Settings stands for a key coming in a later version, which the board dims.
+            const keys = Face.board.keys.map(k => k.id === "settings" ? Object.assign({}, k, { dim: true }) : k);
+            const win = make(Object.assign({}, Face.board, { keys: keys }));
             for (const id of ["lang", "esc", "settings"])
                 click(win, keyed(win, id));
             compare(sent(win), ["tap lang false", "tap esc false"], "the dimmed key sends nothing");

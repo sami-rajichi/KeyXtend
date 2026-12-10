@@ -2,6 +2,8 @@
 //! or read a word or a number back out of an accessible name.
 #![cfg(windows)]
 
+use kx_module_api::HostOs;
+
 /// Starts a comment line.
 const COMMENT: char = '#';
 /// Starts an attribute, and parts a message from it in a key.
@@ -58,8 +60,19 @@ pub fn text(ftl: &str, key: &str) -> Option<String> {
     fill(ftl, written(ftl, key)?)
 }
 
-/// The value of `key` in `ftl` as written, on one line; none when it is missing or spans lines.
+/// The value of `key` in `ftl` as written, on one line, Windows' own text first in `HostOs::look_up`'s order, as the
+/// gates run there (ADR-0065); none when it is missing or spans lines.
 fn written<'a>(ftl: &'a str, key: &str) -> Option<&'a str> {
+    let find = |k: &str| exact(ftl, k);
+    if key.contains(ATTR) {
+        HostOs::Windows.look_up(key, find)
+    } else {
+        find(key)
+    }
+}
+
+/// The value of exactly `key` in `ftl` as written, on one line; none when it is missing or spans lines.
+fn exact<'a>(ftl: &'a str, key: &str) -> Option<&'a str> {
     let (msg, attr) = key
         .split_once(ATTR)
         .map_or((key, None), |(m, a)| (m, Some(a)));

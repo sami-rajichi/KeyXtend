@@ -49,7 +49,7 @@ Item {
             // Read by a call from now on, as the real keyboard is, so a stand-in's change reaches no binding.
             turn(win, page);
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             return win;
         }
         // The face's board and state on `page`.

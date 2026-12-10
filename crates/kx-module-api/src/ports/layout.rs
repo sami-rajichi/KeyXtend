@@ -110,11 +110,11 @@ pub struct LangFacts {
     pub rtl: bool,
 }
 
-/// Why the app in front could not be asked to switch layout.
+/// Why the app the user types in could not be asked to switch layout.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Error)]
 pub enum SwitchError {
-    /// No app window is in front to ask.
-    #[error("no app window is in front")]
+    /// No app the user types in, other than ours, to ask.
+    #[error("no app window to ask")]
     NoTarget,
     /// The layout is not installed.
     #[error("the layout is not installed")]
@@ -124,12 +124,12 @@ pub enum SwitchError {
     Refused,
 }
 
-/// Reads the installed layouts and asks the app in front to switch.
+/// Reads the installed layouts and asks the app the user types in to switch.
 pub trait LayoutSource: Send + Sync {
     /// The installed layouts, in the OS order.
     fn installed(&self) -> Vec<LayoutId>;
 
-    /// The layout of the app in front, when there is one.
+    /// The layout of the app the user types in: the app in front, or the last one while ours is in front.
     fn foreground(&self) -> Option<LayoutId>;
 
     /// What each of `scans` types in `layout`, in the same order; a key that types nothing is empty.
@@ -144,14 +144,15 @@ pub trait LayoutSource: Send + Sync {
     /// True when `key` types anything in `layout` with `held` down, even a control such as Enter's.
     fn types_any(&self, layout: LayoutId, key: Scan, held: &[Scan]) -> bool;
 
-    /// Asks the app in front to switch to `layout`; the app switches later or never, as `foreground` shows.
+    /// Asks the app the user types in (never ours) to switch to `layout`; it switches later or never, as `foreground`
+    /// shows.
     ///
     /// # Errors
-    /// `NoTarget` with no app in front, `NotInstalled` for an unknown layout, `Refused` when the OS says no.
+    /// `NoTarget` with no such app, `NotInstalled` for an unknown layout, `Refused` when the OS says no.
     fn request(&self, layout: LayoutId) -> Result<(), SwitchError>;
 }
 
-/// The layout source service; it needs `InjectInput`, since it acts on the app in front.
+/// The layout source service; it needs `InjectInput`, since it acts on the app the user types in.
 pub struct LayoutSourceKey;
 
 impl ServiceKey for LayoutSourceKey {

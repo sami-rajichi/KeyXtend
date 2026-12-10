@@ -27,6 +27,9 @@ static SPAN: SettingsSpec = SettingsSpec {
     defaults: "low = 1\nhigh = 5\n",
     migrations: &[],
     validate: validate_as::<Span>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 static SPANNED: Manifest = Manifest {
@@ -36,6 +39,7 @@ static SPANNED: Manifest = Manifest {
     provides: &[],
     capabilities: &[Capability::Microphone],
     settings: Some(&SPAN),
+    essential: false,
 };
 
 /// A spec whose validator takes anything, so only the defaults can turn a key away.
@@ -45,6 +49,9 @@ static LAX: SettingsSpec = SettingsSpec {
 ",
     migrations: &[],
     validate: |_| Ok(()),
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// A module whose settings use the lax spec.
@@ -55,6 +62,7 @@ static LAXED: Manifest = Manifest {
     provides: &[],
     capabilities: &[],
     settings: Some(&LAX),
+    essential: false,
 };
 
 /// A module that declares no capability.
@@ -65,6 +73,7 @@ static PLAIN: Manifest = Manifest {
     provides: &[],
     capabilities: &[],
     settings: None,
+    essential: false,
 };
 
 /// An event only a module holding the microphone may hear.

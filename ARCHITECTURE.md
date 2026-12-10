@@ -40,7 +40,8 @@ rust-toolchain.toml      pinned stable toolchain
 deny.toml                cargo-deny: licences, advisories, bans, sources
 apps/
   keyxtend/              composition root: picks the platform adapter and the enabled modules (one Cargo feature per
-                         module); the command line, one running copy, the log, the panic hook and Qt's hardened start;
+                         module); the command line, one running copy (it ends on Quit, ADR-0067), the log, the panic
+                         hook and Qt's hardened start;
                          the packs' folders and the sealed store's folder (`words.rs`, P7); the clipboard history's
                          folder, made at boot (`clip.rs`, P8); the notebook's folder (`vault.rs`, P9); the probe before
                          the log and the settings, and a hidden run's memory stores and banner, with the questions
@@ -64,23 +65,26 @@ crates/
                          `SelectionWatch`, `WebLink`, the chips' events and the strip's place, `geom::anchor`:
                          ADR-0041; the voice ports, events and views: P11, `SpeechKey` gated by `Capability::Speech`
                          and Snip's `MicPassKey` by `Microphone`: ADR-0058), events, Clock and Mono,
-                         settings contract, notices, Redacted<T> and `Secret`, and `text`: folding and casing, which
+                         settings contract, with its page model, `SettingsSpec.offers` and `SettingsDesk` gated by
+                         `EditSettings` (P13, ADR-0063), `HostOs` (ADR-0065), `ChipRoom` and `NoticeAsk.picks` (P13),
+                         notices, Redacted<T> and `Secret`, and `text`: folding and casing, which
                          prediction and the clipboard search share (P8), and Quick-fill's search too; it re-exports the
                          worker's memory figures and the box facts from `kx-ipc` (`READ_TIMES`, `DECODE_BYTES`), so the
                          settings checks follow the worker (P8, ADR-0036)
   kx-kernel/            registry, lifecycle state machine, event bus, service registry,
-                         grants, boot and runtime controls, redacted log
+                         grants, boot and runtime controls, the Settings desk, redacted log
   kx-settings/          versioned TOML settings, repair, migrations (never edit an old migration)
   kx-ipc/               worker frames (P8): asks, replies and their codec, each field and length checked before a
                          buffer grows; no auth, as the pipe is anonymous and only the started worker inherits its ends;
                          the vault job's frames, with secrets in wiped buffers, and the box's facts and caps (P9); the
                          voice, fetch and net frames, the `[voice]` ranges and the gate's names (P11)
   kx-platform/          Platform (clock, AppDirs and the data folder rule, `VAULT_DIR`) and the UI ports (WindowGuard,
-                         with the entry watch and `lay_under` from P5, and `lay_low` and spared titles from P12;
-                         EscWatch, the Esc presses we did not send while frozen screens show: ADR-0059; Screens,
-                         SystemLook, Backdrop, Instance, Tray: ADR-0019, Memory: ADR-0023, Speaker: P4, `Reveal`,
-                         which shows a folder in the file manager: P8, and `Hidden`, the hidden-run probe and its
-                         copies: ADR-0037); the OS-neutral halves that every adapter shares: `packs` (folder order,
+                         with the entry watch and `lay_under` from P5, `lay_low` and spared titles from P12, and the
+                         last front window that is not ours from P13: ADR-0064; EscWatch, the Esc presses we did not
+                         send while frozen screens show: ADR-0059; Screens, SystemLook, Backdrop, Instance, Tray:
+                         ADR-0019, Memory: ADR-0023, Speaker: P4, `Reveal`, which shows a folder in the file manager:
+                         P8, `Hidden`, the hidden-run probe and its copies: ADR-0037, and `OpenApps`, the apps open
+                         now: P13); the OS-neutral halves that every adapter shares: `packs` (folder order,
                          file name, size, over an adapter's `PackDisk`)
                          and `field` (the watch's run, its `kx-field` thread and read deadline, a dead watch, our own
                          focus keeping the last box, the kind order, over an adapter's `Probe` and `Reader`; P7),
@@ -107,7 +111,10 @@ crates/
                          through Explorer's desktop shell as the reveal, `explorer.rs`), with every UIA handler locked
                          (P10); the worker's kept variables and own folder (`worker/env.toml`) and the voice adapters
                          (`voice`, `WinSessionWatch`, `WinFolderReveal`; P11); the frozen screens' order
-                         (`window::top::lay_low`) and the Esc watch (`WinEscWatch`, `esc`; P12, ADR-0059)
+                         (`window::top::lay_low`) and the Esc watch (`WinEscWatch`, `esc`; P12, ADR-0059); the last
+                         front window, noted by the tray's front-window hook and the layout reader, and the open apps
+                         with their windows' icons (`WinApps`; P13, ADR-0064); a stuck copy's end, aimed by the pure
+                         `instance::aim` (P13, ADR-0067)
   kx-platform-macos/    (P15)
   kx-platform-linux/    X11 + Wayland portals (P15)
   kx-platform-fake/     deterministic fake for tests (records injected input, fake clock, golden layout tables, a
@@ -139,12 +146,16 @@ crates/
                          shared `Panel*` parts) over `fill_json`, which holds shown values and is never logged, with
                          its texts in `i18n/fill/` (P9); the selection strip (`SelStrip`, `SelChips`, `SelKey`) over
                          `sel_json`, placed by `sel_at`, texts in `i18n/sel/` (P10); the voice bar and the Voice panel
-                         over `voice_json`, texts in `i18n/voice/` and `i18n/cloud/` (P11)
-  kx-theme/             theme tokens compiled in (tokens/: themes, shape, motion, icons, sounds), the look view, WCAG
+                         over `voice_json`, texts in `i18n/voice/` and `i18n/cloud/` (P11); the Settings window
+                         (`SettingsHost`, `SettingsWindow`, the `Set*` parts) over the `Settings` object's view, the
+                         open apps' icons through `image://apps`, texts in `i18n/settings/`, `i18n/rows/` and
+                         `i18n/langs/` (P13): docs/architecture/settings.md
+  kx-theme/             theme tokens compiled in (tokens/: themes, shape, motion, icons, sounds, panels, snip,
+                         settings and their `_icons` files), the look view, WCAG
                          contrast of what the keyboard draws, measured on the face's row height (`row_px`), the
                          high-contrast palette, and the strict reader kx-ui's build checks sounds with; no Qt, so it
                          tests everywhere (ADR-0016); Quick-fill's icons sit in `icons.toml` (P9); the voice bar's and
-                         panel's tokens (P11)
+                         panel's tokens (P11); the Settings window's shape, icons and drawn mock-up checks (P13)
   kx-mod-keyboard/      the board (`board.toml`: rows, widths, scan codes, roles), its boxes at any size, size steps
                          and presets, and the place on screen per DPI; typing: sticky modifiers, legends and each
                          click's route (ADR-0009); the face (board and state JSON, clicks, and the board's row height,
@@ -155,7 +166,9 @@ crates/
                          picked words it types (P7); the fill key and each fill it types (`run/fill`, `face/fill`),
                          never past `fill_late_ms` or to another app after a Tab (P9); the selection chips' edit keys,
                          sent with nothing held and every latch kept (`run/edit.rs`, P10); dictation (`run/voice.rs`,
-                         P11) and the Voice panel as its third panel, whose lines take the keys (ADR-0049)
+                         P11) and the Voice panel as its third panel, whose lines take the keys (ADR-0049); the
+                         keyboard's `side`, the gear key's `SettingsOpen` and `KeyboardFace::shortcuts` for the
+                         Arrange page (P13)
   kx-mod-layouts/       the Layouts service over the OS layouts (EN/FR/AR + any installed): the shown layout's
                          table (keys from `scans.toml`), the list in the OS order, step and pick; short names
                          in `[layouts]`; `LayoutChanged` names the language, told at start and on `LayoutAsk` (P7)
@@ -186,7 +199,8 @@ crates/
                          import (`import`); `[vault]`
   kx-mod-selection/     selection chips (P10, ADR-0041): which keycaps show (`chips`), the strip's show and hide
                          machine (`strip`), the Translate link and its site table (`link`, `sites.toml`) and the
-                         `kx-selection` actor over the watch and the link; `[selection]`
+                         `kx-selection` actor over the watch and the link; `[selection]`; Translate's target
+                         languages (`langs.toml`) and the question's picks (P13)
   kx-mod-voice/         voice typing (P11, ADR-0042 to ADR-0052): the `kx-voice` actor, its tables, flow, panel, cloud
                          pick and sealed keys; `[voice]`; each crate's voice parts: docs/architecture/voice.md
   kx-mod-snip/          Snip and screen recording (P12, ADR-0055 to ADR-0060): the `kx-snip` actor, its flow, picking
@@ -209,7 +223,9 @@ tools/
                          product, `[g23]`, test values only) and kx-gates-p10.toml (G19 on the product,
                          `[g19_product]`) and kx-gates-p11.toml (G22 on the product, its bench and the staged edges,
                          `boxed`, and the cloud line, `[g22_cloud]`, on sealed keys the local file's `daily_dir`
-                         names) and kx-gates-p12.toml (G24 on the product, `[g24]`); uses spike-core
+                         names) and kx-gates-p12.toml (G24 on the product, `[g24]`) and kx-gates-p13.toml (G7 on the
+                         Settings window, `[g7]`, G8's language part, `[g8_lang]`, and Settings' Look section,
+                         `[settings_look]`); uses spike-core
                          widely until its gates are aimed at the product;
                          `capture-layouts` writes the fake's golden layout tables from the layouts installed on the PC
   kx-target-window/      test window that logs every character it receives (CI); a library plus a binary; reads
@@ -263,7 +279,7 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 8. UI never needs scrolling or dragging to operate. Every list is paged, with 5 rows per page (spec §3.3). UI reviews check this.
 9. **Nothing hardcoded.**
    - Timings, sizes, speeds and limits live in the settings schema defaults.
-   - Colours, fonts, spacing, motion, icon names and sounds live in theme tokens (`crates/kx-theme/tokens/`: `themes/*.toml`, `shape.toml`, `motion.toml`, `icons.toml`, `sounds.toml`).
+   - Colours, fonts, spacing, motion, icon names and sounds live in theme tokens (`crates/kx-theme/tokens/`: `themes/*.toml`, `shape.toml`, `motion.toml`, `icons.toml`, `sounds.toml`, `panels.toml`, `snip.toml`, `settings.toml` and their `_icons.toml` files).
    - User-visible text lives in translation files.
    - OS mappings live in adapter tables.
    - `kx-review` checks this.
@@ -299,6 +315,13 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 
 Window flags, the window guard, owners and drawing: [docs/architecture/qt-windows.md](docs/architecture/qt-windows.md).
 
+## Windows made on first use (P13, ADR-0068, ADR-0066)
+
+- A host (a Loader) makes a window only at the first hub state that shows it, read in one place per window (`SelNames.shows`, `VoiceNames.shows`, `SnipNames.shows`). Its first show waits a loop pass, so its shadow shows first.
+- **Kept once made:** the Settings window (`SettingsHost`, made at its first ask and hidden at each close; the hub keeps its page and place), the notice banner (`NoticeHost`), the selection strip (`SelHost`) and the dictation bar (`VoiceHost`). The hub wakes a new `Ui` object while a notice waits or shows, so a banner made again misses none.
+- **Freed again:** Snip's windows once a snip ends (`SnipHost`, `SnipNames.rests`).
+- `GiveBack.qml` gives freed memory back after the window's `[ui]` wait (`settings_give_back_ms` after Settings' close, `snip_give_back_ms`, and `clip_give_back_ms` for the clipboard panel), unless the window opens again first. A language change gives memory back too.
+
 ## Modules and platforms
 
 - [The scroll pad (P5, ADR-0029)](docs/architecture/scroll-pad.md)
@@ -307,4 +330,5 @@ Window flags, the window guard, owners and drawing: [docs/architecture/qt-window
 - [Selection chips (P10, ADR-0041)](docs/architecture/selection.md)
 - [Voice typing (P11, ADR-0042 to ADR-0052)](docs/architecture/voice.md)
 - [Snip and screen recording (P12, ADR-0055 to ADR-0060)](docs/architecture/snip.md)
+- [The Settings window (P13, ADR-0063 to ADR-0071)](docs/architecture/settings.md)
 - [Platform notes](docs/architecture/platforms.md): each concern on Windows, macOS and Linux.

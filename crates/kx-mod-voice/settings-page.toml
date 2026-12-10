@@ -1,0 +1,90 @@
+# The [voice] rows of the Settings window (ADR-0063, design "Sections and rows"): Voice typing; the rest stay on the
+# Voice panel's Options page (options.toml). Ranges stay in src/settings.rs and the ports; a refused step is skipped.
+
+[[rows]]
+key = "on"
+kind = "switch"
+section = "voice"
+order = 10
+
+# Opens the Voice panel itself, with its own key rules (ADR-0040).
+[[rows]]
+key = "voice_panel"
+kind = "button"
+section = "voice"
+order = 20
+action = "voice_panel"
+under = "on"
+
+[[rows]]
+key = "ask_ms"
+kind = "number"
+section = "voice"
+order = 30
+advanced = true
+unit = "ms_as_seconds"
+steps = [500, 1000, 2000, 3000, 5000, 10000, 20000, 30000]
+
+[[rows]]
+key = "load_s"
+kind = "number"
+section = "voice"
+order = 40
+advanced = true
+unit = "seconds"
+steps = [5, 10, 30, 60, 120, 300, 600]
+
+[[rows]]
+key = "warm_s"
+kind = "number"
+section = "voice"
+order = 50
+advanced = true
+unit = "seconds"
+steps = [30, 60, 120, 180, 300, 600, 1200, 1800]
+
+[[rows]]
+key = "net_wait_s"
+kind = "number"
+section = "voice"
+order = 60
+advanced = true
+unit = "seconds"
+steps = [5, 10, 20, 30, 60, 120, 180, 300]
+
+[[rows]]
+key = "net_tries"
+kind = "number"
+section = "voice"
+order = 70
+advanced = true
+unit = "count"
+step = 1
+
+[[rows]]
+key = "piece_s"
+kind = "number"
+section = "voice"
+order = 80
+advanced = true
+unit = "seconds"
+steps = [10, 15, 20, 30, 45, 60, 90, 120]
+
+[[rows]]
+key = "pad_ms"
+kind = "number"
+section = "voice"
+order = 90
+advanced = true
+unit = "ms_as_seconds"
+step = 100
+
+# What goes between History's texts: a space or nothing.
+[[rows]]
+key = "history_join"
+kind = "choice"
+section = "voice"
+order = 100
+advanced = true
+choices = [" ", ""]
+names = ["space", "none"]

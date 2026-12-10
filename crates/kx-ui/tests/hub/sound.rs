@@ -220,6 +220,15 @@ fn a_fired_hold_a_pick_up_and_a_drop_each_play_their_sound_once() {
 }
 
 #[test]
+fn a_fired_hold_still_sounds_with_the_ring_and_the_badge_off() {
+    let (rig, _face, _host) = rig_with(|s| (s.hold_ring, s.mode_badge) = (false, false));
+    let bus = Bus::new(Arc::new(FakeCore::default()));
+    let _heard = rig.hub.listen(&bus).unwrap();
+    bus.publish(&AssistNote::Fired { at: AT }).unwrap();
+    assert_plays(&rig.speaker.take_plays(), &first_of([Event::Rclick]));
+}
+
+#[test]
 fn a_hold_starting_ending_or_a_cancelled_carry_plays_nothing() {
     let (rig, _face, _host) = Rig::with_face();
     let bus = Bus::new(Arc::new(FakeCore::default()));

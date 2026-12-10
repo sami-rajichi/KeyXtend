@@ -15,7 +15,8 @@ pub const LINE_BREAKS: [char; 5] = ['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}'
 /// Characters that draw nothing, as first and last of each run: `Default_Ignorable` ones (the soft hyphen, the Hangul
 /// filler letters, the Mongolian vowel separator, the zero-width space, the word joiner and invisible operators, the
 /// deprecated inhibitors, the BOM, the shorthand and musical format controls, the tags) and the interlinear annotation
-/// formats. ZWNJ and ZWJ stay out, as Persian words and emoji need them.
+/// formats. ZWNJ and ZWJ stay out, as Persian words and emoji need them in text; search drops them (`fold.toml`), except
+/// prediction in the languages whose packs keep them (`casing.toml`).
 pub const INVISIBLE: [(char, char); 14] = [
     ('\u{ad}', '\u{ad}'),
     ('\u{115f}', '\u{1160}'),
@@ -42,6 +43,15 @@ pub fn is_hidden(c: char) -> bool {
         .iter()
         .any(|(first, last)| (*first..=*last).contains(&c));
     c.is_control() || HIDDEN_MARKS.contains(&c) || invisible
+}
+
+/// `text` without hidden marks (`is_hidden`), so an OS name, a short name or a legend can neither split a line nor turn
+/// it around (ADR-0022). It is sized once, as it never grows past `text`, so a wiped holder leaves no grown copy behind.
+#[must_use]
+pub fn clean(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    out.extend(text.chars().filter(|c| !is_hidden(*c)));
+    out
 }
 
 #[cfg(test)]
@@ -101,6 +111,19 @@ mod tests {
         for c in KEPT {
             assert!(!is_hidden(c), "{c:?}");
         }
+    }
+
+    #[test]
+    fn clean_drops_hidden_marks_and_keeps_letters_spaces_and_joiners() {
+        assert_eq!(clean("\u{2068}العربية\u{2069}"), "العربية");
+        assert_eq!(clean("\u{200f}Arabic (102)\u{200e}"), "Arabic (102)");
+        assert_eq!(
+            clean("\u{202e}\u{200b}\u{feff}"),
+            "",
+            "marks alone leave nothing"
+        );
+        let kept: String = KEPT.iter().collect();
+        assert_eq!(clean(&kept), kept);
     }
 
     #[test]

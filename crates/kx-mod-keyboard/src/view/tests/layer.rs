@@ -47,7 +47,7 @@ fn shown() -> Layer {
 
 /// The board at `size` with layer `l`, which knows `known`.
 fn layered(l: &Layer, known: &[ShortcutInfo], size: f64) -> BoardView {
-    let mut v = board_view(&spec(), &settings(), size);
+    let mut v = board_view(&spec(), &settings(), size, HOST);
     with_layer(&mut v, &spec(), l, known);
     v
 }
@@ -67,7 +67,7 @@ fn with(l: &Layer) -> StateView {
 
 #[test]
 fn a_hidden_layer_changes_nothing() {
-    let plain = board_view(&spec(), &settings(), 1.0);
+    let plain = board_view(&spec(), &settings(), 1.0, HOST);
     assert_eq!(layered(&owners_layer(), &known(), 1.0), plain);
 }
 
@@ -91,7 +91,7 @@ fn the_layer_takes_every_side_cell_but_the_shortcuts_keys_and_hides_the_pad() {
             k.id
         );
     }
-    let plain = board_view(&spec(), &settings(), 1.25).keys;
+    let plain = board_view(&spec(), &settings(), 1.25, HOST).keys;
     let main = |keys: &[KeyView]| keys.iter().filter(|k| !k.side).count();
     assert_eq!(main(&v.keys), main(&plain), "the main block stays");
 }

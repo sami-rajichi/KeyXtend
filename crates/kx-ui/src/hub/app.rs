@@ -83,9 +83,9 @@ impl Hub {
         })
     }
 
-    /// Registers the Qt thread's waker and hands it the `Show` and `End` wakes that came first, an overlay, scroll,
-    /// clipboard or selection wake QML has not read, and an aside still on. A second waker replaces the first, which
-    /// then hears nothing; that is a bug, so it warns.
+    /// Registers the Qt thread's waker and hands it the `Show` and `End` wakes that came first, notices that wait or
+    /// show, an overlay, scroll, clipboard or selection wake QML has not read, and an aside still on. A second waker
+    /// replaces the first, which then hears nothing; that is a bug, so it warns.
     pub fn set_waker(&self, waker: Waker) {
         let (pending, replaced) = {
             let mut live = self.lock();
@@ -98,6 +98,7 @@ impl Hub {
         for wake in pending {
             self.wake(wake);
         }
+        self.rewake_notices();
         self.rewake_assist();
         self.rewake_scroll();
         self.rewake_clip();
@@ -137,9 +138,11 @@ impl Hub {
         self.wake_or_wait(Wake::End);
     }
 
-    /// Asks the app to quit and ends its queue; false when it was asked already or no longer listens.
-    /// When the app's drain thread is gone, nobody else can end the UI, so the hub ends it itself.
+    /// Asks the app to quit and ends its queue, Settings' waiting changes first so the kernel takes them; false when it
+    /// was asked already or no longer listens. When the app's drain thread is gone, nobody else can end the UI, so the
+    /// hub ends it itself.
     pub fn quit(&self) -> bool {
+        self.settings_flush(true);
         let sent = {
             let mut live = self.lock();
             let Some(requests) = live.requests.take() else {
@@ -162,7 +165,7 @@ impl Hub {
             return false;
         };
         if notice.ask.is_some() {
-            self.answered(live, notice, false);
+            self.answered(live, notice, false, None);
             return false;
         }
         retry_of(&notice).is_some_and(|module| {
@@ -177,19 +180,29 @@ impl Hub {
         let Some(notice) = live.notices.close(id).filter(|n| n.ask.is_some()) else {
             return false;
         };
-        self.answered(live, notice, yes);
+        self.answered(live, notice, yes, None);
         true
     }
 
     /// Sends `notice`'s answer to the app's queue under `live`, the hub's lock, as Try again does; then, with the lock
-    /// let go, on the bus for the module that raised it.
-    fn answered(&self, live: MutexGuard<'_, Live>, notice: Notice, yes: bool) {
+    /// let go, on the bus for the module that raised it, with the value `pick` when one was picked.
+    pub(super) fn answered(
+        &self,
+        live: MutexGuard<'_, Live>,
+        notice: Notice,
+        yes: bool,
+        pick: Option<&str>,
+    ) {
         if let Some(requests) = &live.requests {
             let notice = notice.clone();
             let _ = requests.send(Request::Answered { notice, yes });
         }
         drop(live);
-        self.send_answer(&NoticeAnswered { notice, yes });
+        let answer = match pick {
+            Some(value) => NoticeAnswered::picked(notice, value),
+            None => NoticeAnswered::said(notice, yes),
+        };
+        self.send_answer(&answer);
     }
 
     /// Wakes the UI with `what`, or keeps it until the waker is set; an `End` is noted under the same lock.

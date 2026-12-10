@@ -18,6 +18,7 @@ pub use tell::Tell;
 
 use kx_module_api::ports::Scan;
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 
 /// The board, compiled in so it is never read from disk.
 const BOARD: &str = include_str!("../board.toml");
@@ -222,6 +223,20 @@ impl BoardSpec {
         let spec: Self = toml::from_str(text).map_err(|e| BoardError::Parse(e.to_string()))?;
         spec.check()?;
         Ok(spec)
+    }
+
+    /// The board as it shows: whole with the side block on, else with no side keys, columns or gap before them.
+    #[must_use]
+    pub fn shown(&self, side: bool) -> Cow<'_, Self> {
+        if side {
+            return Cow::Borrowed(self);
+        }
+        Cow::Owned(Self {
+            side_columns: 0,
+            body_gap_px: 0.0,
+            side: Vec::new(),
+            ..self.clone()
+        })
     }
 
     /// Grid columns a key `w` units wide spans, when that is a whole number from 1 up.

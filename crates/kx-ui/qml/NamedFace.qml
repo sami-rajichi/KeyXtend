@@ -7,7 +7,7 @@ import QtQuick
 Item {
     id: n
 
-    // The key's face (KeyText): its look, icons, fonts, size and legend colour.
+    // The key's face (KeyText): its look, icons, fonts, size, legend colour and lit dot's.
     required property Item host
 
     // The icon file, else the translated label.
@@ -84,6 +84,7 @@ Item {
                 lk: n.host.lk
                 s: n.host.s
                 ink: n.host.ink
+                litInk: n.host.dot
                 room: n.labelRoom
             }
         }

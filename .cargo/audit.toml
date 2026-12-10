@@ -1,0 +1,3 @@
+# The advisories `cargo audit` ignores: the same ids as deny.toml's [advisories] ignore, which holds each reason.
+[advisories]
+ignore = ["RUSTSEC-2026-0620"]

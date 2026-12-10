@@ -18,7 +18,7 @@ use crate::g8lang::{self, Free, Holds, WinTarget};
 use crate::g8loss::{self, Losses, Span};
 use crate::g8parts::{Measured, Outside, met, parts, verdict};
 use crate::g8rounds::{self, WinSteps};
-use crate::g8start::{self, Started, broke, log_span};
+use crate::g8start::{self, Held, Started, broke, log_span};
 use crate::g8type::Expect;
 use crate::g8ui::Spot;
 
@@ -28,7 +28,7 @@ use crate::proc::{Memory, Process};
 use crate::product::{self, Keyboard};
 use crate::weakjob::{Caps, Job};
 use crate::win::sleep_ms;
-use crate::{copyend, g2, g2raw, g8hook, g8host, mouseguard, out};
+use crate::{g2, g2raw, g8hook, g8host, mouseguard, out};
 use crate::{g8clip, g8lit, g8predict, g8size, g8type, g8ui, g8use};
 
 /// The name that runs G8 in weak mode.
@@ -61,7 +61,7 @@ fn cold() -> Result<(), String> {
 }
 
 /// Private memory once `[g8] warm_ms` has passed since the keyboard showed, and the ms from show to the read.
-fn warm(ctx: &Ctx, s: &Started) -> Result<(Memory, f64), String> {
+pub(crate) fn warm(ctx: &Ctx, s: &Started) -> Result<(Memory, f64), String> {
     let from = s.shown_at.unwrap_or(s.at);
     std::thread::sleep(g8start::warm_left(from, ctx.cfg.g8.warm_ms, Instant::now()));
     let memory = s.process.memory()?;
@@ -189,8 +189,9 @@ fn spans(ctx: &Ctx, m: &Measured) -> Result<Vec<Span>, String> {
 }
 
 /// Runs G8: `name` is the product, `weak` for weak mode or `arabic` with an Arabic layout in front, and the product
-/// must not be running, as G8 times a cold start; `lit` and `osk` time only the key light (`g8lit`), `hook` and
-/// `hook-weak` only the hook (`g8hook`), `clip` only the clipboard (`g8clip`), `predict` only prediction (`g8predict`).
+/// must not be running, as G8 times a cold start; `lang` measures language switches after it (`g8lang`); `lit` and
+/// `osk` time only the key light (`g8lit`), `hook` and `hook-weak` only the hook (`g8hook`), `clip` only the clipboard
+/// (`g8clip`), `predict` only prediction (`g8predict`).
 pub fn run(ctx: &Ctx, name: &str) -> Result<Value, String> {
     let parts = g8lit::run(ctx, name)
         .or_else(|| g8hook::run(ctx, name))
@@ -199,6 +200,9 @@ pub fn run(ctx: &Ctx, name: &str) -> Result<Value, String> {
         return part;
     }
     cold()?;
+    if name == g8lang::LANG {
+        return g8lang::lang(ctx);
+    }
     match g8lang::wanted(&WinLayouts, &ctx.cfg.g8, name)? {
         Some(to) => g8lang::within(&WinTarget::of(ctx), to, |hold| started(ctx, name, hold)),
         None => started(ctx, name, &Free),
@@ -219,6 +223,7 @@ fn started(ctx: &Ctx, name: &str, hold: Hold) -> Result<Value, String> {
     let (pm, secs) = (rec.as_ref().map(Recorder::pid), ctx.cfg.g8.presentmon_secs);
     let s = g8start::start(ctx, &program, &[], job.as_ref())
         .map_err(|e| broke(&String::from(e), pm, secs, None))?;
+    let s = Held::new(ctx, s);
     let shown_ms = s.shown_ms();
     say!(
         "G8 {name}: started {} (pid {}); shown after {shown_ms:?} ms",
@@ -226,7 +231,7 @@ fn started(ctx: &Ctx, name: &str, hold: Hold) -> Result<Value, String> {
         s.process.pid(),
     );
     let measured = measure(ctx, &s, (&program, hold), (since, rec.as_ref()));
-    let copy = copyend::end(ctx, &s.process);
+    let copy = s.end();
     // The pointer work is over, so the bus bench runs with the owner's mouse free.
     mouseguard::let_go();
     let (m, frames) = measured.map_err(|e| broke(&e, pm, secs, Some(&copy)))?;

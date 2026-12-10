@@ -259,6 +259,7 @@ Opens the **system's own** power dialog; it never shuts down directly.
 
 ### 8.6 Settings window
 
+- **P13 (2026-11-28):** detailed by [`2026-11-28-settings-design.md`](2026-11-28-settings-design.md) (ADR-0063 to ADR-0065), which wins where they differ; the lines below are kept as written. The quick strip below is out (owner, 2026-11-28): the gear key and the tray's Settings item open the full window.
 - **Quick settings first** (owner's idea, 2026-09-28):
   - the Settings key opens a small strip under the keyboard with theme, mode and size, like the P1 test strip;
   - the strip never takes focus; its "All settings" button opens the full window below;

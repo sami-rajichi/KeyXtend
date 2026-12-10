@@ -166,6 +166,7 @@ fn a_window_that_reads_no_layout_changes_nothing() {
     let world = World::on(None, &[]);
     let e = within(&world, AR, |_| Ok(result(AR))).expect_err("nothing to read");
     assert_eq!(e, NO_LAYOUT);
+    assert!(!e.contains("G8"), "G7 shares it, so it names no gate: {e}");
     assert!(world.asked.borrow().is_empty());
     assert_eq!(*world.closed.borrow(), [1]);
 }

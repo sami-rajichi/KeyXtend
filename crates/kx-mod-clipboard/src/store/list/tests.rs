@@ -41,6 +41,17 @@ fn every_field_round_trips_in_the_folder_place() {
 }
 
 #[test]
+fn search_text_saved_with_a_joiner_reads_back_folded_so_an_older_entry_still_matches() {
+    let mut old = full();
+    // An older fold kept ZWNJ in the search text; the title, which the row shows, keeps it either way.
+    let joined = "کتاب\u{200c}ها";
+    (old.title, old.search) = (Redacted::new(joined.into()), Redacted::new(joined.into()));
+    let back = decode(&bytes(1, 8, &[&old]), Place::Pinned).unwrap();
+    assert_eq!(back.entries[0].search.expose(), "کتابها");
+    assert_eq!(back.entries[0].title.expose(), joined);
+}
+
+#[test]
 fn a_row_whose_size_is_unknown_stays_unknown() {
     let mut e = full();
     e.shown = None;

@@ -69,6 +69,8 @@ pub enum Msg {
     Line(PanelLine),
     /// The notebook's emails, which replace the last set.
     Saved(Vec<Secret>),
+    /// The chips the top bar's hidden parts free past `[predict] chips`.
+    Room(u8),
     /// The module stops.
     Quit,
 }
@@ -156,10 +158,11 @@ pub struct Actor {
     menu: Menu,
     /// The email forget mode just removed, with its place, for its Undo chip.
     lost: Option<(usize, Redacted<String>)>,
-    /// The lane's round, its chips and what the tracker showed for them.
+    /// The lane's round, its chips and what the tracker showed for them, and the chips freed past `[predict] chips`.
     round: u32,
     chips: Chips,
     show: Option<Show>,
+    extra: u8,
     /// The lane stays empty until the next piece, click or focus: a pick was sent and the keyboard has not told it, or
     /// a selection refused one.
     hold: bool,
@@ -204,6 +207,7 @@ impl Actor {
             round: 0,
             chips: Chips::default(),
             show: None,
+            extra: 0,
             hold: false,
             domain: None,
             taught: None,
@@ -266,6 +270,8 @@ impl Actor {
             Msg::Focus(change) => self.focus(seed, change),
             Msg::Line(line) => self.heard_line(seed, line),
             Msg::Saved(emails) => self.notebook(emails),
+            // The ui tells the room again at each ask, so only a change starts a new round.
+            Msg::Room(extra) => std::mem::replace(&mut self.extra, extra) != extra,
             Msg::Quit => {
                 self.quit();
                 return Flow::Quit;

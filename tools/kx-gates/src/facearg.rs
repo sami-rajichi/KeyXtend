@@ -8,12 +8,12 @@ use crate::usage::usage;
 use crate::{g8, g8clip, g8hook, g8lang, g8lit, g8predict, g19, g19chips, g22, g24, product};
 
 /// Gates aimed at the product, which take its name.
-pub(crate) const PRODUCT_GATES: [&str; 16] = [
-    "g2", "g3", "g4", "g8", "g9", "g10", "g11", "g12", "g13", "g19", "g22", "g23", "g24", "g26",
-    "g27", "close",
+pub(crate) const PRODUCT_GATES: [&str; 17] = [
+    "g2", "g3", "g4", "g7", "g8", "g9", "g10", "g11", "g12", "g13", "g19", "g22", "g23", "g24",
+    "g26", "g27", "close",
 ];
 /// Gates that still drive the frozen spike face until their phase, which take its name.
-pub(crate) const FACE_GATES: [&str; 2] = ["g7", "close"];
+pub(crate) const FACE_GATES: [&str; 1] = ["close"];
 
 /// The keyboards `gate` takes: the product, the frozen face, both or none.
 fn keyboards(gate: &str) -> Vec<&'static str> {
@@ -28,6 +28,7 @@ fn own_names(gate: &str) -> &'static [&'static str] {
         "g8" => &[
             g8::WEAK,
             g8lang::ARABIC,
+            g8lang::LANG,
             g8lit::LIT,
             g8lit::OSK,
             g8hook::HOOK,
@@ -129,6 +130,7 @@ mod tests {
         for name in [
             g8::WEAK,
             g8lang::ARABIC,
+            g8lang::LANG,
             g8lit::LIT,
             g8lit::OSK,
             g8hook::HOOK,

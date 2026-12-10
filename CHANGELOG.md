@@ -31,14 +31,44 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - Voice typing on this PC (P11, part 1): the Dictation key and its bar with a live wave, ten local models through one engine with a default per language, a models folder the user picks with checked downloads, the processor or a checked graphics card, Compare models, a sealed history and optional recordings (ADR-0042 to ADR-0046).
 - Cloud voice typing with your own key (P11, part 2): seven offered services (Groq, Lemonfox, OpenRouter, ElevenLabs, Gemini, AssemblyAI and a Custom address), each checked by the owner with their own key, a key Test that tells a management key apart, Paste at once, a Preparing state while a model loads, the gear that ends a dictation, and a graphics card check on a clip in the language in front (ADR-0047 to ADR-0052).
 - Snip and screen recording (P12): the Snip key freezes the screens for a picture of a region, a window or the screen, or records a video with the microphone and the computer's sound off until switched on; a strip copies, edits or saves it through the system's Save dialog, a region's frame and the editor's Crop move by eight handles, a small editor marks up pictures, a video's strip plays it at the speed picked, and nothing is kept unless asked. OCR left v1 (ADR-0055 to ADR-0061).
+- The Settings window (P13): opened by the side block's gear key or the tray, in the keyboard's language and theme, with a section per part, five rows a page, steppers, switches and choices, and each change applied after a short pause; the focus goes back to the last app at close (ADR-0063, ADR-0064).
+- Settings' sub-pages (P13): Arrange shortcuts by ticks, Keyboard parts to hide top-bar parts or the side block (freed room shows more word chips), Apps that need real key presses from the apps open now, and Email endings.
+- Theme cards in Settings' Look section, each keyboard drawn live in light and dark (P13).
+- Sounds and effects switches for each sound, the hold ring, the pointer badge and the tips, which apply live (P13).
+- Features and system (P13): a switch per feature that says why one is off, failed or waiting, with Try again, and Open my settings folder.
+- Translate into (P13): 21 languages in their own names, the user's first; with none chosen, the first Translate asks with the user's languages, and the strip's Translate key shows the target's badge.
+- Size tips that name the size, for example "Medium · 125 %" (P13).
+- Key labels and texts per system: the bottom row and the system key take per-system texts and icons (P13, ADR-0065).
+- The settings file opens with a line saying a value out of its range is put back to its default (P13).
+- A key pressed in Settings, outside a text field, brings up a footer note that Settings works by clicking only (P13).
 
 ### Changed
+- The theme is chosen in Settings; the top bar's palette button is gone (P13).
+- Settings shows the mock-up's own icons for Advanced, five sections and their features, the panel buttons and a feature's status, and a starting feature's loader turns (P13).
+- Windows are made on first use: Settings at its first open, the banner, selection strip and dictation bar at their first show, all kept after, and Snip's at each snip, freed after (ADR-0068).
+- Settings' text, the Look page's previews and the clipboard titles draw by distance field with grey edges, which costs far less memory (ADR-0069).
+- Version 1's budgets: a start within 800 ms, idle memory within 130 / 170 MB and idle CPU within 0.5 %, with the old figures kept as goals (ADR-0070).
+- A malformed section version in the settings file repairs each value alone instead of resetting the section (P13).
 - The licence: KeyXtend is now view only, all rights reserved, and the app is sold under its own user licence (ADR-0030). Versions published before keep the GPL-3.0-or-later.
 - `[ui] frame_latency` defaults to 0, so a window shown again draws at once (ADR-0061).
 
 ### Removed
 - The Slint and Tauri prototype keyboards from the toolkit test round.
+- The toolkit test round's mirrored Arabic panel; G7 now types Arabic in the Settings window (P13).
 
 ### Fixed
 - The window guard: Windows can ignore a lift while saying yes, so a window still out of the topmost band now goes up alone.
 - A word chip tapped just as the keyboard repeated its typing mode, or Quick-fill repeated its emails, was dropped; an unchanged answer now keeps the chips' round.
+- Quit always ends the app, and a new start ends a copy stuck after Quit instead of waiting for ever (ADR-0067).
+- Memory a language change, the clipboard panel's close, Settings' close or a snip's end freed now goes back to the system (ADR-0066).
+- Arabic: short names count letters without harakat and one bad name no longer resets the map, legends and short names lose hidden marks, the space bar shows its two names in the right order and fits its room, and search ignores ZWNJ and ZWJ (P13).
+- With Settings in front, the keyboard keeps the language of the app the user types in (ADR-0064).
+- A program that keeps dropping our windows out of the top band can no longer hold the guard in a loop (ADR-0064).
+- The idle keyboard used about 2 % of a core, as Snip's hidden record bar kept its dot pulsing; the dot now pulses only while shown (P13).
+- High contrast lights the language and page dots in the system's Highlight colour, and ET66's corner legends keep 4.5:1 (P13).
+- Making a window while the app runs could crash it, as Qt's step-by-step garbage collection could free a new window's parts; each collection now runs whole (P13, ADR-0071).
+- Settings: a refused change's note no longer comes back at the next open, another section's note stays after a write, Add (n) past the limit names both the apps left out and the full list, a number with no value still names its ends, and the email endings count reads "Endings: 1 of 20" (P13).
+- The pointer badge hides over the Settings window as over the keyboard's other windows, and a window dropped during the guard's pause is lifted back even when the window told of the drop went meanwhile (P13).
+
+### Security
+- serde_json moves to 1.0.157 for RUSTSEC-2026-0649, 0650 and 0659, and the yanked serde 1.0.229 and pin-project-lite 0.2.17 move to 1.0.230 and 0.2.19 (P13).

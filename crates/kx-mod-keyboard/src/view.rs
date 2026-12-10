@@ -29,6 +29,7 @@ use crate::legend::{Legend, LegendMods, is_empty, legend, mark_names, shown, typ
 use crate::panel::{LangList, ListView, Panel, list_view};
 use crate::settings::{Corner, LangKey};
 use crate::spec::{KeyKind, Nav, Role};
+use kx_module_api::clean;
 use kx_module_api::ports::{
     AssistChanged, FillLive, KeyName, LangLabel, LayoutTable, Point, PowerChanged, ScrollChanged,
     SnipLit, VoiceLit,
@@ -40,8 +41,6 @@ use std::collections::BTreeMap;
 pub const NAME_PREFIX: &str = "key.";
 /// Starts a named key's text label, a translation key such as `label.esc`, shown when its look has no icon.
 pub const LABEL_PREFIX: &str = "label.";
-/// Starts a named key's icon, an `icons.toml` key such as `keys.esc`.
-pub const ICON_PREFIX: &str = "keys.";
 /// The tip of every dimmed part: "Coming in a later version".
 pub const LATER_TIP: &str = "tip.later";
 /// The language key's tip while it has nothing to step to: "Only one keyboard language is installed".
@@ -124,8 +123,9 @@ pub struct BoardView {
     pub plate: Area,
     /// The top bar.
     pub bar: Area,
-    /// The D-pad.
-    pub dpad: DpadView,
+    /// The D-pad; none while the side block is off.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dpad: Option<DpadView>,
     /// The shortcuts layer shows: its keys stand in the side block but the Shortcuts key's cell, and the pad hides.
     pub layer: bool,
     /// Every key: main rows left to right, then the side block, or the Shortcuts key and the layer's keys.
@@ -138,7 +138,8 @@ pub struct KeyState {
     /// Legends; empty for named keys.
     #[serde(flatten)]
     pub legend: Legend,
-    /// What a character key types now, for screen readers, marks on a dotted circle; empty for named keys.
+    /// What a character key types now, for screen readers, marks on a dotted circle and hidden marks dropped; empty for
+    /// named keys and for a key that types only hidden marks.
     pub name: String,
     /// The names of the marks it types, by translation key, which readers hear instead of `name`; often none.
     pub marks: Vec<String>,
@@ -255,11 +256,12 @@ fn key_state(i: &StateInput<'_>, k: &KeyBox, mods: LegendMods, rtl: bool) -> Key
     }
     let chars = k.sc.filter(|_| k.role == Role::Char);
     if let Some(c) = chars.and_then(|sc| i.table.keys.get(&sc)) {
-        let text = typed(c, mods);
+        // Readers hear what the key types without its hidden marks, as the legend draws it (ADR-0022).
+        let text = clean(typed(c, mods));
         return KeyState {
             legend: legend(c, mods, k.row == 0, rtl),
-            name: shown(text),
-            marks: mark_names(text),
+            name: shown(&text),
+            marks: mark_names(&text),
             blank: is_empty(c, mods).then_some(EMPTY_NAME),
             paint: paint(k.kind, false),
             ..KeyState::default()

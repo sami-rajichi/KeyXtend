@@ -145,6 +145,21 @@ var lk = {
     "cap": {
       "kind": "flat"
     },
+    "settings": {
+      "lift": [
+        {
+          "inset": false,
+          "x": 0.0,
+          "y": 1.0,
+          "blur": 3.0,
+          "spread": 0.0,
+          "color": "#2E000000"
+        }
+      ],
+      "pit": [],
+      "pit_on": [],
+      "knob": []
+    },
     "accent": true,
     "dpad": {
       "face": "key_act",
@@ -295,7 +310,14 @@ var lk = {
       "font_px": 11.5,
       "icon_px": 13.0,
       "icon_gap_px": 5.0,
-      "gap_px": 8.0
+      "gap_px": 8.0,
+      "badge_px": [
+        16.0,
+        5.0,
+        9.5,
+        6.0
+      ],
+      "badge_weight": 700
     },
     "caption": {
       "pad_px": 3.0,
@@ -441,6 +463,513 @@ var lk = {
       ],
       "panel_px": 500.0,
       "typing_gap_px": 6.0
+    },
+    "settings": {
+      "size_px": [
+        880.0,
+        560.0
+      ],
+      "head_px": 46.0,
+      "head_pad_px": [
+        10.0,
+        6.0
+      ],
+      "head_gap_px": 6.0,
+      "app_px": [
+        28.0,
+        2.0,
+        17.0
+      ],
+      "title_px": 13.5,
+      "title_weight": 600,
+      "button_px": [
+        36.0,
+        32.0,
+        16.0
+      ],
+      "body_px": [
+        10.0,
+        10.0
+      ],
+      "rail_px": [
+        212.0,
+        3.0,
+        12.0
+      ],
+      "rail_text_px": 12.5,
+      "icon_px": 64.0,
+      "rail_icon_px": [
+        16.0,
+        10.0
+      ],
+      "rail_bar_px": [
+        3.0,
+        16.0
+      ],
+      "page": {
+        "head_px": [
+          44.0,
+          6.0,
+          10.0
+        ],
+        "heading_px": [
+          16.0,
+          14.0,
+          8.0
+        ],
+        "heading_weight": 600,
+        "tile_px": [
+          32.0,
+          16.0
+        ],
+        "button_px": [
+          34.0,
+          10.0,
+          13.0,
+          7.0,
+          12.5,
+          16.0
+        ],
+        "slot_px": [
+          74.0,
+          6.0
+        ],
+        "row_px": [
+          16.0,
+          12.0,
+          14.0
+        ],
+        "label_px": [
+          13.5,
+          11.5,
+          3.0
+        ],
+        "label_weight": 500,
+        "hint_lines": 2,
+        "foot_px": [
+          48.0,
+          8.0,
+          8.0
+        ],
+        "note_px": [
+          12.0,
+          15.0,
+          7.0
+        ],
+        "pager_px": [
+          52.0,
+          40.0,
+          18.0,
+          6.0
+        ],
+        "number_px": [
+          64.0,
+          12.5
+        ],
+        "number_weight": 600,
+        "centre_px": 1.0,
+        "fit_px": 0.5,
+        "off_hint_share": 0.85,
+        "aside_px": [
+          12.5,
+          12.0,
+          2.0
+        ]
+      },
+      "controls": {
+        "step_px": [
+          42.0,
+          18.0,
+          6.0
+        ],
+        "well_px": [
+          116.0,
+          42.0,
+          10.0
+        ],
+        "value_px": [
+          14.5,
+          10.5
+        ],
+        "value_weight": 600,
+        "switch_px": [
+          70.0,
+          12.5,
+          10.0
+        ],
+        "track_px": [
+          44.0,
+          22.0,
+          1.5,
+          12.0,
+          4.0
+        ],
+        "latch_px": [
+          52.0,
+          30.0
+        ],
+        "segment_px": [
+          36.0,
+          14.0,
+          10.0,
+          5.0,
+          12.5,
+          16.0
+        ],
+        "crowd": 5,
+        "go_px": [
+          36.0,
+          16.0
+        ],
+        "combo_px": [
+          8.0,
+          5.0,
+          12.0
+        ],
+        "chord_px": [
+          28.0,
+          30.0,
+          8.0,
+          5.0,
+          11.5,
+          13.0
+        ],
+        "selector_px": [
+          2.0,
+          2.0,
+          2.0,
+          16.0,
+          3.0,
+          3.0
+        ],
+        "selector_weight": 600,
+        "pit_px": [
+          50.0,
+          26.0,
+          6.0,
+          22.0,
+          2.0,
+          4.0,
+          4.0
+        ],
+        "pit_shade": 0.12
+      },
+      "cards": {
+        "span": 3,
+        "card_px": [
+          10.0,
+          12.0,
+          7.0,
+          3.0
+        ],
+        "ring_px": 2.0,
+        "name_px": [
+          14.0,
+          4.0
+        ],
+        "name_weight": 600,
+        "line_px": 11.5,
+        "line_lines": 3,
+        "check_px": [
+          22.0,
+          14.0,
+          8.0
+        ],
+        "mini_px": [
+          58.0,
+          5.0,
+          3.0
+        ],
+        "mini_corner": [
+          0.6,
+          0.3333,
+          1.5
+        ],
+        "mini_cap": 0.5,
+        "mini_rows": [
+          [
+            {
+              "fill": "danger",
+              "w": 1.0,
+              "n": 1
+            },
+            {
+              "fill": "key",
+              "w": 1.0,
+              "n": 10
+            },
+            {
+              "fill": "danger",
+              "w": 1.6,
+              "n": 1
+            }
+          ],
+          [
+            {
+              "fill": "key_mod",
+              "w": 1.5,
+              "n": 1
+            },
+            {
+              "fill": "key",
+              "w": 1.0,
+              "n": 10
+            },
+            {
+              "fill": "key_mod",
+              "w": 1.1,
+              "n": 1
+            }
+          ],
+          [
+            {
+              "fill": "key_mod",
+              "w": 1.8,
+              "n": 1
+            },
+            {
+              "fill": "key",
+              "w": 1.0,
+              "n": 9
+            },
+            {
+              "fill": "enter",
+              "w": 1.8,
+              "n": 1
+            }
+          ],
+          [
+            {
+              "fill": "key_mod",
+              "w": 1.3,
+              "n": 1
+            },
+            {
+              "fill": "key_mod",
+              "w": 1.0,
+              "n": 2
+            },
+            {
+              "fill": "key",
+              "w": 5.6,
+              "n": 1
+            },
+            {
+              "fill": "key_mod",
+              "w": 1.0,
+              "n": 3
+            }
+          ]
+        ],
+        "lang_key_px": [
+          128.0,
+          46.0
+        ]
+      },
+      "tiles": {
+        "grid": [
+          4,
+          3
+        ],
+        "gap_px": 8.0,
+        "tile_px": [
+          8.0,
+          8.0,
+          20.0,
+          12.5
+        ],
+        "badge_px": [
+          22.0,
+          6.0,
+          12.0,
+          6.0
+        ],
+        "badge_weight": 600,
+        "intro_px": [
+          12.5,
+          16.0,
+          8.0
+        ],
+        "intro_weight": 600,
+        "action_px": [
+          40.0,
+          12.0,
+          16.0,
+          7.0,
+          12.5,
+          16.0
+        ]
+      },
+      "preview": {
+        "row_px": 56.0,
+        "panel_px": [
+          6.0,
+          10.0,
+          14.0
+        ],
+        "mini_px": [
+          520.0,
+          5.0,
+          6.0,
+          7.0,
+          7.0
+        ],
+        "bar_px": [
+          22.0,
+          3.0,
+          22.0,
+          20.0,
+          4.0,
+          13.0
+        ],
+        "size_px": [
+          18.0,
+          10.5,
+          2.0
+        ],
+        "size_weight": 600,
+        "chip_px": [
+          18.0,
+          8.0,
+          4.0,
+          10.5
+        ],
+        "body_px": [
+          40.0,
+          6.0,
+          2.0,
+          3.0
+        ],
+        "keys": [
+          14,
+          3
+        ],
+        "side_keys": [
+          3,
+          3
+        ],
+        "side_px": [
+          64.0,
+          2.0,
+          5.0,
+          1.5,
+          1.0
+        ],
+        "corner_px": [
+          18.0,
+          7.0,
+          11.0
+        ],
+        "note_px": [
+          11.5,
+          12.0
+        ]
+      },
+      "lists": {
+        "row_px": [
+          54.0,
+          5.0,
+          12.0,
+          12.0
+        ],
+        "tile_px": [
+          44.0,
+          34.0,
+          6.0,
+          18.0
+        ],
+        "tick_px": [
+          24.0,
+          6.0,
+          1.5,
+          14.0
+        ],
+        "remove_px": [
+          34.0,
+          9.0,
+          12.0,
+          6.0,
+          12.0,
+          16.0
+        ],
+        "line_px": [
+          18.0,
+          12.0
+        ],
+        "field_px": [
+          56.0,
+          14.0,
+          4.0,
+          17.0,
+          2.0
+        ],
+        "check_px": [
+          13.0,
+          8.0,
+          16.0,
+          6.0,
+          12.0
+        ],
+        "check_weight": 500,
+        "hint_px": [
+          12.0,
+          8.0,
+          16.0
+        ],
+        "status_px": [
+          11.5,
+          6.0,
+          13.0,
+          3.0,
+          9.0
+        ],
+        "status_weight": 600,
+        "retry_px": [
+          42.0,
+          10.0,
+          12.0,
+          6.0,
+          12.0,
+          16.0,
+          4.0
+        ]
+      },
+      "langs": {
+        "band_px": [
+          96.0,
+          18.0,
+          16.0,
+          150.0
+        ],
+        "strip_px": [
+          34.0,
+          22.0
+        ],
+        "tip_px": [
+          5.0,
+          9.0,
+          4.0,
+          11.5,
+          8.0,
+          5.0,
+          14.0
+        ],
+        "code_px": [
+          40.0,
+          26.0,
+          6.0,
+          6.0,
+          12.0
+        ],
+        "code_weight": 600,
+        "own_px": [
+          2.0,
+          8.0,
+          10.5
+        ],
+        "own_weight": 600,
+        "tick_px": 16.0
+      }
     },
     "panel": {
       "width_px": 480.0,
@@ -593,7 +1122,8 @@ var lk = {
       ],
       "button_radius_px": 7.0,
       "button_px": 12.0,
-      "button_weight": 600
+      "button_weight": 600,
+      "picks": 4
     },
     "menu": {
       "width_px": 200.0,
@@ -990,11 +1520,33 @@ var lk = {
           1.0
         ]
       },
+      "spin": {
+        "ms": 0,
+        "bez": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
       "stop": {
         "ms": 0,
         "bez": [
           0.3,
           1.5,
+          0.5,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "toggle": {
+        "ms": 0,
+        "bez": [
+          0.3,
+          1.4,
           0.5,
           1.0,
           1.0,
@@ -1188,8 +1740,7 @@ var lk = {
       "shortcuts": "command",
       "snip": "scissors-line-dashed",
       "tab": "arrow-right-to-line",
-      "up": "chevron-up",
-      "win": "win-logo"
+      "up": "chevron-up"
     },
     "shortcuts": {
       "close-tab": "x",
@@ -1218,6 +1769,11 @@ var lk = {
       "zoom-in": "a-arrow-up",
       "zoom-out": "a-arrow-down"
     },
+    "system_key": {
+      "linux": "",
+      "macos": "command",
+      "windows": "win-logo"
+    },
     "layer": {
       "next": "chevron-right"
     },
@@ -1225,7 +1781,6 @@ var lk = {
       "grip": "grip-horizontal",
       "mode": "moon",
       "mode_on": "sun",
-      "theme": "palette",
       "smaller": "zoom-out",
       "bigger": "zoom-in",
       "minimise": "minus",
@@ -1257,7 +1812,8 @@ var lk = {
       "show": "keyboard",
       "voice": "mic",
       "quit": "power",
-      "snip": "scissors-line-dashed"
+      "snip": "scissors-line-dashed",
+      "settings": "settings-2"
     },
     "words": {
       "domain": "at-sign",
@@ -1559,6 +2115,74 @@ var lk = {
         "change": "folder",
         "open": "folder-open"
       }
+    },
+    "settings": {
+      "app": "settings-2",
+      "grip": "grip-horizontal",
+      "minimise": "minus",
+      "close": "x",
+      "back": "arrow-left",
+      "advanced": "sliders-horizontal",
+      "crumb": "chevron-right",
+      "applies": "check",
+      "newer": "lock",
+      "click_only": "mouse-pointer-click",
+      "previous": "chevron-left",
+      "next": "chevron-right",
+      "minus": "minus",
+      "plus": "plus",
+      "go": "chevron-right",
+      "chosen": "check",
+      "clear": "eraser",
+      "save": "check",
+      "saved": "check",
+      "sections": {
+        "clipboard": "clipboard-list",
+        "keyboard": "keyboard",
+        "languages": "languages",
+        "look": "palette",
+        "mouse": "mouse-pointer-click",
+        "predict": "text-cursor-input",
+        "quickfill": "key-round",
+        "scroll": "mouse",
+        "selection": "text-select",
+        "snip": "scissors",
+        "sounds": "volume-2",
+        "system": "blocks",
+        "voice": "mic"
+      },
+      "acts": {
+        "backup": "arrow-up-right",
+        "reset_size": "rotate-ccw",
+        "settings_folder": "folder-open",
+        "snip_panel": "arrow-up-right",
+        "voice_panel": "arrow-up-right"
+      },
+      "lists": {
+        "app": "app-window",
+        "ending": "at-sign",
+        "ticked": "check",
+        "remove": "trash-2",
+        "add": "plus",
+        "cancel": "x",
+        "ok": "check",
+        "bad": "circle-alert",
+        "typed": "keyboard",
+        "waiting": "circle-alert",
+        "starting": "loader-circle",
+        "retry": "rotate-ccw"
+      },
+      "features": {
+        "clipboard": "clipboard-list",
+        "mouse": "mouse-pointer-click",
+        "power": "power",
+        "predict": "text-cursor-input",
+        "scroll": "mouse",
+        "selection": "text-select",
+        "snip": "scissors",
+        "vault": "key-round",
+        "voice": "mic"
+      }
     }
   },
   "dpad": {
@@ -1573,6 +2197,10 @@ var lk = {
   "contrast": false,
   "sel_ink": "#FF1B1B1B",
   "hover_line": "#00000000",
+  "off_ink": "#FF737373",
+  "off_well": "#FFCDCFCF",
+  "dot_lit": null,
+  "dot_off": 0.72,
   "margin": 44.0,
   "badge_margin": 13.0
 };

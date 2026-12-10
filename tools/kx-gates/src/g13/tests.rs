@@ -124,6 +124,10 @@ fn g13_stops_at_the_start_when_it_needs_an_accent_the_keyboard_cannot_take() {
         follow_accent,
         backdrop: String::new(),
         tip_ms: 0,
+        apply_ms: 0,
+        clip_give_back_ms: 0,
+        settings_give_back_ms: 0,
+        snip_give_back_ms: 0,
     };
     let why = accent_blocked(&look("dolch", false), &themes, &needs(&KINDS)).expect("blocked");
     assert!(

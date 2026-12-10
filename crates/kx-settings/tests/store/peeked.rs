@@ -14,6 +14,9 @@ static GAPPED: SettingsSpec = SettingsSpec {
     defaults: DEFAULTS,
     migrations: &[],
     validate: validate_as::<Hold>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// A spec whose own defaults do not read as `Hold`.
@@ -22,6 +25,9 @@ static UNREADABLE: SettingsSpec = SettingsSpec {
     defaults: "min_ms = \"x\"\n",
     migrations: &[],
     validate: validate_as::<Hold>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// `text` as a settings table.

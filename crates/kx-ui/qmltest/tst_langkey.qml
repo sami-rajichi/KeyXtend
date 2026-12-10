@@ -1,5 +1,6 @@
 // The language key's own designs over the face's fixtures: Cycle shows a globe, the name and one dot per layout, its
-// dots wrap inside the cap, Carousel's side names take their tokens, and each design draws its own icons.
+// dots wrap inside the cap, Carousel's side names take their tokens, each design draws its own icons, and in high
+// contrast Cycle's and the Next key's lit dot is Highlight and the rest their key's ink.
 import QtQuick
 import QtTest
 import "../qml"
@@ -8,6 +9,7 @@ import "board.js" as Board
 import "fixtures/face.js" as Face
 import "fixtures/ui-en.js" as En
 import "../../kx-theme/fixtures/look-native-light.js" as N
+import "../../kx-theme/fixtures/look-native-light-contrast.js" as NC
 
 Item {
     id: root
@@ -22,7 +24,9 @@ Item {
         bar: id => id,
         dpad: id => id,
         uid: (group, id) => group + "." + id,
-        space: parts => parts.join(" · ")
+        space: parts => parts.join(" · "),
+        layerPage: at => at.page + "/" + at.pages,
+        spaceView: Board.spaceViewOf(En)
     })
 
     Component { id: cycleC; LangCycle {} }
@@ -103,6 +107,24 @@ Item {
             compare(shows("carousel"), []);
             compare(shows("cycle"), [N.lk.icons.lang.cycle]);
             compare(shows("list"), [N.lk.icons.lang.list]);
+        }
+
+        // High contrast marks the current layout or page in Highlight, as Windows marks a selected item, and the other
+        // dots in the key's own ink, unfaded, as kx-theme's drawn check reads them.
+        function test_in_high_contrast_the_lit_dot_is_highlight_and_the_rest_the_keys_ink_unfaded() {
+            const [lang, page] = [Face.states.en.lang, Face.states["layer-1"]];
+            const kv = Face.board.keys.find(k => k.kind === "lang");
+            const next = Face.layers["layer-1"].keys.find(k => k.dots);
+            const make = (kv, ks, design) => createTemporaryObject(keyC, root, { kv: kv, ks: ks, lk: NC.lk, lang: lang, design: design, res: root.res, s: 1, paging: page.layer });
+            for (const key of [make(kv, Face.states.en.keys[kv.id], "cycle"), make(next, page.keys[next.id], "carousel")]) {
+                const dots = Board.all(key, o => o.lit !== undefined && o.radius !== undefined);
+                compare(dots.filter(d => d.lit).length, 1, key.kv.id + ": one dot lit");
+                verify(dots.length > 1, key.kv.id + ": unlit dots too");
+                for (const d of dots) {
+                    compare(d.opacity, 1, key.kv.id + ": every dot opaque");
+                    verify(Qt.colorEqual(d.color, d.lit ? NC.lk.dot_lit : key.ink), key.kv.id + ": " + d.color + (d.lit ? " lit" : ""));
+                }
+            }
         }
     }
 }

@@ -24,7 +24,7 @@ serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true
 
-# Windows-only gates. spike-core is the Qt test face's shared code, until each phase aims its gates at the product.
+# Windows-only gates. spike-core still serves their screen copies, clock, config reader and `Pt`.
 [target.'cfg(windows)'.dependencies]
 # The sound flag the gate worker and the voice gate build take, written once in kx-ipc; only `voice` turns it on.
 kx-ipc = { path = "../../crates/kx-ipc", optional = true }

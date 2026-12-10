@@ -31,6 +31,8 @@ use backs::Opening;
 pub(crate) enum Msg {
     /// The Quick-fill key or chip toggles the panel.
     Open,
+    /// Settings' Backup page button: the panel opens on its backup pages.
+    Backup,
     /// The clipboard panel opened, so ours closes.
     Close,
     /// A late starter asks what it missed.
@@ -176,6 +178,7 @@ impl Actor {
         }
         match msg {
             Msg::Open => self.toggled(),
+            Msg::Backup => self.open_for(Opening::Setup),
             Msg::Close => {
                 let done = self.panel.close_for(FillClose);
                 self.act_on(done);

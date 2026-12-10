@@ -1,17 +1,27 @@
 //! The QML module loads: the root file finds `KeyXtend.Ui`, its `Ui` object starts over the hub and follows the system
 //! look, the tray icon gets the picture the root draws with the icon provider, and every bundled font loads from the
 //! compiled-in resources (the tint test checks the icons); in debug builds, the Snip editor, its close question and its
-//! panel are each made, hidden, after the shadow that owns it, before they first show. Qt wants its app object on the
-//! main thread, so this binary runs without the test harness.
+//! panel wait for the first snip, then are each made, hidden, after the shadow that owns it, before they first show;
+//! last, the End ends Qt's loop after the Settings window showed. Qt wants its app object on the main thread, so this
+//! binary runs without the test harness.
+
+mod ended;
 
 use cxx::UniquePtr;
 use cxx_qt_lib::{QByteArray, QGuiApplication, QQmlApplicationEngine, QUrl};
+#[cfg(debug_assertions)]
+use kx_module_api::Bus;
+use kx_module_api::HostOs;
 use kx_module_api::ports::{BASE_DPI, Point, Rect, Screen};
+#[cfg(debug_assertions)]
+use kx_module_api::ports::{SnipNote, SnipPage, SnipStage, SnipView};
 use kx_platform::ui::SysLook;
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeReveal, FakeScreens, FakeSpeaker, FakeSystemLook,
-    FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
+    FakeSystemLook, FakeTray, FakeWindowGuard,
 };
+#[cfg(debug_assertions)]
+use kx_test_support::host::FakeCore;
 #[cfg(debug_assertions)]
 use kx_ui::i18n::keys::{WINDOW_SNIP_ASK, WINDOW_SNIP_EDITOR, WINDOW_SNIP_PANEL};
 use kx_ui::{ASSETS, Hub, MAIN_QML, UiPorts};
@@ -47,8 +57,9 @@ fn hub() -> Option<(Arc<Hub>, Arc<FakeSystemLook>, Arc<FakeTray>)> {
         speaker: Arc::new(FakeSpeaker::new()),
         reveal: Arc::new(FakeReveal::new()),
         esc: Arc::new(FakeEscWatch::new()),
+        apps: Arc::new(FakeOpenApps::default()),
     };
-    Hub::new(ports)
+    Hub::new(ports, HostOs::Windows)
         .ok()
         .map(|(hub, _requests)| (hub, look, tray))
 }
@@ -63,10 +74,8 @@ fn dark(hub: &Hub) -> bool {
 const CHECK_URL: &str = "qrc:/kx-ui-tests/assets.qml";
 /// Where the ticker says it is loaded from: it ends the event loop at each tick, so the test can look between ticks.
 const TICK_URL: &str = "qrc:/kx-ui-tests/tick.qml";
-/// The ticker.
-const TICK: &str = r"import QtQuick
-Timer { interval: 20; running: true; repeat: true; onTriggered: Qt.exit(0) }
-";
+/// How often a ticker ends the event loop, in ms.
+const TICK_MS: u32 = 20;
 /// How many ticks the tray picture may take, as `tryVerify` waits in the Qt Quick tests.
 const TICKS: usize = 250;
 
@@ -83,6 +92,20 @@ fn load(
         .release();
     load(e);
     (!failed.load(Ordering::SeqCst)).then_some(engine)
+}
+
+/// A timer, loaded from `url`, that ends Qt's loop with `code` after `ms`, again each `ms` when `repeat`.
+fn timer(
+    ms: u32,
+    code: i32,
+    url: &str,
+    repeat: bool,
+) -> Result<UniquePtr<QQmlApplicationEngine>, String> {
+    let qml = format!(
+        "import QtQuick\nTimer {{ interval: {ms}; repeat: {repeat}; running: true; onTriggered: Qt.exit({code}) }}\n"
+    );
+    let data = QByteArray::from(qml.as_str());
+    load(|e| e.load_data(&data, &QUrl::from(url))).ok_or_else(|| format!("{url} did not load"))
 }
 
 /// QML that loads every font `Ui.assets()` lists, warns about each one that fails, and exits with their count once
@@ -124,6 +147,10 @@ fn run() -> Result<(), String> {
     if !kx_ui::install(Arc::clone(&hub)) {
         return Err("a hub was installed already".into());
     }
+    // The root QML runs with whole garbage collections, as in the app (ADR-0071).
+    if !kx_ui::pin_gc() {
+        return Err("the garbage collection variable was not set".into());
+    }
     let mut app = QGuiApplication::new();
     let _engine = load(|mut e| {
         kx_ui::serve_icons(e.as_mut());
@@ -141,27 +168,45 @@ fn run() -> Result<(), String> {
     }
     check_assets(&mut app)?;
     check_tray(&mut app, &tray)?;
-    check_made_ahead(&hub)
+    check_made_ahead(&mut app, &hub)?;
+    ended::after_settings(&mut app, &hub)
 }
 
-/// The real Snip editor's, question's and panel's `make` made each window and the shadow that owns it, both hidden,
-/// before they first show.
+/// Snip's windows wait for the first snip: no editor, question or panel at start, then a first snip that froze nothing
+/// makes each with the shadow that owns it, both hidden, before they first show.
 #[cfg(debug_assertions)]
-fn check_made_ahead(hub: &Hub) -> Result<(), String> {
-    for key in [WINDOW_SNIP_EDITOR, WINDOW_SNIP_ASK, WINDOW_SNIP_PANEL] {
-        let title = hub.i18n().text(key);
-        if !kx_ui::titled_owner_made(&title) {
-            return Err(format!(
-                "{title} and its shadow were not both made, hidden, before it first showed"
-            ));
-        }
+fn check_made_ahead(app: &mut UniquePtr<QGuiApplication>, hub: &Arc<Hub>) -> Result<(), String> {
+    let keys = [WINDOW_SNIP_EDITOR, WINDOW_SNIP_ASK, WINDOW_SNIP_PANEL];
+    let titles = keys.map(|key| hub.i18n().text(key));
+    if titles.iter().any(|t| kx_ui::titled_owner_made(t)) {
+        return Err("Snip's windows were made before any snip".into());
     }
-    Ok(())
+    let bus = Bus::new(Arc::new(FakeCore::default()));
+    let _heard = hub.listen(&bus).map_err(|e| e.to_string())?;
+    let froze_nothing = SnipPage {
+        round: 1,
+        frozen: Vec::new(),
+        stage: SnipStage::Idle,
+        ask: None,
+        note: Some(SnipNote::FreezeFailed),
+        panel: None,
+        dialog: false,
+    };
+    bus.publish(&SnipView::new(froze_nothing))
+        .map_err(|e| e.to_string())?;
+    let _tick = timer(TICK_MS, 0, TICK_URL, true)?;
+    for _ in 0..TICKS {
+        if titles.iter().all(|t| kx_ui::titled_owner_made(t)) {
+            return Ok(());
+        }
+        app.as_mut().map(|a| a.exec());
+    }
+    Err("the first snip did not make Snip's windows, each hidden after its shadow".into())
 }
 
 /// A release build has no probe to read the windows with, so it checks nothing here.
 #[cfg(not(debug_assertions))]
-fn check_made_ahead(_: &Hub) -> Result<(), String> {
+fn check_made_ahead(_: &mut UniquePtr<QGuiApplication>, _: &Arc<Hub>) -> Result<(), String> {
     Ok(())
 }
 
@@ -179,9 +224,7 @@ fn check_assets(app: &mut UniquePtr<QGuiApplication>) -> Result<(), String> {
 
 /// Runs the event loop tick by tick until the tray holds a picture, then checks its size and tooltip.
 fn check_tray(app: &mut UniquePtr<QGuiApplication>, tray: &FakeTray) -> Result<(), String> {
-    let tick = QByteArray::from(TICK);
-    let _tick =
-        load(|e| e.load_data(&tick, &QUrl::from(TICK_URL))).ok_or("the ticker did not load")?;
+    let _tick = timer(TICK_MS, 0, TICK_URL, true)?;
     for _ in 0..TICKS {
         if !tray.shown().is_empty() {
             break;

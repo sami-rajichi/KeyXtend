@@ -1,13 +1,22 @@
 .pragma library
 // Written by kx-ui's texts test; do not edit.
 var settings = {
+  "bar": {
+    "mode": true,
+    "sizes": true,
+    "wordMenu": true
+  },
+  "clipGiveBackMs": 2000,
   "frameLog": false,
   "guardDelayMs": 300,
   "pageRows": 5,
   "pollMs": 16,
   "pressFrame": "now",
   "pressFrameMs": 50,
+  "settingsGiveBackMs": 2000,
+  "snipGiveBackMs": 2000,
   "tipMs": 500,
+  "tips": true,
   "trayGraceMs": 500
 };
 var lang = {
@@ -50,7 +59,6 @@ var texts = {
   "bar.mode": "Passer en mode sombre",
   "bar.mode_on": "Passer en mode clair",
   "bar.smaller": "Plus petit",
-  "bar.theme": "Changer de thème",
   "button.check": "Vérifier",
   "button.later": "Plus tard",
   "button.no": "Non",
@@ -175,7 +183,7 @@ var texts = {
   "notice.keys-not-sent": "Certaines touches ne sont pas parvenues à l’application au premier plan. Vérifiez le texte saisi.",
   "notice.lang-not-switched": "L’application au premier plan n’a pas pu changer de langue.",
   "notice.module-failed": "La partie « {$module} » s’est arrêtée après une erreur. Tout le reste fonctionne toujours.",
-  "notice.mouse-hook-failed": "L’aide à la souris n’a pas pu démarrer, car Windows a refusé qu’elle surveille la souris. Appuyez de nouveau sur la touche.",
+  "notice.mouse-hook-failed": "L’aide à la souris n’a pas pu démarrer, car le système a refusé qu’elle surveille la souris. Appuyez de nouveau sur la touche.",
   "notice.mouse-reset": "L’aide à la souris a rencontré une erreur ; ses modes ont donc été désactivés. Appuyez sur une touche de mode pour la relancer.",
   "notice.mouse-stopped": "L’aide à la souris s’est arrêtée après une erreur. Redémarrez KeyXtend pour l’utiliser de nouveau.",
   "notice.power-failed": "La fenêtre Marche/Arrêt du système n’a pas pu s’ouvrir.",
@@ -246,6 +254,7 @@ var texts = {
   "shortcut.undo": "Annuler",
   "shortcut.zoom-in": "Zoom avant",
   "shortcut.zoom-out": "Zoom arrière",
+  "size-tip": "{$name} · {$size}",
   "size.l": "G",
   "size.m": "M",
   "size.s": "P",
@@ -266,6 +275,7 @@ var texts = {
   "tip.rclick": "Maintenez l’appui sans bouger pour faire un clic droit ; les clics brefs restent normaux",
   "tip.scroll-off": "Le pavé de défilement est désactivé",
   "tray.quit": "Quitter",
+  "tray.settings": "Paramètres",
   "tray.show": "Afficher le clavier",
   "tray.snip": "Capture d’écran",
   "tray.voice": "Dictée",
@@ -279,6 +289,7 @@ var texts = {
   "window.notice": "Notification de KeyXtend",
   "window.outline": "Contour de défilement",
   "window.pointer": "Aide au pointeur",
+  "window.settings": "Paramètres de KeyXtend",
   "window.shadow": "Ombre d’une fenêtre de KeyXtend",
   "window.snip-ask": "Question de la capture de KeyXtend",
   "window.snip-bar": "Barre de capture de KeyXtend",
@@ -323,6 +334,7 @@ var more = [
 ];
 var assist = {
   "area": null,
+  "badge": true,
   "burst": null,
   "grab": "off",
   "live": false,

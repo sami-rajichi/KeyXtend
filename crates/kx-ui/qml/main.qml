@@ -1,5 +1,6 @@
-// The app's root: the hub's Ui, Keyboard, QuickFill, Voice and Snip objects under the app's windows; it quits once the
-// UI has ended.
+// The app's root: the hub's Ui, Keyboard, QuickFill, Voice, Snip and Settings objects under the app's windows; once the
+// UI has ended it leaves Qt's loop with the success code. It exits rather than quits, as a quit first closes every
+// window and stops when one refuses, which the Settings window does.
 import QtQuick
 import KeyXtend.Ui
 
@@ -9,5 +10,6 @@ App {
     fill: QuickFill {}
     voice: Voice {}
     snip: Snip {}
-    onDone: Qt.quit()
+    settings: Settings {}
+    onDone: Qt.exit(0)
 }

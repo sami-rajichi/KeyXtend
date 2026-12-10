@@ -17,8 +17,6 @@ pub struct SpikeConfig {
     pub keyboard: KeyboardConfig,
     /// The cap on the gates' screen copies.
     pub shot: ShotConfig,
-    /// The Arabic test panel (gate G7).
-    pub panel: crate::panelcfg::PanelConfig,
 }
 
 /// The frozen face's title; the keyboard itself is kx-mod-keyboard's since P3.
@@ -62,11 +60,7 @@ pub fn settings_path(name: &str) -> PathBuf {
 pub fn load() -> Result<SpikeConfig, String> {
     let file = settings_path(FILE);
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-    let at = |e: String| format!("{}: {e}", file.display());
-    let config: SpikeConfig = toml::from_str(&text).map_err(|e| at(e.to_string()))?;
-    config.panel.check().map_err(at)?;
-    crate::panelcfg::check_titles(&config).map_err(at)?;
-    Ok(config)
+    toml::from_str(&text).map_err(|e| format!("{}: {e}", file.display()))
 }
 
 #[cfg(test)]

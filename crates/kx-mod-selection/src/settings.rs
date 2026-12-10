@@ -5,10 +5,12 @@ mod parts;
 
 use std::ops::RangeInclusive;
 
+use kx_module_api::page::ChoiceSource;
 use kx_module_api::ports::Legend;
-use kx_module_api::{Settings, SettingsError, SettingsSpec, refuse_if, validate_as, within};
+use kx_module_api::{Offer, Settings, SettingsError, SettingsSpec, refuse_if, validate_as, within};
 use serde::{Deserialize, Serialize};
 
+use crate::langs::langs;
 use crate::link::{Sites, sites, tag_ok};
 
 /// Seconds the caret's Paste stays.
@@ -27,6 +29,8 @@ pub const CONSENT_S: RangeInclusive<u32> = 5..=120;
 pub const EDIT_MS: RangeInclusive<u32> = 1_000..=30_000;
 /// The key the module sets itself when the user says yes to Translate.
 pub const TRANSLATE_OK_KEY: &str = "translate_ok";
+/// The key the module sets itself when the user picks a language on Translate's first question.
+pub const TRANSLATE_TO_KEY: &str = "translate_to";
 
 /// Why a value or a pair was refused.
 const BAD_TO: &str = "translate_to must be empty or a short language tag of letters and hyphens";
@@ -39,7 +43,29 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     defaults: include_str!("../defaults.toml"),
     migrations: &[],
     validate: validate_as::<SelSettings>,
+    page: include_str!("../settings-page.toml"),
+    live: false,
+    offers: Some(offers),
 };
+
+/// What the page's sourced rows list: the sites by their names, and the languages each in its own name.
+fn offers(source: ChoiceSource) -> Vec<Offer> {
+    let offer = |value: &str, name: &str| Offer {
+        value: value.to_owned(),
+        name: name.to_owned(),
+    };
+    match source {
+        ChoiceSource::Sites => sites().map_or_else(
+            |_| Vec::new(),
+            |t| t.iter().map(|s| offer(&s.id, &s.name)).collect(),
+        ),
+        ChoiceSource::Langs => langs().map_or_else(
+            |_| Vec::new(),
+            |t| t.iter().map(|l| offer(&l.code, &l.name)).collect(),
+        ),
+        ChoiceSource::Themes => Vec::new(),
+    }
+}
 
 /// The module's settings; every value comes from `defaults.toml` or the user's file.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -67,7 +93,8 @@ pub struct SelSettings {
     pub look: Legend,
     /// The chips show while the keyboard is minimised.
     pub minimised: bool,
-    /// The language Translate asks for; empty follows the system's display language.
+    /// The language Translate asks for; empty, or one the table no longer lists, asks on the first Translate, with the
+    /// user's languages as answers.
     pub translate_to: String,
     /// The translate site, by its id in `sites.toml`.
     pub translate_site: String,

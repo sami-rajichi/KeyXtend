@@ -4,6 +4,7 @@
 
 use super::{heard, sel, spot, strip, ticked, usual, view};
 use crate::Rig;
+use kx_module_api::HostOs;
 use kx_module_api::ports::{BASE_DPI, ChipsView, KeyboardFace, Legend, SelChip};
 use kx_ui::i18n::keys::{SEL_NAME, SEL_WORD, sel_chip_id};
 use kx_ui::{AUTO, I18n, UiSettings, Wake, find};
@@ -12,7 +13,7 @@ use std::sync::Arc;
 
 /// The text of `key` in shipped language `tag`.
 fn word(tag: &str, key: &str) -> String {
-    I18n::new(find(tag).unwrap()).text(key)
+    I18n::new(find(tag).unwrap(), HostOs::Windows).text(key)
 }
 
 #[test]
@@ -48,12 +49,86 @@ fn the_keycaps_keep_their_order_once_each_whatever_the_view_sends() {
         spot: usual(),
         acted: None,
         legend: Legend::Both,
+        to: None,
     };
     bus.publish(&mixed).unwrap();
     let shown = sel(&rig);
     let chips = shown["chips"].as_array().unwrap();
     let ids: Vec<&str> = chips.iter().map(|c| c["id"].as_str().unwrap()).collect();
     assert_eq!(ids, [copy, cut, translate].map(sel_chip_id));
+}
+
+/// Strip `round` by the usual line with both legends, Translate opening in `to`.
+fn aimed(round: u32, to: Option<&str>) -> ChipsView {
+    shown_as(round, to, Legend::Both)
+}
+
+/// Strip `round` by the usual line with `legend`, Translate opening in `to`.
+fn shown_as(round: u32, to: Option<&str>, legend: Legend) -> ChipsView {
+    ChipsView::Shown {
+        round,
+        chips: SelChip::ALL.to_vec(),
+        spot: usual(),
+        acted: None,
+        legend,
+        to: to.map(str::to_owned),
+    }
+}
+
+/// Each keycap's badge and tip on the strip shown.
+fn marks(rig: &Rig) -> Vec<(String, String)> {
+    let shown = sel(rig);
+    let chips = shown["chips"].as_array().unwrap().clone();
+    let text = |v: &Value| v.as_str().unwrap().to_owned();
+    chips
+        .iter()
+        .map(|c| (text(&c["badge"]), text(&c["tip"])))
+        .collect()
+}
+
+#[test]
+fn translate_carries_its_targets_badge_and_names_it_in_the_keyboards_language() {
+    let tips = [
+        ("en", "Translate into Arabic"),
+        ("fr", "Traduire en arabe"),
+        ("ar", "الترجمة إلى العربية"),
+    ];
+    for (tag, tip) in tips {
+        let (rig, _host) = crate::words::speaking(tag, 4);
+        let (bus, _sent, _subs) = heard(&rig);
+        bus.publish(&aimed(1, Some("ar"))).unwrap();
+        let got = marks(&rig);
+        assert_eq!(got[3], ("AR".to_owned(), tip.to_owned()), "{tag}");
+        let plain = (String::new(), String::new());
+        assert_eq!(got[0], plain, "{tag}: no tip repeats the word shown");
+    }
+}
+
+#[test]
+fn with_no_target_translate_has_no_badge_nor_tip_and_an_unnamed_one_keeps_its_code() {
+    let rig = Rig::new();
+    let (bus, _sent, _subs) = heard(&rig);
+    bus.publish(&aimed(1, None)).unwrap();
+    assert_eq!(marks(&rig)[3], (String::new(), String::new()));
+    bus.publish(&aimed(2, Some("pt-BR"))).unwrap();
+    assert_eq!(marks(&rig)[3], ("PT-BR".to_owned(), String::new()));
+}
+
+#[test]
+fn while_words_hide_each_tip_is_its_word_and_a_named_target_still_names_it() {
+    let rig = Rig::new();
+    let (bus, _sent, _subs) = heard(&rig);
+    bus.publish(&shown_as(1, None, Legend::Icons)).unwrap();
+    let words = ["Copy", "Cut", "Paste", "Translate"].map(str::to_owned);
+    assert_eq!(
+        marks(&rig).into_iter().map(|m| m.1).collect::<Vec<_>>(),
+        words
+    );
+    bus.publish(&shown_as(2, Some("ar"), Legend::Icons))
+        .unwrap();
+    let got = marks(&rig);
+    assert_eq!(got[3].1, "Translate into Arabic");
+    assert_eq!(got[0].1, "Copy");
 }
 
 #[test]

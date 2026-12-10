@@ -1,0 +1,10 @@
+# The [mouse] row of the Settings window (ADR-0063, design "Sections and rows"): Mouse assist's hold time.
+# Its range stays in src/settings.rs, the step is the design's 0.1 s, and texts are keyed by section and key.
+
+[[rows]]
+key = "hold_ms"
+kind = "number"
+section = "mouse"
+order = 10
+unit = "ms_as_seconds"
+step = 100

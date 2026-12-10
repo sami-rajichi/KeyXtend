@@ -22,6 +22,7 @@ static SELECT: Manifest = Manifest {
     provides: &[],
     capabilities: &[Selection, OpenLink, ReadFocusedText, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// What the one box holds selected ("hello").
@@ -137,6 +138,7 @@ fn shown() -> ChipsView {
         },
         acted: None,
         legend: Legend::Icons,
+        to: Some("ar".to_owned()),
     }
 }
 

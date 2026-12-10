@@ -6,6 +6,7 @@ use kx_module_api::ports::SnipKeyboard;
 use toml::{Table, Value};
 
 use crate::ownset;
+use crate::uilook::{self, UiLook};
 
 /// The snip module's defaults with the keyboard `way` during a capture, as the copy runs them.
 pub fn snip(way: SnipKeyboard) -> Result<SnipSettings, String> {
@@ -20,6 +21,11 @@ pub fn table(way: SnipKeyboard) -> Result<Table, String> {
     let section = Table::try_from(snip(way)?).map_err(|e| format!("the snip settings: {e}"))?;
     t.insert(kx_mod_snip::ID.as_str().to_owned(), Value::Table(section));
     Ok(t)
+}
+
+/// The `[ui]` the copy with the keyboard `way` runs on, read from its settings as the copy reads them.
+pub fn ui(way: SnipKeyboard) -> Result<UiLook, String> {
+    uilook::in_table(&table(way)?)
 }
 
 #[cfg(test)]
@@ -41,6 +47,13 @@ mod tests {
                     .any(|m| m.as_str() == Some(kx_mod_clipboard::ID.as_str())),
                 "{off:?}"
             );
+        }
+    }
+
+    #[test]
+    fn the_copy_runs_on_kx_uis_ui_defaults_which_its_memory_readings_wait_out() {
+        for way in [SnipKeyboard::Bubble, SnipKeyboard::Hidden] {
+            assert_eq!(ui(way), crate::uilook::shipped(), "{way:?}");
         }
     }
 }

@@ -6,6 +6,8 @@ use std::time::Duration;
 
 use kx_module_api::ports::{MAX_BLOB_BYTES, MB};
 
+mod page;
+
 /// The defaults as a table.
 fn defaults() -> toml::Table {
     SPEC.defaults.parse().unwrap()

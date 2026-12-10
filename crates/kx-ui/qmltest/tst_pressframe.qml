@@ -37,7 +37,7 @@ Item {
             const win = createTemporaryObject(winC, root, { ui: ui, keyboard: kb });
             Pointer.through([win]);
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             return win;
         }
         // The key UI Automation finds by `id`.

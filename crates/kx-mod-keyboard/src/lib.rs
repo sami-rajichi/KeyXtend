@@ -46,7 +46,7 @@ pub use spec::{Assist, BoardError, BoardSpec, KeyKind, Latch, LatchRole, Nav, Ro
 pub use view::{BoardView, KeyState, KeyView, StateView};
 
 use kx_module_api::ports::KeyboardFaceKey;
-use kx_module_api::{Manifest, Module, ModuleCx, ModuleError};
+use kx_module_api::{HostOs, Manifest, Module, ModuleCx, ModuleError};
 use std::fmt;
 use std::sync::Arc;
 
@@ -56,20 +56,26 @@ pub struct KeyboardModule {
     face: Option<Arc<Face>>,
     /// The pause after each Backspace of a picked word, and between a dictated text's pieces.
     pause: Arc<dyn Pause>,
+    /// The system the app runs on, whose key names and icons the board shows (ADR-0065).
+    host: HostOs,
 }
 
 impl KeyboardModule {
-    /// A module whose picked words and dictated texts wait through `pause`, such as a test's fake that never sleeps.
+    /// A module for `host` whose picked words and dictated texts wait by sleeping.
     #[must_use]
-    pub fn with_pause(pause: Arc<dyn Pause>) -> Self {
-        Self { face: None, pause }
+    pub fn new(host: HostOs) -> Self {
+        Self::with_pause(Arc::new(Sleep), host)
     }
-}
 
-/// A module whose picked words and dictated texts wait by sleeping.
-impl Default for KeyboardModule {
-    fn default() -> Self {
-        Self::with_pause(Arc::new(Sleep))
+    /// A module for `host` whose picked words and dictated texts wait through `pause`, such as a test's fake that never
+    /// sleeps.
+    #[must_use]
+    pub fn with_pause(pause: Arc<dyn Pause>, host: HostOs) -> Self {
+        Self {
+            face: None,
+            pause,
+            host,
+        }
     }
 }
 
@@ -97,7 +103,7 @@ impl Module for KeyboardModule {
                 face.renew(ports, settings, store);
                 Arc::clone(face)
             }
-            None => Arc::new(Face::new(spec, ports, settings, store)),
+            None => Arc::new(Face::new(spec, self.host, ports, settings, store)),
         };
         cx.provide::<KeyboardFaceKey>(face.clone())?;
         face::listen(cx, &face)?;

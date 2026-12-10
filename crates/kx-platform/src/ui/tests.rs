@@ -1,5 +1,6 @@
 //! The UI ports' shared types: the watch guard, the focus token, the default look and the errors. `shield` is proved
-//! on each adapter, in the fake's `ui` tests and Windows' `window/tests/shield.rs`.
+//! on each adapter, in the fake's `ui` tests and Windows' `window/tests/shield.rs`, and `LiftCap` in kx-ui's
+//! `guard_cap_*` tests, over the `[ui]` values.
 
 use super::*;
 use std::sync::Arc;

@@ -27,14 +27,12 @@ Item {
     Component { id: spyC; SignalSpy {} }
 
     TestCase {
+        id: test
         name: "tips"
         when: windowShown
 
         // A short wait before a tip shows, read from the settings like the default, so a pass over every button is quick.
         readonly property int waitMs: 100
-        // How far from the screen's corner the keyboard sits: past Qt's offscreen pointer at (10, 10) device pixels, and
-        // close enough that every key stays on the screen.
-        readonly property int offCorner: 12
 
         // Any warning fails the test, so the run stays clean.
         function init() {
@@ -61,11 +59,7 @@ Item {
             const app = createTemporaryObject(appC, root);
             Pointer.through([app.face, app.bubble]);
             app.ui.settings = Object.assign({}, En.settings, { tipMs: waitMs });
-            tryVerify(() => app.face.visible, 2000, "the keyboard shows");
-            // Offscreen, Qt's pointer rests near the screen's corner and enters each window that shows over it, which
-            // would hover the grip; the keyboard sits clear of it, as the real pointer passes through.
-            app.face.at = Qt.point(offCorner, offCorner);
-            waitForRendering(app.face.contentItem);
+            Pointer.clear(test, app.face);
             compare(Board.tipOf(app.face).ms, waitMs, "the wait comes from the settings");
             compare(Board.tipOf(app.bubble).ms, waitMs, "the bubble's wait too");
             return app;
@@ -116,9 +110,13 @@ Item {
                 if (says)
                     out.push({ item: named(face, t.texts[k.name]), says: says });
             }
-            // An icon button's id is its text key, the words menu's too.
+            // An icon button's id is its text key, the words menu's too; a size button's tip adds a size: a
+            // preset's, or the size now for −/+.
+            const board = app.face.board, tip = (name, size) => app.keyboard.sizeTip(name, size);
             for (const b of all(face, o => o.part !== undefined && o.visible)) {
-                const says = b.text ? t.lang.sizes.find(z => z.label === b.text).name : t.texts[b.uid];
+                const at = t.lang.sizes.findIndex(z => z.label === b.text);
+                const lens = b.part === "smaller" || b.part === "bigger";
+                const says = b.text ? tip(t.lang.sizes[at].name, board.presets[at]) : lens ? tip(t.texts[b.uid], board.size) : t.texts[b.uid];
                 out.push({ item: b, says: says });
             }
             out.push({ item: named(face, t.texts["bar.corner"]), says: t.texts["bar.corner"] });
@@ -273,7 +271,7 @@ Item {
             mouseMove(away, away.width / 2, away.height / 2);
             mouseClick(away);
             tryVerify(() => app.bubble.visible && !shown(app), 2000, "minimised, and the tip closed");
-            waitForRendering(app.bubble.contentItem);
+            Pointer.sized(test, app.bubble);
             const disc = app.bubble.contentItem;
             mouseMove(disc, disc.width / 2, disc.height / 2);
             tryVerify(() => shown(app) !== null, 2000, "the bubble's tip shows");

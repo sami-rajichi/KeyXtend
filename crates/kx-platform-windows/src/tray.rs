@@ -12,7 +12,7 @@ use kx_module_api::ports::Point;
 use kx_platform::ui::TrayEvent;
 
 #[cfg(windows)]
-mod win;
+pub(crate) mod win;
 
 #[cfg(windows)]
 pub use win::WinTray;

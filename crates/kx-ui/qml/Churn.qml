@@ -24,7 +24,7 @@ Item {
         if (caps < 0 && i % roundSteps < pops.length)
             pops[i % roundSteps]();
         else if (caps < 0)
-            win.restyle();
+            churn.restyle();
         else if (size < 0)
             win.redraw(win.keyboard.flipCaps());
         else
@@ -60,6 +60,11 @@ Item {
     function minimise() {
         win.minimise();
     }
+    // The next theme, as the top bar's palette button showed it before Settings took the theme (P13).
+    function restyle() {
+        if (app.ui.stepTheme())
+            win.relook();
+    }
     function back() {
         app.bubble.clicked();
     }
@@ -75,10 +80,12 @@ Item {
         return null;
     }
 
-    // Restarted by hand: a repeating Qt timer can keep its old pace when its interval changes as it fires.
+    // Restarted by hand: a repeating Qt timer can keep its old pace when its interval changes as it fires. It starts
+    // once the keyboard showed and ran its first guard, as a hand hovers only a shown keyboard and that guard closes a
+    // waiting tip.
     Timer {
         interval: churn.plan.step_ms
-        running: churn.steps > 0
+        running: churn.steps > 0 && churn.win.guarded
         onTriggered: {
             churn.act(churn.step);
             interval = churn.after(churn.step);

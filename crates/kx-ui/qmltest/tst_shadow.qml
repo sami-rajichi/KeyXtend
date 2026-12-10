@@ -46,7 +46,7 @@ Item {
             for (let i = 0; i < mover.covers.count; i++)
                 covers.push(mover.covers.objectAt(i));
             Pointer.through([a.face].concat(covers));
-            waitForRendering(a.face.contentItem);
+            verify(waitForPolish(a.face), "laid out");
             return { app: a, mover: mover };
         }
         function control(a, id) {
@@ -69,6 +69,7 @@ Item {
         function test_the_shadow_draws_nothing_while_the_keyboard_resizes() {
             const r = make();
             const a = r.app;
+            // The keyboard's shadow follows no window's first frame (its `shadowed` is unset), only the resize.
             verify(a.kbGlow.shade.visible, "drawn while still");
             mouseClick(control(a, "bar.corner"));
             verify(r.mover.busy, "resizing");

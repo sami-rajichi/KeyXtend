@@ -1,6 +1,7 @@
 //! The tray icon: its picture and tooltip, its clicks as wakes, hiding it, and the menu's Dictation row.
 
 use crate::{Rig, TRAY_PX, texts, voice};
+use kx_module_api::HostOs;
 use kx_module_api::ports::Point;
 use kx_module_api::ports::VoiceOpen;
 use kx_platform::ui::{TrayEvent, TrayImage, UiError};
@@ -165,7 +166,7 @@ proptest! {
         }
         if want.closed {
             rig.tray.set_error(None);
-            let (hub, _requests) = Hub::new(rig.ports()).unwrap();
+            let (hub, _requests) = Hub::new(rig.ports(), HostOs::Windows).unwrap();
             prop_assert!(hub.tray_show(&image(0)), "a new hub makes its slot anew");
         }
     }

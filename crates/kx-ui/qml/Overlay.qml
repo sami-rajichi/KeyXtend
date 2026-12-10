@@ -1,6 +1,6 @@
 // The pointer overlay (spec §5.3): one click-through window at the pointer that draws the hold ring where a press began
-// and the badge beside the pointer, with its mode and the scroll pad's part. It never takes a click or the focus
-// (ADR-0013), and it keeps one size, as a resize stalls Qt's frames, so a read only moves it.
+// and the badge beside the pointer, with its mode and the scroll pad's part, each as the hub's state lets it. It never
+// takes a click or the focus (ADR-0013) and keeps one size, as a resize stalls Qt's frames, so a read only moves it.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -20,9 +20,10 @@ Window {
     readonly property var sh: lk.shape.badge
     // How much bigger than Windows' default the pointer is, which pushes the badge out.
     readonly property real grow: st.pointerPx / st.pointerBase
-    // The pointer in Qt units, null until it moves with a mode on, and the badge's top-left beside it. The spots may go
-    // first as the windows are torn down.
-    readonly property var at: st.point && spots ? spots.logical(st.point.x, st.point.y) : null
+    // The pointer in Qt units, null until it moves with a mode on, and null while the hub's badge flag is off, so the
+    // badge hides and the window holds the ring alone; and the badge's top-left beside it. The spots may go first as
+    // the windows are torn down.
+    readonly property var at: st.badge && st.point && spots ? spots.logical(st.point.x, st.point.y) : null
     readonly property point badgeAt: at ? spot(at, badge.width, badge.height) : Qt.point(0, 0)
     // The pointer is over one of our windows, so the badge hides.
     readonly property bool covered: !!at && overOurs(at)

@@ -13,7 +13,7 @@ use kx_module_api::ports::{
     AssistAsk, Board, BoardPlaceAsk, ChipAct, ChipsView, EditDone, Piece, PressesWanted, SelChip,
     SelRun, TypingModeAsk, WebLink,
 };
-use kx_module_api::{Bus, Clock, Event, Mono, Notice, SettingsHandle};
+use kx_module_api::{Bus, Clock, Event, Mono, Notice, NoticeAnswered, SettingsHandle};
 
 use crate::link::{Site, sites};
 use crate::manifest::{ASKER, ID};
@@ -47,13 +47,8 @@ pub(crate) enum Msg {
     Act(ChipAct),
     /// The keyboard answered an edit.
     Done(EditDone),
-    /// The user answered `notice`, one of the module's own.
-    Answered {
-        /// The notice answered, which must equal the question raised.
-        notice: Notice,
-        /// The user chose Yes.
-        yes: bool,
-    },
+    /// The user answered one of the module's own notices, with a language picked or not.
+    Answered(NoticeAnswered),
     /// The mouse module asks whether presses are wanted.
     PressesAsk,
     /// A link's open for the strip of `round` ended.
@@ -123,7 +118,7 @@ pub(crate) struct Actor {
     strip: Strip,
     /// The translate site the settings name, when the table loaded.
     site: Option<&'static Site>,
-    /// The site's code for the target language.
+    /// The site's code for the language chosen; empty until one is.
     code: String,
     /// Where the last press landed (true on our windows), until its release.
     press: Option<bool>,
@@ -138,13 +133,12 @@ pub(crate) struct Actor {
 }
 
 impl Actor {
-    /// An actor following `settings`, whose Translate targets the system's display language `os` when
-    /// `translate_to` is empty.
-    pub(crate) fn new(ports: Ports, settings: &SelSettings, os: &str) -> Self {
+    /// An actor following `settings`; Translate opens in the language `translate_to` names, if the table lists it.
+    pub(crate) fn new(ports: Ports, settings: &SelSettings) -> Self {
         let site = sites()
             .ok()
             .and_then(|table| table.get(&settings.translate_site));
-        let code = site.map(|s| s.target(&settings.translate_to, os));
+        let code = site.zip(settings.target()).map(|(s, to)| s.target(to));
         Self {
             ports,
             strip: Strip::new(settings.strip_config(site.is_some())),
@@ -201,7 +195,7 @@ impl Actor {
             Msg::Board(board) => self.step(Input::Board(board)),
             Msg::Act(act) => self.act(act),
             Msg::Done(done) => self.done(done),
-            Msg::Answered { notice, yes } => self.answered(&notice, yes),
+            Msg::Answered(answer) => self.answered(&answer),
             Msg::PressesAsk => self.tell_presses(true),
             Msg::Opened { round, ok } => self.opened(round, ok),
             Msg::Quit => self.quit(),

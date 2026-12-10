@@ -39,6 +39,7 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::SaveFile,
     ],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]

@@ -29,12 +29,12 @@ pub use manifest::{ID, MANIFEST};
 pub use pack::{Flags, Pack, PackFormatError, WordId};
 #[cfg(feature = "build")]
 pub use pack::{PackWriter, WriteError};
-pub use settings::{LEARN_KEY, MAX_WORD, ON_KEY, PredictSettings, SPEC};
+pub use settings::{CHIPS, DOMAINS, LEARN_KEY, MAX_WORD, ON_KEY, PredictSettings, SPEC};
 
 use kx_module_api::ports::{
-    AimedLine, ChipPicked, FieldWatchKey, Lane, LayoutChanged, PointerPressed, PressesAsk,
-    PressesWanted, SealedStoreKey, Suggested, Typed, TypingMode, VaultEmails, WordPacksKey,
-    WordsAsk,
+    AimedLine, ChipPicked, ChipRoom, FieldWatchKey, Lane, LayoutChanged, PointerPressed,
+    PressesAsk, PressesWanted, SealedStoreKey, Suggested, Typed, TypingMode, VaultEmails,
+    WordPacksKey, WordsAsk,
 };
 use kx_module_api::{
     Bus, Event, EventError, Manifest, Module, ModuleCx, ModuleError, Notice, keys,
@@ -89,6 +89,7 @@ impl Module for PredictModule {
         relay(cx, &tx, |e: &WordsAsk| Msg::Ask(*e))?;
         relay(cx, &tx, |_: &PressesAsk| Msg::PressesAsk)?;
         relay(cx, &tx, |e: &VaultEmails| Msg::Saved(e.emails.clone()))?;
+        relay(cx, &tx, |e: &ChipRoom| Msg::Room(e.extra))?;
         let ports = Ports {
             bus: cx.bus(),
             clock: cx.clock(),

@@ -1,0 +1,71 @@
+# The [ui] rows of the Settings window (ADR-0063, design "Sections and rows"): Look, and Sounds and effects.
+# Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and key.
+
+[[rows]]
+key = "theme"
+kind = "choice"
+section = "look"
+order = 10
+choices_from = "themes"
+style = "cards"
+
+[[rows]]
+key = "mode"
+kind = "choice"
+section = "look"
+order = 20
+choices = ["light", "dark", "auto"]
+style = "segments"
+
+[[rows]]
+key = "sound_volume"
+kind = "number"
+section = "sounds"
+order = 10
+unit = "percent"
+step = 5
+
+[[rows]]
+key = "sound_key"
+kind = "switch"
+section = "sounds"
+order = 20
+
+[[rows]]
+key = "sound_rclick"
+kind = "switch"
+section = "sounds"
+order = 30
+
+# Grab's pick-up and drop sounds: two switches, as the mock-up draws them.
+[[rows]]
+key = "sound_pick"
+kind = "switch"
+section = "sounds"
+order = 40
+
+[[rows]]
+key = "sound_drop"
+kind = "switch"
+section = "sounds"
+order = 50
+
+[[rows]]
+key = "hold_ring"
+kind = "switch"
+section = "sounds"
+order = 60
+
+[[rows]]
+key = "mode_badge"
+kind = "switch"
+section = "sounds"
+order = 70
+advanced = true
+
+[[rows]]
+key = "tips"
+kind = "switch"
+section = "sounds"
+order = 80
+advanced = true

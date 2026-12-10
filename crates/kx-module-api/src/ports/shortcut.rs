@@ -135,6 +135,32 @@ pub trait Shortcuts: Send + Sync {
     /// True when `key` with exactly the `held` keys, in any order, is the platform's clipboard-history chord in the
     /// layout of the app in front (ADR-0034 decision 7); false on a platform without one.
     fn is_history(&self, held: &[Scan], key: Scan) -> bool;
+
+    /// The clipboard-history chord's keys by neutral name, the key last, as Settings shows them; `None` on a platform
+    /// without one.
+    fn history_keys(&self) -> Option<Vec<KeyName>>;
+}
+
+/// The pages after Save order: `ticked` first in tick order, then the rest in their old order, flowed into pages of
+/// the old lengths. A second tick of an id, or an id on no page, is ignored.
+#[must_use]
+pub fn arrange<T: Clone + PartialEq>(pages: &[Vec<T>], ticked: &[T]) -> Vec<Vec<T>> {
+    let mut rest = pages.concat();
+    let mut order = Vec::with_capacity(rest.len());
+    for id in ticked {
+        if order.contains(id) {
+            continue;
+        }
+        if let Some(at) = rest.iter().position(|r| r == id) {
+            order.push(rest.remove(at));
+        }
+    }
+    order.append(&mut rest);
+    let mut flow = order.into_iter();
+    pages
+        .iter()
+        .map(|page| flow.by_ref().take(page.len()).collect())
+        .collect()
 }
 
 /// The shortcuts service; it needs `InjectInput`.

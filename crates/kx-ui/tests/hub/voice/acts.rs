@@ -6,6 +6,7 @@ use super::{coded, heard, home, listening_bar, page, panel};
 use crate::Rig;
 use crate::logs::lines_of;
 use crate::texts::rig;
+use kx_module_api::HostOs;
 use kx_module_api::ports::{
     BarButton, BarText, CompareMic, CompareSheet, DeviceLabel, DeviceName, FetchButton,
     PanelButton, ScrollPage, VoiceAct, VoiceBar, VoiceClick, VoicePanel, VoiceSheet, VoiceTab,
@@ -98,7 +99,7 @@ fn start_sends_the_set_text_of_the_panels_language_not_its_words_or_the_face() {
     let heard = heard(&rig);
     heard.shown(&rig, page(ROUND, VoiceBar::Hidden, Some(ready_in("fr"))));
     rig.hub.voice_act(COMPARE, "", 0, i64::from(ROUND));
-    let french = I18n::new(find("fr").unwrap()).text(VOICE_READ_TEXT);
+    let french = I18n::new(find("fr").unwrap(), HostOs::Windows).text(VOICE_READ_TEXT);
     let want = VoiceClick::Compare(Redacted::new(french));
     assert_eq!(heard.sent.acts(), [act(ROUND, want)]);
 }
@@ -176,7 +177,7 @@ fn no_text_name_or_set_text_reaches_a_log_line_or_a_debug_print() {
         rig.hub.voice_act(BAR, SECRET, -7, -7);
     });
     assert!(lines.iter().all(|l| !l.contains(SECRET)), "{lines:?}");
-    let read = I18n::new(find("en").unwrap()).text(VOICE_READ_TEXT);
+    let read = I18n::new(find("en").unwrap(), HostOs::Windows).text(VOICE_READ_TEXT);
     let sent = heard.sent.acts();
     assert!(
         !format!("{sent:?}").contains(&read),

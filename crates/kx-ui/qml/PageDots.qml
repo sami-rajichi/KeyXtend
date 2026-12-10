@@ -1,17 +1,19 @@
-// One dot per page under the Next key's chevron, or per layout on the language key's Cycle design (mock-up .dots): the
-// current one lit, opaque and larger, as an unlit one keeps 3:1 (shape.toml [dots]). No numbers; past `room` they wrap.
+// One dot per page under the Next key's chevron, or per layout on the language key's Cycle design (mock-up .dots), with
+// no numbers and wrapping past `room`: the current one lit, opaque and larger, as an unlit one keeps 3:1 (shape.toml
+// [dots]). In high contrast the lit one is Highlight and the rest the key's ink, unfaded.
 pragma ComponentBehavior: Bound
 import QtQuick
 
 Grid {
     id: dots
 
-    // How many dots and the lit one from 0, the look, size and ink, and the length a line of dots may take.
+    // How many dots and the lit one from 0, the look, size, ink and lit dot's ink, and the length a line may take.
     required property int count
     required property int at
     required property var lk
     required property real s
     required property color ink
+    required property color litInk
     required property real room
 
     readonly property var sh: lk.shape.dots
@@ -43,8 +45,8 @@ Grid {
                 width: lit ? dots.dotOn : dots.dot
                 height: width
                 radius: width / 2
-                color: dots.ink
-                opacity: lit ? 1 : dots.sh.off
+                color: lit ? dots.litInk : dots.ink
+                opacity: lit ? 1 : dots.lk.dot_off
             }
         }
     }

@@ -28,7 +28,7 @@ Item {
         function make(tag) {
             const snip = createTemporaryObject(snipC, root);
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: createTemporaryObject(winC, root), aim: () => {}
+                snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: createTemporaryObject(winC, root), aim: () => {}
             });
             snip.page = Kit.view("edit");
             const ed = app.editor;

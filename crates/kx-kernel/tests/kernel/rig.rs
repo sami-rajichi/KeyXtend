@@ -6,7 +6,7 @@
 )]
 
 use crate::record::Log;
-use crate::samples::Shape;
+use crate::samples::{LEVEL_KEY, Shape};
 use kx_kernel::Policy;
 use kx_kernel::{KERNEL, Kernel};
 use kx_module_api::{
@@ -14,7 +14,7 @@ use kx_module_api::{
 };
 use kx_platform::AppDirs;
 use kx_platform_fake::FakePlatform;
-use kx_settings::Files;
+use kx_settings::{FILE_HEADER, Files};
 use kx_test_support::tempdir::TempDir;
 use std::fs;
 use std::path::PathBuf;
@@ -29,6 +29,12 @@ const DISABLED: &str = "disabled";
 /// The `module-failed` notice about `id`.
 pub fn failed(id: ModuleId) -> Notice {
     Notice::about(keys::MODULE_FAILED, id)
+}
+
+/// The saved file text of module `id` at version 1 with `level`: the header, then its section.
+pub fn saved_level(id: ModuleId, level: i64) -> String {
+    let id = id.as_str();
+    format!("{FILE_HEADER}[{id}]\nversion = 1\n{LEVEL_KEY} = {level}\n")
 }
 
 /// Every `E` a bus carried, in order.

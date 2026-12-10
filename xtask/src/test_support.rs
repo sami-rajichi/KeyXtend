@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::config::{DcoConfig, TidyConfig};
+use crate::config::{DcoConfig, HostWord, TidyConfig};
 use crate::devtools::config::DevToolsConfig;
 use crate::devtools::stage::StageConfig;
 
@@ -104,6 +104,12 @@ pub(crate) fn tidy_config() -> TidyConfig {
         banned_spawns: strings(&["std::process::Command", "QProcess"]),
         build_scripts: strings(&["build.rs", "qtbuild.rs"]),
         apart: Vec::new(),
+        text_dir: "i18n".to_string(),
+        text_ext: "ftl".to_string(),
+        host_words: vec![HostWord {
+            word: "Windows".to_string(),
+            suffix: "-windows".to_string(),
+        }],
     }
 }
 

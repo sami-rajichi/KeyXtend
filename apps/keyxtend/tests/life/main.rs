@@ -4,8 +4,9 @@
 //! the sealed store reach only the modules holding their gate, the shortcuts reach the keyboard's layer, the pad
 //! scrolls, the Power key opens the dialog, prediction opens the language in front, a copy goes from the clipboard
 //! history's panel back into the app through the keyboard, Quick-fill types a saved login through the keyboard and
-//! keeps what it saved, the selection chips watch and Translate follows the system's language, a dictation's text goes
-//! out through the keyboard, a snip shows through the ui, and a hidden run writes nothing in its data folder.
+//! keeps what it saved, the selection chips watch and Translate opens in the language the user chose, a dictation's
+//! text goes out through the keyboard, a snip shows through the ui, a hidden run writes nothing in its data folder, the Settings
+//! probe times a keyboard and a clipboard write, and a macOS load shows macOS's system key and the platform's chord.
 
 #![allow(
     clippy::unwrap_used,
@@ -13,9 +14,11 @@
 )]
 
 mod clip;
+mod desk;
 #[path = "../common/fakes.rs"]
 mod fakes;
 mod hidden;
+mod hosted;
 mod lang;
 mod pick;
 mod power;
@@ -24,6 +27,7 @@ mod rig;
 mod scroll;
 mod second;
 mod sel;
+mod setfolder;
 mod ships;
 mod snip;
 mod stop;
@@ -39,7 +43,7 @@ use kx_module_api::ModuleId;
 use kx_module_api::ModuleState::{Active, Pending};
 use kx_module_api::ports::{FaceAction, KeyId};
 use kx_ui::{Request, Wake};
-use rig::{OS, Rig, char_key, watch};
+use rig::{Rig, char_key, watch};
 use std::sync::{Arc, mpsc};
 
 /// The modules the app ships, in the order it adds them.
@@ -66,7 +70,7 @@ const NULL: &str = "null";
 fn the_app_ships_layouts_keyboard_mouse_scroll_power_predict_clipboard_vault_selection_voice_snip_and_ui()
  {
     let boot = Rig::new().load();
-    let shipped = modules(&boot.hub, OS, &Run::Normal);
+    let shipped = modules(&boot.hub, &Run::Normal);
     let ids: Vec<ModuleId> = shipped.iter().map(|m| m.manifest().id).collect();
     assert_eq!(ids, SHIPPED);
 }
@@ -100,7 +104,7 @@ fn every_module_starts_types_and_stops_when_the_user_quits() {
         heard,
         ..
     } = boot;
-    let thread = drain::spawn(kernel, Arc::clone(&hub), requests, None).unwrap();
+    let thread = drain::spawn(kernel, Arc::clone(&hub), requests, None, None).unwrap();
     assert!(hub.quit(), "the tray's Quit reaches the kernel's thread");
     thread.join().unwrap();
     assert!(wakes.lock().unwrap().contains(&Wake::End), "the UI ends");
@@ -142,7 +146,7 @@ fn a_refused_try_again_is_logged_and_quit_still_ends_the_ui() {
     drop(send);
     let hub = Arc::clone(&boot.hub);
     tracing::dispatcher::with_default(&log.dispatch, || {
-        drain::drain(boot.kernel, &hub, &requests, None);
+        drain::drain(boot.kernel, &hub, &requests, None, None);
     });
     let text = std::fs::read_to_string(&files.log).unwrap();
     assert!(text.contains("try again was refused"), "{text}");

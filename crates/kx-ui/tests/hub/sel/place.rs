@@ -152,6 +152,7 @@ fn a_carets_zero_wide_box_shows_and_places_at_the_left_edge_too() {
             },
             acted: None,
             legend: Legend::Both,
+            to: None,
         };
         bus.publish(&paste).unwrap();
         assert_eq!(sel(&rig)["round"], round, "at {x}: it shows");

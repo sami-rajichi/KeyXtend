@@ -16,7 +16,7 @@ use kx_module_api::ports::{
     BlobName, ClipPart, CloudButton, CloudLine, SOUND_BYTES_PER_S, SealedShelf, ServiceSheet,
     TextAsk, TextDone, VoiceAct, VoiceClick, VoiceOpen, VoiceSheet, VoiceTab, VoiceView,
 };
-use kx_module_api::{Bus, Redacted, Secret, Zeroizing};
+use kx_module_api::{Bus, HostOs, Redacted, Secret, Zeroizing};
 use kx_platform_fake::CloudAnswer;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
@@ -151,7 +151,7 @@ fn keyed(rig: &Rig, run: &Run, key: &str) -> (Boot, Arc<Watched>) {
     let shelf = Arc::new(Watched::new(rig.voice.clone()));
     let mut services = rig.services(run);
     services.voice_shelf = Arc::clone(&shelf) as Arc<dyn SealedShelf>;
-    let mut boot = rig.load_with(run, services);
+    let mut boot = rig.load_with(run, services, HostOs::Windows);
     start(&mut boot, INSERTS[0].0);
     switch_on(&mut boot);
     (boot, shelf)

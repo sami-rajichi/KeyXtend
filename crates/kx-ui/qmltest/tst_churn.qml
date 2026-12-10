@@ -28,6 +28,12 @@ Item {
     QtObject {
         id: app
         readonly property var face: win
+        readonly property var ui: QtObject {
+            function stepTheme() {
+                root.did += "t";
+                return true;
+            }
+        }
         readonly property var bubble: QtObject {
             function clicked() {
                 root.did += "b";
@@ -39,6 +45,7 @@ Item {
         readonly property Item contentItem: plate
         readonly property var board: ({ lang_key: root.design })
         readonly property var cfg: ({ tipMs: root.tipMs })
+        readonly property bool guarded: true
         readonly property var keyboard: QtObject {
             function flipCaps() {
                 root.did += "c";
@@ -56,8 +63,7 @@ Item {
                 root.ended++;
             }
         }
-        function restyle() {
-            root.did += "t";
+        function relook() {
         }
         function redraw(json) {
         }
@@ -108,11 +114,15 @@ Item {
         Churn {}
     }
     // An app over stand-ins whose keyboard plans a churn, as a debug build with the churn's variable set does. It sits
-    // off every screen, so the real pointer cannot hover a key and replace the tip.
+    // off every screen, so the real pointer cannot hover a key and replace the tip. The hub may keep the keyboard away.
     Component {
         id: appC
         App {
-            ui: FakeUi {}
+            id: churnApp
+            property var kept: ({ away: false, minimised: false })
+            ui: FakeUi {
+                mode: churnApp.kept
+            }
             keyboard: FakeKeyboard {
                 board: Object.assign({}, Face.board, { lang_key: "list" })
                 state: Object.assign({}, Face.states.en, { at: { x: -20000, y: -20000 } })
@@ -182,6 +192,19 @@ Item {
             verify(kb.calls.some(c => c.startsWith("liftAlone")), "the tip showed and lifted itself");
             verify(a.face.visible && !a.bubble.visible, "the bubble brought the keyboard back");
             compare(Win.heard(kb, "bigger") + Win.heard(kb, "smaller"), 2, "both size steps");
+        }
+
+        // The keyboard's first show runs its guard, which closes a waiting tip; so the churn steps only once that ran,
+        // as a hand hovers only a shown keyboard, and one kept away holds the churn until it opens.
+        function test_the_churn_starts_once_the_keyboard_showed() {
+            const a = createTemporaryObject(appC, root, { kept: { away: true, minimised: false } });
+            const c = a.churn.item;
+            verify(c, "the churn loads with the look");
+            verify(!a.face.visible, "the keyboard stays away");
+            verify(!c.data.find(o => o.interval !== undefined).running, "the churn waits for it");
+            a.open();
+            tryCompare(root, "ended", 1, 3000);
+            verify(a.keyboard.calls.some(x => x.startsWith("liftAlone")), "the tip showed and lifted itself");
         }
     }
 }

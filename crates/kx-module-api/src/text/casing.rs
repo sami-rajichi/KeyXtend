@@ -26,7 +26,8 @@ static ROOT: Casing = Casing {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Section {
-    /// Its `SpecialCasing.txt` rows.
+    /// Its `SpecialCasing.txt` rows; a section that only keeps characters has none.
+    #[serde(default)]
     rows: Vec<Row>,
     /// The characters `fold.toml` folds that the language keeps apart.
     #[serde(default)]

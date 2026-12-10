@@ -45,6 +45,12 @@ pub(crate) trait Os {
     /// The window with the keyboard in the app in front; `None` with no app in front.
     fn focus(&self) -> Option<Self::Window>;
 
+    /// True when `window` is one of ours.
+    fn ours(&self, window: Self::Window) -> bool;
+
+    /// The window with the keyboard in the last app in front that is not ours; `None` when none lives.
+    fn last_other(&self) -> Option<Self::Window>;
+
     /// The layout of `window`'s thread; `None` when the window is gone.
     fn layout_of(&self, window: Self::Window) -> Option<LayoutId>;
 
@@ -76,9 +82,28 @@ pub(crate) fn installed<O: Os>(os: &O) -> Vec<LayoutId> {
     list
 }
 
-/// The layout of the window with the keyboard in the app in front.
+/// The window with the keyboard in the app the user types in: the app in front, or, while one of ours is in front as
+/// Settings may be, the last app in front that is not ours (ADR-0064). Never one of ours.
+pub(crate) fn typed<O: Os>(os: &O) -> Option<O::Window> {
+    let front = os.focus()?;
+    if os.ours(front) {
+        os.last_other()
+    } else {
+        Some(front)
+    }
+}
+
+/// The layout of the app the user types in, so the keyboard keeps its language while Settings is in front.
 pub(crate) fn foreground<O: Os>(os: &O) -> Option<LayoutId> {
-    os.focus().and_then(|window| os.layout_of(window))
+    typed(os).and_then(|window| os.layout_of(window))
+}
+
+/// Asks the app the user types in to switch to `layout`, so a language step never lands on our own window.
+///
+/// # Errors
+/// As `request`; `NoTarget` while no such app lives.
+pub(crate) fn switch<O: Os>(os: &O, layout: LayoutId) -> Result<(), SwitchError> {
+    request(os, typed(os), layout)
 }
 
 /// What each of `scans` types in `layout`; all empty when the layout is not installed.

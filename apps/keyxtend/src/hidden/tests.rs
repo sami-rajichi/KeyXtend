@@ -1,6 +1,7 @@
 use super::fixture::{APP, Bed, hub};
 use super::*;
 use kx_crypto::{GuardError, Zeroizing};
+use kx_module_api::HostOs;
 use kx_module_api::ports::BlobName;
 use kx_platform::ui::HiddenCopy;
 use kx_platform::{CLIP_DIR, SEALED_DIR, VAULT_DIR};
@@ -123,7 +124,7 @@ fn a_hidden_run_reads_no_settings_saves_none_and_shows_its_banner() {
         "the defaults, with the kept-off list off"
     );
     let shown = hub.take_notices();
-    let en = I18n::new(kx_ui::find("en").unwrap());
+    let en = I18n::new(kx_ui::find("en").unwrap(), HostOs::Windows);
     let banner = en.notice(&about_app(keys::HIDDEN_RUN, APP));
     assert_eq!(shown.len(), 1);
     assert_eq!(

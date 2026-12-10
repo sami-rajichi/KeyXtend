@@ -4,7 +4,7 @@
 use super::store::Blob;
 use super::{Actor, Flow};
 use crate::pack::Pack;
-use kx_module_api::ports::{LayoutAsk, LayoutId, PackView, TypingModeAsk, fits_iso};
+use kx_module_api::ports::{ChipRoomAsk, LayoutAsk, LayoutId, PackView, TypingModeAsk, fits_iso};
 
 impl Actor {
     /// The keyboard shows layout `id` in `iso`, named `name`: the same layout told again for another module's ask changes
@@ -90,14 +90,15 @@ impl Actor {
         self.tell(seed);
     }
 
-    /// Says the module is here: takes the box's kind and asks for the language in front, the typing mode and
-    /// Quick-fill's state, as the layouts, the keyboard and the vault may have started first.
+    /// Says the module is here: takes the box's kind and asks for the language in front, the typing mode, the lane's
+    /// freed room and Quick-fill's state, as the layouts, the keyboard, the ui and the vault may have started first.
     pub fn begin(&mut self) {
         if let Some(run) = self.ports.field.as_ref() {
             self.kind = run.kind();
         }
         self.publish(&LayoutAsk);
         self.publish(&TypingModeAsk);
+        self.publish(&ChipRoomAsk);
         self.ask_saved();
     }
 }

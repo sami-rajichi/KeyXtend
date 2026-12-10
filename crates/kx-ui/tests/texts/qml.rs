@@ -3,13 +3,14 @@
 //! a change or a stray file fails it until it runs with `KX_BLESS=1`.
 
 use crate::files::keys_of;
+use crate::hosts::plain;
 use crate::pictures::{PICTURES_QML, hand_over};
-use kx_module_api::ports::{
-    BASE_DPI, FaceAction, FaceError, FaceReply, KeyboardFace, Point, Rect, Screen,
-};
+use crate::speaks::Speaks;
+use kx_module_api::ports::{BASE_DPI, KeyName, Point, Rect, Screen};
+use kx_module_api::{ARABIC_BLOCKS, HostOs, SYSTEM_KEY};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeReveal, FakeScreens, FakeSpeaker, FakeSystemLook,
-    FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
+    FakeSystemLook, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::golden::assert_golden;
 use kx_test_support::host::FakeHost;
@@ -18,6 +19,7 @@ use kx_theme::assets::{ICON_EXT, SYSTEM_FONTS, bundle, icon_url};
 use kx_ui::i18n::keys::VOICE_PREPARING;
 use kx_ui::{Hub, I18n, MANIFEST, UiPorts, UiSettings};
 use serde_json::{Map, Value};
+use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -43,6 +45,9 @@ const TRAY_PX: u32 = 16;
 const MORE_UP_TO: usize = 12;
 /// The feature files' texts the keyboard window draws: the Dictation key's name while the microphone starts.
 const FACE_TEXTS: [&str; 1] = [VOICE_PREPARING];
+/// The system the fixtures show, and its history chord as its shortcut table gives it, which Settings shows.
+const HOST: HostOs = HostOs::Windows;
+const CHORD: [&str; 2] = [SYSTEM_KEY, "v"];
 /// What starts each fixture, so QML imports it as a JavaScript library.
 pub const HEAD: &str = ".pragma library\n// Written by kx-ui's texts test; do not edit.\n";
 
@@ -59,31 +64,6 @@ pub fn var(name: &str, value: &Value, pretty: bool) -> String {
         serde_json::to_string(value)
     };
     format!("var {name} = {};\n", json.expect("JSON writes"))
-}
-
-/// A face that shows a layout in language `0`; the fixtures read only its language.
-struct Speaks(String);
-
-impl KeyboardFace for Speaks {
-    fn board_json(&self) -> String {
-        Value::Null.to_string()
-    }
-
-    fn state_json(&self, _: usize) -> String {
-        Value::Null.to_string()
-    }
-
-    fn lang(&self) -> String {
-        self.0.clone()
-    }
-
-    fn row_px(&self) -> f64 {
-        f64::from(crate::board::row())
-    }
-
-    fn act(&self, _: FaceAction) -> Result<FaceReply, FaceError> {
-        Ok(FaceReply::default())
-    }
 }
 
 /// A hub whose system shows language `tag`, with a layout in `tag` in front, and the host behind its settings.
@@ -120,8 +100,12 @@ fn system(tag: &str) -> Arc<Hub> {
         speaker: Arc::new(FakeSpeaker::new()),
         reveal: Arc::new(FakeReveal::new()),
         esc: Arc::new(FakeEscWatch::new()),
+        apps: Arc::new(FakeOpenApps::new(crate::settingslists::open_now())),
     };
-    Hub::new(ports).expect("the hub starts").0
+    let hub = Hub::new(ports, HOST).expect("the hub starts").0;
+    let chord = CHORD.map(|k| KeyName::new(k).expect("a key name"));
+    hub.set_history_chord(Some(chord.to_vec()));
+    hub
 }
 
 /// Language `tag`'s settings and language JSON, every text by key, the banner's counts by how many wait, and the pointer
@@ -136,6 +120,7 @@ fn ui(tag: &str) -> String {
     let face = FACE_TEXTS.map(str::to_owned);
     let texts: Map<String, Value> = keys_of(t.lang().ftl)
         .into_iter()
+        .map(plain)
         .chain(face)
         .map(|k| {
             let v = Value::String(t.text(&k));
@@ -213,20 +198,23 @@ pub fn spaces() -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// The bundled assets as `Ui.assets()` names them, the fonts relative to where they are laid out, that place, and the
-/// font families Windows ships, which the tests' font rule may skip on a system without them.
+/// The bundled assets as `Ui.assets()` names them, the fonts relative to where they are laid out, that place, the font
+/// families Windows ships, which the tests' font rule may skip, and `ARABIC_BLOCKS` as first and last code points.
 fn assets() -> String {
     let b = bundle(&crate_path(ASSETS)).expect("the bundle is found");
     let fonts: Vec<&str> = b.fonts.iter().map(|f| f.name.as_str()).collect();
     let assets = serde_json::json!({ "icons": icon_url(), "ext": ICON_EXT, "fonts": fonts });
     // The Qt Quick tests sit one folder below this crate.
     let root = Value::String(format!("../{MIRROR}"));
+    let ends = |b: &RangeInclusive<char>| [u32::from(*b.start()), u32::from(*b.end())];
+    let arabic: Vec<[u32; 2]> = ARABIC_BLOCKS.iter().map(ends).collect();
     format!(
-        "{HEAD}{}{}{}{}",
+        "{HEAD}{}{}{}{}{}",
         var("root", &root, false),
         var("assets", &assets, true),
         var("system", &serde_json::json!(SYSTEM_FONTS), false),
-        var("pictures", &Value::String(PICTURES_QML.into()), false)
+        var("pictures", &Value::String(PICTURES_QML.into()), false),
+        var("arabic", &serde_json::json!(arabic), false)
     )
 }
 
@@ -252,14 +240,21 @@ fn the_qml_fixtures_match_the_hub_texts_and_face() {
     written.push(fixture("words.js".into(), &words()));
     let order = var("texts", &crate::filled::order(), true);
     written.push(fixture("order.js".into(), &format!("{HEAD}{order}")));
-    // The clipboard, Quick-fill, strip, dictation and Snip views are checked by their own tests, so blessing one
-    // touches no other fixture.
+    // Each view below is checked by its own test, so blessing one touches no other fixture.
     written.push(crate::clipview::FILE.into());
     written.push(crate::fillview::FILE.into());
     written.push(crate::selview::FILE.into());
     written.push(crate::voiceview::FILE.into());
     written.push(crate::voicepanel::FILE.into());
     written.push(crate::snipview::FILE.into());
+    let settings = [
+        crate::settingsview::FILE,
+        crate::settingsview::LOOKS,
+        crate::settingsparts::FILE,
+        crate::settingslists::FILE,
+        crate::settingstranslate::FILE,
+    ];
+    written.extend(settings.map(String::from));
     for f in std::fs::read_dir(dir())
         .expect("the fixtures folder reads")
         .flatten()

@@ -1,5 +1,4 @@
-//! The Options page's rows: a factor, the auto count, each number's unit and each ends, and the units' names in the
-//! options table.
+//! The Options page's rows: a factor, the auto count, each number's unit and each ends, which are Settings' own.
 
 use super::panel::{holds, shown};
 use crate::ports::Hundredths;
@@ -72,37 +71,14 @@ fn a_pair_names_both_its_choices_and_its_hint_takes_a_row_of_its_own() {
 }
 
 #[test]
-fn an_options_unit_reads_as_its_snake_case_name() {
-    use OptionUnit::{
-        Count, Mb, Minutes, Ms, MsAsSeconds, Seconds, SecondsOrMinutes, Texts, Words,
-    };
-    let all = [
-        Count,
-        Seconds,
-        MsAsSeconds,
-        SecondsOrMinutes,
-        Minutes,
-        Ms,
-        Mb,
-        Texts,
-        Words,
-    ];
-    assert_eq!(OptionUnit::ALL, all);
-    let names = [
-        "count",
-        "seconds",
-        "ms_as_seconds",
-        "seconds_or_minutes",
-        "minutes",
-        "ms",
-        "mb",
-        "texts",
-        "words",
-    ];
-    for (unit, name) in all.into_iter().zip(names) {
-        let read = serde_json::from_value::<OptionUnit>(serde_json::Value::from(name));
-        assert_eq!(read.ok(), Some(unit), "{name}");
-    }
-    let bad = serde_json::from_value::<OptionUnit>(serde_json::Value::from("hours"));
-    assert!(bad.is_err());
+fn the_options_unit_and_ends_are_settings_own() {
+    assert_eq!(OptionUnit::ALL, crate::page::Unit::ALL);
+    let ends: crate::page::Ends = Ends::default();
+    assert_eq!(
+        ends,
+        Ends {
+            low: false,
+            high: false
+        }
+    );
 }

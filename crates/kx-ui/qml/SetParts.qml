@@ -1,0 +1,52 @@
+// Keyboard parts (mock-up partsView): the four switches, each a short row as the pages draw a switch, then the preview,
+// which follows them live. A switch's click asks the hub to flip that part.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Item {
+    id: parts
+
+    // The look, the fonts and icons, the hub's Keyboard parts view, whether its texts are Arabic, and the keyboard's
+    // board (null while none shows).
+    required property var lk
+    required property var res
+    required property var view
+    required property bool ar
+    property var board: null
+
+    // A click asks the hub for an act.
+    signal acted(string kind, string owner, string key, int arg)
+
+    readonly property var sh: lk.shape.settings.preview
+    readonly property real gap: lk.shape.settings.page.slot_px[1]
+    readonly property SetNames names: SetNames {}
+
+    Column {
+        id: rows
+        width: parent.width
+        spacing: parts.gap
+        Repeater {
+            model: parts.view.rows
+            delegate: SetRow {
+                required property var modelData
+                width: parent.width
+                height: parts.sh.row_px
+                lk: parts.lk
+                res: parts.res
+                row: modelData
+                ar: parts.ar
+                onActed: (kind, owner, key, arg) => parts.acted(parts.names.acts.part, owner, key, arg)
+            }
+        }
+    }
+    SetPreview {
+        y: rows.height + parts.gap
+        width: parent.width
+        height: parent.height - y
+        lk: parts.lk
+        res: parts.res
+        view: parts.view.preview
+        ar: parts.ar
+        board: parts.board
+    }
+}

@@ -23,7 +23,7 @@ const PREVIEW: &str = "preview";
 /// What parts a picture id: the round, then the row's id or `PREVIEW`.
 const PART: char = '/';
 /// The thread that waits on the file manager.
-const REVEAL_THREAD: &str = "kx-reveal";
+pub(super) const REVEAL_THREAD: &str = "kx-reveal";
 
 /// The panel's side of the hub: what it shows, whether a wake waits for QML's read, the history's folder and whether
 /// a reveal of it is in flight.
@@ -38,7 +38,7 @@ pub(super) struct Clip {
 }
 
 /// Ends the reveal in flight as it drops, even when the reveal's thread panics or never starts.
-struct Revealing(Arc<AtomicBool>);
+pub(super) struct Revealing(pub(super) Arc<AtomicBool>);
 
 impl Drop for Revealing {
     fn drop(&mut self) {

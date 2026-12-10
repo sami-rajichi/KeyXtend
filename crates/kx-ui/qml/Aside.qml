@@ -22,10 +22,11 @@ QtObject {
             aside.read();
         }
     }
-    // Every shadow window of ours and the outline's edges hide while Hidden lasts; the overlay reads `hidden` itself.
+    // Every shadow window of ours and the outline's edges hide while Hidden lasts; the overlay, and the banner, strip and
+    // bar their hosts make later, read `hidden` themselves.
     Component.onCompleted: {
         const a = app;
-        for (const w of [a.kbGlow, a.bubbleGlow, a.menuGlow, a.noticeGlow, a.strip, a.dictation, a.outline])
+        for (const w of [a.kbGlow, a.bubbleGlow, a.menuGlow, a.outline])
             w.hush = Qt.binding(() => aside.hidden);
     }
 
@@ -61,13 +62,15 @@ QtObject {
     function unhush() {
         app.bubble.hideTip();
         app.face.hint("", null);
-        const [n, p] = [app.notice, app.dictation.panel];
-        if (n.shown)
+        const [n, s, d] = [app.notice, app.strip, app.dictation];
+        if (n && n.shown)
             n.open();
-        app.strip.chips.read();
-        app.dictation.bar.read();
-        if (p)
-            p.start();
+        if (s)
+            s.chips.read();
+        if (d)
+            d.bar.read();
+        if (d && d.panel)
+            d.panel.start();
     }
     // The keyboard comes back in the mode the hub kept: shown, as its bubble, or still closed.
     function back(m) {
@@ -75,13 +78,13 @@ QtObject {
         app.minimised = !!m.minimised;
         app.follow();
     }
-    // The windows that may show besides the keyboard and its bubble, each after the shadow that owns it; the keyboard's
-    // panels go with it, and the outline's edges and the overlay hide by `hidden`.
+    // The windows made so far that may show besides the keyboard and its bubble, each after the shadow that owns it; the
+    // keyboard's panels go with it, and the outline's edges and the overlay hide by `hidden`.
     function kept() {
-        const [a, p] = [app, app.dictation.panel];
-        const all = [[a.noticeGlow, a.notice], [a.strip, a.strip.chips], [a.dictation, a.dictation.bar]];
-        if (p)
-            all.push([p, p.pane]);
-        return all;
+        const [n, s, d] = [app.noticeGlow, app.strip, app.dictation];
+        const all = [n ? [n, n.notice] : null, s ? [s, s.chips] : null, d ? [d, d.bar] : null];
+        if (d && d.panel)
+            all.push([d.panel, d.panel.pane]);
+        return all.filter(pair => !!pair);
     }
 }

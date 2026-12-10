@@ -1,8 +1,9 @@
 //! The window guard port: our windows never take the focus, take clicks only where asked, stack as asked and stay out
-//! of captures while shielded; and the focus token that gives the focus back.
+//! of captures while shielded; and the last front window that is not ours, which gets the focus back.
 
 use super::UiError;
 use kx_module_api::ports::Rect;
+use std::time::Duration;
 
 /// What a request to watch a window's entries found.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -98,9 +99,15 @@ pub trait WindowGuard: Send + Sync {
     /// then let back in, all or none, and the caller steps it aside.
     fn shield(&self, title: &str, on: bool) -> Result<(), UiError>;
 
-    /// Notes the window that has the focus now.
-    fn remember(&self) -> FocusToken;
+    /// The last window in front that is not ours and that the user can still type in, else the next such window, front
+    /// first; `None` when there is none (ADR-0064). The adapter keeps it from each front window it hears of or reads.
+    fn last_front(&self) -> Option<FocusToken>;
 
-    /// Gives the focus back to the noted window, if it still exists.
-    fn give_back(&self, token: FocusToken);
+    /// Gives the focus to the last front window, found afresh now, while one of ours has it, unless that one is titled
+    /// `keep`, as Settings keeps it through a guard run (ADR-0064). With no other app's window in reach nothing gets
+    /// it, so the system picks; ours never do.
+    fn give_back(&self, keep: Option<&str>);
+
+    /// Caps lift-backs at `max` within any `window`, pausing them for one window past it (ADR-0064); from any thread.
+    fn cap_lifts(&self, max: u32, window: Duration);
 }

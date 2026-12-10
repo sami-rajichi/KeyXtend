@@ -15,6 +15,7 @@ pub static MANIFEST: Manifest = Manifest {
     provides: &[LayoutsKey::ID],
     capabilities: &[Capability::InjectInput],
     settings: Some(&SPEC),
+    essential: true,
 };
 
 #[cfg(test)]

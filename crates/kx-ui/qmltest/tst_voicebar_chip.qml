@@ -93,7 +93,7 @@ Item {
             Pointer.through([bar]);
             voice.page = pageOf(name, tag, place);
             tryVerify(() => bar.visible, 2000, "it shows");
-            waitForRendering(bar.contentItem);
+            verify(waitForPolish(bar), "laid out");
             return bar;
         }
         // A copy of the hub's view `name` in language `tag`, at `place` when given.
@@ -106,7 +106,7 @@ Item {
         // Shows the hub's view `name` on `bar`, as `make` does.
         function show(bar, name, tag, place) {
             bar.voice.page = pageOf(name, tag, place);
-            waitForRendering(bar.contentItem);
+            verify(waitForPolish(bar), "laid out");
         }
         // The shown parts readers hear as `name`.
         function heard(bar, name) {

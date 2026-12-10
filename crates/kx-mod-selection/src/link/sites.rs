@@ -118,6 +118,11 @@ impl Sites {
     pub fn first(&self) -> Option<&Site> {
         self.0.first()
     }
+
+    /// The sites, in the table's order.
+    pub fn iter(&self) -> impl Iterator<Item = &Site> {
+        self.0.iter()
+    }
 }
 
 impl Site {

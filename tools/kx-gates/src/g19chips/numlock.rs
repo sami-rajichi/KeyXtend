@@ -7,7 +7,8 @@ use serde_json::{Value, json};
 use crate::apps::Opened;
 use crate::g19chips::GATE;
 use crate::g19chips::gate::Gate;
-use crate::g19chips::term::{Term, numlock_on};
+use crate::g19chips::term::Term;
+use crate::keystate::numlock_on;
 use crate::out::say;
 use crate::ownkeys::{self, Desk, Real};
 

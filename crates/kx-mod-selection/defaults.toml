@@ -16,7 +16,8 @@ caret_s = 5
 look = "both"
 # The chips still show while the keyboard is minimised to its bubble.
 minimised = true
-# The language Translate asks for, as a tag such as "fr"; empty follows the system's display language.
+# The language Translate asks for, as a tag such as "fr"; empty asks on the first Translate, with the user's languages
+# as answers.
 translate_to = ""
 # The translate site, by its id in sites.toml.
 translate_site = "google"

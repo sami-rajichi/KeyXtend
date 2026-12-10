@@ -82,7 +82,7 @@ The Windows 11 touch keyboard is built for touch screens. macOS Dwell and OptiKe
 - **Resize** the same way with the corner handle. There is no Esc to undo: Esc belongs to the app, so Settings has "Reset size" (owner, 2026-09-28).
 - **Minimise** puts a bubble in a bottom corner of the keyboard's screen, above the taskbar, wherever the keyboard was: right by default, left as a setting (`[keyboard] bubble_corner`), never the top (owner, 2026-09-28).
 - **Remembers its state:** size, position, theme, mode and every setting survive a restart or shutdown. A saved place on a screen that is gone brings the keyboard back to the bottom centre of the main screen.
-- **Top bar:** grip, word chips and their menu button (P7, §6), light/dark toggle (sun/moon), a theme button (a trial; P13 decides), size buttons (lens −/+ and S/M/L), minimise-to-bubble (−), close-to-tray (×).
+- **Top bar:** grip, word chips and their menu button (P7, §6), light/dark toggle (sun/moon), a theme button (a trial; P13 decides; dropped in P13, 2026-11-28, see §3.5), size buttons (lens −/+ and S/M/L), minimise-to-bubble (−), close-to-tray (×).
 - **Tray and one copy:** × hides the keyboard; the tray icon's menu shows it again or quits. One copy runs per user session: starting it again shows the keyboard, and `keyxtend --quit` ends it.
 - **Fade when idle** was dropped (owner, 2026-09-28): minimise-to-bubble does the job better.
 
@@ -136,6 +136,7 @@ References: Material dark-theme guidance, GitHub "Dark dimmed".
 - **High contrast** on: system colours only, with a hover outline in the system's highlight colour. Animations, except the hold ring, stop when Windows turns them off or `[ui] reduced_motion` is on.
 - Icons: **Lucide** (ISC). The icons are platform-specific: the Windows logo on Windows, ⌘⌥⌃ on macOS, "Super" on Linux.
 - Exact colour tokens come from the mock-up file (`design/keyboard-style-lab.html`, CSS `[data-style][data-mode]` blocks) and live in `kx-theme`'s `themes.toml`, with shared sizes in `shape.toml`, motion in `motion.toml` and icon names in `icons.toml`, all compiled in (ADR-0013, ADR-0016).
+- **P13 (2026-11-28):** the top bar's palette button is gone; the theme, and light, dark or follow the system, are picked in Settings, each theme drawn live in light and dark, while the backdrop and accent choices stay in the file ([design](2026-11-28-settings-design.md)). The bottom row's names and the system key's icon come per host: macOS shows control · option · ⌘ command and Linux Ctrl · Alt · Super, with no Apple or distribution logo (ADR-0065).
 
 ### 3.6 Languages of the UI
 
@@ -144,6 +145,7 @@ References: Material dark-theme guidance, GitHub "Dark dimmed".
 - Key labels read as real keyboards print them: French shows Échap, Suppr, Verr. Maj and Alt Gr, while English and Arabic keep Esc, Back, Caps and AltGr. Tips and screen-reader names are fully translated (owner, 2026-09-30).
 - Arabic flips text only: windows and controls keep their places, Arabic text reads right to left, and Qt edits it with a correct caret (gate G7, ADR-0013, ADR-0020).
 - Our UI still prefers pickers and steppers over text fields, since they need fewer clicks.
+- **P13 (2026-11-28):** the Settings window speaks the keyboard's language, and with Settings in front the keyboard keeps the language of the app the user typed in (ADR-0064). Key labels come per host, and texts say "the system", never an operating system, where a neutral word works (ADR-0065, [design](2026-11-28-settings-design.md)).
 
 ---
 
@@ -281,19 +283,19 @@ uiAccess is used only for genuine accessibility features, as Microsoft's rules r
 
 ## 10. Performance budgets (targets; measured from P3 on as gate G8, then enforced in CI where possible)
 
-Measured on the development PC and in weak mode (2 cores at a low CPU rate, 4 GB, software rendering). Weak mode must meet every target except cold start, which may take up to 1 s there.
+Measured on the development PC and in weak mode (2 cores at a low CPU rate, 4 GB, software rendering). Weak mode must meet every target except cold start, which may take twice its limit there. Where a row names v1, that is version 1's limit, from P13's live runs (ADR-0070, owner, 2026-12-05), and the older figure stays as the goal.
 
 | Metric | Target |
 |---|---|
 | Download size, without voice models | ≤ 80 MB (owner's limit, 2026-09-26) |
-| Main process memory, idle | ≤ 100 MB private working set and ≤ 140 MB private commit (ADR-0021, owner, 2026-10-10) |
-| Memory after 8 hours of use | No growth |
-| Cold start to visible keyboard | ≤ 500 ms |
+| Main process memory, idle | v1 ≤ 130 MB private working set and ≤ 170 MB private commit (ADR-0070); goal ≤ 100 MB and ≤ 140 MB (ADR-0021, owner, 2026-10-10) |
+| Memory after 8 hours of use | No growth; G8's churn judges its last 20 of 40 rounds (ADR-0070) |
+| Cold start to visible keyboard | v1 ≤ 800 ms (ADR-0070); goal ≤ 500 ms |
 | Key click to key highlight | Median within the next frame (≤ 2 frames) and slowest one refresh later (≤ 3 frames), as Windows' On-Screen Keyboard (ADR-0025, owner, 2026-10-12) |
 | Key click to character in target app | ≤ 30 ms |
 | Animations | No dropped frames (PresentMon) |
 | Mouse hook callback | ≤ 1 ms (p99) |
-| CPU while idle | ≈ 0 % (no timers or animation when nothing changes) |
+| CPU while idle | v1 ≤ 0.5 % of a core (ADR-0070); goal ≈ 0 % (no timers or animation when nothing changes) |
 
 ---
 

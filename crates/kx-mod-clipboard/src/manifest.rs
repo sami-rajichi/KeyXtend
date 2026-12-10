@@ -30,6 +30,7 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::SecretStore,
     ],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]

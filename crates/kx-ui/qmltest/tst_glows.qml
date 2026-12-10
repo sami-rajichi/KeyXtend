@@ -5,6 +5,8 @@ import QtQuick
 import QtTest
 import "../qml"
 import "fixtures/face.js" as Face
+import "board.js" as Board
+import "fixtures/ui-en.js" as En
 import "fixtures/assets.js" as Assets
 import "../../kx-theme/fixtures/look-native-light.js" as N
 import "../../kx-theme/fixtures/look-native-light-contrast.js" as H
@@ -22,6 +24,7 @@ Item {
         ext: Assets.assets.ext,
         tr: k => k,
         space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En),
         noteTip: (name, note) => name + "\n" + note
     })
     // Caps Lock off, and on.

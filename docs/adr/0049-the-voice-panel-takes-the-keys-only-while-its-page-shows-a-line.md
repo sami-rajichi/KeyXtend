@@ -20,6 +20,6 @@
 
 ## Consequences
 
-- A key, an address or a model id can be typed with one finger on our keyboard, as on any other line.
+- A key, an address or a model id can be typed by clicking on our keyboard, as on any other line.
 - The arrows, Enter and Esc never reach a voice list page, which has no use for them.
 - A voice module that stops or fails tells the keyboard its panel is gone, so the keys never go to a module that is not there.

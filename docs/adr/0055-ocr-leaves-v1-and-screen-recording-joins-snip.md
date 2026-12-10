@@ -7,7 +7,7 @@
 
 - P12 was "Snip + OCR": Region, Window, Full screen, Scrolling and a timer, an editor with copy text (OCR), and pin on screen (spec §8.4, roadmap Phase 12).
 - ADR-0007 planned three OCR engines: Windows OCR, then Tesseract `tessdata_fast`, then PaddleOCR through ONNX for Arabic. ADR-0004 gave them a worker job, `ocr`.
-- With one finger and no keyboard, Print Screen, Win+Shift+S and Win+Alt+R are out of reach, and Windows' Snipping Tool needs a drag for a region.
+- With clicks only and no physical keyboard, Print Screen, Win+Shift+S and Win+Alt+R are out of reach, and Windows' Snipping Tool needs a drag for a region.
 - On 2026-11-23 the owner asked for "a Snipping Tool, not all of it": pictures, short videos, a light editor, and nothing kept unless asked.
 
 ## Decision

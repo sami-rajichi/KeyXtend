@@ -87,6 +87,12 @@ impl BoardSpec {
             .any(|s| s.id == id && s.role != Role::Layer)
     }
 
+    /// True when `id` is a side key, which goes with the side block.
+    #[must_use]
+    pub fn is_side(&self, id: &str) -> bool {
+        self.side.iter().any(|s| s.id == id)
+    }
+
     /// The side key that shows the layer, if any.
     fn layer_key(&self) -> Option<&SideSpec> {
         self.side.iter().find(|s| s.role == Role::Layer)

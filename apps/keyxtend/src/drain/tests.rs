@@ -1,7 +1,8 @@
 use super::*;
 use crate::fakes;
 use crate::hidden::fixture::{self, Bed, Held};
-use kx_platform::ui::{Command, HiddenCopy, UiError};
+use kx_module_api::HostOs;
+use kx_platform::ui::{Claim, Command, HiddenCopy, UiError};
 use kx_ui::Wake;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
@@ -10,7 +11,7 @@ use std::sync::mpsc::Sender;
 
 /// A hub over the shared fakes, with a waker that keeps every wake.
 fn hub() -> (Arc<Hub>, Arc<Mutex<Vec<Wake>>>) {
-    let (hub, _requests) = Hub::new(fakes::ports(fakes::tray())).unwrap();
+    let (hub, _requests) = Hub::new(fakes::ports(fakes::tray()), HostOs::Windows).unwrap();
     let wakes = Arc::new(Mutex::new(Vec::new()));
     let seen = Arc::clone(&wakes);
     hub.set_waker(Box::new(move |w| seen.lock().unwrap().push(w)));
@@ -35,6 +36,42 @@ impl Claim for Noted {
     fn listen(&mut self, _on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError> {
         Ok(())
     }
+
+    fn deafen(&mut self) {}
+}
+
+/// A session claim that keeps what happened to it, in order.
+struct Logged(Arc<Mutex<Vec<&'static str>>>);
+
+impl Claim for Logged {
+    fn listen(&mut self, _on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError> {
+        Ok(())
+    }
+
+    fn deafen(&mut self) {
+        self.0.lock().unwrap().push("deafened");
+    }
+}
+
+impl Drop for Logged {
+    fn drop(&mut self) {
+        self.0.lock().unwrap().push("freed");
+    }
+}
+
+#[test]
+fn quit_deafens_the_session_and_keeps_it_until_release() {
+    let bed = Bed::new();
+    let mut kernel = bed.kernel();
+    kernel.boot().unwrap();
+    let (hub, requests) = fixture::hub();
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let session = Session::new(Box::new(Logged(Arc::clone(&log))));
+    assert!(hub.quit());
+    drain(kernel, &hub, &requests, None, Some(&session));
+    assert_eq!(*log.lock().unwrap(), ["deafened"], "later copies wait");
+    release(&session, &Deletes::default());
+    assert_eq!(*log.lock().unwrap(), ["deafened", "freed"]);
 }
 
 impl Drop for Noted {
@@ -59,15 +96,19 @@ fn quit_frees_the_session_before_the_app_waits_for_a_delete() {
     let deletes = asked.deletes();
     let id = hub.take_notices()[0].id;
     assert!(hub.answer(id, true) && hub.quit());
-    drain(kernel, &hub, &requests, Some(asked));
+    drain(kernel, &hub, &requests, Some(asked), None);
     assert!(
         port.fake.removed().is_empty(),
         "the kernel's thread did not wait"
     );
-    release(Box::new(Noted(freed)), &deletes);
+    release(&Session::new(Box::new(Noted(freed))), &deletes);
     assert_eq!(
         port.fake.removed(),
         [copy],
         "the delete went on once the session was free"
     );
 }
+
+mod clerk;
+mod features;
+mod settings;

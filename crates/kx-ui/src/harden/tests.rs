@@ -23,6 +23,72 @@ fn every_drawing_variable_is_a_qt_one_so_the_clear_drops_an_outside_value_first(
     }
 }
 
+#[test]
+fn distance_field_text_gets_grey_edges_as_curve_text_has() {
+    // Qt's default draws subpixel colour fringes, which showed in our see-through windows.
+    assert!(DRAW_VARS.contains(&("QSG_DISTANCEFIELD_ANTIALIASING", "gray")));
+}
+
+#[test]
+fn the_garbage_collector_runs_each_cycle_whole() {
+    // Qt 6.11.2's step-by-step cycles can free a new window's children while Qt makes it (ADR-0071).
+    assert_eq!(GC_VARS, [("QV4_GC_TIMELIMIT", "0")]);
+    for (name, _) in GC_VARS {
+        assert!(
+            is_qt(name.as_bytes()),
+            "the clear drops an outside {name} first"
+        );
+    }
+}
+
+/// CI's workflow, whose Qt Quick step sets the garbage collection variable for its runs.
+const CI: &str = include_str!("../../../../.github/workflows/ci.yml");
+/// The Qt Quick tests' README, whose variable table sets it for local runs.
+const QUICK_README: &str = include_str!("../../qmltest/README.md");
+
+/// Every value `yaml` gives `name` on a `name: "value"` line.
+fn yaml_values<'a>(yaml: &'a str, name: &str) -> Vec<&'a str> {
+    yaml.lines()
+        .filter_map(|l| l.trim().strip_prefix(name)?.strip_prefix(':'))
+        .map(|v| v.trim().trim_matches('"'))
+        .collect()
+}
+
+/// Every value a Markdown table row whose first cell is `name` in backticks gives it, in `md`.
+fn row_values<'a>(md: &'a str, name: &str) -> Vec<&'a str> {
+    let first = format!("`{name}`");
+    md.lines()
+        .filter_map(|l| {
+            let mut cells = l.split('|').map(str::trim).skip(1);
+            (cells.next()? == first).then(|| cells.next()).flatten()
+        })
+        .map(|v| v.trim_matches('`'))
+        .collect()
+}
+
+#[test]
+fn ci_and_the_quick_tests_readme_collect_garbage_as_the_app_does() {
+    // Qt's test runner cannot read `GC_VARS`, so this holds both copies equal to it (ADR-0071).
+    for (name, value) in GC_VARS {
+        assert_eq!(yaml_values(CI, name), [value], "ci.yml's {name}");
+        assert_eq!(
+            row_values(QUICK_README, name),
+            [value],
+            "qmltest/README.md's {name}"
+        );
+    }
+}
+
+#[test]
+fn a_copy_that_drifted_reads_as_it_stands() {
+    let (name, _) = GC_VARS[0];
+    assert_eq!(yaml_values(&format!("  {name}: \"5\"\n"), name), ["5"]);
+    assert_eq!(
+        row_values(&format!("| `{name}` | `5` | Why. |\n"), name),
+        ["5"]
+    );
+}
+
 /// No frame start waits, where Qt lets two frames queue and its wait stalls a window shown again.
 const NO_WAIT: (&str, &str) = (LATENCY_VAR, "0");
 /// What Qt 6.11.2 does alone, kept: the vblank thread runs and the update timer waits 5 ms.

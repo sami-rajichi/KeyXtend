@@ -4,6 +4,7 @@ use kx_module_api::MS_PER_S;
 
 use super::*;
 use crate::config::load;
+use crate::p13cfg::ROUTE_WAITS;
 
 #[test]
 fn a_click_run_takes_each_hold_and_gap() {
@@ -73,8 +74,8 @@ fn a_click_count_past_the_guards_limit_is_refused_for_its_gate() {
 fn g8s_use_step_follows_its_g2_clicks_inside_the_capture_and_comes_before_the_churn() {
     let long = with(|c| c.g8.presentmon_secs = c.mouse_guard.limit_ms);
     assert_eq!(
-        g8_ms(&long, 10),
-        g8_ms(&long, 0),
+        g8_ms(&long, &keys(10)),
+        g8_ms(&long, &keys(0)),
         "the capture's wait covers it"
     );
     let short = with(|c| c.g8.presentmon_secs = 0);
@@ -82,8 +83,11 @@ fn g8s_use_step_follows_its_g2_clicks_inside_the_capture_and_comes_before_the_ch
         short.g8.use_hover_ms,
         g8_captured_ms(&short) + short.g8.warm_ms,
     );
-    assert_eq!(g8_ms(&short, 10) - g8_ms(&short, 0), 10 * rest);
-    assert!(g8_ms(&short, 0) > used, "then the churn");
+    assert_eq!(
+        g8_ms(&short, &keys(10)) - g8_ms(&short, &keys(0)),
+        10 * rest
+    );
+    assert!(g8_ms(&short, &keys(0)) > used, "then the churn");
     let slow = with(|c| c.g8.use_hover_ms = c.mouse_guard.limit_ms);
     assert!(check(&slow).expect_err("G8 too long").contains("g8"));
 }
@@ -97,7 +101,10 @@ fn g8s_scroll_after_use_and_each_rounds_scroll_count_in_its_hold() {
     });
     let rounds = base.g8.churn_warm_rounds + base.g8.churn_rounds;
     let scrolls = u64::try_from(rounds + 1).expect("a few rounds");
-    assert_eq!(g8_ms(&longer, 0) - g8_ms(&base, 0), scrolls * 1_000);
+    assert_eq!(
+        g8_ms(&longer, &keys(0)) - g8_ms(&base, &keys(0)),
+        scrolls * 1_000
+    );
 }
 
 #[test]
@@ -106,13 +113,51 @@ fn g8s_hold_counts_its_copys_end_as_the_p7_gates_do() {
     let more = with(|c| c.g8.quit_tries += 10);
     let end = end_ms(&more) - end_ms(&base);
     assert!(end > 0, "more Quit tries take longer");
-    assert_eq!(g8_ms(&more, 0) - g8_ms(&base, 0), end);
+    assert_eq!(g8_ms(&more, &keys(0)) - g8_ms(&base, &keys(0)), end);
 }
 
 #[test]
 fn churn_rounds_past_any_count_are_refused_without_a_panic() {
     let c = with(|c| (c.g8.churn_warm_rounds, c.g8.churn_rounds) = (usize::MAX, 1));
     assert!(check(&c).expect_err("G8 too long").contains("g8"));
+}
+
+/// The shipped board's key count replaced by `n`, with the shipped themes and Settings' write delay.
+fn keys(n: usize) -> Shipped {
+    Shipped {
+        keys: n,
+        ..Shipped::read().expect("the shipped files read")
+    }
+}
+
+#[test]
+fn each_churn_rounds_settings_route_counts_in_g8s_hold() {
+    let (base, s) = (load().expect("loads"), keys(0));
+    let rounds = base.g8.churn_warm_rounds + base.g8.churn_rounds;
+    assert!(s.themes > 1 && s.apply_ms > 0, "{s:?}");
+    let slower = with(|c| c.settings_look.pick_ms += 1_000);
+    let picks = rounds * s.themes;
+    assert_eq!(g8_ms(&slower, &s) - g8_ms(&base, &s), times(picks, 1_000));
+    let waits = with(|c| c.settings_look.wait_ms += 1_000);
+    assert_eq!(
+        g8_ms(&waits, &s) - g8_ms(&base, &s),
+        times(rounds * ROUTE_WAITS, 1_000)
+    );
+    let slow = Shipped {
+        apply_ms: s.apply_ms + 1_000,
+        ..s
+    };
+    assert_eq!(
+        g8_ms(&base, &slow) - g8_ms(&base, &s),
+        times(picks, 1_000),
+        "Settings' write delay"
+    );
+    let long = with(|c| c.settings_look.pick_ms = c.mouse_guard.limit_ms / 10);
+    assert!(
+        check(&long)
+            .expect_err("G8 runs past the guard")
+            .contains("g8")
+    );
 }
 
 /// The default hold time, in ms.

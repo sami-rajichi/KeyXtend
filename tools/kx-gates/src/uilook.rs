@@ -21,9 +21,13 @@ static SPEC: SettingsSpec = SettingsSpec {
     defaults: include_str!("../../../crates/kx-ui/defaults.toml"),
     migrations: &[],
     validate: validate_as::<UiLook>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
-/// The `[ui]` settings the gates depend on: the look, and the tip time G8's churn waits out.
+/// The `[ui]` settings the gates depend on: the look, and the tip time, Settings' write delay and the give-back waits
+/// after the clipboard panel, Settings and Snip close, which the G8 and G24 runs wait out.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UiLook {
     /// The theme, by its `themes/*.toml` id.
@@ -34,6 +38,14 @@ pub struct UiLook {
     pub backdrop: String,
     /// How long the pointer rests on a button before its tip shows, in ms.
     pub tip_ms: u64,
+    /// How long Settings gathers clicks on one section into one write, in ms; a theme pick lands after it.
+    pub apply_ms: u64,
+    /// How long after the clipboard panel's windows go its freed memory goes back, in ms.
+    pub clip_give_back_ms: u64,
+    /// How long after the Settings window closes its freed memory goes back, in ms.
+    pub settings_give_back_ms: u64,
+    /// How long after Snip's windows go, once a snip ends, their freed memory goes back, in ms.
+    pub snip_give_back_ms: u64,
 }
 
 impl Settings for UiLook {}
@@ -48,6 +60,16 @@ impl UiLook {
 /// The look in settings file `file`'s `[ui]` section, over kx-ui's defaults.
 fn look_in(file: Option<&toml::Table>) -> Result<UiLook, String> {
     peek_section(file, UI, &SPEC).map_err(|e| format!("the [ui] defaults: {e}"))
+}
+
+/// kx-ui's `[ui]` defaults, which the run-length checks count at load.
+pub fn shipped() -> Result<UiLook, String> {
+    look_in(None)
+}
+
+/// The look in settings file `file`, as a copy started on it reads it.
+pub fn in_table(file: &toml::Table) -> Result<UiLook, String> {
+    look_in(Some(file))
 }
 
 /// The running copy's look; kx-ui's defaults when no copy runs.
@@ -91,6 +113,30 @@ mod tests {
             "G8's churn waits it out"
         );
         assert_eq!(set.backdrop, plain.backdrop, "the rest keeps its default");
+        let gathers = table("[ui]\nversion = 1\napply_ms = 900");
+        assert_eq!(
+            look_in(Some(&gathers)).map(|l| l.apply_ms),
+            Ok(900),
+            "a Settings pick waits out its write"
+        );
+        let gives = table("[ui]\nversion = 1\nclip_give_back_ms = 3000");
+        assert_eq!(
+            look_in(Some(&gives)).map(|l| l.clip_give_back_ms),
+            Ok(3000),
+            "g8 lang waits out the panel's give-back"
+        );
+        let closes = table("[ui]\nversion = 1\nsettings_give_back_ms = 4000");
+        assert_eq!(
+            look_in(Some(&closes)).map(|l| l.settings_give_back_ms),
+            Ok(4000),
+            "and Settings' give-back after the look change"
+        );
+        let snips = table("[ui]\nversion = 1\nsnip_give_back_ms = 5000");
+        assert_eq!(
+            in_table(&snips).map(|l| l.snip_give_back_ms),
+            Ok(5000),
+            "G24 waits out Snip's give-back after a snip"
+        );
     }
 
     #[test]
@@ -111,6 +157,10 @@ mod tests {
             follow_accent,
             backdrop: String::new(),
             tip_ms: 0,
+            apply_ms: 0,
+            clip_give_back_ms: 0,
+            settings_give_back_ms: 0,
+            snip_give_back_ms: 0,
         };
         assert!(look(&can.look.id, true).takes_accent(&themes));
         assert!(!look(&can.look.id, false).takes_accent(&themes));

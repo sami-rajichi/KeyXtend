@@ -35,7 +35,7 @@ Item {
         function make(name, tag) {
             const snip = createTemporaryObject(snipC, root);
             const win = createTemporaryObject(winC, root);
-            const app = createTemporaryObject(appC, root, { snip: snip, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: win });
+            const app = createTemporaryObject(appC, root, { snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: win });
             Pointer.through([app.editor.editor]);
             snip.page = typeof name === "string" ? Kit.view(name) : name;
             const ed = app.editor;

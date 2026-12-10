@@ -77,15 +77,10 @@ impl Tried {
     }
 }
 
-/// True when boxes `a` and `b` share a pixel.
-fn meets(a: &RECT, b: &RECT) -> bool {
-    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-}
-
 /// Where a press may land on column header `head`: `inset` right of every right edge of its `items`, those whose box
 /// meets it, at mid height; none when no item reads or that point is past the header's end.
 pub fn header_spot(head: RECT, items: &[RECT], inset: i32) -> Option<POINT> {
-    let row = items.iter().filter(|r| meets(r, &head));
+    let row = items.iter().filter(|r| win::meet(r, &head));
     let x = row.map(|r| r.right).max()?.saturating_add(inset);
     (x < head.right).then_some(POINT {
         x,

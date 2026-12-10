@@ -6,6 +6,7 @@
 
 use crate::files::keys_of;
 use crate::lang;
+use kx_module_api::HostOs;
 use kx_module_api::MS_PER_S;
 use kx_module_api::ports::{
     CloudWhy, Date, Fact, FactArg, FactValue, HOURS_PER_DAY, Hundredths, LocalTime, MIN_PER_HOUR,
@@ -192,7 +193,7 @@ fn the_moved_and_renewal_notes_read_as_approved_in_each_language() {
 fn every_warning_fact_has_its_own_short_mark_in_each_language() {
     let start = fact_key(FACT_WARN, "");
     for l in &LANGS {
-        let t = I18n::new(l);
+        let t = I18n::new(l, HostOs::Windows);
         let keys = l.files().flat_map(keys_of);
         let ids: Vec<String> = keys
             .filter_map(|k| k.strip_prefix(&start).map(str::to_owned))

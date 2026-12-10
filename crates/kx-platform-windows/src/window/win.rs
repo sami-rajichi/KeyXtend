@@ -1,5 +1,7 @@
 //! The Windows side of the guard: the guard port, and our windows, their titles and where they stand.
 
+use std::time::Duration;
+
 use kx_module_api::ports::{Point, Rect};
 use kx_platform::ui::{FocusToken, UiError, Watched, WindowGuard};
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
@@ -7,17 +9,17 @@ use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::System::Console::GetConsoleWindow;
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GA_ROOT, GW_OWNER, GWL_EXSTYLE, GetAncestor, GetWindow, GetWindowLongPtrW,
-    GetWindowRect, GetWindowThreadProcessId, InternalGetWindowText, IsWindowVisible,
-    WindowFromPoint,
+    EnumWindows, GA_ROOT, GW_OWNER, GWL_EXSTYLE, GetAncestor, GetShellWindow, GetWindow,
+    GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, InternalGetWindowText, IsIconic,
+    IsWindowVisible, WindowFromPoint,
 };
 use windows::core::BOOL;
 
-use super::focus::{foreground, give_back, token_of, window_of};
+use super::focus::{give_back, last_front, token_of};
 use super::guard::guard;
 use super::shape::shape;
 use super::top::{lay_low, lay_under, lift_alone};
-use super::{entry, pages, shield};
+use super::{Traits, cap, entry, pages, shield};
 use super::{guard_order, ours_by, spared};
 use crate::refused;
 
@@ -65,14 +67,16 @@ impl WindowGuard for WinGuard {
         shield::shield(title, on)
     }
 
-    fn remember(&self) -> FocusToken {
-        token_of(foreground())
+    fn last_front(&self) -> Option<FocusToken> {
+        last_front().map(token_of)
     }
 
-    fn give_back(&self, token: FocusToken) {
-        if let Some(noted) = window_of(token) {
-            give_back(noted);
-        }
+    fn give_back(&self, keep: Option<&str>) {
+        give_back(keep);
+    }
+
+    fn cap_lifts(&self, max: u32, window: Duration) {
+        cap::set(max, window);
     }
 }
 
@@ -113,6 +117,13 @@ pub(crate) fn on_ours(p: Point) -> bool {
 fn hit(p: Point) -> HWND {
     // SAFETY: a plain query by value; it sends no message to another thread's window.
     unsafe { WindowFromPoint(POINT { x: p.x, y: p.y }) }
+}
+
+/// The shell's desktop window (Program Manager); null when the shell is not running.
+#[allow(unsafe_code, reason = "A plain window query.")]
+pub(crate) fn shell() -> HWND {
+    // SAFETY: a plain query.
+    unsafe { GetShellWindow() }
 }
 
 /// True while `hwnd` is shown.
@@ -180,6 +191,24 @@ pub fn title(hwnd: HWND) -> String {
     let n = unsafe { InternalGetWindowText(hwnd, &mut buf) };
     let n = usize::try_from(n).unwrap_or_default();
     String::from_utf16_lossy(buf.get(..n).unwrap_or_default())
+}
+
+/// What `hwnd` shows of itself, for the last front window and the open apps; it sends the window no message.
+#[allow(unsafe_code, reason = "Plain window queries.")]
+pub(crate) fn traits(hwnd: HWND) -> Traits {
+    let mut first = [0u16; 2];
+    Traits {
+        ours: is_ours(hwnd),
+        desktop: !hwnd.is_invalid() && hwnd == shell(),
+        visible: visible(hwnd),
+        cloaked: cloaked(hwnd),
+        // SAFETY: Windows writes at most the buffer's length; one unit is enough to know a title is there.
+        titled: unsafe { InternalGetWindowText(hwnd, &mut first) } > 0,
+        // SAFETY: a plain query; a gone window reads as not minimised.
+        iconic: unsafe { IsIconic(hwnd) }.as_bool(),
+        owned: owner(hwnd).is_some(),
+        ex: ex_of(hwnd),
+    }
 }
 
 /// The window that owns `hwnd`, if any.

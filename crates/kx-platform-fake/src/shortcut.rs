@@ -2,7 +2,7 @@
 //! with its held keys.
 
 use crate::lock;
-use kx_module_api::ports::{Scan, ShortcutError, ShortcutId, ShortcutInfo, Shortcuts};
+use kx_module_api::ports::{KeyName, Scan, ShortcutError, ShortcutId, ShortcutInfo, Shortcuts};
 use std::fmt;
 use std::sync::{Arc, Mutex};
 
@@ -14,6 +14,8 @@ struct Log {
     error: Option<ShortcutError>,
     /// The history chord's held keys, sorted, and its key.
     history: Option<(Vec<Scan>, Scan)>,
+    /// The history chord's key names, as Settings shows them.
+    history_keys: Option<Vec<KeyName>>,
 }
 
 /// `keys` sorted with repeats dropped, so two held sets compare in any order.
@@ -63,6 +65,11 @@ impl FakeShortcuts {
     pub fn set_history(&self, chord: Option<(Vec<Scan>, Scan)>) {
         lock(&self.log).history = chord.map(|(held, key)| (set(&held), key));
     }
+
+    /// Sets the history chord's key names, the key last; `None` for a platform without one.
+    pub fn set_history_keys(&self, names: Option<Vec<KeyName>>) {
+        lock(&self.log).history_keys = names;
+    }
 }
 
 /// Shows only how many ids are known and how many sends were taken, as ids and keys stay out of logs.
@@ -98,6 +105,10 @@ impl Shortcuts for FakeShortcuts {
         log.history
             .as_ref()
             .is_some_and(|(want, k)| *k == key && *want == set(held))
+    }
+
+    fn history_keys(&self) -> Option<Vec<KeyName>> {
+        lock(&self.log).history_keys.clone()
     }
 }
 

@@ -8,7 +8,11 @@ use kx_module_api::ports::{
     AssistChanged, KeyChars, LangLabel, LayoutId, LayoutTable, Scan, ScrollChanged, ShortcutId,
     SnipLit, VoiceLit,
 };
+use kx_module_api::{HostOs, SYSTEM_ICON_PREFIX, SYSTEM_KEY};
 use std::collections::{BTreeMap, HashSet};
+
+/// The host most tests draw the board for; the system key's tests draw it for each.
+const HOST: HostOs = HostOs::Windows;
 
 fn spec() -> BoardSpec {
     BoardSpec::shipped().unwrap()
@@ -183,8 +187,8 @@ fn a_key_that_types_nothing_with_altgr_shows_nothing_and_is_named_empty() {
 #[test]
 fn dimmed_keys_paint_dim_and_named_keys_have_no_legend() {
     let s = state(&none(), false, None);
-    assert_eq!(s.keys["settings"].paint, DIM);
-    assert!(!s.keys["settings"].on);
+    assert_eq!(s.keys["power"].paint, DIM, "no power module yet");
+    assert!(!s.keys["power"].on);
     assert_eq!(s.keys["esc"].legend, Legend::default());
     assert_eq!(s.keys["esc"].paint.fill, "danger");
 }

@@ -1,15 +1,17 @@
 //! One running copy per user session: a session-local named mutex, and a command window only the running copy owns.
-//! The command table, its flags and the object names are pure and tested everywhere; the OS calls are in `win`.
+//! The command table, its flags, the object names and the end's aim are pure and tested everywhere; the OS calls are in
+//! `win`.
 #![cfg_attr(
     not(windows),
     allow(
         dead_code,
-        reason = "The names and the claim rule serve only the Windows calls in win."
+        reason = "The names, the claim rule and the end's aim serve only the Windows calls in win."
     )
 )]
 
 use kx_platform::ui::Command;
 
+mod aim;
 #[cfg(windows)]
 mod win;
 
@@ -28,6 +30,8 @@ const SESSION: &str = r"Local\";
 const MUTEX_TAIL: &str = ".Running";
 /// Ends the class name of the running copy's command window.
 const CLASS_TAIL: &str = ".Commands";
+/// Ends the class name of the window a copy shows once it took Quit, so a later copy can end it when it stays stuck.
+const ENDING_TAIL: &str = ".Ending";
 
 /// `ERROR_ALREADY_EXISTS`: the mutex was there before, so another copy holds it.
 const ERROR_ALREADY_EXISTS: u32 = 183;
@@ -76,6 +80,11 @@ fn mutex_name(app: &str) -> String {
 /// The class name of app `app`'s command window.
 fn class_name(app: &str) -> String {
     format!("{app}{CLASS_TAIL}")
+}
+
+/// The class name of app `app`'s ending window.
+fn ending_name(app: &str) -> String {
+    format!("{app}{ENDING_TAIL}")
 }
 
 /// What the session's mutex says about this copy.
@@ -162,6 +171,8 @@ mod tests {
         assert!(mutex.contains("KeyXtend") && class_name("KeyXtend").contains("KeyXtend"));
         assert_ne!(mutex_name("A"), mutex_name("B"));
         assert_ne!(class_name("A"), class_name("B"));
+        assert!(ending_name("KeyXtend").contains("KeyXtend"));
+        assert_ne!(ending_name("A"), class_name("A"), "two windows");
     }
 
     #[test]

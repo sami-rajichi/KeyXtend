@@ -1,4 +1,4 @@
-//! The card's warning as a reminder (ruling 11): a row with `warn` carries it on its first dictation at the row's terms
+//! The card's warning as a reminder: a row with `warn` carries it on its first dictation at the row's terms
 //! number, not on the next, again once newer terms are confirmed; a row without one never does, and any row with one
 //! does.
 

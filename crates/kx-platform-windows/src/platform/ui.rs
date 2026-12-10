@@ -1,17 +1,17 @@
 //! The UI ports `WindowsPlatform` hands the UI: the guard, screens, look, backdrops, one running copy, tray, memory,
-//! reveal, hidden-run probe, speaker and the Esc watch.
+//! reveal, hidden-run probe, speaker, the Esc watch and the open apps.
 
 use std::sync::Arc;
 
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, Reveal, Screens, Speaker, SystemLook, Tray,
-    WindowGuard,
+    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, Speaker, SystemLook,
+    Tray, WindowGuard,
 };
 
 use super::WindowsPlatform;
 use crate::{
-    WinBackdrop, WinEscWatch, WinGuard, WinHidden, WinInstance, WinLook, WinMemory, WinReveal,
-    WinScreens, WinSpeaker, WinTray,
+    WinApps, WinBackdrop, WinEscWatch, WinGuard, WinHidden, WinInstance, WinLook, WinMemory,
+    WinReveal, WinScreens, WinSpeaker, WinTray,
 };
 
 impl WindowsPlatform {
@@ -79,5 +79,11 @@ impl WindowsPlatform {
     #[must_use]
     pub fn esc(&self) -> Arc<dyn EscWatch> {
         Arc::new(WinEscWatch::new())
+    }
+
+    /// The apps open now, for the list of apps that need real key presses.
+    #[must_use]
+    pub fn apps(&self) -> Arc<dyn OpenApps> {
+        Arc::new(WinApps)
     }
 }

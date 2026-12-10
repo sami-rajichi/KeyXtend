@@ -35,7 +35,7 @@ Item {
             const look = lk || N.lk;
             const aims = [];
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: look, res: Kit.resOf(look, tag || "en"), aim: () => aims.push(true)
+                snip: snip, tips: Kit.tips, lk: look, res: Kit.resOf(look, tag || "en"), aim: () => aims.push(true)
             });
             snip.page = Kit.view(name, more);
             tryVerify(() => app.shown === app.stage, 2000, "the stage shows");
@@ -51,7 +51,7 @@ Item {
                 const s = make("count", tag);
                 const win = s.app.count;
                 tryVerify(() => win.visible, 2000, tag);
-                waitForRendering(win.contentItem);
+                verify(waitForPolish(win), "laid out");
                 compare(win.title, Kit.text(tag, "window.snip-count"));
                 const disc = Board.all(win.contentItem, o => o.Accessible.role === Accessible.StaticText)[0];
                 compare(disc.Accessible.name, Kit.text(tag, "snip.count") + Kit.text(tag, "snip.join") + "3");
@@ -94,7 +94,7 @@ Item {
                 const s = make("record", tag);
                 const win = s.app.record.bar;
                 tryVerify(() => win.visible, 2000, tag);
-                waitForRendering(win.contentItem);
+                verify(waitForPolish(win), "laid out");
                 const ids = ["mic", "sound", "stop", "cancel"];
                 compare(Kit.buttons(win).map(o => o.Accessible.name), ids.map(id => Kit.text(tag, "snip.rec-" + id)), tag);
                 compare(Kit.buttons(win).map(o => o.Accessible.id), ids.map(id => "snip.rec." + id));
@@ -122,7 +122,7 @@ Item {
                 const s = make("rec-refused", tag);
                 const win = s.app.record.bar;
                 tryVerify(() => win.visible, 2000, tag);
-                waitForRendering(win.contentItem);
+                verify(waitForPolish(win), "laid out");
                 const [mic, sound, stop] = Kit.buttons(win);
                 for (const [k, why] of [[mic, "snip.dim-mic-refused"], [sound, "snip.dim-no-sound"]]) {
                     compare(k.Accessible.description, Kit.text(tag, why), tag);
@@ -160,7 +160,7 @@ Item {
             ];
             const snip = createTemporaryObject(snipC, root);
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: N.lk, res: Kit.resOf(N.lk, "en"), aim: () => {}, screens: screens
+                snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, "en"), aim: () => {}, screens: screens
             });
             const part = { x: 900, y: 100, w: 300, h: 200 };
             snip.page = Kit.view("count", { note: "bare", count: { part: part, left_s: 3 } });
@@ -243,7 +243,7 @@ Item {
             const s = make("record", "en", H.lk);
             const win = s.app.record.bar;
             tryVerify(() => win.visible);
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             const [mic, sound] = Kit.buttons(win);
             verify(Qt.colorEqual(mic.ink, H.lk.palette.ring), "a recording mic takes Highlight");
             mouseMove(mic);

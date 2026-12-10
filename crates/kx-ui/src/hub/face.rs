@@ -10,6 +10,7 @@ use kx_module_api::ports::{Corner, FaceAction, KeyId, KeyboardFace, Point, Rect,
 use kx_platform::ui::UiError;
 use serde::Serialize;
 use std::sync::Arc;
+use std::time::Duration;
 
 /// What QML redraws after an action.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -175,14 +176,16 @@ impl Hub {
         )
     }
 
-    /// Guard try number `attempt` (from 1), with the window titled `top` landing in front and Snip's windows spared, so
-    /// they may leave the top for a system dialog (ADR-0059): true to try again after `[ui] guard_delay_ms`; once done,
-    /// the focus goes back to the app the user had in front, and the entry watch asked next is the run's last. Call it
-    /// on the UI thread.
+    /// Guard try number `attempt` (from 1), with the window titled `top` landing in front, Snip's windows spared, so
+    /// they may leave the top for a system dialog (ADR-0059), and Settings spared, as it takes the focus (ADR-0064):
+    /// true to try again after `[ui] guard_delay_ms`; once done, the focus goes back to the app the user had in front,
+    /// unless Settings has it, and the entry watch asked next is the run's last. Call it on the UI thread.
     pub fn guard(&self, attempt: u32, top: Option<&str>) -> bool {
         let tries = self.lock().settings.guard_tries;
-        let snips = self.snip_titles();
-        let spare: Vec<&str> = snips.iter().map(String::as_str).collect();
+        // The title the window carries, which a new language may not have reached yet (never trap the owner).
+        let (mut spared, kept) = (self.snip_titles(), self.settings_title_carried());
+        spared.push(kept.clone());
+        let spare: Vec<&str> = spared.iter().map(String::as_str).collect();
         let result = self.ports.guard.guard_own(&spare, top);
         let next = guard::next(&result, attempt, tries);
         self.guard_tried(next == Next::Done);
@@ -192,8 +195,18 @@ impl Hub {
             (Ok(n), Next::Done) => tracing::info!(guarded = n, "windows guarded"),
             (Err(e), Next::Done) => tracing::warn!(error = %e, "the windows could not be guarded"),
         }
-        self.ports.guard.give_back(self.focus);
+        self.ports.guard.give_back(Some(&kept));
         false
+    }
+
+    /// Hands the guard's lift-back cap `[ui] lift_max` and `lift_window_s` (ADR-0064), as the hub starts and attaches.
+    pub(super) fn cap_lifts(&self) {
+        let (max, secs) = {
+            let live = self.lock();
+            (live.settings.lift_max, live.settings.lift_window_s)
+        };
+        let window = Duration::from_secs(u64::from(secs));
+        self.ports.guard.cap_lifts(max, window);
     }
 }
 

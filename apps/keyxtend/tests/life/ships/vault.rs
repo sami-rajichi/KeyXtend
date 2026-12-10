@@ -3,7 +3,7 @@
 //! store, the boxes and the places reach the vault alone, and random bytes and the calendar need no gate.
 
 use super::{asking, defaults, features, holders, reached};
-use crate::rig::{OS, Rig};
+use crate::rig::Rig;
 use keyxtend::boot::modules;
 use keyxtend::hidden::Run;
 use kx_crypto::MemoryStore;
@@ -25,7 +25,7 @@ const GATES: [ModuleId; 3] = [kx_mod_keyboard::ID, kx_mod_predict::ID, kx_ui::ID
 
 /// Every shipped module's id.
 fn shipped() -> BTreeSet<ModuleId> {
-    let shipped = modules(&Rig::new().load().hub, OS, &Run::Normal);
+    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
     shipped.iter().map(|m| m.manifest().id).collect()
 }
 

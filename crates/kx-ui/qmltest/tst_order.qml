@@ -1,7 +1,7 @@
-// Texts without bidi marks read in their UI's order (ADR-0022): the space bar puts the language first, a reset notice
-// names its settings in order, before the count, a shortcut's tip keeps its keys in order after its name, and an Arabic
-// cloud line keeps each Latin run, such as a web address, left to right. Text items give no character places, so a twin
-// of the drawn text, with the part to find as a link, shows through `linkAt` where Qt lays that part out.
+// Texts without bidi marks read in their UI's order (ADR-0022): the space bar's pieces put the language first, a reset
+// notice names its settings in order, before the count, a shortcut's tip keeps its keys in order after its name, and an
+// Arabic cloud line keeps each Latin run, such as a web address, left to right. Text items give no character places, so
+// a twin of the drawn text, with the part to find as a link, shows through `linkAt` where Qt lays that part out.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
@@ -131,21 +131,66 @@ Item {
             return out;
         }
 
+        // Space bar `w` wide in face state `st`, theme `lk` and UI language `ui`.
+        function spaceBar(w, st, lk, ui) {
+            const kv = Object.assign({}, root.cell, { x: 0, y: 0, w: w, h: root.cell.h * root.s });
+            return createTemporaryObject(spaceC, root, { kv: kv, ks: st.keys[root.cell.id], lk: lk, lang: st.lang, res: Board.resOf(lk, ui) });
+        }
+        // The pieces space bar `key` draws, in reading order, laid out now rather than at the row's next polish.
+        function piecesOf(key) {
+            const pieces = Board.all(key, o => o.font !== undefined && o.text !== undefined && o.text !== "");
+            pieces[0].parent.forceLayout();
+            return pieces;
+        }
+        // The space bar text of `key`, which holds the pieces and the room they share.
+        function barOf(key) {
+            return Board.all(key, o => o.view !== undefined && o.host !== undefined)[0];
+        }
+        // Where piece `p` starts and ends across `key`.
+        function span(key, p) {
+            const x = p.mapToItem(key, 0, 0).x;
+            return [x, x + p.width];
+        }
+
         function test_the_space_bar_reads_the_language_first_data() {
             return rows((t, tag) => Order.texts[tag].spaces.map(e => ({ tag: e.state, entry: e })));
         }
+        // The bar draws the hub's pieces in a row that reads the UI's way, centred together on the bar, whichever way the
+        // layout's own names read (edge case 14): the language reads first, and nothing else moves.
         function test_the_space_bar_reads_the_language_first(row) {
             const e = row.entry;
-            const st = Face.states[e.state];
-            const key = createTemporaryObject(spaceC, root, { ks: st.keys[root.cell.id], lk: row.lk, lang: st.lang, res: Board.resOf(row.lk, row.ui) });
-            const label = Board.all(key, o => o.text === e.text && o.font !== undefined)[0];
-            verify(label && label.visible, "the space bar draws the hub's text: " + e.text);
-            const rtl = row.ui.lang.rtl;
-            const [lang, layout] = [placeOf(label, e.parts[0]), placeOf(label, e.parts[1])];
-            // A UI pinned over a layout whose language reads the other way keeps Qt's order: a P13 note (ADR-0022).
-            if (st.lang.cur.rtl !== rtl)
-                expectFail(row.tag, "a pinned UI over a layout that reads the other way puts the layout first");
-            verify(before(lang, layout, rtl), "the language reads first");
+            const key = spaceBar(root.cell.w * root.s, Face.states[e.state], row.lk, row.ui);
+            const pieces = piecesOf(key);
+            compare(pieces.map(p => [p.text, p.ar]), e.view.pieces.map(p => [p.text, p.ar]), "the bar draws the hub's pieces");
+            compare(pieces.map(p => p.text).join(""), e.text, "they read as the text readers hear");
+            const [lang, layout] = [span(key, pieces[0])[0], span(key, pieces[pieces.length - 1])[0]];
+            verify(row.ui.lang.rtl ? lang > layout : lang < layout, "the language reads first");
+            const bar = barOf(key);
+            const [from, to] = [Math.min(...pieces.map(p => span(key, p)[0])), Math.max(...pieces.map(p => span(key, p)[1]))];
+            fuzzyCompare((from + to) / 2, bar.mapToItem(key, bar.width / 2, 0).x, 1, "the pieces are centred together");
+        }
+
+        function test_a_narrow_space_bar_elides_the_language_inside_its_pads_data() {
+            return rows((t, tag) => t === N ? Order.texts[tag].spaces.map(e => ({ tag: e.state, entry: e })) : []);
+        }
+        // On a bar whose room is half the language name, the name elides inside the pads and the pieces after it draw
+        // nothing, as the one text elided before (no joiner left dangling), whichever way the UI reads.
+        function test_a_narrow_space_bar_elides_the_language_inside_its_pads(row) {
+            const st = Face.states[row.entry.state];
+            const w = root.cell.w * root.s;
+            const wide = spaceBar(w, st, row.lk, row.ui);
+            const room = piecesOf(wide)[0].implicitWidth / 2;
+            const key = spaceBar(w - barOf(wide).room + room, st, row.lk, row.ui);
+            const [pieces, bar] = [piecesOf(key), barOf(key)];
+            fuzzyCompare(bar.room, room, 1, "the bar's room is half the language name");
+            fuzzyCompare(pieces[0].width, bar.room, 1, "the language fills the room and elides");
+            for (const p of pieces.slice(1))
+                verify(!p.visible || p.width === 0 && p.contentWidth === 0, "nothing after it draws: " + JSON.stringify(p.text));
+            const [lo, hi] = [bar.mapToItem(key, (bar.width - bar.room) / 2, 0).x, bar.mapToItem(key, (bar.width + bar.room) / 2, 0).x];
+            for (const p of pieces.filter(q => q.visible)) {
+                const [from, to] = span(key, p);
+                verify(from >= lo - 1 && to <= hi + 1, JSON.stringify(p.text) + " stays inside the pads");
+            }
         }
 
         function test_a_reset_notice_names_its_settings_in_order_before_the_count_data() {

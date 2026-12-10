@@ -58,22 +58,22 @@ Item {
         }
         // A new bubble beside `win`, sharing its look and texts.
         function bubble(win) {
-            return createTemporaryObject(bubC, root, { lk: win.lk, res: win.res, tipMs: win.cfg.tipMs, lift: t => true });
+            return createTemporaryObject(bubC, root, { lk: win.lk, res: win.res, tipMs: win.cfg.tipMs, tips: win.cfg.tips, lift: t => true });
         }
 
         function test_top_bar_buttons_reach_the_keyboard_and_the_look() {
             const win = make();
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             const spy = createTemporaryObject(spyC, root, { target: win, signalName: "minimise" });
             mouseClick(keyed(win, "bar.smaller"));
             mouseClick(keyed(win, "size.l"));
-            for (const part of ["bigger", "mode", "theme", "minimise"])
+            for (const part of ["bigger", "mode", "minimise"])
                 mouseClick(keyed(win, "bar." + part));
             const sent = win.keyboard.calls.filter(c => c === "smaller" || c === "bigger" || c.startsWith("preset"));
             compare(sent, ["smaller", "preset 2", "bigger"]);
             verify(win.ui.calls.indexOf("flipMode") >= 0, "the mode flips");
-            verify(win.ui.calls.indexOf("stepTheme") >= 0, "the theme steps");
+            compare(all(win.contentItem, o => o.Accessible.id === "bar.theme"), [], "Settings picks the theme (P13)");
             compare(spy.count, 1, "minimise");
             win.visible = false;
         }
@@ -83,7 +83,7 @@ Item {
             const dpad = { dim: false, tip: null, dir: "up", fast: false };
             const win = make({ state: Object.assign({}, Face.states.en, { dpad: dpad }) });
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             const pad = keyed(win, Face.board.dpad.name), stop = keyed(win, "dpad.stop");
             const hit = item => all(item, o => o.containsMouse !== undefined)[0];
             const up = all(pad, o => o.fill !== undefined && o.modelData !== undefined && o.modelData.id === "up")[0];
@@ -106,7 +106,7 @@ Item {
             compare(sizeButtons(win).map(b => b.text), En.lang.sizes.map(z => z.label));
             compare(sizeButtons(win).filter(b => b.lit).map(b => b.Accessible.name), [En.texts["sizename.s"]]);
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             // A smaller step lands between presets, and settings may hold fewer presets than the size texts name.
             win.keyboard.board = Object.assign({}, Face.board, { preset: null, presets: Face.board.presets.slice(0, 2) });
             win.keyboard.reply = { board: true, state: false };
@@ -153,7 +153,7 @@ Item {
         function test_the_bubble_icon_takes_the_plate_text_colour_in_high_contrast() {
             const win = make();
             const tint = lk => {
-                const b = createTemporaryObject(bubC, root, { lk: lk, res: win.res, tipMs: win.cfg.tipMs, lift: t => true });
+                const b = createTemporaryObject(bubC, root, { lk: lk, res: win.res, tipMs: win.cfg.tipMs, tips: win.cfg.tips, lift: t => true });
                 return all(b.contentItem, o => o.icon === lk.icons.bar.bubble && o.tint !== undefined)[0].tint;
             };
             verify(Qt.colorEqual(tint(win.lk), win.lk.palette.legend), "the legend colour");
@@ -163,7 +163,7 @@ Item {
         // The gates find the top bar's buttons and the bubble by these ids, whatever the language.
         function test_top_bar_buttons_and_the_bubble_give_ui_automation_their_bar_ids() {
             const win = make();
-            for (const part of ["grip", "theme", "smaller", "bigger", "minimise", "close"])
+            for (const part of ["grip", "mode", "smaller", "bigger", "minimise", "close"])
                 compare(keyed(win, "bar." + part).Accessible.name, En.texts["bar." + part]);
             const disc = all(bubble(win).contentItem, o => o.Accessible.role === Accessible.Button)[0];
             compare(disc.Accessible.id, "bar.bubble");

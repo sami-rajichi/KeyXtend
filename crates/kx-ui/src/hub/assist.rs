@@ -1,10 +1,11 @@
 //! The pointer overlay's state: the mouse modes, the scroll pad's way, the last pointer point, the hold ring and its
-//! burst, which QML reads as one JSON. A bus call only stores and wakes, at most one `Wake::Assist` waits for QML's
-//! read, and nothing here logs.
+//! burst, which QML reads as one JSON under the `[ui]` `hold_ring` and `mode_badge` switches. A bus call only stores
+//! and wakes, at most one `Wake::Assist` waits for QML's read, and nothing here logs.
 
 use super::unread::Unread;
 use super::{Hub, Wake, json};
 use crate::geom::screen_near;
+use crate::settings::UiSettings;
 use kx_module_api::ports::{AssistChanged, AssistNote, Dir, GrabState, Point, Rect, ScrollChanged};
 use kx_platform::ui::SysLook;
 use serde::Serialize;
@@ -114,8 +115,9 @@ impl Shown {
     }
 }
 
-/// The state as QML reads it, with the mode and scroll part it shows, the pointer's size, Windows' default size, which
-/// the badge's offsets suit, and the work area nearest the point, which the badge stays inside.
+/// The state as QML reads it, with the mode and scroll part it shows, whether the badge may show, the pointer's size,
+/// Windows' default size, which the badge's offsets suit, and the work area nearest the point, which the badge stays
+/// inside.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct View {
@@ -123,6 +125,8 @@ struct View {
     shown: Shown,
     mode: Option<Active>,
     scroll: Option<Scrolling>,
+    /// `[ui] mode_badge`: off, the badge never shows, and the ring follows its own switch.
+    badge: bool,
     pointer_px: u32,
     pointer_base: u32,
     area: Option<Rect>,
@@ -143,11 +147,19 @@ impl Assist {
 
 impl Hub {
     /// The overlay's state as JSON for QML, which lets the next change wake again; it holds points, so never log it.
+    /// The one gate of `[ui] hold_ring` and `mode_badge`: with the ring off it carries no ring and no burst.
     #[must_use]
     pub fn assist_json(&self) -> String {
         self.assist.unread.read();
-        let shown = *self.assist.lock();
-        let pointer_px = self.lock().sys.pointer_px;
+        let mut shown = *self.assist.lock();
+        let (pointer_px, ring, badge) = {
+            let live = self.lock();
+            let s = &live.settings;
+            (live.sys.pointer_px, s.hold_ring, s.mode_badge)
+        };
+        if !ring {
+            (shown.ring, shown.burst) = (None, None);
+        }
         let area = shown.point.and_then(|at| {
             let screens = self.ports.screens.work_areas();
             screen_near(at, &screens).map(|s| s.rect)
@@ -156,6 +168,7 @@ impl Hub {
             shown,
             mode: shown.active(),
             scroll: shown.scroll(),
+            badge,
             pointer_px,
             pointer_base: SysLook::POINTER_PX,
             area,
@@ -230,6 +243,23 @@ impl Hub {
     /// The pointer's size changed: the overlay reads its state again.
     pub(super) fn pointer_sized(&self) {
         self.assist.lock().seq += 1;
+        self.nudge();
+    }
+
+    /// A new `hold_ring` or `mode_badge` from `before` to `now` wakes the overlay at once; a new ring switch also
+    /// forgets the ring and burst, so they show again only from the next hold.
+    pub(super) fn effects_changed(&self, before: &UiSettings, now: &UiSettings) {
+        let ring = before.hold_ring != now.hold_ring;
+        if !ring && before.mode_badge == now.mode_badge {
+            return;
+        }
+        {
+            let mut s = self.assist.lock();
+            if ring {
+                (s.ring, s.burst) = (None, None);
+            }
+            s.seq += 1;
+        }
         self.nudge();
     }
 

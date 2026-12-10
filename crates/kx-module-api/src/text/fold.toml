@@ -198,6 +198,14 @@ drop = [
 "\u0671" = "\u0627" # alef wasla to alef
 "\u0649" = "\u064A" # alef maksura to ya
 
+# The joiners: search finds a word typed with or without them, such as a Persian plural with or without its ZWNJ. Text
+# keeps them, as words and emoji need them; `casing.toml` keeps them where the shipped packs' keys hold them.
+[joiners]
+drop = [
+    "\u200C", # zero-width non-joiner (ZWNJ)
+    "\u200D", # zero-width joiner (ZWJ)
+]
+
 # The apostrophe: the typographic one that phones and word processors type folds to the plain one that elided and
 # joined words keep (l'homme, don't), so the build tool and the tracker split and match words alike.
 [apostrophe.map]

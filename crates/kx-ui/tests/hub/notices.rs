@@ -1,5 +1,6 @@
-//! Notices from the bus, Try again, OK, Yes and No, and the settings QML reads.
+//! Notices from the bus, Try again, OK, Yes and No, a new Ui object told of those held, and the settings QML reads.
 
+use crate::app::keeper;
 use crate::{KEYBOARD, Rig, failed};
 use kx_module_api::{Bus, Notice, NoticeAnswered, NoticeAsk, Subscription, keys};
 use kx_test_support::host::FakeCore;
@@ -70,10 +71,7 @@ fn an_answer_closes_the_notice_once_and_reaches_its_raiser_and_the_app() {
     let ask = shown[0].ask.as_ref().unwrap();
     assert_eq!((ask.yes.as_str(), ask.no.as_str()), ("Yes", "No"));
     assert!(rig.hub.answer(shown[0].id, true));
-    let yes = NoticeAnswered {
-        notice: asking(),
-        yes: true,
-    };
+    let yes = NoticeAnswered::said(asking(), true);
     assert_eq!(*heard.lock().unwrap(), [yes]);
     let request = Request::Answered {
         notice: asking(),
@@ -95,10 +93,7 @@ fn ok_or_try_again_on_an_asking_notice_answers_no() {
     for close in [&ok as &dyn Fn(&Hub, u64), &again] {
         rig.hub.notice(asking());
         close(&rig.hub, rig.hub.take_notices()[0].id);
-        let no = NoticeAnswered {
-            notice: asking(),
-            yes: false,
-        };
+        let no = NoticeAnswered::said(asking(), false);
         assert_eq!(std::mem::take(&mut *heard.lock().unwrap()), [no]);
         let request = Request::Answered {
             notice: asking(),
@@ -121,6 +116,24 @@ fn answering_an_unknown_or_plain_notice_sends_nothing() {
     assert!(heard.lock().unwrap().is_empty());
     assert!(rig.requests.try_recv().is_err(), "nor Try again");
     assert!(rig.hub.shown_notices().is_empty(), "it closes as OK does");
+}
+
+/// A new Ui object hears of notices that wait or show, so a banner made at its first notice shows them (P13 memory).
+#[test]
+fn a_new_waker_hears_the_notices_that_wait_or_show() {
+    let rig = Rig::new();
+    let heard = |rig: &Rig| {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        rig.hub.set_waker(keeper(&seen));
+        seen.lock().unwrap().contains(&Wake::Notices)
+    };
+    assert!(!heard(&rig), "none waits");
+    rig.hub.notice(failed());
+    assert!(heard(&rig), "one waits");
+    let id = rig.hub.take_notices()[0].id;
+    assert!(heard(&rig), "one shows");
+    rig.hub.dismiss(id);
+    assert!(!heard(&rig), "none waits or shows");
 }
 
 #[test]
@@ -148,5 +161,8 @@ fn qml_reads_the_timings_and_paging_and_the_language_apart() {
     );
     assert_eq!(v["pressFrameMs"], s.press_frame_ms);
     assert_eq!(v["frameLog"], false, "the frame log is off unless set");
+    assert_eq!(v["clipGiveBackMs"], s.clip_give_back_ms);
+    assert_eq!(v["settingsGiveBackMs"], s.settings_give_back_ms);
+    assert_eq!(v["snipGiveBackMs"], s.snip_give_back_ms);
     assert!(v.get("lang").is_none() && v.get("sizes").is_none(), "{v}");
 }

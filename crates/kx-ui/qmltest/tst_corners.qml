@@ -143,28 +143,6 @@ Item {
             }
         }
 
-        // The pixels of `shot` inside `box` (device px) that differ from `bare` by half the strongest difference or
-        // more, so faint edges count as blank.
-        function ink(shot, bare, box) {
-            const px = [];
-            for (let y = box[1]; y < box[3]; y++)
-                for (let x = box[0]; x < box[2]; x++) {
-                    const p = shot.pixel(x, y), q = bare.pixel(x, y);
-                    px.push([x, y, Math.abs(p.r - q.r) + Math.abs(p.g - q.g) + Math.abs(p.b - q.b)]);
-                }
-            const most = Math.max(...px.map(p => p[2]));
-            return px.filter(p => p[2] > 0 && p[2] >= most / 2);
-        }
-        // Where line `l` of `key` may draw on its board, in device px at `k` per px: its box, one font size wider all
-        // round for marks and overhangs, inside the key so a neighbour's ink stays out.
-        function box(key, l, k) {
-            const m = l.font.pixelSize;
-            const r = l.mapToItem(key.parent, -m, -m, l.width + 2 * m, l.height + 2 * m);
-            const clamp = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)) * k);
-            const [x1, y1] = [key.x + key.width, key.y + key.height];
-            const [w, h] = [r.x + r.width, r.y + r.height];
-            return [clamp(r.x, key.x, x1), clamp(r.y, key.y, y1), clamp(w, key.x, x1), clamp(h, key.y, y1)];
-        }
         // The blank cap between inks `a` and `b`, in px on a screen of `k` device pixels per px: their nearest pixel
         // centres, less the one pixel that centres of touching inks are apart.
         function blank(a, b, k) {
@@ -192,10 +170,10 @@ Item {
             const shots = [0, 1, 2].map(n => only(board, keys, n));
             const found = [];
             for (const [key, lines] of keys) {
-                const main = ink(shots[0], bare, box(key, lines[0], k));
+                const main = Board.ink(shots[0], bare, Board.inkBox(key, lines[0], k));
                 for (const n of [1, 2])
                     if (lines[n])
-                        found.push([lines[0].text, lines[n].text, blank(main, ink(shots[n], bare, box(key, lines[n], k)), k)]);
+                        found.push([lines[0].text, lines[n].text, blank(main, Board.ink(shots[n], bare, Board.inkBox(key, lines[n], k)), k)]);
             }
             return found;
         }

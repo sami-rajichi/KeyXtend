@@ -73,6 +73,8 @@ pub enum Plan {
     Voice,
     /// The Snip key: the face asks the snip module to start or end a capture; nothing goes to the app.
     Snip,
+    /// The gear key: the face asks the ui to open the Settings window; nothing goes to the app.
+    Settings,
     /// A layer cell: the platform sends the shortcut with every latch held; then the latches let go as after any key,
     /// and a dead key's wait ends.
     Shortcut(ShortcutId),
@@ -103,6 +105,7 @@ impl fmt::Debug for Plan {
             Self::Fill => f.write_str("Fill"),
             Self::Voice => f.write_str("Voice"),
             Self::Snip => f.write_str("Snip"),
+            Self::Settings => f.write_str("Settings"),
             Self::Shortcut(_) => f.write_str("Shortcut"),
             Self::Next => f.write_str("Next"),
             Self::Later => f.write_str("Later"),
@@ -144,6 +147,7 @@ pub fn plan(role: Role, sc: Option<Scan>, now: &Now<'_>) -> Plan {
         (Role::Fill, _) => Plan::Fill,
         (Role::Voice, _) => Plan::Voice,
         (Role::Snip, _) => Plan::Snip,
+        (Role::Settings, _) => Plan::Settings,
         _ => Plan::Later,
     }
 }

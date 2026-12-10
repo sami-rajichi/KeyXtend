@@ -6,6 +6,7 @@ use kx_module_api::ports::SelConfig;
 
 use super::SelSettings;
 use crate::chips::Rules;
+use crate::langs::offered;
 use crate::strip::StripConfig;
 
 impl SelSettings {
@@ -40,7 +41,15 @@ impl SelSettings {
             minimised: self.minimised,
             caret: self.caret(),
             look: self.look,
+            to: self.target().map(str::to_owned),
         }
+    }
+
+    /// Translate's language as the table spells it; `None` while none is chosen or the table no longer lists it, so
+    /// the first Translate asks again.
+    #[must_use]
+    pub(crate) fn target(&self) -> Option<&'static str> {
+        offered(&self.translate_to)
     }
 
     /// How long the caret's Paste stays.

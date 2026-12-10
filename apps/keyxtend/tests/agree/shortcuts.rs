@@ -9,6 +9,7 @@ mod known;
 use crate::texts::missing;
 use kx_mod_keyboard::view::SHORTCUT_NAME_PREFIX;
 use kx_mod_keyboard::{KeyboardSettings, SPEC};
+use kx_module_api::HostOs;
 use kx_module_api::ports::{KeyName, ShortcutId, ShortcutInfo, Shortcuts};
 use kx_platform_windows::WinShortcuts;
 use kx_ui::i18n::keys::{KEYNAME, LABEL};
@@ -67,7 +68,7 @@ fn every_key_name_windows_sends_reads_in_every_language() {
         .collect();
     assert!(!names.is_empty(), "the Windows table");
     for l in &LANGS {
-        let t = I18n::new(l);
+        let t = I18n::new(l, HostOs::Windows);
         let unread: Vec<&str> = names
             .iter()
             .filter(|n| !reads(&t, n))

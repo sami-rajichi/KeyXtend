@@ -1,11 +1,11 @@
 //! The app on Windows starts in order: pinned folders, command line, hook, the data folder's probe, one copy, hub and
 //! kernel, log, modules, the hidden copies' questions, kernel thread, then hardened Qt on the lowest-power graphics
-//! adapter. It stops as Quit stops the modules and ends the UI, then `drain::stop` hides the tray icon and joins the
-//! kernel's thread, and `drain::release` frees the session before it waits for the deletes still running.
+//! adapter. It stops as Quit stops hearing later copies, stops the modules and ends the UI, then `drain::stop` hides the
+//! tray icon and joins the kernel's thread, and `drain::release` frees the session before it waits for the deletes.
 
 use keyxtend::args::{self, Flags, Input};
 use keyxtend::boot::{Boot, BootError, Services};
-use keyxtend::copy::{self, Reach, Start};
+use keyxtend::copy::{self, Became, Reach, Session, Start};
 use keyxtend::hidden::{Asked, Deletes, Probed, Run};
 #[cfg(feature = "gate-voice")]
 use keyxtend::played;
@@ -13,10 +13,10 @@ use keyxtend::relay::Relay;
 use keyxtend::{UI_ACCESS, clip, drain, log, quiet, snip, vault, voice, words};
 use kx_crypto::OsRandom;
 use kx_kernel::KernelSettings;
+use kx_module_api::HostOs;
 use kx_module_api::ports::{CloudSpeech, MicSeal, PointerHook, Speech};
 use kx_platform::Platform;
 use kx_platform::speech::Assets;
-use kx_platform::ui::UiError;
 use kx_platform_windows::{WindowsPlatform, dll, gpu, release_now, uiaccess};
 use kx_settings::Files;
 use kx_ui::{Hub, UiPorts};
@@ -50,27 +50,34 @@ pub fn main() -> ExitCode {
         Ok(reach) => reach,
         Err(e) => return fail(&e),
     };
-    let mut claim = match copy::start(&*platform.instance(), command, reach, thread::sleep) {
-        Start::Run(claim) => claim,
+    let started = copy::start(&*platform.instance(), command, reach, thread::sleep);
+    let (mut claim, ended) = match started {
+        Start::Run { claim, ended } => (claim, ended),
         Start::Done => return ExitCode::SUCCESS,
         Start::Unanswered(e) => return fail(&format!("another copy runs but did not answer: {e}")),
     };
     let relay = Arc::new(Relay::default());
     let heard = Arc::clone(&relay);
     let listened = claim.listen(Box::new(move |c| heard.hear(c)));
-    let (code, deletes) = run(&platform, &files, &relay, listened, &flags, &probed);
-    drain::release(claim, &deletes);
+    let became = Became { listened, ended };
+    let session = Session::new(claim);
+    let (code, deletes) = run(
+        &platform, &files, &relay, &session, &became, &flags, &probed,
+    );
+    drain::release(&session, &deletes);
     tracing::info!("KeyXtend ended");
     code
 }
 
 /// Boots the kernel and the hub over `platform` for the `probed` run, as `flags` ask, logging into `files` unless
-/// hidden, then runs Qt until the UI ends; it gives the deletes still running.
+/// hidden, then runs Qt until the UI ends, the kernel's thread deafening `session` at Quit; it gives the deletes still
+/// running.
 fn run(
     platform: &Arc<WindowsPlatform>,
     files: &Files,
     relay: &Relay,
-    listened: Result<(), UiError>,
+    session: &Session,
+    became: &Became,
     flags: &Flags,
     probed: &Probed,
 ) -> (ExitCode, Deletes) {
@@ -82,7 +89,7 @@ fn run(
         }
     };
     let _tray = TrayGuard(Arc::clone(&boot.hub));
-    tell_booted(&boot, probed, files, listened);
+    tell_booted(&boot, probed, files, became);
     #[cfg(feature = "gate-input")]
     warn_gate(flags.input);
     #[cfg(feature = "gate-voice")]
@@ -95,7 +102,8 @@ fn run(
     let asked = probed.run.ask(platform.hidden(), &boot.kernel, &boot.hub);
     let deletes = asked.as_ref().map(Asked::deletes).unwrap_or_default();
     let (kernel, hub) = (boot.kernel, boot.hub);
-    let kernel_thread = match drain::spawn(kernel, Arc::clone(&hub), boot.requests, asked) {
+    let ends = Some(session.clone());
+    let kernel_thread = match drain::spawn(kernel, Arc::clone(&hub), boot.requests, asked, ends) {
         Ok(handle) => handle,
         Err(e) => return (fail(&e), deletes),
     };
@@ -107,8 +115,8 @@ fn run(
 }
 
 /// Opens the `probed` run's log from `boot`'s settings, then logs a clipboard or Snips folder that could not be made,
-/// the version, and a second copy that cannot reach this one, as `listened` says.
-fn tell_booted(boot: &Boot, probed: &Probed, files: &Files, listened: Result<(), UiError>) {
+/// the version, and how this copy `became` the running one.
+fn tell_booted(boot: &Boot, probed: &Probed, files: &Files, became: &Became) {
     start_log(probed, boot.kernel.kernel_settings(), files);
     if let Some(kind) = boot.no_clip_dir {
         tracing::warn!(error = %kind, "the clipboard folder could not be made, so its history may not save");
@@ -118,9 +126,7 @@ fn tell_booted(boot: &Boot, probed: &Probed, files: &Files, listened: Result<(),
     }
     let ui_access = uiaccess::active();
     tracing::info!(version = VERSION, ui_access, "KeyXtend started");
-    if let Err(e) = listened {
-        tracing::warn!(error = %e, "a second copy cannot reach this one");
-    }
+    became.tell();
 }
 
 /// The hub and the kernel over `platform` for `run`, with every module added and the settings loaded; the learned
@@ -162,7 +168,8 @@ fn boot(platform: &Arc<WindowsPlatform>, flags: &Flags, run: &Run) -> Result<Boo
         voice_shelf,
         snip: snip::Ports::of(&**platform, run, MicSeal::new()),
     };
-    Boot::load(platform.clone(), services, ports(platform), run)
+    let (ui, host) = (ports(platform), HostOs::current());
+    Boot::load(platform.clone(), services, ui, run, host)
 }
 
 /// Speech by the worker beside the program in `exe_dir`, with the shipped voice files, or by the gate worker playing
@@ -252,6 +259,7 @@ fn ports(platform: &WindowsPlatform) -> UiPorts {
         speaker: platform.speaker(),
         reveal: platform.reveal(),
         esc: platform.esc(),
+        apps: platform.apps(),
     }
 }
 

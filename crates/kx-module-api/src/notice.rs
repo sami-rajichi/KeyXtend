@@ -1,5 +1,9 @@
 //! Kernel notices for the user, the answers to those that ask, and lifecycle events for the UI.
 
+mod ask;
+
+pub use ask::{NoticeAnswered, NoticeAsk};
+
 use crate::{Event, ModuleId};
 
 /// A message for the user, named by a translation key; `kx-ui` holds the texts.
@@ -36,48 +40,6 @@ impl Notice {
             ..Self::plain(key)
         }
     }
-}
-
-/// The translation keys of an asking notice's two buttons.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub struct NoticeAsk {
-    /// The main button's text, which answers Yes.
-    pub yes: &'static str,
-    /// The other button's text, which answers No, as closing the notice does.
-    pub no: &'static str,
-}
-
-impl NoticeAsk {
-    /// The plain Yes and No buttons.
-    pub const YES_NO: Self = Self {
-        yes: "button.yes",
-        no: "button.no",
-    };
-
-    /// A memory check's Check and Later.
-    pub const CHECK_LATER: Self = Self {
-        yes: "button.check",
-        no: "button.later",
-    };
-
-    /// An offer's Yes and Later.
-    pub const YES_LATER: Self = Self {
-        yes: Self::YES_NO.yes,
-        no: Self::CHECK_LATER.no,
-    };
-}
-
-/// The user answered an asking notice; its raiser knows it by the whole notice, args included.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NoticeAnswered {
-    /// The notice answered.
-    pub notice: Notice,
-    /// The user chose Yes.
-    pub yes: bool,
-}
-
-impl Event for NoticeAnswered {
-    const NAME: &'static str = "notice-answered";
 }
 
 /// One value for a notice's text; never typed text, clipboard data or secrets.

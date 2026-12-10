@@ -9,8 +9,9 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread::{self, JoinHandle};
 
 use kx_module_api::ports::{
-    BoxesKey, CalendarKey, ClipTaken, FillAct, FillAsk, FillClose, FillKey, FillLive, FillNames,
-    FillOpen, FillPanel, FillTyped, PlacesKey, RandomKey, SealedError, VaultEmails, VaultStoreKey,
+    BoxesKey, CalendarKey, ClipTaken, FillAct, FillAsk, FillBackup, FillClose, FillKey, FillLive,
+    FillNames, FillOpen, FillPanel, FillTyped, PlacesKey, RandomKey, SealedError, VaultEmails,
+    VaultStoreKey,
 };
 use kx_module_api::{
     Bus, Event, EventError, Manifest, Module, ModuleCx, ModuleError, Notice, NoticeAnswered, keys,
@@ -164,6 +165,7 @@ fn no_thread(error: &std::io::Error) -> ModuleError {
 /// the module's own notices.
 fn relays(cx: &mut ModuleCx<'_>, tx: &Sender<Msg>) -> Result<(), EventError> {
     relay(cx, tx, |_: &FillOpen| Msg::Open)?;
+    relay(cx, tx, |_: &FillBackup| Msg::Backup)?;
     relay(cx, tx, |_: &FillClose| Msg::Close)?;
     relay(cx, tx, |_: &FillAsk| Msg::Ask)?;
     relay(cx, tx, |e: &FillKey| Msg::Key(e.0.clone()))?;

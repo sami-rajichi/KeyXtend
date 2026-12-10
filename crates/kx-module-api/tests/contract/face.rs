@@ -21,6 +21,7 @@ static UI: Manifest = Manifest {
     provides: &[],
     capabilities: &[KeyboardUi, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// A keyboard that offers the face, declaring the same two.
@@ -31,6 +32,7 @@ static KEYBOARD: Manifest = Manifest {
     provides: &[KeyboardFaceKey::ID],
     capabilities: &[KeyboardUi, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// A point for the notes; nothing reads it.

@@ -20,6 +20,7 @@ static SCROLLER: Manifest = Manifest {
     provides: &[],
     capabilities: &[Scroll, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// Test values; the real ones come from the scroll module's settings.

@@ -10,11 +10,11 @@ use kx_module_api::ports::SnipKeyboard;
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::UI::WindowsAndMessaging::WS_EX_TRANSPARENT;
 
-use super::clip;
 use super::clock::Clock;
 use super::judge::Kind;
 use super::pic::Pic;
 use super::wins::{self, Titles};
+use super::{clip, copyset};
 use crate::apps::{Ctx, Opened};
 use crate::g9win::ex_of;
 use crate::g23::live;
@@ -43,6 +43,8 @@ pub struct Snip<'a> {
     pub pid: u32,
     pub app: &'a Opened,
     pub way: SnipKeyboard,
+    /// The wait after a snip ends before memory is read, past Snip's give-back in the copy's `[ui]`.
+    pub idle_ms: u64,
     pub titles: Titles,
     /// The record bar's clock in every shipped language.
     pub clock: Clock,
@@ -66,6 +68,7 @@ impl<'a> Snip<'a> {
             pid,
             app,
             way,
+            idle_ms: g.idle_ms(&copyset::ui(way)?),
             titles: Titles::new(&g.titles)?,
             clock: Clock::new(&g.clock)?,
             copied,

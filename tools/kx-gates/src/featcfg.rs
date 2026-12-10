@@ -1,8 +1,7 @@
-//! Settings of the probes G7, G19 to G21 and G25: `[edit_keys]`, `[g7]`, `[g19]` to `[g21]` and `[g25]`. G22's
-//! settings live in `g22cfg`, G23's in `p9cfg` and G24's in `p12cfg`.
+//! Settings of the probes G19 to G21 and G25: `[edit_keys]`, `[g19]` to `[g21]` and `[g25]`. G7's settings live in
+//! `p13cfg`, G22's in `g22cfg`, G23's in `p9cfg` and G24's in `p12cfg`.
 #![cfg(windows)]
 
-use kx_mod_keyboard::legend::is_mark;
 use serde::Deserialize;
 use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 
@@ -11,7 +10,6 @@ use crate::config::GatesConfig;
 
 /// Refuses probe settings that could pick the wrong copy, clean up the owner's copies or pass with nothing checked.
 pub fn check(c: &GatesConfig) -> Result<(), String> {
-    check_g7(&c.g7)?;
     check_g25(&c.g25, c.mouse_guard.limit_ms)?;
     let g = &c.g20;
     if !(1..=g.copies).contains(&g.paste_back) {
@@ -28,14 +26,6 @@ pub fn check(c: &GatesConfig) -> Result<(), String> {
     }
     if c.g19.lines.is_empty() || c.g19.lines.iter().any(String::is_empty) {
         return Err("g19.lines must hold at least one line, none empty".to_string());
-    }
-    Ok(())
-}
-
-/// Refuses a G7 run that would check nothing: no word, no keys, a word that starts with a mark, or no opener.
-fn check_g7(g: &G7) -> Result<(), String> {
-    if g.word.chars().next().is_none_or(is_mark) || g.keys.is_empty() || g.opener.is_empty() {
-        return Err("g7 needs an opener, keys and a word that starts with a letter".to_string());
     }
     Ok(())
 }
@@ -127,33 +117,6 @@ pub struct G21 {
     pub field_css: String,
 }
 
-/// A caret key the G7 check presses.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Move {
-    /// To the start of the text.
-    Home,
-    /// To the end of the text.
-    End,
-    /// One letter left, which is forward in right-to-left text.
-    Left,
-    /// One letter right, which is back in right-to-left text.
-    Right,
-}
-
-/// G7 Arabic panel check.
-#[derive(Debug, Clone, Deserialize)]
-pub struct G7 {
-    /// The screen-reader name of the face's Settings key, which opens the panel.
-    pub opener: String,
-    /// The word typed into the panel's field, with harakat.
-    pub word: String,
-    /// Caret keys pressed after it, in order.
-    pub keys: Vec<Move>,
-    /// Longest wait for the panel to open, in ms.
-    pub open_ms: u64,
-}
-
 /// Language key and shortcut probe.
 #[derive(Debug, Clone, Deserialize)]
 pub struct G25 {
@@ -189,11 +152,7 @@ mod tests {
     fn check_refuses_a_bad_paste_back_min_length_or_prefix() {
         let good = crate::config::load().expect("kx-gates.toml loads");
         assert!(check(&good).is_ok());
-        let bad: [fn(&mut GatesConfig); 11] = [
-            |c| c.g7.word.clear(),
-            |c| c.g7.keys.clear(),
-            |c| c.g7.opener.clear(),
-            |c| c.g7.word.insert(0, '\u{064E}'),
+        let bad: [fn(&mut GatesConfig); 7] = [
             |c| c.g19.lines.clear(),
             |c| c.g19.lines[0].clear(),
             |c| c.g20.paste_back = 0,

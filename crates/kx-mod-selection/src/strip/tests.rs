@@ -29,6 +29,7 @@ fn cfg() -> StripConfig {
         minimised: true,
         caret: CARET,
         look: Legend::Both,
+        to: None,
     }
 }
 

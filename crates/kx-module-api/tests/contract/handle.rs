@@ -12,6 +12,7 @@ static OWN: Manifest = Manifest {
     provides: &[],
     capabilities: &[],
     settings: None,
+    essential: false,
 };
 
 /// A key of the module's own section.

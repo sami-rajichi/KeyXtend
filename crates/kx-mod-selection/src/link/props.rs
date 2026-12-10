@@ -1,6 +1,6 @@
 //! Properties over any text of Latin, French, Arabic with harakat, Chinese, emoji, marks, spaces, breaks and hidden
 //! marks: each link passes the strict check and both caps, and carries a start of the clean text, cut at a whole word.
-//! Any tag the system gives turns into a language tag.
+//! Any tag `Site::target` is given turns into a language tag.
 
 use super::tests::sent;
 use super::*;
@@ -76,7 +76,7 @@ proptest! {
     }
 }
 
-/// The characters system tags are made of: letters, both joins, and what a broken tag may hold.
+/// The characters tags are made of: letters, a join, the underscore some write, and what a broken tag may hold.
 const TAG_ALPHABET: [char; 14] = [
     'a', 'Z', 'f', 'r', 'h', 'n', 't', '-', '_', '1', ' ', 'é', 'م', '😀',
 ];
@@ -94,12 +94,12 @@ fn tag() -> impl Strategy<Value = String> {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(CASES))]
 
-    /// The system's tag is outside input: any `translate_to` and tag give a language tag, which is the site's own code,
-    /// its fallback, or one language part in lower case.
+    /// Any tag `Site::target` is given gives a language tag, which is the site's own code, its fallback, or one
+    /// language part in lower case.
     #[test]
-    fn any_tag_gives_a_language_tag_and_never_panics(set in tag(), os in tag()) {
+    fn any_tag_gives_a_language_tag_and_never_panics(set in tag()) {
         let site = sites().unwrap().first().unwrap();
-        let code = site.target(&set, &os);
+        let code = site.target(&set);
         prop_assert!(tag_ok(&code), "{:?}", code);
         let own = site.whole.contains(&code) || site.alias.values().any(|v| *v == code);
         let lower = code.bytes().all(|b| b.is_ascii_lowercase());

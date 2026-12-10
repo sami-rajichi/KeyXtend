@@ -7,6 +7,7 @@ use std::mem::size_of;
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{AppRef, BlobName, ClipKind, SealedError};
+use kx_module_api::text::fold_any;
 
 use super::codec::{Bad, Reader, Writer};
 use crate::entry::{Entry, Place, Stamp};
@@ -187,7 +188,8 @@ fn entry(r: &mut Reader<'_>, place: Place) -> Result<Entry, Bad> {
     };
     let (stored, shown) = (r.u64()?, r.u64()?);
     let title = Redacted::new(r.text()?.to_owned());
-    let search = Redacted::new(r.text()?.to_owned());
+    // Folded again, as folding twice changes nothing, so text an older fold saved matches today's queries.
+    let search = Redacted::new(fold_any(r.text()?));
     let (hash, parts, thumb) = (r.u64()?, r.u16()?, r.flag()?);
     let files = Redacted::new(r.paths()?);
     let at = Stamp {

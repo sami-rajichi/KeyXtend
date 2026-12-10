@@ -7,6 +7,7 @@
 
 use super::*;
 
+mod settings;
 mod snip;
 mod voice;
 

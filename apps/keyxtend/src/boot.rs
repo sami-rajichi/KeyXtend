@@ -15,7 +15,7 @@ use kx_module_api::ports::{
     SessionWatchKey, Shortcuts, ShortcutsKey, Speech, SpeechKey, VaultStoreKey, VoiceShelfKey,
     WebLink, WebLinkKey, WordPacks, WordPacksKey,
 };
-use kx_module_api::{Module, Subscription};
+use kx_module_api::{HostOs, Module, Subscription};
 use kx_platform::Platform;
 use kx_ui::{Hub, Request, UiModule, UiPorts};
 use std::error::Error;
@@ -84,29 +84,28 @@ pub struct Services {
     pub snip: snip::Ports,
 }
 
-/// The modules this build ships for `run`; the `ui` module feeds `hub`, and `os`, the system's display language, is
-/// the one Translate follows.
+/// The modules this build ships for `run`; the `ui` module feeds `hub`, and the keyboard shows the hub's host.
 #[must_use]
-pub fn modules(hub: &Arc<Hub>, os: &str, run: &Run) -> Vec<Box<dyn Module>> {
-    let mut list = picked(os, run);
+pub fn modules(hub: &Arc<Hub>, run: &Run) -> Vec<Box<dyn Module>> {
+    let mut list = picked(run, hub.host());
     list.push(Box::new(UiModule::new(Arc::clone(hub))));
     list
 }
 
-/// The modules the build's features pick (one feature per module), with the system's display language `os`; voice
-/// typing keeps nothing when `run` is hidden (ADR-0037).
+/// The modules the build's features pick (one feature per module), the keyboard showing `host`'s keys; voice typing
+/// keeps nothing when `run` is hidden (ADR-0037).
 #[allow(
     unused_mut,
     unused_variables,
     clippy::vec_init_then_push,
     reason = "each push sits behind its module's feature, and a build may turn them all off"
 )]
-fn picked(os: &str, run: &Run) -> Vec<Box<dyn Module>> {
+fn picked(run: &Run, host: HostOs) -> Vec<Box<dyn Module>> {
     let mut list: Vec<Box<dyn Module>> = Vec::new();
     #[cfg(feature = "mod-layouts")]
     list.push(Box::new(kx_mod_layouts::LayoutsModule));
     #[cfg(feature = "mod-keyboard")]
-    list.push(Box::new(kx_mod_keyboard::KeyboardModule::default()));
+    list.push(Box::new(kx_mod_keyboard::KeyboardModule::new(host)));
     #[cfg(feature = "mod-mouse")]
     list.push(Box::new(kx_mod_mouse::MouseModule::default()));
     #[cfg(feature = "mod-scroll")]
@@ -120,7 +119,7 @@ fn picked(os: &str, run: &Run) -> Vec<Box<dyn Module>> {
     #[cfg(feature = "mod-vault")]
     list.push(Box::new(kx_mod_vault::VaultModule::default()));
     #[cfg(feature = "mod-selection")]
-    list.push(Box::new(kx_mod_selection::SelectionModule::new(os)));
+    list.push(Box::new(kx_mod_selection::SelectionModule::default()));
     #[cfg(feature = "mod-voice")]
     list.push(Box::new(if run.is_hidden() {
         kx_mod_voice::VoiceModule::hidden()
@@ -194,10 +193,10 @@ pub struct Boot {
 }
 
 impl Boot {
-    /// Makes the hub before any window, makes the history's folder under `platform`'s data folder and hands it to the
-    /// hub and makes the Snips folder with its unsaved part, unless `run` is hidden, readies the kernel for `run`, adds
-    /// `services` and every module, and loads the settings; nothing starts. The system's display language is read once
-    /// here, from `ports`' look.
+    /// Makes the hub on `host` before any window with the history chord's keys, makes the history's folder under
+    /// `platform`'s data folder and hands both to the hub, the data folder for Open my settings folder, and makes the
+    /// Snips folder with its unsaved part, unless `run` is hidden; readies the kernel for `run`, adds `services` and
+    /// every module, and loads the settings; nothing starts.
     ///
     /// # Errors
     /// When the hub's compiled-in data is broken, or the kernel or its bus refuses a step.
@@ -206,16 +205,18 @@ impl Boot {
         services: Services,
         ports: UiPorts,
         run: &Run,
+        host: HostOs,
     ) -> Result<Self, BootError> {
-        let os = ports.look.ui_language();
-        let (hub, requests) = Hub::new(ports)?;
+        let (hub, requests) = Hub::new(ports, host)?;
+        hub.set_history_chord(services.shortcuts.history_keys());
         let folder = crate::clip::folder(platform.dirs());
         let no_clip_dir = run.make_dir(&folder);
         if !run.is_hidden() {
             hub.set_clip_folder(folder);
+            hub.set_settings_folder(platform.dirs().data_dir().path().to_path_buf());
         }
         let no_snip_dir = snip::make(run, platform.dirs(), services.snip.guarded);
-        let modules = modules(&hub, &os, run);
+        let modules = modules(&hub, run);
         let mut kernel = Kernel::new(platform, policy(&modules));
         run.ready(&mut kernel, &hub)?;
         provide(&mut kernel, services)?;

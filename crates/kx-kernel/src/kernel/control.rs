@@ -1,12 +1,12 @@
-//! Runtime controls: Try again, switching a module off and on, and changing one setting.
+//! Runtime controls: Try again, switching a module off and on, and changing settings.
 
-use super::{DISABLED_KEY, KERNEL, Kernel, KernelError, Phase, switched_off};
+use super::{DISABLED_KEY, KERNEL, Kernel, KernelError, Phase, switch_key, switched_off};
 use crate::bus::announce;
 use crate::lifecycle::Step;
 use crate::order;
 use kx_module_api::ModuleState::{Active, Failed, Pending, Starting, Stopped, Stopping};
 use kx_module_api::{ModuleId, ModuleState, SettingsChanged};
-use toml::Value;
+use toml::{Table, Value};
 
 impl Kernel {
     /// Try again: starts a failed module, then, once it runs, every dependent not switched off.
@@ -23,6 +23,7 @@ impl Kernel {
             return Err(KernelError::NotStartable(id));
         }
         self.revive(at);
+        self.post_features();
         Ok(())
     }
 
@@ -44,15 +45,18 @@ impl Kernel {
     /// The choice is saved in `[kernel] disabled`.
     ///
     /// # Errors
-    /// `WrongPhase` unless running, `Reserved` for the kernel, `Unknown`, `KeptOff` to switch on what a fresh run keeps
-    /// off, or the store's refusal.
+    /// `WrongPhase` unless running, `Reserved` for the kernel, `Unknown`, `Essential` to switch off a module the app
+    /// cannot run without, `KeptOff` to switch on what a fresh run keeps off, or the store's refusal.
     pub fn set_enabled(&mut self, id: ModuleId, on: bool) -> Result<(), KernelError> {
         self.expect(Phase::Running)?;
         if id == KERNEL {
             return Err(KernelError::Reserved(id));
         }
         let at = self.find(id).ok_or(KernelError::Unknown(id))?;
-        if on && self.fresh.as_ref().is_some_and(|off| off.contains(&id)) {
+        if !on && self.slots[at].manifest.essential {
+            return Err(KernelError::Essential(id));
+        }
+        if on && self.kept_off(id) {
             return Err(KernelError::KeptOff(id));
         }
         let mut list = self.disabled();
@@ -70,38 +74,55 @@ impl Kernel {
         } else {
             self.switch_off(at);
         }
+        self.post_features();
         Ok(())
     }
 
-    /// Sets one value of `module`'s settings, saves it and announces it; a running module restarts,
-    /// and a failed one that waits for no provider is tried again. An equal value changes nothing.
+    /// Sets one value of `module`'s settings, as `set_values` does.
     ///
     /// # Errors
-    /// `WrongPhase` unless running, `SwitchKey` for the disabled list, or a store refusal.
+    /// As `set_values`.
     pub fn set_setting(
         &mut self,
         module: ModuleId,
         key: &str,
         value: Value,
     ) -> Result<(), KernelError> {
+        self.set_values(module, Table::from_iter([(key.to_owned(), value)]))
+    }
+
+    /// Sets `values` of `module`'s settings, checked together, saves once and announces it (ADR-0063). A running
+    /// module restarts with its dependents unless its section is live; a failed one that waits for no provider is
+    /// tried again. An equal write changes nothing.
+    ///
+    /// # Errors
+    /// `WrongPhase` unless running, `SwitchKey` for the disabled list, or a store refusal; nothing changes then.
+    pub fn set_values(&mut self, module: ModuleId, values: Table) -> Result<(), KernelError> {
         self.expect(Phase::Running)?;
-        if module == KERNEL && key == DISABLED_KEY {
+        if switch_key(module, &values) {
             return Err(KernelError::SwitchKey);
         }
-        if !self.store.set(module, key, value)? {
+        if !self.store.set_all(module, values)? {
             return Ok(());
         }
         self.save();
         announce(&self.bus, &SettingsChanged { module });
-        let Some(at) = self.find(module) else {
-            return Ok(());
-        };
+        if let Some(at) = self.find(module) {
+            self.apply(at);
+            self.post_features();
+        }
+        Ok(())
+    }
+
+    /// Brings module `at` onto its new settings: a restart unless its section is live, or Try again once it failed.
+    /// A failed live module is tried again too, as it is not running to re-read its section.
+    fn apply(&mut self, at: usize) {
+        let live = self.slots[at].manifest.settings.is_some_and(|s| s.live);
         match self.slots[at].state {
-            Active => self.restart(at),
+            Active if !live => self.restart(at),
             Failed if self.startable(at) && self.waiting_on(at).is_none() => self.revive(at),
             _ => {}
         }
-        Ok(())
     }
 
     /// Stops module `at`'s active dependents, then the module, which ends `Stopped`.

@@ -184,6 +184,17 @@ fn every_theme_bar_button_module_and_design_has_its_name() {
         let missing: Vec<&String> = named.iter().filter(|k| !t.has(k)).collect();
         assert!(missing.is_empty(), "{}: {missing:?}", t.lang().tag);
     }
+    let bar_text = |k: &&String| k.split_once('.').is_some_and(|(g, _)| g == BAR);
+    for l in &LANGS {
+        let keys = file_keys(l.files());
+        let stray: Vec<&String> = keys
+            .iter()
+            .flatten()
+            .filter(bar_text)
+            .filter(|k| !named.contains(k))
+            .collect();
+        assert!(stray.is_empty(), "{}: no bar button {stray:?}", l.tag);
+    }
 }
 
 #[test]

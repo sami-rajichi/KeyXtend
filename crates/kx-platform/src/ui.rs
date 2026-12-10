@@ -1,7 +1,9 @@
-//! UI ports: the window guard, screens, the system look, backdrops, the one running copy, the tray icon, the heaps'
-//! free memory, the speaker, the file manager's reveal, the hidden-run probe and the Esc watch. The data types are
-//! OS-neutral; adapters keep their own handles behind them.
+//! UI ports: the window guard and its lift cap, screens, the system look, backdrops, the one running copy, the tray
+//! icon, the heaps' free memory, the speaker, the file manager's reveal, the hidden-run probe, the Esc watch and the
+//! open apps. The data types are OS-neutral; adapters keep their own handles behind them.
 
+mod apps;
+mod cap;
 mod esc;
 mod guard;
 mod hidden;
@@ -10,6 +12,8 @@ mod reveal;
 mod sound;
 mod tray;
 
+pub use apps::{AppsAsk, OpenApp, OpenApps};
+pub use cap::{LiftCap, Pause};
 pub use esc::{EscWatch, OnEsc};
 pub use guard::{FocusToken, Watched, WindowGuard};
 pub use hidden::{Hidden, HiddenCopy, HiddenError, Probe};
@@ -20,6 +24,7 @@ pub use tray::{BadImage, OnTray, Tray, TrayEvent, TrayIcon, TrayImage};
 
 use kx_module_api::ports::{Point, Screen};
 use std::fmt;
+use std::time::Duration;
 use thiserror::Error;
 
 /// A colour as red, green, blue and alpha.
@@ -151,8 +156,7 @@ pub trait SystemLook: Send + Sync {
     /// `Refused` when the OS will not report changes.
     fn watch(&self, on_change: Box<dyn Fn(SysLook) + Send>) -> Result<WatchGuard, UiError>;
 
-    /// The system's display language as a BCP-47 tag such as `fr-FR`, empty when unknown: the tray speaks it, and the
-    /// selection module's Translate targets it when `translate_to` is empty.
+    /// The system's display language as a BCP-47 tag such as `fr-FR`, empty when unknown: the tray speaks it.
     fn ui_language(&self) -> String;
 }
 
@@ -195,6 +199,10 @@ pub trait Claim: Send {
     /// # Errors
     /// `Refused` when the OS will not set up the listener; an earlier `on` then stays.
     fn listen(&mut self, on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError>;
+
+    /// Stops hearing commands but keeps the session, as an ending copy does, so a later copy waits to claim it and may
+    /// end it once stuck (`Instance::end_stuck`). It waits for a running `on` on another thread, as a drop does.
+    fn deafen(&mut self);
 }
 
 /// Keeps one running copy per user session.
@@ -209,8 +217,16 @@ pub trait Instance: Send + Sync {
     /// Sends `command` to the running copy.
     ///
     /// # Errors
-    /// `NoWindow` when no copy is running or it does not listen yet, `Refused` when the OS says no.
+    /// `NoWindow` when no copy is running or it does not listen, yet or any more, `Refused` when the OS says no.
     fn send(&self, command: Command) -> Result<(), UiError>;
+
+    /// Ends the copy that holds the session, but only one stuck ending: it took Quit and stopped listening. It must
+    /// run this same program in this session and never be this process; `Ok` once it was told to end, after waiting
+    /// `wait` at most for it to go.
+    ///
+    /// # Errors
+    /// `NoWindow` when no such copy is ending or the OS will not let this one end it.
+    fn end_stuck(&self, wait: Duration) -> Result<(), UiError>;
 }
 
 #[cfg(test)]

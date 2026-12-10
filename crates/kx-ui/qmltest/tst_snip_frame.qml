@@ -28,7 +28,7 @@ Item {
         // Snip's windows over a stand-in showing view `name` in language `tag`, once the strip shows, then view `then`.
         function make(name, tag, then) {
             const snip = createTemporaryObject(snipC, root);
-            const app = createTemporaryObject(appC, root, { snip: snip, lk: N.lk, res: Kit.resOf(N.lk, tag || "en") });
+            const app = createTemporaryObject(appC, root, { snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, tag || "en") });
             snip.page = Kit.view(name);
             tryVerify(() => app.strip.strip.visible, 2000, "the strip shows");
             const ov = app.overlays.objectAt(0);

@@ -22,6 +22,7 @@ static MOUSE: Manifest = Manifest {
     provides: &[],
     capabilities: &[Hook, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// Test values; the real ones come from the mouse module's settings.

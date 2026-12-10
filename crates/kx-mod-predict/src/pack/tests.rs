@@ -14,6 +14,7 @@ use super::*;
 mod damage;
 #[cfg(feature = "build")]
 mod lookup;
+mod shipped;
 #[cfg(feature = "build")]
 mod trip;
 #[cfg(feature = "build")]

@@ -14,7 +14,7 @@ fn character_ids_name_their_scan_code() {
 }
 
 #[test]
-fn each_live_side_key_has_its_role_and_the_rest_come_later() {
+fn each_side_key_has_its_live_role() {
     let s = BoardSpec::shipped().unwrap();
     let role = |id: &str| s.side.iter().find(|k| k.id == id).unwrap().role;
     assert_eq!(role("rclick"), Role::Assist(Assist::RClick));
@@ -24,14 +24,20 @@ fn each_live_side_key_has_its_role_and_the_rest_come_later() {
         (Role::Layer, Role::Clip, Role::Power, Role::Fill)
     );
     assert_eq!((role("mic"), role("snip")), (Role::Voice, Role::Snip));
-    assert_eq!(role("settings"), Role::Later);
+    assert_eq!(role("settings"), Role::Settings);
     let now = |r: Role| {
         let panels = matches!(r, Role::Clip | Role::Fill | Role::Voice | Role::Snip);
-        panels || matches!(r, Role::Assist(_) | Role::Layer | Role::Power)
+        panels
+            || matches!(
+                r,
+                Role::Assist(_) | Role::Layer | Role::Power | Role::Settings
+            )
     };
-    let rest: Vec<_> = s.side.iter().filter(|k| !now(k.role)).collect();
-    assert_eq!(rest.len(), 1);
-    assert!(rest.iter().all(|k| k.role == Role::Later));
+    assert!(
+        s.side.iter().all(|k| now(k.role)),
+        "no side key waits for later"
+    );
+    assert!(Role::Settings.side_only() && !Role::Settings.sends());
     assert_eq!(Toggle::from(Assist::RClick), Toggle::RightClick);
     assert_eq!(Toggle::from(Assist::Grab), Toggle::Grab);
 }
@@ -78,7 +84,7 @@ fn roles_list_every_key_once_with_its_role_and_code() {
     assert_eq!(find("lang"), Some((Role::Lang, None)));
     assert_eq!(find("mic"), Some((Role::Voice, None)));
     assert_eq!(find("snip"), Some((Role::Snip, None)));
-    assert_eq!(find("settings"), Some((Role::Later, None)));
+    assert_eq!(find("settings"), Some((Role::Settings, None)));
     let chars = roles.iter().filter(|r| r.1 == Role::Char).count();
     assert_eq!(chars, s.char_scans().len());
 }

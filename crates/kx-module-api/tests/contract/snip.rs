@@ -48,6 +48,7 @@ static SNIP: Manifest = Manifest {
         SaveFile,
     ],
     settings: None,
+    essential: false,
 };
 
 /// The module's powers besides the `Snip` gate, none of which opens a snip event.

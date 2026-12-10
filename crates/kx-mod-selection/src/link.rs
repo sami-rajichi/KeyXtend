@@ -1,4 +1,4 @@
-//! The Translate link (ADR-0041 decision 5, rulings G, J and L): the selection's text without hidden marks, cut at a
+//! The Translate link (ADR-0041 decision 5): the selection's text without hidden marks, cut at a
 //! whole word so it fits both `translate_chars` and the site's whole-link cap, percent-encoded into the site's
 //! pattern with the target's code.
 
@@ -17,8 +17,6 @@ use sites::{TEXT, TO};
 pub const TAG_CHARS: usize = 16;
 /// What joins a tag's parts.
 const TAG_JOIN: char = '-';
-/// What may join the parts of a tag from the system, which may write `fr_FR`.
-const OS_JOINS: [char; 2] = [TAG_JOIN, '_'];
 /// The letters of a script part, such as `Hant` in `zh-Hant-TW` (BCP 47).
 const SCRIPT_CHARS: usize = 4;
 /// The marks RFC 3986 keeps as they are, beside ASCII letters and digits; every other byte is encoded.
@@ -34,16 +32,11 @@ pub fn tag_ok(tag: &str) -> bool {
 }
 
 impl Site {
-    /// The code this site takes for `set`, or for the system's display language `os` when `set` is empty: its code
-    /// for the whole tag, then for its language and script, then for its language, else the language in lower case,
-    /// else its fallback.
+    /// The code this site takes for the chosen target `set`: its code for the whole tag, then for its language and
+    /// script, then for its language, else the language in lower case, else its fallback.
     #[must_use]
-    pub fn target(&self, set: &str, os: &str) -> String {
-        let tag = if set.is_empty() { os } else { set };
-        let tag: String = (tag.chars())
-            .map(|c| if OS_JOINS.contains(&c) { TAG_JOIN } else { c })
-            .collect();
-        let levels = levels(&tag);
+    pub fn target(&self, set: &str) -> String {
+        let levels = levels(set);
         if let Some(code) = levels.iter().flatten().find_map(|t| self.code(t)) {
             return code;
         }

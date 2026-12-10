@@ -2,6 +2,7 @@
 //! language, the windows' titles and the tray row, and no key in Snip's files that the code does not name.
 
 use crate::files::keys_of;
+use crate::hosts::plain;
 use crate::{all, lang};
 use kx_module_api::ports::{BarKey, Dim, Handle, Keep, RecKey, SnipNote, StripKey};
 use kx_ui::LANGS;
@@ -81,7 +82,7 @@ fn every_snip_key_title_and_the_tray_row_have_their_text_in_every_language() {
 fn snips_files_hold_only_the_keys_the_code_names() {
     let group = SNIP_WAY.split_once('.').map(|(g, _)| g).unwrap_or_default();
     for l in &LANGS {
-        let named: BTreeSet<String> = l.files().flat_map(keys_of).collect();
+        let named: BTreeSet<String> = l.files().flat_map(keys_of).map(plain).collect();
         let ours: BTreeSet<String> = named
             .into_iter()
             .filter(|k| k.split_once('.').is_some_and(|(g, _)| g == group))

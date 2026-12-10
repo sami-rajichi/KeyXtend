@@ -5,11 +5,10 @@ use kx_module_api::ports::Rect;
 use kx_platform::snip::{Looks, Seen};
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
-use windows::Win32::UI::WindowsAndMessaging::{
-    GetShellWindow, GetWindowRect, IsIconic, WS_EX_TOOLWINDOW,
-};
+use windows::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsIconic, WS_EX_TOOLWINDOW};
 
 use crate::screen::rect_of;
+pub(crate) use crate::window::shell;
 use crate::window::{cloaked, ex_of, is_ours, is_through, top_level, visible};
 
 /// Every top-level window, front first, with how it shows; only a shown one's frame is read.
@@ -72,13 +71,6 @@ impl Looks for Window {
     fn cloaked(&self) -> bool {
         cloaked(self.hwnd)
     }
-}
-
-/// The system's desktop window; null when the shell is not running.
-#[allow(unsafe_code, reason = "A plain window query.")]
-pub(crate) fn shell() -> HWND {
-    // SAFETY: a plain query.
-    unsafe { GetShellWindow() }
 }
 
 /// The frame of `hwnd` without its shadow: DWM's bounds, never scaled, else its window box, physical only while the

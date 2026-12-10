@@ -2,11 +2,12 @@
 //! new value.
 
 use crate::record::{Did, Mode, Switch};
-use crate::rig::{Rig, failed};
+use crate::rig::{Rig, failed, saved_level};
 use crate::samples::{Alpha, Beta, Gamma, LEVEL_KEY, LEVEL_SPEC, NEW_LEVEL, sample};
 use kx_kernel::{KERNEL, KernelError, Phase};
 use kx_module_api::ModuleState::{Active, Failed, Starting, Stopped};
 use kx_module_api::{ModuleId, ServiceKey};
+use kx_settings::FILE_HEADER;
 use std::fs;
 use toml::Value;
 
@@ -126,7 +127,7 @@ fn a_new_value_for_a_blocked_module_is_saved_and_starts_nothing() {
         "nothing ran"
     );
     let text = fs::read_to_string(rig.files().settings).unwrap();
-    assert_eq!(text, format!("[b]\nversion = 1\nlevel = {NEW_LEVEL}\n"));
+    assert_eq!(text, saved_level(B, NEW_LEVEL));
 }
 
 #[test]
@@ -241,7 +242,10 @@ fn a_module_switched_off_in_the_file_stays_stopped_until_switched_on() {
     assert_eq!(rig.log.starts(), [C, A, B]);
     assert!([A, B, C].iter().all(|&m| rig.state(m) == Some(Active)));
     let text = fs::read_to_string(rig.files().settings).unwrap();
-    assert_eq!(text, "", "only defaults are left, so nothing is written");
+    assert_eq!(
+        text, FILE_HEADER,
+        "only defaults are left, so only the header is written"
+    );
 }
 
 #[test]

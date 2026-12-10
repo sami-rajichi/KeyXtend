@@ -5,6 +5,8 @@ use crate::REDACTED_MARKER;
 use proptest::prelude::*;
 use std::collections::HashSet;
 
+mod arrange;
+
 /// Ids and names the form takes.
 const GOOD: [&str; 6] = ["copy-all", "f5", "ctrl", "numplus", "a", "5"];
 /// Text the form refuses: empty, a dash at an edge, capitals, spaces, other signs and non-ASCII letters.

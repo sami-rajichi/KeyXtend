@@ -30,7 +30,7 @@ Item {
             const snip = createTemporaryObject(snipC, root);
             const look = lk || N.lk;
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: look, res: Kit.resOf(look, "en"), aim: () => {}
+                snip: snip, tips: Kit.tips, lk: look, res: Kit.resOf(look, "en"), aim: () => {}
             });
             snip.page = Kit.view(name);
             tryVerify(() => app.shown === app.stage, 2000, "the stage shows");
@@ -130,7 +130,7 @@ Item {
             for (const left of [3, 2, 1]) {
                 second(s, left, 40 - left);
                 tryVerify(() => win.visible, 2000, left + " s left");
-                waitForRendering(win.contentItem);
+                verify(waitForPolish(win), "laid out");
             }
             go(s, "idle", 40);
             const told = s.snip.heard("counted");

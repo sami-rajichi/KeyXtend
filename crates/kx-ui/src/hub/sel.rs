@@ -3,8 +3,12 @@
 //! module's capabilities, and tells the keyboard's place at each change and on ask. A ticked strip stays until QML's
 //! fade ends; nothing here logs a box.
 
+mod langs;
 mod place;
 mod view;
+
+pub(super) use langs::{Ordered, ordered};
+pub(super) use view::{Cap, caps};
 
 use super::unread::Unread;
 use super::{Hub, NULL, Wake, bus, json};
@@ -41,6 +45,8 @@ struct Kept {
     spot: StripSpot,
     acted: Option<SelChip>,
     legend: Legend,
+    /// Translate's target code, if one is chosen.
+    to: Option<String>,
 }
 
 impl Kept {
@@ -53,6 +59,7 @@ impl Kept {
             spot,
             acted,
             legend,
+            to,
         } = view
         else {
             return None;
@@ -68,6 +75,7 @@ impl Kept {
             spot,
             acted,
             legend,
+            to,
         })
     }
 

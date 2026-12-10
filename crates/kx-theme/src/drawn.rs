@@ -2,9 +2,11 @@
 //! the least contrast WCAG asks of it.
 
 mod clip;
+mod dpad;
 mod fill;
 mod place;
 mod plate;
+mod settings;
 mod snip;
 mod voice;
 mod voicepanel;
@@ -17,13 +19,14 @@ use place::{Mark, height, spans, under};
 /// The one pair allowed below its minimum (owner, 2026-10-02): the Carousel's side names, faded as decoration.
 pub const EXCEPTION: &str = "Carousel side names";
 
-/// Stop's unlit speed dot, read against the lit one beside it.
-const SPEED_DOT: &str = "D-pad unlit speed dot by a lit one";
-
 /// The language key's unlit dot on its Cycle design.
 const CYCLE_DOT: &str = "Cycle unlit dot";
 /// The Next key's unlit dot, under its chevron.
 const NEXT_DOT: &str = "Next unlit dot";
+/// The language key's lit dot, the current layout's.
+const CYCLE_LIT: &str = "Cycle lit dot";
+/// The Next key's lit dot, the page shown.
+const NEXT_LIT: &str = "Next lit dot";
 /// The Next key's chevron over its dots, which reads as text does (spec §4).
 const NEXT_CHEVRON: &str = "Next chevron";
 /// A shortcut's icon on the shortcuts layer, alone on its cell, so it reads as text does (spec §4).
@@ -75,19 +78,21 @@ impl Drawn {
 
 /// Every pair view `v` draws on a keyboard whose rows are `row_px` high at size 1: legends on caps, the language
 /// key's and the shortcuts layer's marks, the D-pad, the plate, the panels, the clipboard panel, Quick-fill, the
-/// dictation bar and Snip's capture windows.
+/// dictation bar, the Voice panel, the Settings window and Snip's capture windows.
 #[must_use]
 pub fn drawn(v: &LookView, row_px: f32) -> Vec<Drawn> {
     let (mut out, h) = (Vec::new(), height(v, row_px));
     keys(v, h, &mut out);
     marks(v, h, &mut out);
-    dpad(v, &mut out);
+    lit_dots(v, h, &mut out);
+    dpad::dpad(v, &mut out);
     plate::plate(v, &mut out);
     plate::panels(v, &mut out);
     clip::clip(v, &mut out);
     fill::fill(v, &mut out);
     voice::voice(v, &mut out);
     voicepanel::panel(v, &mut out);
+    settings::settings(v, &mut out);
     snip::snip(v, &mut out);
     out
 }
@@ -222,10 +227,10 @@ fn fill_of(v: &LookView, ink: &str) -> Fill {
     row.map_or(clear, |&(_, top, skirt, _)| fill(v, top, skirt))
 }
 
-/// The marks on a key `h` high: the language key's in `legend_mod` (Cycle's unlit dots and globe, List's chevron,
-/// Carousel's side names), and the shortcuts layer's in `legend_act` (a shortcut's icon, Next's chevron and unlit dots).
+/// The marks on a key `h` high: the language key's in `legend_mod` (Cycle's dots and globe, List's chevron, Carousel's
+/// side names), and the shortcuts layer's in `legend_act` (a shortcut's icon, Next's chevron and dots).
 fn marks(v: &LookView, h: f32, out: &mut Vec<Drawn>) {
-    let (l, off) = (&v.shape.lang, v.shape.dots.off);
+    let (l, off) = (&v.shape.lang, v.dot_off);
     let lang = [
         (CYCLE_DOT, off, Mark::Dots, WCAG_SHAPES),
         ("Cycle globe", l.cycle.icon_share, Mark::Globe, WCAG_SHAPES),
@@ -257,34 +262,22 @@ fn marks(v: &LookView, h: f32, out: &mut Vec<Drawn>) {
     }
 }
 
-/// The D-pad's icons on their flat arrows, tinted as DPad.qml tints them, Stop's, and its unlit speed dot against a
-/// lit one; a pressed arrow takes the keys' press shade and, in high contrast, their press text.
-fn dpad(v: &LookView, out: &mut Vec<Drawn>) {
-    let (d, p) = (&v.dpad, &v.palette);
-    for (name, ink, face) in [
-        ("D-pad arrow", d.ink, d.face),
-        ("D-pad lit arrow", d.on_ink, d.on),
+/// The Cycle and Next keys' lit dot on a key `h` high, opaque: `dot_lit` when the look has one, else its key's ink.
+fn lit_dots(v: &LookView, h: f32, out: &mut Vec<Drawn>) {
+    for (name, ink, mark) in [
+        (CYCLE_LIT, "legend_mod", Mark::Dots),
+        (NEXT_LIT, "legend_act", Mark::Pages),
     ] {
-        let bgs = [face, p.hover.on(face)];
-        out.push(worst(name, ink, 1.0, &bgs, WCAG_SHAPES));
-        let (pressed, bg) = (p.press_ink.unwrap_or(ink), p.press.on(face));
-        out.push(worst(
-            &format!("{name}, press"),
-            pressed,
-            1.0,
-            &[bg],
-            WCAG_SHAPES,
-        ));
+        let (key, f) = (token(v, ink), fill_of(v, ink));
+        let l = Legend {
+            name,
+            ink: v.dot_lit.unwrap_or(key),
+            share: 1.0,
+            mark,
+            min: WCAG_SHAPES,
+        };
+        out.extend(on_cap(v, h, &l, f));
     }
-    let stop = worst("D-pad Stop", d.stop_ink, 1.0, &[d.stop], WCAG_SHAPES);
-    out.push(stop);
-    // The faded dot is the ink, so high contrast's system-pair check leaves it out as it does the other faded marks.
-    out.push(Drawn {
-        name: SPEED_DOT.to_owned(),
-        ink: d.stop_ink.over(d.stop, v.shape.dpad.dot_off),
-        bg: d.stop_ink,
-        min: WCAG_SHAPES,
-    });
 }
 
 #[cfg(test)]

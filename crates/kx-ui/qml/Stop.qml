@@ -49,8 +49,8 @@ Rectangle {
         model: stop.pad.speeds
         delegate: Rectangle {
             required property int index
-            // Lit up to the speed it scrolls at; an unlit dot keeps its place, faded, in high contrast too, as Cycle's
-            // dots, since a hollow ring that small reads as filled.
+            // Lit up to the speed it scrolls at; an unlit dot keeps its place, faded, in high contrast too, as Stop is
+            // Highlight there, where a Highlight lit dot, as Cycle's and Next's, would not show.
             readonly property bool lit: index <= stop.pad.pace
             x: (stop.width - stop.row) / 2 + index * (stop.dot + stop.gap)
             y: stop.head + stop.icon + stop.gap

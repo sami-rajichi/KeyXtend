@@ -70,6 +70,15 @@ Item {
         function button(note, name) {
             return all(note.contentItem, o => o.Accessible.role === Accessible.Button && o.Accessible.name === name)[0];
         }
+        // An item in the test's window that hands its keys to `note`. Offscreen, a shown window becomes the focus window
+        // even with `Qt.WindowDoesNotAcceptFocus`, as the banner does, so the test's own window takes the keys back.
+        function keysTo(note) {
+            const keys = createTemporaryObject(keysC, root, { to: note.body });
+            root.Window.window.requestActivate();
+            keys.forceActiveFocus();
+            tryVerify(() => keys.activeFocus, 2000, "the test's window holds the keys");
+            return keys;
+        }
 
         // A banner made while the hub still shows notices, as after a device loss, shows them again before those waiting.
         function test_a_banner_made_again_shows_what_the_hub_still_shows() {
@@ -87,7 +96,7 @@ Item {
             note.ui.notices = [notice(3, false)];
             note.ui.noticesWaiting();
             compare([note.queue.length, note.more], [3, En.more[2]], "a later notice queues");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseClick(button(note, En.texts["button.ok"]));
             compare(note.ui.calls, ["dismiss 1"]);
             compare([note.shown.id, note.more], [2, En.more[1]], "the next one shows");
@@ -97,7 +106,7 @@ Item {
             const note = make([notice(7, true), notice(8, false)]);
             tryVerify(() => note.visible, 2000, "it shows");
             compare(buttons(note), [En.texts["button.retry"], En.texts["button.ok"]]);
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseClick(button(note, En.texts["button.retry"]));
             compare(note.ui.calls, ["retry 7"]);
             compare(buttons(note), [En.texts["button.ok"]], "a notice with nothing to restart");
@@ -108,7 +117,7 @@ Item {
             const spy = createTemporaryObject(spyC, root, { target: note, signalName: "showing" });
             tryVerify(() => note.visible, 2000, "it shows");
             compare(note.more, "", "nothing else waits");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseClick(button(note, En.texts["button.ok"]));
             verify(!note.visible && note.shown === null);
             compare([spy.count, spy.signalArguments[0][0], spy.signalArguments[1][0]], [2, true, false]);
@@ -138,7 +147,7 @@ Item {
         function test_a_double_click_answers_one_notice() {
             const note = make([notice(1, false), notice(2, false)]);
             tryVerify(() => note.visible, 2000, "it shows");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseDoubleClickSequence(button(note, En.texts["button.ok"]));
             compare(note.ui.calls, ["dismiss 1"]);
             compare(note.shown.id, 2, "the next one waits to be read");
@@ -165,7 +174,7 @@ Item {
                 const text = t.texts["notice.keys-not-sent"];
                 const note = make([{ id: 1, text: text, retry: false }]);
                 tryVerify(() => note.visible, 2000, "it shows");
-                waitForRendering(note.contentItem);
+                verify(waitForPolish(note), "laid out");
                 const icon = all(note.contentItem, o => o.tint !== undefined && o.icon === N.lk.icons.notice.icon)[0];
                 const ok = button(note, En.texts["button.ok"]);
                 const [i, b] = [icon, ok].map(o => o.mapToItem(note.contentItem, 0, 0).x);
@@ -193,7 +202,7 @@ Item {
             const note = make([notice(1, false)]);
             const spy = createTemporaryObject(spyC, root, { target: note, signalName: "touched" });
             tryVerify(() => note.visible, 2000, "it shows");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseClick(button(note, En.texts["button.ok"]));
             compare(spy.count, 1, "seen, so the tray menu closes");
             compare(note.ui.calls, ["dismiss 1"], "and OK still answers");
@@ -205,7 +214,7 @@ Item {
             const [yes, no] = [En.texts["button.yes"], En.texts["button.no"]];
             compare(buttons(note), [yes, no]);
             verify(button(note, yes).main && !button(note, no).main, "Yes is the main button");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseClick(button(note, yes));
             compare(note.ui.calls, ["answer 1 true"]);
             compare(buttons(note), [En.texts["button.ok"]], "the plain notice after it");
@@ -224,7 +233,7 @@ Item {
         function test_a_double_click_on_yes_sends_one_answer() {
             const note = make([asking(1), asking(2)]);
             tryVerify(() => note.visible, 2000, "it shows");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseDoubleClickSequence(button(note, En.texts["button.yes"]));
             compare(note.ui.calls, ["answer 1 true"]);
             compare(note.shown.id, 2, "the next question waits to be read");
@@ -232,11 +241,10 @@ Item {
 
         function test_no_and_esc_answer_no() {
             const note = make([asking(1), asking(2), asking(3)]);
-            const keys = createTemporaryObject(keysC, root, { to: note.body });
             tryVerify(() => note.visible, 2000, "it shows");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             mouseClick(button(note, En.texts["button.no"]));
-            keys.forceActiveFocus();
+            keysTo(note);
             keyClick(Qt.Key_Escape);
             compare(note.ui.calls, ["answer 1 false", "answer 2 false"]);
             compare(note.shown.id, 3);
@@ -245,9 +253,8 @@ Item {
         // Esc answers the question shown with No once: the next Esc reaches the plain notice after it, then nothing.
         function test_esc_on_a_question_answers_no_once() {
             const note = make([asking(1), notice(2, false)]);
-            const keys = createTemporaryObject(keysC, root, { to: note.body });
             tryVerify(() => note.visible, 2000, "it shows");
-            keys.forceActiveFocus();
+            keysTo(note);
             keyClick(Qt.Key_Escape);
             compare(note.ui.calls, ["answer 1 false"]);
             compare(note.shown.id, 2, "the plain notice after it");
@@ -263,7 +270,7 @@ Item {
             tryVerify(() => note.visible, 2000, "it shows");
             const [yes, no] = [Ar.texts["button.yes"], Ar.texts["button.no"]];
             compare(buttons(note), [yes, no]);
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             const [y, n] = [button(note, yes), button(note, no)].map(o => o.mapToItem(note.contentItem, 0, 0).x);
             verify(y < n, "yes " + y + ", no " + n);
         }

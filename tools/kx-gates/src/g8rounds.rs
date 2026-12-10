@@ -64,7 +64,7 @@ pub fn run<S: Steps, T>(s: &S, between: impl FnOnce() -> T) -> Result<Rounds<T>,
     })
 }
 
-/// The scroll part on Windows: `p`'s memory, with `hold` after the reading.
+/// The scroll part on Windows: `p`'s memory, with `hold` after the reading and after each churn round's Settings.
 pub struct WinSteps<'a> {
     ctx: &'a Ctx<'a>,
     p: &'a Process,
@@ -98,7 +98,7 @@ impl<'a> Steps for WinSteps<'a> {
     }
 
     fn churn(&self, pad: Option<&Scroller<'a>>) -> Result<Churn, String> {
-        g8churn::run(self.ctx, self.p, pad)
+        g8churn::run(self.ctx, self.p, pad, self.hold)
     }
 
     fn close(&self, pad: Scroller<'a>) -> Vec<String> {

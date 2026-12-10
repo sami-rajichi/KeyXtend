@@ -34,7 +34,7 @@ Item {
             const w = createTemporaryObject(winC, root, { ui: ui, keyboard: createTemporaryObject(kbC, root) });
             Pointer.through([w]);
             w.visible = true;
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             return w;
         }
         // The one shown control with UI Automation id `id`.
@@ -53,7 +53,7 @@ Item {
         function once(w, id, call) {
             sounds(w);
             mouseClick(keyed(w.contentItem, id));
-            waitForRendering(w.contentItem);
+            verify(waitForPolish(w), "laid out");
             compare(sounds(w), [call], id);
         }
 

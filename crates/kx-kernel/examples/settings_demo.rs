@@ -3,8 +3,7 @@
 
 #![forbid(unsafe_code)]
 
-use kx_kernel::Kernel;
-use kx_kernel::Policy;
+use kx_kernel::{Kernel, Policy};
 use kx_module_api::{
     Manifest, Module, ModuleCx, ModuleError, ModuleId, Notice, Settings, SettingsError,
     SettingsSpec, Subscription, keys, validate_as,
@@ -13,16 +12,15 @@ use kx_platform::{AppDirs, PORTABLE_DIR};
 use kx_platform_fake::FakePlatform;
 use kx_settings::Files;
 use serde::{Deserialize, Serialize};
-use std::env;
 use std::ffi::OsString;
 use std::fmt::Debug;
-use std::fs;
 use std::marker::PhantomData;
 use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::{env, fs};
 
 /// The word that asks for one saved change.
 const SET_WORD: &str = "set";
@@ -94,6 +92,9 @@ static KEYBOARD_SPEC: SettingsSpec = SettingsSpec {
     defaults: "size_step = 3\nkey_gap_px = 4\n",
     migrations: &[],
     validate: validate_as::<Keyboard>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 static MOUSE_SPEC: SettingsSpec = SettingsSpec {
@@ -101,6 +102,9 @@ static MOUSE_SPEC: SettingsSpec = SettingsSpec {
     defaults: "hold_ms = 1500\n",
     migrations: &[],
     validate: validate_as::<Mouse>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// A manifest for a module that needs nothing and provides nothing.
@@ -112,6 +116,7 @@ const fn manifest(id: ModuleId, spec: &'static SettingsSpec) -> Manifest {
         provides: &[],
         capabilities: &[],
         settings: Some(spec),
+        essential: false,
     }
 }
 

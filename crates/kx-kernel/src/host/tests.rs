@@ -60,6 +60,7 @@ const fn sample(id: &'static str, requires: &'static [ServiceId]) -> Manifest {
         provides: &[Greeter::ID, Mic::ID],
         capabilities: &[Microphone],
         settings: None,
+        essential: false,
     }
 }
 

@@ -10,9 +10,12 @@ Item {
     // It is rising.
     readonly property bool running: both.running
 
-    // Rises in from the start.
+    // Rises in from the start; a 0 ms move (reduced motion) starts nothing, and a rise under way just ends.
     function play() {
-        both.restart();
+        if (move.ms > 0)
+            both.restart();
+        else
+            both.complete();
     }
 
     transform: Translate {

@@ -22,6 +22,9 @@ const VK_LEFT: u16 = 0x25;
 const VK_RMENU: u16 = 0xA5;
 /// The window with the keyboard in the app in front.
 const WINDOW: u32 = 7;
+/// Our Settings window, on a thread with English, and the Arabic app the user typed in before it.
+const OURS: u32 = 8;
+const TYPED: u32 = 9;
 
 /// A fake OS: a layout list, a window in front, and a Q key that answers by modifier state.
 #[derive(Default)]
@@ -30,6 +33,8 @@ struct Fake {
     /// The copy returns one layout fewer than the count, as when one is removed in between.
     shrink: bool,
     focus: Option<u32>,
+    /// The window with the keyboard in the last app in front that is not ours.
+    typed: Option<u32>,
     refuse: bool,
     asked: Cell<usize>,
     last: Cell<Option<KeyState>>,
@@ -86,8 +91,20 @@ impl Os for Fake {
         self.focus
     }
 
+    fn ours(&self, window: u32) -> bool {
+        window == OURS
+    }
+
+    fn last_other(&self) -> Option<u32> {
+        self.typed
+    }
+
     fn layout_of(&self, window: u32) -> Option<LayoutId> {
-        (window == WINDOW).then_some(AR)
+        match window {
+            WINDOW | TYPED => Some(AR),
+            OURS => Some(EN),
+            _ => None,
+        }
     }
 
     fn vk_of(&self, key: Scan, _layout: LayoutId) -> u16 {
@@ -258,4 +275,5 @@ fn the_state_holds_the_keys_the_generic_modifiers_and_caps_lock() {
     );
 }
 
+mod front;
 mod reader;

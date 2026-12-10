@@ -42,6 +42,7 @@ pub static MANIFEST: Manifest = Manifest {
         Capability::ReadClipboard,
     ],
     settings: Some(&SPEC),
+    essential: false,
 };
 
 #[cfg(test)]

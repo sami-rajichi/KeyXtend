@@ -116,3 +116,14 @@ fn the_history_chord_is_what_the_test_scripted_in_any_order() {
     assert!(!fake.is_history(&[win, CTRL], v));
     assert!(fake.sent().is_empty(), "an ask sends nothing");
 }
+
+#[test]
+fn the_history_chords_key_names_are_what_the_test_set() {
+    let fake = fake();
+    assert_eq!(fake.history_keys(), None, "none until set");
+    let names = ["win", "v"].map(|n| KeyName::new(n).unwrap()).to_vec();
+    fake.set_history_keys(Some(names.clone()));
+    assert_eq!(fake.history_keys(), Some(names));
+    fake.set_history_keys(None);
+    assert_eq!(fake.history_keys(), None);
+}

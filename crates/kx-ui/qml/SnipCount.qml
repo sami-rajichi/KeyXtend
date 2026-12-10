@@ -116,7 +116,7 @@ Window {
                 }
             }
         }
-        // Cancel on its plate, under the disc (Task 10's ruling: one click ends the countdown).
+        // Cancel on its plate, under the disc (one click ends the countdown).
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             y: disc.height + count.sh.count_gap_px

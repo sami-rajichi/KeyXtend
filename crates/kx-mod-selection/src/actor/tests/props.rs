@@ -1,12 +1,12 @@
-//! Properties over any run of focuses, clicks, acts, the keyboard's answers, open ends, typed pieces, consent answers
-//! and waits on the fake clock: one act per round is in flight, each ends once within `edit_ms` as a tick or a
-//! notice, an old round never ticks a newer strip, and no page opens without a Yes within `consent_s`.
+//! Properties over any run of focuses, clicks, acts, the keyboard's answers, open ends, typed pieces, consent answers,
+//! language picks and waits on the fake clock: one act per round is in flight, each ends once within `edit_ms` as a
+//! tick or a notice, an old round never ticks a newer strip, and no page opens without a counted Yes in time.
 
 use std::time::Duration;
 
 use kx_module_api::keys;
 use kx_module_api::ports::{ChipAct, ChipsView, EditAsk, EditDone, LinkError, SelChip, SelKind};
-use kx_module_api::{Clock, Mono};
+use kx_module_api::{Clock, Mono, NoticeAnswered};
 use proptest::collection::vec;
 use proptest::prelude::*;
 use proptest::sample::select;
@@ -16,7 +16,8 @@ use super::super::{Busy, Msg};
 use super::rig::Rig;
 use super::spots::{caret, sel};
 use super::taps::{Heard, release};
-use crate::settings::TRANSLATE_OK_KEY;
+use crate::langs::offered;
+use crate::settings::{TRANSLATE_OK_KEY, TRANSLATE_TO_KEY};
 
 /// Random runs per property.
 const CASES: u32 = 256;
@@ -30,6 +31,8 @@ const LINES: [i32; 2] = [40, 80];
 const OLD: f64 = 0.2;
 /// The selection's text, so Translate has a page to open: "hello world".
 const TEXT: &str = "مرحبا بالعالم";
+/// Languages a run saves or picks: listed, listed, no longer listed, never listed, and none.
+const CODES: [&str; 5] = ["fr", "ar", "he", "xx", ""];
 
 /// One thing the actor meets.
 #[derive(Copy, Clone, Debug)]
@@ -48,6 +51,8 @@ enum Step {
     Typed(bool),
     /// The user answers the last question, yes or no.
     Answered(bool),
+    /// The user picks one of `CODES` on the last question.
+    Picked(usize),
     /// Time passes, in ms.
     Tick(u64),
     /// Time passes beyond the consent's wait.
@@ -68,6 +73,7 @@ fn step() -> impl Strategy<Value = Step> {
         2 => any::<bool>().prop_map(Step::Opened),
         1 => any::<bool>().prop_map(Step::Typed),
         3 => any::<bool>().prop_map(Step::Answered),
+        2 => (0..CODES.len()).prop_map(Step::Picked),
         2 => (0..=WAIT_MS).prop_map(Step::Tick),
         1 => Just(Step::Late),
     ]
@@ -111,7 +117,8 @@ impl Model {
                 rig.release_opens();
             }
             Step::Typed(broke) => rig.send(Msg::Typed(broke)),
-            Step::Answered(yes) => self.answer(rig, yes),
+            Step::Answered(yes) => self.answer(rig, None, yes),
+            Step::Picked(at) => self.answer(rig, Some(CODES[at]), true),
             Step::Tick(ms) => rig.advance(Duration::from_millis(ms)),
             Step::Late => rig.advance(
                 rig.actor
@@ -122,17 +129,24 @@ impl Model {
         }
     }
 
-    /// The user answers the last question: a Yes counts once, and only within `consent_s` of it.
-    fn answer(&mut self, rig: &mut Rig, yes: bool) {
+    /// The user answers the last question, or picks `pick` on it: a Yes counts once, only within `consent_s` of it, and
+    /// on the languages' question only as a pick of a listed code.
+    fn answer(&mut self, rig: &mut Rig, pick: Option<&str>, yes: bool) {
         let Some(notice) = rig.question() else {
             return;
         };
+        let picks = notice.ask.is_some_and(|a| a.picks.is_some());
+        let counts = yes && (!picks || pick.and_then(offered).is_some());
         if let Some((at, answered)) = self.asked.as_mut() {
             let timely = rig.clock.now().saturating_since(*at) <= rig.actor.settings.consent();
-            self.consented |= yes && timely && !*answered;
+            self.consented |= counts && timely && !*answered;
             *answered = true;
         }
-        rig.send(Msg::Answered { notice, yes });
+        let said = match pick {
+            Some(code) => NoticeAnswered::picked(notice, code),
+            None => NoticeAnswered::said(notice, yes),
+        };
+        rig.send(Msg::Answered(said));
     }
 
     /// Notes the edits asked and a question raised in the step that published `new`.
@@ -252,14 +266,17 @@ fn check_ticks(views: &[ChipsView]) -> Result<(), TestCaseError> {
     Ok(())
 }
 
-/// Runs `steps` on a fresh rig whose opens wait to be ended, checking after each one; when `saved`, the user said Yes
-/// to Translate in an earlier run, so its clicks open at once.
-fn run(saved: bool, steps: &[Step]) -> Result<(), TestCaseError> {
+/// Runs `steps` on a fresh rig whose opens wait to be ended, checking after each one; the user saved `CODES[to]`, and
+/// when `saved` said Yes to Translate in an earlier run, so its clicks open at once if that code is listed.
+fn run(saved: bool, to: usize, steps: &[Step]) -> Result<(), TestCaseError> {
     // Opens an earlier run left held end now, into that run's gone actor.
     release();
-    let mut rig = Rig::build(|h| h.put(TRANSLATE_OK_KEY, Value::Boolean(saved)));
+    let mut rig = Rig::build(|h| {
+        h.put(TRANSLATE_OK_KEY, Value::Boolean(saved));
+        h.put(TRANSLATE_TO_KEY, Value::String(CODES[to].into()));
+    });
     let mut model = Model {
-        consented: saved,
+        consented: saved && offered(CODES[to]).is_some(),
         ..Model::default()
     };
     rig.watch.set_clip(true);
@@ -288,8 +305,9 @@ proptest! {
     #[test]
     fn acts_end_once_in_time_on_their_own_strip_and_pages_wait_for_a_timely_yes(
         saved in any::<bool>(),
+        to in 0..CODES.len(),
         steps in vec(step(), 1..=MAX_STEPS),
     ) {
-        run(saved, &steps)?;
+        run(saved, to, &steps)?;
     }
 }

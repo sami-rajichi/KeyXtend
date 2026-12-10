@@ -36,6 +36,7 @@ fn each_required_list_must_not_be_empty() {
     emptied("spawn_dirs", |c| c.spawn_dirs.clear());
     emptied("spawn_extensions", |c| c.spawn_extensions.clear());
     emptied("banned_spawns", |c| c.banned_spawns.clear());
+    emptied("host_words", |c| c.host_words.clear());
 }
 
 /// Each list of the tidy config, by name.
@@ -198,7 +199,8 @@ fn tidy_config_rejects_unknown_field() {
         "build_only_features": {}, "unsafe_attr": "x",
         "deny_attr": "y", "root_kinds": [], "test_only": [], "bridge_crate": "b",
         "bridge_dir": "d", "safety_tag": "t", "spawn_dirs": [], "spawn_extensions": [],
-        "banned_spawns": [], "build_scripts": [], "apart": [], "bogus": 1
+        "banned_spawns": [], "build_scripts": [], "apart": [], "text_dir": "i18n",
+        "text_ext": "ftl", "host_words": [], "bogus": 1
     }"#;
     assert!(serde_json::from_str::<TidyConfig>(json).is_err());
     let known = json.replace(r#", "bogus": 1"#, "");
@@ -245,5 +247,37 @@ fn an_apart_entry_names_its_package_its_module_and_a_crate() {
     for module in ["../src/voice", "C:/src", "src//voice", ""] {
         let refused = apart(|a| a.module = module.to_string());
         assert_eq!(refused, Err(ConfigError::NotRelative("apart")), "{module}");
+    }
+}
+
+/// The tidy config with its one host word changed by `change`.
+fn host_word(change: impl FnOnce(&mut HostWord)) -> Result<(), ConfigError> {
+    let mut config = tidy();
+    change(&mut config.host_words[0]);
+    config.validate()
+}
+
+#[test]
+fn a_host_word_names_its_word_and_its_keys_suffix() {
+    assert_eq!(host_word(|_| {}), Ok(()));
+    let blank = Err(ConfigError::BlankEntry("host_words"));
+    assert_eq!(host_word(|h| h.word = " ".to_string()), blank);
+    assert_eq!(host_word(|h| h.suffix = String::new()), blank);
+}
+
+#[test]
+fn the_text_folder_and_kind_are_plain_names() {
+    let mut config = tidy();
+    config.text_dir = " ".to_string();
+    assert_eq!(config.validate(), Err(ConfigError::EmptyValue("text_dir")));
+    config.text_dir = "a/i18n".to_string();
+    assert_eq!(config.validate(), Err(ConfigError::NotPlain("text_dir")));
+    let mut config = tidy();
+    config.text_ext = String::new();
+    assert_eq!(config.validate(), Err(ConfigError::EmptyValue("text_ext")));
+    for ext in [".ftl", "a.ftl", "a/ftl"] {
+        config.text_ext = ext.to_string();
+        let refused = Err(ConfigError::NotPlain("text_ext"));
+        assert_eq!(config.validate(), refused, "{ext}");
     }
 }

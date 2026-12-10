@@ -74,7 +74,7 @@ const NAME_ONLY: &[&str] = &[
     "g6 chrome",
     "g6 hang",
     "g6 unaware",
-    "g7 qt",
+    "g7 keyxtend",
     "g12 keyxtend",
     "g17 explorer",
     "g18 notepad",
@@ -160,14 +160,14 @@ const BAD_INPUT: &[&str] = &[
     "g23 keyxtend --seed 2",
     "g23 qt",
     "g24 qt",
-    "g7 qt --seed 1",
+    "g7 keyxtend --seed 1",
     "g12 keyxtend --seed 1",
     "g12 keyxtend --clicks 5",
     "g12 qt",
     "g2 qt",
     "g3 qt",
     "g4 qt --clicks 5",
-    "g7 keyxtend",
+    "g7 qt",
     "g24 keyxtend --clicks 3",
     "g24 trap --seed 1",
     "g23 trap",
@@ -235,6 +235,7 @@ fn g8s_hook_names_drive_the_test_build_and_its_other_names_stay_held() {
     assert_eq!(mouse("g8", crate::product::NAME), Mouse::Held);
     assert_eq!(mouse("g8", crate::g8::WEAK), Mouse::Held);
     assert_eq!(mouse("g8", crate::g8lang::ARABIC), Mouse::Held);
+    assert_eq!(mouse("g8", crate::g8lang::LANG), Mouse::Held);
     assert_eq!(mouse("g8", crate::g8predict::PREDICT), Mouse::Held);
 }
 

@@ -20,8 +20,9 @@ edit_px = [4.8, 4.8, 160.8, 29.6]
 # Wait after a copy's keyboard shows before the first click, and after each click, in ms.
 ready_ms = 1500
 settle_ms = 300
-# Wait after a snip ends before memory is read, so freed memory has gone back, in ms.
-idle_ms = 3000
+# Wait after a snip ends before memory is read, past the copy's [ui] snip_give_back_ms, so freed memory has gone back,
+# in ms.
+give_back_margin_ms = 1000
 # The most time from the Snip click until the frozen screen covers target-window and the taskbar, in ms; it holds the
 # keyboard's step aside ([snip] aside_ms).
 cover_ms = 1500

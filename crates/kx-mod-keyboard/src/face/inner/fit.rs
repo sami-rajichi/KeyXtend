@@ -2,8 +2,11 @@
 //! bar's right never leave it, and only a move by the user is saved.
 
 use super::{Inner, STATE, notice};
+use crate::geom::{Area, board};
 use crate::place::{Extent, landing, room, screen_of};
+use crate::settings::KeyboardSettings;
 use crate::sizer::{SizeError, Sizer};
+use crate::spec::BoardSpec;
 use kx_module_api::keys;
 use kx_module_api::ports::{BASE_DPI, FaceError, FaceReply, Point, Rect, Screen, physical};
 
@@ -111,4 +114,9 @@ impl Inner {
             SizeError::Unsaved(_) => Ok(notice(keys::SETTINGS_UNSAVED, redraw(true))),
         })
     }
+}
+
+/// The size-1 plate of `spec` as it shows with `settings`: narrower with the side block off.
+pub(super) fn plate_of(spec: &BoardSpec, settings: &KeyboardSettings) -> Area {
+    board(&spec.shown(settings.side), 0.0, 1.0).plate
 }

@@ -1,6 +1,10 @@
 //! Word prediction's bus events (ADR-0033): typed text travels only to modules holding `ReadFocusedText`, and every
 //! text here prints redacted.
 
+mod room;
+
+pub use room::{CHIPS_KEY, ChipRoom, ChipRoomAsk, lane_room};
+
 use super::PanelLine;
 use crate::{Capability, Event, Redacted};
 

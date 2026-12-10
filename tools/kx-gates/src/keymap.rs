@@ -209,12 +209,12 @@ impl Reader {
         &self.0
     }
 
-    /// The first element with UI Automation id `id` inside window `hwnd`.
+    /// The first element with UI Automation id `id` inside window `hwnd`, such as a text field G7 reads.
     #[allow(
         unsafe_code,
         reason = "UI Automation calls on objects this client made."
     )]
-    fn find(&self, hwnd: HWND, id: &str) -> Result<IUIAutomationElement, String> {
+    pub fn find(&self, hwnd: HWND, id: &str) -> Result<IUIAutomationElement, String> {
         let want = VARIANT::from(BSTR::from(wanted(id)?));
         // SAFETY: plain calls on live UI Automation objects; a missing button gives an error.
         unsafe {
@@ -258,12 +258,6 @@ fn texts_of(el: &IUIAutomationElement) -> (Option<String>, Option<String>) {
     // SAFETY: a plain property read on a live element.
     let help = unsafe { el.CurrentHelpText() }.ok();
     (full.map(|b| b.to_string()), help.map(|b| b.to_string()))
-}
-
-/// Presses element `el` as a screen reader does, unless the mouse guard stopped the gate; `uia::invoke` puts back.
-pub fn press(el: &IUIAutomationElement) -> Result<(), String> {
-    mouseguard::allowed()?;
-    uia::invoke(el).map_err(|e| e.to_string())
 }
 
 /// A UI Automation error as text.

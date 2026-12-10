@@ -152,4 +152,6 @@ pub fn contrast_common(s: &SysColors, common: &Common) -> Common {
 #[cfg(test)]
 pub(crate) mod sample;
 #[cfg(test)]
+pub(crate) mod schemes;
+#[cfg(test)]
 mod tests;

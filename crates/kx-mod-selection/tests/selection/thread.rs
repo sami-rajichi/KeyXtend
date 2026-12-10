@@ -8,7 +8,7 @@ use std::sync::mpsc;
 use std::sync::{Arc, Once};
 use std::thread;
 
-use kx_mod_selection::{MANIFEST, TRANSLATE_OK_KEY};
+use kx_mod_selection::{MANIFEST, TRANSLATE_OK_KEY, TRANSLATE_TO_KEY};
 use kx_module_api::ports::{
     ChipAct, ChipsView, PressesAsk, SelChip, SelConfig, SelError, SelKind, SelRun, SelSpot,
     SelectionWatch,
@@ -46,6 +46,7 @@ fn a_held_open_holds_only_its_own_thread_and_the_stop_never_waits_on_it() {
     let (fakes, mut module) = (Fakes::new(), module());
     let mut host = fakes.host(MANIFEST.capabilities);
     host.put(TRANSLATE_OK_KEY, Value::Boolean(true));
+    host.put(TRANSLATE_TO_KEY, Value::String("fr".into()));
     let heard = Heard::listen(&host);
     let bus = Bus::new(Arc::clone(&host.core));
     fakes.web.hold(true);

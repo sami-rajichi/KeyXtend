@@ -1,5 +1,5 @@
 # P1 spike workspace: kept and moved into the product phase by phase (ADR-0014, docs/spike-move-map.md).
-# The face qt-kb no longer builds (ADR-0016); its files stay as source until they move.
+# The face qt-kb stopped building in P3 (ADR-0016), and P13 deleted its last files.
 [workspace]
 members = ["core"]
 resolver = "3"

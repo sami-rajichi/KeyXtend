@@ -1,15 +1,18 @@
 //! The `Kernel` starts modules in dependency order, contains failures and stops them in reverse.
 //! `boot` loads and starts, `run` starts and stops one module, `control` holds runtime controls, `wait` says who
-//! waits for whom, `settings` reads the kernel's own section and `kind` names each error for the log.
+//! waits for whom, `settings` reads the kernel's own section, `features` serves the desk and posts the features'
+//! states, and `kind` names each error for the log.
 
 mod boot;
 mod control;
+mod features;
 mod kind;
 mod run;
 mod settings;
 mod wait;
 
 use crate::bus::{KernelBus, announce};
+use crate::desk::Desk;
 use crate::grants::Policy;
 use crate::host::Held;
 use crate::lifecycle::{self, Step};
@@ -27,6 +30,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use thiserror::Error;
 
+pub(crate) use settings::switch_key;
 pub use settings::{KEPT_KEY, KernelSettings, SPEC};
 
 /// The kernel's own settings section id; no module may take it.
@@ -56,6 +60,9 @@ pub enum KernelError {
     /// A run that saves nothing keeps this module off until it ends (ADR-0037).
     #[error("module {0} stays off in this run")]
     KeptOff(ModuleId),
+    /// The app cannot run without this module, so it is never switched off.
+    #[error("module {0} cannot be switched off")]
+    Essential(ModuleId),
     /// The switched-off list changes only through `set_enabled`, so states and file agree.
     #[error("the disabled list changes only through set_enabled")]
     SwitchKey,
@@ -97,27 +104,31 @@ pub struct Kernel {
     policy: Policy,
     bus: Bus,
     registry: Registry,
-    /// The services the platform provides, which never wait for a module.
+    /// The services the platform or the kernel provides, which never wait for a module.
     platform_ids: BTreeSet<ServiceId>,
     /// The modules in the order they were added.
     slots: Vec<Slot>,
     plan: Plan,
     /// The settings, loaded by `load`, and the notice path, both shared with every settings handle.
     store: Shared,
+    /// The Settings desk it serves, over the same store, showing the features it posts.
+    desk: Arc<Desk>,
     /// The modules kept off in a run that reads and saves no settings file; `None` in a normal run.
     fresh: Option<Vec<ModuleId>>,
     phase: Phase,
 }
 
 impl Kernel {
-    /// A kernel with no modules; its bus is live at once, so the UI can subscribe before load.
+    /// A kernel with no modules, serving its desk; its bus is live at once, so the UI can subscribe before load.
     #[must_use]
     pub fn new(platform: Arc<dyn Platform>, policy: Policy) -> Self {
         let bus = Bus::new(Arc::new(KernelBus::new()));
-        Self {
+        let store = Shared::new(bus.clone());
+        let mut kernel = Self {
             platform,
             policy,
-            store: Shared::new(bus.clone()),
+            desk: Arc::new(Desk::new(store.clone())),
+            store,
             bus,
             registry: Registry::new(),
             platform_ids: BTreeSet::new(),
@@ -125,7 +136,9 @@ impl Kernel {
             plan: order::plan(&[], &BTreeSet::new()),
             fresh: None,
             phase: Phase::Setup,
-        }
+        };
+        kernel.serve_desk();
+        kernel
     }
 
     /// Makes this run start from the defaults, read no settings file and save none, with `off` switched off for the

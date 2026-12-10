@@ -2,7 +2,7 @@
 
 ## Goal
 - Fix what the owner's check found on 2026-11-26 and build the changes they chose, then resume the check at the video Speed step.
-- Design: `docs/superpowers/specs/2026-11-23-snip-design.md`, updated here; ledger `.superpowers/sdd/2026-11-23-phase-12-snip/progress.md` (T22 entries of 2026-11-26).
+- Design: `docs/superpowers/specs/2026-11-23-snip-design.md`, updated here.
 
 ## Scope
 - In: the editor coming back darker; a maximised editor not remembered; the delay before the bar and before the editor; an adjustable frame with handles after a Region's second click and after Crop's second click, with a confirm key in the editor; videos without an editor, Play and Speed on the strip; G24 and the docs to match.

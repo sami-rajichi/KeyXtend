@@ -36,7 +36,7 @@ KeyXtend is in early development; this is what it is being built to do.
   - Voice typing runs free on your PC.
   - Clipboard history, Quick-fill, learned words and transcripts are encrypted.
   - No telemetry; nothing leaves the PC unless you turn that feature on.
-- **Light.** Targets: a download of 80 MB or less (without voice models; measured deflated, a conservative stand-in for the installer's LZMA2), 80 MB of memory or less when idle, and near-zero CPU while idle.
+- **Light.** Targets for version 1: a download of 80 MB or less (without voice models; measured deflated, a conservative stand-in for the installer's LZMA2), a start within 0.8 s, 130 MB of memory or less when idle (100 MB is the goal after v1), and under 0.5 % of one CPU core while idle.
 
 ## Features (v1.0, Windows)
 
@@ -69,6 +69,9 @@ Early development. Done so far:
 - P8: clipboard history, which keeps what you copy, sealed on this PC, and pastes several copies together.
 - P9: Quick-fill, which keeps logins and other saved values sealed on this PC, fills them with one click and keeps a locked backup where you choose.
 - P10: the selection helper, a strip of keys beside the text you select, which copies, cuts, pastes or translates it.
+- P11: voice typing, with speech models on this PC and optional cloud services that use your own key.
+- P12: Snip and screen recording, without dragging.
+- P13: the Settings window, with the themes, the effects and the settings the design lists, five rows a page, in English, French and Arabic.
 
 The build list is in [FEATURES.md](docs/FEATURES.md), and progress is in [WORKLOG.md](docs/WORKLOG.md).
 
@@ -90,7 +93,7 @@ The build list is in [FEATURES.md](docs/FEATURES.md), and progress is in [WORKLO
   - **Next**, in the bottom-right corner, turns the page, from the last back to the first. Its dots show which page is open, and its tip and screen readers say "Page 1 of 3".
   - A Shift, Ctrl, Alt, AltGr or Win clicked before a shortcut joins it (Lock PC goes alone), then lets go as after any key: Shift, then New tab, sends Ctrl+Shift+T.
   - Opening the layer stops the scroll pad, which hides until the layer closes; Right-click and Grab stay as they were.
-  - The `[keyboard] shortcut_pages` setting lists the pages by shortcut id: editing first, then Windows, tabs and zoom, then F1 to F12. A page holds 13 shortcuts, or 14 when it is the only one, with at most 6 pages, and an id Windows does not know is skipped; the Settings window will arrange the pages (P13).
+  - The `[keyboard] shortcut_pages` setting lists the pages by shortcut id: editing first, then Windows, tabs and zoom, then F1 to F12. A page holds 13 shortcuts, or 14 when it is the only one, with at most 6 pages, and an id Windows does not know is skipped. Settings' Arrange shortcuts sets their order with clicks.
 - **The Power key** opens Windows' own power dialog, where you choose what to do or cancel; KeyXtend never shuts down by itself. It dims, with a tip, when the Power key is switched off, and a notice says so when the dialog cannot open.
 - **The language key** switches the keyboard and the app in front to another installed language. Keys and tips follow the keyboard's language.
 - **Word suggestions** (the chips in the top bar) finish the word you type or guess the next one, from word lists for English, French and Arabic, and shorter ones for many other languages; a click types the word.
@@ -113,11 +116,17 @@ The build list is in [FEATURES.md](docs/FEATURES.md), and progress is in [WORKLO
 - **The selection strip:** select text in an app that tells its selection, and a strip of keys, as tall as a key, shows beside it without taking the focus.
   - A text box offers Copy, Cut, Paste and Translate, a page or other read-only text Copy and Translate, and a terminal Copy, Paste and Translate. A password box shows none.
   - A click in a text box, with something copied, shows Paste alone by the caret; it goes after 5 seconds, at a key or at a click.
-  - **Translate** opens the translate site in your browser with the selected text, up to 1,000 characters cut at a whole word. The first time, it asks before any text goes to the site (Google Translate by default), and nothing is read before you click.
+  - **Translate** opens the translate site in your browser with the selected text, up to 1,000 characters cut at a whole word. The first time, it asks before any text goes to the site (Google Translate by default), and nothing is read before you click. With no language chosen yet, it first asks which one, offering your keyboard's languages; Settings' Translate into changes it.
   - Its settings are in the `[selection]` section: each key on or off, `caret_paste`, `caret_s = 5`, `look` (`both`, `icons` or `words`), `minimised`, `translate_to` and `translate_site`.
-- **The top bar:** the sun or moon switches light and dark, the palette changes the theme, and the lens buttons and S, M, L change the size. Click the grip, move, then click to place the keyboard; the corner resizes it the same way.
+- **Settings** (the gear key on the keyboard's side, or Settings in the tray menu): one window in the keyboard's language, with a section per part of KeyXtend down its side.
+  - Each page shows five rows at a time with arrows to turn pages; −/+ steppers, switches and choices change a value, and the change applies after a short pause.
+  - Look picks the theme from cards that show it; Sounds and effects switches each sound, the hold ring, the pointer badge and the tips.
+  - Sub-pages arrange the shortcuts, hide parts of the keyboard, list the apps that need real key presses and the email endings, and pick Translate's language.
+  - Features and system switches whole features, says why one is off or failed and offers Try again, and Open my settings folder shows the settings file.
+  - Settings is the one KeyXtend window that takes the focus; when it closes, the focus goes back to the app you last typed in.
+- **The top bar:** the sun or moon switches light and dark, and the lens buttons and S, M, L change the size. Click the grip, move, then click to place the keyboard; the corner resizes it the same way.
 - **− and ×:** − shrinks the keyboard to a bubble, and × hides it. The tray icon's menu shows it again or quits; Windows 11 may keep a new tray icon under the ^ arrow until you pin it.
-- **Starting KeyXtend again** shows the running keyboard, and `keyxtend --quit` ends it.
+- **Starting KeyXtend again** shows the running keyboard, and `keyxtend --quit` ends it. Quit always ends the program; if a copy is still stuck after Quit, the next start ends it.
 
 ## Where your settings live
 
@@ -125,7 +134,7 @@ The build list is in [FEATURES.md](docs/FEATURES.md), and progress is in [WORKLO
 - **Portable copy:** in a `data` folder beside the program. Make that folder and the program keeps everything there, so you can carry it on a USB stick.
 - **Only your changes are saved.** The file `settings.toml` is plain text. A setting you never changed follows the program's newest default.
 - **A damaged file is repaired, and you are told.** A bad value goes back to its default on its own. If the whole file is unreadable, it is set aside as `settings.broken.toml` and your last good copy comes back.
-- **Comments you type into the file are not kept.** The program writes the whole file again each time it saves.
+- **Comments you type into the file are not kept.** The program writes the whole file again each time it saves, under one first line saying a value out of its range is put back to its default. Settings' Open my settings folder shows the file.
 - **The log keeps two runs**, this one and the one before, in a `logs` folder inside that settings folder. It is small and never holds what you type, your clipboard or your passwords.
 - **Learned words and emails** are sealed in a `words` folder there, under a key the system keeps for your account.
 - **The clipboard history** is sealed in a `clipboard` folder there, one folder per day. By default it keeps 7 days, at most 1,000 entries and 1 GB; Open folder in the panel shows it.

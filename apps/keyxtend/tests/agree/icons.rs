@@ -8,6 +8,7 @@ use kx_mod_keyboard::panel::CURRENT_ICON;
 use kx_mod_keyboard::view::{NEXT_ICON, SHORTCUT_ICON_PREFIX};
 use kx_mod_keyboard::{BoardSpec, board as boxes};
 use kx_module_api::ports::SelChip;
+use kx_module_api::{HostOs, SYSTEM_KEY};
 use kx_theme::Themes;
 use kx_ui::i18n::keys::sel_chip_id;
 use std::collections::BTreeSet;
@@ -17,13 +18,14 @@ fn icons() -> toml::Table {
     toml::Table::try_from(&Themes::shipped().unwrap().icons).unwrap()
 }
 
-/// True when icon id `id`, a group and a name such as `lang.cycle`, names a file in `icons`.
+/// True when icon id `id`, a group and a name such as `lang.cycle`, names a file in `icons`; an empty name draws none.
 fn resolves(icons: &toml::Table, id: &str) -> bool {
     let Some((group, name)) = id.split_once('.') else {
         return false;
     };
     let file = icons.get(group).and_then(|g| g.get(name));
-    file.is_some_and(toml::Value::is_str)
+    file.and_then(toml::Value::as_str)
+        .is_some_and(|f| !f.is_empty())
 }
 
 #[test]
@@ -43,6 +45,14 @@ fn every_icon_the_board_and_the_layer_draw_resolves_or_its_key_has_a_label() {
     assert!(drawn.contains(NEXT_ICON), "the Next key's chevron");
     assert!(texts.contains(&sc("f5")), "F5 shows its text");
     assert!(resolves(&icons, CURRENT_ICON), "the list's tick");
+    let system = |os: HostOs| os.key_icon(SYSTEM_KEY);
+    for os in [HostOs::Windows, HostOs::MacOs] {
+        assert!(drawn.contains(&system(os)), "{os:?}'s system key sign");
+    }
+    assert!(
+        texts.contains(&system(HostOs::Linux)),
+        "Super shows its word"
+    );
 }
 
 #[test]

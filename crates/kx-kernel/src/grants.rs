@@ -83,6 +83,7 @@ mod tests {
         provides: &[],
         capabilities: &[Network, Microphone, InjectInput, Microphone],
         settings: None,
+        essential: false,
     };
 
     #[test]

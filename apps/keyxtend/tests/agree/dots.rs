@@ -5,6 +5,7 @@ use crate::pages;
 use kx_mod_keyboard::spec::NEXT_ID;
 use kx_mod_keyboard::view::{board_view, with_layer};
 use kx_mod_keyboard::{BoardSpec, KeyboardSettings, Layer, MAX_PAGES, SPEC};
+use kx_module_api::HostOs;
 use kx_theme::{Cap, Shape, Themes};
 use std::collections::HashSet;
 
@@ -17,7 +18,7 @@ fn next_w(spec: &BoardSpec, settings: &KeyboardSettings, size: f64) -> f64 {
     let known: HashSet<_> = pages.iter().flatten().cloned().collect();
     let mut layer = Layer::new(spec.layer_grid(), &pages, &known);
     layer.toggle();
-    let mut view = board_view(spec, settings, size);
+    let mut view = board_view(spec, settings, size, HostOs::Windows);
     with_layer(&mut view, spec, &layer, &[]);
     view.keys.iter().find(|k| k.id == NEXT_ID).unwrap().cell.w
 }

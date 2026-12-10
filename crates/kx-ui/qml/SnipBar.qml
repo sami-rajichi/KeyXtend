@@ -130,6 +130,7 @@ Glow {
             lk: glow.lk
             res: glow.res
             ms: glow.snips.tipMs
+            shows: glow.snips.tips
             lift: () => {}
         }
     }

@@ -36,7 +36,7 @@ Item {
             const win = createTemporaryObject(winC, root);
             const aims = [];
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: win, aim: () => aims.push(true)
+                snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: win, aim: () => aims.push(true)
             });
             if (before) {
                 snip.page = Kit.view(before);

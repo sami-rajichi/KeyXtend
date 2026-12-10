@@ -178,7 +178,7 @@ Item {
             Pointer.through([win]);
             win.at = Qt.point(0, root.kbTop);
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
         }
         // The last place the panel asked the hub for, as `{over, bar, w, h}`.
         function asked(voice) {

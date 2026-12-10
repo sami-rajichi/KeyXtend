@@ -3,8 +3,9 @@
 use crate::{Rig, main_screen};
 use kx_module_api::keys;
 use kx_module_api::ports::{FaceAction, FaceError, FaceReply, KeyId, Point, Rect};
-use kx_platform::ui::UiError;
+use kx_platform::ui::{FocusToken, UiError};
 use kx_platform_fake::GuardCall;
+use kx_ui::i18n::keys::WINDOW_SETTINGS;
 use kx_ui::{Area, Redraw, Resize, Wake};
 
 #[test]
@@ -177,6 +178,8 @@ fn a_shown_window_is_lifted_alone_by_its_title() {
 #[test]
 fn the_guard_tries_until_a_window_shows_then_gives_the_focus_back_once() {
     let rig = Rig::new();
+    let app = FocusToken::new(42);
+    rig.guard.set_last_front(Some(app));
     let tries = rig.hub.settings().guard_tries;
     assert!(rig.hub.guard(1, None), "no window yet");
     rig.guard.set_count(2);
@@ -193,14 +196,13 @@ fn the_guard_tries_until_a_window_shows_then_gives_the_focus_back_once() {
         [&GuardCall::GuardOwn(snips, None), &menu],
         "the window just shown comes last"
     );
-    let GuardCall::Remember(focus) = calls[0] else {
-        panic!("the hub notes the focus first: {calls:?}");
-    };
+    let settings = rig.hub.i18n().text(WINDOW_SETTINGS);
     let backs: Vec<_> = calls
         .iter()
-        .filter(|c| matches!(c, GuardCall::GiveBack(_)))
+        .filter(|c| matches!(c, GuardCall::GiveBack(..)))
         .collect();
-    assert_eq!(backs, [&GuardCall::GiveBack(focus)]);
+    let back = GuardCall::GiveBack(Some(settings), Some(app));
+    assert_eq!(backs, [&back], "no start-up token: the last front window");
     assert!(tries > 2);
 }
 
@@ -215,7 +217,7 @@ fn the_guard_stops_after_its_last_try_or_an_error() {
         .guard
         .calls()
         .iter()
-        .filter(|c| matches!(c, GuardCall::GiveBack(_)))
+        .filter(|c| matches!(c, GuardCall::GiveBack(..)))
         .count();
     assert_eq!(backs, 2);
 }

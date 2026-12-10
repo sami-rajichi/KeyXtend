@@ -3,6 +3,7 @@
 
 use crate::fakes;
 use kx_kernel::{Kernel, Policy};
+use kx_module_api::HostOs;
 use kx_platform::AppDirs;
 use kx_platform::ui::{Hidden, HiddenCopy, HiddenError, Probe};
 use kx_platform_fake::{FakeHidden, FakePlatform};
@@ -46,11 +47,16 @@ impl Bed {
 
     /// A kernel with no module over the data folder, as each run makes one.
     pub fn kernel(&self) -> Kernel {
+        self.kernel_with(Policy::new())
+    }
+
+    /// A kernel with no module over the data folder that grants as `policy` says.
+    pub fn kernel_with(&self, policy: Policy) -> Kernel {
         let dirs = AppDirs {
             exe_dir: self.exe.path().to_path_buf(),
             user_dir: self.data().to_path_buf(),
         };
-        Kernel::new(Arc::new(FakePlatform::new(dirs)), Policy::new())
+        Kernel::new(Arc::new(FakePlatform::new(dirs)), policy)
     }
 
     /// Everything right inside the data folder, A to Z.
@@ -66,7 +72,7 @@ impl Bed {
 
 /// A hub over the shared fakes, and the queue of its requests.
 pub fn hub() -> (Arc<Hub>, Receiver<Request>) {
-    Hub::new(fakes::ports(fakes::tray())).unwrap()
+    Hub::new(fakes::ports(fakes::tray()), HostOs::Windows).unwrap()
 }
 
 /// A port listing through a fake whose deletes wait for a signal, and fail as undeleted when none comes in `WAIT`.

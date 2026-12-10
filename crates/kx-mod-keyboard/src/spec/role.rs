@@ -51,6 +51,8 @@ pub enum Role {
     Voice,
     /// The Snip key: a click asks the snip module to start or end a capture; it lights while one runs.
     Snip,
+    /// The gear key: a click asks the ui to open the Settings window, or bring it forward.
+    Settings,
     /// A shortcut on the layer; only the layer's generated cells have it.
     Shortcut,
     /// The layer's Next page key; only the layer's generated cell has it.
@@ -72,7 +74,13 @@ impl Role {
     pub fn side_only(self) -> bool {
         matches!(
             self,
-            Self::Layer | Self::Power | Self::Clip | Self::Fill | Self::Voice | Self::Snip
+            Self::Layer
+                | Self::Power
+                | Self::Clip
+                | Self::Fill
+                | Self::Voice
+                | Self::Snip
+                | Self::Settings
         )
     }
 }

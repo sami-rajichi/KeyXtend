@@ -1,4 +1,5 @@
-//! `Ui`'s look: the look to draw, the theme and light or dark the user steps through, and the backdrop behind a window.
+//! `Ui`'s look: the look to draw, light or dark as the user flips it, the debug churn's theme step, and the backdrop
+//! behind a window.
 
 use super::qobject;
 use crate::bridges::qs;
@@ -10,6 +11,7 @@ impl qobject::Ui {
         qs(&self.with(NULL.to_owned(), Hub::look_json))
     }
 
+    #[cfg(debug_assertions)]
     pub(super) fn step_theme(&self) -> bool {
         self.with(false, Hub::step_theme)
     }

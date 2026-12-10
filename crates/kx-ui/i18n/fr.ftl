@@ -5,6 +5,7 @@
 -app = KeyXtend
 
 ## Touches nommées, par identifiant de board.toml, la touche Page suivante des raccourcis et la page que les lecteurs d’écran annoncent après elle ($page sur $pages), puis .empty pour une touche qui ne tape rien : le nom des info-bulles et des lecteurs d’écran.
+## Un nom finissant par -windows, -macos ou -linux est propre à ce système et passe avant le nom simple (ADR-0065).
 key =
     .esc = Échap
     .bksp = Retour arrière
@@ -17,8 +18,12 @@ key =
     .up = Flèche haut
     .menu = Touche Menu
     .ctrl = Ctrl
-    .win = Touche Windows
+    .ctrl-macos = Contrôle
+    .win-windows = Touche Windows
+    .win-macos = Commande
+    .win-linux = Touche Super
     .alt = Alt
+    .alt-macos = Option
     .lang = Langue
     .space = Espace
     .altgr = Alt Gr
@@ -39,7 +44,7 @@ key =
     .layer-page = Page { $page } sur { $pages }
     .empty = Touche vide
 
-## Le mot court sur la touche, ou sous son icône en grande taille, comme sur les claviers français.
+## Le mot court sur la touche, ou sous son icône en grande taille, comme sur les claviers français ; celui d’un système finit par son nom.
 label =
     .esc = Échap
     .bksp = Retour arrière
@@ -52,8 +57,12 @@ label =
     .up = Haut
     .menu = Menu
     .ctrl = Ctrl
-    .win = Win
+    .ctrl-macos = ctrl
+    .win-windows = Win
+    .win-macos = cmd
+    .win-linux = Super
     .alt = Alt
+    .alt-macos = alt
     .altgr = Alt Gr
     .left = Gauche
     .down = Bas
@@ -152,7 +161,6 @@ bar =
     .grip = Déplacer le clavier : cliquez, déplacez, cliquez
     .mode = Passer en mode sombre
     .mode_on = Passer en mode clair
-    .theme = Changer de thème
     .smaller = Plus petit
     .bigger = Plus grand
     .minimise = Réduire en bulle
@@ -169,6 +177,9 @@ sizename =
     .s = Petit
     .m = Moyen
     .l = Grand
+
+## L’info-bulle d’un bouton de taille : son nom, puis la taille qu’il donne ou la taille actuelle.
+size-tip = { $name } · { $size }
 
 ## Les flèches du pavé directionnel et son bouton Arrêt, par identifiant [dpad] d’icons.toml.
 dpad =
@@ -189,10 +200,14 @@ chip =
     .none = Aucune suggestion
     .locked = Champ de mot de passe : rien n’est proposé ni appris
 
+## Le nom du menu des suggestions, tel que son bouton le dit et au fil d’une phrase.
+-words-menu = Menu des suggestions
+-words-menu-inline = menu des suggestions
+
 ## Le menu des suggestions : son bouton, ses lignes et leurs libellés courts, et le bouton Annuler qui quitte le
 ## mode d’oubli ou ferme la liste des adresses.
 words =
-    .menu = Menu des suggestions
+    .menu = { -words-menu }
     .forget = Oublier un mot
     .forget-short = Oublier
     .cancel = Annuler
@@ -205,7 +220,7 @@ words =
     .on = Activer les suggestions
     .on-short = Activer
 
-## Clair, sombre ou comme Windows, par valeur de [ui] mode.
+## Clair, sombre ou comme le système, par valeur de [ui] mode.
 mode =
     .light = Clair
     .dark = Sombre
@@ -236,6 +251,7 @@ window =
     .snip-editor = Éditeur de capture de { -app }
     .snip-ask = Question de la capture de { -app }
     .shadow = Ombre d’une fenêtre de { -app }
+    .settings = Paramètres de { -app }
 
 ## Ce que les lecteurs d’écran annoncent pour le voile qui termine un déplacement ou un redimensionnement.
 catch = Cliquez pour terminer le déplacement ou le redimensionnement
@@ -248,12 +264,13 @@ badge =
     .fast = rapide
     .join = {", "}
 
-## Les lignes du menu de la zone de notification ; Dictée ouvre le panneau de la dictée, Capture d’écran celui de la capture.
+## Les lignes du menu de la zone de notification ; Dictée ouvre le panneau de la dictée, Capture d’écran celui de la capture et Paramètres sa fenêtre.
 tray =
     .show = Afficher le clavier
     .voice = Dictée
     .quit = Quitter
     .snip = Capture d’écran
+    .settings = Paramètres
 
 ## Boutons d’une notification.
 button =
@@ -289,7 +306,7 @@ notice =
     .module-failed = La partie « { $module } » s’est arrêtée après une erreur. Tout le reste fonctionne toujours.
     .keys-not-sent = Certaines touches ne sont pas parvenues à l’application au premier plan. Vérifiez le texte saisi.
     .lang-not-switched = L’application au premier plan n’a pas pu changer de langue.
-    .mouse-hook-failed = L’aide à la souris n’a pas pu démarrer, car Windows a refusé qu’elle surveille la souris. Appuyez de nouveau sur la touche.
+    .mouse-hook-failed = L’aide à la souris n’a pas pu démarrer, car le système a refusé qu’elle surveille la souris. Appuyez de nouveau sur la touche.
     .mouse-reset = L’aide à la souris a rencontré une erreur ; ses modes ont donc été désactivés. Appuyez sur une touche de mode pour la relancer.
     .mouse-stopped = L’aide à la souris s’est arrêtée après une erreur. Redémarrez { -app } pour l’utiliser de nouveau.
     .scroll-point = Pointez sur ce que vous voulez faire défiler, puis appuyez sur une flèche.
@@ -308,7 +325,7 @@ notice =
     .voice-numbers-damaged = Une partie des mesures de la dictée était endommagée ; les tests de carte, comparaisons de modèles ou compteurs d’utilisation concernés repartent de zéro.
     .voice-locked = L’historique de la dictée n’a pas pu être ouvert : les textes ne sont pas conservés cette fois.
     .voice-unsaved = L’historique de la dictée n’a pas pu être enregistré. Un nouvel essai aura lieu au prochain changement.
-    .hidden-run = { -app } a été lancé depuis { $app }, où Windows cache ce que { -app } enregistre : rien n’est donc enregistré cette fois. Quittez { -app }, puis relancez-le depuis le menu Démarrer.
+    .hidden-run-windows = { -app } a été lancé depuis { $app }, où Windows cache ce que { -app } enregistre : rien n’est donc enregistré cette fois. Quittez { -app }, puis relancez-le depuis le menu Démarrer.
     .hidden-copy = Une copie cachée des données de { -app } se trouve dans le dossier de { $app }. Voulez-vous la supprimer définitivement ?
     .hidden-copy-failed = La copie cachée dans le dossier de { $app } n’a pas pu être supprimée. { -app } vous posera de nouveau la question la prochaine fois.
     .vault-damaged = Les éléments enregistrés dans le Remplissage rapide étaient endommagés ; ils ont été mis de côté. Vous pouvez les restaurer depuis votre sauvegarde.

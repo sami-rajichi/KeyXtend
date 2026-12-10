@@ -15,3 +15,4 @@ var assets = {
 };
 var system = ["Segoe UI Variable Text","Segoe UI"];
 var pictures = "Pictures.qml";
+var arabic = [[1536,1791],[1872,1919],[2160,2207],[2208,2303],[64336,65023],[65136,65276],[69312,69375]];

@@ -1,5 +1,5 @@
 //! Each row's largest piece, by size and by time, leaves room for the WAV header and the form's other parts under the
-//! service's own cap, grown by a third when the shape sends Base64 (ruling 2026-11-17), so Gemini's largest piece goes
+//! service's own cap, grown by a third when the shape sends Base64, so Gemini's largest piece goes
 //! in one request under its 20 MB cap [N6]. A free allowance that names requests a minute says the row's own limit.
 
 use super::*;

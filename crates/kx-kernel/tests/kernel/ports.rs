@@ -121,6 +121,7 @@ fn manifest(
         provides,
         capabilities: INJECT,
         settings: None,
+        essential: false,
     }))
 }
 

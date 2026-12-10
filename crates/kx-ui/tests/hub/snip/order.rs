@@ -8,7 +8,9 @@ use crate::logs::warnings_of;
 use kx_module_api::ports::{Countdown, Part, SnipPage, SnipStage};
 use kx_platform::ui::UiError;
 use kx_platform_fake::GuardCall;
-use kx_ui::i18n::keys::{SNIP_WINDOWS, WINDOW_KEYBOARD, WINDOW_SNIP_PANEL, WINDOW_SNIP_SCREEN};
+use kx_ui::i18n::keys::{
+    SNIP_WINDOWS, WINDOW_KEYBOARD, WINDOW_SETTINGS, WINDOW_SNIP_PANEL, WINDOW_SNIP_SCREEN,
+};
 
 /// The frozen screens' title after a language switch, as QML gives it.
 const RETITLED: &str = "KeyXtend test: frozen screens, retitled";
@@ -33,9 +35,12 @@ fn dialog(round: u32) -> SnipPage {
     }
 }
 
-/// The titles every guard run spares: Snip's windows and its panel, in the keyboard's language.
+/// The titles every guard run spares: Snip's windows and its panel, then the Settings window, in the keyboard's
+/// language.
 pub(crate) fn spared(rig: &Rig) -> Vec<String> {
-    let keys = SNIP_WINDOWS.into_iter().chain([WINDOW_SNIP_PANEL]);
+    let keys = SNIP_WINDOWS
+        .into_iter()
+        .chain([WINDOW_SNIP_PANEL, WINDOW_SETTINGS]);
     keys.map(|k| rig.hub.i18n().text(k)).collect()
 }
 

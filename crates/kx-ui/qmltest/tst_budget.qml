@@ -20,14 +20,14 @@ Item {
     readonly property var res: Board.resOf(N.lk, En)
     // The looks, by name.
     readonly property var looks: ({ native: N.lk, et66: E.lk, dolch: D.lk, contrast: H.lk, dark: Nd.lk })
-    // Today's items per key (2026-10-11), by look and kind. Any change fails, so a hidden part cannot creep back and a
-    // change is a conscious update here.
+    // Today's items per key (2026-10-11; the space bar's row of pieces, 2026-12-03), by look and kind. Any change
+    // fails, so a hidden part cannot creep back and a change is a conscious update here.
     readonly property var budget: ({
-        native: { char: 26, space: 24, icon: 24, label: 24, lock: 24, lit: 29, carousel: 28, cycle: 34, list: 26 },
-        et66: { char: 29, space: 27, icon: 27, label: 27, lock: 27, lit: 29, carousel: 31, cycle: 37, list: 29 },
-        dolch: { char: 21, space: 19, icon: 19, label: 19, lock: 19, lit: 26, carousel: 23, cycle: 29, list: 21 },
-        contrast: { char: 27, space: 25, icon: 25, label: 25, lock: 25, lit: 25, carousel: 29, cycle: 35, list: 27 },
-        dark: { char: 26, space: 24, icon: 24, label: 24, lock: 24, lit: 29, carousel: 28, cycle: 34, list: 26 }
+        native: { char: 26, space: 28, icon: 24, label: 24, lock: 24, lit: 29, carousel: 28, cycle: 34, list: 26 },
+        et66: { char: 29, space: 31, icon: 27, label: 27, lock: 27, lit: 29, carousel: 31, cycle: 37, list: 29 },
+        dolch: { char: 21, space: 23, icon: 19, label: 19, lock: 19, lit: 26, carousel: 23, cycle: 29, list: 21 },
+        contrast: { char: 27, space: 29, icon: 25, label: 25, lock: 25, lit: 25, carousel: 29, cycle: 35, list: 27 },
+        dark: { char: 26, space: 28, icon: 24, label: 24, lock: 24, lit: 29, carousel: 28, cycle: 34, list: 26 }
     })
     // Each kind's board key, the language key's design and the state, where they matter.
     readonly property var kinds: ({

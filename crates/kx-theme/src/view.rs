@@ -11,7 +11,7 @@ use crate::common::Common;
 use crate::contrast::WCAG_AA;
 use crate::hc::{contrast_common, contrast_palette, hover_line};
 use crate::icons::Icons;
-use crate::look::{Cap, Dpad, Look};
+use crate::look::{Cap, Dpad, Look, SettingsShadows};
 use crate::mode::{Mode, ModeChoice, mode_for};
 use crate::motion::Motion;
 use crate::palette::{Palette, Shadow};
@@ -59,6 +59,15 @@ pub struct LookView<'a> {
     pub sel_ink: Rgba,
     /// The outline of a key under the pointer, `shape.hc_outline.px` wide: `Highlight` in high contrast, else clear.
     pub hover_line: Rgba,
+    /// A row not live's hint: `pop_muted` faded by the off share, but never below AA on `pop_bg`; itself in high contrast.
+    pub off_ink: Rgba,
+    /// Dolch's switch well while off: the plate darkened by `[settings.controls] pit_shade`.
+    pub off_well: Rgba,
+    /// A lit page or layout dot: `Highlight` in high contrast, as Windows marks a selected item; else none, as it takes
+    /// its key's ink.
+    pub dot_lit: Option<Rgba>,
+    /// An unlit dot's opacity over its key: `[dots] off`, or 1 in high contrast, where it is its key's ink, unfaded.
+    pub dot_off: f32,
     /// Room the window shadow needs around the plate, at size 1.
     pub margin: f32,
     /// Room the badge's shadow needs around the mode badge.
@@ -86,12 +95,30 @@ fn palette(theme: &Theme, mode: Mode, sys: &SysLook, edge_px: f32) -> Palette {
     }
 }
 
-/// `look` with flat caps: a cap's gradient tints are not system colours.
+/// `look` with flat caps and no Settings shadows: a cap's gradient tints and those layers are not system colours.
 fn flat(look: &Look) -> Look {
     Look {
         cap: Cap::Flat {},
+        settings: SettingsShadows::default(),
         ..look.clone()
     }
+}
+
+/// How far a faded ink rises at a time until it reads AA.
+const FADE_STEP: f32 = 0.01;
+
+/// `pop_muted` at the Settings off share on `pop_bg`, risen until it reads AA; `pop_muted` itself in high contrast.
+fn off_ink(p: &Palette, shape: &Shape, contrast: bool) -> Rgba {
+    let ink = |opacity: f32| p.pop_muted.over(p.pop_bg, opacity);
+    let mut fade = if contrast {
+        1.0
+    } else {
+        shape.settings.page.off_hint_share
+    };
+    while fade < 1.0 && crate::contrast::contrast(ink(fade), p.pop_bg) < WCAG_AA {
+        fade = (fade + FADE_STEP).min(1.0);
+    }
+    ink(fade)
 }
 
 /// `row_px` when it is a finite row above 0, which the drawn check can measure caps by.
@@ -121,6 +148,10 @@ pub fn look_view<'a>(
         badge_margin: reach(&palette.badge_shadow),
         sel_ink,
         hover_line,
+        off_ink: off_ink(&palette, &t.shape, hc.is_some()),
+        off_well: Rgba::BLACK.over(palette.plate, t.shape.settings.controls.pit_shade),
+        dot_lit: hc.map(|c| c.highlight.into()),
+        dot_off: if hc.is_some() { 1.0 } else { t.shape.dots.off },
         palette,
         common,
         look: hc.map_or(Cow::Borrowed(&theme.look), |_| {

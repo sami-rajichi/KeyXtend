@@ -1,0 +1,84 @@
+# The [keyboard] rows of the Settings window (ADR-0063, design "Sections and rows"): Keyboard, and Languages.
+# Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and key.
+
+[[rows]]
+key = "size"
+kind = "number"
+section = "keyboard"
+order = 10
+unit = "factor_as_percent"
+step_key = "size_step"
+
+# Reset size puts the size back to its default.
+[[rows]]
+key = "reset_size"
+kind = "button"
+section = "keyboard"
+order = 20
+action = "reset_size"
+resets = "size"
+
+[[rows]]
+key = "repeat_delay_ms"
+kind = "number"
+section = "keyboard"
+order = 30
+unit = "ms_as_seconds"
+step = 100
+
+# About 30 a second up to one a second: finer where repeats are fast.
+[[rows]]
+key = "repeat_every_ms"
+kind = "number"
+section = "keyboard"
+order = 40
+unit = "ms_as_seconds"
+steps = [33, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 400, 500, 750, 1000]
+
+[[rows]]
+key = "bubble_corner"
+kind = "choice"
+section = "keyboard"
+order = 50
+choices = ["left", "right"]
+style = "segments"
+
+[[rows]]
+key = "shortcut_pages"
+kind = "page"
+section = "keyboard"
+order = 60
+opens = "arrange"
+
+# Keyboard parts: switches `side` here and `[ui] bar_hide` beside it.
+[[rows]]
+key = "side"
+kind = "page"
+section = "keyboard"
+order = 70
+opens = "parts"
+
+[[rows]]
+key = "key_apps"
+kind = "list"
+section = "keyboard"
+order = 80
+advanced = true
+opens = "apps"
+
+[[rows]]
+key = "erase_gap_ms"
+kind = "number"
+section = "keyboard"
+order = 90
+advanced = true
+unit = "ms"
+step = 5
+
+[[rows]]
+key = "lang_key"
+kind = "choice"
+section = "languages"
+order = 10
+choices = ["carousel", "cycle", "list"]
+style = "keys"

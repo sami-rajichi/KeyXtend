@@ -41,6 +41,13 @@ on_ink = "on_ink"
 stop = "rec"
 stop_ink = "rec_ink"
 
+# Settings: the switch's well is inset, darker while off, and its knob casts a short shadow (design/settings-parts.css
+# dolch .trk, .kn).
+[theme.settings]
+pit = [{ inset = true, x = 0.0, y = 1.0, blur = 3.0, spread = 0.0, color = "#00000066" }]
+pit_on = [{ inset = true, x = 0.0, y = 1.0, blur = 3.0, spread = 0.0, color = "#00000059" }]
+knob = [{ x = 0.0, y = 1.0, blur = 1.0, spread = 0.0, color = "#00000059" }]
+
 [theme.light]
 plate = "#B9BBBE"
 key = "#E6E7E8"

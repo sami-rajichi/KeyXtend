@@ -121,6 +121,7 @@ fn probe<E: Event + Default>(
         provides: &[],
         capabilities: caps,
         settings: None,
+        essential: false,
     };
     let left = Left::default();
     let module = Probe {

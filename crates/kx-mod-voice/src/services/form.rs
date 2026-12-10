@@ -1,5 +1,5 @@
 //! A row's request shape and a form's fields: the shapes `speech-net` knows by name, a form's language field and its
-//! fixed fields, each asking only for plain text or JSON without timings (ruling 2026-11-17).
+//! fixed fields, each asking only for plain text or JSON without timings.
 
 use kx_module_api::ports::{CloudShape, FormField, FormFields, KeyHeader, MAX_FIXED, OwnFields};
 use serde::Deserialize;

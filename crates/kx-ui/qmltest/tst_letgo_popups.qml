@@ -26,6 +26,7 @@ Item {
         dpad: id => En.texts["dpad." + id],
         uid: (group, id) => group + "." + id,
         space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En),
         noteTip: (name, note) => name + "\n" + note
     })
 
@@ -77,7 +78,7 @@ Item {
             Pointer.through([list]);
             const [pick, page] = [spy(list, "pick"), spy(list, "page")];
             list.open();
-            waitForRendering(list.contentItem);
+            verify(waitForPolish(list), "laid out");
             const rows = Board.all(list.contentItem, o => o.Accessible.role === Accessible.ListItem && !o.Accessible.ignored);
             slip(rows[1], onto(rows[1], rows[2]));
             compare([pick.count, pick.signalArguments[0][0]], [1, 1], "the row pressed, once");
@@ -99,7 +100,7 @@ Item {
             const [show, voice, quit] = [spy(menu, "showKeyboard"), spy(menu, "openVoice"), spy(menu, "quitApp")];
             for (const at of [0, 1]) {
                 menu.toggle(300, 500);
-                waitForRendering(menu.contentItem);
+                verify(waitForPolish(menu), "laid out");
                 const items = Board.all(menu.contentItem, o => o.Accessible.role === Accessible.MenuItem);
                 // Show and Quit, with Dictation between them.
                 const ends = [items[0], items[items.length - 1]];
@@ -115,11 +116,11 @@ Item {
             const note = createTemporaryObject(noteC, root, { ui: ui, lk: N.lk, res: root.res, s: 1, widest: N.lk.shape.panel.width_px, spot: (w, h) => Qt.point(20, 30) });
             Pointer.through([note]);
             tryVerify(() => note.visible, 2000, "it shows");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             const retry = named(note.contentItem, Accessible.Button, En.texts["button.retry"]);
             slip(retry, onto(retry, named(note.contentItem, Accessible.Button, En.texts["button.ok"])));
             compare(ui.calls, ["retry 7"], "Try again, once");
-            waitForRendering(note.contentItem);
+            verify(waitForPolish(note), "laid out");
             const ok = named(note.contentItem, Accessible.Button, En.texts["button.ok"]);
             slip(ok, outside(ok));
             compare(ui.calls, ["retry 7", "dismiss 8"]);
@@ -143,7 +144,7 @@ Item {
             const box = Object.assign({}, Face.board.dpad, { dim: false, tip: null, dir: null, fast: false });
             const pad = createTemporaryObject(padC, root, { box: box, lk: N.lk, res: root.res, s: 1 });
             const taps = spy(pad, "tapped");
-            waitForRendering(pad);
+            verify(waitForPolish(pad.Window.window), "laid out");
             // An arrow's turned shape, which holds its pointer area, or Stop.
             const arrow = id => Board.all(pad, o => id === "stop" ? o.Accessible.id === "dpad.stop" : o.fill !== undefined && o.modelData !== undefined && o.modelData.id === id)[0];
             const hit = a => Board.all(a, o => o.containsMouse !== undefined)[0];

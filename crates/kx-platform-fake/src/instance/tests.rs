@@ -2,6 +2,8 @@
 
 use super::*;
 
+mod end;
+
 use std::sync::mpsc::{self, TryRecvError};
 
 /// How long a test waits for a send on another thread; a wait, never a sleep.
@@ -159,7 +161,7 @@ fn a_send_while_the_listener_runs_on_another_thread_is_heard_next() {
     assert_eq!(*heard.lock().unwrap(), [Command::Show, Command::Quit]);
 }
 
-/// True once a claim drop in `running` waits for its listener; false if none does within `WAIT`.
+/// True once a claim's drop or deafening in `running` waits for its listener; false if none does within `WAIT`.
 fn a_drop_waits(running: &FakeInstance) -> bool {
     let shared = &running.0;
     let session = lock(&shared.session);
@@ -204,6 +206,54 @@ fn dropping_the_claim_waits_for_a_running_listener() {
     assert_eq!(dropped.recv_timeout(WAIT), Ok(()));
     assert_eq!(busy.join().unwrap(), Ok(()));
     assert_eq!(*log.lock().unwrap(), ["listener done", "dropped"]);
+}
+
+#[test]
+fn a_deafened_copy_keeps_the_session_and_hears_nothing_more() {
+    let running = FakeInstance::new();
+    let later = running.clone();
+    let (heard, record) = heard_list();
+    let mut claim = running.claim().unwrap();
+    claim.listen(record).unwrap();
+    claim.deafen();
+    assert_eq!(later.send(Command::Show), Err(UiError::NoWindow));
+    assert!(
+        matches!(later.claim(), Err(Running)),
+        "the session stays held"
+    );
+    assert!(heard.lock().unwrap().is_empty());
+    drop(claim);
+    assert!(later.claim().is_ok(), "the drop frees it");
+}
+
+#[test]
+fn deafening_waits_for_a_running_listener() {
+    let running = FakeInstance::new();
+    let (started_tx, started) = mpsc::channel();
+    let (go_tx, go) = mpsc::channel::<()>();
+    let mut claim = running.claim().unwrap();
+    claim
+        .listen(Box::new(move |_| {
+            let _ = started_tx.send(());
+            let _ = go.recv_timeout(WAIT);
+        }))
+        .unwrap();
+    let first = running.clone();
+    let busy = std::thread::spawn(move || first.send(Command::Show));
+    started.recv_timeout(WAIT).unwrap();
+    let (done_tx, done) = mpsc::channel();
+    let deaf = std::thread::spawn(move || {
+        claim.deafen();
+        let _ = done_tx.send(());
+        claim
+    });
+    assert!(a_drop_waits(&running), "deafening waits for the listener");
+    assert_eq!(done.try_recv(), Err(TryRecvError::Empty));
+    let _ = go_tx.send(());
+    assert_eq!(done.recv_timeout(WAIT), Ok(()));
+    assert_eq!(busy.join().unwrap(), Ok(()));
+    let _claim = deaf.join().unwrap();
+    assert_eq!(running.send(Command::Quit), Err(UiError::NoWindow));
 }
 
 #[test]

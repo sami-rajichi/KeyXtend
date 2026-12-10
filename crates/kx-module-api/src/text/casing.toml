@@ -64,3 +64,20 @@ rows = [
     { text = "Ήυ", lower = "ήυ", title = "Ήυ", upper = "ΗΫ" },
     { text = "Όυ", lower = "όυ", title = "Όυ", upper = "ΟΫ" },
 ]
+
+# The joiners in the languages whose shipped packs hold them in their keys: prediction keeps ZWNJ and ZWJ there, so
+# those keys still match. The rows go when those packs are rebuilt with joiner-free keys (`docs/items/P7.md`).
+[ar]
+keep = ["\u200C", "\u200D"]
+
+[bn]
+keep = ["\u200C", "\u200D"]
+
+[fa]
+keep = ["\u200C", "\u200D"]
+
+[hi]
+keep = ["\u200C", "\u200D"]
+
+[ur]
+keep = ["\u200C", "\u200D"]

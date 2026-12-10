@@ -5,7 +5,10 @@ use std::fmt;
 
 use serde::Deserialize;
 
-use crate::devtools::paths::is_relative_plain;
+use crate::devtools::paths::{is_plain_name, is_relative_plain};
+
+/// What starts a file's extension; an extension setting names it without the dot.
+const EXT_DOT: char = '.';
 
 /// Tidy check settings from `[workspace.metadata.tidy]`.
 #[derive(Debug, PartialEq, Eq, Deserialize)]
@@ -68,6 +71,22 @@ pub(crate) struct TidyConfig {
     pub build_scripts: Vec<String>,
     /// Modules whose files must not name some crates (tidy F5), as the worker's two jobs stay apart.
     pub apart: Vec<Apart>,
+    /// The folder name that holds user texts, wherever it sits (tidy F6).
+    pub text_dir: String,
+    /// The file extension of a user-text file.
+    pub text_ext: String,
+    /// System names a user text may say only under a key with that system's suffix (tidy F6, ADR-0065).
+    pub host_words: Vec<HostWord>,
+}
+
+/// A system's name and the key suffix of the per-host texts that alone may say it (tidy F6).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct HostWord {
+    /// The name, matched as a whole word with its case.
+    pub word: String,
+    /// The end of a key that may say it, such as `-windows`.
+    pub suffix: String,
 }
 
 /// One module of a package whose files must not name the `banned` crates (tidy F5).
@@ -97,14 +116,22 @@ impl TidyConfig {
             ("bridge_crate", &self.bridge_crate),
             ("bridge_dir", &self.bridge_dir),
             ("safety_tag", &self.safety_tag),
+            ("text_dir", &self.text_dir),
+            ("text_ext", &self.text_ext),
         ];
         if let Some((name, _)) = texts.iter().find(|(_, v)| v.trim().is_empty()) {
             return Err(ConfigError::EmptyValue(name));
         }
+        if !is_plain_name(&self.text_dir) {
+            return Err(ConfigError::NotPlain("text_dir"));
+        }
+        if !is_plain_name(&self.text_ext) || self.text_ext.contains(EXT_DOT) {
+            return Err(ConfigError::NotPlain("text_ext"));
+        }
         Ok(())
     }
 
-    /// Rejects an empty required list, a blank entry in any list, and a build script outside its package.
+    /// Rejects an empty required list, a blank entry in any list or host word, and a build script outside its package.
     fn check_lists(&self) -> Result<(), ConfigError> {
         // An empty list, or a blank entry, would make its check pass while reading nothing.
         let required = [
@@ -133,7 +160,15 @@ impl TidyConfig {
         if !self.build_scripts.iter().all(|s| is_relative_plain(s)) {
             return Err(ConfigError::NotRelative("build_scripts"));
         }
-        self.apart.iter().try_for_each(Apart::validate)
+        self.apart.iter().try_for_each(Apart::validate)?;
+        if self.host_words.is_empty() {
+            return Err(ConfigError::EmptyList("host_words"));
+        }
+        let blank = |h: &HostWord| h.word.trim().is_empty() || h.suffix.trim().is_empty();
+        if self.host_words.iter().any(blank) {
+            return Err(ConfigError::BlankEntry("host_words"));
+        }
+        Ok(())
     }
 
     /// Rejects a blank crate name, a crate with no feature, or a blank feature in a feature map, which would ban

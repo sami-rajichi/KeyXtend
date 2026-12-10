@@ -58,7 +58,7 @@ Item {
                 covers.push(mover.covers.objectAt(i));
             Pointer.through([win].concat(covers));
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             return { win: win, kb: kb, mover: mover, covers: covers };
         }
         // How often the keyboard heard `call`.

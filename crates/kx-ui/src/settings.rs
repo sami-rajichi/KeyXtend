@@ -1,15 +1,21 @@
-//! The `[ui]` settings: the look, the language, tips, timings, paging and sounds, with every number's limits in one
-//! place.
+//! The `[ui]` settings: the look, the language, tips, timings, paging, sounds, effects, the top bar's parts, the
+//! guard's lift-back cap and the Settings window's place and write pause, with every number's limits in one place.
+
+mod checks;
+mod kinds;
+
+pub use kinds::{BAR_HIDE, Backdrop, BarPart, PressFrame, freed};
 
 use crate::harden::QT_POOL_BYTES;
 use crate::i18n::{AUTO, find};
+use kx_module_api::ports::Point;
 use kx_module_api::{Settings, SettingsError, SettingsSpec, validate_as, within};
-use kx_platform::ui::BackdropKind;
 use kx_theme::contrast::MIN_CONTRAST;
 use kx_theme::{LookChoice, ModeChoice, Themes};
 use serde::{Deserialize, Serialize};
 use std::ops::RangeInclusive;
 use std::sync::OnceLock;
+use toml::Table;
 
 /// How long the pointer may rest before a tip shows, in ms.
 pub(crate) const TIP_MS: RangeInclusive<u64> = 1..=10_000;
@@ -23,6 +29,10 @@ pub(crate) const GUARD_TRIES: RangeInclusive<u32> = 1..=100;
 pub(crate) const SEND_TRIES: RangeInclusive<u32> = 1..=100;
 /// How long a second copy may wait between tries, in ms.
 pub(crate) const SEND_WAIT_MS: RangeInclusive<u64> = 1..=10_000;
+/// How long a second copy may go on trying while the running copy ends, in ms; 0 ends a stuck one after the tries.
+pub(crate) const END_WAIT_MS: RangeInclusive<u64> = 0..=60_000;
+/// How long a second copy may wait for a stuck copy it ended to go, in ms.
+pub(crate) const KILL_WAIT_MS: RangeInclusive<u64> = 1..=10_000;
 /// How long the tray menu may ignore a new front window after it opens, in ms; 0 turns that off.
 pub(crate) const TRAY_GRACE_MS: RangeInclusive<u64> = 0..=5_000;
 /// How many times one run may make the windows again after the graphics device is lost; 0 never does.
@@ -37,6 +47,9 @@ pub(crate) const UPDATE_IDLE_MS: RangeInclusive<u64> = 0..=50;
 pub(crate) const BUFFER_POOL_BYTES: RangeInclusive<u32> = 0..=4 * QT_POOL_BYTES;
 /// How long a press may wait for its frame before it types anyway, in ms.
 pub(crate) const PRESS_FRAME_MS: RangeInclusive<u64> = 1..=1_000;
+/// How long after closed windows go, as the clipboard panel, Settings or Snip's, their freed memory may wait to go back,
+/// in ms: past Qt's deletes, at most a minute.
+pub(crate) const GIVE_BACK_MS: RangeInclusive<u64> = 100..=60_000;
 /// How many rows a list page may show; every list is paged (ADR-0008).
 pub(crate) const PAGE_ROWS: RangeInclusive<usize> = 1..=10;
 /// Our volume, in percent of each sound's own level; the end plays it as made, and 0 is silent.
@@ -44,9 +57,25 @@ pub(crate) const SOUND_VOLUME: RangeInclusive<u8> = 0..=100;
 /// How long the speaker stays ready after the last sound, in ms. The floor is twice the sum of the longest sound
 /// `sounds.toml` allows and about 100 ms of device latency, as 500 ms would only just equal that sum.
 pub(crate) const SOUND_IDLE_MS: RangeInclusive<u32> = 1_000..=60_000;
+/// How long Settings gathers clicks on one section into one write, in ms.
+pub(crate) const APPLY_MS: RangeInclusive<u32> = 100..=2_000;
+/// How many open apps Settings lists to add; every list is paged, so a long one only costs pages.
+pub(crate) const OPEN_APPS: RangeInclusive<u16> = 1..=200;
+/// How long the open apps' list waits for one window's icon, in ms; a hung window is skipped at once.
+pub(crate) const APP_ICON_WAIT_MS: RangeInclusive<u32> = 10..=1_000;
+/// How long the open apps' list waits for all its windows' icons, in ms; past it, only icons that need no wait.
+pub(crate) const APP_LIST_WAIT_MS: RangeInclusive<u32> = 100..=5_000;
+/// How many times the guard may lift our windows back within `lift_window_s` before it pauses.
+pub(crate) const LIFT_MAX: RangeInclusive<u32> = 5..=200;
+/// The window the guard counts its lifts in, in seconds.
+pub(crate) const LIFT_WINDOW_S: RangeInclusive<u32> = 10..=600;
 
 /// Why `language` was refused.
 const NO_LANGUAGE: &str = "language must be auto or a language the keyboard speaks";
+/// Why `bar_hide` was refused.
+const BAR_TWICE: &str = "bar_hide must name each part once";
+/// The keys a move of the Settings window writes, in a write's order; a refused move logs these, never its values.
+pub const PLACE_KEYS: [&str; 3] = ["settings_placed", "settings_x", "settings_y"];
 
 /// How the kernel reads the `[ui]` section: version 1, with the defaults embedded.
 pub static SPEC: SettingsSpec = SettingsSpec {
@@ -54,43 +83,10 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     defaults: include_str!("../defaults.toml"),
     migrations: &[],
     validate: validate_as::<UiSettings>,
+    page: include_str!("../settings-page.toml"),
+    live: false,
+    offers: None,
 };
-
-/// What sits behind the keyboard's plate.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Backdrop {
-    /// A solid plate the UI draws.
-    None,
-    /// The system's Mica material.
-    Mica,
-    /// The system's frosted glass.
-    Acrylic,
-}
-
-impl Backdrop {
-    /// The port's name for this backdrop.
-    #[must_use]
-    pub fn kind(self) -> BackdropKind {
-        match self {
-            Self::None => BackdropKind::None,
-            Self::Mica => BackdropKind::Mica,
-            Self::Acrylic => BackdropKind::Acrylic,
-        }
-    }
-}
-
-/// When a pressed key types, against the frame that shows it pressed (ADR-0024 keys act at the press).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum PressFrame {
-    /// It types at once, and the press shows in the next frame after.
-    After,
-    /// It types once the frame showing the press is out, or after `press_frame_ms`.
-    First,
-    /// The frame showing the press is drawn at once, then it types.
-    Now,
-}
 
 /// The ui module's settings; every value comes from `defaults.toml` or the user's file.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -124,6 +120,10 @@ pub struct UiSettings {
     pub send_tries: u32,
     /// How long a second copy waits between tries, in ms.
     pub send_wait_ms: u64,
+    /// How long a second copy goes on trying while the running copy ends, in ms, before it ends a stuck one.
+    pub end_wait_ms: u64,
+    /// How long a second copy waits for a stuck copy it ended to go, in ms.
+    pub kill_wait_ms: u64,
     /// How long the tray menu ignores a new front window after it opens, in ms, as the hidden icons' pop-up closing
     /// can bring one.
     pub tray_grace_ms: u64,
@@ -142,6 +142,15 @@ pub struct UiSettings {
     /// How many bytes of freed vertex buffers, and as many of index buffers, each window's renderer keeps to reuse
     /// (`QSG_RENDERER_BUFFER_POOL_LIMIT`, ADR-0028); 0 keeps none.
     pub buffer_pool_bytes: u32,
+    /// How long after the clipboard panel's windows go its freed memory goes back, in ms; a reopen first cancels it
+    /// (ADR-0023).
+    pub clip_give_back_ms: u64,
+    /// How long after the Settings window closes its freed memory goes back, in ms; a reopen first cancels it
+    /// (ADR-0023).
+    pub settings_give_back_ms: u64,
+    /// How long after Snip's windows go, once a snip ends, their freed memory goes back, in ms; the next snip first
+    /// cancels it (ADR-0023).
+    pub snip_give_back_ms: u64,
     /// When a pressed key types, against the frame that shows it pressed.
     pub press_frame: PressFrame,
     /// The longest `PressFrame::First` waits for that frame, in ms.
@@ -164,6 +173,33 @@ pub struct UiSettings {
     pub sound_volume: u8,
     /// How long the speaker stays ready after the last sound, in ms; the next sound after that wakes it.
     pub sound_idle_ms: u32,
+    /// The ring that fills while a mouse hold waits shows.
+    pub hold_ring: bool,
+    /// The badge naming the mouse mode shows.
+    pub mode_badge: bool,
+    /// Buttons show their tips.
+    pub tips: bool,
+    /// The top-bar parts the user hid, each once.
+    pub bar_hide: Vec<BarPart>,
+    /// How long Settings gathers clicks on one section into one write, in ms.
+    pub apply_ms: u32,
+    /// How many open apps Settings lists to add, at most.
+    pub open_apps: u16,
+    /// How long that list waits for one window's icon, in ms.
+    pub app_icon_wait_ms: u32,
+    /// How long that list waits for all its windows' icons, in ms.
+    pub app_list_wait_ms: u32,
+    /// How many lifts back within `lift_window_s` the guard makes before it pauses until that window ends.
+    pub lift_max: u32,
+    /// The window the guard counts its lifts in, in seconds.
+    pub lift_window_s: u32,
+    /// The Settings window's saved left edge, in physical pixels.
+    pub settings_x: i32,
+    /// The Settings window's saved top edge, in physical pixels.
+    pub settings_y: i32,
+    /// The user moved the Settings window, so `settings_x` and `settings_y` hold; else it centres on the keyboard's
+    /// screen.
+    pub settings_placed: bool,
 }
 
 impl UiSettings {
@@ -187,34 +223,35 @@ impl UiSettings {
         }
     }
 
-    /// Every timing and count lies in its range.
-    fn check_numbers(&self) -> Result<(), SettingsError> {
-        within("tip_ms", self.tip_ms, &TIP_MS)?;
-        within("poll_ms", self.poll_ms, &POLL_MS)?;
-        within("guard_delay_ms", self.guard_delay_ms, &GUARD_DELAY_MS)?;
-        within("guard_tries", self.guard_tries, &GUARD_TRIES)?;
-        within("send_tries", self.send_tries, &SEND_TRIES)?;
-        within("send_wait_ms", self.send_wait_ms, &SEND_WAIT_MS)?;
-        within("tray_grace_ms", self.tray_grace_ms, &TRAY_GRACE_MS)?;
-        within("device_rebuilds", self.device_rebuilds, &DEVICE_REBUILDS)?;
-        within("device_retry_ms", self.device_retry_ms, &DEVICE_RETRY_MS)?;
-        within("frame_latency", self.frame_latency, &FRAME_LATENCY)?;
-        within("update_idle_ms", self.update_idle_ms, &UPDATE_IDLE_MS)?;
-        within(
-            "buffer_pool_bytes",
-            self.buffer_pool_bytes,
-            &BUFFER_POOL_BYTES,
-        )?;
-        within("press_frame_ms", self.press_frame_ms, &PRESS_FRAME_MS)?;
-        within("sound_volume", self.sound_volume, &SOUND_VOLUME)?;
-        within("sound_idle_ms", self.sound_idle_ms, &SOUND_IDLE_MS)?;
-        within("page_rows", self.page_rows, &PAGE_ROWS)
+    /// Where the user last put the Settings window, if anywhere.
+    #[must_use]
+    pub fn settings_place(&self) -> Option<Point> {
+        self.settings_placed.then_some(Point {
+            x: self.settings_x,
+            y: self.settings_y,
+        })
+    }
+
+    /// Puts the Settings window at `at`, physical pixels, as the user moved it.
+    pub fn place_settings(&mut self, at: Point) {
+        (self.settings_x, self.settings_y, self.settings_placed) = (at.x, at.y, true);
+    }
+
+    /// The keys whose values differ from `before`'s, with these values, as a write takes them.
+    ///
+    /// # Errors
+    /// When either side holds a value TOML cannot, such as a whole number past `i64`.
+    pub fn changes_from(&self, before: &Self) -> Result<Table, toml::ser::Error> {
+        let (now, was) = (Table::try_from(self)?, Table::try_from(before)?);
+        let changed = now.into_iter().filter(|(k, v)| was.get(k) != Some(v));
+        Ok(changed.collect())
     }
 }
 
 impl Settings for UiSettings {
     fn check(&self) -> Result<(), SettingsError> {
         self.check_numbers()?;
+        self.check_window()?;
         // `contains` is false for NaN too.
         within("min_contrast", self.min_contrast, &MIN_CONTRAST)?;
         if self.language != AUTO && find(&self.language).is_none() {

@@ -21,6 +21,7 @@ mod wakes;
 mod warned;
 
 use crate::Rig;
+use kx_module_api::HostOs;
 use kx_module_api::ports::{
     BarPlace, DeviceLabel, DeviceName, Listening, Pages, PanelButton, VoiceAct, VoiceAsk, VoiceBar,
     VoiceHome, VoiceLang, VoiceLevel, VoiceOpen, VoicePage, VoicePanel, VoiceSheet, VoiceTab,
@@ -236,7 +237,7 @@ pub fn home() -> VoiceSheet {
 
 /// The English text of `key`.
 pub fn english_text(key: &str) -> String {
-    I18n::new(find("en").unwrap()).text(key)
+    I18n::new(find("en").unwrap(), HostOs::Windows).text(key)
 }
 
 /// The bar and panel as QML reads them.

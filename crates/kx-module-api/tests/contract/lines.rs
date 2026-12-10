@@ -17,6 +17,7 @@ static PANEL: Manifest = Manifest {
     provides: &[],
     capabilities: &[Vault, ReadClipboard, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// A bus granted `granted`.

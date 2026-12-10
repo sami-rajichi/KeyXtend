@@ -24,6 +24,7 @@ Item {
         ext: Assets.assets.ext,
         tr: k => En.texts[k] !== undefined ? En.texts[k] : k,
         space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En),
         noteTip: (name, note) => name + "\n" + note
     })
 

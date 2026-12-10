@@ -1,4 +1,4 @@
-//! The card's warning through the actor (ruling 11): the first `ElevenLabs` dictation shows it on the bar while it
+//! The card's warning through the actor: the first `ElevenLabs` dictation shows it on the bar while it
 //! listens and saves it seen at the row's terms number, nothing waiting on it; the next shows none, a row without one
 //! shows none, and a Groq dictation shows only its row's own. Newer terms, once confirmed, show it again.
 

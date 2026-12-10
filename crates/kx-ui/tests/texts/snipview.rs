@@ -4,6 +4,7 @@
 //! capture windows and ids, which `SnipNames.qml` must hold.
 
 use crate::files::keys_of;
+use crate::hosts::plain;
 use crate::qml::{HEAD, LANGS, fixture, hub, var};
 use kx_module_api::Bus;
 use kx_module_api::ports::{
@@ -275,12 +276,12 @@ fn views() -> Value {
     Value::Object(each.collect::<Map<_, _>>())
 }
 
-/// Snip's own texts in language `tag`, by key, from its files in `snip/`.
+/// Snip's own texts in language `tag`, by the key QML names, from its files in `snip/`.
 fn texts(tag: &str) -> Value {
     let t = crate::lang(tag);
     let files = t.lang().extra.iter().filter(|f| f.contains("\nsnip ="));
     let ours = files
-        .flat_map(|f| keys_of(f))
+        .flat_map(|f| keys_of(f).into_iter().map(plain))
         .map(|k| (k.clone(), Value::String(t.text(&k))));
     Value::Object(ours.collect())
 }

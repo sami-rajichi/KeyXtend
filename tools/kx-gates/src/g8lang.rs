@@ -1,5 +1,6 @@
 //! `g8 arabic`: G8 with an Arabic layout in front from before its cold start, and the owner's layout put back after,
-//! even when the run breaks or panics (ADR-0028). Each switch and each read goes through a target-window G8 starts in
+//! even when the run breaks or panics (ADR-0028); `g8 lang` (`run`) starts the same way, then measures language
+//! switches, a look change and the clipboard panel. Each switch and each read goes through a target-window G8 starts in
 //! front: the keyboard follows the app in front, whose layout may lag the session's, so G8 keeps its own window there,
 //! or the one a step keeps, such as the scroller's, which a fresh start would close.
 #![cfg(windows)]
@@ -12,15 +13,22 @@ use crate::apps::{self, Ctx, Opened};
 use crate::g8cfg::G8;
 use crate::{capture, g8use, launch, win};
 
+mod check;
 mod hold;
+pub mod judge;
+mod plan;
+mod run;
 
 use hold::Held;
 pub use hold::{Free, Holds};
+pub use run::lang;
 
 /// The name that runs G8 with an Arabic layout in front.
 pub const ARABIC: &str = "arabic";
+/// The name that measures language switches, a look change and the clipboard panel after an Arabic cold start.
+pub const LANG: &str = "lang";
 /// Why nothing was switched.
-const NO_LAYOUT: &str = "target-window read no layout, so G8 changed nothing";
+const NO_LAYOUT: &str = "target-window read no layout, so nothing changed";
 /// What a result or an error says once the owner's layout is back.
 const BACK: &str = "the owner's layout is back";
 /// What it says when it is not.
@@ -123,17 +131,19 @@ pub fn wanted(source: &dyn LayoutSource, g: &G8, name: &str) -> Result<Option<La
     if name != ARABIC {
         return Ok(None);
     }
-    let found = capture::find(source, &g.arabic);
-    found.map(Some).ok_or_else(|| {
-        format!(
-            "no {} layout is installed, so g8 {ARABIC} stopped and changed nothing",
-            g.arabic
-        )
+    installed(source, &g.arabic, ARABIC).map(Some)
+}
+
+/// The first of `source`'s installed layouts in language `lang`; an error naming run `name` when there is none.
+fn installed(source: &dyn LayoutSource, lang: &str, name: &str) -> Result<LayoutId, String> {
+    capture::find(source, lang).ok_or_else(|| {
+        format!("no {lang} layout is installed, so g8 {name} stopped and changed nothing")
     })
 }
 
-/// Puts the owner's layout back once, at the latest when dropped, so a run that breaks or panics still puts it back.
-struct Back<'a, O: Own> {
+/// Puts the owner's layout back once, at the latest when dropped, so a run that breaks or panics still puts it back;
+/// G7 holds one too.
+pub(crate) struct Back<'a, O: Own> {
     own: &'a O,
     owner: LayoutId,
     done: bool,
@@ -141,7 +151,7 @@ struct Back<'a, O: Own> {
 
 impl<O: Own> Back<'_, O> {
     /// Puts it back now: the layout the session typed in until then, and whether the owner's came back.
-    fn now(&mut self) -> (Option<LayoutId>, bool) {
+    pub(crate) fn now(&mut self) -> (Option<LayoutId>, bool) {
         self.done = true;
         put_back(self.own, self.owner)
     }
@@ -168,7 +178,7 @@ fn put_back<O: Own>(own: &O, owner: LayoutId) -> (Option<LayoutId>, bool) {
 }
 
 /// What a result or an error says about the owner's layout.
-fn said(back: bool) -> &'static str {
+pub(crate) fn said(back: bool) -> &'static str {
     if back { BACK } else { NOT_BACK }
 }
 
@@ -178,11 +188,11 @@ fn named(id: Option<LayoutId>) -> String {
 }
 
 /// Switches the session to `to` through a fresh target-window, left in front for the cold start, after reading the
-/// owner's layout there; the guard that puts it back. Nothing changes when that window reads no layout.
-fn switched<O: Own>(own: &O, to: LayoutId) -> Result<Back<'_, O>, String> {
+/// owner's layout there; the guard that puts it back, and that window. Nothing changes when it reads no layout.
+pub(crate) fn switched<O: Own>(own: &O, to: LayoutId) -> Result<(Back<'_, O>, O::Window), String> {
     let w = own
         .open(Tap::Plain)
-        .map_err(|e| format!("{e}, so G8 changed nothing"))?;
+        .map_err(|e| format!("{e}, so nothing changed"))?;
     let Some(owner) = own.layout(&w) else {
         own.close(w);
         return Err(NO_LAYOUT.to_string());
@@ -200,7 +210,7 @@ fn switched<O: Own>(own: &O, to: LayoutId) -> Result<Back<'_, O>, String> {
         ));
     }
     // `w` stays in front for the cold start; the next target-window's start closes it.
-    Ok(back)
+    Ok((back, w))
 }
 
 /// Runs `run` with layout `to` in front and puts the owner's back after, even when it fails; `run` gets the holds to
@@ -212,7 +222,7 @@ pub fn within<O: Own>(
     to: LayoutId,
     run: impl FnOnce(&dyn Holds<O::Window>) -> Result<Value, String>,
 ) -> Result<Value, String> {
-    let mut back = switched(own, to)?;
+    let (mut back, _) = switched(own, to)?;
     let holds = Held::new(own, to);
     let got = run(&holds);
     let (end, came) = back.now();

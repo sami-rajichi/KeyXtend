@@ -337,7 +337,6 @@ version = "0.0.0"
 dependencies = [
  "kx-mod-keyboard",
  "kx-module-api",
- "kx-platform",
  "kx-platform-windows",
  "serde",
  "toml",

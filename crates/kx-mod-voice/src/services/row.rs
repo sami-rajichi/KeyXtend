@@ -31,7 +31,7 @@ pub enum ServiceError {
         "its form fields or model header are missing, odd, too many, misplaced, or name a header the request sets"
     )]
     Form,
-    /// A fixed field asks for a reply that is not plain, or for timings (ruling 2026-11-17).
+    /// A fixed field asks for a reply that is not plain, or for timings.
     #[error("a fixed field asks for timings or a reply that is not plain text or JSON")]
     Reply,
     /// The address is not HTTPS on a host name.

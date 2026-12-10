@@ -1,6 +1,13 @@
-//! A module's settings contract: section version, defaults, migrations and validator.
+//! A module's settings contract: section version, defaults, migrations, validator, the page Settings shows and the
+//! lists its sourced rows offer.
+
+mod offers;
+pub mod page;
+
+pub use offers::{Offer, Offered, Offers};
 
 use crate::SettingsError;
+use page::Page;
 use serde::{Serialize, de::DeserializeOwned};
 use std::fmt::Display;
 use std::ops::RangeInclusive;
@@ -35,6 +42,12 @@ pub struct SettingsSpec {
     pub migrations: &'static [Migration],
     /// Checks a whole section, usually `validate_as::<T>`.
     pub validate: fn(&toml::Table) -> Result<(), SettingsError>,
+    /// The owner's embedded `settings-page.toml` text, its rows in Settings; `""` when it has none.
+    pub page: &'static str,
+    /// The section re-reads itself on `SettingsChanged`, so a write needs no restart (ADR-0063).
+    pub live: bool,
+    /// The lists its sourced rows and sub-pages offer, as translate sites or languages; `None` offers none.
+    pub offers: Option<Offers>,
 }
 
 impl SettingsSpec {
@@ -58,6 +71,17 @@ impl SettingsSpec {
             .parse()
             .map_err(|e: toml::de::Error| SettingsError::Parse(e.to_string()))?;
         parse_as(&table)
+    }
+
+    /// The embedded page, parsed; `None` when the owner has none.
+    ///
+    /// # Errors
+    /// `SettingsError::Parse` when the page does not parse.
+    pub fn page(&self) -> Result<Option<Page>, SettingsError> {
+        if self.page.is_empty() {
+            return Ok(None);
+        }
+        Page::parse(self.page).map(Some)
     }
 }
 
@@ -153,6 +177,9 @@ mod tests {
             defaults: "speed = 3",
             migrations,
             validate: validate_as::<Demo>,
+            page: "",
+            live: false,
+            offers: None,
         }
     }
 

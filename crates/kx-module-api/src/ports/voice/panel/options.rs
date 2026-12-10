@@ -1,43 +1,8 @@
-//! The Options page: switches, steppers and choices, each with the facts its value, its unit and dimmed ends need.
+//! The Options page: switches, steppers and choices, each with the facts its value, its unit and dimmed ends need. The
+//! units and ends are Settings' own, under their old names here.
 
 use crate::ports::Hundredths;
-use serde::Deserialize;
-
-listed! {
-    /// How a whole number reads, which names its text; the module's options table gives each number one.
-    #[derive(Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum OptionUnit ("Every unit.") {
-        /// A bare count, as `threads`.
-        Count,
-        /// Whole seconds.
-        Seconds,
-        /// Milliseconds, read as seconds.
-        MsAsSeconds,
-        /// Seconds, read in minutes from one whole minute.
-        SecondsOrMinutes,
-        /// Minutes.
-        Minutes,
-        /// Milliseconds.
-        Ms,
-        /// Binary megabytes, read in gigabytes from one.
-        Mb,
-        /// History's texts.
-        Texts,
-        /// Words.
-        Words,
-    }
-}
-
-/// Where a stepper's or a choice's value stands, so minus or the left chevron dims at the lowest, plus or the right
-/// chevron at the highest.
-#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
-pub struct Ends {
-    /// It is at its lowest.
-    pub low: bool,
-    /// It is at its highest.
-    pub high: bool,
-}
+pub use crate::settings::page::{Ends, Unit as OptionUnit};
 
 /// An option's value and how it changes.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]

@@ -1,4 +1,4 @@
-//! The screen point the spike's test panel and kx-gates share.
+//! The screen point kx-gates uses.
 
 /// A screen point in physical pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

@@ -39,7 +39,7 @@ Item {
             const look = lk || N.lk;
             const snip = createTemporaryObject(snipC, root);
             const win = createTemporaryObject(winC, root);
-            const app = createTemporaryObject(appC, root, { snip: snip, lk: look, res: Kit.resOf(look, "en"), win: win });
+            const app = createTemporaryObject(appC, root, { snip: snip, tips: Kit.tips, lk: look, res: Kit.resOf(look, "en"), win: win });
             return { snip: snip, app: app };
         }
         // The editor's view, its picture at `src` when given.

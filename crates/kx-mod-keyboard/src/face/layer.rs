@@ -1,10 +1,10 @@
-//! The Shortcuts key on the face (spec §4.2): it shows or hides the layer, whose hidden side keys are then no keys,
-//! and showing it while the pad scrolls stops the pad, whose Stop leaves the screen, and ends the pointer's hover on
-//! it. As in `bus.rs`, nothing is sent while the face's lock is held.
+//! The Shortcuts key on the face (spec §4.2): it shows or hides the layer, whose hidden side keys are then no keys, as
+//! every side key is with the side block off; showing it while the pad scrolls stops the pad, whose Stop leaves the
+//! screen, and ends the pointer's hover on it. As in `bus.rs`, nothing is sent while the face's lock is held.
 
 use super::inner::Inner;
 use super::{Face, REDRAW};
-use kx_module_api::ports::{FaceReply, ScrollStop};
+use kx_module_api::ports::{FaceError, FaceReply, ScrollStop};
 
 impl Face {
     /// A click on the Shortcuts key: shows or hides the layer and redraws both; with nothing to show it does nothing.
@@ -28,8 +28,22 @@ impl Face {
         REDRAW
     }
 
-    /// True while the layer shows and hides side key `id`: every side key but the Shortcuts key.
+    /// True when side key `id` is no key now: the side block is off, or the layer shows and hides every side key but
+    /// the Shortcuts key.
     pub(super) fn hides(&self, inner: &Inner, id: &str) -> bool {
-        inner.layered() && self.spec.layer_hides(id)
+        let off = !inner.side() && self.spec.is_side(id);
+        off || (inner.layered() && self.spec.layer_hides(id))
+    }
+
+    /// Refuses a key that is neither on the board nor drawn by the layer now, or that is hidden, changing nothing,
+    /// since the UI redraws nothing on an error.
+    pub(super) fn known(&self, id: &str) -> Result<(), FaceError> {
+        let inner = self.lock();
+        let board = self.keys.iter().any(|k| k.id == id) && !self.hides(&inner, id);
+        if board || inner.drawn(id) {
+            Ok(())
+        } else {
+            Err(FaceError::UnknownKey)
+        }
     }
 }

@@ -18,7 +18,7 @@ fn with(assist: AssistChanged) -> StateView {
 
 #[test]
 fn the_board_never_dims_the_mouse_assist_keys_and_makes_them_checkable() {
-    let v = board_view(&spec(), &settings(), 1.0);
+    let v = board_view(&spec(), &settings(), 1.0, HOST);
     for id in ["rclick", "grab"] {
         let k = key(&v, id);
         assert!(!k.dim && k.tip.is_none() && k.side, "{id}");
@@ -57,8 +57,9 @@ fn a_running_mouse_module_lights_each_key_by_its_mode_with_its_own_tip() {
 }
 
 #[test]
-fn the_other_side_keys_stay_dim_with_no_tip_whatever_the_mouse_module_says() {
+fn the_gear_key_stays_a_plain_side_key_whatever_the_mouse_module_says() {
     let s = with(live(true, GrabState::Armed));
-    let later = &s.keys["settings"];
-    assert_eq!((later.paint, later.tip, later.dim), (DIM, None, true));
+    let gear = &s.keys["settings"];
+    let plain = (paint(KeyKind::Act, false), None, false, false);
+    assert_eq!((gear.paint, gear.tip, gear.dim, gear.on), plain);
 }

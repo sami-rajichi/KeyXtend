@@ -1,14 +1,17 @@
 //! Translation keys and groups the UI names; a group's key takes an id from elsewhere, as in `theme.native`.
-//! Quick-fill's are in `fill`, the selection strip's in `sel`, Snip's ids in `snip`, voice typing's in `voice`.
+//! Quick-fill's are in `fill`, the selection strip's in `sel`, the Settings window's in `settings`, Snip's ids in `snip`,
+//! voice typing's in `voice`.
 
 mod fill;
 mod sel;
+mod settings;
 mod snip;
 mod snip_edit;
 mod voice;
 
 pub use fill::*;
 pub use sel::*;
+pub use settings::*;
 pub use snip::*;
 pub use snip_edit::*;
 pub use voice::*;
@@ -49,6 +52,12 @@ pub const SIZE: &str = "size";
 pub const SIZE_NAME: &str = "sizename";
 /// The size buttons' ids, in `[keyboard] presets` order: one per preset the face offers, so the counts cannot part.
 pub const SIZES: [&str; MAX_PRESETS] = ["s", "m", "l"];
+/// A size button's tip: `$name`, then `$size`, the size it gives or the size now.
+pub const SIZE_TIP: &str = "size-tip";
+/// The variable of a size tip's name.
+pub const TIP_NAME_VAR: &str = "name";
+/// The variable of a size tip's size.
+pub const TIP_SIZE_VAR: &str = "size";
 /// The look's modes, by `[ui] mode` value.
 pub const MODE: &str = "mode";
 /// The D-pad's arrows and Stop, by `icons.toml` `[dpad]` id.

@@ -29,7 +29,7 @@ Item {
         // Snip's windows over a stand-in showing view `name` in language `tag`; its first frozen screen and its shade.
         function make(name, tag) {
             const snip = createTemporaryObject(snipC, root);
-            const app = createTemporaryObject(appC, root, { snip: snip, lk: N.lk, res: Kit.resOf(N.lk, tag || "en") });
+            const app = createTemporaryObject(appC, root, { snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, tag || "en") });
             snip.page = Kit.view(name);
             tryVerify(() => app.shown === app.stage, 2000, "the stage shows");
             const ov = app.overlays.objectAt(0);

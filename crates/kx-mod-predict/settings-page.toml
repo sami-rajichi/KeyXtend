@@ -1,0 +1,78 @@
+# The [predict] rows of the Settings window (ADR-0063, design "Sections and rows"): Word prediction.
+# Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and key.
+
+[[rows]]
+key = "on"
+kind = "switch"
+section = "predict"
+order = 10
+
+[[rows]]
+key = "learn"
+kind = "switch"
+section = "predict"
+order = 20
+under = "on"
+
+[[rows]]
+key = "chips"
+kind = "number"
+section = "predict"
+order = 30
+unit = "count"
+step = 1
+under = "on"
+
+# The email endings offered after one @.
+[[rows]]
+key = "domains"
+kind = "list"
+section = "predict"
+order = 40
+opens = "endings"
+under = "on"
+
+[[rows]]
+key = "min_uses"
+kind = "number"
+section = "predict"
+order = 50
+advanced = true
+unit = "count"
+step = 1
+
+[[rows]]
+key = "forget_days"
+kind = "number"
+section = "predict"
+order = 60
+advanced = true
+unit = "days"
+steps = [30, 60, 90, 180, 300, 365, 730, 1825, 3650]
+
+[[rows]]
+key = "context_words"
+kind = "number"
+section = "predict"
+order = 70
+advanced = true
+unit = "words"
+step = 1
+
+[[rows]]
+key = "max_emails"
+kind = "number"
+section = "predict"
+order = 80
+advanced = true
+unit = "count"
+steps = [5, 10, 20, 50, 100, 200]
+
+[[rows]]
+key = "min_start"
+kind = "number"
+section = "predict"
+order = 90
+advanced = true
+unit = "count"
+step = 1

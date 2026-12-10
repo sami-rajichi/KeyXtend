@@ -1,0 +1,35 @@
+# The [kernel] rows of the Settings window (ADR-0063, design "Sections and rows"): Features and system.
+# Ranges stay in src/kernel/settings.rs and the log's levels; a step the check refuses is skipped.
+
+# One switch per feature; it writes through set_enabled, never as a value.
+[[rows]]
+key = "features"
+kind = "page"
+section = "system"
+order = 10
+opens = "features"
+
+[[rows]]
+key = "settings_folder"
+kind = "button"
+section = "system"
+order = 20
+action = "settings_folder"
+
+[[rows]]
+key = "log_level"
+kind = "choice"
+section = "system"
+order = 30
+advanced = true
+choices = ["error", "warn", "info", "debug", "trace"]
+style = "segments"
+
+[[rows]]
+key = "log_max_mb"
+kind = "number"
+section = "system"
+order = 40
+advanced = true
+unit = "mb"
+steps = [1, 2, 5, 10, 20, 50, 100]

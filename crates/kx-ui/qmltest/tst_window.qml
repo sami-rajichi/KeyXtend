@@ -65,6 +65,11 @@ Item {
             compare(hits.length, 1, id);
             return hits[0];
         }
+        // The board with the Settings key coming in a later version: the board dims it and gives it the later tip.
+        function laterBoard() {
+            const keys = Face.board.keys.map(k => k.id === "settings" ? Object.assign({}, k, { dim: true, tip: "tip.later" }) : k);
+            return Object.assign({}, Face.board, { keys: keys });
+        }
         // The one control a screen reader calls `name`, for the D-pad, which carries no id.
         function named(win, name) {
             const hits = buttons(win).filter(o => o.Accessible.name === name);
@@ -97,9 +102,9 @@ Item {
         }
 
         function test_dimmed_keys_announce_coming_in_a_later_version_and_others_their_state_tip() {
-            const win = make();
+            const win = make({}, { board: laterBoard() });
             const later = En.texts["tip.later"];
-            for (const k of Face.board.keys) {
+            for (const k of win.keyboard.board.keys) {
                 const tip = win.st.keys[k.id].tip;
                 compare(keyed(win, k.id).Accessible.description, k.dim ? later : tip ? En.texts[tip] : "", k.id);
             }
@@ -124,9 +129,9 @@ Item {
         }
 
         function test_a_click_sends_the_key_and_the_back_part_of_the_language_key() {
-            const win = make();
+            const win = make({}, { board: laterBoard() });
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             mouseClick(keyed(win, "c-0x0010"));
             const lang = keyed(win, "lang");
             mouseClick(lang, lang.width * 0.1, lang.height / 2);
@@ -145,13 +150,13 @@ Item {
             const win = make();
             const spy = createTemporaryObject(spyC, root, { target: win, signalName: "touched" });
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             mouseClick(keyed(win, "c-0x0010"));
             compare(spy.count, 1, "seen, so the tray menu closes");
             compare(win.keyboard.calls.filter(c => c.startsWith("letGo")), ["letGo c-0x0010"]);
-            mouseClick(keyed(win, "bar.theme"));
+            mouseClick(keyed(win, "bar.mode"));
             compare(spy.count, 2, "the top bar too");
-            verify(win.ui.calls.indexOf("stepTheme") >= 0, "and its button still works");
+            verify(win.ui.calls.indexOf("flipMode") >= 0, "and its button still works");
             win.visible = false;
         }
 
@@ -181,9 +186,9 @@ Item {
         }
 
         function test_a_dimmed_key_and_the_dpad_tip_say_their_name_then_why_they_are_dim() {
-            const win = make();
+            const win = make({}, { board: laterBoard() });
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             const tip = Board.tipOf(win);
             const said = [[keyed(win, "settings"), "key.settings", "tip.later"], [named(win, En.texts["key.dpad"]), "key.dpad", win.st.dpad.tip]];
             for (const [it, name, why] of said) {
@@ -201,7 +206,7 @@ Item {
             const keys = Object.assign({}, st.keys, { lang: Object.assign({}, st.keys.lang, { tip: "tip.one-lang" }) });
             const win = make({}, { state: Object.assign({}, st, { lang: lang, keys: keys }) });
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             const key = keyed(win, "lang");
             compare(key.Accessible.description, En.texts["tip.one-lang"]);
             mouseMove(key, key.width / 2, key.height / 2);
@@ -238,7 +243,7 @@ Item {
         function test_a_mouse_key_dimmed_by_its_state_sends_nothing_and_keeps_its_tip() {
             const win = make({}, { state: JSON.parse(JSON.stringify(Face.states.en)) });
             win.visible = true;
-            waitForRendering(win.contentItem);
+            verify(waitForPolish(win), "laid out");
             const taps = id => win.keyboard.calls.filter(c => c.indexOf("tap " + id) === 0).length;
             for (const id of ["rclick", "grab"]) {
                 const key = keyed(win, id);

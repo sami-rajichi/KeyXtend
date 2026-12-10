@@ -1,5 +1,6 @@
 //! The hub with fake ports and a fake face: settings, texts, notices, requests, face actions, the guard, the look, the
-//! sounds, the pointer overlay, the scroll pad, the chip lane, the panels, the selection strip, voice typing and Snip.
+//! sounds, the pointer overlay, the scroll pad, the chip lane, the panels, the selection strip, voice typing, Snip and
+//! the Settings window.
 
 #![allow(
     clippy::expect_used,
@@ -11,7 +12,10 @@ mod app;
 mod assist;
 #[path = "../shared/board.rs"]
 mod board;
+mod cap;
 mod clip;
+mod drawn;
+mod effects;
 mod face;
 mod fill;
 mod fonts;
@@ -23,8 +27,15 @@ mod look;
 mod memory;
 mod module;
 mod notices;
+#[path = "../shared/pages.rs"]
+mod pages;
+mod picks;
+mod ports;
+#[path = "../shared/rule.rs"]
+mod rule;
 mod scroll;
 mod sel;
+mod settings;
 mod snip;
 // Without `qt` the sound table is empty, so these tests would check no play.
 #[cfg(feature = "qt")]
@@ -38,15 +49,16 @@ mod voice;
 mod words;
 
 use kx_module_api::ports::{
-    FaceAction, FaceError, FaceReply, KeyboardFace, KeyboardFaceKey, Point, Rect, Screen,
+    FaceAction, FaceError, FaceReply, FaceShortcut, KeyboardFace, KeyboardFaceKey, Rect, Screen,
+    ShortcutId,
 };
-use kx_module_api::{ModuleId, Notice, ServiceKey, keys};
+use kx_module_api::{HostOs, ModuleId, Notice, ServiceKey, keys};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeReveal, FakeScreens, FakeSpeaker, FakeSystemLook,
-    FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
+    FakeSystemLook, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::host::FakeHost;
-use kx_ui::{Hub, MANIFEST, Request, UiPorts, Wake};
+use kx_ui::{Hub, MANIFEST, Request, Wake};
 use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -57,8 +69,12 @@ struct FakeFace {
     reply: Mutex<Option<Result<FaceReply, FaceError>>>,
     lang: Mutex<String>,
     state: Mutex<Option<String>>,
+    /// The shortcuts it lists, by id, in order.
+    known: Mutex<Vec<String>>,
     /// The page size each state read asked for, oldest first.
     rows: Mutex<Vec<usize>>,
+    /// Its layouts' languages, in the language key's order.
+    langs: Mutex<Vec<String>>,
 }
 
 impl FakeFace {
@@ -83,6 +99,18 @@ impl FakeFace {
     /// Answers `state_json` with `json` from now on.
     fn set_state(&self, json: String) {
         *self.state.lock().unwrap_or_else(PoisonError::into_inner) = Some(json);
+    }
+
+    /// Lists shortcuts `ids` from now on, named and drawn as the keyboard's layer does.
+    fn set_known(&self, ids: &[&str]) {
+        let ids = ids.iter().map(|&id| id.to_owned()).collect();
+        *self.known.lock().unwrap_or_else(PoisonError::into_inner) = ids;
+    }
+
+    /// Has layouts in languages `isos`, in order, from now on.
+    fn set_langs(&self, isos: &[&str]) {
+        let isos = isos.iter().map(|&iso| iso.to_owned()).collect();
+        *self.langs.lock().unwrap_or_else(PoisonError::into_inner) = isos;
     }
 
     /// The page size each state read asked for since the last call.
@@ -112,8 +140,25 @@ impl KeyboardFace for FakeFace {
             .clone()
     }
 
+    fn langs(&self) -> Vec<String> {
+        self.langs
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     fn row_px(&self) -> f64 {
         f64::from(board::row())
+    }
+
+    fn shortcuts(&self) -> Vec<FaceShortcut> {
+        let known = self.known.lock().unwrap_or_else(PoisonError::into_inner);
+        let listed = |id: &String| FaceShortcut {
+            id: ShortcutId::new(id).unwrap(),
+            name: format!("shortcut.{id}"),
+            icon: format!("shortcuts.{id}"),
+        };
+        known.iter().map(listed).collect()
     }
 
     fn act(&self, action: FaceAction) -> Result<FaceReply, FaceError> {
@@ -150,6 +195,8 @@ struct Rig {
     reveal: Arc<FakeReveal>,
     /// The hand's Esc, which a test presses.
     esc: Arc<FakeEscWatch>,
+    /// The apps open now, for Settings.
+    apps: Arc<FakeOpenApps>,
     /// Every wake the hub gave.
     wakes: Arc<Mutex<Vec<Wake>>>,
 }
@@ -184,63 +231,6 @@ fn main_screen() -> Screen {
 }
 
 impl Rig {
-    /// A hub over fresh fakes with a waker that records.
-    fn new() -> Self {
-        let guard = Arc::new(FakeWindowGuard::new(0));
-        let screens = Arc::new(FakeScreens::new(vec![main_screen()], Point { x: 5, y: 6 }));
-        let look = Arc::new(FakeSystemLook::new());
-        let backdrop = Arc::new(FakeBackdrop::new());
-        let tray = Arc::new(FakeTray::new(TRAY_PX));
-        let memory = Arc::new(FakeMemory::new());
-        let speaker = Arc::new(FakeSpeaker::new());
-        let reveal = Arc::new(FakeReveal::new());
-        let esc = Arc::new(FakeEscWatch::new());
-        let ports = UiPorts {
-            guard: guard.clone(),
-            screens: screens.clone(),
-            look: look.clone(),
-            backdrop: backdrop.clone(),
-            tray: tray.clone(),
-            memory: memory.clone(),
-            speaker: speaker.clone(),
-            reveal: reveal.clone(),
-            esc: esc.clone(),
-        };
-        let (hub, requests) = Hub::new(ports).expect("the hub starts");
-        let wakes = Arc::new(Mutex::new(Vec::new()));
-        let seen = Arc::clone(&wakes);
-        hub.set_waker(Box::new(move |w| seen.lock().unwrap().push(w)));
-        Self {
-            hub,
-            requests,
-            guard,
-            screens,
-            look,
-            backdrop,
-            tray,
-            memory,
-            speaker,
-            reveal,
-            esc,
-            wakes,
-        }
-    }
-
-    /// The rig's fakes as ports for another hub.
-    fn ports(&self) -> UiPorts {
-        UiPorts {
-            guard: self.guard.clone(),
-            screens: self.screens.clone(),
-            look: self.look.clone(),
-            backdrop: self.backdrop.clone(),
-            tray: self.tray.clone(),
-            memory: self.memory.clone(),
-            speaker: self.speaker.clone(),
-            reveal: self.reveal.clone(),
-            esc: self.esc.clone(),
-        }
-    }
-
     /// The wakes so far, which it forgets.
     fn wakes(&self) -> Vec<Wake> {
         std::mem::take(&mut *self.wakes.lock().unwrap())
@@ -254,7 +244,12 @@ impl Rig {
 
     /// A rig with a fake face attached, and the host behind its settings handle.
     fn with_face() -> (Self, Arc<FakeFace>, FakeHost) {
-        let rig = Self::new();
+        Self::with_face_on(HostOs::Windows)
+    }
+
+    /// The same on system `os`.
+    fn with_face_on(os: HostOs) -> (Self, Arc<FakeFace>, FakeHost) {
+        let rig = Self::on(os);
         let face = Arc::new(FakeFace::default());
         let mut host = FakeHost::new(&MANIFEST);
         rig.attach(Arc::clone(&face), &mut host);

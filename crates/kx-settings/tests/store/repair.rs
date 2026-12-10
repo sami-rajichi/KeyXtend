@@ -1,8 +1,6 @@
 //! Repair bounds: unknown keys are set aside first, and a notice names a bounded number of short keys.
 
-use crate::spec::{
-    DEFAULTS, HOLD, defaults_with, open, reset, reset_count, reset_more, table, with_file,
-};
+use crate::spec::{HOLD, defaults_with, open, reset, reset_count, reset_more, with_file};
 use kx_settings::{MAX_KEY_CHARS, MAX_NAMED_KEYS};
 
 /// Unknown keys in the long tests: five more than one notice names.
@@ -90,11 +88,11 @@ fn a_section_of_only_over_long_keys_counts_them_and_names_none() {
 }
 
 #[test]
-fn a_bad_version_names_at_most_the_limit_and_counts_the_rest() {
-    let text = format!("[hold]\nversion = \"3\"\n{}", typos(TYPOS));
+fn a_malformed_version_keeps_good_values_and_names_at_most_the_limit() {
+    let text = format!("[hold]\nversion = \"3\"\nmax_ms = 900\n{}", typos(TYPOS));
     let (_dir, files) = with_file("manyversion", &text);
     let (store, report) = open(&files);
-    assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)));
+    assert_eq!(store.get(HOLD), Some(&defaults_with("max_ms = 900")));
     let notice = reset_more(&named(MAX_NAMED_KEYS), TYPOS - MAX_NAMED_KEYS);
     assert_eq!(report.notices, vec![notice]);
 }

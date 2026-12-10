@@ -6,6 +6,7 @@
 
 mod actor;
 mod chips;
+mod langs;
 mod link;
 mod manifest;
 mod module;
@@ -18,5 +19,5 @@ pub use manifest::{ID, MANIFEST};
 pub use module::SelectionModule;
 pub use settings::{
     CARET_S, CONSENT_S, EDIT_MS, LOOKS_PER_S, READ_MS, SETTLE_MS, SPEC, SelSettings,
-    TRANSLATE_CHARS, TRANSLATE_OK_KEY,
+    TRANSLATE_CHARS, TRANSLATE_OK_KEY, TRANSLATE_TO_KEY,
 };

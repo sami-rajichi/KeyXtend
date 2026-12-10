@@ -51,9 +51,12 @@ impl Run {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settings::{GUARD_TRIES, UiSettings};
+    use crate::settings::{GUARD_TRIES, LIFT_MAX, LIFT_WINDOW_S, UiSettings};
+    use kx_module_api::{Mono, US_PER_S};
+    use kx_platform::ui::LiftCap;
     use proptest::collection::vec;
     use proptest::prelude::*;
+    use std::time::Duration;
 
     #[test]
     fn the_guard_tries_again_only_while_no_window_shows() {
@@ -124,6 +127,72 @@ mod tests {
                 }
                 run.settle(attempt, again);
                 since = if again { attempt } else { 0 };
+            }
+        }
+    }
+
+    /// Lift times, in µs from the first: mostly bursts, now and then a gap past the longest window.
+    fn lift_times() -> impl Strategy<Value = Vec<Mono>> {
+        let second = u64::from(US_PER_S);
+        let longest = second * u64::from(*LIFT_WINDOW_S.end());
+        let gap = prop_oneof![8 => 0..second / 10, 1 => 0..=2 * longest];
+        vec(gap, 0..600).prop_map(|gaps| {
+            let mut at = 0;
+            let mut step = |gap| {
+                at += gap;
+                Mono::from_us(at)
+            };
+            gaps.into_iter().map(&mut step).collect()
+        })
+    }
+
+    /// The most of `lifted`, front first, that lie within one `window`.
+    fn most_in_a_window(lifted: &[Mono], window: Duration) -> usize {
+        let from = |i: usize| {
+            lifted[i..]
+                .iter()
+                .take_while(move |t| t.saturating_since(lifted[i]) < window)
+        };
+        (0..lifted.len())
+            .map(|i| from(i).count())
+            .max()
+            .unwrap_or_default()
+    }
+
+    /// True when `cap`, which refused a lift at `at` with `left` to wait, still refuses a tick before that and lets
+    /// the lift through then; it tries on copies, so `cap` stays as it was.
+    fn ends_as_told(cap: &LiftCap, at: Mono, left: Duration) -> bool {
+        let tick = Duration::from_micros(1);
+        let (mut early, mut on_time) = (cap.clone(), cap.clone());
+        let before = early.allow(at.saturating_add(left.saturating_sub(tick)));
+        before.is_err() && on_time.allow(at.saturating_add(left)).is_ok()
+    }
+
+    proptest! {
+        /// The lift-back cap over every allowed `[ui] lift_max` and `lift_window_s`.
+        #[test]
+        fn guard_cap_never_lifts_more_than_lift_max_in_any_window_and_refuses_no_more(
+            max in LIFT_MAX,
+            secs in LIFT_WINDOW_S,
+            times in lift_times(),
+        ) {
+            let window = Duration::from_secs(u64::from(secs));
+            let most = usize::try_from(max).unwrap();
+            let mut cap = LiftCap::default();
+            cap.set(max, window);
+            let mut passed = Vec::with_capacity(times.len());
+            for &at in &times {
+                let refused = cap.allow(at).err();
+                let told = refused.is_none_or(|p| ends_as_told(&cap, at, p.left));
+                prop_assert!(told, "a refusal at {:?} says when its pause ends", at);
+                passed.push(refused.is_none());
+            }
+            let lifted: Vec<Mono> = times.iter().zip(&passed).filter(|p| *p.1).map(|p| *p.0).collect();
+            prop_assert!(most_in_a_window(&lifted, window) <= most, "more than {} in a window", most);
+            prop_assert!(passed.iter().take(most).all(|&p| p), "the first lifts pass");
+            for (i, pair) in times.windows(2).enumerate() {
+                let quiet = pair[1].saturating_since(pair[0]) >= window;
+                prop_assert!(!quiet || passed[i + 1], "a lift a window after the last passes");
             }
         }
     }

@@ -2,6 +2,7 @@
 import QtQuick
 import QtTest
 import "../qml"
+import "board.js" as Board
 import "fixtures/face.js" as Face
 import "fixtures/ui-en.js" as En
 import "fixtures/assets.js" as Assets
@@ -21,6 +22,7 @@ Item {
         uid: (group, id) => group + "." + id,
         dpad: id => En.texts["dpad." + id],
         space: parts => parts.join(" · "),
+        spaceView: Board.spaceViewOf(En),
         noteTip: (name, note) => name + "\n" + note
     })
 

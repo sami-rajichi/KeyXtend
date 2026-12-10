@@ -14,6 +14,7 @@ Loader {
         lk: tips.win.lk
         res: tips.win.res
         ms: tips.win.cfg.tipMs
+        shows: tips.win.cfg.tips
         lift: t => tips.win.keyboard.liftAlone(t)
     }
 }

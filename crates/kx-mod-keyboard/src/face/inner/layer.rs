@@ -7,8 +7,9 @@ use crate::layer::Layer;
 use crate::run::Ports;
 use crate::settings::KeyboardSettings;
 use crate::spec::BoardSpec;
-use crate::view::{BoardView, board_view, with_layer};
-use kx_module_api::ports::{FaceReply, ShortcutId, ShortcutInfo};
+use crate::view::{BoardView, SHORTCUT_ICON_PREFIX, SHORTCUT_NAME_PREFIX, board_view, with_layer};
+use kx_module_api::HostOs;
+use kx_module_api::ports::{FaceReply, FaceShortcut, ShortcutId, ShortcutInfo};
 use std::collections::HashSet;
 
 /// A hidden layer over the pages of `settings` that the shortcuts of `ports` know, and what they know.
@@ -23,11 +24,30 @@ pub(super) fn hidden(
 }
 
 impl Inner {
-    /// Takes the pages of `settings` and what the shortcuts of `ports` know; a shown layer stays, on a page in range.
+    /// Takes the pages of `settings` and what the shortcuts of `ports` know; a shown layer stays, on a page in range,
+    /// unless the side block goes, taking the Shortcuts key with it.
     pub(super) fn relayer(&mut self, ports: &Ports, settings: &KeyboardSettings) {
         self.known = ports.shortcuts.known();
         self.layer
             .renew(&settings.shortcut_pages, &ids(&self.known));
+        if !settings.side && self.layer.shown() {
+            self.layer.toggle();
+        }
+    }
+
+    /// True while the side block shows.
+    pub(in crate::face) fn side(&self) -> bool {
+        self.settings.side
+    }
+
+    /// The shortcuts the platform knows, in its order, by the layer's name and icon keys.
+    pub(in crate::face) fn shortcuts(&self) -> Vec<FaceShortcut> {
+        let named = |k: &ShortcutInfo| FaceShortcut {
+            id: k.id.clone(),
+            name: format!("{SHORTCUT_NAME_PREFIX}{}", k.id.as_str()),
+            icon: format!("{SHORTCUT_ICON_PREFIX}{}", k.id.as_str()),
+        };
+        self.known.iter().map(named).collect()
     }
 
     /// Shows or hides the layer; false, changing nothing, when it has nothing to show. Showing it hides the pad, so a
@@ -62,9 +82,9 @@ impl Inner {
         self.layer.cells().iter().any(|c| c.key.id() == id)
     }
 
-    /// The board at its size now, with the layer's keys while it shows.
-    pub(in crate::face) fn board(&self, spec: &BoardSpec) -> BoardView {
-        let mut view = board_view(spec, &self.settings, self.sizer.size());
+    /// The board at its size now on `host`, with the layer's keys while it shows.
+    pub(in crate::face) fn board(&self, spec: &BoardSpec, host: HostOs) -> BoardView {
+        let mut view = board_view(spec, &self.settings, self.sizer.size(), host);
         with_layer(&mut view, spec, &self.layer, &self.known);
         view
     }

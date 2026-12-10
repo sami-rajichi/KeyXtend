@@ -1,4 +1,4 @@
-//! The card's warning on the bar (ruling 11): while a dictation whose service carries it listens, the bar shows it and
+//! The card's warning on the bar: while a dictation whose service carries it listens, the bar shows it and
 //! the flow notes it seen once; nothing waits on it, and a service without one shows none.
 
 use super::*;

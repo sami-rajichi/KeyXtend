@@ -52,6 +52,16 @@ fn arabic_finds_past_the_alef_forms_harakat_and_tatweel() {
 }
 
 #[test]
+fn a_joiner_in_the_query_or_the_copy_does_not_stop_a_match_and_the_copy_keeps_it() {
+    // Persian "the books", written with ZWNJ before its plural ending, and the same word typed without it.
+    let (joined, plain) = ("کتاب\u{200c}ها", "کتابها");
+    assert!(finds(plain, joined) && finds(joined, plain));
+    assert!(finds("\u{1f468}\u{1f469}", "\u{1f468}\u{200d}\u{1f469}"));
+    let copy = copied(joined, &now());
+    assert_eq!(copy.title.expose(), joined, "the row shows the joiner");
+}
+
+#[test]
 fn a_pasted_query_with_line_breaks_matches_as_one_line() {
     assert!(finds("hello\r\n\n world", "hello world"));
     assert!(finds("hello world", "hello\n\n\tworld"));

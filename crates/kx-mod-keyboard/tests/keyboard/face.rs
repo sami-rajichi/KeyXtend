@@ -2,6 +2,7 @@
 
 use crate::host::{GOLDEN, id};
 use crate::rig::{Rig, STATE};
+use kx_mod_keyboard::{BoardSpec, Role};
 use kx_module_api::ports::{FaceAction, FaceError, FaceReply, InjectError, Scan, TextRoute};
 use kx_module_api::{Redacted, keys};
 use kx_platform_fake::Stroke;
@@ -19,12 +20,16 @@ fn a_click_types_and_redraws_the_state() {
     assert_eq!(r.fakes.injector.strokes(), [text("q")]);
 }
 
+/// No shipped key comes later now, so a board copy marks Quick-fill as one, as `view/tests/board.rs` does.
 #[test]
 fn a_key_from_a_later_version_does_nothing() {
-    let r = Rig::new(&GOLDEN, None);
-    assert_eq!(r.tap("settings"), Ok(FaceReply::default()));
+    let mut r = Rig::new(&GOLDEN, None);
+    let mut spec = BoardSpec::shipped().unwrap();
+    spec.side.iter_mut().find(|k| k.id == "fill").unwrap().role = Role::Later;
+    r.reface(spec);
+    assert_eq!(r.tap("fill"), Ok(FaceReply::default()));
     assert!(r.fakes.injector.strokes().is_empty());
-    assert_eq!(r.state()["keys"]["settings"]["paint"]["fill"], "dim");
+    assert_eq!(r.state()["keys"]["fill"]["paint"]["fill"], "dim");
 }
 
 #[test]

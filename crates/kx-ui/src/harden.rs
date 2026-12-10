@@ -7,9 +7,17 @@ use crate::settings::UiSettings;
 pub const QT_PREFIXES: [&str; 4] = ["QT_", "QML", "QSG_", "QV4_"];
 
 /// The scene graph variables the app sets after the clear (ADR-0021): every window draws on the GUI thread, as one
-/// shared device needs, and without a depth buffer.
-pub const DRAW_VARS: [(&str, &str); 2] =
-    [("QSG_RENDER_LOOP", "basic"), ("QSG_NO_DEPTH_BUFFER", "1")];
+/// shared device needs, and without a depth buffer. Distance-field text (`LongLabel.qml`) gets grey edges as curve text
+/// has, where Qt's default drew colour fringes in our see-through windows.
+pub const DRAW_VARS: [(&str, &str); 3] = [
+    ("QSG_RENDER_LOOP", "basic"),
+    ("QSG_NO_DEPTH_BUFFER", "1"),
+    ("QSG_DISTANCEFIELD_ANTIALIASING", "gray"),
+];
+
+/// The JS engine variable the app sets after the clear: each garbage collection runs whole, as Qt 6.11.2's
+/// step-by-step ones can free a new window's children while Qt makes it (ADR-0071).
+pub const GC_VARS: [(&str, &str); 1] = [("QV4_GC_TIMELIMIT", "0")];
 
 /// How many frames may wait to show, read as Qt's Direct3D device is made (`[ui] frame_latency`).
 pub const LATENCY_VAR: &str = "QT_D3D_MAX_FRAME_LATENCY";

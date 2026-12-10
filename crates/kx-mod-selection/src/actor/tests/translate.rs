@@ -8,17 +8,18 @@ use toml::Value;
 
 use super::rig::Rig;
 use super::spots::sel;
-use crate::settings::TRANSLATE_OK_KEY;
+use crate::settings::{TRANSLATE_OK_KEY, TRANSLATE_TO_KEY};
 
 /// The site's page for `text`, already encoded, in `to`.
 fn page(to: &str, text: &str) -> String {
     format!("https://translate.google.com/?sl=auto&tl={to}&text={text}&op=translate")
 }
 
-/// A rig whose user already said yes to Translate, with `setup` after.
+/// A rig whose user already chose French and said yes to Translate, with `setup` after.
 fn agreed(setup: impl FnOnce(&mut FakeHost)) -> Rig {
     Rig::build(|h| {
         h.put(TRANSLATE_OK_KEY, Value::Boolean(true));
+        h.put(TRANSLATE_TO_KEY, Value::String("fr".into()));
         setup(h);
     })
 }
@@ -34,7 +35,7 @@ fn translate(rig: &mut Rig, text: &str) -> Vec<String> {
 }
 
 #[test]
-fn translate_reads_once_at_the_click_and_opens_the_sites_page_in_the_system_language() {
+fn translate_reads_once_at_the_click_and_opens_the_sites_page_in_the_language_chosen() {
     let mut rig = agreed(|_| {});
     let links = translate(&mut rig, "hello world");
     assert_eq!(links, [page("fr", "hello%20world")]);
@@ -53,9 +54,11 @@ fn translate_reads_once_at_the_click_and_opens_the_sites_page_in_the_system_lang
 }
 
 #[test]
-fn a_set_target_wins_over_the_system_language() {
-    let mut rig = agreed(|h| h.put("translate_to", Value::String("ar".into())));
+fn a_target_opens_in_the_sites_own_code_for_it() {
+    let mut rig = agreed(|h| h.put(TRANSLATE_TO_KEY, Value::String("ar".into())));
     assert_eq!(translate(&mut rig, "hello"), [page("ar", "hello")]);
+    let mut rig = agreed(|h| h.put(TRANSLATE_TO_KEY, Value::String("zh".into())));
+    assert_eq!(translate(&mut rig, "hello"), [page("zh-CN", "hello")]);
 }
 
 #[test]

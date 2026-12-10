@@ -10,6 +10,7 @@ use keyxtend::hidden::Run;
 use kx_kernel::KernelError;
 use kx_mod_keyboard::view::FILL_OFF_TIP;
 use kx_mod_vault::store::Store;
+use kx_module_api::HostOs;
 use kx_module_api::ModuleState::{Active, Stopped};
 use kx_module_api::ports::{
     EntryKind, FaceAction, FillAsk, FillButton, FillFilter, FillLive, FillOpen, FillPanel,
@@ -122,7 +123,7 @@ fn quit(boot: Boot) {
         heard,
         ..
     } = boot;
-    let thread = drain::spawn(kernel, Arc::clone(&hub), requests, None).unwrap();
+    let thread = drain::spawn(kernel, Arc::clone(&hub), requests, None, None).unwrap();
     assert!(drain::stop(&hub, thread));
     drop(heard);
 }
@@ -187,7 +188,7 @@ fn a_hidden_run_keeps_quick_fill_off_with_its_note_and_writes_nothing() {
         matches!(on, Err(KernelError::KeptOff(off)) if off == id),
         "{on:?}"
     );
-    let en = I18n::new(kx_ui::find("en").unwrap());
+    let en = I18n::new(kx_ui::find("en").unwrap(), HostOs::Windows);
     let banner = en.notice(&run.banner().unwrap());
     let shown = boot.hub.take_notices();
     assert!(shown.iter().any(|n| n.text == banner), "{shown:?}");

@@ -24,6 +24,7 @@ static PREDICT: Manifest = Manifest {
     provides: &[],
     capabilities: &[ReadFocusedText, SecretStore, InjectInput],
     settings: None,
+    essential: false,
 };
 
 /// What the one box holds before its cursor ("I am here").

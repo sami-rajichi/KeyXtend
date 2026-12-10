@@ -1,9 +1,10 @@
 //! The clipboard panel's picture provider on the app's engine (`cpp/clips.h`): `image://clip/<round>/<id>` draws a
 //! row's thumbnail and `image://clip/<round>/preview` the preview image, copied from the hub's kept view of that round
-//! only. Debug builds can read what it serves, for tests.
+//! only; Settings' `image://apps/<round>/<place>` draws an open app's icon the same way. Debug builds can read what the
+//! clipboard's serves, for tests.
 
 use super::installed;
-use crate::hub::PICTURES;
+use crate::hub::{APP_ICONS, PICTURES};
 use cxx_qt_lib::QQmlApplicationEngine;
 use std::pin::Pin;
 
@@ -50,6 +51,23 @@ fn fetch(id: &str, width: &mut u32, height: &mut u32) -> Vec<u8> {
 /// QML.
 pub fn serve_clips(engine: Pin<&mut QQmlApplicationEngine>) {
     ffi::serve_clips(engine, PICTURES, fetch);
+}
+
+/// Copies the open app's icon `id`, `<round>/<place>`, from the installed hub's last fetch and sets its size; nothing,
+/// at size 0, when there is none.
+fn fetch_app(id: &str, width: &mut u32, height: &mut u32) -> Vec<u8> {
+    let Some(pixels) = installed().and_then(|hub| hub.settings_app_icon(id)) else {
+        return Vec::new();
+    };
+    *width = pixels.width();
+    *height = pixels.height();
+    pixels.rgba().expose().to_vec()
+}
+
+/// Registers the Settings window's open-app icon provider, `image://apps/<round>/<place>`, on `engine`, through the
+/// same picture provider; call it on the Qt GUI thread before the engine loads QML.
+pub fn serve_app_icons(engine: Pin<&mut QQmlApplicationEngine>) {
+    ffi::serve_clips(engine, APP_ICONS, fetch_app);
 }
 
 /// What the provider serves for `id`, `<round>/<row id>` or `<round>/preview`, as RGBA8 bytes row by row, with its

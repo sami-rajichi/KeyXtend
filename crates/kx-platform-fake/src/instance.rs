@@ -8,6 +8,7 @@ use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, ThreadId};
+use std::time::Duration;
 
 /// Hears the commands a later copy sends.
 type OnCommand = Box<dyn Fn(Command) + Send>;
@@ -30,6 +31,11 @@ struct Session {
     waiting: usize,
     sent: Vec<Command>,
     listen_error: Option<UiError>,
+    /// The holder took Quit and stopped listening, as the adapter's copy shows its ending window.
+    ending: bool,
+    /// How many stuck copies a later copy ended, and whether an end leaves the session held until the claim drops.
+    ends: usize,
+    end_lingers: bool,
 }
 
 /// The session, and its signal: hearing stopped, or a claim drop began to wait for it.
@@ -59,6 +65,17 @@ impl FakeInstance {
     #[must_use]
     pub fn sent(&self) -> Vec<Command> {
         lock(&self.0.session).sent.clone()
+    }
+
+    /// How many times a later copy ended a stuck one.
+    #[must_use]
+    pub fn ends(&self) -> usize {
+        lock(&self.0.session).ends
+    }
+
+    /// Makes a later end leave the session held until the ended claim drops, as Windows may free it late.
+    pub fn set_end_lingers(&self, on: bool) {
+        lock(&self.0.session).end_lingers = on;
     }
 }
 
@@ -96,6 +113,20 @@ impl Instance for FakeInstance {
         if session.hearing.is_none() {
             session.hearing = Some(thread::current().id());
             hear(&self.0, session);
+        }
+        Ok(())
+    }
+
+    /// Ends the holder only once it took Quit, freeing the session at once unless an end lingers; it never waits.
+    fn end_stuck(&self, _wait: Duration) -> Result<(), UiError> {
+        let mut session = lock(&self.0.session);
+        if session.holder.is_none() || !session.ending {
+            return Err(UiError::NoWindow);
+        }
+        session.ends += 1;
+        if !session.end_lingers {
+            session.holder = None;
+            session.ending = false;
         }
         Ok(())
     }
@@ -143,11 +174,23 @@ impl Claim for FakeClaim {
         drop(earlier);
         Ok(())
     }
+
+    /// Closes the fake window as a drop does, keeping the session, and marks the copy as ending.
+    fn deafen(&mut self) {
+        let mut session = self.settled();
+        if session.holder != Some(self.id) {
+            return;
+        }
+        session.ending = true;
+        let gone = deaf(&mut session);
+        drop(session);
+        drop(gone);
+    }
 }
 
-impl Drop for FakeClaim {
-    /// Waits while another thread hears a command, as the adapter joins its listener thread.
-    fn drop(&mut self) {
+impl FakeClaim {
+    /// The session once no other thread hears a command, as the adapter joins its listener thread.
+    fn settled(&self) -> MutexGuard<'_, Session> {
         let me = thread::current().id();
         let mut session = lock(&self.shared.session);
         let must_wait = session.hearing.is_some_and(|t| t != me);
@@ -162,13 +205,27 @@ impl Drop for FakeClaim {
         if must_wait {
             session.waiting -= 1;
         }
+        session
+    }
+}
+
+/// Stops `session` listening and gives back its listener, which the caller drops outside the lock.
+fn deaf(session: &mut Session) -> Option<OnCommand> {
+    session.listening = false;
+    session.queue.clear();
+    session.listener.take()
+}
+
+impl Drop for FakeClaim {
+    /// Waits while another thread hears a command, then frees the session.
+    fn drop(&mut self) {
+        let mut session = self.settled();
         if session.holder != Some(self.id) {
             return;
         }
         session.holder = None;
-        session.listening = false;
-        session.queue.clear();
-        let gone = session.listener.take();
+        session.ending = false;
+        let gone = deaf(&mut session);
         drop(session);
         drop(gone);
     }

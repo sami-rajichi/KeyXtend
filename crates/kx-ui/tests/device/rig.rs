@@ -2,13 +2,14 @@
 
 use crate::face::Face;
 use crate::logs::Lines;
-use crate::{board, checks, left, rebuild};
+use crate::{board, checks, give, lang, left, rebuild};
 use cxx::UniquePtr;
 use cxx_qt_lib::{QByteArray, QGuiApplication, QQmlApplicationEngine, QUrl};
+use kx_module_api::HostOs;
 use kx_module_api::ports::{BASE_DPI, Point, Rect, Screen};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeReveal, FakeScreens, FakeSpeaker, FakeSystemLook,
-    FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
+    FakeSystemLook, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::host::FakeHost;
 use kx_ui::{Hub, MANIFEST, Pick, Shell, UiPorts, UiSettings};
@@ -55,6 +56,8 @@ pub(crate) const GONE: u32 = 99;
 pub(crate) const FIRST: u32 = 0;
 /// How many ticks a step may take, as `tryVerify` waits in the Qt Quick tests.
 pub(crate) const TICKS: usize = 250;
+/// Ticks a step runs to see that nothing happened meanwhile: many frames long.
+pub(crate) const QUIET: usize = 10;
 /// The rebuilds the loss and failure steps take: two tries for the first, one for each other.
 const REBUILDS: u32 = 7;
 /// The wait before the next try at a device, many ticks long, so Qt's loop must run through it.
@@ -117,17 +120,16 @@ impl Rig {
             speaker: Arc::new(FakeSpeaker::new()),
             reveal: Arc::new(FakeReveal::new()),
             esc: Arc::new(FakeEscWatch::new()),
+            apps: Arc::new(FakeOpenApps::default()),
         };
-        let (hub, _requests) = Hub::new(ports).map_err(|e| e.to_string())?;
-        let face = Arc::new(Face::new(f64::from(board::row()))?);
-        let host = FakeHost::new(&MANIFEST);
+        let (hub, _requests) = Hub::new(ports, HostOs::Windows).map_err(|e| e.to_string())?;
         let mut rig = Self {
             hub,
-            face,
+            face: Arc::new(Face::new(f64::from(board::row()))?),
             guard,
             tray,
             memory,
-            host,
+            host: FakeHost::new(&MANIFEST),
             lines,
         };
         let s = UiSettings::from_defaults().map_err(|e| e.to_string())?;
@@ -212,13 +214,19 @@ pub(crate) fn ticks(app: &mut UniquePtr<QGuiApplication>, n: usize) {
     }
 }
 
+/// `n` ticks of `TICK_MS` in ms, for a setting a step sizes in ticks; the loop's ticks may end up to one tick sooner.
+pub(crate) fn ticks_ms(n: usize) -> u64 {
+    u64::try_from(n).map_or(u64::MAX, |n| n.saturating_mul(u64::from(TICK_MS)))
+}
+
 /// Starts Qt as the app does, then checks the shared device, a theme picked through the wake, a window hiding before
-/// it draws one, the losses, a window that cannot draw, the fonts, losses past the most, sharing turned off, the
-/// fallback and the End.
+/// it draws one, a new language under `auto` and under a set one, a used latch's wake and the clipboard panel's close
+/// over a bus heard for those two only, the losses, a window that cannot draw, the fonts, losses past the most,
+/// sharing turned off, the fallback and the End.
 pub(crate) fn run() -> Outcome {
     let lines = Lines::install().ok_or("a log capture was set already")?;
-    if !kx_ui::pin_drawing() || !kx_ui::pin_adapter(GONE) {
-        return Err("the drawing variables or the adapter were not set".into());
+    if !kx_ui::pin_drawing() || !kx_ui::pin_gc() || !kx_ui::pin_adapter(GONE) {
+        return Err("a drawing, garbage collection or adapter variable was not set".into());
     }
     let mut rig = Rig::new(lines)?;
     if !kx_ui::install(rig.hub.clone()) {
@@ -233,6 +241,8 @@ pub(crate) fn run() -> Outcome {
     checks::shared(&mut app, &shell, &rig)?;
     checks::relooked(&mut app, &mut rig)?;
     checks::hid(&mut app, &mut rig)?;
+    lang::relanged(&mut app, &mut rig)?;
+    give::heard(&mut app, &mut rig)?;
     let kept = rebuild::once(&mut app, &mut shell, &rig, &mut tick)?;
     left::away(&mut app, &mut shell, &rig)?;
     left::minimised(&mut app, &mut shell, &rig)?;

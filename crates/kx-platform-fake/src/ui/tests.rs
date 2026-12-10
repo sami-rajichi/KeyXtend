@@ -11,6 +11,10 @@ const OUTLINE: &str = "KeyXtend outline";
 const LIST: &str = "KeyXtend list";
 /// The frozen screens, which go under our other windows.
 const SCREEN: &str = "KeyXtend frozen screen";
+/// A lift-back cap: this many lifts within `WINDOW`.
+const LIFTS: u32 = 7;
+/// The window the cap counts its lifts in.
+const WINDOW: std::time::Duration = std::time::Duration::from_secs(9);
 
 fn area() -> Screen {
     let rect = Rect {
@@ -49,10 +53,9 @@ fn the_guard_records_every_call_in_order() {
     assert_eq!(fake.lay_under(OUTLINE, TITLE), Ok(()));
     assert_eq!(fake.lay_low(SCREEN), Ok(()));
     assert_eq!(fake.mark_pages(LIST), Ok(()));
-    let first = fake.remember();
-    let second = fake.remember();
-    assert_ne!(first, second);
-    fake.give_back(first);
+    fake.give_back(Some(TOP));
+    fake.give_back(None);
+    fake.cap_lifts(LIFTS, WINDOW);
     let want = [
         GuardCall::GuardOwn(vec![TITLE.into()], Some(TOP.into())),
         GuardCall::Shape(TITLE.into(), rects.to_vec()),
@@ -62,9 +65,9 @@ fn the_guard_records_every_call_in_order() {
         GuardCall::LayUnder(OUTLINE.into(), TITLE.into()),
         GuardCall::LayLow(SCREEN.into()),
         GuardCall::MarkPages(LIST.into()),
-        GuardCall::Remember(first),
-        GuardCall::Remember(second),
-        GuardCall::GiveBack(first),
+        GuardCall::GiveBack(Some(TOP.into()), None),
+        GuardCall::GiveBack(None, None),
+        GuardCall::CapLifts(LIFTS, WINDOW),
     ];
     assert_eq!(fake.calls(), want);
 }
@@ -228,7 +231,34 @@ fn a_backdrop_is_recorded_or_refused() {
 }
 
 #[test]
-fn a_focus_token_is_opaque() {
+fn a_give_back_goes_to_the_last_front_window_as_it_is_then() {
     let fake = FakeWindowGuard::new(0);
-    assert_eq!(fake.remember(), FocusToken::new(1));
+    let (mail, notes) = (FocusToken::new(7), FocusToken::new(9));
+    fake.set_last_front(Some(mail));
+    fake.set_last_front(Some(notes));
+    fake.give_back(None);
+    fake.set_last_front(None);
+    fake.give_back(Some(TITLE));
+    let want = [
+        GuardCall::GiveBack(None, Some(notes)),
+        GuardCall::GiveBack(Some(TITLE.into()), None),
+    ];
+    assert_eq!(fake.calls(), want, "never a window that closed meanwhile");
+}
+
+#[test]
+fn the_last_front_window_is_the_one_the_test_set_and_each_ask_is_recorded() {
+    let fake = FakeWindowGuard::new(0);
+    assert_eq!(fake.last_front(), None, "none by default");
+    let app = FocusToken::new(42);
+    fake.set_last_front(Some(app));
+    assert_eq!(fake.last_front(), Some(app));
+    fake.set_last_front(None);
+    assert_eq!(fake.last_front(), None, "that window is gone");
+    let want = [
+        GuardCall::LastFront(None),
+        GuardCall::LastFront(Some(app)),
+        GuardCall::LastFront(None),
+    ];
+    assert_eq!(fake.calls(), want);
 }

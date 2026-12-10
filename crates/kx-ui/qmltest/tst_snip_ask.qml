@@ -32,12 +32,12 @@ Item {
             const win = createTemporaryObject(winC, root);
             const aims = [];
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: win, aim: () => aims.push(true)
+                snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, tag || "en"), win: win, aim: () => aims.push(true)
             });
             snip.page = Kit.view(name, more);
             const q = app.ask.question;
             tryVerify(() => q.visible, 2000, "the question shows");
-            waitForRendering(q.contentItem);
+            verify(waitForPolish(q), "laid out");
             return { snip: snip, app: app, q: q, item: q.contentItem, aims: aims };
         }
         // The centre of window `w` or rect `r`.

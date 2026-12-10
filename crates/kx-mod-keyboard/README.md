@@ -47,7 +47,8 @@ The keyboard module: the board the user clicks, its size and its place on the sc
 | `voice` | Asks the voice module to start or stop a dictation (the Dictation key, `mic`); see "Voice typing on the bus". |
 | `snip` | Asks the snip module to start or end a capture (the Snip key, `snip`); see "Snip on the bus". |
 | `shortcut`, `next` | A shortcut, or the Next page key; only the layer's generated keys have them, and the file may not use them. |
-| `later` | Nothing: the Settings key comes in a later version and is drawn dimmed. |
+| `settings` | Asks the ui to open the Settings window, or bring it forward (the gear key, `settings`); see "Settings on the bus". |
+| `later` | Nothing: a key that comes in a later version, drawn dimmed; no shipped key has it now. |
 
 ## Geometry, size and place
 
@@ -82,13 +83,13 @@ The keyboard module: the board the user clicks, its size and its place on the sc
 
 ## The face
 
-`Face` is the `KeyboardFace` service the UI draws. The UI calls it from one thread, which also runs the relabel timer, so `Layouts::refresh` is only ever called from there. The module keeps its face across a settings restart, so the latches survive; `Face::renew` takes the new settings (`Typing::update`, `Sizer`, `Placer`) and drops a held key, ending its burst. A held key's times come from the kernel's clock (`Ports::clock`), so tests move a fake clock and never sleep.
+`Face` is the `KeyboardFace` service the UI draws. The UI calls it from one thread, which also runs the relabel timer, so `Layouts::refresh` is only ever called from there. The module keeps its face across a settings restart, so the latches survive; `Face::renew` takes the new settings (`Typing::update`, `Sizer`, `Placer`) and drops a held key, ending its burst. A held key's times come from the kernel's clock (`Ports::clock`), so tests move a fake clock and never sleep. `shortcuts()` lists the shortcuts the layer knows, in its order, each with its `shortcut.<id>` name and `shortcuts.<id>` icon, for Settings' Arrange shortcuts.
 
 `board_json()` changes only with the size or the settings, such as the language key's design or key repeat:
 
-- `size`, `preset`, `presets`, `relabel_ms`, `repeat_delay_ms`, `repeat_every_ms`, `lang_key`, `bubble_corner`, and the `plate`, `bar` and `dpad` boxes (`x y w h`, logical pixels); `dpad` also has its `name`, `key.dpad`.
+- `size`, `preset`, `presets`, `relabel_ms`, `repeat_delay_ms`, `repeat_every_ms`, `lang_key`, `bubble_corner`, and the `plate`, `bar` and `dpad` boxes (`x y w h`, logical pixels); `dpad` also has its `name`, `key.dpad`. With `side` off the board has no side keys and no `dpad`, and the plate narrows to the main keys.
 - `keys`, each `id kind row side x y w h icon label name icon_only dots steps checkable dim tip repeat`. The box is the key's cell; the UI draws the cap half the theme's `gap_px` (times the size) inside it. `repeat` marks a key that repeats while held, so the UI sends `press` and `let_go` for it; with `repeat` off in the settings, no key has it. `dots` marks the key that shows the shortcuts layer's page dots under its icon: the Next key.
-- `icon` is an `icons.toml` key (`keys.<id>`, `lang.cycle`, `lang.list`, `shortcuts.<id>`, `layer.next`); the UI shows `label` when the theme has no such icon. `name`, `label` and `tip` are translation keys (`key.<id>`, `label.<id>`, `tip.later`).
+- `icon` is an `icons.toml` key (`keys.<id>`, `system_key.<host>` for the system key, `lang.cycle`, `lang.list`, `shortcuts.<id>`, `layer.next`); the UI shows `label` when the theme has no such icon. `name`, `label` and `tip` are translation keys (`key.<id>`, `label.<id>`, `tip.later`).
 - A `later` key comes with `dim: true` and the tip "Coming in a later version". `checkable` marks the latches, Caps Lock, the mouse-assist keys, the Shortcuts key, the clipboard key, the Quick-fill key, the Dictation key and the Snip key.
 - `layer` is true while the shortcuts layer shows: the UI hides the pad, and the side keys but the Shortcuts key give way to the layer's keys in their cells. A shortcut key (`sc-<id>`, kind `act`) has `icon` `shortcuts.<id>`, `label` and `name` `shortcut.<id>`, `icon_only` true and `steps`, each step's key names with the tapped key last; Next (`layer-next`) has `icon` `layer.next` and `name` `key.layer-next`. Every other key has `icon_only` false and no `steps`.
 
@@ -153,6 +154,10 @@ The keyboard never depends on the scroll module either; they talk only through `
 - **Clicks and hover:** `pad` and `pad_hover` publish as above; the UI never publishes them itself. A module that comes live while the pointer rests on the pad hears `ScrollPeek` at once, and one that stops forgets it.
 - **One sender:** peeks go out one thread at a time through their own `Outbox` (the latched set has another), each re-reading the pointer and the module's run, so the last peek the module hears is where the pointer is, even after a quick restart.
 - **Our list:** the keyboard ignores `ScrollPage`; `kx-ui`'s hub turns it into the list's own page-button `panel_key` where the list's `page` says it turns, as only the hub knows `[ui] page_rows`.
+
+## Settings on the bus
+
+A click on the gear key publishes `SettingsOpen`, which needs no capability; the ui opens the Settings window or brings it forward, and the face has nothing to redraw (P13, ADR-0063).
 
 ## The Power key on the bus
 
@@ -267,17 +272,18 @@ The keyboard never depends on the prediction module; they talk only through `kx_
 | `x`, `y`, `placed` | `0`, `0`, `false` | Where the user last put the keyboard, in physical pixels; the module writes them, and they hold only once `placed` is true. |
 | `bubble_corner` | `"right"` | The bottom corner of the keyboard's screen where the minimise bubble goes: `"right"` or `"left"`. |
 | `shortcut_pages` | the owner's three pages (spec §4.2) | The shortcuts layer's pages, by shortcut id: at most `MAX_PAGES` in `settings.rs` (so the Next key's dots fit one line inside its cap), none empty or past the layer's room, no id twice; an empty list is allowed. |
+| `side` | `true` | The side block shows; the Settings window's Keyboard parts page switches it (P13). Without it a scroll stops and Right-click and Grab are asked off, as their keys are gone. |
 
 Every size is a finite number. The defaults live only in `defaults.toml`. The module writes `size`, `x`, `y` and `placed` only through its own settings handle, and only when they change.
 
 ## Public API
 
-- `KeyboardModule` (keeps its face across restarts; `with_pause` takes a test's pause, `default` sleeps), `ERASE_GAP_MS`, `ID`, `MANIFEST`, `SPEC`, `KeyboardSettings` (with `from_defaults` and `place`), `MAX_PAGES` (the most shortcut pages the setting holds), `Modifiers`, `LangKey`, `Corner`.
+- `KeyboardModule` (keeps its face across restarts; `new(host)` sleeps and `with_pause(pause, host)` takes a test's pause, `host` picking the system key's labels and icon), `ERASE_GAP_MS`, `ID`, `MANIFEST`, `SPEC`, `KeyboardSettings` (with `from_defaults` and `place`), `MAX_PAGES` (the most shortcut pages the setting holds), `Modifiers`, `LangKey`, `Corner`.
 - `face`: `Face` (`new`, `renew`), the `KeyboardFace` service.
 - `view`: `board_view`, `state_view`, `BoardView`, `KeyView`, `DpadView`, `StateView`, `KeyState`, `StateInput`, `PadState`, `pad_state`, `Paint`, `paint`, `DIM`, `PREP`, `REC`, and the name prefixes `NAME_PREFIX`, `LABEL_PREFIX`, `ICON_PREFIX`, `LATER_TIP`, `LONE_TIP`, `MOUSE_OFF_TIP`, `SCROLL_OFF_TIP`, `RCLICK_TIP`, `GRAB_TIP`, `NO_SHORTCUTS_TIP`, `POWER_OFF_TIP`, `FILL_OFF_TIP`, `PREP_NAME`, `DPAD_NAME`, `EMPTY_NAME`, `CYCLE_ICON`, `LIST_ICON`; for the layer `with_layer`, `LayerState`, `SHORTCUT_ICON_PREFIX`, `SHORTCUT_NAME_PREFIX`, `NEXT_ICON`.
 - `langkey`: `click`, `lone`, `LangClick`, `lang_view`, `LangView`, `LangName`, `Turn`.
 - `panel`: `LangList`, `Moved`, `navs`, `list_view`, `ListView`, `LangRow`, `CURRENT_ICON`, and our panels' `Panel`, `panel_uses` and `PanelUse`; `Nav` turns into its `PanelKey`.
-- `spec`: `BoardSpec` (`shipped`, `read`, `columns`, `row_keys`, `char_scans`, `roles`, `repeating`, `tells`, `erase_key`, `fill_tab`), `FillSpec`, `Tell` (`piece`), `BoardError` (`kind`, and `From` into a start error), `KeyKind`, `Latch`, `LatchRole` (`of`), `Assist` (into `Toggle`), `Role` (`sends`, `side_only`), `KeySpec` (with `nav`, `repeat` and `tell`), `Nav`, `CharSpec`, `RowItem`, `RowKey`, `SideSpec`, `DpadSpec`, `char_id`, and for the shortcuts layer `LayerSpec`, `SideCell`, `LayerGrid` (`cells`, `capacity`, `next`; from `BoardSpec::layer_grid`), `BoardSpec::layer_hides` (whether the layer hides a side key), `shortcut_key_id`, `NEXT_ID`.
+- `spec`: `BoardSpec` (`shipped`, `read`, `shown` (the board with or without its side block), `is_side`, `columns`, `row_keys`, `char_scans`, `roles`, `repeating`, `tells`, `erase_key`, `fill_tab`), `FillSpec`, `Tell` (`piece`), `BoardError` (`kind`, and `From` into a start error), `KeyKind`, `Latch`, `LatchRole` (`of`), `Assist` (into `Toggle`), `Role` (`sends`, `side_only`), `KeySpec` (with `nav`, `repeat` and `tell`), `Nav`, `CharSpec`, `RowItem`, `RowKey`, `SideSpec`, `DpadSpec`, `char_id`, and for the shortcuts layer `LayerSpec`, `SideCell`, `LayerGrid` (`cells`, `capacity`, `next`; from `BoardSpec::layer_grid`), `BoardSpec::layer_hides` (whether the layer hides a side key), `shortcut_key_id`, `NEXT_ID`.
 - `layer`: `Layer` (`new`, `renew`, `toggle`, `next_page`, `shown`, `any`, `page_count`, `page`, `cells`), the pure shortcuts layer over the setting's pages, the platform's known ids and the board's `LayerGrid`; `LayerCell` and `LayerKey` (`id`, `role`). It drops unknown ids, repeats and empty pages, keeps its page while hidden, and its debug output hides the ids.
 - A new shortcut also needs its line in `tests/keyboard/known.rs`, which the app's agree test pins to the Windows table, and, with an icon, a place on the default pages.
 - `latch`: `Latches` (`new`, `mode`, `set_mode`, `toggle`, `is_on`, `unused`, `held`, `used`, `spend`, `clear`); its debug output shows only the mode, and `LegendMods`, `KeyState` and `StateView` hide latches and Caps Lock too.

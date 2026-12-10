@@ -5,14 +5,15 @@ use crate::files::keys_of;
 use crate::{all, lang};
 use kx_module_api::ports::SelChip;
 use kx_ui::LANGS;
-use kx_ui::i18n::keys::{SEL_DONE, SEL_NAME, SEL_WORD, sel_chip_id};
+use kx_ui::i18n::keys::{SEL_DONE, SEL_INTO, SEL_NAME, SEL_WORD, sel_chip_id};
 use std::collections::BTreeSet;
 
-/// Every key the strip's code names: each chip's word and done word, then the reader name.
+/// Every key the strip's code names: each chip's word and done word, then the reader name and Translate's tip.
 fn keys() -> BTreeSet<String> {
     let words = SelChip::ALL.map(|c| format!("{SEL_WORD}{}", sel_chip_id(c)));
     let done = SelChip::ALL.map(|c| format!("{SEL_DONE}{}", sel_chip_id(c)));
-    let all = words.into_iter().chain(done).chain([SEL_NAME.to_owned()]);
+    let named = [SEL_NAME, SEL_INTO].map(str::to_owned);
+    let all = words.into_iter().chain(done).chain(named);
     all.collect()
 }
 
@@ -58,6 +59,15 @@ fn each_language_says_the_owners_words() {
     assert_eq!(ar.0, ["نسخ", "قص", "لصق", "ترجمة"]);
     assert_eq!(ar.1, ["تم النسخ", "تم القص", "تم اللصق", "جارٍ الفتح"]);
     assert_eq!(ar.2, "إجراءات التحديد");
+    let into = ["en", "fr", "ar"].map(|tag| lang(tag).sel_into("ar").unwrap_or_default());
+    assert_eq!(
+        into,
+        [
+            "Translate into Arabic",
+            "Traduire en arabe",
+            "الترجمة إلى العربية"
+        ]
+    );
 }
 
 #[test]

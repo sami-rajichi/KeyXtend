@@ -12,7 +12,8 @@ impl Shape {
     /// line's caret and underline, Quick-fill's width, `panel.min_fit`, `panel.wheel_notch`, `panel.wheel_rest_s` and the
     /// others in `check_sizes`), no kind row, a gap or place below 0, a lit dot no larger than the others, and a D-pad
     /// hub or Stop inset of half the pad or more or a Stop wider than the hub, an odd selection keycap size, an odd Snip size
-    /// (`SnipShape::check`), and an odd dictation size (`VoiceShape::check`).
+    /// (`SnipShape::check`), an odd Settings size (`SettingsShape::check`) and an odd dictation size
+    /// (`VoiceShape::check`).
     pub(crate) fn check(&self) -> Result<(), String> {
         self.check_weights()?;
         self.check_sizes()?;
@@ -22,6 +23,7 @@ impl Shape {
         self.check_shares()?;
         self.check_insets()?;
         self.snip.check()?;
+        self.settings.check()?;
         self.voice.check()
     }
 
@@ -48,6 +50,7 @@ impl Shape {
         let counts = [
             ("fill.kind_rows", self.fill.kind_rows),
             ("panel.question_lines", self.panel.question_lines),
+            ("notice.picks", self.notice.picks),
         ];
         match counts.iter().find(|(_, n)| *n == 0) {
             Some((at, n)) => Err(format!("shape: {at} {n} must be 1 or more")),
@@ -58,7 +61,12 @@ impl Shape {
     /// A selection keycap's word and icon must have a size, and its paddings and gaps be 0 or more, all finite.
     fn check_chips(&self) -> Result<(), String> {
         let c = &self.chips;
-        let above = [("chips.font_px", c.font_px), ("chips.icon_px", c.icon_px)];
+        let above = [
+            ("chips.font_px", c.font_px),
+            ("chips.icon_px", c.icon_px),
+            ("chips.badge_px", c.badge_px[0]),
+            ("chips.badge_px", c.badge_px[2]),
+        ];
         if let Some((n, v)) = above.iter().find(|(_, v)| !(v.is_finite() && *v > 0.0)) {
             return Err(format!("shape: {n} {v} must be above 0"));
         }
@@ -67,6 +75,8 @@ impl Shape {
             ("chips.cap_pad_px", c.cap_pad_px),
             ("chips.icon_gap_px", c.icon_gap_px),
             ("chips.gap_px", c.gap_px),
+            ("chips.badge_px", c.badge_px[1]),
+            ("chips.badge_px", c.badge_px[3]),
         ];
         match zero_up.iter().find(|(_, v)| !(v.is_finite() && *v >= 0.0)) {
             Some((n, v)) => Err(format!("shape: {n} {v} must be 0 or more")),
@@ -97,6 +107,7 @@ impl Shape {
             ("panel.title_weight", self.panel.title_weight),
             ("panel.count_weight", self.panel.count_weight),
             ("notice.button_weight", self.notice.button_weight),
+            ("chips.badge_weight", self.chips.badge_weight),
             ("list.badge_weight", self.list.badge_weight),
             ("badge.weight", self.badge.weight),
             ("clip.tick_weight", self.clip.tick_weight),

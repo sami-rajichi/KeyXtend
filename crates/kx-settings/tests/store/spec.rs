@@ -9,7 +9,7 @@ use kx_module_api::{
     MS_PER_S, ModuleId, Notice, NoticeArg, Settings, SettingsError, SettingsSpec, args, keys,
     validate_as,
 };
-use kx_settings::{Files, LoadReport, Store};
+use kx_settings::{FILE_HEADER, Files, LoadReport, Store};
 use kx_test_support::tempdir::TempDir;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -82,6 +82,9 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     defaults: DEFAULTS,
     migrations: &[to_v2, to_v3],
     validate: validate_as::<Hold>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// A temp data folder and its file names.
@@ -105,6 +108,11 @@ pub fn open(files: &Files) -> (Store, LoadReport) {
 
 pub fn table(text: &str) -> Table {
     text.parse().unwrap()
+}
+
+/// The saved file text for `body`: the header line, then the TOML.
+pub fn saved(body: &str) -> String {
+    format!("{FILE_HEADER}{body}")
 }
 
 /// The sample module's defaults with `text` laid over them.

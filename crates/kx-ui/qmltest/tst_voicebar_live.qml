@@ -139,6 +139,8 @@ Item {
                 voice: voice, lk: N.lk, res: Board.resOf(N.lk, En), s: 1, ar: false,
                 box: () => root.over, logical: (x, y) => ({ x: x, y: y })
             });
+            // Its first read waits for the loop's next pass (VoiceHost), so it starts from the hidden view once read.
+            tryVerify(() => !!live.view, 2000, "the first read");
             voice.page = view("listening");
             voice.page = view("listening", { round: 99 });
             voice.page = view("transcribing");

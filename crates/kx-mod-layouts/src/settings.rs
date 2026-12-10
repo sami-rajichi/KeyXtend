@@ -1,19 +1,15 @@
 //! The `[layouts]` settings: what the language key shows for each language.
 
-use kx_module_api::ports::fits_iso;
 use kx_module_api::{Settings, SettingsError, SettingsSpec, validate_as};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Why a `short` key was refused.
-const BAD_CODE: &str =
-    "short: every key must be a lower-case ISO 639 code. Reserved device names are refused too.";
-/// Why a blank `short` value was refused.
-const BLANK: &str = "short: a short name is blank";
-/// Why a long `short` value was refused.
-const TOO_LONG: &str = "short: a short name is too long for the language key";
-/// The longest short name, in characters, so it fits on the language key.
-const MAX_SHORT_CHARS: usize = 4;
+mod drop;
+
+/// The longest short name, in letters, so it fits on the language key; a letter's marks count with it.
+const MAX_SHORT_LETTERS: usize = 4;
+/// The map of short names, by its key in the section, which names a dropped entry.
+const SHORT: &str = "short";
 
 /// How the kernel reads the `[layouts]` section: version 1, with the defaults embedded.
 pub static SPEC: SettingsSpec = SettingsSpec {
@@ -21,6 +17,9 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     defaults: include_str!("../defaults.toml"),
     migrations: &[],
     validate: validate_as::<LayoutsSettings>,
+    page: "",
+    live: false,
+    offers: None,
 };
 
 /// The module's settings; every value comes from `defaults.toml` or the user's file.
@@ -35,31 +34,15 @@ impl LayoutsSettings {
     /// The settings in the embedded `defaults.toml`.
     ///
     /// # Errors
-    /// `SettingsError::Parse` when the defaults do not parse, or the error from `check`.
+    /// `SettingsError::Parse` when the defaults do not parse.
     pub fn from_defaults() -> Result<Self, SettingsError> {
         SPEC.defaults_as()
     }
 }
 
-impl Settings for LayoutsSettings {
-    fn check(&self) -> Result<(), SettingsError> {
-        let invalid = |why: &str| Err(SettingsError::Invalid(why.to_owned()));
-        if !self.short.keys().all(|k| fits_iso(k)) {
-            return invalid(BAD_CODE);
-        }
-        if self.short.values().any(|v| v.trim().is_empty()) {
-            return invalid(BLANK);
-        }
-        if self
-            .short
-            .values()
-            .any(|v| v.chars().count() > MAX_SHORT_CHARS)
-        {
-            return invalid(TOO_LONG);
-        }
-        Ok(())
-    }
-}
+/// Only a section that does not parse is refused; a bad short name is left for `drop_bad`, so the kernel never resets
+/// the other languages' names with it (edge case 18).
+impl Settings for LayoutsSettings {}
 
 #[cfg(test)]
 mod tests {
@@ -74,53 +57,34 @@ mod tests {
             .iter()
             .map(|(k, v)| ((*k).to_owned(), toml::Value::from(*v)))
             .collect();
-        toml::Table::from_iter([("short".to_owned(), toml::Value::Table(short))])
-    }
-
-    fn invalid(t: &toml::Table) -> bool {
-        matches!(
-            validate_as::<LayoutsSettings>(t),
-            Err(SettingsError::Invalid(_))
-        )
+        toml::Table::from_iter([(SHORT.to_owned(), toml::Value::Table(short))])
     }
 
     #[test]
     fn the_defaults_validate_and_name_arabic_by_its_letter() {
         assert!(SPEC.is_consistent());
         assert_eq!((SPEC.validate)(&table(SPEC.defaults)), Ok(()));
-        let s = LayoutsSettings::from_defaults().unwrap();
+        let mut s = LayoutsSettings::from_defaults().unwrap();
         assert_eq!(s.short.get("ar").map(String::as_str), Some("ع"));
+        assert!(s.drop_bad().is_empty(), "the defaults drop nothing");
     }
 
     #[test]
-    fn a_short_key_must_be_a_code_fits_iso_takes() {
-        assert!(!invalid(&with_short(&[("fa", "ف"), ("haw", "HAW")])));
-        let refused = Err(SettingsError::Invalid(BAD_CODE.to_owned()));
-        for bad in [
-            "", "a", "abcd", "AR", "Ar", "a1", "ar-tn", " ar", "ع", "con",
+    fn one_bad_short_name_never_fails_the_whole_section() {
+        let five = "E".repeat(MAX_SHORT_LETTERS + 1);
+        for (key, name) in [
+            ("ar", "عَرَب"),
+            ("AR", "x"),
+            ("ar", ""),
+            ("ar", "\u{200f}"),
+            ("en", five.as_str()),
         ] {
-            let got = validate_as::<LayoutsSettings>(&with_short(&[(bad, "x")]));
-            assert_eq!(got, refused, "{bad:?}");
-        }
-    }
-
-    #[test]
-    fn a_short_name_fits_on_the_language_key() {
-        let longest = "ع".repeat(MAX_SHORT_CHARS);
-        assert!(!invalid(&with_short(&[("ar", &longest)])));
-        let marked = "\u{0639}\u{064E}";
-        assert!(
-            !invalid(&with_short(&[("ar", marked)])),
-            "a haraka counts once"
-        );
-        let over = "E".repeat(MAX_SHORT_CHARS + 1);
-        assert!(invalid(&with_short(&[("en", &over)])));
-    }
-
-    #[test]
-    fn a_blank_short_name_is_refused() {
-        for blank in ["", " ", "\t"] {
-            assert!(invalid(&with_short(&[("ar", blank)])), "{blank:?}");
+            let t = with_short(&[(key, name), ("fr", "Fr")]);
+            assert_eq!(
+                validate_as::<LayoutsSettings>(&t),
+                Ok(()),
+                "{key:?} {name:?}"
+            );
         }
     }
 
@@ -134,5 +98,9 @@ mod tests {
         };
         assert!(parse(&table("")), "short has no default in code");
         assert!(parse(&table("short = {}\njoiner = \" · \"")));
+        assert!(
+            parse(&table("short = { ar = 1 }")),
+            "a name that is no text"
+        );
     }
 }

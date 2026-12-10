@@ -30,12 +30,11 @@ fn g3_probes_only_keys_of_the_product_board() {
 }
 
 #[test]
-fn the_target_window_title_is_no_title_of_the_spike() {
+fn the_target_window_title_is_not_the_frozen_faces() {
     let target = kx_target_window::config::load().expect("target config loads");
     let spike = spike_core::config::load().expect("spike.toml loads");
-    let taken = spike_core::panelcfg::titles(&spike);
-    assert!(
-        !taken.contains(&&target.title),
+    assert_ne!(
+        target.title, spike.keyboard.title,
         "kx-gates closes windows by title, so the target's must be its own"
     );
 }

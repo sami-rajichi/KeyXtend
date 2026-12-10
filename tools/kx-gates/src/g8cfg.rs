@@ -14,7 +14,7 @@ pub struct G8 {
     pub program: String,
     /// Cold start to a shown keyboard, on this PC.
     pub start_ms: f64,
-    /// Cold start to a shown keyboard, in weak mode.
+    /// Cold start to a shown keyboard, in weak mode; at least `start_ms`.
     pub weak_start_ms: f64,
     /// Longest wait for the keyboard to show and for the log's guard line.
     pub start_wait_ms: u64,
@@ -89,19 +89,20 @@ pub struct G8 {
     pub quit_try_ms: u64,
     /// Unmeasured churn rounds first, so each pop-up's first show is not counted as growth.
     pub churn_warm_rounds: usize,
-    /// Measured churn rounds of tips, the language list, the bubble and a theme cycle.
+    /// Measured churn rounds of tips, the language list, the bubble, a theme cycle in Settings and a scroll.
     pub churn_rounds: usize,
-    /// Most growth of the working set and of the commit over those rounds, in MB.
+    /// Most growth of the working set and of the commit over the last `churn_tail_rounds`, in MB; the other churns
+    /// judge their own rounds.
     pub churn_growth_mb: f64,
-    /// Rounds at each end whose median readings the growth compares; at most half of `churn_rounds`.
+    /// Readings in each median the growth compares; at most half of `churn_rounds`.
     pub churn_median_rounds: usize,
+    /// The last measured rounds the growth is judged on; at least twice `churn_median_rounds`, at most `churn_rounds`.
+    pub churn_tail_rounds: usize,
     /// Keys hovered each round, by board id; each has an icon, so its tip shows.
     pub churn_tips: Vec<String>,
     /// Rest on each key past the running copy's `[ui] tip_ms`, so its tip has shown.
     pub churn_tip_ms: u64,
-    /// The top bar's theme button, by UI Automation id.
-    pub churn_theme: String,
-    /// Wait after each list, bubble or theme press, so the pop-ups have shown or gone.
+    /// Wait after the hovers and each list or bubble press, so the pop-ups have shown or gone.
     pub churn_settle_ms: u64,
     /// The mouse-assist key whose mode the reading after use turns on, by board id.
     pub use_mode: String,
@@ -150,7 +151,8 @@ impl G8 {
         crate::g8churn::check(self)
     }
 
-    /// Refuses a budget that is not above 0, or a slowest light allowed fewer frames than the median.
+    /// Refuses a budget that is not above 0, a weak start allowed less time than the start, or a slowest light allowed
+    /// fewer frames than the median.
     fn check_budgets(&self) -> Result<(), String> {
         let budgets = [
             self.start_ms,
@@ -165,6 +167,9 @@ impl G8 {
         ];
         if budgets.iter().any(|b| b.is_nan() || *b <= 0.0) {
             return Err("every g8 budget must be above 0".to_string());
+        }
+        if self.weak_start_ms < self.start_ms {
+            return Err("g8.weak_start_ms must be at least start_ms".to_string());
         }
         if self.highlight_worst_frames < self.highlight_frames {
             return Err("g8.highlight_worst_frames must be at least highlight_frames".to_string());

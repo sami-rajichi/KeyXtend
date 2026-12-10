@@ -1,5 +1,6 @@
 // The names the dictation bar's and the Voice panel's clicks and gate ids use, held once in QML: tst_voicebar checks
-// the clicks against the hub's (`kx_ui::voice_acts`); gates find a part by `group` and id.
+// the clicks against the hub's (`kx_ui::voice_acts`); gates find a part by `group` and id. It also reads what a view
+// shows.
 import QtQuick
 
 QtObject {
@@ -103,4 +104,16 @@ QtObject {
             paste: "paste-",
             side: "side-"
         })
+
+    // Whether the hub's view `v` (`Voice.view`) shows the bar, the Voice panel, or either: the bar, the panel's loader
+    // and their maker (VoiceHost) read these.
+    function barShows(v) {
+        return !!v && !!v.bar && v.bar.state !== states.hidden;
+    }
+    function panelShows(v) {
+        return !!v && !!v.panel;
+    }
+    function shows(v) {
+        return barShows(v) || panelShows(v);
+    }
 }

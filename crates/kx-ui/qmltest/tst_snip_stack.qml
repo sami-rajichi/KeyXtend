@@ -29,7 +29,7 @@ Item {
         function make() {
             const snip = createTemporaryObject(snipC, root);
             const app = createTemporaryObject(appC, root, {
-                snip: snip, lk: N.lk, res: Kit.resOf(N.lk, "en"), win: createTemporaryObject(winC, root), aim: () => {}
+                snip: snip, tips: Kit.tips, lk: N.lk, res: Kit.resOf(N.lk, "en"), win: createTemporaryObject(winC, root), aim: () => {}
             });
             const pairs = Kit.owned(app);
             const z = Kit.stack([].concat(...pairs.map(([glow, w]) => [w, glow])), snip);

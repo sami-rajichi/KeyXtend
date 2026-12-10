@@ -10,6 +10,7 @@ use crate::Rig;
 use crate::app::keeper;
 use crate::assist::{heard, woke};
 use crate::logs::{lines_of, warnings_of};
+use kx_module_api::HostOs;
 use kx_module_api::ports::{
     AssistChanged, Dir, FaceAction, PointerMoved, Rect, ScrollAimed, ScrollAsk, ScrollChanged,
     ScrollPeek, ScrollStop, ScrollTap,
@@ -145,7 +146,7 @@ fn an_outline_of_our_own_window_says_so_until_it_goes() {
 #[test]
 fn a_scroll_wake_qml_never_read_goes_to_the_next_waker() {
     let rig = Rig::new();
-    let (hub, _requests) = Hub::new(rig.ports()).unwrap();
+    let (hub, _requests) = Hub::new(rig.ports(), HostOs::Windows).unwrap();
     let bus = Bus::new(Arc::new(FakeCore::default()));
     let _subs = hub.listen(&bus).unwrap();
     bus.publish(&STILL).unwrap();

@@ -31,6 +31,9 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     defaults: include_str!("../defaults.toml"),
     migrations: &[],
     validate: validate_as::<MouseSettings>,
+    page: include_str!("../settings-page.toml"),
+    live: false,
+    offers: None,
 };
 
 /// The module's settings; every value comes from `defaults.toml` or the user's file.
