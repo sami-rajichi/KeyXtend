@@ -4,11 +4,10 @@
 use super::{acting, button, buttons, heard, page, panel, panel_json};
 use crate::Rig;
 use kx_module_api::ports::{
-    CloudButton, CloudSheet, DeviceLabel, Fact, FactArg, FactValue, Hundredths, ModelSide,
-    PanelButton, ServiceMark, ServiceName, ServiceRow, VoiceBar, VoiceClick, VoiceHome, VoiceSheet,
-    VoiceTab,
+    CloudButton, CloudSheet, DeviceLabel, Fact, FactArg, FactValue, Hundredths, PanelButton,
+    ServiceMark, ServiceName, ServiceRow, VoiceBar, VoiceClick, VoiceHome, VoiceSheet, VoiceTab,
 };
-use kx_ui::voice_acts::{CLOUD, KEEP, LOCAL, SERVICE, SIDE};
+use kx_ui::voice_acts::{CHIP, CLOUD, KEEP, LOCAL, SERVICE};
 use serde_json::Value;
 
 mod card;
@@ -110,8 +109,8 @@ fn each_cloud_click_sends_its_click() {
         (CLOUD, "", 1, VoiceClick::Cloud(true)),
         (CLOUD, "", 0, VoiceClick::Cloud(false)),
         (KEEP, "", 1, VoiceClick::KeepNothing(true)),
-        (SIDE, "cloud", 0, VoiceClick::Side(ModelSide::Cloud)),
-        (SIDE, "local", 0, VoiceClick::Side(ModelSide::Local)),
+        (CHIP, "", 0, VoiceClick::Chip(0)),
+        (CHIP, "", 1, VoiceClick::Chip(1)),
         (LOCAL, "local", 0, VoiceClick::Local),
     ];
     let ids = ["on", "off", "facts", "lines", "test", "remove", "link"];
@@ -123,7 +122,7 @@ fn each_cloud_click_sends_its_click() {
         let sent: Vec<VoiceClick> = heard.sent.acts().into_iter().map(|a| a.click).collect();
         assert_eq!(sent, [click], "{kind} {id}");
     }
-    for (kind, id, arg) in [(SERVICE, "nope", 0), (SIDE, "", 0), (KEEP, "", 2)] {
+    for (kind, id, arg) in [(SERVICE, "nope", 0), (CHIP, "", -1), (KEEP, "", 2)] {
         rig.hub.voice_act(kind, id, arg, i64::from(ROUND));
         assert!(heard.sent.acts().is_empty(), "{kind} {id} {arg}");
     }

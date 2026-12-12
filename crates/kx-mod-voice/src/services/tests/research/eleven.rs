@@ -61,7 +61,7 @@ fn it_offers_scribe_v3_then_v2_never_the_deprecated_v1() {
     let ids: Vec<&str> = eleven().models.iter().map(|m| m.id.as_str()).collect();
     assert_eq!(ids, ["scribe_v3", "scribe_v2"], "[E4]");
     for m in &eleven().models {
-        assert!(!m.unnamed && m.shape.is_none() && !m.keeps, "{}", m.id);
+        assert!(!m.keeps, "{}", m.id);
         let codes = ["en", "fr", "ar"].map(|l| m.code(l));
         assert_eq!(
             codes,
@@ -72,7 +72,7 @@ fn it_offers_scribe_v3_then_v2_never_the_deprecated_v1() {
         assert_eq!(
             m.langs.len(),
             3,
-            "{}: en-fr-ar until task 24 reads its list",
+            "{}: en-fr-ar until its own list is read",
             m.id
         );
     }

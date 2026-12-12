@@ -8,7 +8,7 @@ use kx_platform_fake::ShelfCall;
 use super::*;
 use crate::cloud::pick_text;
 use crate::keys::KEYS;
-use crate::services::{self, tests::NOT_OFFERED};
+use crate::services::tests::{NOT_OFFERED, with_hidden};
 
 #[test]
 fn a_damaged_key_sends_nothing_types_nothing_and_keeps_the_recording() {
@@ -59,19 +59,25 @@ fn a_blob_that_holds_no_key_sends_nothing_and_the_local_model_writes_the_speech(
 #[test]
 fn a_saved_pick_of_a_row_not_offered_dictates_locally_reads_no_key_and_sends_nothing() {
     for id in NOT_OFFERED {
-        let row = services::table().unwrap().get(id).unwrap();
+        let row = with_hidden().get(id).unwrap();
         let model = row.models.iter().find(|m| m.code("en").is_some()).unwrap();
-        let mut rig = Rig::build(|fake, host| {
+        let pick = pick_text(id, &model.id);
+        let mut rig = Rig::build_on(with_hidden(), |fake, host| {
             host.put("cloud", true.into());
             host.put(
                 "services",
                 table(&format!("{id} = {{ on = 2026-11-17, terms = 1 }}")),
             );
-            let pick = pick_text(id, &model.id);
             host.put("picks", table(&format!("en = \"{pick}\"")));
             let keys = Keys::new(Arc::new(fake.shelf.clone()), false);
             keys.set(id, secret(&key())).unwrap();
         });
+        let held = &rig.actor.held.settings;
+        let kept = held.services.contains_key(id) && held.picks.get("en") == Some(&pick);
+        assert!(
+            kept,
+            "{id}: the entry and pick reach the actor, so its own rule is what holds"
+        );
         let loads = rig.fake.shelf.calls(ShelfCall::Load);
         rig.talk();
         let local = rig.fake.speech.runs()[0].ask.model.is_some();

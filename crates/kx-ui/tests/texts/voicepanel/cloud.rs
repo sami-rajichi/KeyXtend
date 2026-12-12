@@ -1,13 +1,14 @@
 //! The Qt Quick tests' cloud panels: the Cloud page on, then with an Off row's sealed key ticked, and off, a card
-//! asking and an old one with its warning, the Models page's Cloud side, and Compare with cloud models, ticked or not.
+//! asking and an old one with its warning, the Models page under All, and Compare with cloud models, ticked or not.
 
-use super::{Shown, paged, shown};
+use super::find::row;
+use super::{Shown, counted, paged, shown};
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    CardPart, CloudBand, CloudButton, CloudCard, CloudRow, CloudSheet, CloudWhy, CompareCloud,
-    CompareMic, CompareRun, CompareSheet, Date, DeviceLabel, DeviceName, Fact, FactArg, FactValue,
-    Hundredths, ModelRow, ModelSide, ModelState, ModelsSheet, RunStep, ServiceMark, ServiceName,
-    ServiceRow, Unavailable, UsePrice, VoiceSheet,
+    CardPart, CloudButton, CloudCard, CloudRow, CloudSheet, CloudWhy, CompareMic, ComparePick,
+    CompareRun, CompareSheet, Date, DeviceLabel, DeviceName, Fact, FactArg, FactValue, Hundredths,
+    ModelRow, ModelState, ModelsSheet, RunStep, ServiceMark, ServiceName, ServiceRow, Unavailable,
+    UsePrice, VoiceSheet,
 };
 
 /// The training warning's fact id, which the sample card and the warned rows carry.
@@ -68,7 +69,7 @@ fn service(name: ServiceName, mark: ServiceMark, warn: bool, tick: bool) -> Serv
 fn cloud(sealed: bool) -> VoiceSheet {
     let rows = vec![
         service(named("Groq"), ServiceMark::Ready, false, !sealed),
-        service(named("DeepInfra"), ServiceMark::NeedsKey, false, false),
+        service(named("Gemini"), ServiceMark::NeedsKey, false, false),
         service(named("OpenRouter"), ServiceMark::Off, true, false),
         service(ServiceName::Custom, ServiceMark::NeedsAddress, false, false),
         service(named("ElevenLabs"), ServiceMark::Off, true, sealed),
@@ -152,7 +153,7 @@ fn model(name: &str, service: &str, mark: ServiceMark, na: bool) -> ModelRow {
     }
 }
 
-/// The Models page's Cloud side.
+/// The Models page under All, with its cloud models and no band while a service is on.
 fn models() -> VoiceSheet {
     let mut first = model("Whisper Large v3 Turbo", "Groq", ServiceMark::Ready, false);
     first.tick = true;
@@ -160,8 +161,8 @@ fn models() -> VoiceSheet {
         first,
         model("voxtral-small", "OpenRouter", ServiceMark::Ready, true),
         model(
-            "Nemotron 3.5 Transcribe",
-            "DeepInfra",
+            "Gemini Transcribe 1",
+            "Gemini",
             ServiceMark::NeedsKey,
             false,
         ),
@@ -173,28 +174,31 @@ fn models() -> VoiceSheet {
         slow: false,
         folder: None,
         offer: None,
-        side: ModelSide::Cloud,
-        band: Some(CloudBand::Listed),
+        band: None,
+        find: row(0, &[named("Groq"), named("OpenRouter"), named("Gemini")]),
     })
 }
 
 /// Groq's cloud model `name` on Compare, `tick`ed or not.
-fn groq_pick(name: &str, tick: bool) -> CompareCloud {
-    CompareCloud {
+fn groq_pick(name: &str, tick: bool) -> ComparePick {
+    ComparePick {
         name: Redacted::new(name.to_owned()),
-        service: named("Groq"),
+        service: Some(named("Groq")),
         tick,
     }
 }
 
 /// Compare's set text with its `cloud` models, warning that the recording goes to `send`.
-fn ready(cloud: Vec<CompareCloud>, send: Vec<ServiceName>) -> VoiceSheet {
+fn ready(cloud: Vec<ComparePick>, send: Vec<ServiceName>) -> VoiceSheet {
     VoiceSheet::Compare(CompareSheet::Ready {
         models: 2,
         device: DeviceLabel::Auto(DeviceName::Cpu),
         mic: CompareMic::Closed,
-        cloud,
+        picks: cloud,
+        find: Some(row(0, &[named("Groq")])),
         send,
+        text: Some(0),
+        missing: false,
     })
 }
 
@@ -236,7 +240,7 @@ fn comparing() -> VoiceSheet {
 
 /// The cloud panels, by name.
 pub fn panels() -> Vec<(&'static str, Shown)> {
-    use kx_module_api::ports::PanelButton::{Cancel, Use};
+    use kx_module_api::ports::PanelButton::{Cancel, Summary, Use};
     vec![
         ("cloud", paged(shown(cloud(false), &[]), 0, 1, 1)),
         ("cloudSealed", paged(shown(cloud(true), &[]), 0, 1, 1)),
@@ -244,8 +248,11 @@ pub fn panels() -> Vec<(&'static str, Shown)> {
         ("card", shown(card(false), &[])),
         ("cardOld", shown(card(true), &[])),
         ("modelsCloud", paged(shown(models(), &[Use]), 0, 1, 1)),
-        ("compareCloud", shown(compare(), &[])),
-        ("compareCloudUnticked", shown(compare_unticked(), &[])),
+        ("compareCloud", counted(shown(compare(), &[Summary]))),
+        (
+            "compareCloudUnticked",
+            counted(shown(compare_unticked(), &[Summary])),
+        ),
         ("comparingCloud", shown(comparing(), &[Cancel])),
     ]
 }

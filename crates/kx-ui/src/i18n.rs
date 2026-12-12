@@ -18,6 +18,7 @@ pub use cloud::{Said, SaidPart};
 pub(crate) use compose::clean;
 pub use settings::{aside_key, line_key, row_key, spelled};
 pub use space::{SpacePiece, SpaceView};
+pub use voice::SetText;
 
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource};

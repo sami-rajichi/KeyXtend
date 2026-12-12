@@ -9,6 +9,7 @@ QtObject {
             bar: "bar",
             button: "button",
             caret: "caret",
+            chip: "chip",
             cloud: "cloud",
             compare: "compare",
             confirm: "confirm",
@@ -27,8 +28,8 @@ QtObject {
             row: "row",
             save: "save",
             service: "service",
-            side: "side",
             step: "step",
+            text: "text",
             wheel: "wheel"
         })
     // Each bar state, as the hub's JSON names it.
@@ -57,6 +58,7 @@ QtObject {
             ready: "ready",
             running: "running",
             results: "results",
+            summary: "summary",
             history: "history",
             options: "options",
             folders: "folders",
@@ -87,8 +89,8 @@ QtObject {
     readonly property string cloud: "cloud"
     readonly property string writing: "writing"
     // Each panel part's gate id in `group`; a row's, a stepper's and a download button's take their place after it, a
-    // pair's chips take its minus's and plus's, a key page's line and its Save and Paste its id, and a Models side's chip
-    // its side.
+    // pair's chips take its minus's and plus's, a key page's line and its Save and Paste its id, and a find row's chip
+    // and a set text's chip their place; the find row's chip pager has its own Back and Next.
     readonly property var ids: ({
             list: "list",
             row: "row-",
@@ -102,7 +104,10 @@ QtObject {
             line: "line-",
             save: "save-",
             paste: "paste-",
-            side: "side-"
+            chip: "chip-",
+            chipBack: "chip-back",
+            chipOn: "chip-on",
+            text: "text-"
         })
 
     // Whether the hub's view `v` (`Voice.view`) shows the bar, the Voice panel, or either: the bar, the panel's loader

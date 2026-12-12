@@ -56,7 +56,7 @@ impl Panel {
         self.cloud.take = Some((round, line));
         vec![Do::Take {
             round,
-            max: line_max(line),
+            max: line_max(line, facts.settings),
         }]
     }
 
@@ -95,11 +95,15 @@ impl Panel {
     }
 
     /// The clipboard's text a Paste of `round` took, while the page and round are still the same: set as the key, or
-    /// put on its address or model line to save. An empty or busy clipboard says so under that line, and a text too
-    /// long gets the line's own refusal.
+    /// put on its address or model line to save. An empty or busy clipboard says so under that line, a text too long
+    /// gets the line's own refusal, and the find line takes no Paste.
     pub fn pasted(&mut self, round: u32, text: ClipText, facts: &Facts<'_>) -> Vec<Do> {
         let line = match self.cloud.take {
-            Some((r, line)) if r == round && self.page == Some(Page::Lines) => line,
+            Some((r, line))
+                if r == round && line != CloudLine::Find && self.page == Some(Page::Lines) =>
+            {
+                line
+            }
             _ => return Vec::new(),
         };
         self.cloud.take = None;
@@ -117,10 +121,11 @@ impl Panel {
     /// Puts a pasted `text` on the address or model `line`, to save, and aims the letters at it; one too long shows
     /// why instead.
     fn put_line(&mut self, line: CloudLine, text: &str, facts: &Facts<'_>) {
-        if text.len() > line_max(line) {
+        let max = line_max(line, facts.settings);
+        if text.len() > max {
             return self.unfit(line, facts);
         }
-        self.cloud.typed.put(line, text);
+        self.cloud.typed.put(line, text, max);
         if line == CloudLine::Address {
             self.cloud.refused = None;
         } else {

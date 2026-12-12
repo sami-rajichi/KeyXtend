@@ -1,11 +1,11 @@
 //! The cloud pages' state and clicks (ADR-0047): the Cloud page's switch and its ticked service's buttons, a card's
-//! confirm, and the writes each act leaves in `[voice]`. The key page's acts are in `lines`, the Models page's sides in
-//! `sides`; `services` and `parked` are written only through `services_value` and `parked_value`.
+//! confirm, and the writes each act leaves in `[voice]`. The key page's acts are in `lines`; `services` and `parked`
+//! are written only through `services_value` and `parked_value`.
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    AddressFault, CloudButton, CloudLine, KeyCheck, Link, ModelSide, PasteFault, Renewal,
-    ServiceMark, VoiceClick, VoiceTab,
+    AddressFault, CloudButton, CloudLine, KeyCheck, Link, PasteFault, Renewal, ServiceMark,
+    VoiceClick, VoiceTab,
 };
 
 use super::typing::Typed;
@@ -42,8 +42,6 @@ pub(crate) struct Clouds {
     pub(crate) refused: Option<(Redacted<String>, AddressFault)>,
     /// The Other model id just refused, until the page changes.
     pub(crate) refused_model: Option<Redacted<String>>,
-    /// The Models page's side, and the page the other side was left on.
-    pub(crate) side: (ModelSide, usize),
     /// The key page's lines as typed (ADR-0049).
     pub(crate) typed: Typed,
 }
@@ -63,7 +61,6 @@ impl Default for Clouds {
             test: None,
             refused: None,
             refused_model: None,
-            side: (ModelSide::Local, 0),
             typed: Typed::default(),
         }
     }
@@ -108,7 +105,7 @@ impl Clouds {
 }
 
 impl Panel {
-    /// A click of the cloud pages, the Models page's sides, or the Cloud page opened from Home or Models.
+    /// A click of the cloud pages, or the Cloud page opened from Home or Models.
     pub(super) fn cloud_click(&mut self, click: &VoiceClick, facts: &Facts<'_>) -> Vec<Do> {
         let lines = self.page == Some(Page::Lines);
         match click {
@@ -133,7 +130,6 @@ impl Panel {
                 Vec::new()
             }
             VoiceClick::KeepNothing(on) => self.keep_nothing(*on, facts),
-            VoiceClick::Side(side) => self.side(*side),
             _ => Vec::new(),
         }
     }

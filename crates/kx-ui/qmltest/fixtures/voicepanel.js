@@ -2,6 +2,287 @@
 // Written by kx-ui's texts test; do not edit.
 var views = {
   "ar": {
+    "bandAlone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 1,
+          "count": 2
+        },
+        "sheet": {
+          "band": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "الخدمات السحابية",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "لم تُفعَّل أي خدمة سحابية بعد."
+          },
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 75,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "bandOff": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "الخدمات السحابية",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "الخدمات السحابية معطّلة: لا تُعرض أي خدمة ولا يُرسَل شيء."
+          },
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "650 ميغابايت",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "جاهز"
+                }
+              ],
+              "name": "Parakeet TDT 0.6b v3",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "650 ميغابايت",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "جاهز"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 74,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
     "card": {
       "bar": {
         "state": "hidden"
@@ -131,7 +412,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 22,
+      "round": 26,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -278,7 +559,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 68,
+      "round": 60,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -418,154 +699,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 58,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLong-deepinfra": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى DeepInfra إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "وجهة صوتك",
-              "said": "وجهة صوتك، غير مذكور في صفحات الخدمة",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "غير مذكور في صفحات الخدمة"
-                  }
-                ],
-                "text": "غير مذكور في صفحات الخدمة"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "التدريب",
-              "said": "التدريب، لا يُستخدم للتدريب",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا يُستخدم للتدريب"
-                  }
-                ],
-                "text": "لا يُستخدم للتدريب"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "ما يُحتفَظ به",
-              "said": "ما يُحتفَظ به، لا شيء: يبقى في الذاكرة أثناء المعالجة فقط",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا شيء: يبقى في الذاكرة أثناء المعالجة فقط"
-                  }
-                ],
-                "text": "لا شيء: يبقى في الذاكرة أثناء المعالجة فقط"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح docs.deepinfra.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "DeepInfra",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 62,
+      "round": 52,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -712,7 +846,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 64,
+      "round": 56,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -834,8 +968,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 10/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -855,7 +989,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 66,
+      "round": 58,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1006,451 +1140,6 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 48,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLong-lemonfox": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى Lemonfox إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "وجهة صوتك",
-              "said": "وجهة صوتك، غير مذكور في صفحات الخدمة",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "غير مذكور في صفحات الخدمة"
-                  }
-                ],
-                "text": "غير مذكور في صفحات الخدمة"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "التدريب",
-              "said": "التدريب، غير مذكور في صفحات الخدمة",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "غير مذكور في صفحات الخدمة"
-                  }
-                ],
-                "text": "غير مذكور في صفحات الخدمة"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "ما يُحتفَظ به",
-              "said": "ما يُحتفَظ به، لا شيء: يُحذف كل شيء فور المعالجة",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا شيء: يُحذف كل شيء فور المعالجة"
-                  }
-                ],
-                "text": "لا شيء: يُحذف كل شيء فور المعالجة"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح www.lemonfox.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "Lemonfox",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 56,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLong-mistral": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى Mistral إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "وجهة صوتك",
-              "said": "وجهة صوتك، الاتحاد الأوروبي",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "الاتحاد الأوروبي"
-                  }
-                ],
-                "text": "الاتحاد الأوروبي"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "التدريب",
-              "said": "التدريب، غير مذكور، ويوقفه هذا الخيار في حسابك: Admin panel → Privacy → Anonymous improvement data",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "غير مذكور، ويوقفه هذا الخيار في حسابك: "
-                  },
-                  {
-                    "own": true,
-                    "text": "Admin panel → Privacy → Anonymous improvement data"
-                  }
-                ],
-                "text": "غير مذكور، ويوقفه هذا الخيار في حسابك: Admin panel → Privacy → Anonymous improvement data"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "ما يُحتفَظ به",
-              "said": "ما يُحتفَظ به، غير مذكور، وعدم الاحتفاظ بأي شيء متاح عند الطلب فقط",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "غير مذكور، وعدم الاحتفاظ بأي شيء متاح عند الطلب فقط"
-                  }
-                ],
-                "text": "غير مذكور، وعدم الاحتفاظ بأي شيء متاح عند الطلب فقط"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح docs.mistral.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "Mistral",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 52,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLong-openai": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى OpenAI إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "وجهة صوتك",
-              "said": "وجهة صوتك، الولايات المتحدة",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "الولايات المتحدة"
-                  }
-                ],
-                "text": "الولايات المتحدة"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "التدريب",
-              "said": "التدريب، لا يُستخدم للتدريب إلا إذا وافقتَ على ذلك",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا يُستخدم للتدريب إلا إذا وافقتَ على ذلك"
-                  }
-                ],
-                "text": "لا يُستخدم للتدريب إلا إذا وافقتَ على ذلك"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "ما يُحتفَظ به",
-              "said": "ما يُحتفَظ به، لا شيء",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا شيء"
-                  }
-                ],
-                "text": "لا شيء"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح developers.openai.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "OpenAI",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
       "round": 50,
       "sounds": true,
       "words": {
@@ -1573,8 +1262,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
+            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 10/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -1594,157 +1283,6 @@ var views = {
         "sub": "اقرأ هذا قبل التفعيل",
         "ticked": 0,
         "title": "OpenRouter",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 60,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLong-together": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى Together AI إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "وجهة صوتك",
-              "said": "وجهة صوتك، غير مذكور في صفحات الخدمة",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "غير مذكور في صفحات الخدمة"
-                  }
-                ],
-                "text": "غير مذكور في صفحات الخدمة"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "التدريب",
-              "said": "التدريب، لا يُستخدم للتدريب إلا إذا وافقتَ على ذلك",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا يُستخدم للتدريب إلا إذا وافقتَ على ذلك"
-                  }
-                ],
-                "text": "لا يُستخدم للتدريب إلا إذا وافقتَ على ذلك"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "ما يُحتفَظ به",
-              "said": "ما يُحتفَظ به، طلباتك افتراضيًا، ويوقف ذلك هذا الخيار في حسابك: Organization Settings → Privacy → Prompt storage",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "طلباتك افتراضيًا، ويوقف ذلك هذا الخيار في حسابك: "
-                  },
-                  {
-                    "own": true,
-                    "text": "Organization Settings → Privacy → Prompt storage"
-                  }
-                ],
-                "text": "طلباتك افتراضيًا، ويوقف ذلك هذا الخيار في حسابك: Organization Settings → Privacy → Prompt storage"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح docs.together.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "Together AI",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
@@ -1896,7 +1434,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 69,
+      "round": 61,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -2036,154 +1574,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 59,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLongPrice-deepinfra": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى DeepInfra إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "الحصة المجانية",
-              "said": "الحصة المجانية، لا شيء",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا شيء"
-                  }
-                ],
-                "text": "لا شيء"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، من 0,18 دولار إلى 1,80 دولار حسب النموذج",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "من 0,18 دولار إلى 1,80 دولار حسب النموذج"
-                  }
-                ],
-                "text": "من 0,18 دولار إلى 1,80 دولار حسب النموذج"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، من 0,72 دولار إلى 7,20 دولار حسب النموذج",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "من 0,72 دولار إلى 7,20 دولار حسب النموذج"
-                  }
-                ],
-                "text": "من 0,72 دولار إلى 7,20 دولار حسب النموذج"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح docs.deepinfra.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "DeepInfra",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 63,
+      "round": 53,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -2345,7 +1736,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 65,
+      "round": 57,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -2428,30 +1819,30 @@ var views = {
             {
               "id": "light",
               "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، 4,50 دولار في المستوى المدفوع",
+              "said": "استخدام خفيف · 15 ساعة شهريًا، من 2,88 دولار إلى 4,50 دولار حسب النموذج في المستوى المدفوع",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "4,50 دولار في المستوى المدفوع"
+                    "text": "من 2,88 دولار إلى 4,50 دولار حسب النموذج في المستوى المدفوع"
                   }
                 ],
-                "text": "4,50 دولار في المستوى المدفوع"
+                "text": "من 2,88 دولار إلى 4,50 دولار حسب النموذج في المستوى المدفوع"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، 18 دولارًا في المستوى المدفوع",
+              "said": "استخدام مكثّف · 60 ساعة شهريًا، من 11,52 دولار إلى 18 دولارًا حسب النموذج في المستوى المدفوع",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "18 دولارًا في المستوى المدفوع"
+                    "text": "من 11,52 دولار إلى 18 دولارًا حسب النموذج في المستوى المدفوع"
                   }
                 ],
-                "text": "18 دولارًا في المستوى المدفوع"
+                "text": "من 11,52 دولار إلى 18 دولارًا حسب النموذج في المستوى المدفوع"
               },
               "warn": false
             },
@@ -2482,8 +1873,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 10/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -2503,7 +1894,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 67,
+      "round": 59,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -2665,447 +2056,6 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 49,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLongPrice-lemonfox": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى Lemonfox إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "الحصة المجانية",
-              "said": "الحصة المجانية، الشهر الأول",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "الشهر الأول"
-                  }
-                ],
-                "text": "الشهر الأول"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، 5 دولارات",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "5 دولارات"
-                  }
-                ],
-                "text": "5 دولارات"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، 10 دولارات",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "10 دولارات"
-                  }
-                ],
-                "text": "10 دولارات"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح www.lemonfox.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "Lemonfox",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 57,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLongPrice-mistral": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى Mistral إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "الحصة المجانية",
-              "said": "الحصة المجانية، لا شيء",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا شيء"
-                  }
-                ],
-                "text": "لا شيء"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، من 3,15 دولار إلى 3,60 دولار حسب النموذج",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "من 3,15 دولار إلى 3,60 دولار حسب النموذج"
-                  }
-                ],
-                "text": "من 3,15 دولار إلى 3,60 دولار حسب النموذج"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، من 12,60 دولار إلى 14,40 دولار حسب النموذج",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "من 12,60 دولار إلى 14,40 دولار حسب النموذج"
-                  }
-                ],
-                "text": "من 12,60 دولار إلى 14,40 دولار حسب النموذج"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح docs.mistral.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "Mistral",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 53,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLongPrice-openai": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى OpenAI إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "الحصة المجانية",
-              "said": "الحصة المجانية، لا شيء",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا شيء"
-                  }
-                ],
-                "text": "لا شيء"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، 4,05 دولار",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "4,05 دولار"
-                  }
-                ],
-                "text": "4,05 دولار"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، 16,20 دولار",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "16,20 دولار"
-                  }
-                ],
-                "text": "16,20 دولار"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح developers.openai.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "OpenAI",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
       "round": 51,
       "sounds": true,
       "words": {
@@ -3228,8 +2178,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
+            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 10/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -3249,153 +2199,6 @@ var views = {
         "sub": "اقرأ هذا قبل التفعيل",
         "ticked": 0,
         "title": "OpenRouter",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 61,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cardLongPrice-together": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "تأكيد",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": "لا يُرسَل صوتك إلى Together AI إلا بعد الإيقاف، وبمفتاحك الخاص.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "الحصة المجانية",
-              "said": "الحصة المجانية، لا شيء، وأول شراء 15 دولارًا على الأقل",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "لا شيء، وأول شراء 15 دولارًا على الأقل"
-                  }
-                ],
-                "text": "لا شيء، وأول شراء 15 دولارًا على الأقل"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، 1,35 دولار",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "1,35 دولار"
-                  }
-                ],
-                "text": "1,35 دولار"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، 5,40 دولار",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "5,40 دولار"
-                  }
-                ],
-                "text": "5,40 دولار"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "فتح docs.together.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 17/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 17/11/2026."
-          },
-          "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا. لإيقاف ذلك، عطِّل هذا الخيار: Settings → Data Controls"
-          }
-        },
-        "sub": "اقرأ هذا قبل التفعيل",
-        "ticked": 0,
-        "title": "Together AI",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
@@ -3534,7 +2337,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 23,
+      "round": 27,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -3645,7 +2448,7 @@ var views = {
                   "text": "يلزم مفتاح"
                 }
               ],
-              "name": "DeepInfra",
+              "name": "Gemini",
               "tag": null,
               "tick": false
             },
@@ -3708,7 +2511,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 19,
+      "round": 23,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -3793,7 +2596,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 0,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -3816,23 +2619,19 @@ var views = {
               "tick": true
             },
             {
-              "line": "مجانًا: لا شيء",
+              "line": "عنوان HTTPS ونموذج ومفتاح تكتبها بنفسك",
               "marks": [
                 {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "يلزم مفتاح"
+                  "id": "needs-address",
+                  "text": "يلزم عنوان"
                 }
               ],
-              "name": "OpenAI",
+              "name": "عنوان مخصّص",
               "tag": "غير مُختبَرة",
               "tick": false
             },
             {
-              "line": "مجانًا: لا شيء",
+              "line": "مجانًا: حصة صغيرة للحسابات الجديدة",
               "marks": [
                 {
                   "id": "warn",
@@ -3843,12 +2642,12 @@ var views = {
                   "text": "يلزم مفتاح"
                 }
               ],
-              "name": "Mistral",
+              "name": "OpenRouter",
               "tag": "غير مُختبَرة",
               "tick": false
             },
             {
-              "line": "مجانًا: لا شيء، وأول شراء 15 دولارًا على الأقل",
+              "line": "مجانًا: نحو 30 دقيقة شهريًا",
               "marks": [
                 {
                   "id": "warn",
@@ -3859,23 +2658,23 @@ var views = {
                   "text": "يلزم مفتاح"
                 }
               ],
-              "name": "Together AI",
+              "name": "ElevenLabs",
               "tag": "غير مُختبَرة",
               "tick": false
             },
             {
-              "line": "مجانًا: الشهر الأول",
+              "line": "مجانًا: دون الحاجة إلى بطاقة دفع",
               "marks": [
                 {
                   "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
+                  "text": "التدريب ضمن الحصة المجانية"
                 },
                 {
                   "id": "needs-key",
                   "text": "يلزم مفتاح"
                 }
               ],
-              "name": "Lemonfox",
+              "name": "Gemini",
               "tag": "غير مُختبَرة",
               "tick": false
             }
@@ -3894,7 +2693,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 42,
+      "round": 46,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -3979,189 +2778,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 1,
-          "count": 3
-        },
-        "sheet": {
-          "is": "cloud",
-          "off": null,
-          "rows": [
-            {
-              "line": "عنوان HTTPS ونموذج ومفتاح تكتبها بنفسك",
-              "marks": [
-                {
-                  "id": "needs-address",
-                  "text": "يلزم عنوان"
-                }
-              ],
-              "name": "عنوان مخصّص",
-              "tag": "غير مُختبَرة",
-              "tick": true
-            },
-            {
-              "line": "مجانًا: حصة صغيرة للحسابات الجديدة",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "يلزم مفتاح"
-                }
-              ],
-              "name": "OpenRouter",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            },
-            {
-              "line": "مجانًا: لا شيء",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "يلزم مفتاح"
-                }
-              ],
-              "name": "DeepInfra",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            },
-            {
-              "line": "مجانًا: نحو 30 دقيقة شهريًا",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "يلزم مفتاح"
-                }
-              ],
-              "name": "ElevenLabs",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            },
-            {
-              "line": "مجانًا: دون الحاجة إلى بطاقة دفع",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب ضمن الحصة المجانية"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "يلزم مفتاح"
-                }
-              ],
-              "name": "Gemini",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            }
-          ],
-          "switch": {
-            "kind": "cloud",
-            "label": "استخدام الخدمات السحابية",
-            "on": true,
-            "value": "مفعّل"
-          }
-        },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
-        "ticked": 1,
-        "title": "الخدمات السحابية",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 43,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloudLong-3": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "facts",
-            "kind": "service",
-            "label": "المعلومات",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "lines",
-            "kind": "service",
-            "label": "المفتاح والنموذج",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "remove",
-            "kind": "service",
-            "label": "إزالة المفتاح",
-            "on": false,
-            "tone": "danger"
-          },
-          {
-            "arg": 0,
-            "id": "off",
-            "kind": "service",
-            "label": "تعطيل",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "on",
-            "kind": "service",
-            "label": "تفعيل",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": null,
-        "note": null,
-        "page": "cloud",
-        "pages": {
-          "at": 2,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -4198,7 +2815,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 44,
+      "round": 47,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -4283,7 +2900,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 0,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -4306,23 +2923,19 @@ var views = {
               "tick": true
             },
             {
-              "line": "مجانًا: لا شيء",
+              "line": "عنوان HTTPS ونموذج ومفتاح تكتبها بنفسك",
               "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
                 {
                   "id": "off",
                   "text": "معطّلة"
                 }
               ],
-              "name": "OpenAI",
+              "name": "عنوان مخصّص",
               "tag": "غير مُختبَرة",
               "tick": false
             },
             {
-              "line": "مجانًا: لا شيء",
+              "line": "مجانًا: حصة صغيرة للحسابات الجديدة",
               "marks": [
                 {
                   "id": "warn",
@@ -4333,12 +2946,12 @@ var views = {
                   "text": "معطّلة"
                 }
               ],
-              "name": "Mistral",
+              "name": "OpenRouter",
               "tag": "غير مُختبَرة",
               "tick": false
             },
             {
-              "line": "مجانًا: لا شيء، وأول شراء 15 دولارًا على الأقل",
+              "line": "مجانًا: نحو 30 دقيقة شهريًا",
               "marks": [
                 {
                   "id": "warn",
@@ -4349,23 +2962,23 @@ var views = {
                   "text": "معطّلة"
                 }
               ],
-              "name": "Together AI",
+              "name": "ElevenLabs",
               "tag": "غير مُختبَرة",
               "tick": false
             },
             {
-              "line": "مجانًا: الشهر الأول",
+              "line": "مجانًا: دون الحاجة إلى بطاقة دفع",
               "marks": [
                 {
                   "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
+                  "text": "التدريب ضمن الحصة المجانية"
                 },
                 {
                   "id": "off",
                   "text": "معطّلة"
                 }
               ],
-              "name": "Lemonfox",
+              "name": "Gemini",
               "tag": "غير مُختبَرة",
               "tick": false
             }
@@ -4384,7 +2997,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 45,
+      "round": 48,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -4469,189 +3082,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 1,
-          "count": 3
-        },
-        "sheet": {
-          "is": "cloud",
-          "off": null,
-          "rows": [
-            {
-              "line": "عنوان HTTPS ونموذج ومفتاح تكتبها بنفسك",
-              "marks": [
-                {
-                  "id": "off",
-                  "text": "معطّلة"
-                }
-              ],
-              "name": "عنوان مخصّص",
-              "tag": "غير مُختبَرة",
-              "tick": true
-            },
-            {
-              "line": "مجانًا: حصة صغيرة للحسابات الجديدة",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
-                {
-                  "id": "off",
-                  "text": "معطّلة"
-                }
-              ],
-              "name": "OpenRouter",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            },
-            {
-              "line": "مجانًا: لا شيء",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
-                {
-                  "id": "off",
-                  "text": "معطّلة"
-                }
-              ],
-              "name": "DeepInfra",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            },
-            {
-              "line": "مجانًا: نحو 30 دقيقة شهريًا",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب مفعّل افتراضيًا"
-                },
-                {
-                  "id": "off",
-                  "text": "معطّلة"
-                }
-              ],
-              "name": "ElevenLabs",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            },
-            {
-              "line": "مجانًا: دون الحاجة إلى بطاقة دفع",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "التدريب ضمن الحصة المجانية"
-                },
-                {
-                  "id": "off",
-                  "text": "معطّلة"
-                }
-              ],
-              "name": "Gemini",
-              "tag": "غير مُختبَرة",
-              "tick": false
-            }
-          ],
-          "switch": {
-            "kind": "cloud",
-            "label": "استخدام الخدمات السحابية",
-            "on": true,
-            "value": "مفعّل"
-          }
-        },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
-        "ticked": 1,
-        "title": "الخدمات السحابية",
-        "top": null,
-        "window": "إعدادات الإملاء في KeyXtend"
-      },
-      "place": "above",
-      "round": 46,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloudLongOff-3": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "رجوع",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "إغلاق",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "facts",
-            "kind": "service",
-            "label": "المعلومات",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "lines",
-            "kind": "service",
-            "label": "المفتاح والنموذج",
-            "on": false,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "remove",
-            "kind": "service",
-            "label": "إزالة المفتاح",
-            "on": true,
-            "tone": "danger"
-          },
-          {
-            "arg": 0,
-            "id": "off",
-            "kind": "service",
-            "label": "تعطيل",
-            "on": false,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "on",
-            "kind": "service",
-            "label": "تفعيل",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "line": null,
-        "note": null,
-        "page": "cloud",
-        "pages": {
-          "at": 2,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -4688,7 +3119,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 47,
+      "round": 49,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -4793,7 +3224,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 21,
+      "round": 25,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -4904,7 +3335,7 @@ var views = {
                   "text": "يلزم مفتاح"
                 }
               ],
-              "name": "DeepInfra",
+              "name": "Gemini",
               "tag": null,
               "tick": false
             },
@@ -4967,7 +3398,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 20,
+      "round": 24,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5003,6 +3434,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5015,7 +3454,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 2 من 2 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5023,22 +3462,277 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "6 نماذج جاهزة · تلقائي (المعالج)",
-          "picks": [],
-          "recording": null,
+          "list": "نصوص للقراءة",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
           "send": null,
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
-        "ticked": 0,
+        "ticked": 2,
         "title": "مقارنة النماذج",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
       "round": 8,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "compareAcross": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "بدء القراءة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "الإنجليزية",
+          "rtl": false
+        },
+        "line": "النماذج المحدَّدة: 2 من 2 · تلقائي (المعالج)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": "لمقارنة نموذج على هذا الحاسوب، نزِّله أولًا من صفحة النماذج.",
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
+          "is": "ready",
+          "list": "نصوص للقراءة",
+          "pick": 3,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
+          "send": null,
+          "text": "Could you call me back tomorrow morning, before ten? If you cannot, send me a short message, and I will read it after lunch.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "للغة الإنجليزية",
+        "ticked": 2,
+        "title": "مقارنة النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 80,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5074,6 +3768,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5086,7 +3788,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 1 من 2 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5094,9 +3796,51 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -5105,18 +3849,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
           "send": "سترسل المقارنة صوتك إلى Groq عند الإيقاف.",
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
-        "ticked": 0,
+        "ticked": 1,
         "title": "مقارنة النماذج",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 25,
+      "round": 29,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5152,10 +3937,18 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
-            "on": true,
+            "on": false,
             "tone": "primary"
           }
         ],
@@ -5164,7 +3957,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 0 من 2 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5172,9 +3965,51 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -5189,9 +4024,50 @@ var views = {
               "tick": false
             }
           ],
-          "recording": null,
           "send": null,
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
         "ticked": 0,
@@ -5200,7 +4076,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 26,
+      "round": 30,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5236,6 +4112,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5248,7 +4132,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 3 من 16 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5256,9 +4140,91 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -5279,18 +4245,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "سترسل المقارنة صوتك إلى Groq وLemonfox والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
-        "ticked": 0,
+        "ticked": 3,
         "title": "مقارنة النماذج",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 74,
+      "round": 67,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5326,6 +4333,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5338,7 +4353,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 1 من 16 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5346,10 +4361,287 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3، OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            }
+          ],
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "للغة العربية",
+        "ticked": 1,
+        "title": "مقارنة النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 68,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "compareFind": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "بدء القراءة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "النماذج المحدَّدة: 2 من 4 · تلقائي (المعالج)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
+          "is": "ready",
+          "list": "نصوص للقراءة",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3",
+              "said": "Whisper Large v3، Groq",
+              "service": "Groq",
+              "tick": false
+            },
             {
               "name": "Voxtral Mini Transcribe 3",
               "said": "Voxtral Mini Transcribe 3، OpenRouter",
@@ -5357,18 +4649,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "سترسل المقارنة صوتك إلى Groq وLemonfox والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "send": "سترسل المقارنة صوتك إلى OpenRouter عند الإيقاف.",
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
-        "ticked": 0,
+        "ticked": 2,
         "title": "مقارنة النماذج",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 75,
+      "round": 76,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5404,6 +4737,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5416,7 +4757,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 3 من 16 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5424,9 +4765,91 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -5447,18 +4870,365 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
           "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه عند الإيقاف.",
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
-        "ticked": 0,
+        "ticked": 3,
         "title": "مقارنة النماذج",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 70,
+      "round": 63,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "compareNone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "بدء القراءة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "النماذج المحدَّدة: 2 من 4 · تلقائي (المعالج)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": "لا يوجد نموذج للغة العربية يطابق «granite».",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "granite"
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
+          "is": "ready",
+          "list": "نصوص للقراءة",
+          "pick": 0,
+          "picks": [],
+          "send": null,
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "للغة العربية",
+        "ticked": 2,
+        "title": "مقارنة النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 78,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "compareRecording": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "cancel",
+            "kind": "button",
+            "label": "إلغاء",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "اقرأ النص الآن، ثم اضغط على «إيقاف» في الشريط.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": null,
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
+          "is": "ready",
+          "list": "نصوص للقراءة",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Voxtral Mini Transcribe 3",
+              "said": "Voxtral Mini Transcribe 3، OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            }
+          ],
+          "send": "سترسل المقارنة صوتك إلى OpenRouter عند الإيقاف.",
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": false,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "للغة العربية",
+        "ticked": 2,
+        "title": "مقارنة النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 79,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5494,6 +5264,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5506,7 +5284,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 2 من 16 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5514,13 +5292,95 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
             {
-              "name": "mistralai/voxtral-mini-transcribe-3-0",
-              "said": "mistralai/voxtral-mini-transcribe-3-0، OpenRouter",
+              "name": "mistralai/voxtral-small-transcribe-3-0",
+              "said": "mistralai/voxtral-small-transcribe-3-0، OpenRouter",
               "service": "OpenRouter",
               "tick": true
             },
@@ -5531,18 +5391,226 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "سترسل المقارنة صوتك إلى Groq وLemonfox والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
-        "ticked": 0,
+        "ticked": 2,
         "title": "مقارنة النماذج",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 73,
+      "round": 66,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "compareText": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "بدء القراءة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "النماذج المحدَّدة: 2 من 2 · تلقائي (المعالج)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": "لمقارنة نموذج على هذا الحاسوب، نزِّله أولًا من صفحة النماذج.",
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
+          "is": "ready",
+          "list": "نصوص للقراءة",
+          "pick": 3,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
+          "send": null,
+          "text": "هل يمكنك أن تتصل بي غدًا صباحًا قبل الظهر؟ وإن لم تستطع، فأرسل لي رسالة قصيرة، وسأقرؤها بعد الغداء.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "للغة العربية",
+        "ticked": 2,
+        "title": "مقارنة النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 9,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5578,6 +5646,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5590,7 +5666,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 5 من 16 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5598,14 +5674,102 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
             {
               "name": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
               "said": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm، عنوان مخصّص",
               "service": "عنوان مخصّص",
+              "tick": true
+            },
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3، OpenRouter",
+              "service": "OpenRouter",
               "tick": true
             },
             {
@@ -5615,15 +5779,9 @@ var views = {
               "tick": true
             },
             {
-              "name": "Whisper Large v3 Turbo",
-              "said": "Whisper Large v3 Turbo، OpenRouter",
+              "name": "Qwen-Audio-3.1-ASR Flash",
+              "said": "Qwen-Audio-3.1-ASR Flash، OpenRouter",
               "service": "OpenRouter",
-              "tick": true
-            },
-            {
-              "name": "Gemini 3.5 Transcribe",
-              "said": "Gemini 3.5 Transcribe، Gemini",
-              "service": "Gemini",
               "tick": true
             },
             {
@@ -5633,18 +5791,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "سترسل المقارنة صوتك إلى Groq وLemonfox والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
-        "ticked": 0,
+        "ticked": 5,
         "title": "مقارنة النماذج",
         "top": null,
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 72,
+      "round": 65,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5680,6 +5879,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "بدء القراءة",
@@ -5692,7 +5899,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": null,
+        "line": "النماذج المحدَّدة: 5 من 16 · تلقائي (المعالج)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -5700,13 +5907,107 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
           "is": "ready",
-          "line": "نموذجان جاهزان · تلقائي (المعالج)",
+          "list": "نصوص للقراءة",
+          "pick": 0,
           "picks": [
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3، OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            },
             {
               "name": "Voxtral Mini Transcribe 3",
               "said": "Voxtral Mini Transcribe 3، OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            },
+            {
+              "name": "Qwen-Audio-3.1-ASR Flash",
+              "said": "Qwen-Audio-3.1-ASR Flash، OpenRouter",
               "service": "OpenRouter",
               "tick": true
             },
@@ -5717,27 +6018,251 @@ var views = {
               "tick": true
             },
             {
-              "name": "Gemini 3.5 Transcribe",
-              "said": "Gemini 3.5 Transcribe، Gemini",
-              "service": "Gemini",
-              "tick": true
-            },
-            {
-              "name": "Universal-3.6 Pro",
-              "said": "Universal-3.6 Pro، AssemblyAI",
-              "service": "AssemblyAI",
-              "tick": true
-            },
-            {
               "name": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
               "said": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm، OpenRouter",
               "service": "OpenRouter",
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "سترسل المقارنة صوتك إلى Groq وLemonfox والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
-          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة."
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "للغة العربية",
+        "ticked": 5,
+        "title": "مقارنة النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 64,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "compareZero": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "بدء القراءة",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "النماذج المحدَّدة: 0 من 4 · تلقائي (المعالج)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.",
+          "is": "ready",
+          "list": "نصوص للقراءة",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3",
+              "said": "Whisper Large v3، Groq",
+              "service": "Groq",
+              "tick": false
+            },
+            {
+              "name": "Voxtral Mini Transcribe 3",
+              "said": "Voxtral Mini Transcribe 3، OpenRouter",
+              "service": "OpenRouter",
+              "tick": false
+            }
+          ],
+          "send": null,
+          "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "للغة العربية",
         "ticked": 0,
@@ -5746,7 +6271,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 71,
+      "round": 77,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5857,7 +6382,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 9,
+      "round": 10,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -5944,7 +6469,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 27,
+      "round": 31,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -6090,6 +6615,754 @@ var views = {
         "window": "شريط الإملاء في KeyXtend"
       }
     },
+    "findArabic": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 5,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": "لا يوجد نموذج للغة العربية يطابق «نموذج».",
+            "said": {
+              "arabic": true,
+              "rtl": true,
+              "text": "نموذج"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 72,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "findHere": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 2,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": "لا يوجد نموذج للغة العربية هنا.",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 71,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "findNone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": "لا يوجد نموذج للغة العربية يطابق «granite».",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "granite"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 70,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "findSix": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "في السحابة، بمفتاحك",
+              "marks": [
+                {
+                  "id": "cloud",
+                  "text": "Groq"
+                },
+                {
+                  "id": "ready",
+                  "text": "جاهز"
+                }
+              ],
+              "name": "Whisper Large v3",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 73,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "findTyped": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "whisper"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "650 ميغابايت",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "جاهز"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "في السحابة، بمفتاحك",
+              "marks": [
+                {
+                  "id": "cloud",
+                  "text": "Groq"
+                },
+                {
+                  "id": "ready",
+                  "text": "جاهز"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 69,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
     "folders": {
       "bar": {
         "state": "hidden"
@@ -6149,7 +7422,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 18,
+      "round": 22,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -6258,7 +7531,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 11,
+      "round": 12,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -6371,8 +7644,8 @@ var views = {
             {
               "arabic": true,
               "id": 10,
-              "meta": "اليوم 09:32 · العربية · Cohere Transcribe Arabic",
-              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.، اليوم 09:32 · العربية · Cohere Transcribe Arabic",
+              "meta": "اليوم 09:32 · العربية · Cohere Transcribe 2.0",
+              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.، اليوم 09:32 · العربية · Cohere Transcribe 2.0",
               "pinned": false,
               "rtl": true,
               "text": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.",
@@ -6388,7 +7661,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 12,
+      "round": 16,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -6485,8 +7758,8 @@ var views = {
             {
               "arabic": true,
               "id": 10,
-              "meta": "اليوم 09:32 · العربية · Cohere Transcribe Arabic",
-              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.، اليوم 09:32 · العربية · Cohere Transcribe Arabic",
+              "meta": "اليوم 09:32 · العربية · Cohere Transcribe 2.0",
+              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.، اليوم 09:32 · العربية · Cohere Transcribe 2.0",
               "pinned": false,
               "rtl": true,
               "text": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.",
@@ -6502,7 +7775,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 13,
+      "round": 17,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -6601,7 +7874,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 14,
+      "round": 18,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -6759,6 +8032,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -6819,7 +8124,7 @@ var views = {
                   "text": "غير مُنزَّل"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -6863,28 +8168,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "محلية",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "سحابية",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "مكان تشغيل النموذج",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -6971,16 +8254,62 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "band": {
-            "button": {
-              "arg": 0,
-              "id": "cloud",
-              "kind": "open",
-              "label": "الخدمات السحابية",
-              "on": true,
-              "tone": "plain"
-            },
-            "text": "نماذج الخدمات التي فعّلتها، ولا يُرسَل شيء قبل الإيقاف."
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
           },
           "is": "models",
           "room": null,
@@ -7023,39 +8352,17 @@ var views = {
               "marks": [
                 {
                   "id": "cloud",
-                  "text": "DeepInfra"
+                  "text": "Gemini"
                 },
                 {
                   "id": "needs-key",
                   "text": "يلزم مفتاح"
                 }
               ],
-              "name": "Nemotron 3.5 Transcribe",
+              "name": "Gemini Transcribe 1",
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "محلية",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "سحابية",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "مكان تشغيل النموذج",
-            "shown": "cloud"
-          },
           "slow": null,
           "untested": null
         },
@@ -7066,7 +8373,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 24,
+      "round": 28,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -7138,16 +8445,86 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "band": {
-            "button": {
-              "arg": 0,
-              "id": "cloud",
-              "kind": "open",
-              "label": "الخدمات السحابية",
-              "on": true,
-              "tone": "plain"
-            },
-            "text": "نماذج الخدمات التي فعّلتها، ولا يُرسَل شيء قبل الإيقاف."
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "عنوان مخصّص",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
           },
           "is": "models",
           "room": null,
@@ -7217,28 +8594,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "محلية",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "سحابية",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "مكان تشغيل النموذج",
-            "shown": "cloud"
-          },
           "slow": null,
           "untested": null
         },
@@ -7249,7 +8604,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 41,
+      "round": 45,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -7325,6 +8680,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -7389,28 +8776,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "محلية",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "سحابية",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "مكان تشغيل النموذج",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -7490,6 +8855,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": null,
           "rows": [
@@ -7530,7 +8927,7 @@ var views = {
                   "text": "غير مُنزَّل"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -7574,28 +8971,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "محلية",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "سحابية",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "مكان تشغيل النموذج",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -7683,6 +9058,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -7708,7 +9115,7 @@ var views = {
           "rows": [
             {
               "fetch": null,
-              "line": "يتطلب 5 غيغابايت من الذاكرة، والمتوفر 2,8 غيغابايت",
+              "line": "يتطلب 2,4 غيغابايت من الذاكرة، والمتوفر 1 غيغابايت",
               "marks": [
                 {
                   "id": "default",
@@ -7719,7 +9126,7 @@ var views = {
                   "text": "لا يناسب هذا الحاسوب"
                 }
               ],
-              "name": "Cohere Transcribe Arabic",
+              "name": "Cohere Transcribe 2.0 Nano",
               "tick": false
             },
             {
@@ -7735,28 +9142,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "محلية",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "سحابية",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "مكان تشغيل النموذج",
-            "shown": "local"
-          },
           "slow": {
             "button": {
               "arg": 0,
@@ -7775,13 +9160,230 @@ var views = {
         "title": "النماذج",
         "top": {
           "id": "best",
-          "name": "Cohere Transcribe Arabic",
+          "name": "Cohere Transcribe 2.0 Nano",
           "text": "النموذج المُوصى به للغة العربية:"
         },
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
       "round": 4,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "modelsUnfit": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "حذف الملف",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "تنزيل",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "استخدامه لهذه اللغة",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 3
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": {
+            "buttons": [
+              {
+                "arg": 0,
+                "id": "change",
+                "kind": "button",
+                "label": "تغيير",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 0,
+                "id": "open",
+                "kind": "button",
+                "label": "فتح",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "text": "مجلد النماذج: D:\\KeyXtend\\models · 222 غيغابايت متوفرة"
+          },
+          "rows": [
+            {
+              "fetch": null,
+              "line": "يتطلب 8,1 غيغابايت من الذاكرة، والمتوفر 8,1 غيغابايت",
+              "marks": [
+                {
+                  "id": "default",
+                  "text": "افتراضي"
+                },
+                {
+                  "id": "not-here",
+                  "text": "لا يناسب هذا الحاسوب"
+                }
+              ],
+              "name": "Cohere Transcribe 2.0",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "2,19 غيغابايت",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "غير مُنزَّل"
+                }
+              ],
+              "name": "Qwen3-ASR 1.7B",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "1,14 غيغابايت",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "غير مُنزَّل"
+                }
+              ],
+              "name": "Canary 1b v2",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "1,16 غيغابايت",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "غير مُنزَّل"
+                }
+              ],
+              "name": "Whisper Large v3",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "850 ميغابايت",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "غير مُنزَّل"
+                }
+              ],
+              "name": "Qwen3-ASR 0.6B",
+              "tick": false
+            }
+          ],
+          "slow": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "الخدمات السحابية",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الحاسوب."
+          },
+          "untested": null
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "النماذج",
+        "top": {
+          "id": "best",
+          "name": "Cohere Transcribe 2.0",
+          "text": "النموذج المُوصى به للغة العربية:"
+        },
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 62,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -7854,6 +9456,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "الكل",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "هذا الحاسوب",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "ابحث عن نموذج",
+            "id": "find",
+            "name": "مكان تشغيل النموذج",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -7914,7 +9548,7 @@ var views = {
                   "text": "غير مُنزَّل"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -7958,28 +9592,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "محلية",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "سحابية",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "مكان تشغيل النموذج",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -8117,7 +9729,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 15,
+      "round": 19,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -8244,7 +9856,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 17,
+      "round": 21,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -8372,7 +9984,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 16,
+      "round": 20,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -8411,6 +10023,14 @@ var views = {
             "id": "rerun",
             "kind": "button",
             "label": "إعادة المقارنة",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "الملخّص",
             "on": true,
             "tone": "plain"
           },
@@ -8481,7 +10101,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 10,
+      "round": 11,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -8657,7 +10277,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 28,
+      "round": 32,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -8833,7 +10453,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 37,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -9009,7 +10629,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 34,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -9177,7 +10797,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 30,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -9362,7 +10982,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 31,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -9552,7 +11172,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 33,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -9742,7 +11362,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 39,
+      "round": 43,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -9927,7 +11547,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 38,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -10117,7 +11737,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 40,
+      "round": 44,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -10293,7 +11913,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 35,
+      "round": 39,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -10474,7 +12094,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 29,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -10650,7 +12270,7 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 36,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -10826,7 +12446,246 @@ var views = {
         "window": "إعدادات الإملاء في KeyXtend"
       },
       "place": "above",
-      "round": 32,
+      "round": 36,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "summary": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "تُحفَظ هذه الأرقام فقط، لا التسجيل ولا النصوص.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 2
+        },
+        "sheet": {
+          "empty": null,
+          "head": [
+            "النموذج",
+            "كلمات خاطئة",
+            "الانتظار",
+            "الذاكرة"
+          ],
+          "is": "summary",
+          "rows": [
+            {
+              "memory": "1,8 غيغابايت",
+              "name": "Parakeet TDT 0.6b v3",
+              "texts": "5 من 5",
+              "wait": "0,9 ثانية",
+              "wrong": "3 من 128"
+            },
+            {
+              "memory": "1,1 غيغابايت",
+              "name": "Cohere Transcribe 2.0 Nano",
+              "texts": "5 من 5",
+              "wait": "1,4 ثانية",
+              "wrong": "5 من 128"
+            },
+            {
+              "memory": "1,6 غيغابايت",
+              "name": "Nemotron Labs Unified ASR 0.6B",
+              "texts": "4 من 5",
+              "wait": "1,1 ثانية",
+              "wrong": "9 من 101"
+            },
+            {
+              "memory": "2,2 غيغابايت",
+              "name": "Whisper Large v3 Turbo",
+              "texts": "5 من 5",
+              "wait": "4,2 ثانية",
+              "wrong": "14 من 128"
+            },
+            {
+              "memory": "3,9 غيغابايت",
+              "name": "Qwen3-ASR 1.7B",
+              "texts": "3 من 5",
+              "wait": "12,5 ثانية",
+              "wrong": "148 من 150"
+            }
+          ],
+          "under": "النصوص المقروءة"
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "الملخّص",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 13,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "summaryEmpty": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "تُحفَظ هذه الأرقام فقط، لا التسجيل ولا النصوص.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "empty": "لم يُقرأ أي نص بهذه اللغة بعد.",
+          "head": [
+            "النموذج",
+            "كلمات خاطئة",
+            "الانتظار",
+            "الذاكرة"
+          ],
+          "is": "summary",
+          "rows": [],
+          "under": "النصوص المقروءة"
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "الملخّص",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 15,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "summaryMore": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "رجوع",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "إغلاق",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": true,
+          "name": "العربية",
+          "rtl": true
+        },
+        "line": "تُحفَظ هذه الأرقام فقط، لا التسجيل ولا النصوص.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 1,
+          "count": 2
+        },
+        "sheet": {
+          "empty": null,
+          "head": [
+            "النموذج",
+            "كلمات خاطئة",
+            "الانتظار",
+            "الذاكرة"
+          ],
+          "is": "summary",
+          "rows": [
+            {
+              "memory": "0,8 غيغابايت",
+              "name": "Whisper Small",
+              "texts": "5 من 5",
+              "wait": "2,1 ثانية",
+              "wrong": "40 من 128"
+            }
+          ],
+          "under": "النصوص المقروءة"
+        },
+        "sub": "للغة العربية",
+        "ticked": 0,
+        "title": "الملخّص",
+        "top": null,
+        "window": "إعدادات الإملاء في KeyXtend"
+      },
+      "place": "above",
+      "round": 14,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -10838,6 +12697,287 @@ var views = {
     }
   },
   "en": {
+    "bandAlone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 1,
+          "count": 2
+        },
+        "sheet": {
+          "band": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "Cloud services",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "No cloud service is switched on yet."
+          },
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 75,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "bandOff": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "Cloud services",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "Cloud services are off: none is offered and nothing is sent."
+          },
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "650 MB",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "Ready"
+                }
+              ],
+              "name": "Parakeet TDT 0.6b v3",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "650 MB",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "Ready"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 74,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
     "card": {
       "bar": {
         "state": "hidden"
@@ -10967,7 +13107,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 22,
+      "round": 26,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -11114,7 +13254,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 68,
+      "round": 60,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -11254,154 +13394,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 58,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLong-deepinfra": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to DeepInfra only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Where your voice goes",
-              "said": "Where your voice goes, Not stated on its pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Not stated on its pages"
-                  }
-                ],
-                "text": "Not stated on its pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Training",
-              "said": "Training, Not used for training",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Not used for training"
-                  }
-                ],
-                "text": "Not used for training"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "What is kept",
-              "said": "What is kept, Nothing: held in memory only while it works",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Nothing: held in memory only while it works"
-                  }
-                ],
-                "text": "Nothing: held in memory only while it works"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open docs.deepinfra.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "DeepInfra",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 62,
+      "round": 52,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -11548,7 +13541,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 64,
+      "round": 56,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -11670,8 +13663,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 10/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -11691,7 +13684,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 66,
+      "round": 58,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -11842,451 +13835,6 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 48,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLong-lemonfox": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to Lemonfox only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Where your voice goes",
-              "said": "Where your voice goes, Not stated on its pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Not stated on its pages"
-                  }
-                ],
-                "text": "Not stated on its pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Training",
-              "said": "Training, Not stated on its pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Not stated on its pages"
-                  }
-                ],
-                "text": "Not stated on its pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "What is kept",
-              "said": "What is kept, Nothing: deleted right after processing",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Nothing: deleted right after processing"
-                  }
-                ],
-                "text": "Nothing: deleted right after processing"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open www.lemonfox.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "Lemonfox",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 56,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLong-mistral": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to Mistral only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Where your voice goes",
-              "said": "Where your voice goes, European Union",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "European Union"
-                  }
-                ],
-                "text": "European Union"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Training",
-              "said": "Training, Not stated; this account switch stops it: Admin panel → Privacy → Anonymous improvement data",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Not stated; this account switch stops it: "
-                  },
-                  {
-                    "own": true,
-                    "text": "Admin panel → Privacy → Anonymous improvement data"
-                  }
-                ],
-                "text": "Not stated; this account switch stops it: Admin panel → Privacy → Anonymous improvement data"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "What is kept",
-              "said": "What is kept, Not stated; keeping nothing is only on request",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Not stated; keeping nothing is only on request"
-                  }
-                ],
-                "text": "Not stated; keeping nothing is only on request"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open docs.mistral.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "Mistral",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 52,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLong-openai": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to OpenAI only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Where your voice goes",
-              "said": "Where your voice goes, United States",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "United States"
-                  }
-                ],
-                "text": "United States"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Training",
-              "said": "Training, Only if you opt in",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Only if you opt in"
-                  }
-                ],
-                "text": "Only if you opt in"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "What is kept",
-              "said": "What is kept, Nothing",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Nothing"
-                  }
-                ],
-                "text": "Nothing"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open developers.openai.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "OpenAI",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
       "round": 50,
       "sounds": true,
       "words": {
@@ -12409,8 +13957,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
+            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 10/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -12430,157 +13978,6 @@ var views = {
         "sub": "Read this before you switch it on",
         "ticked": 0,
         "title": "OpenRouter",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 60,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLong-together": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to Together AI only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Where your voice goes",
-              "said": "Where your voice goes, Not stated on its pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Not stated on its pages"
-                  }
-                ],
-                "text": "Not stated on its pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Training",
-              "said": "Training, Only if you opt in",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Only if you opt in"
-                  }
-                ],
-                "text": "Only if you opt in"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "What is kept",
-              "said": "What is kept, Your requests, by default; this account switch stops that: Organization Settings → Privacy → Prompt storage",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Your requests, by default; this account switch stops that: "
-                  },
-                  {
-                    "own": true,
-                    "text": "Organization Settings → Privacy → Prompt storage"
-                  }
-                ],
-                "text": "Your requests, by default; this account switch stops that: Organization Settings → Privacy → Prompt storage"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open docs.together.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "Together AI",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
@@ -12732,7 +14129,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 69,
+      "round": 61,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -12872,154 +14269,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 59,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLongPrice-deepinfra": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to DeepInfra only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Free allowance",
-              "said": "Free allowance, None",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "None"
-                  }
-                ],
-                "text": "None"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $0.18 to $1.80 by model",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$0.18 to $1.80 by model"
-                  }
-                ],
-                "text": "$0.18 to $1.80 by model"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $0.72 to $7.20 by model",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$0.72 to $7.20 by model"
-                  }
-                ],
-                "text": "$0.72 to $7.20 by model"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open docs.deepinfra.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "DeepInfra",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 63,
+      "round": 53,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -13181,7 +14431,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 65,
+      "round": 57,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -13264,30 +14514,30 @@ var views = {
             {
               "id": "light",
               "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $4.50 on the paid tier",
+              "said": "Light use · 15 hours a month, $2.88 to $4.50 by model on the paid tier",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$4.50 on the paid tier"
+                    "text": "$2.88 to $4.50 by model on the paid tier"
                   }
                 ],
-                "text": "$4.50 on the paid tier"
+                "text": "$2.88 to $4.50 by model on the paid tier"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $18 on the paid tier",
+              "said": "Heavy use · 60 hours a month, $11.52 to $18 by model on the paid tier",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$18 on the paid tier"
+                    "text": "$11.52 to $18 by model on the paid tier"
                   }
                 ],
-                "text": "$18 on the paid tier"
+                "text": "$11.52 to $18 by model on the paid tier"
               },
               "warn": false
             },
@@ -13318,8 +14568,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 10/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -13339,7 +14589,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 67,
+      "round": 59,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -13501,447 +14751,6 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 49,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLongPrice-lemonfox": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to Lemonfox only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Free allowance",
-              "said": "Free allowance, The first month",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "The first month"
-                  }
-                ],
-                "text": "The first month"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $5",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$5"
-                  }
-                ],
-                "text": "$5"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $10",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$10"
-                  }
-                ],
-                "text": "$10"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open www.lemonfox.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "Lemonfox",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 57,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLongPrice-mistral": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to Mistral only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Free allowance",
-              "said": "Free allowance, None",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "None"
-                  }
-                ],
-                "text": "None"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $3.15 to $3.60 by model",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$3.15 to $3.60 by model"
-                  }
-                ],
-                "text": "$3.15 to $3.60 by model"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $12.60 to $14.40 by model",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$12.60 to $14.40 by model"
-                  }
-                ],
-                "text": "$12.60 to $14.40 by model"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open docs.mistral.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "Mistral",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 53,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLongPrice-openai": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to OpenAI only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Free allowance",
-              "said": "Free allowance, None",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "None"
-                  }
-                ],
-                "text": "None"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $4.05",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$4.05"
-                  }
-                ],
-                "text": "$4.05"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $16.20",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$16.20"
-                  }
-                ],
-                "text": "$16.20"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open developers.openai.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "OpenAI",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
       "round": 51,
       "sounds": true,
       "words": {
@@ -14064,8 +14873,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
+            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 10/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -14085,153 +14894,6 @@ var views = {
         "sub": "Read this before you switch it on",
         "ticked": 0,
         "title": "OpenRouter",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 61,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cardLongPrice-together": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirm",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": "Your voice goes to Together AI only after Stop, with your own key.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Free allowance",
-              "said": "Free allowance, None; first purchase at least $15",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "None; first purchase at least $15"
-                  }
-                ],
-                "text": "None; first purchase at least $15"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $1.35",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$1.35"
-                  }
-                ],
-                "text": "$1.35"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $5.40",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "$5.40"
-                  }
-                ],
-                "text": "$5.40"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Open docs.together.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 17/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 17/11/2026."
-          },
-          "untested": "Untested: not yet checked with a real key.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Trains its models on your voice by default. To stop it, turn off this switch: "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Trains its models on your voice by default. To stop it, turn off this switch: Settings → Data Controls"
-          }
-        },
-        "sub": "Read this before you switch it on",
-        "ticked": 0,
-        "title": "Together AI",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
@@ -14370,7 +15032,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 23,
+      "round": 27,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -14481,7 +15143,7 @@ var views = {
                   "text": "Needs a key"
                 }
               ],
-              "name": "DeepInfra",
+              "name": "Gemini",
               "tag": null,
               "tick": false
             },
@@ -14544,7 +15206,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 19,
+      "round": 23,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -14629,7 +15291,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 0,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -14652,23 +15314,19 @@ var views = {
               "tick": true
             },
             {
-              "line": "Free: None",
+              "line": "An HTTPS address, a model and a key you type",
               "marks": [
                 {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Needs a key"
+                  "id": "needs-address",
+                  "text": "Needs an address"
                 }
               ],
-              "name": "OpenAI",
+              "name": "Custom address",
               "tag": "Untested",
               "tick": false
             },
             {
-              "line": "Free: None",
+              "line": "Free: A small allowance for new accounts",
               "marks": [
                 {
                   "id": "warn",
@@ -14679,12 +15337,12 @@ var views = {
                   "text": "Needs a key"
                 }
               ],
-              "name": "Mistral",
+              "name": "OpenRouter",
               "tag": "Untested",
               "tick": false
             },
             {
-              "line": "Free: None; first purchase at least $15",
+              "line": "Free: About 30 minutes a month",
               "marks": [
                 {
                   "id": "warn",
@@ -14695,23 +15353,23 @@ var views = {
                   "text": "Needs a key"
                 }
               ],
-              "name": "Together AI",
+              "name": "ElevenLabs",
               "tag": "Untested",
               "tick": false
             },
             {
-              "line": "Free: The first month",
+              "line": "Free: No card needed",
               "marks": [
                 {
                   "id": "warn",
-                  "text": "Trains by default"
+                  "text": "Trains on the free allowance"
                 },
                 {
                   "id": "needs-key",
                   "text": "Needs a key"
                 }
               ],
-              "name": "Lemonfox",
+              "name": "Gemini",
               "tag": "Untested",
               "tick": false
             }
@@ -14730,7 +15388,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 42,
+      "round": 46,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -14815,189 +15473,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 1,
-          "count": 3
-        },
-        "sheet": {
-          "is": "cloud",
-          "off": null,
-          "rows": [
-            {
-              "line": "An HTTPS address, a model and a key you type",
-              "marks": [
-                {
-                  "id": "needs-address",
-                  "text": "Needs an address"
-                }
-              ],
-              "name": "Custom address",
-              "tag": "Untested",
-              "tick": true
-            },
-            {
-              "line": "Free: A small allowance for new accounts",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Needs a key"
-                }
-              ],
-              "name": "OpenRouter",
-              "tag": "Untested",
-              "tick": false
-            },
-            {
-              "line": "Free: None",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Needs a key"
-                }
-              ],
-              "name": "DeepInfra",
-              "tag": "Untested",
-              "tick": false
-            },
-            {
-              "line": "Free: About 30 minutes a month",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Needs a key"
-                }
-              ],
-              "name": "ElevenLabs",
-              "tag": "Untested",
-              "tick": false
-            },
-            {
-              "line": "Free: No card needed",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains on the free allowance"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Needs a key"
-                }
-              ],
-              "name": "Gemini",
-              "tag": "Untested",
-              "tick": false
-            }
-          ],
-          "switch": {
-            "kind": "cloud",
-            "label": "Use cloud services",
-            "on": true,
-            "value": "On"
-          }
-        },
-        "sub": "Your own key · nothing leaves before Stop",
-        "ticked": 1,
-        "title": "Cloud services",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 43,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloudLong-3": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "facts",
-            "kind": "service",
-            "label": "Facts",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "lines",
-            "kind": "service",
-            "label": "Key and model",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "remove",
-            "kind": "service",
-            "label": "Remove key",
-            "on": false,
-            "tone": "danger"
-          },
-          {
-            "arg": 0,
-            "id": "off",
-            "kind": "service",
-            "label": "Switch off",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "on",
-            "kind": "service",
-            "label": "Switch on",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": null,
-        "note": null,
-        "page": "cloud",
-        "pages": {
-          "at": 2,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -15034,7 +15510,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 44,
+      "round": 47,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -15119,7 +15595,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 0,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -15142,23 +15618,19 @@ var views = {
               "tick": true
             },
             {
-              "line": "Free: None",
+              "line": "An HTTPS address, a model and a key you type",
               "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
                 {
                   "id": "off",
                   "text": "Off"
                 }
               ],
-              "name": "OpenAI",
+              "name": "Custom address",
               "tag": "Untested",
               "tick": false
             },
             {
-              "line": "Free: None",
+              "line": "Free: A small allowance for new accounts",
               "marks": [
                 {
                   "id": "warn",
@@ -15169,12 +15641,12 @@ var views = {
                   "text": "Off"
                 }
               ],
-              "name": "Mistral",
+              "name": "OpenRouter",
               "tag": "Untested",
               "tick": false
             },
             {
-              "line": "Free: None; first purchase at least $15",
+              "line": "Free: About 30 minutes a month",
               "marks": [
                 {
                   "id": "warn",
@@ -15185,23 +15657,23 @@ var views = {
                   "text": "Off"
                 }
               ],
-              "name": "Together AI",
+              "name": "ElevenLabs",
               "tag": "Untested",
               "tick": false
             },
             {
-              "line": "Free: The first month",
+              "line": "Free: No card needed",
               "marks": [
                 {
                   "id": "warn",
-                  "text": "Trains by default"
+                  "text": "Trains on the free allowance"
                 },
                 {
                   "id": "off",
                   "text": "Off"
                 }
               ],
-              "name": "Lemonfox",
+              "name": "Gemini",
               "tag": "Untested",
               "tick": false
             }
@@ -15220,7 +15692,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 45,
+      "round": 48,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -15305,189 +15777,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 1,
-          "count": 3
-        },
-        "sheet": {
-          "is": "cloud",
-          "off": null,
-          "rows": [
-            {
-              "line": "An HTTPS address, a model and a key you type",
-              "marks": [
-                {
-                  "id": "off",
-                  "text": "Off"
-                }
-              ],
-              "name": "Custom address",
-              "tag": "Untested",
-              "tick": true
-            },
-            {
-              "line": "Free: A small allowance for new accounts",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
-                {
-                  "id": "off",
-                  "text": "Off"
-                }
-              ],
-              "name": "OpenRouter",
-              "tag": "Untested",
-              "tick": false
-            },
-            {
-              "line": "Free: None",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
-                {
-                  "id": "off",
-                  "text": "Off"
-                }
-              ],
-              "name": "DeepInfra",
-              "tag": "Untested",
-              "tick": false
-            },
-            {
-              "line": "Free: About 30 minutes a month",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains by default"
-                },
-                {
-                  "id": "off",
-                  "text": "Off"
-                }
-              ],
-              "name": "ElevenLabs",
-              "tag": "Untested",
-              "tick": false
-            },
-            {
-              "line": "Free: No card needed",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Trains on the free allowance"
-                },
-                {
-                  "id": "off",
-                  "text": "Off"
-                }
-              ],
-              "name": "Gemini",
-              "tag": "Untested",
-              "tick": false
-            }
-          ],
-          "switch": {
-            "kind": "cloud",
-            "label": "Use cloud services",
-            "on": true,
-            "value": "On"
-          }
-        },
-        "sub": "Your own key · nothing leaves before Stop",
-        "ticked": 1,
-        "title": "Cloud services",
-        "top": null,
-        "window": "KeyXtend dictation settings"
-      },
-      "place": "above",
-      "round": 46,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloudLongOff-3": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Back",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Close",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "facts",
-            "kind": "service",
-            "label": "Facts",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "lines",
-            "kind": "service",
-            "label": "Key and model",
-            "on": false,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "remove",
-            "kind": "service",
-            "label": "Remove key",
-            "on": true,
-            "tone": "danger"
-          },
-          {
-            "arg": 0,
-            "id": "off",
-            "kind": "service",
-            "label": "Switch off",
-            "on": false,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "on",
-            "kind": "service",
-            "label": "Switch on",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "line": null,
-        "note": null,
-        "page": "cloud",
-        "pages": {
-          "at": 2,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -15524,7 +15814,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 47,
+      "round": 49,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -15629,7 +15919,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 21,
+      "round": 25,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -15740,7 +16030,7 @@ var views = {
                   "text": "Needs a key"
                 }
               ],
-              "name": "DeepInfra",
+              "name": "Gemini",
               "tag": null,
               "tick": false
             },
@@ -15803,7 +16093,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 20,
+      "round": 24,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -15839,6 +16129,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -15851,7 +16149,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 2 of 2 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -15859,22 +16157,277 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "6 ready models · Automatic (processor)",
-          "picks": [],
-          "recording": null,
+          "list": "Texts to read",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
           "send": null,
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
-        "ticked": 0,
+        "ticked": 2,
         "title": "Compare models",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
       "round": 8,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "compareAcross": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Start reading",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "Arabic",
+          "rtl": true
+        },
+        "line": "Ticked models: 2 of 2 · Automatic (processor)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": "To compare a model on this PC, download it first on the Models page.",
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
+          "is": "ready",
+          "list": "Texts to read",
+          "pick": 3,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
+          "send": null,
+          "text": "هل يمكنك أن تتصل بي غدًا صباحًا قبل الظهر؟ وإن لم تستطع، فأرسل لي رسالة قصيرة، وسأقرؤها بعد الغداء.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "For Arabic",
+        "ticked": 2,
+        "title": "Compare models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 80,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -15910,6 +16463,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -15922,7 +16483,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 1 of 2 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -15930,9 +16491,51 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -15941,18 +16544,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
           "send": "Compare sends your voice to Groq at Stop.",
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
-        "ticked": 0,
+        "ticked": 1,
         "title": "Compare models",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 25,
+      "round": 29,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -15988,10 +16632,18 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
-            "on": true,
+            "on": false,
             "tone": "primary"
           }
         ],
@@ -16000,7 +16652,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 0 of 2 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -16008,9 +16660,51 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -16025,9 +16719,50 @@ var views = {
               "tick": false
             }
           ],
-          "recording": null,
           "send": null,
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
         "ticked": 0,
@@ -16036,7 +16771,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 26,
+      "round": 30,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16072,6 +16807,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -16084,7 +16827,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 3 of 16 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -16092,9 +16835,91 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -16115,18 +16940,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Compare sends your voice to Groq, Lemonfox, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
-        "ticked": 0,
+        "ticked": 3,
         "title": "Compare models",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 74,
+      "round": 67,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16162,6 +17028,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -16174,7 +17048,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 1 of 16 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -16182,10 +17056,287 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            }
+          ],
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "For English",
+        "ticked": 1,
+        "title": "Compare models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 68,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "compareFind": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Start reading",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Ticked models: 2 of 4 · Automatic (processor)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
+          "is": "ready",
+          "list": "Texts to read",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3",
+              "said": "Whisper Large v3, Groq",
+              "service": "Groq",
+              "tick": false
+            },
             {
               "name": "Voxtral Mini Transcribe 3",
               "said": "Voxtral Mini Transcribe 3, OpenRouter",
@@ -16193,18 +17344,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Compare sends your voice to Groq, Lemonfox, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "send": "Compare sends your voice to OpenRouter at Stop.",
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
-        "ticked": 0,
+        "ticked": 2,
         "title": "Compare models",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 75,
+      "round": 76,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16240,6 +17432,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -16252,7 +17452,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 3 of 16 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -16260,9 +17460,91 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -16283,18 +17565,365 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
           "send": "Compare sends your voice to Groq and the address you type at Stop.",
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
-        "ticked": 0,
+        "ticked": 3,
         "title": "Compare models",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 70,
+      "round": 63,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "compareNone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Start reading",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Ticked models: 2 of 4 · Automatic (processor)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": "No model for English matches “granite”.",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "granite"
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
+          "is": "ready",
+          "list": "Texts to read",
+          "pick": 0,
+          "picks": [],
+          "send": null,
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "For English",
+        "ticked": 2,
+        "title": "Compare models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 78,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "compareRecording": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "cancel",
+            "kind": "button",
+            "label": "Cancel",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Read the text now, then press Stop on the bar.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": null,
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
+          "is": "ready",
+          "list": "Texts to read",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Voxtral Mini Transcribe 3",
+              "said": "Voxtral Mini Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            }
+          ],
+          "send": "Compare sends your voice to OpenRouter at Stop.",
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": false,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "For English",
+        "ticked": 2,
+        "title": "Compare models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 79,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16330,6 +17959,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -16342,7 +17979,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 2 of 16 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -16350,13 +17987,95 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
             {
-              "name": "mistralai/voxtral-mini-transcribe-3-0",
-              "said": "mistralai/voxtral-mini-transcribe-3-0, OpenRouter",
+              "name": "mistralai/voxtral-small-transcribe-3-0",
+              "said": "mistralai/voxtral-small-transcribe-3-0, OpenRouter",
               "service": "OpenRouter",
               "tick": true
             },
@@ -16367,18 +18086,226 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Compare sends your voice to Groq, Lemonfox, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
-        "ticked": 0,
+        "ticked": 2,
         "title": "Compare models",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 73,
+      "round": 66,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "compareText": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Start reading",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Ticked models: 2 of 2 · Automatic (processor)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": "To compare a model on this PC, download it first on the Models page.",
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
+          "is": "ready",
+          "list": "Texts to read",
+          "pick": 3,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
+          "send": null,
+          "text": "Could you call me back tomorrow morning, before ten? If you cannot, send me a short message, and I will read it after lunch.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "For English",
+        "ticked": 2,
+        "title": "Compare models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 9,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16414,6 +18341,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -16426,7 +18361,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 5 of 16 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -16434,14 +18369,102 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
             {
               "name": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
               "said": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm, Custom address",
               "service": "Custom address",
+              "tick": true
+            },
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
               "tick": true
             },
             {
@@ -16451,15 +18474,9 @@ var views = {
               "tick": true
             },
             {
-              "name": "Whisper Large v3 Turbo",
-              "said": "Whisper Large v3 Turbo, OpenRouter",
+              "name": "Qwen-Audio-3.1-ASR Flash",
+              "said": "Qwen-Audio-3.1-ASR Flash, OpenRouter",
               "service": "OpenRouter",
-              "tick": true
-            },
-            {
-              "name": "Gemini 3.5 Transcribe",
-              "said": "Gemini 3.5 Transcribe, Gemini",
-              "service": "Gemini",
               "tick": true
             },
             {
@@ -16469,18 +18486,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Compare sends your voice to Groq, Lemonfox, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
-        "ticked": 0,
+        "ticked": 5,
         "title": "Compare models",
         "top": null,
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 72,
+      "round": 65,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16516,6 +18574,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Start reading",
@@ -16528,7 +18594,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": null,
+        "line": "Ticked models: 5 of 16 · Automatic (processor)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -16536,13 +18602,107 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Read this text aloud once. Each ready model then writes it, one after another.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
           "is": "ready",
-          "line": "2 ready models · Automatic (processor)",
+          "list": "Texts to read",
+          "pick": 0,
           "picks": [
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            },
             {
               "name": "Voxtral Mini Transcribe 3",
               "said": "Voxtral Mini Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            },
+            {
+              "name": "Qwen-Audio-3.1-ASR Flash",
+              "said": "Qwen-Audio-3.1-ASR Flash, OpenRouter",
               "service": "OpenRouter",
               "tick": true
             },
@@ -16553,27 +18713,251 @@ var views = {
               "tick": true
             },
             {
-              "name": "Gemini 3.5 Transcribe",
-              "said": "Gemini 3.5 Transcribe, Gemini",
-              "service": "Gemini",
-              "tick": true
-            },
-            {
-              "name": "Universal-3.6 Pro",
-              "said": "Universal-3.6 Pro, AssemblyAI",
-              "service": "AssemblyAI",
-              "tick": true
-            },
-            {
               "name": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
               "said": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm, OpenRouter",
               "service": "OpenRouter",
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Compare sends your voice to Groq, Lemonfox, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
-          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly."
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "For English",
+        "ticked": 5,
+        "title": "Compare models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 64,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "compareZero": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Start reading",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Ticked models: 0 of 4 · Automatic (processor)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Read this text aloud once. Each ticked model then writes it, one after another.",
+          "is": "ready",
+          "list": "Texts to read",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3",
+              "said": "Whisper Large v3, Groq",
+              "service": "Groq",
+              "tick": false
+            },
+            {
+              "name": "Voxtral Mini Transcribe 3",
+              "said": "Voxtral Mini Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": false
+            }
+          ],
+          "send": null,
+          "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Everyday",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Names and places",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Numbers",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "A question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Technical words",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "For English",
         "ticked": 0,
@@ -16582,7 +18966,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 71,
+      "round": 77,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16693,7 +19077,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 9,
+      "round": 10,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16780,7 +19164,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 27,
+      "round": 31,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -16926,6 +19310,754 @@ var views = {
         "window": "KeyXtend dictation bar"
       }
     },
+    "findArabic": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 5,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": "No model for English matches “نموذج”.",
+            "said": {
+              "arabic": true,
+              "rtl": true,
+              "text": "نموذج"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 72,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "findHere": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 2,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": "No model for English here.",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 71,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "findNone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": "No model for English matches “granite”.",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "granite"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 70,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "findSix": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "In the cloud, with your key",
+              "marks": [
+                {
+                  "id": "cloud",
+                  "text": "Groq"
+                },
+                {
+                  "id": "ready",
+                  "text": "Ready"
+                }
+              ],
+              "name": "Whisper Large v3",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 73,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "findTyped": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "whisper"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "650 MB",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "Ready"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "In the cloud, with your key",
+              "marks": [
+                {
+                  "id": "cloud",
+                  "text": "Groq"
+                },
+                {
+                  "id": "ready",
+                  "text": "Ready"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 69,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
     "folders": {
       "bar": {
         "state": "hidden"
@@ -16985,7 +20117,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 18,
+      "round": 22,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -17094,7 +20226,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 11,
+      "round": 12,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -17207,8 +20339,8 @@ var views = {
             {
               "arabic": true,
               "id": 10,
-              "meta": "Today 09:32 · Arabic · Cohere Transcribe Arabic",
-              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Today 09:32 · Arabic · Cohere Transcribe Arabic",
+              "meta": "Today 09:32 · Arabic · Cohere Transcribe 2.0",
+              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Today 09:32 · Arabic · Cohere Transcribe 2.0",
               "pinned": false,
               "rtl": true,
               "text": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.",
@@ -17224,7 +20356,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 12,
+      "round": 16,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -17321,8 +20453,8 @@ var views = {
             {
               "arabic": true,
               "id": 10,
-              "meta": "Today 09:32 · Arabic · Cohere Transcribe Arabic",
-              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Today 09:32 · Arabic · Cohere Transcribe Arabic",
+              "meta": "Today 09:32 · Arabic · Cohere Transcribe 2.0",
+              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Today 09:32 · Arabic · Cohere Transcribe 2.0",
               "pinned": false,
               "rtl": true,
               "text": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.",
@@ -17338,7 +20470,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 13,
+      "round": 17,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -17437,7 +20569,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 14,
+      "round": 18,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -17595,6 +20727,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -17655,7 +20819,7 @@ var views = {
                   "text": "Not downloaded"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -17699,28 +20863,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Local",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Where the model runs",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -17807,16 +20949,62 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "band": {
-            "button": {
-              "arg": 0,
-              "id": "cloud",
-              "kind": "open",
-              "label": "Cloud services",
-              "on": true,
-              "tone": "plain"
-            },
-            "text": "Models of the services you switched on; nothing leaves before Stop."
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
           },
           "is": "models",
           "room": null,
@@ -17859,39 +21047,17 @@ var views = {
               "marks": [
                 {
                   "id": "cloud",
-                  "text": "DeepInfra"
+                  "text": "Gemini"
                 },
                 {
                   "id": "needs-key",
                   "text": "Needs a key"
                 }
               ],
-              "name": "Nemotron 3.5 Transcribe",
+              "name": "Gemini Transcribe 1",
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Local",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Where the model runs",
-            "shown": "cloud"
-          },
           "slow": null,
           "untested": null
         },
@@ -17902,7 +21068,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 24,
+      "round": 28,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -17974,16 +21140,86 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "band": {
-            "button": {
-              "arg": 0,
-              "id": "cloud",
-              "kind": "open",
-              "label": "Cloud services",
-              "on": true,
-              "tone": "plain"
-            },
-            "text": "Models of the services you switched on; nothing leaves before Stop."
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Custom address",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
           },
           "is": "models",
           "room": null,
@@ -18053,28 +21289,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Local",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Where the model runs",
-            "shown": "cloud"
-          },
           "slow": null,
           "untested": null
         },
@@ -18085,7 +21299,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 41,
+      "round": 45,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -18161,6 +21375,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -18225,28 +21471,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Local",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Where the model runs",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -18326,6 +21550,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": null,
           "rows": [
@@ -18366,7 +21622,7 @@ var views = {
                   "text": "Not downloaded"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -18410,28 +21666,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Local",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Where the model runs",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -18519,6 +21753,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -18544,7 +21810,7 @@ var views = {
           "rows": [
             {
               "fetch": null,
-              "line": "Needs 5 GB of memory, 2.8 GB free",
+              "line": "Needs 2.4 GB of memory, 1 GB free",
               "marks": [
                 {
                   "id": "default",
@@ -18555,7 +21821,7 @@ var views = {
                   "text": "Not for this PC"
                 }
               ],
-              "name": "Cohere Transcribe Arabic",
+              "name": "Cohere Transcribe 2.0 Nano",
               "tick": false
             },
             {
@@ -18571,28 +21837,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Local",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Where the model runs",
-            "shown": "local"
-          },
           "slow": {
             "button": {
               "arg": 0,
@@ -18611,13 +21855,230 @@ var views = {
         "title": "Models",
         "top": {
           "id": "best",
-          "name": "Cohere Transcribe Arabic",
+          "name": "Cohere Transcribe 2.0 Nano",
           "text": "Recommended for English:"
         },
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
       "round": 4,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "modelsUnfit": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Delete file",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Download",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Use for this language",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 3
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": {
+            "buttons": [
+              {
+                "arg": 0,
+                "id": "change",
+                "kind": "button",
+                "label": "Change",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 0,
+                "id": "open",
+                "kind": "button",
+                "label": "Open",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "text": "Models folder: D:\\KeyXtend\\models · 222 GB free"
+          },
+          "rows": [
+            {
+              "fetch": null,
+              "line": "Needs 8.1 GB of memory, 8.1 GB free",
+              "marks": [
+                {
+                  "id": "default",
+                  "text": "Default"
+                },
+                {
+                  "id": "not-here",
+                  "text": "Not for this PC"
+                }
+              ],
+              "name": "Cohere Transcribe 2.0",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "2.19 GB",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Not downloaded"
+                }
+              ],
+              "name": "Qwen3-ASR 1.7B",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "1.14 GB",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Not downloaded"
+                }
+              ],
+              "name": "Canary 1b v2",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "1.16 GB",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Not downloaded"
+                }
+              ],
+              "name": "Whisper Large v3",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "850 MB",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Not downloaded"
+                }
+              ],
+              "name": "Qwen3-ASR 0.6B",
+              "tick": false
+            }
+          ],
+          "slow": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "Cloud services",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "Local models for English will be very slow on this PC."
+          },
+          "untested": null
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Models",
+        "top": {
+          "id": "best",
+          "name": "Cohere Transcribe 2.0",
+          "text": "Recommended for English:"
+        },
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 62,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -18690,6 +22151,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "All",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "This PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Search models",
+            "id": "find",
+            "name": "Where the model runs",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -18750,7 +22243,7 @@ var views = {
                   "text": "Not downloaded"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -18794,28 +22287,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Local",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Where the model runs",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -18953,7 +22424,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 15,
+      "round": 19,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -19080,7 +22551,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 17,
+      "round": 21,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -19208,7 +22679,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 16,
+      "round": 20,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -19247,6 +22718,14 @@ var views = {
             "id": "rerun",
             "kind": "button",
             "label": "Compare again",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Summary",
             "on": true,
             "tone": "plain"
           },
@@ -19317,7 +22796,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 10,
+      "round": 11,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -19493,7 +22972,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 28,
+      "round": 32,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -19669,7 +23148,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 37,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -19845,7 +23324,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 34,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -20013,7 +23492,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 30,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -20198,7 +23677,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 31,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -20388,7 +23867,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 33,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -20578,7 +24057,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 39,
+      "round": 43,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -20763,7 +24242,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 38,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -20953,7 +24432,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 40,
+      "round": 44,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -21129,7 +24608,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 35,
+      "round": 39,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -21310,7 +24789,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 29,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -21486,7 +24965,7 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 36,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -21662,7 +25141,246 @@ var views = {
         "window": "KeyXtend dictation settings"
       },
       "place": "above",
-      "round": 32,
+      "round": 36,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "summary": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Only these numbers are kept, not the recording or the texts.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 2
+        },
+        "sheet": {
+          "empty": null,
+          "head": [
+            "Model",
+            "Words wrong",
+            "Wait",
+            "Memory"
+          ],
+          "is": "summary",
+          "rows": [
+            {
+              "memory": "1.8 GB",
+              "name": "Parakeet TDT 0.6b v3",
+              "texts": "5 of 5",
+              "wait": "0.9 s",
+              "wrong": "3 of 128"
+            },
+            {
+              "memory": "1.1 GB",
+              "name": "Cohere Transcribe 2.0 Nano",
+              "texts": "5 of 5",
+              "wait": "1.4 s",
+              "wrong": "5 of 128"
+            },
+            {
+              "memory": "1.6 GB",
+              "name": "Nemotron Labs Unified ASR 0.6B",
+              "texts": "4 of 5",
+              "wait": "1.1 s",
+              "wrong": "9 of 101"
+            },
+            {
+              "memory": "2.2 GB",
+              "name": "Whisper Large v3 Turbo",
+              "texts": "5 of 5",
+              "wait": "4.2 s",
+              "wrong": "14 of 128"
+            },
+            {
+              "memory": "3.9 GB",
+              "name": "Qwen3-ASR 1.7B",
+              "texts": "3 of 5",
+              "wait": "12.5 s",
+              "wrong": "148 of 150"
+            }
+          ],
+          "under": "Texts read"
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Summary",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 13,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "summaryEmpty": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Only these numbers are kept, not the recording or the texts.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "empty": "No text read in this language yet.",
+          "head": [
+            "Model",
+            "Words wrong",
+            "Wait",
+            "Memory"
+          ],
+          "is": "summary",
+          "rows": [],
+          "under": "Texts read"
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Summary",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 15,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "summaryMore": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Back",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Close",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": false,
+          "name": "English",
+          "rtl": false
+        },
+        "line": "Only these numbers are kept, not the recording or the texts.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 1,
+          "count": 2
+        },
+        "sheet": {
+          "empty": null,
+          "head": [
+            "Model",
+            "Words wrong",
+            "Wait",
+            "Memory"
+          ],
+          "is": "summary",
+          "rows": [
+            {
+              "memory": "0.8 GB",
+              "name": "Whisper Small",
+              "texts": "5 of 5",
+              "wait": "2.1 s",
+              "wrong": "40 of 128"
+            }
+          ],
+          "under": "Texts read"
+        },
+        "sub": "For English",
+        "ticked": 0,
+        "title": "Summary",
+        "top": null,
+        "window": "KeyXtend dictation settings"
+      },
+      "place": "above",
+      "round": 14,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -21674,6 +25392,287 @@ var views = {
     }
   },
   "fr": {
+    "bandAlone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 1,
+          "count": 2
+        },
+        "sheet": {
+          "band": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "Services cloud",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "Aucun service cloud n’est encore activé."
+          },
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 75,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "bandOff": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "Services cloud",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "Services cloud désactivés : aucun n’est proposé, rien n’est envoyé."
+          },
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "650 Mo",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "Prêt"
+                }
+              ],
+              "name": "Parakeet TDT 0.6b v3",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "650 Mo",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "Prêt"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 74,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
     "card": {
       "bar": {
         "state": "hidden"
@@ -21803,7 +25802,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 22,
+      "round": 26,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -21950,7 +25949,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 68,
+      "round": 60,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -22090,154 +26089,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 58,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLong-deepinfra": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers DeepInfra qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Où va votre voix",
-              "said": "Où va votre voix, Non précisé sur ses pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Non précisé sur ses pages"
-                  }
-                ],
-                "text": "Non précisé sur ses pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Entraînement",
-              "said": "Entraînement, Non utilisée pour l’entraînement",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Non utilisée pour l’entraînement"
-                  }
-                ],
-                "text": "Non utilisée pour l’entraînement"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "Conservation",
-              "said": "Conservation, Rien : gardé en mémoire le temps du traitement seulement",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Rien : gardé en mémoire le temps du traitement seulement"
-                  }
-                ],
-                "text": "Rien : gardé en mémoire le temps du traitement seulement"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir docs.deepinfra.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "DeepInfra",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 62,
+      "round": 52,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -22384,7 +26236,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 64,
+      "round": 56,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -22506,8 +26358,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 10/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -22527,7 +26379,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 66,
+      "round": 58,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -22678,451 +26530,6 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 48,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLong-lemonfox": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers Lemonfox qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Où va votre voix",
-              "said": "Où va votre voix, Non précisé sur ses pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Non précisé sur ses pages"
-                  }
-                ],
-                "text": "Non précisé sur ses pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Entraînement",
-              "said": "Entraînement, Non précisé sur ses pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Non précisé sur ses pages"
-                  }
-                ],
-                "text": "Non précisé sur ses pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "Conservation",
-              "said": "Conservation, Rien : tout est supprimé juste après le traitement",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Rien : tout est supprimé juste après le traitement"
-                  }
-                ],
-                "text": "Rien : tout est supprimé juste après le traitement"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir www.lemonfox.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "Lemonfox",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 56,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLong-mistral": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers Mistral qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Où va votre voix",
-              "said": "Où va votre voix, Union européenne",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Union européenne"
-                  }
-                ],
-                "text": "Union européenne"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Entraînement",
-              "said": "Entraînement, Non précisé ; ce réglage du compte l’arrête : Admin panel → Privacy → Anonymous improvement data",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Non précisé ; ce réglage du compte l’arrête : "
-                  },
-                  {
-                    "own": true,
-                    "text": "Admin panel → Privacy → Anonymous improvement data"
-                  }
-                ],
-                "text": "Non précisé ; ce réglage du compte l’arrête : Admin panel → Privacy → Anonymous improvement data"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "Conservation",
-              "said": "Conservation, Non précisé ; ne rien garder n’est possible que sur demande",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Non précisé ; ne rien garder n’est possible que sur demande"
-                  }
-                ],
-                "text": "Non précisé ; ne rien garder n’est possible que sur demande"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir docs.mistral.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "Mistral",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 52,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLong-openai": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers OpenAI qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Où va votre voix",
-              "said": "Où va votre voix, États-Unis",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "États-Unis"
-                  }
-                ],
-                "text": "États-Unis"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Entraînement",
-              "said": "Entraînement, Seulement si vous l’acceptez",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Seulement si vous l’acceptez"
-                  }
-                ],
-                "text": "Seulement si vous l’acceptez"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "Conservation",
-              "said": "Conservation, Rien",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Rien"
-                  }
-                ],
-                "text": "Rien"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir developers.openai.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "OpenAI",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
       "round": 50,
       "sounds": true,
       "words": {
@@ -23245,8 +26652,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
+            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 10/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -23266,157 +26673,6 @@ var views = {
         "sub": "À lire avant d’activer",
         "ticked": 0,
         "title": "OpenRouter",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 60,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLong-together": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers Together AI qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 0,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "where",
-              "label": "Où va votre voix",
-              "said": "Où va votre voix, Non précisé sur ses pages",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Non précisé sur ses pages"
-                  }
-                ],
-                "text": "Non précisé sur ses pages"
-              },
-              "warn": false
-            },
-            {
-              "id": "trains",
-              "label": "Entraînement",
-              "said": "Entraînement, Seulement si vous l’acceptez",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Seulement si vous l’acceptez"
-                  }
-                ],
-                "text": "Seulement si vous l’acceptez"
-              },
-              "warn": false
-            },
-            {
-              "id": "keeps",
-              "label": "Conservation",
-              "said": "Conservation, Vos requêtes, par défaut ; ce réglage du compte l’arrête : Organization Settings → Privacy → Prompt storage",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Vos requêtes, par défaut ; ce réglage du compte l’arrête : "
-                  },
-                  {
-                    "own": true,
-                    "text": "Organization Settings → Privacy → Prompt storage"
-                  }
-                ],
-                "text": "Vos requêtes, par défaut ; ce réglage du compte l’arrête : Organization Settings → Privacy → Prompt storage"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir docs.together.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "Together AI",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
@@ -23568,7 +26824,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 69,
+      "round": 61,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -23708,154 +26964,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 59,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLongPrice-deepinfra": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers DeepInfra qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Quota gratuit",
-              "said": "Quota gratuit, Aucun",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Aucun"
-                  }
-                ],
-                "text": "Aucun"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, De 0,18 $ à 1,80 $ selon le modèle",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "De 0,18 $ à 1,80 $ selon le modèle"
-                  }
-                ],
-                "text": "De 0,18 $ à 1,80 $ selon le modèle"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, De 0,72 $ à 7,20 $ selon le modèle",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "De 0,72 $ à 7,20 $ selon le modèle"
-                  }
-                ],
-                "text": "De 0,72 $ à 7,20 $ selon le modèle"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir docs.deepinfra.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "DeepInfra",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 63,
+      "round": 53,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -24017,7 +27126,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 65,
+      "round": 57,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -24100,30 +27209,30 @@ var views = {
             {
               "id": "light",
               "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, 4,50 $ au niveau payant",
+              "said": "Usage léger · 15 heures par mois, De 2,88 $ à 4,50 $ selon le modèle au niveau payant",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "4,50 $ au niveau payant"
+                    "text": "De 2,88 $ à 4,50 $ selon le modèle au niveau payant"
                   }
                 ],
-                "text": "4,50 $ au niveau payant"
+                "text": "De 2,88 $ à 4,50 $ selon le modèle au niveau payant"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, 18 $ au niveau payant",
+              "said": "Usage intensif · 60 heures par mois, De 11,52 $ à 18 $ selon le modèle au niveau payant",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "18 $ au niveau payant"
+                    "text": "De 11,52 $ à 18 $ selon le modèle au niveau payant"
                   }
                 ],
-                "text": "18 $ au niveau payant"
+                "text": "De 11,52 $ à 18 $ selon le modèle au niveau payant"
               },
               "warn": false
             },
@@ -24154,8 +27263,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 10/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -24175,7 +27284,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 67,
+      "round": 59,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -24337,447 +27446,6 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 49,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLongPrice-lemonfox": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers Lemonfox qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Quota gratuit",
-              "said": "Quota gratuit, Le premier mois",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Le premier mois"
-                  }
-                ],
-                "text": "Le premier mois"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, 5 $",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "5 $"
-                  }
-                ],
-                "text": "5 $"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, 10 $",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "10 $"
-                  }
-                ],
-                "text": "10 $"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir www.lemonfox.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "Lemonfox",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 57,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLongPrice-mistral": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers Mistral qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Quota gratuit",
-              "said": "Quota gratuit, Aucun",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Aucun"
-                  }
-                ],
-                "text": "Aucun"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, De 3,15 $ à 3,60 $ selon le modèle",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "De 3,15 $ à 3,60 $ selon le modèle"
-                  }
-                ],
-                "text": "De 3,15 $ à 3,60 $ selon le modèle"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, De 12,60 $ à 14,40 $ selon le modèle",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "De 12,60 $ à 14,40 $ selon le modèle"
-                  }
-                ],
-                "text": "De 12,60 $ à 14,40 $ selon le modèle"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir docs.mistral.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "Mistral",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 53,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLongPrice-openai": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers OpenAI qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Quota gratuit",
-              "said": "Quota gratuit, Aucun",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Aucun"
-                  }
-                ],
-                "text": "Aucun"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, 4,05 $",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "4,05 $"
-                  }
-                ],
-                "text": "4,05 $"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, 16,20 $",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "16,20 $"
-                  }
-                ],
-                "text": "16,20 $"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir developers.openai.com",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "OpenAI",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
       "round": 51,
       "sounds": true,
       "words": {
@@ -24900,8 +27568,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
+            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 10/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -24921,153 +27589,6 @@ var views = {
         "sub": "À lire avant d’activer",
         "ticked": 0,
         "title": "OpenRouter",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 61,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cardLongPrice-together": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "",
-            "kind": "confirm",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 1,
-            "id": "",
-            "kind": "confirm",
-            "label": "Confirmer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": "Votre voix ne part vers Together AI qu’après l’arrêt, avec votre propre clé.",
-        "note": null,
-        "page": "card",
-        "pages": {
-          "at": 1,
-          "count": 2
-        },
-        "sheet": {
-          "facts": [
-            {
-              "id": "free",
-              "label": "Quota gratuit",
-              "said": "Quota gratuit, Aucun ; premier achat d’au moins 15 $",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "Aucun ; premier achat d’au moins 15 $"
-                  }
-                ],
-                "text": "Aucun ; premier achat d’au moins 15 $"
-              },
-              "warn": false
-            },
-            {
-              "id": "light",
-              "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, 1,35 $",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "1,35 $"
-                  }
-                ],
-                "text": "1,35 $"
-              },
-              "warn": false
-            },
-            {
-              "id": "heavy",
-              "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, 5,40 $",
-              "value": {
-                "parts": [
-                  {
-                    "own": false,
-                    "text": "5,40 $"
-                  }
-                ],
-                "text": "5,40 $"
-              },
-              "warn": false
-            }
-          ],
-          "is": "card",
-          "read": {
-            "link": {
-              "arg": 0,
-              "id": "link",
-              "kind": "service",
-              "label": "Ouvrir docs.together.ai",
-              "on": true,
-              "tone": "plain"
-            },
-            "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 17/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 17/11/2026."
-          },
-          "untested": "Non testé : pas encore vérifié avec une vraie clé.",
-          "warn": {
-            "parts": [
-              {
-                "own": false,
-                "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : "
-              },
-              {
-                "own": true,
-                "text": "Settings → Data Controls"
-              }
-            ],
-            "text": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage : Settings → Data Controls"
-          }
-        },
-        "sub": "À lire avant d’activer",
-        "ticked": 0,
-        "title": "Together AI",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
@@ -25206,7 +27727,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 23,
+      "round": 27,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -25317,7 +27838,7 @@ var views = {
                   "text": "Clé requise"
                 }
               ],
-              "name": "DeepInfra",
+              "name": "Gemini",
               "tag": null,
               "tick": false
             },
@@ -25380,7 +27901,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 19,
+      "round": 23,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -25465,7 +27986,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 0,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -25488,23 +28009,19 @@ var views = {
               "tick": true
             },
             {
-              "line": "Gratuit : Aucun",
+              "line": "Une adresse HTTPS, un modèle et une clé à saisir",
               "marks": [
                 {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Clé requise"
+                  "id": "needs-address",
+                  "text": "Adresse requise"
                 }
               ],
-              "name": "OpenAI",
+              "name": "Adresse personnalisée",
               "tag": "Non testé",
               "tick": false
             },
             {
-              "line": "Gratuit : Aucun",
+              "line": "Gratuit : Un petit quota pour les nouveaux comptes",
               "marks": [
                 {
                   "id": "warn",
@@ -25515,12 +28032,12 @@ var views = {
                   "text": "Clé requise"
                 }
               ],
-              "name": "Mistral",
+              "name": "OpenRouter",
               "tag": "Non testé",
               "tick": false
             },
             {
-              "line": "Gratuit : Aucun ; premier achat d’au moins 15 $",
+              "line": "Gratuit : Environ 30 minutes par mois",
               "marks": [
                 {
                   "id": "warn",
@@ -25531,23 +28048,23 @@ var views = {
                   "text": "Clé requise"
                 }
               ],
-              "name": "Together AI",
+              "name": "ElevenLabs",
               "tag": "Non testé",
               "tick": false
             },
             {
-              "line": "Gratuit : Le premier mois",
+              "line": "Gratuit : Sans carte bancaire",
               "marks": [
                 {
                   "id": "warn",
-                  "text": "Entraînement activé"
+                  "text": "Entraînement avec le quota gratuit"
                 },
                 {
                   "id": "needs-key",
                   "text": "Clé requise"
                 }
               ],
-              "name": "Lemonfox",
+              "name": "Gemini",
               "tag": "Non testé",
               "tick": false
             }
@@ -25566,7 +28083,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 42,
+      "round": 46,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -25651,189 +28168,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 1,
-          "count": 3
-        },
-        "sheet": {
-          "is": "cloud",
-          "off": null,
-          "rows": [
-            {
-              "line": "Une adresse HTTPS, un modèle et une clé à saisir",
-              "marks": [
-                {
-                  "id": "needs-address",
-                  "text": "Adresse requise"
-                }
-              ],
-              "name": "Adresse personnalisée",
-              "tag": "Non testé",
-              "tick": true
-            },
-            {
-              "line": "Gratuit : Un petit quota pour les nouveaux comptes",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Clé requise"
-                }
-              ],
-              "name": "OpenRouter",
-              "tag": "Non testé",
-              "tick": false
-            },
-            {
-              "line": "Gratuit : Aucun",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Clé requise"
-                }
-              ],
-              "name": "DeepInfra",
-              "tag": "Non testé",
-              "tick": false
-            },
-            {
-              "line": "Gratuit : Environ 30 minutes par mois",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Clé requise"
-                }
-              ],
-              "name": "ElevenLabs",
-              "tag": "Non testé",
-              "tick": false
-            },
-            {
-              "line": "Gratuit : Sans carte bancaire",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement avec le quota gratuit"
-                },
-                {
-                  "id": "needs-key",
-                  "text": "Clé requise"
-                }
-              ],
-              "name": "Gemini",
-              "tag": "Non testé",
-              "tick": false
-            }
-          ],
-          "switch": {
-            "kind": "cloud",
-            "label": "Utiliser les services cloud",
-            "on": true,
-            "value": "Activé"
-          }
-        },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
-        "ticked": 1,
-        "title": "Services cloud",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 43,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloudLong-3": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "facts",
-            "kind": "service",
-            "label": "Informations",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "lines",
-            "kind": "service",
-            "label": "Clé et modèle",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "remove",
-            "kind": "service",
-            "label": "Retirer la clé",
-            "on": false,
-            "tone": "danger"
-          },
-          {
-            "arg": 0,
-            "id": "off",
-            "kind": "service",
-            "label": "Désactiver",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "on",
-            "kind": "service",
-            "label": "Activer",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": null,
-        "note": null,
-        "page": "cloud",
-        "pages": {
-          "at": 2,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -25870,7 +28205,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 44,
+      "round": 47,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -25955,7 +28290,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 0,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -25978,23 +28313,19 @@ var views = {
               "tick": true
             },
             {
-              "line": "Gratuit : Aucun",
+              "line": "Une adresse HTTPS, un modèle et une clé à saisir",
               "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
                 {
                   "id": "off",
                   "text": "Désactivé"
                 }
               ],
-              "name": "OpenAI",
+              "name": "Adresse personnalisée",
               "tag": "Non testé",
               "tick": false
             },
             {
-              "line": "Gratuit : Aucun",
+              "line": "Gratuit : Un petit quota pour les nouveaux comptes",
               "marks": [
                 {
                   "id": "warn",
@@ -26005,12 +28336,12 @@ var views = {
                   "text": "Désactivé"
                 }
               ],
-              "name": "Mistral",
+              "name": "OpenRouter",
               "tag": "Non testé",
               "tick": false
             },
             {
-              "line": "Gratuit : Aucun ; premier achat d’au moins 15 $",
+              "line": "Gratuit : Environ 30 minutes par mois",
               "marks": [
                 {
                   "id": "warn",
@@ -26021,23 +28352,23 @@ var views = {
                   "text": "Désactivé"
                 }
               ],
-              "name": "Together AI",
+              "name": "ElevenLabs",
               "tag": "Non testé",
               "tick": false
             },
             {
-              "line": "Gratuit : Le premier mois",
+              "line": "Gratuit : Sans carte bancaire",
               "marks": [
                 {
                   "id": "warn",
-                  "text": "Entraînement activé"
+                  "text": "Entraînement avec le quota gratuit"
                 },
                 {
                   "id": "off",
                   "text": "Désactivé"
                 }
               ],
-              "name": "Lemonfox",
+              "name": "Gemini",
               "tag": "Non testé",
               "tick": false
             }
@@ -26056,7 +28387,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 45,
+      "round": 48,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26141,189 +28472,7 @@ var views = {
         "page": "cloud",
         "pages": {
           "at": 1,
-          "count": 3
-        },
-        "sheet": {
-          "is": "cloud",
-          "off": null,
-          "rows": [
-            {
-              "line": "Une adresse HTTPS, un modèle et une clé à saisir",
-              "marks": [
-                {
-                  "id": "off",
-                  "text": "Désactivé"
-                }
-              ],
-              "name": "Adresse personnalisée",
-              "tag": "Non testé",
-              "tick": true
-            },
-            {
-              "line": "Gratuit : Un petit quota pour les nouveaux comptes",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
-                {
-                  "id": "off",
-                  "text": "Désactivé"
-                }
-              ],
-              "name": "OpenRouter",
-              "tag": "Non testé",
-              "tick": false
-            },
-            {
-              "line": "Gratuit : Aucun",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
-                {
-                  "id": "off",
-                  "text": "Désactivé"
-                }
-              ],
-              "name": "DeepInfra",
-              "tag": "Non testé",
-              "tick": false
-            },
-            {
-              "line": "Gratuit : Environ 30 minutes par mois",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement activé"
-                },
-                {
-                  "id": "off",
-                  "text": "Désactivé"
-                }
-              ],
-              "name": "ElevenLabs",
-              "tag": "Non testé",
-              "tick": false
-            },
-            {
-              "line": "Gratuit : Sans carte bancaire",
-              "marks": [
-                {
-                  "id": "warn",
-                  "text": "Entraînement avec le quota gratuit"
-                },
-                {
-                  "id": "off",
-                  "text": "Désactivé"
-                }
-              ],
-              "name": "Gemini",
-              "tag": "Non testé",
-              "tick": false
-            }
-          ],
-          "switch": {
-            "kind": "cloud",
-            "label": "Utiliser les services cloud",
-            "on": true,
-            "value": "Activé"
-          }
-        },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
-        "ticked": 1,
-        "title": "Services cloud",
-        "top": null,
-        "window": "Réglages de la dictée de KeyXtend"
-      },
-      "place": "above",
-      "round": 46,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloudLongOff-3": {
-      "bar": {
-        "state": "hidden"
-      },
-      "mark": null,
-      "panel": {
-        "back": {
-          "arg": 0,
-          "id": "back",
-          "kind": "button",
-          "label": "Retour",
-          "on": true,
-          "tone": "plain"
-        },
-        "close": {
-          "arg": 0,
-          "id": "close",
-          "kind": "button",
-          "label": "Fermer",
-          "on": true,
-          "tone": "plain"
-        },
-        "extra": null,
-        "foot": [
-          {
-            "arg": 0,
-            "id": "facts",
-            "kind": "service",
-            "label": "Informations",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "lines",
-            "kind": "service",
-            "label": "Clé et modèle",
-            "on": false,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "remove",
-            "kind": "service",
-            "label": "Retirer la clé",
-            "on": true,
-            "tone": "danger"
-          },
-          {
-            "arg": 0,
-            "id": "off",
-            "kind": "service",
-            "label": "Désactiver",
-            "on": false,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "on",
-            "kind": "service",
-            "label": "Activer",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "line": null,
-        "note": null,
-        "page": "cloud",
-        "pages": {
-          "at": 2,
-          "count": 3
+          "count": 2
         },
         "sheet": {
           "is": "cloud",
@@ -26360,7 +28509,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 47,
+      "round": 49,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26465,7 +28614,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 21,
+      "round": 25,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26576,7 +28725,7 @@ var views = {
                   "text": "Clé requise"
                 }
               ],
-              "name": "DeepInfra",
+              "name": "Gemini",
               "tag": null,
               "tick": false
             },
@@ -26639,7 +28788,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 20,
+      "round": 24,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26675,6 +28824,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -26687,7 +28844,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 2 sur 2 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -26695,22 +28852,277 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "6 modèles prêts · Automatique (processeur)",
-          "picks": [],
-          "recording": null,
+          "list": "Textes à lire",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
           "send": null,
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
-        "ticked": 0,
+        "ticked": 2,
         "title": "Comparer les modèles",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
       "round": 8,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "compareAcross": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Commencer la lecture",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": true,
+          "name": "Arabe",
+          "rtl": true
+        },
+        "line": "Modèles cochés : 2 sur 2 · Automatique (processeur)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": "Pour comparer un modèle sur ce PC, téléchargez-le d’abord sur la page Modèles.",
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
+          "is": "ready",
+          "list": "Textes à lire",
+          "pick": 3,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
+          "send": null,
+          "text": "هل يمكنك أن تتصل بي غدًا صباحًا قبل الظهر؟ وإن لم تستطع، فأرسل لي رسالة قصيرة، وسأقرؤها بعد الغداء.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "الحياة اليومية",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "أسماء وأماكن",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "أرقام",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "سؤال",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "كلمات تقنية",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "En arabe",
+        "ticked": 2,
+        "title": "Comparer les modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 80,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26746,6 +29158,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -26758,7 +29178,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 1 sur 2 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -26766,9 +29186,51 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -26777,18 +29239,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
           "send": "Comparer enverra votre voix à Groq à l’arrêt.",
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
-        "ticked": 0,
+        "ticked": 1,
         "title": "Comparer les modèles",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 25,
+      "round": 29,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26824,10 +29327,18 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
-            "on": true,
+            "on": false,
             "tone": "primary"
           }
         ],
@@ -26836,7 +29347,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 0 sur 2 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -26844,9 +29355,51 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -26861,9 +29414,50 @@ var views = {
               "tick": false
             }
           ],
-          "recording": null,
           "send": null,
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
         "ticked": 0,
@@ -26872,7 +29466,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 26,
+      "round": 30,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26908,6 +29502,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -26920,7 +29522,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 3 sur 16 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -26928,9 +29530,91 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -26951,18 +29635,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Comparer enverra votre voix à Groq, Lemonfox, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
-        "ticked": 0,
+        "ticked": 3,
         "title": "Comparer les modèles",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 74,
+      "round": 67,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -26998,6 +29723,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -27010,7 +29743,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 1 sur 16 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -27018,10 +29751,287 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            }
+          ],
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "En français",
+        "ticked": 1,
+        "title": "Comparer les modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 68,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "compareFind": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Commencer la lecture",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Modèles cochés : 2 sur 4 · Automatique (processeur)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
+          "is": "ready",
+          "list": "Textes à lire",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3",
+              "said": "Whisper Large v3, Groq",
+              "service": "Groq",
+              "tick": false
+            },
             {
               "name": "Voxtral Mini Transcribe 3",
               "said": "Voxtral Mini Transcribe 3, OpenRouter",
@@ -27029,18 +30039,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Comparer enverra votre voix à Groq, Lemonfox, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "send": "Comparer enverra votre voix à OpenRouter à l’arrêt.",
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
-        "ticked": 0,
+        "ticked": 2,
         "title": "Comparer les modèles",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 75,
+      "round": 76,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27076,6 +30127,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -27088,7 +30147,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 3 sur 16 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -27096,9 +30155,91 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
             {
               "name": "Whisper Large v3 Turbo",
@@ -27119,18 +30260,365 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
           "send": "Comparer enverra votre voix à Groq et l’adresse que vous saisissez à l’arrêt.",
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
-        "ticked": 0,
+        "ticked": 3,
         "title": "Comparer les modèles",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 70,
+      "round": 63,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "compareNone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Commencer la lecture",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Modèles cochés : 2 sur 4 · Automatique (processeur)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": "Aucun modèle en français ne correspond à « granite ».",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "granite"
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
+          "is": "ready",
+          "list": "Textes à lire",
+          "pick": 0,
+          "picks": [],
+          "send": null,
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "En français",
+        "ticked": 2,
+        "title": "Comparer les modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 78,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "compareRecording": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "cancel",
+            "kind": "button",
+            "label": "Annuler",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Lisez le texte maintenant, puis appuyez sur Arrêter dans la barre.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": null,
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
+          "is": "ready",
+          "list": "Textes à lire",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Voxtral Mini Transcribe 3",
+              "said": "Voxtral Mini Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            }
+          ],
+          "send": "Comparer enverra votre voix à OpenRouter à l’arrêt.",
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": false,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": false,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "En français",
+        "ticked": 2,
+        "title": "Comparer les modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 79,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27166,6 +30654,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -27178,7 +30674,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 2 sur 16 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -27186,13 +30682,95 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
             {
-              "name": "mistralai/voxtral-mini-transcribe-3-0",
-              "said": "mistralai/voxtral-mini-transcribe-3-0, OpenRouter",
+              "name": "mistralai/voxtral-small-transcribe-3-0",
+              "said": "mistralai/voxtral-small-transcribe-3-0, OpenRouter",
               "service": "OpenRouter",
               "tick": true
             },
@@ -27203,18 +30781,226 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Comparer enverra votre voix à Groq, Lemonfox, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
-        "ticked": 0,
+        "ticked": 2,
         "title": "Comparer les modèles",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 73,
+      "round": 66,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "compareText": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Commencer la lecture",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Modèles cochés : 2 sur 2 · Automatique (processeur)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": "Pour comparer un modèle sur ce PC, téléchargez-le d’abord sur la page Modèles.",
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
+          "is": "ready",
+          "list": "Textes à lire",
+          "pick": 3,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": true
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": true
+            }
+          ],
+          "send": null,
+          "text": "Pourriez-vous me rappeler demain matin, avant dix heures ? Sinon, envoyez-moi un court message, je le lirai après le déjeuner.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "En français",
+        "ticked": 2,
+        "title": "Comparer les modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 9,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27250,6 +31036,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -27262,7 +31056,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 5 sur 16 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -27270,14 +31064,102 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
             {
               "name": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
               "said": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm, Adresse personnalisée",
               "service": "Adresse personnalisée",
+              "tick": true
+            },
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
               "tick": true
             },
             {
@@ -27287,15 +31169,9 @@ var views = {
               "tick": true
             },
             {
-              "name": "Whisper Large v3 Turbo",
-              "said": "Whisper Large v3 Turbo, OpenRouter",
+              "name": "Qwen-Audio-3.1-ASR Flash",
+              "said": "Qwen-Audio-3.1-ASR Flash, OpenRouter",
               "service": "OpenRouter",
-              "tick": true
-            },
-            {
-              "name": "Gemini 3.5 Transcribe",
-              "said": "Gemini 3.5 Transcribe, Gemini",
-              "service": "Gemini",
               "tick": true
             },
             {
@@ -27305,18 +31181,59 @@ var views = {
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Comparer enverra votre voix à Groq, Lemonfox, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
-        "ticked": 0,
+        "ticked": 5,
         "title": "Comparer les modèles",
         "top": null,
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 72,
+      "round": 65,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27352,6 +31269,14 @@ var views = {
         "foot": [
           {
             "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
             "id": "",
             "kind": "compare",
             "label": "Commencer la lecture",
@@ -27364,7 +31289,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": null,
+        "line": "Modèles cochés : 5 sur 16 · Automatique (processeur)",
         "note": null,
         "page": "compare",
         "pages": {
@@ -27372,13 +31297,107 @@ var views = {
           "count": 2
         },
         "sheet": {
-          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.",
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
           "is": "ready",
-          "line": "2 modèles prêts · Automatique (processeur)",
+          "list": "Textes à lire",
+          "pick": 0,
           "picks": [
+            {
+              "name": "Voxtral Small Transcribe 3",
+              "said": "Voxtral Small Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            },
             {
               "name": "Voxtral Mini Transcribe 3",
               "said": "Voxtral Mini Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": true
+            },
+            {
+              "name": "Qwen-Audio-3.1-ASR Flash",
+              "said": "Qwen-Audio-3.1-ASR Flash, OpenRouter",
               "service": "OpenRouter",
               "tick": true
             },
@@ -27389,27 +31408,251 @@ var views = {
               "tick": true
             },
             {
-              "name": "Gemini 3.5 Transcribe",
-              "said": "Gemini 3.5 Transcribe, Gemini",
-              "service": "Gemini",
-              "tick": true
-            },
-            {
-              "name": "Universal-3.6 Pro",
-              "said": "Universal-3.6 Pro, AssemblyAI",
-              "service": "AssemblyAI",
-              "tick": true
-            },
-            {
               "name": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
               "said": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm, OpenRouter",
               "service": "OpenRouter",
               "tick": true
             }
           ],
-          "recording": null,
-          "send": "Comparer enverra votre voix à Groq, Lemonfox, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
-          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte."
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
+        },
+        "sub": "En français",
+        "ticked": 5,
+        "title": "Comparer les modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 64,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "compareZero": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "",
+            "kind": "compare",
+            "label": "Commencer la lecture",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Modèles cochés : 0 sur 4 · Automatique (processeur)",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "fetch": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "intro": "Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.",
+          "is": "ready",
+          "list": "Textes à lire",
+          "pick": 0,
+          "picks": [
+            {
+              "name": "Parakeet TDT 0.6b v3",
+              "said": "Parakeet TDT 0.6b v3",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3 Turbo",
+              "said": "Whisper Large v3 Turbo",
+              "service": "",
+              "tick": false
+            },
+            {
+              "name": "Whisper Large v3",
+              "said": "Whisper Large v3, Groq",
+              "service": "Groq",
+              "tick": false
+            },
+            {
+              "name": "Voxtral Mini Transcribe 3",
+              "said": "Voxtral Mini Transcribe 3, OpenRouter",
+              "service": "OpenRouter",
+              "tick": false
+            }
+          ],
+          "send": null,
+          "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
+          "texts": [
+            {
+              "arg": 0,
+              "id": "",
+              "kind": "text",
+              "label": "Quotidien",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 1,
+              "id": "",
+              "kind": "text",
+              "label": "Noms et lieux",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 2,
+              "id": "",
+              "kind": "text",
+              "label": "Nombres",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 3,
+              "id": "",
+              "kind": "text",
+              "label": "Une question",
+              "on": true,
+              "tone": "plain"
+            },
+            {
+              "arg": 4,
+              "id": "",
+              "kind": "text",
+              "label": "Mots techniques",
+              "on": true,
+              "tone": "plain"
+            }
+          ]
         },
         "sub": "En français",
         "ticked": 0,
@@ -27418,7 +31661,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 71,
+      "round": 77,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27529,7 +31772,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 9,
+      "round": 10,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27616,7 +31859,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 27,
+      "round": 31,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27762,6 +32005,754 @@ var views = {
         "window": "Barre de dictée de KeyXtend"
       }
     },
+    "findArabic": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 5,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": "Aucun modèle en français ne correspond à « نموذج ».",
+            "said": {
+              "arabic": true,
+              "rtl": true,
+              "text": "نموذج"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 72,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "findHere": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 2,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": "Aucun modèle en français ici.",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 71,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "findNone": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": "Aucun modèle en français ne correspond à « granite ».",
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "granite"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 70,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "findSix": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "Dans le cloud, avec votre clé",
+              "marks": [
+                {
+                  "id": "cloud",
+                  "text": "Groq"
+                },
+                {
+                  "id": "ready",
+                  "text": "Prêt"
+                }
+              ],
+              "name": "Whisper Large v3",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 73,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "findTyped": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": true,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": true,
+            "caret": 7,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": "whisper"
+            }
+          },
+          "is": "models",
+          "room": null,
+          "rows": [
+            {
+              "fetch": null,
+              "line": "650 Mo",
+              "marks": [
+                {
+                  "id": "ready",
+                  "text": "Prêt"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "Dans le cloud, avec votre clé",
+              "marks": [
+                {
+                  "id": "cloud",
+                  "text": "Groq"
+                },
+                {
+                  "id": "ready",
+                  "text": "Prêt"
+                }
+              ],
+              "name": "Whisper Large v3 Turbo",
+              "tick": false
+            }
+          ],
+          "slow": null,
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 69,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
     "folders": {
       "bar": {
         "state": "hidden"
@@ -27821,7 +32812,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 18,
+      "round": 22,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -27930,7 +32921,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 11,
+      "round": 12,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -28043,8 +33034,8 @@ var views = {
             {
               "arabic": true,
               "id": 10,
-              "meta": "Aujourd’hui 09:32 · Arabe · Cohere Transcribe Arabic",
-              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Aujourd’hui 09:32 · Arabe · Cohere Transcribe Arabic",
+              "meta": "Aujourd’hui 09:32 · Arabe · Cohere Transcribe 2.0",
+              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Aujourd’hui 09:32 · Arabe · Cohere Transcribe 2.0",
               "pinned": false,
               "rtl": true,
               "text": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.",
@@ -28060,7 +33051,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 12,
+      "round": 16,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -28157,8 +33148,8 @@ var views = {
             {
               "arabic": true,
               "id": 10,
-              "meta": "Aujourd’hui 09:32 · Arabe · Cohere Transcribe Arabic",
-              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Aujourd’hui 09:32 · Arabe · Cohere Transcribe Arabic",
+              "meta": "Aujourd’hui 09:32 · Arabe · Cohere Transcribe 2.0",
+              "name": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع., Aujourd’hui 09:32 · Arabe · Cohere Transcribe 2.0",
               "pinned": false,
               "rtl": true,
               "text": "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.",
@@ -28174,7 +33165,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 13,
+      "round": 17,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -28273,7 +33264,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 14,
+      "round": 18,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -28431,6 +33422,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -28491,7 +33514,7 @@ var views = {
                   "text": "Non téléchargé"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -28535,28 +33558,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Sur ce PC",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Dans le cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Où le modèle s’exécute",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -28643,16 +33644,62 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "band": {
-            "button": {
-              "arg": 0,
-              "id": "cloud",
-              "kind": "open",
-              "label": "Services cloud",
-              "on": true,
-              "tone": "plain"
-            },
-            "text": "Modèles des services que vous avez activés ; rien ne part avant l’arrêt."
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
           },
           "is": "models",
           "room": null,
@@ -28695,39 +33742,17 @@ var views = {
               "marks": [
                 {
                   "id": "cloud",
-                  "text": "DeepInfra"
+                  "text": "Gemini"
                 },
                 {
                   "id": "needs-key",
                   "text": "Clé requise"
                 }
               ],
-              "name": "Nemotron 3.5 Transcribe",
+              "name": "Gemini Transcribe 1",
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Sur ce PC",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Dans le cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Où le modèle s’exécute",
-            "shown": "cloud"
-          },
           "slow": null,
           "untested": null
         },
@@ -28738,7 +33763,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 24,
+      "round": 28,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -28810,16 +33835,86 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "band": {
-            "button": {
-              "arg": 0,
-              "id": "cloud",
-              "kind": "open",
-              "label": "Services cloud",
-              "on": true,
-              "tone": "plain"
-            },
-            "text": "Modèles des services que vous avez activés ; rien ne part avant l’arrêt."
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 0,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 2,
+                "id": "",
+                "kind": "chip",
+                "label": "Groq",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 3,
+                "id": "",
+                "kind": "chip",
+                "label": "Adresse personnalisée",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 4,
+                "id": "",
+                "kind": "chip",
+                "label": "OpenRouter",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 5,
+                "id": "",
+                "kind": "chip",
+                "label": "ElevenLabs",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 6,
+                "id": "",
+                "kind": "chip",
+                "label": "Gemini",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 7,
+                "id": "",
+                "kind": "chip",
+                "label": "AssemblyAI",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
           },
           "is": "models",
           "room": null,
@@ -28889,28 +33984,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Sur ce PC",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Dans le cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Où le modèle s’exécute",
-            "shown": "cloud"
-          },
           "slow": null,
           "untested": null
         },
@@ -28921,7 +33994,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 41,
+      "round": 45,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -28997,6 +34070,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -29061,28 +34166,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Sur ce PC",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Dans le cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Où le modèle s’exécute",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -29162,6 +34245,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": null,
           "rows": [
@@ -29202,7 +34317,7 @@ var views = {
                   "text": "Non téléchargé"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -29246,28 +34361,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Sur ce PC",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Dans le cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Où le modèle s’exécute",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -29355,6 +34448,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -29380,7 +34505,7 @@ var views = {
           "rows": [
             {
               "fetch": null,
-              "line": "Demande 5 Go de mémoire, 2,8 Go libres",
+              "line": "Demande 2,4 Go de mémoire, 1 Go libres",
               "marks": [
                 {
                   "id": "default",
@@ -29391,7 +34516,7 @@ var views = {
                   "text": "Ne convient pas à ce PC"
                 }
               ],
-              "name": "Cohere Transcribe Arabic",
+              "name": "Cohere Transcribe 2.0 Nano",
               "tick": false
             },
             {
@@ -29407,28 +34532,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Sur ce PC",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Dans le cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Où le modèle s’exécute",
-            "shown": "local"
-          },
           "slow": {
             "button": {
               "arg": 0,
@@ -29447,13 +34550,230 @@ var views = {
         "title": "Modèles",
         "top": {
           "id": "best",
-          "name": "Cohere Transcribe Arabic",
+          "name": "Cohere Transcribe 2.0 Nano",
           "text": "Conseillé en français :"
         },
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
       "round": 4,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "modelsUnfit": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [
+          {
+            "arg": 0,
+            "id": "delete",
+            "kind": "button",
+            "label": "Supprimer le fichier",
+            "on": false,
+            "tone": "danger"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "button",
+            "label": "Télécharger",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "use",
+            "kind": "button",
+            "label": "Utiliser pour cette langue",
+            "on": false,
+            "tone": "primary"
+          }
+        ],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": null,
+        "note": null,
+        "page": "models",
+        "pages": {
+          "at": 0,
+          "count": 3
+        },
+        "sheet": {
+          "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
+          "is": "models",
+          "room": {
+            "buttons": [
+              {
+                "arg": 0,
+                "id": "change",
+                "kind": "button",
+                "label": "Changer",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 0,
+                "id": "open",
+                "kind": "button",
+                "label": "Ouvrir",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "text": "Dossier des modèles : D:\\KeyXtend\\models · 222 Go libres"
+          },
+          "rows": [
+            {
+              "fetch": null,
+              "line": "Demande 8,1 Go de mémoire, 8,1 Go libres",
+              "marks": [
+                {
+                  "id": "default",
+                  "text": "Par défaut"
+                },
+                {
+                  "id": "not-here",
+                  "text": "Ne convient pas à ce PC"
+                }
+              ],
+              "name": "Cohere Transcribe 2.0",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "2,19 Go",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Non téléchargé"
+                }
+              ],
+              "name": "Qwen3-ASR 1.7B",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "1,14 Go",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Non téléchargé"
+                }
+              ],
+              "name": "Canary 1b v2",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "1,16 Go",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Non téléchargé"
+                }
+              ],
+              "name": "Whisper Large v3",
+              "tick": false
+            },
+            {
+              "fetch": null,
+              "line": "850 Mo",
+              "marks": [
+                {
+                  "id": "download",
+                  "text": "Non téléchargé"
+                }
+              ],
+              "name": "Qwen3-ASR 0.6B",
+              "tick": false
+            }
+          ],
+          "slow": {
+            "button": {
+              "arg": 0,
+              "id": "cloud",
+              "kind": "open",
+              "label": "Services cloud",
+              "on": true,
+              "tone": "plain"
+            },
+            "text": "Les modèles locaux en français seront très lents sur ce PC."
+          },
+          "untested": null
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Modèles",
+        "top": {
+          "id": "best",
+          "name": "Cohere Transcribe 2.0",
+          "text": "Conseillé en français :"
+        },
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 62,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -29526,6 +34846,38 @@ var views = {
         },
         "sheet": {
           "band": null,
+          "find": {
+            "aimed": false,
+            "caret": 0,
+            "chip": 1,
+            "chips": [
+              {
+                "arg": 0,
+                "id": "",
+                "kind": "chip",
+                "label": "Tous",
+                "on": true,
+                "tone": "plain"
+              },
+              {
+                "arg": 1,
+                "id": "",
+                "kind": "chip",
+                "label": "Ce PC",
+                "on": true,
+                "tone": "plain"
+              }
+            ],
+            "hint": "Rechercher un modèle",
+            "id": "find",
+            "name": "Où le modèle s’exécute",
+            "none": null,
+            "said": {
+              "arabic": false,
+              "rtl": false,
+              "text": ""
+            }
+          },
           "is": "models",
           "room": {
             "buttons": [
@@ -29586,7 +34938,7 @@ var views = {
                   "text": "Non téléchargé"
                 }
               ],
-              "name": "Cohere Transcribe",
+              "name": "Cohere Transcribe 2.0",
               "tick": false
             },
             {
@@ -29630,28 +34982,6 @@ var views = {
               "tick": false
             }
           ],
-          "sides": {
-            "chips": [
-              {
-                "arg": 0,
-                "id": "local",
-                "kind": "side",
-                "label": "Sur ce PC",
-                "on": true,
-                "tone": "plain"
-              },
-              {
-                "arg": 0,
-                "id": "cloud",
-                "kind": "side",
-                "label": "Dans le cloud",
-                "on": true,
-                "tone": "plain"
-              }
-            ],
-            "name": "Où le modèle s’exécute",
-            "shown": "local"
-          },
           "slow": null,
           "untested": null
         },
@@ -29789,7 +35119,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 15,
+      "round": 19,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -29916,7 +35246,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 17,
+      "round": 21,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -30044,7 +35374,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 16,
+      "round": 20,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -30083,6 +35413,14 @@ var views = {
             "id": "rerun",
             "kind": "button",
             "label": "Comparer à nouveau",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "summary",
+            "kind": "button",
+            "label": "Résumé",
             "on": true,
             "tone": "plain"
           },
@@ -30153,7 +35491,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 10,
+      "round": 11,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -30329,7 +35667,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 28,
+      "round": 32,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -30505,7 +35843,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 37,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -30681,7 +36019,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 34,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -30849,7 +36187,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 30,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -31034,7 +36372,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 31,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -31224,7 +36562,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 33,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -31414,7 +36752,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 39,
+      "round": 43,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -31599,7 +36937,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 38,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -31789,7 +37127,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 40,
+      "round": 44,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -31965,7 +37303,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 35,
+      "round": 39,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -32146,7 +37484,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 29,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -32322,7 +37660,7 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 36,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -32498,7 +37836,246 @@ var views = {
         "window": "Réglages de la dictée de KeyXtend"
       },
       "place": "above",
-      "round": 32,
+      "round": 36,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "summary": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Seuls ces chiffres sont gardés, ni l’enregistrement ni les textes.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 2
+        },
+        "sheet": {
+          "empty": null,
+          "head": [
+            "Modèle",
+            "Mots erronés",
+            "Attente",
+            "Mémoire"
+          ],
+          "is": "summary",
+          "rows": [
+            {
+              "memory": "1,8 Go",
+              "name": "Parakeet TDT 0.6b v3",
+              "texts": "5 sur 5",
+              "wait": "0,9 s",
+              "wrong": "3 sur 128"
+            },
+            {
+              "memory": "1,1 Go",
+              "name": "Cohere Transcribe 2.0 Nano",
+              "texts": "5 sur 5",
+              "wait": "1,4 s",
+              "wrong": "5 sur 128"
+            },
+            {
+              "memory": "1,6 Go",
+              "name": "Nemotron Labs Unified ASR 0.6B",
+              "texts": "4 sur 5",
+              "wait": "1,1 s",
+              "wrong": "9 sur 101"
+            },
+            {
+              "memory": "2,2 Go",
+              "name": "Whisper Large v3 Turbo",
+              "texts": "5 sur 5",
+              "wait": "4,2 s",
+              "wrong": "14 sur 128"
+            },
+            {
+              "memory": "3,9 Go",
+              "name": "Qwen3-ASR 1.7B",
+              "texts": "3 sur 5",
+              "wait": "12,5 s",
+              "wrong": "148 sur 150"
+            }
+          ],
+          "under": "Textes lus"
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Résumé",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 13,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "summaryEmpty": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Seuls ces chiffres sont gardés, ni l’enregistrement ni les textes.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 0,
+          "count": 1
+        },
+        "sheet": {
+          "empty": "Aucun texte lu dans cette langue pour l’instant.",
+          "head": [
+            "Modèle",
+            "Mots erronés",
+            "Attente",
+            "Mémoire"
+          ],
+          "is": "summary",
+          "rows": [],
+          "under": "Textes lus"
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Résumé",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 15,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "summaryMore": {
+      "bar": {
+        "state": "hidden"
+      },
+      "mark": null,
+      "panel": {
+        "back": {
+          "arg": 0,
+          "id": "back",
+          "kind": "button",
+          "label": "Retour",
+          "on": true,
+          "tone": "plain"
+        },
+        "close": {
+          "arg": 0,
+          "id": "close",
+          "kind": "button",
+          "label": "Fermer",
+          "on": true,
+          "tone": "plain"
+        },
+        "extra": null,
+        "foot": [],
+        "lang": {
+          "arabic": false,
+          "name": "Français",
+          "rtl": false
+        },
+        "line": "Seuls ces chiffres sont gardés, ni l’enregistrement ni les textes.",
+        "note": null,
+        "page": "compare",
+        "pages": {
+          "at": 1,
+          "count": 2
+        },
+        "sheet": {
+          "empty": null,
+          "head": [
+            "Modèle",
+            "Mots erronés",
+            "Attente",
+            "Mémoire"
+          ],
+          "is": "summary",
+          "rows": [
+            {
+              "memory": "0,8 Go",
+              "name": "Whisper Small",
+              "texts": "5 sur 5",
+              "wait": "2,1 s",
+              "wrong": "40 sur 128"
+            }
+          ],
+          "under": "Textes lus"
+        },
+        "sub": "En français",
+        "ticked": 0,
+        "title": "Résumé",
+        "top": null,
+        "window": "Réglages de la dictée de KeyXtend"
+      },
+      "place": "above",
+      "round": 14,
       "sounds": true,
       "words": {
         "copied": "Copié",

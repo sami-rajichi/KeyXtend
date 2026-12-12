@@ -56,6 +56,16 @@ file = "check-ar.wav"
 sentence = "يتصاعد من المصنع دخاناً أبيض، وهذا ما أظهرته تقارير تلفزيونية."
 also = []
 
+# The model trial, `g22 bench --model <row id or model file> [--device <cpu or card id>]`: that model alone reads each
+# clip above in a fresh job of the gate worker, then the clip repeated to [voice] piece_s plus pad_ms in another, its
+# model given cap_mb of room so the cap never cuts a measure, and it prints numbers, never text. Its rule is
+# models.toml's header (a test pins both): the larger peak of both jobs plus margin_pct, rounded up to a multiple of
+# step_mb.
+[g22_bench.trial]
+margin_pct = 25
+step_mb = 64
+cap_mb = 16384
+
 # G22 on the product (`g22 keyxtend`): for each clip above, a copy of the voice gate build on a data folder of its own
 # plays that clip through the gate worker in place of the microphone. target-window takes the clip's layout, the gate
 # clicks Dictation, waits the clip and the bench's tail_ms, then clicks Stop. The words typed must be within [voice]
@@ -76,15 +86,16 @@ ready_ms = 5000
 # With a card in device, the wait after a clip's layout is in front before Dictation, in ms. On the gate's fresh data
 # folder the card serves a language only once its check of that language's model passed: the devices and every model's
 # fingerprint are read, then the check runs (load, warm-up, the clip on the card and on the processor). A first
-# estimate past Cohere Arabic's check; set it from the first card run.
+# estimate past the check of the table's largest model, Cohere Transcribe 2.0, so any default fits; set it from the
+# first card run.
 card_wait_ms = 120000
 # Longest wait for the bar to show after the Dictation click, in ms.
 bar_wait_ms = 10000
 # Longest wait for target-window to type in a clip's layout, in ms.
 layout_wait_ms = 3000
 # Longest wait after the bar shows for the copy's worker to load the model and start playing the clip, in ms; Stop
-# goes this long, the clip's length and the bench's tail_ms after the bar shows. Cohere Arabic's cold load is the
-# slowest default (docs/items/P11.md).
+# goes this long, the clip's length and the bench's tail_ms after the bar shows. The table's largest model, Cohere
+# Transcribe 2.0, has a smaller file than the one this was set for (docs/items/P11.md), so any default fits.
 open_ms = 15000
 # The typed text counts as done once it stays the same this long after Stop, in ms; the longest wait for it is the
 # speech host's own (a load, a warm-up, a piece and one answer, as the bench waits).
@@ -135,7 +146,7 @@ lang = "en"
 # How often edges 29 and 39 list the worker's modules while its check runs, in ms.
 poll_ms = 100
 
-# The box proofs from the real install (`boxed https`, `boxed folder`), task 14's two: the installed worker's fetch job,
+# The two box proofs from the real install (`boxed https`, `boxed folder`): the installed worker's fetch job,
 # under the worker's own token and job, reaches HTTPS through WinHTTP, and works in a folder made with the product's
 # guard at a second drive's root. The HTTPS proof sends one request and refuses its answer by the head, saving no byte;
 # the folder goes at the end. They move nothing and print no path.

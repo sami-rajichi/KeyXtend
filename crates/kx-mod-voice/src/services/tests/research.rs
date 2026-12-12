@@ -1,12 +1,13 @@
-//! The one dated research cross-check (final review I2): the shipped rows as their pages read 2026-11-17 give them
-//! (those read again, 2026-11-21), each fact under the research file's lettered line. Only these files pin dated
-//! facts, so a check-day refresh edits them and the tables; every other test reads the table.
+//! The one dated research cross-check: the shipped rows as their pages read 2026-11-17 give them (those read again,
+//! 2026-11-21, and Gemini and `OpenRouter` on 2026-12-10). Only these files pin dated facts, so a check-day refresh
+//! edits them and the tables; every other test reads the table.
 
 use super::*;
 use kx_module_api::ports::Fact;
 
 mod assembly;
 mod codes;
+mod dropped;
 mod eleven;
 mod gemini;
 mod groq;
@@ -27,15 +28,17 @@ fn usd(cents: u32) -> FactValue {
     }
 }
 
-/// The first reading's day, and check day's for the rows read again then.
+/// The first reading's day, check day's for the rows read again then, and P13.5's for the rows read since.
 const FIRST: (u16, u8, u8) = (2026, 11, 17);
 const AGAIN: (u16, u8, u8) = (2026, 11, 21);
+const LATEST: (u16, u8, u8) = (2026, 12, 10);
 /// The rows whose pages were read again on check day.
-const REREAD: [&str; 5] = ["groq", "lemonfox", "elevenlabs", "gemini", "assemblyai"];
-/// The rows the owner's real keys passed by hand: five on 2026-11-21, Custom on 2026-11-22, `OpenRouter` on 2026-11-23.
-const TESTED: [&str; 7] = [
+const REREAD: [&str; 3] = ["groq", "elevenlabs", "assemblyai"];
+/// The rows read again for P13.5.
+const RELATEST: [&str; 2] = ["gemini", "openrouter"];
+/// The rows the owner's real keys passed by hand: four on 2026-11-21, Custom on 2026-11-22, `OpenRouter` on 2026-11-23.
+const TESTED: [&str; 6] = [
     "groq",
-    "lemonfox",
     "custom",
     "openrouter",
     "elevenlabs",
@@ -52,11 +55,15 @@ fn only_the_rows_the_owners_real_keys_passed_are_marked_tested() {
 }
 
 #[test]
-fn the_rows_read_again_on_check_day_say_so_and_the_rest_keep_the_first_reading() {
+fn the_rows_read_again_say_so_and_the_rest_keep_the_first_reading() {
     for row in shipped().rows() {
-        let again = REREAD.contains(&row.id.as_str());
-        let (y, m, d) = if again { AGAIN } else { FIRST };
-        assert_eq!(row.facts.read, Date::new(y, m, d).unwrap(), "{}", row.id);
+        let id = row.id.as_str();
+        let (y, m, d) = match (REREAD.contains(&id), RELATEST.contains(&id)) {
+            (_, true) => LATEST,
+            (true, _) => AGAIN,
+            _ => FIRST,
+        };
+        assert_eq!(row.facts.read, Date::new(y, m, d).unwrap(), "{id}");
     }
 }
 

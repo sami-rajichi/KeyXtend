@@ -5,7 +5,6 @@
 use std::sync::Arc;
 
 use kx_ipc::gate::{FAILED_LINE, FAULT, SERVICE, WROTE_LINE};
-use kx_mod_voice::cloud::Chosen;
 use kx_mod_voice::services::{Address, Service, table};
 use kx_module_api::MS_PER_S;
 use kx_module_api::ports::{
@@ -66,20 +65,16 @@ fn service_of(ask: &CloudAsk) -> Option<&'static str> {
     first.or_else(|| fit.next()).map(|r| r.id.as_str())
 }
 
-/// True when `row` could have made `ask`: its address, header and limits, one of its shapes, and a model id it sends,
-/// as `Chosen::sent` gives it; Lemonfox and Custom differ only there.
+/// True when `row` could have made `ask`: its address, header and limits, its shape with either switch, and a model id
+/// it lists or, with an Other line, any typed one.
 fn made(row: &Service, ask: &CloudAsk) -> bool {
     let at = row.url(ask.url.expose()).as_ref() == Some(&ask.url);
     let id = ask.model.as_ref().map(|m| m.expose().as_str());
-    let listed_id = row.models.iter().any(|m| Chosen::Listed(m).sent() == id);
-    let typed_id = row.other && id.is_some_and(|t| Chosen::Typed(t).sent() == Some(t));
-    let model = listed_id || typed_id;
-    let listed = row.models.iter().map(Some).chain([None]);
-    let mut shapes = listed.flat_map(|m| [false, true].map(|keep| row.shape_for(m, keep)));
-    at && model
-        && row.header == ask.header
-        && row.limits == ask.limits
-        && shapes.any(|s| s == ask.shape)
+    let model = id.is_some_and(|id| row.other || row.models.iter().any(|m| m.id == id));
+    let shaped = [false, true]
+        .map(|keep| row.shape_for(keep))
+        .contains(&ask.shape);
+    at && model && row.header == ask.header && row.limits == ask.limits && shaped
 }
 
 /// The length in ms of `bytes` of hand-over sound.

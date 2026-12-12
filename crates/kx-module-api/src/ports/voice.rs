@@ -6,18 +6,19 @@ mod act;
 mod bar;
 mod panel;
 
-pub use act::{BarButton, CloudButton, FetchButton, PanelButton, VoiceClick};
+pub use act::{BarButton, CloudButton, FetchButton, PanelButton, SetTexts, VoiceClick};
 pub use bar::{
     BarHint, BarMark, BarNote, BarPlace, BarText, CloudWhy, Listening, LocalUse, Renewal, VoiceBar,
     VoiceLang, VoicePage, VoiceText,
 };
 pub use panel::{
     AddressFault, CardCheck, CardPart, CloudBand, CloudCard, CloudLine, CloudRow, CloudSheet,
-    CompareCloud, CompareMic, CompareRow, CompareRun, CompareSheet, DeviceItem, DeviceLabel,
+    CompareMic, ComparePick, CompareRow, CompareRun, CompareSheet, DeviceItem, DeviceLabel,
     DeviceName, DeviceRow, DeviceSheet, Ends, Fact, FactArg, FactValue, FailedCheck, FetchState,
-    FolderLine, FolderList, HistoryRow, HistorySheet, KeyCheck, ModelRow, ModelSide, ModelState,
-    ModelsSheet, OptionRow, OptionUnit, OptionValue, PasteFault, RunStep, ServiceMark, ServiceName,
-    ServiceRow, ServiceSheet, Unavailable, UsePrice, VoiceHome, VoicePanel, VoiceSheet, VoiceTab,
+    FindRow, FolderLine, FolderList, HistoryRow, HistorySheet, KeyCheck, ModelChip, ModelRow,
+    ModelState, ModelsSheet, OptionRow, OptionUnit, OptionValue, PasteFault, RunStep, ServiceMark,
+    ServiceName, ServiceRow, ServiceSheet, SummaryRow, Unavailable, UsePrice, VoiceHome,
+    VoicePanel, VoiceSheet, VoiceTab,
 };
 
 use super::{PanelKey, PanelLine};
@@ -142,8 +143,8 @@ impl Event for TextDone {
     const CAPABILITY: Option<Capability> = GATE;
 }
 
-/// From the keyboard: a key clicked while the Voice panel's line is aimed at, which goes to that line instead of the
-/// app (ADR-0049).
+/// From the keyboard: a key clicked while a Voice panel line is aimed at, a key page's line or the find row's search,
+/// which goes to that line instead of the app (ADR-0049, ADR-0072).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VoiceLineKey(pub PanelKey);
 
@@ -153,7 +154,8 @@ impl Event for VoiceLineKey {
 }
 
 /// From the voice module: the line the Voice panel's page shows, `None` while the panel is closed, told after the view
-/// as it changes and on `VoiceAsk`. A key, address or model line is `PanelLine::Private`.
+/// as it changes and on `VoiceAsk`. A key, address or model line is `PanelLine::Private`, and an aimed find line is
+/// `PanelLine::Search` with its typed text before the caret (ADR-0072).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VoiceLine(pub Option<PanelLine>);
 

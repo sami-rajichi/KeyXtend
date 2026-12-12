@@ -94,10 +94,10 @@ impl Inner {
         }
     }
 
-    /// The open `panel` takes `key` while aimed at: the Voice panel only on a line, and never its Esc, which leaves the
-    /// text and reaches the app (ADR-0049).
+    /// The open `panel` takes `key` while aimed at: the Voice panel only on a key page's line or its find line's search
+    /// (ADR-0049, ADR-0072), and never its Esc, which leaves the text and reaches the app.
     pub(super) fn takes(&self, panel: Panel, key: PanelUse) -> bool {
-        let line = matches!(self.aim.line, PanelLine::Private);
+        let line = matches!(self.aim.line, PanelLine::Private | PanelLine::Search(_));
         panel != Panel::Voice || (line && key != PanelUse::Nav(Nav::Esc))
     }
 

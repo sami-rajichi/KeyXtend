@@ -2,11 +2,11 @@
 //! with Pause or Resume and Cancel, the best model's note, the folder line, the first download's question, and the
 //! drives and folders.
 
-use super::{acting, button, buttons, heard, panel, panel_json};
+use super::{acting, button, buttons, coded, heard, panel, panel_json};
 use crate::Rig;
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    FetchState, FolderLine, FolderList, ModelRow, ModelSide, ModelState, ModelsSheet, PanelButton,
+    FetchState, FindRow, FolderLine, FolderList, ModelRow, ModelState, ModelsSheet, PanelButton,
     VoiceSheet,
 };
 use serde_json::{Value, json};
@@ -33,17 +33,17 @@ fn folder() -> FolderLine {
     }
 }
 
-/// The page with `rows`, Cohere as the best, untested, the folder shown and no question.
+/// The page with `rows`, English's default Nano as the best, the folder shown and no question.
 fn sheet(rows: Vec<ModelRow>) -> ModelsSheet {
     ModelsSheet {
         rows,
-        best: Some("Cohere Transcribe".to_owned()),
-        untested: true,
+        best: Some("Cohere Transcribe 2.0 Nano".to_owned()),
+        untested: false,
         slow: false,
         folder: Some(folder()),
         offer: None,
-        side: ModelSide::Local,
         band: None,
+        find: FindRow::default(),
     }
 }
 
@@ -70,7 +70,7 @@ fn each_state() -> Vec<ModelRow> {
         used,
         ready,
         row("Whisper large", 3_095_033_483, ModelState::Missing),
-        row("Cohere Transcribe", 4_000_000_000, unfit),
+        row("Cohere Transcribe 2.0", 4_000_000_000, unfit),
         row("mine.bin", 1_000_000, ModelState::Other),
     ]
 }
@@ -121,7 +121,7 @@ fn in_use_shows_only_for_a_file_that_is_here() {
         have_mb: 3072,
         free_mb: 1434,
     };
-    let mut big = row("Cohere Transcribe", 4_000_000_000, unfit);
+    let mut big = row("Cohere Transcribe 2.0", 4_000_000_000, unfit);
     (big.default, big.used) = (true, true);
     let mut mine = row("mine.bin", 1_000_000, ModelState::Other);
     mine.used = true;
@@ -190,13 +190,10 @@ fn the_page_names_the_best_model_the_folder_and_its_buttons() {
         &heard,
         acting(VoiceSheet::Models(sheet(vec![])), &acts),
     );
-    let best =
-        json!({"id": "best", "text": "Recommended for English:", "name": "Cohere Transcribe"});
+    let nano = "Cohere Transcribe 2.0 Nano";
+    let best = json!({"id": "best", "text": "Recommended for English:", "name": nano});
     assert_eq!(p["top"], best, "the name is drawn apart, bold");
-    assert_eq!(
-        p["sheet"]["untested"],
-        "This order is not tested for English."
-    );
+    assert_eq!(p["sheet"]["untested"], Value::Null, "English has its list");
     let room = &p["sheet"]["room"];
     assert_eq!(
         room["text"],
@@ -215,6 +212,20 @@ fn the_page_names_the_best_model_the_folder_and_its_buttons() {
     assert_eq!(buttons(&p["foot"]), foot);
     assert_eq!(p["line"], Value::Null);
     assert_eq!(p["sheet"]["slow"], Value::Null, "the default fits");
+}
+
+#[test]
+fn a_language_without_a_list_says_its_order_is_untested() {
+    let rig = Rig::new();
+    let heard = heard(&rig);
+    let untested = ModelsSheet {
+        untested: true,
+        ..sheet(vec![])
+    };
+    let mut german = panel(VoiceSheet::Models(untested));
+    german.lang = coded("de");
+    let p = panel_json(&rig, &heard, german);
+    assert_eq!(p["sheet"]["untested"], "This order is not tested for de.");
 }
 
 #[test]

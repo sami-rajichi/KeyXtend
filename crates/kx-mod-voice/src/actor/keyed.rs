@@ -48,8 +48,8 @@ impl Actor {
         }
     }
 
-    /// Deletes the keys of rows no longer offered, as an update hid them; none with no table. A hidden run's keys list
-    /// nothing, so it deletes none: `keys` is the one hidden-run guard.
+    /// Deletes the keys of rows no longer offered, as an update hid or removed them; none with no table. A hidden run's
+    /// keys list nothing, so it deletes none: `keys` is the one hidden-run guard.
     pub(super) fn sweep_keys(&mut self) {
         let Some(table) = self.held.table else {
             return;
@@ -61,7 +61,7 @@ impl Actor {
         let gone = |id: &&String| table.get(id).is_none_or(|row| !row.offered);
         for id in listed.unwrap_or_default().iter().filter(gone) {
             if let Err(error) = keys.remove(id) {
-                tracing::warn!(%error, "a hidden row's cloud key was not removed");
+                tracing::warn!(%error, "a cloud key of a row no longer offered was not removed");
             }
         }
     }
@@ -92,7 +92,7 @@ impl Actor {
         self.step(In::Keys);
     }
 
-    /// Tests `service`'s key in a job off the actor: the key is read there, just before the call (carry 3).
+    /// Tests `service`'s key in a job off the actor: the key is read there, just before the call.
     fn test_key(&mut self, service: &str, ticket: u32) {
         let (Some(head), Some(cloud)) = (self.test_head(service), self.ports.cloud.clone()) else {
             return self.panel.tested(ticket, Err(CloudFault::Gone), None);
@@ -115,7 +115,7 @@ impl Actor {
         let entry = s.services.get(service)?;
         Some(CloudTest {
             job: s.job(),
-            shape: row.shape_for(None, entry.keep),
+            shape: row.shape_for(entry.keep),
             url: row.test_url(&entry.address)?,
             header: row.header.clone(),
             key: Secret::default(),

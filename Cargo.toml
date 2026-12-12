@@ -44,7 +44,7 @@ keepass = { version = "=0.17.0", default-features = false }
 # The voice worker's microphone (ADR-0042): WASAPI on Windows; only the `voice` job opens it.
 cpal = "0.18.2"
 # The voice worker's speech engine (ADR-0043, ADR-0044), pinned: its loadable parts and their loading are reviewed.
-transcribe-cpp = { version = "=0.4.1", default-features = false }
+transcribe-cpp = { version = "=0.6.0", default-features = false }
 toml = "1.1.6"
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
@@ -98,7 +98,7 @@ banned_network = ["reqwest", "hyper", "ureq", "rustls", "native-tls", "kx-platfo
 # PNG (ADR-0034), the vault worker alone opens boxes and KeePass files (ADR-0038), and the `voice` job alone hears the
 # microphone and runs the speech engine (ADR-0042); the worker alone records the screen, encodes video and shows the
 # system's file dialogs (P12).
-banned_media = ["image", "symphonia", "hound", "lopdf", "ffmpeg-next", "gstreamer", "png", "fdeflate", "age", "keepass", "cpal", "transcribe-cpp", "transcribe-cpp-sys", "kx-platform-record"]
+banned_media = ["image", "symphonia", "hound", "lopdf", "ffmpeg-next", "gstreamer", "png", "fdeflate", "age", "keepass", "cpal", "transcribe-cpp", "transcribe-cpp-sys", "transcribe-cpp-types", "kx-platform-record"]
 # Crate features no package may turn on (tidy D6): toml's `unbounded` lifts the nesting limit that keeps a settings file from overflowing the stack.
 banned_features = { toml = ["unbounded"] }
 # Crate features only builds, tests and tools may turn on (tidy D7): kx-theme's `files` reads the assets folder and parses

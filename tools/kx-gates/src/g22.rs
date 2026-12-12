@@ -1,6 +1,7 @@
 //! G22, voice typing: `g22 keyxtend` dictates each shipped clip through the product's test build into target-window
-//! (`g22prod`), `g22 bench` times the default models (`g22bench`) and `g22 staged` checks the staged worker's edges
-//! (`g22staged`). The first two pass kx-ipc's sound flag, so only a kx-gates built with `voice` holds them.
+//! (`g22prod`), `g22 bench` times the default models or tries one model (`g22bench`) and `g22 staged` checks the
+//! staged worker's edges (`g22staged`). The first two pass kx-ipc's sound flag, so only a kx-gates built with `voice`
+//! holds them.
 #![cfg(windows)]
 
 use kx_module_api::ports::DevicePick;
@@ -28,8 +29,10 @@ pub const WORKER_FEATURES: &str = "gate,card";
 pub const CARD_SDK: &str = "VULKAN_SDK";
 /// The app's gate build feature, which plays each clip in place of the microphone through the gate worker.
 pub const APP_FEATURES: &str = "gate-voice";
-/// The flag that picks `g22 keyxtend`'s device for one run, in place of `[g22_product] device`.
+/// The flag that picks `g22 keyxtend`'s device for one run, in place of `[g22_product] device`, or a trial's.
 pub const DEVICE_FLAG: &str = "--device";
+/// The flag that runs `g22 bench`'s trial of one model, a table row's id or a model file's full path.
+pub const MODEL_FLAG: &str = "--model";
 
 /// How the gate worker is built: its features, and the variable its card part's build needs.
 pub fn worker_build() -> String {
@@ -46,9 +49,14 @@ pub fn voice_build() -> String {
     format!("--features {VOICE_FEATURE}")
 }
 
-/// Whether `gate` run on `name` takes `DEVICE_FLAG`: only G22 on the product does.
+/// Whether `gate` run on `name` takes `DEVICE_FLAG`: G22 on the product, and its bench with a trial.
 pub fn takes_device(gate: &str, name: &str) -> bool {
-    gate == GATE && name == NAME
+    gate == GATE && (name == NAME || name == BENCH)
+}
+
+/// Whether `gate` run on `name` takes `MODEL_FLAG`: only G22's bench does.
+pub fn takes_model(gate: &str, name: &str) -> bool {
+    gate == GATE && name == BENCH
 }
 
 /// The pick `DEVICE_FLAG`'s `value` names, or one sentence saying what it takes.
@@ -161,9 +169,9 @@ mod tests {
     }
 
     #[test]
-    fn only_g22_on_the_product_takes_a_device_pick_and_a_bad_one_is_refused_in_one_line() {
-        assert!(takes_device(GATE, NAME));
-        assert!(!takes_device(GATE, BENCH) && !takes_device(GATE, STAGED));
+    fn the_product_and_bench_take_a_device_and_refuse_a_bad_one_in_one_line() {
+        assert!(takes_device(GATE, NAME) && takes_device(GATE, BENCH));
+        assert!(!takes_device(GATE, STAGED));
         assert!(!takes_device("g19", NAME), "another gate");
         let card = device_arg("Vulkan1").expect("a card");
         assert_eq!(card.name(), "Vulkan1");
@@ -174,6 +182,13 @@ mod tests {
             let e = device_arg(bad).expect_err(bad);
             assert!(e.contains(DEVICE_FLAG) && !e.contains('\n'), "{e}");
         }
+    }
+
+    #[test]
+    fn only_g22s_bench_takes_a_model_trial() {
+        assert!(takes_model(GATE, BENCH));
+        assert!(!takes_model(GATE, NAME) && !takes_model(GATE, STAGED));
+        assert!(!takes_model("g19", BENCH), "another gate");
     }
 
     #[test]

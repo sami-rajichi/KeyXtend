@@ -28,7 +28,7 @@ fn any_text_pick_passes_the_check_so_a_bad_one_never_resets_the_others() {
 fn a_bad_pick_is_dropped_alone_and_named() {
     let good = [
         ("fr", "canary-v2-q8"),
-        ("ar", "cohere-q8"),
+        ("ar", "cohere-2-nano-q8"),
         ("de", "whisper-turbo-q5km"),
         ("fil", "qwen3-0.6b-q8"),
         ("en", "ggml-small-q5_1.bin"),
@@ -36,7 +36,7 @@ fn a_bad_pick_is_dropped_alone_and_named() {
     ];
     let bad = [
         ("es", "gone-model"),
-        ("bg", "cohere-arabic-q8"),
+        ("bg", "cohere-2-q8"),
         ("pt", r"..\x.gguf"),
         ("ro", "C:x.gguf"),
         ("nl", "model.exe"),

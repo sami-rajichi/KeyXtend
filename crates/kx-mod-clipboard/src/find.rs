@@ -1,5 +1,6 @@
 //! Search and filters (spec §7 "Search line"): a filter picks kinds, and the query, folded as the entries' search
-//! text is, matches anywhere in it, ignoring case, accents, harakat, tatweel, the alef forms and the joiners.
+//! text is, matches anywhere in it, ignoring case, accents, harakat, tatweel, the alef forms, the joiners and whether
+//! digits are Arabic-Indic.
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{ClipKind, Filter};

@@ -1,12 +1,15 @@
 //! The Voice panel's views the Qt Quick tests draw (`qmltest/fixtures/voicepanel.js`), as the hub writes them in each
 //! language: every page, a second page of models with a note, the model in use ticked, a slow language, the folder
-//! question, Compare's steps, History with two ticks, its question and empty, three pages of Options, Paste at once
-//! chosen on the third, the drives, the cloud pages, and the fewest rows a page may show.
+//! question, Compare's steps with another text picked and the download line, its texts in another script than the
+//! panel's, its Summary's two pages and empty, History with two ticks, its question and empty, three pages of Options,
+//! Paste at once chosen on the third, the drives, the cloud pages, the find row's pages, and the fewest rows a page may
+//! show.
 
 use crate::qml::{HEAD, LANGS, fixture, hub, var};
 use kx_module_api::ports::{
-    BarHint, BarPlace, Ends, FolderList, Hundredths, OptionRow, OptionUnit, OptionValue, Pages,
-    PanelButton, VoiceBar, VoiceLang, VoicePage, VoicePanel, VoiceSheet, VoiceView,
+    BarHint, BarPlace, CompareSheet, Ends, FolderList, Hundredths, OptionRow, OptionUnit,
+    OptionValue, Pages, PanelButton, VoiceBar, VoiceLang, VoicePage, VoicePanel, VoiceSheet,
+    VoiceView,
 };
 use kx_module_api::{Bus, Redacted};
 use kx_test_support::host::FakeCore;
@@ -15,10 +18,12 @@ use std::sync::Arc;
 
 mod cloud;
 mod device;
+mod find;
 mod keys;
 mod long;
 mod picks;
 mod sheets;
+mod summary;
 
 /// The fixture's file name.
 pub const FILE: &str = "voicepanel.js";
@@ -129,13 +134,15 @@ fn drives() -> VoiceSheet {
     })
 }
 
-/// A view's panel: its sheet, page `at` of `count`, `ticked` rows, the buttons that act and a note.
+/// A view's panel: its sheet, page `at` of `count`, `ticked` rows, the buttons that act, a note, and the list's
+/// language when it is not the panel's.
 struct Shown {
     sheet: VoiceSheet,
     pages: (u16, u16),
     ticked: u16,
     acts: Vec<PanelButton>,
     note: Option<BarHint>,
+    lang: Option<&'static str>,
 }
 
 /// `sheet` on one page, nothing ticked, with `acts` acting.
@@ -146,12 +153,22 @@ fn shown(sheet: VoiceSheet, acts: &[PanelButton]) -> Shown {
         ticked: 0,
         acts: acts.to_vec(),
         note: None,
+        lang: None,
     }
 }
 
 /// `s` on page `at` of `count`, with `ticked` rows.
 fn paged(mut s: Shown, at: u16, count: u16, ticked: u16) -> Shown {
     (s.pages, s.ticked) = ((at, count), ticked);
+    s
+}
+
+/// `s` with its page's ticked Compare picks as its ticked models.
+fn counted(mut s: Shown) -> Shown {
+    if let VoiceSheet::Compare(CompareSheet::Ready { picks, .. }) = &s.sheet {
+        let ticks = picks.iter().filter(|p| p.tick).count();
+        s.ticked = u16::try_from(ticks).expect("a page of picks");
+    }
     s
 }
 
@@ -175,9 +192,11 @@ fn model_panels() -> Vec<(&'static str, Shown)> {
 
 /// Every other page the tests draw, by name.
 fn other_panels() -> Vec<(&'static str, Shown)> {
-    use PanelButton::{Again, Cancel, Check, Copy, Delete, DeleteAll, Insert, Pin, Rerun, Use};
+    use PanelButton::{
+        Again, Cancel, Check, Copy, Delete, DeleteAll, Insert, Pin, Rerun, Summary, Use,
+    };
     let lists = [Insert, Copy, Pin, Delete, DeleteAll];
-    let results = |free| paged(shown(sheets::results(free), &[Rerun, Use]), 0, 1, 1);
+    let results = |free, acts: &[PanelButton]| paged(shown(sheets::results(free), acts), 0, 1, 1);
     let history = |ask, empty, acts: &[PanelButton], pages, ticked| {
         paged(shown(sheets::history(ask, empty), acts), 0, pages, ticked)
     };
@@ -187,10 +206,20 @@ fn other_panels() -> Vec<(&'static str, Shown)> {
             "device",
             paged(shown(device::device(), &[Check, Use]), 0, 1, 1),
         ),
-        ("compare", shown(sheets::ready(), &[])),
+        (
+            "compare",
+            paged(shown(sheets::ready(), &[Summary]), 0, 1, 2),
+        ),
+        (
+            "compareText",
+            paged(shown(sheets::picked(), &[Summary]), 0, 1, 2),
+        ),
         ("comparing", shown(sheets::running(), &[Cancel])),
-        ("results", results(false)),
-        ("freeResults", results(true)),
+        ("results", results(false, &[Rerun, Summary, Use])),
+        ("freeResults", results(true, &[Rerun, Use])),
+        ("summary", paged(shown(summary::first(), &[]), 0, 2, 0)),
+        ("summaryMore", paged(shown(summary::more(), &[]), 1, 2, 0)),
+        ("summaryEmpty", shown(summary::none(), &[])),
         ("history", history(false, false, &lists, 3, 2)),
         ("historyAsk", history(true, false, &[], 3, 0)),
         ("historyEmpty", history(false, true, &[], 1, 0)),
@@ -204,6 +233,14 @@ fn other_panels() -> Vec<(&'static str, Shown)> {
     ]
 }
 
+/// Compare's set texts in the other script than the panel's words in `tag`: Arabic under English or French ones, English
+/// under Arabic ones.
+fn across(tag: &str) -> (String, Shown) {
+    let mut s = paged(shown(sheets::picked(), &[PanelButton::Summary]), 0, 1, 2);
+    s.lang = Some(if tag == "ar" { "en" } else { "ar" });
+    ("compareAcross".to_owned(), s)
+}
+
 /// Every panel the tests draw in language `tag`, by name.
 fn panels(tag: &str) -> Vec<(String, Shown)> {
     let fixed = model_panels()
@@ -215,6 +252,8 @@ fn panels(tag: &str) -> Vec<(String, Shown)> {
         .chain(keys::panels(tag))
         .chain(long::panels())
         .chain(picks::panels())
+        .chain(find::panels())
+        .chain([across(tag)])
         .collect()
 }
 
@@ -226,7 +265,7 @@ fn views(tag: &str) -> Value {
     let shown = (1..).zip(panels(tag)).map(|(round, (name, s))| {
         let panel = VoicePanel {
             sheet: s.sheet,
-            lang: front(tag),
+            lang: front(s.lang.unwrap_or(tag)),
             pages: Pages {
                 at: s.pages.0,
                 count: s.pages.1,

@@ -1,12 +1,12 @@
 //! Where the bar goes (design "The bar"): just above the keyboard and centred on it, else the bottom centre of its
 //! screen, else the top centre, never over the keyboard while a spot is free; `place` tries the bottom or the top of
-//! the screen first. The Voice panel goes above the bar, else below it, off the keyboard. Sizes come in Qt units and
-//! spots go out in physical pixels; the maths saturates.
+//! the screen first. The Voice panel goes above the bar's widest and tallest spot, else below it, off the keyboard, and
+//! moves off a bar grown past that; sizes come in Qt units, spots go out in physical pixels, and the maths saturates.
 
 use super::super::Hub;
 use super::super::spots::size;
-use crate::geom::{Fitted, Size, by_bar, centre, clamp, main_screen, screen_near};
-use kx_module_api::ports::{BarPlace, Point, Rect};
+use crate::geom::{Fitted, Size, by_bar, centre, clamp, main_screen, off_bar, screen_near};
+use kx_module_api::ports::{BarPlace, Point, Rect, Screen};
 
 /// A spot the bar may take.
 #[derive(Copy, Clone)]
@@ -64,33 +64,58 @@ impl Hub {
     #[must_use]
     pub fn voice_at(&self, over: Option<Rect>, w: f64, h: f64) -> Option<Point> {
         let screens = self.ports.screens.work_areas();
-        let screen = match over {
-            Some(kb) => screen_near(centre(kb), &screens)?,
-            None => main_screen(&screens)?,
-        };
-        let place = self.voice_place();
-        let bar = size(screen, w, h);
-        Some(at(bar, place, over, screen.rect, self.gaps(screen)))
+        let bar = self.bar_box(bar_screen(over, &screens)?, over, w, h);
+        Some(Point { x: bar.x, y: bar.y })
     }
 
-    /// Where a `w` by `h` Voice panel goes by the shown bar `bar` and keyboard `kb` (physical pixels), with the share of
-    /// its size it takes; with no bar, beside the keyboard as `pop_fit` puts it. `None` when there is no screen.
+    /// Where a `w` by `h` Voice panel goes by the keyboard `kb` (physical pixels), with the share of its size it takes:
+    /// by the spot a bar of `room` (its widest and tallest, in Qt units) takes, whether or not the bar shows, so a bar
+    /// that shows, grows or hides never moves it. `None` when there is no screen.
     #[must_use]
     pub fn voice_panel_at(
         &self,
         kb: Option<Rect>,
-        bar: Option<Rect>,
+        room: [f64; 2],
         w: f64,
         h: f64,
     ) -> Option<Fitted> {
-        let Some(bar) = bar else {
-            return self.pop_fit(kb, None, w, h);
-        };
         let screens = self.ports.screens.work_areas();
-        let screen = screen_near(centre(bar), &screens)?;
+        let screen = bar_screen(kb, &screens)?;
+        let bar = self.bar_box(screen, kb, room[0], room[1]);
         let least = f64::from(self.themes.shape.panel.min_fit);
         let size = size(screen, w, h);
         Some(by_bar(size, bar, kb, screen.rect, self.gaps(screen), least))
+    }
+
+    /// Where the shown Voice panel `pane` moves once the shown `bar` grew over it, by the keyboard `kb` (physical pixels):
+    /// off the bar, its size kept, never off the bar's work area or over the keyboard. `None` when it stays.
+    #[must_use]
+    pub fn voice_panel_off(&self, kb: Option<Rect>, bar: Rect, pane: Rect) -> Option<Point> {
+        let screens = self.ports.screens.work_areas();
+        let screen = screen_near(centre(bar), &screens)?;
+        let y = off_bar(pane, bar, kb, screen.rect, self.gaps(screen))?;
+        Some(Point { x: pane.x, y })
+    }
+
+    /// The box a `w` by `h` bar takes on `screen` for the shown view's place, by the keyboard `over`.
+    fn bar_box(&self, screen: &Screen, over: Option<Rect>, w: f64, h: f64) -> Rect {
+        let bar = size(screen, w, h);
+        let place = self.voice_place();
+        let p = at(bar, place, over, screen.rect, self.gaps(screen));
+        Rect {
+            x: p.x,
+            y: p.y,
+            w: bar.w,
+            h: bar.h,
+        }
+    }
+}
+
+/// The screen the bar goes on: the keyboard `over`'s, else the main one.
+fn bar_screen(over: Option<Rect>, screens: &[Screen]) -> Option<&Screen> {
+    match over {
+        Some(kb) => screen_near(centre(kb), screens),
+        None => main_screen(screens),
     }
 }
 

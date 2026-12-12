@@ -1,6 +1,6 @@
 //! The orders (ADR-0043 decisions 4 and 5): each tested language's list, whose first is its default, and the general
-//! order for a language without one, limited to the rows that know it and marked untested. A row that never leads is
-//! first in no list.
+//! order for a language without one, limited to the rows that know it and marked untested. Any row may lead (ADR-0072
+//! decision 4).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -33,9 +33,6 @@ pub enum OrderError {
     /// It leaves out a row it should hold.
     #[error("it leaves out a row")]
     Missing,
-    /// A row that never leads would be first.
-    #[error("a row that never leads would be first")]
-    Lead,
 }
 
 /// A tested order as written.
@@ -44,7 +41,7 @@ pub enum OrderError {
 pub(super) struct RawOrder {
     /// The keyboard language.
     lang: String,
-    /// The day of the tests it follows.
+    /// The day of the tests that ranked the rows below the owner's chosen default.
     tested: Datetime,
     /// The row ids, best first.
     models: Vec<String>,
@@ -54,7 +51,7 @@ pub(super) struct RawOrder {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct RawGeneral {
-    /// The day of the tests it follows.
+    /// The day of the tests that ranked the rows below the owner's chosen default.
     tested: Datetime,
     /// Every row id, best first.
     models: Vec<String>,
@@ -63,7 +60,7 @@ pub(super) struct RawGeneral {
 /// A checked order: its test day and its rows by their place in the table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Order {
-    /// The day of the tests it follows.
+    /// The day of the tests that ranked the rows below the owner's chosen default.
     tested: Date,
     /// The rows' places in the table, best first.
     rows: Vec<usize>,
@@ -74,7 +71,7 @@ pub(super) struct Order {
 pub struct Ranked<'a> {
     /// The rows that know the language, best first; empty when none does.
     pub rows: Vec<&'a Row>,
-    /// The day of the tests the order follows.
+    /// The day of the tests that ranked the rows below the owner's chosen default.
     pub tested: Date,
     /// The language has no tested list of its own, so the general order serves it.
     pub untested: bool,
@@ -155,31 +152,15 @@ pub(super) fn orders(
     Ok(out)
 }
 
-/// The general order, which names every row once and lets no follower head a language without its own list.
-pub(super) fn general(
-    raw: &RawGeneral,
-    rows: &[Row],
-    orders: &BTreeMap<String, Order>,
-) -> Result<Order, TableError> {
+/// The general order, which names every row once.
+pub(super) fn general(raw: &RawGeneral, rows: &[Row]) -> Result<Order, TableError> {
     let tested = day(&raw.tested).ok_or(TableError::General(OrderError::Date))?;
     let at = places(&raw.models, rows, None).map_err(TableError::General)?;
-    let langs = rows.iter().flat_map(|r| r.langs.keys());
-    let mut untested = langs.filter(|l| !orders.contains_key(*l));
-    let led = |lang: &String| {
-        let first = at
-            .iter()
-            .filter_map(|&i| rows.get(i))
-            .find(|r| r.code(lang).is_some());
-        first.is_some_and(|r| !r.lead)
-    };
-    if untested.any(led) {
-        return Err(TableError::General(OrderError::Lead));
-    }
     Ok(Order { tested, rows: at })
 }
 
 /// The places of the rows `ids` names: each known, once, and knowing `lang`; all the rows that know it, or every row
-/// for `None`; and, for a language, headed by a row that may lead.
+/// for `None`.
 fn places(ids: &[String], rows: &[Row], lang: Option<&str>) -> Result<Vec<usize>, OrderError> {
     let knows = |r: &Row| lang.is_none_or(|l| r.code(l).is_some());
     let mut at = Vec::with_capacity(ids.len());
@@ -197,13 +178,6 @@ fn places(ids: &[String], rows: &[Row], lang: Option<&str>) -> Result<Vec<usize>
     }
     if at.is_empty() || at.len() != rows.iter().filter(|r| knows(r)).count() {
         return Err(OrderError::Missing);
-    }
-    let led = at
-        .first()
-        .and_then(|&i| rows.get(i))
-        .is_some_and(|r| !r.lead);
-    if lang.is_some() && led {
-        return Err(OrderError::Lead);
     }
     Ok(at)
 }

@@ -1,10 +1,10 @@
-//! Compare through the panel: the ready models of the language in front; Start records once, the bar's Stop runs
-//! each model in turn; the results tick to use one; nothing starts while a dictation runs.
+//! Compare through the panel: the ready models of the language in front, ticked; Start records once, the bar's Stop
+//! runs each model in turn; the results tick to use one; nothing starts while a dictation runs.
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    BarButton, CompareMic, CompareSheet, DeviceLabel, DeviceName, PanelButton, RunStep, SpeechNote,
-    SpeechStage, VoiceClick, VoiceSheet, VoiceTab,
+    BarButton, CompareMic, ComparePick, CompareSheet, DeviceLabel, DeviceName, FindRow, ModelChip,
+    PanelButton, RunStep, SpeechNote, SpeechStage, VoiceClick, VoiceSheet, VoiceTab,
 };
 use kx_module_api::{Secret, Zeroizing};
 
@@ -41,7 +41,7 @@ fn piece(text: &str) -> SpeechNote {
 
 /// Starts the run and stops the recording once speech was heard, giving its id.
 fn recorded(rig: &mut Rig) -> u32 {
-    let out = rig.click(&VoiceClick::Compare(set()));
+    let out = rig.click(&VoiceClick::Compare { set: set(), at: 0 });
     let [Do::Compare(Act::Open { take, ask })] = &out[..] else {
         panic!("{out:?}");
     };
@@ -59,6 +59,15 @@ fn recorded(rig: &mut Rig) -> u32 {
     take
 }
 
+/// Row `id`'s model as Compare lists it, on this PC and ticked.
+fn ticked(id: &str) -> ComparePick {
+    ComparePick {
+        name: Redacted::new(row(id).name.clone()),
+        service: None,
+        tick: true,
+    }
+}
+
 #[test]
 fn the_compare_page_names_the_ready_models_and_where_they_run() {
     let mut rig = on_compare();
@@ -66,11 +75,17 @@ fn the_compare_page_names_the_ready_models_and_where_they_run() {
         models: 2,
         device: DeviceLabel::Auto(DeviceName::Cpu),
         mic,
-        cloud: Vec::new(),
+        picks: vec![ticked("parakeet-v3-q8"), ticked("whisper-small-q5km")],
+        find: (mic == CompareMic::Closed).then(|| FindRow {
+            chips: vec![ModelChip::All, ModelChip::Local],
+            ..FindRow::default()
+        }),
         send: Vec::new(),
+        text: Some(0),
+        missing: mic == CompareMic::Closed,
     };
     assert_eq!(sheet(&mut rig), ready(CompareMic::Closed));
-    let out = rig.click(&VoiceClick::Compare(set()));
+    let out = rig.click(&VoiceClick::Compare { set: set(), at: 0 });
     let [Do::Compare(Act::Open { take, .. })] = &out[..] else {
         panic!("no open: {out:?}");
     };
@@ -161,7 +176,7 @@ fn used_second(rig: &mut Rig) {
 #[test]
 fn back_while_recording_cancels_the_run() {
     let mut rig = on_compare();
-    rig.click(&VoiceClick::Compare(set()));
+    rig.click(&VoiceClick::Compare { set: set(), at: 0 });
     let out = rig.click(&VoiceClick::Button(PanelButton::Back));
     assert!(out.iter().any(|d| matches!(
         d,
@@ -177,13 +192,16 @@ fn back_while_recording_cancels_the_run() {
 fn nothing_starts_while_a_dictation_runs() {
     let mut rig = on_compare();
     rig.dictating = true;
-    assert!(rig.click(&VoiceClick::Compare(set())).is_empty());
+    assert!(
+        rig.click(&VoiceClick::Compare { set: set(), at: 0 })
+            .is_empty()
+    );
 }
 
 #[test]
 fn nothing_heard_shows_its_note() {
     let mut rig = on_compare();
-    rig.click(&VoiceClick::Compare(set()));
+    rig.click(&VoiceClick::Compare { set: set(), at: 0 });
     rig.click(&VoiceClick::Bar(BarButton::Stop));
     assert_eq!(
         rig.view().unwrap().note,

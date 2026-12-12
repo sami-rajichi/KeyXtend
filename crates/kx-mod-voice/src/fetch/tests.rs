@@ -1,5 +1,5 @@
-//! Downloads (plan task 19): progress, Pause, Resume and Cancel on the row, a bad fingerprint's note (edge 20), and no
-//! download with a note for a full or missing drive, a read-only folder or `min_free_mb` not met (edge 21).
+//! Downloads: progress, Pause, Resume and Cancel on the row, a bad fingerprint's note (edge 20), and no download with
+//! a note for a full or missing drive, a read-only folder or `min_free_mb` not met (edge 21).
 
 use super::*;
 use crate::models::table;
@@ -188,4 +188,34 @@ fn a_full_drive_or_a_read_only_folder_from_the_job_tells_its_note() {
         assert_eq!(got, Fetched::Failed(want));
     }
     assert_eq!(hint(ModelError::Cancelled), None);
+}
+
+#[test]
+fn only_the_part_files_of_files_the_table_lists_as_left_are_stale() {
+    let left = table().unwrap().left();
+    let known = format!("{}{PART_EXT}", parakeet().file);
+    let mut stale: Vec<String> = left.iter().map(|f| format!("{f}{PART_EXT}")).collect();
+    stale.push(stale[0].to_uppercase());
+    let kept = [
+        known.to_uppercase(),
+        known,
+        left[0].clone(),
+        format!("any-gone-model.gguf{PART_EXT}"),
+        format!("my-model.bin{PART_EXT}"),
+        format!("notes.txt{PART_EXT}"),
+        format!("../{}{PART_EXT}", left[0]),
+        format!(r"..\{}{PART_EXT}", left[0]),
+        PART_EXT.to_owned(),
+    ];
+    let file = |name: &String| ModelFile {
+        name: Redacted::new(name.clone()),
+        bytes: 1,
+    };
+    let files = stale.iter().chain(&kept).map(file).collect();
+    let scan = FolderScan {
+        folders: Vec::new(),
+        files,
+    };
+    let want: Vec<_> = stale.iter().map(|n| Path::new(&dir()).join(n)).collect();
+    assert_eq!(stale_parts(Path::new(&dir()), &scan), want);
 }

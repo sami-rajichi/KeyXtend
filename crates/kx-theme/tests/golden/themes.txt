@@ -9,6 +9,10 @@
             mod_legend_px: 11.0,
             legend_weight: 400,
             arabic_scale: 1.12,
+            room_lines: [
+                2,
+                2,
+            ],
             latin_fonts: [
                 "Segoe UI Variable Text",
                 "Segoe UI",
@@ -713,6 +717,10 @@
             mod_legend_px: 10.5,
             legend_weight: 500,
             arabic_scale: 1.14,
+            room_lines: [
+                2,
+                2,
+            ],
             latin_fonts: [
                 "IBM Plex Sans",
             ],
@@ -1415,6 +1423,10 @@
             mod_legend_px: 10.5,
             legend_weight: 500,
             arabic_scale: 1.1,
+            room_lines: [
+                2,
+                2,
+            ],
             latin_fonts: [
                 "Rubik",
             ],

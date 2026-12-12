@@ -1,6 +1,8 @@
-//! Any run of letters, marks, Backspaces, Deletes, arrows and clicks on either kind of line: it never grows past its
-//! room, holds no hidden mark, and keeps its caret on a character's edge inside its text.
+//! Any run of letters, marks, Backspaces, Deletes, steps, arrows, ends and clicks on either kind of line: it never
+//! grows past its room, holds no hidden mark, keeps its caret on a character's edge in its text and tells the text
+//! before it.
 
+use kx_module_api::caret::Side;
 use kx_module_api::is_hidden;
 use proptest::collection::vec;
 use proptest::prelude::*;
@@ -19,6 +21,8 @@ enum Op {
     Erase,
     Delete,
     Step(bool),
+    Arrow(Side),
+    End,
     Place(u32),
 }
 
@@ -36,6 +40,8 @@ fn op() -> impl Strategy<Value = Op> {
         Just(Op::Erase),
         Just(Op::Delete),
         any::<bool>().prop_map(Op::Step),
+        select(vec![Side::Left, Side::Right]).prop_map(Op::Arrow),
+        Just(Op::End),
         (0..u32::try_from(MOST * 2).unwrap_or(u32::MAX)).prop_map(Op::Place),
     ]
 }
@@ -54,6 +60,12 @@ proptest! {
                 Op::Erase => line.erase(),
                 Op::Delete => line.delete(),
                 Op::Step(on) => line.step(on),
+                Op::Arrow(side) => line.arrow(side),
+                Op::End => {
+                    line.end();
+                    prop_assert_eq!(line.before(), line.text(), "the caret at the end");
+                    true
+                }
                 Op::Place(at) => line.place(at),
             };
             prop_assert_eq!(line.room(), room, "never reallocated");
@@ -61,6 +73,7 @@ proptest! {
             prop_assert!(!line.text().chars().any(is_hidden));
             prop_assert!(line.text().is_char_boundary(line.at));
             prop_assert!(line.at <= line.text().len());
+            prop_assert!(line.text().starts_with(line.before()), "it tells what is before the caret");
         }
     }
 }

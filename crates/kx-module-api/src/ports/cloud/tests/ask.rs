@@ -15,7 +15,7 @@ fn form_as(lang: &str, list: bool, fixed: Vec<FormField>) -> CloudShape {
     })
 }
 
-/// `shape` with its 403 read as a paywall, as Together's row says.
+/// `shape` with its 403 read as a paywall, as `OpenRouter`'s row says.
 fn paywalled(shape: CloudShape) -> CloudShape {
     match shape {
         CloudShape::Form(form) => CloudShape::Form(FormFields {
@@ -26,7 +26,7 @@ fn paywalled(shape: CloudShape) -> CloudShape {
     }
 }
 
-/// `shape` with `OpenAI`'s region refusal code, read as the region fault.
+/// `shape` with a region refusal code, read as the region fault.
 fn regioned(shape: CloudShape) -> CloudShape {
     match shape {
         CloudShape::Form(form) => CloudShape::Form(FormFields {
@@ -84,7 +84,7 @@ fn a_row_with_no_model_field_passes() {
         lang: "french".into(),
         ..ask()
     };
-    assert_eq!(ask.check(), Ok(()), "Lemonfox takes no model");
+    assert_eq!(ask.check(), Ok(()), "a form may name no model");
 }
 
 #[test]

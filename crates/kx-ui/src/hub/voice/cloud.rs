@@ -14,8 +14,8 @@ use crate::i18n::keys::{
     VOICE_SEND_WARNING, VoiceMark, cloud_button_id, cloud_button_key, service_mark, warn_mark_key,
 };
 use kx_module_api::ports::{
-    CloudButton, CloudRow, CloudSheet, CloudWhy, CompareCloud, ServiceMark, ServiceName,
-    ServiceRow, VoiceTab,
+    CloudButton, CloudRow, CloudSheet, CloudWhy, ComparePick, ServiceMark, ServiceName, ServiceRow,
+    VoiceTab,
 };
 use serde::Serialize;
 
@@ -70,7 +70,7 @@ pub(super) struct ServiceView {
     tick: bool,
 }
 
-/// A cloud model Compare may send the recording to, with its service, the line readers hear, ticked or not.
+/// A model Compare may run, with its service (empty on this PC), the line readers hear, ticked or not.
 #[derive(Serialize)]
 pub(super) struct PickView {
     name: String,
@@ -171,13 +171,16 @@ pub(super) fn model(t: &I18n, used: bool, c: &CloudRow) -> (String, Vec<Hint>) {
     (line, vec![name, mark(t, state)])
 }
 
-/// Compare's cloud model `c`.
-pub(super) fn pick(t: &I18n, c: &CompareCloud) -> PickView {
-    let (name, service) = (clean(c.name.expose()), service(t, &c.service));
+/// Compare's model `c` in its place, so a click by place ticks it; one on this PC has no service to name.
+pub(super) fn pick(t: &I18n, c: &ComparePick) -> PickView {
+    let name = clean(c.name.expose());
+    let service = c.service.as_ref().map(|s| service(t, s));
     PickView {
-        said: heard(t, &name, &service),
+        said: service
+            .as_ref()
+            .map_or_else(|| name.clone(), |s| heard(t, &name, s)),
         name,
-        service,
+        service: service.unwrap_or_default(),
         tick: c.tick,
     }
 }

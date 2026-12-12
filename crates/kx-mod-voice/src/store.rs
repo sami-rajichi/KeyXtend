@@ -166,12 +166,13 @@ impl Store {
         self.save_number(LANGS, &numbers::encode_langs(checks))
     }
 
-    /// Saves Compare's results.
+    /// Saves Compare's results: the first text's in the form older builds read, then the other texts' beside them.
     ///
     /// # Errors
     /// `Io` past one blob, else the shelf's error.
     pub fn save_scores(&self, scores: &Scores) -> Result<(), SealedError> {
-        self.save_number(SCORES, &numbers::encode_scores(scores))
+        self.save_number(SCORES, &numbers::encode_scores(scores))?;
+        self.save_number(names::PLACED, &numbers::encode_placed(scores))
     }
 
     fn save_number(&self, blob: &str, bytes: &[u8]) -> Result<(), SealedError> {

@@ -1,100 +1,27 @@
-//! Any run of clicks on the panel, late ones included, Compare's notes, a dictation and the panel opening again: a
-//! dimmed button, stepper end, switch or download button never acts, a row click on rows that moved since is dropped,
-//! the shown page stays within its list, Close closes, and Compare runs only on its page.
+//! Any run of clicks on the panel, late ones included, keys to its lines, Compare's notes, a dictation and the panel
+//! opening again: a dimmed button, stepper end, switch, download button or chip never acts, a click by place on rows or
+//! chips that moved since is dropped, the shown page stays within its list, Close closes, and Compare runs only on its
+//! page.
 
 use super::super::options;
 use super::super::rig::{Rig, card, row};
 use super::*;
 use crate::compare::Act;
-use crate::compare::tests::SET;
 use crate::flow::Lend;
 use crate::settings::MODELS_DIR;
-use kx_module_api::ports::{
-    BarButton, OptionValue, SpeechDone, SpeechError, SpeechNote, SpeechStage,
-};
-use kx_module_api::{Redacted, Zeroizing};
+use kx_module_api::ports::{CompareMic, CompareSheet, OptionValue};
 use proptest::collection::vec;
 use proptest::prelude::*;
-use proptest::sample::select;
+use steps::{Step, step};
+
+mod steps;
 
 /// History's texts, more than a page holds.
 const TEXTS: u32 = 7;
 /// A card's free memory, roomy enough for a check.
 const CARD_MB: u32 = 4_096;
-/// The highest row place a click names, past a page's rows.
-const MAX_ROW: u8 = 7;
-/// The most rows a page the ui tells holds.
-const MAX_PAGE_ROWS: u8 = 6;
-/// The most rounds a late click lags.
-const MAX_LAG: u32 = 4;
 /// The most steps in one case.
 const MAX_STEPS: usize = 60;
-
-/// One thing the panel meets.
-#[derive(Clone, Debug)]
-enum Step {
-    /// A click on the view drawn now.
-    Click(VoiceClick),
-    /// A click on the view this many rounds back, as a slow finger sends it.
-    Late(VoiceClick, u32),
-    /// A note to Compare's last run.
-    Note(SpeechNote),
-    /// A dictation runs, and Try again can act.
-    Facts(bool, bool),
-    /// The panel opens again.
-    Open,
-}
-
-/// The notes Compare's run may tell.
-fn notes() -> Vec<SpeechNote> {
-    let done = SpeechDone {
-        pieces: 1,
-        sound_ms: 4_000,
-        wait_ms: 900,
-        load_ms: 0,
-        memory_mb: 800,
-        card: false,
-    };
-    let text = Redacted::new(Zeroizing::new(SET.to_owned()));
-    vec![
-        SpeechNote::Heard,
-        SpeechNote::Level(1),
-        SpeechNote::Stage(SpeechStage::Limit),
-        SpeechNote::Piece { index: 0, text },
-        SpeechNote::Done(done),
-        SpeechNote::Wiped,
-        SpeechNote::Fault(SpeechError::BadFile),
-        SpeechNote::Fault(SpeechError::NoSound),
-    ]
-}
-
-fn click() -> impl Strategy<Value = VoiceClick> {
-    let set = |s: bool| VoiceClick::Compare(Redacted::new(if s { SET } else { "" }.to_owned()));
-    let fetch = |(row, button)| VoiceClick::Fetch { row, button };
-    prop_oneof![
-        1 => (0..=MAX_PAGE_ROWS).prop_map(VoiceClick::Rows),
-        3 => select(VoiceTab::ALL.to_vec()).prop_map(VoiceClick::Open),
-        2 => any::<bool>().prop_map(|back| VoiceClick::Page { back }),
-        4 => (0..MAX_ROW).prop_map(VoiceClick::Row),
-        2 => (0..MAX_ROW, select(FetchButton::ALL.to_vec())).prop_map(fetch),
-        1 => (0..MAX_ROW).prop_map(VoiceClick::Flip),
-        2 => (0..MAX_ROW, any::<bool>()).prop_map(|(row, up)| VoiceClick::Step { row, up }),
-        6 => select(PanelButton::ALL.to_vec()).prop_map(VoiceClick::Button),
-        1 => any::<bool>().prop_map(set),
-        1 => any::<bool>().prop_map(VoiceClick::Confirm),
-        1 => select(vec![BarButton::Stop, BarButton::Cancel]).prop_map(VoiceClick::Bar),
-    ]
-}
-
-fn step() -> impl Strategy<Value = Step> {
-    prop_oneof![
-        8 => click().prop_map(Step::Click),
-        2 => (click(), 1..=MAX_LAG).prop_map(|(c, lag)| Step::Late(c, lag)),
-        2 => select(notes()).prop_map(Step::Note),
-        1 => (any::<bool>(), any::<bool>()).prop_map(|(d, a)| Step::Facts(d, a)),
-        1 => Just(Step::Open),
-    ]
-}
 
 /// What a click that does nothing leaves as it was.
 #[derive(Debug, PartialEq)]
@@ -108,6 +35,10 @@ struct Shot {
     browse: Option<std::path::PathBuf>,
     lend: Lend,
     fetches: crate::fetch::Fetches,
+    /// Models' find row, then Compare's: its chip and aim as printed, then its text.
+    finds: [String; 2],
+    /// Compare's picked set text.
+    text: Option<u8>,
 }
 
 fn shot(p: &Panel) -> Shot {
@@ -121,6 +52,8 @@ fn shot(p: &Panel) -> Shot {
         browse: p.browse.clone(),
         lend: p.compare.lend(),
         fetches: p.fetches.clone(),
+        finds: [&p.find, &p.picks.find].map(|f| format!("{f:?} {}", f.text())),
+        text: p.picks.text,
     }
 }
 
@@ -142,6 +75,16 @@ fn dimmed(click: &VoiceClick, view: &VoicePanel) -> bool {
                 FetchButton::Cancel => false,
             })
         }
+        (VoiceClick::Chip(c), _) => at(c) >= chips(view).len(),
+        // The texts take taps only while Compare shows them with its microphone closed.
+        (VoiceClick::Text(_), sheet) => !matches!(
+            sheet,
+            VoiceSheet::Compare(CompareSheet::Ready {
+                text: Some(_),
+                mic: CompareMic::Closed,
+                ..
+            })
+        ),
         (VoiceClick::Step { .. } | VoiceClick::Flip(_) | VoiceClick::Fetch { .. }, _) => true,
         _ => false,
     }
@@ -160,7 +103,16 @@ fn at_end(value: OptionValue, up: bool) -> bool {
     if up { ends.high } else { ends.low }
 }
 
-/// True for a click on a row, which names the rows it saw.
+/// The chips `view`'s find row draws; none on a page without one.
+fn chips(view: &VoicePanel) -> Vec<ModelChip> {
+    match &view.sheet {
+        VoiceSheet::Models(sheet) => sheet.find.chips.clone(),
+        VoiceSheet::Compare(CompareSheet::Ready { find: Some(f), .. }) => f.chips.clone(),
+        _ => Vec::new(),
+    }
+}
+
+/// True for a click by place on a row or a chip, which names the ones it saw.
 fn at_row(click: &VoiceClick) -> bool {
     matches!(
         click,
@@ -168,23 +120,26 @@ fn at_row(click: &VoiceClick) -> bool {
             | VoiceClick::Fetch { .. }
             | VoiceClick::Flip(_)
             | VoiceClick::Step { .. }
+            | VoiceClick::Chip(_)
+            | VoiceClick::Text(_)
     )
 }
 
 /// What the case saw so far.
 #[derive(Default)]
 struct Seen {
-    /// The round the drawn page or rows last changed.
+    /// The round the drawn page, rows or chips last changed.
     since: u32,
-    face: (Option<Page>, Vec<Key>),
+    face: (Option<Page>, Vec<Key>, Vec<ModelChip>),
     /// Compare's last run.
     take: u32,
 }
 
 impl Seen {
-    /// Notes the page and rows the rig drew last.
-    fn look(&mut self, rig: &Rig) {
-        let face = (rig.panel.page, rig.panel.shown.clone());
+    /// Notes the page, rows and chips the rig drew last, in `view`.
+    fn look(&mut self, rig: &Rig, view: Option<&VoicePanel>) {
+        let chips = view.map(chips).unwrap_or_default();
+        let face = (rig.panel.page, rig.panel.shown.clone(), chips);
         if face != self.face {
             (self.face, self.since) = (face, rig.round);
         }
@@ -222,7 +177,7 @@ fn press(
 /// Runs `step` on the view the ui draws now; a closed panel takes no click.
 fn run(rig: &mut Rig, seen: &mut Seen, step: &Step) -> Result<Vec<Do>, TestCaseError> {
     let view = rig.view();
-    seen.look(rig);
+    seen.look(rig, view.as_ref());
     match (step, view) {
         (Step::Click(_) | Step::Late(..), None) => Ok(Vec::new()),
         (Step::Click(click), Some(view)) => press(rig, click, rig.round, dimmed(click, &view)),
@@ -230,6 +185,7 @@ fn run(rig: &mut Rig, seen: &mut Seen, step: &Step) -> Result<Vec<Do>, TestCaseE
             let round = rig.round.saturating_sub(*lag);
             press(rig, click, round, at_row(click) && round < seen.since)
         }
+        (Step::Key(key), _) => Ok(rig.with(|p, f| p.line_key(key, f))),
         (Step::Note(note), _) => Ok(rig.panel.compare_note(seen.take, note.clone())),
         (Step::Facts(dictating, again), _) => {
             if !dictating || !rig.panel.compare().busy() {
@@ -258,12 +214,29 @@ fn after(rig: &mut Rig, seen: &mut Seen, out: Vec<Do>) -> Result<(), TestCaseErr
     let busy = rig.panel.compare().busy();
     let compare = page == Some(Page::Tab(VoiceTab::Compare));
     prop_assert!(!busy || compare, "Compare runs on {:?}", page);
-    if let Some(view) = rig.view() {
+    let view = rig.view();
+    if let Some(view) = &view {
         prop_assert!(view.pages.at < view.pages.count, "{:?}", view.pages);
         let per = rig.panel.rows.max(1);
         prop_assert!(rig.panel.shown.len() <= per, "more rows than a page holds");
+        texts(rig, view, busy)?;
     }
-    seen.look(rig);
+    seen.look(rig, view.as_ref());
+    Ok(())
+}
+
+/// Compare's picked text, drawn in `view`, is the run's while one records, else within the list.
+fn texts(rig: &mut Rig, view: &VoicePanel, busy: bool) -> Result<(), TestCaseError> {
+    let VoiceSheet::Compare(CompareSheet::Ready {
+        text: Some(text), ..
+    }) = view.sheet
+    else {
+        return Ok(());
+    };
+    let run = rig.panel.compare().plan().filter(|_| busy).map(|p| p.text);
+    prop_assert!(run.is_none_or(|t| t == text), "a run keeps its text");
+    let count = rig.with(|p, f| p.text_count(f));
+    prop_assert!(busy || text < count, "the pick stays in the list");
     Ok(())
 }
 

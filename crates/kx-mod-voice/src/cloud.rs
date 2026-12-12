@@ -49,21 +49,12 @@ pub enum Chosen<'a> {
 }
 
 impl<'a> Chosen<'a> {
-    /// The id a pick names: the listed model's, or the typed one.
+    /// The id a pick names and its ask sends: the listed model's, or the typed one.
     #[must_use]
     pub fn id(self) -> &'a str {
         match self {
             Self::Listed(m) => &m.id,
             Self::Typed(id) => id,
-        }
-    }
-
-    /// The model id an ask for this model sends: a listed model's own unless its request names none, or the typed id.
-    #[must_use]
-    pub fn sent(self) -> Option<&'a str> {
-        match self {
-            Self::Listed(m) => (!m.unnamed).then_some(m.id.as_str()),
-            Self::Typed(id) => Some(id),
         }
     }
 }

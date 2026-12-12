@@ -170,8 +170,8 @@ impl Drop for Gated {
     }
 }
 
-/// The cores the host counts for its threads: the real ones, or weak mode's. The bench runs on the processor only and
-/// reads no device list, so it names no memory and no card's driver.
+/// The cores the host counts for its threads: the real ones, or weak mode's. It names no memory and no card's driver,
+/// as no run that uses it reads a device list.
 pub(super) struct Cores(pub(super) usize);
 
 impl Hardware for Cores {

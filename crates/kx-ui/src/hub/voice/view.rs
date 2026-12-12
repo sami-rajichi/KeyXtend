@@ -10,13 +10,13 @@ use super::panel::{self, Panel};
 use super::parts::{Button, Hint, Lang, Tone};
 use crate::I18n;
 use crate::hub::wiped;
-use crate::i18n::clean;
 use crate::i18n::keys::vars::{MINUTES, SECONDS, SIZE};
 use crate::i18n::keys::{
     FACT_WARN, SERVICE_KEY_ICON, VOICE_COPIED, VOICE_DOWNLOAD_SIZE, VOICE_GEAR, VOICE_JOIN,
     VOICE_LISTENING, VOICE_MASK, VOICE_NOTHING, VOICE_TIMER, VOICE_TITLE, VOICE_TRANSCRIBING,
     VOICE_USE_LOCAL, WINDOW_VOICE,
 };
+use crate::i18n::{SetText, clean};
 use kx_module_api::Zeroizing;
 use kx_module_api::ports::{
     BarButton, BarHint, BarNote, BarPlace, BarText, CloudWhy, Fact, Listening, LocalUse, VoiceBar,
@@ -98,9 +98,9 @@ struct Shown {
     masked: bool,
 }
 
-/// `page` with every text in `t`; `read` is Compare's set text in the language in front, if it has one, and `warn` the
-/// take's card warning, which a Transcribing bar shows.
-pub(super) fn of(page: &VoicePage, t: &I18n, read: Option<&str>, warn: Option<&Fact>) -> View {
+/// `page` with every text in `t`; `reads` are Compare's set texts in the list's language, if it shows them, and `warn`
+/// the take's card warning, which a Transcribing bar shows.
+pub(super) fn of(page: &VoicePage, t: &I18n, reads: &[SetText], warn: Option<&Fact>) -> View {
     View {
         round: page.round,
         place: page.place,
@@ -114,7 +114,7 @@ pub(super) fn of(page: &VoicePage, t: &I18n, read: Option<&str>, warn: Option<&F
         },
         bar: bar(&page.bar, t, warn),
         mark: page.mark.as_ref().map(|m| chip::of(t, m)),
-        panel: page.panel.as_ref().map(|p| panel::of(p, t, read)),
+        panel: page.panel.as_ref().map(|p| panel::of(p, t, reads)),
     }
 }
 

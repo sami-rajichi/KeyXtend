@@ -1,22 +1,24 @@
-//! Property test of the lent paste: random asks, answers right or stale, clock steps, copies, private, numbered and
-//! skipped copies, clears, echoes, failed reads, inserts, takes (one read before its note) and deletes never run a lend
-//! beside an insert, answer each ask once, never write a private, skipped or numbered text, never write back a taken or
-//! deleted text until it is kept again, and always end with the clipboard put back, empty when its text left the
-//! history, unless the watch told a change since. A numbered copy is one marked by number markers alone; it may come
-//! back only when taken as our echo.
+//! Property test of the lent paste: random asks, answers, clock steps, copies of every kind, held DIBs, clears, echoes,
+//! failed reads, inserts, takes and deletes never run a lend beside an insert, answer each ask once, and never write a
+//! private, skipped, taken or deleted text, a numbered one not taken as our echo, or our own copy unhidden. The
+//! clipboard always ends put back, a picture whole or as its PNG alone, and empty when its text left the history,
+//! unless the watch told a change since; `ready.rs` says when an ask must paste.
 
 use kx_module_api::ports::ClipPart;
 use proptest::prelude::*;
 
 use super::super::super::paste::Paste;
+use super::super::dib::{dib_part, made};
 use super::super::ears::Heard;
 use super::super::rig::Rig;
 use super::SAID;
 use super::skip::skipping;
 use crate::entry::text_of;
-use crate::fixture::text;
-use steps::{NUMBERED, PRIVATE, Step, VAULTED, step};
+use crate::fixture::{image, text};
+use ready::Ready;
+use steps::{NUMBERED, PRIVATE, Step, VAULTED, picture_step, step};
 
+mod ready;
 mod steps;
 
 /// Random runs tried; each builds a rig.
@@ -35,7 +37,8 @@ struct Numbered {
 
 /// A rig, the asks made so far, whether the watch told a change since the text was last written, whether a skipped
 /// app's copy came after every other change, our writes whose echo is due, the numbered copy's flags, whether an early
-/// take's note is due, and the texts that left the history, never written back until kept again.
+/// take's note is due, the texts that left the history, never written back until kept again, and whether a free lend
+/// must paste.
 struct Run {
     rig: Rig,
     asks: u32,
@@ -45,13 +48,28 @@ struct Run {
     numbered: Numbered,
     late: bool,
     gone: Vec<String>,
+    ready: Ready,
 }
 
 impl Run {
-    /// A run on a rig that skips `VAULT`'s copies.
-    fn new() -> Self {
+    /// Does `steps` on a new run, the worker holding its DIBs from the start when `held`, then drains it.
+    fn all(held: bool, steps: &[Step]) -> Result<(), TestCaseError> {
+        let mut run = Self::new(held);
+        for step in steps {
+            run.step(step)?;
+        }
+        run.drain()
+    }
+
+    /// A run on a rig that skips `VAULT`'s copies, whose writes set the clipboard and whose worker makes every DIB
+    /// asked, holding them from the start when `held`.
+    fn new(held: bool) -> Self {
+        let mut rig = skipping();
+        rig.fakes.pics.queue_dib(Ok(made()));
+        rig.fakes.writer.follow(&rig.fakes.clip);
+        rig.hold_draws(held);
         Self {
-            rig: skipping(),
+            rig,
             asks: 0,
             told: false,
             vault: false,
@@ -59,6 +77,7 @@ impl Run {
             numbered: Numbered::default(),
             late: false,
             gone: Vec::new(),
+            ready: Ready::default(),
         }
     }
 
@@ -127,11 +146,10 @@ impl Run {
     /// echoed numbered copy, only such a copy may come back, and a text gone from the history never does. Writes that
     /// are an `insert`'s alone put nothing back and may paste an entry read before a delete, as `joins.rs` checks.
     fn wrote(&mut self, new: &[Vec<ClipPart>], insert: bool) -> Result<(), TestCaseError> {
-        let (flags, clip) = (&mut self.numbered, &self.rig.fakes.clip);
+        let flags = &mut self.numbered;
         for parts in new {
             if *parts == [text(SAID)] {
                 (flags.kept, flags.echoed) = (flags.echoed, false);
-                clip.set_marked(Some(SAID));
                 continue;
             }
             let gone = text_of(parts).is_some_and(|t| self.gone.iter().any(|g| g == t));
@@ -145,8 +163,13 @@ impl Run {
                 !numbered || flags.kept,
                 "a numbered copy is put back only when it was taken as our echo"
             );
+            let picture = parts.contains(&image());
+            let whole = [image(), dib_part(made())];
+            prop_assert!(
+                !picture || *parts == [image()] || *parts == whole,
+                "a picture goes back as its PNG then its DIB, or alone"
+            );
             flags.echoed = numbered;
-            clip.set_text(text_of(parts));
         }
         Ok(())
     }
@@ -167,15 +190,22 @@ impl Run {
     /// text was written, no lend runs beside an insert and no ask is answered twice.
     fn one(&mut self, step: &Step) -> Result<(), TestCaseError> {
         let (writes, before) = (self.rig.fakes.writer.writes().len(), self.titles());
-        let marks = matches!(step, Step::Private | Step::Numbered | Step::Marked);
+        let marks = matches!(
+            step,
+            Step::Private | Step::Numbered | Step::Marked | Step::Own
+        );
         let (echo, inserted) = (marks && self.due > 0, self.inserting());
         let (free, asked) = (self.rig.actor.lent.idle(), self.answers().len());
+        let (pastes, takes) = (self.rig.pastes().len(), self.rig.fakes.clip.takes());
+        let must = self.must(step);
         self.apply(step);
         // Only an insert's own writes skip the gone check: no lend ran or answered in this step.
         let alone = free && self.rig.actor.lent.idle() && self.answers().len() == asked;
         let insert = (inserted || self.inserting()) && alone;
         self.note(step, writes, echo, insert)?;
         self.forgot(&before);
+        self.ours(step, writes, takes)?;
+        self.did(must, pastes, writes)?;
         let now = self.rig.fakes.writer.writes();
         prop_assert!(
             !now.contains(&vec![text(PRIVATE)]),
@@ -232,10 +262,13 @@ proptest! {
     fn random_lends_run_alone_answer_once_and_always_put_the_clipboard_back(
         steps in prop::collection::vec(step(), 0..MAX_STEPS),
     ) {
-        let mut run = Run::new();
-        for step in &steps {
-            run.step(step)?;
-        }
-        run.drain()?;
+        Run::all(false, &steps)?;
+    }
+
+    #[test]
+    fn lends_around_a_held_dib_put_the_png_back_alone_first_and_paste(
+        steps in prop::collection::vec(picture_step(), 0..MAX_STEPS),
+    ) {
+        Run::all(true, &steps)?;
     }
 }

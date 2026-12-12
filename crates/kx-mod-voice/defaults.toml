@@ -87,6 +87,8 @@ read_ms = 150
 copy_ms = 250
 # How often Copy tries again within that wait, in ms.
 copy_poll_ms = 10
+# The model search line takes letters until it holds more than this many bytes.
+find_max = 64
 # Cloud services may be switched on; off, none is offered and every language uses its local model.
 cloud = false
 # The services the user switched on, by id: the day and terms number confirmed, any typed address or model, the

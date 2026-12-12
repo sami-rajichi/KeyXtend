@@ -24,8 +24,8 @@ These are the roadmap phases (`docs/roadmap.md`), in the order they run. Each on
 | P11 | Voice typing ([design](superpowers/specs/2026-11-10-voice-typing-design.md)) | Done (v0.7) |
 | P12 | Snip and screen recording | Done (v0.8) |
 | P13 | ET66 and Dolch themes, settings window, EN/FR/AR interface | Done (v0.9) |
-| P13.5 | Voice typing models: new and replaced dictation models | Ready |
-| P15 | macOS, then Linux | Waiting |
+| P13.5 | Voice typing models: new and replaced dictation models | Done (v0.9.5) |
+| P15 | macOS, then Linux | Ready |
 | P14 | Release pipeline and v1.0 | Waiting |
 
 ## Part 2 — New features after v1.0

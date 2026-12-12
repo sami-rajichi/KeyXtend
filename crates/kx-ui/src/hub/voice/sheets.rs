@@ -1,8 +1,10 @@
 //! The Models page and the folder list as QML reads them: each model's name, size and marks, a download's progress
-//! with its buttons, the Local | Cloud chips and the Cloud side's band, the models folder line, and the marks and page
-//! ids the other pages share.
+//! with its buttons, the find row and the cloud band, the models folder line, and the marks and page ids the other
+//! pages share.
 
-use super::acts::{FETCH, SIDE};
+pub(super) mod find;
+
+use super::acts::FETCH;
 use super::cloud::{self, Lead};
 use super::panel::{Cx, FOLDERS, Page, Sheet};
 use super::parts::{Button, Hint, TOP_BEST, Tone, Top, word};
@@ -11,13 +13,12 @@ use crate::i18n::clean;
 use crate::i18n::keys::vars::{DONE, FREE, LANG, NEED, PATH, TOTAL};
 use crate::i18n::keys::{
     VOICE_BAND, VOICE_BEST, VOICE_CLOUD_OFF, VOICE_DELETE_FILE, VOICE_DRIVES, VOICE_FOLDER,
-    VOICE_FOLDER_OFFER, VOICE_FOLDERS, VOICE_GOT, VOICE_MARK, VOICE_MODELS_SIDE,
-    VOICE_MODELS_SIDES, VOICE_PAUSED, VOICE_SLOW, VOICE_UNFIT, VOICE_UNTESTED, VoiceMark,
-    cloud_band_id, fetch_button_id, mark_id, model_side_id,
+    VOICE_FOLDER_OFFER, VOICE_FOLDERS, VOICE_GOT, VOICE_MARK, VOICE_PAUSED, VOICE_SLOW,
+    VOICE_UNFIT, VOICE_UNTESTED, VoiceMark, cloud_band_id, fetch_button_id, mark_id,
 };
 use kx_module_api::ports::{
-    CloudBand, CloudRow, FetchButton, FetchState, FolderLine, FolderList, ModelRow, ModelSide,
-    ModelState, ModelsSheet, PanelButton, VoiceTab,
+    CloudBand, CloudRow, FetchButton, FetchState, FolderLine, FolderList, ModelRow, ModelState,
+    ModelsSheet, PanelButton, VoiceTab,
 };
 use serde::Serialize;
 
@@ -39,14 +40,6 @@ pub(super) struct Fetch {
     buttons: Vec<Button>,
 }
 
-/// The Local | Cloud chips: their caption, the side shown, and a chip for each side.
-#[derive(Serialize)]
-pub(super) struct Sides {
-    name: String,
-    shown: &'static str,
-    chips: Vec<Button>,
-}
-
 /// The models folder line, with Change and Open.
 #[derive(Serialize)]
 pub(super) struct Room {
@@ -54,8 +47,8 @@ pub(super) struct Room {
     buttons: Vec<Button>,
 }
 
-/// The Models page: the best model's note, the rows, the slow-PC line, the folder line, and Delete file, Download and
-/// Use, or the first download's folder question.
+/// The Models page: the find row, the best model's note, the rows, the slow-PC line, the folder line, and Delete file,
+/// Download and Use, or the first download's folder question.
 pub(super) fn models(cx: &Cx<'_>, m: &ModelsSheet) -> Page {
     let t = cx.t;
     let lang = || (LANG, cx.lang());
@@ -69,7 +62,7 @@ pub(super) fn models(cx: &Cx<'_>, m: &ModelsSheet) -> Page {
         rows: rows.collect(),
         untested: m.untested.then(|| t.voice_with(VOICE_UNTESTED, &[lang()])),
         slow: m.slow.then(slow),
-        sides: sides(t, m.side),
+        find: find::of(cx, &m.find, m.rows.is_empty() && m.band.is_none()),
         band: m.band.map(|b| band(cx, b)),
         room,
     };
@@ -99,26 +92,11 @@ pub(super) fn models(cx: &Cx<'_>, m: &ModelsSheet) -> Page {
     page
 }
 
-/// The Local | Cloud chips, `shown` the side listed.
-fn sides(t: &I18n, shown: ModelSide) -> Sides {
-    let chip = |s| {
-        let id = model_side_id(s);
-        Button::new(SIDE, id, 0, t.text(&format!("{VOICE_MODELS_SIDE}{id}")))
-    };
-    Sides {
-        name: t.text(VOICE_MODELS_SIDES),
-        shown: model_side_id(shown),
-        chips: ModelSide::ALL.map(chip).into(),
-    }
-}
-
-/// The Cloud side's band `b`, with its button to the Cloud page.
+/// The cloud band `b`, with its button to the Cloud page.
 fn band(cx: &Cx<'_>, b: CloudBand) -> Lead {
     let text = match b {
         CloudBand::Off => cx.t.text(VOICE_CLOUD_OFF),
-        CloudBand::NoneOn | CloudBand::Listed => {
-            cx.t.text(&format!("{VOICE_BAND}{}", cloud_band_id(b)))
-        }
+        CloudBand::NoneOn => cx.t.text(&format!("{VOICE_BAND}{}", cloud_band_id(b))),
     };
     Lead::new(text, cloud::to_cloud(cx))
 }

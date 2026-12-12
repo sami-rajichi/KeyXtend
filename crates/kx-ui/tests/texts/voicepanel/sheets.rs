@@ -1,9 +1,10 @@
 //! The Voice panel's pages the Qt Quick tests draw, as the module would hand them: the home list, Models with each
 //! mark, a download and the folder line, Compare's three steps and History.
 
+use super::find::row;
 use kx_module_api::ports::{
-    CompareMic, CompareRow, CompareRun, CompareSheet, Date, DeviceLabel, DeviceName, FetchState,
-    FolderLine, HistoryRow, HistorySheet, ModelRow, ModelSide, ModelState, ModelsSheet, RunStep,
+    CompareMic, ComparePick, CompareRow, CompareRun, CompareSheet, Date, DeviceLabel, DeviceName,
+    FetchState, FolderLine, HistoryRow, HistorySheet, ModelRow, ModelState, ModelsSheet, RunStep,
     VoiceHome, VoiceSheet, VoiceTab, When,
 };
 use kx_module_api::{Redacted, Secret, Zeroizing};
@@ -14,6 +15,8 @@ const FREE: u64 = 212_000 * MB;
 /// The day Compare last ran, and the day History's texts were dictated.
 const RAN: (u16, u8, u8) = (2026, 11, 12);
 const TODAY: (u16, u8, u8) = (2026, 11, 15);
+/// The This PC chip's place, where the Models pages with the local lines stand.
+pub(super) const THIS_PC: u8 = 1;
 
 /// A day in the fixtures.
 fn day((y, m, d): (u16, u8, u8)) -> Date {
@@ -58,7 +61,7 @@ fn model(name: &str, mb: u64, state: ModelState) -> ModelRow {
 }
 
 /// The models folder on D:.
-fn folder() -> FolderLine {
+pub(super) fn folder() -> FolderLine {
     FolderLine {
         path: secret(r"D:\KeyXtend\models"),
         free: FREE,
@@ -83,7 +86,7 @@ fn first_page(used_ticked: bool) -> Vec<ModelRow> {
         have_mb: 4096,
         free_mb: 2867,
     };
-    let missing = model("Cohere Transcribe", 2410, ModelState::Missing);
+    let missing = model("Cohere Transcribe 2.0", 2410, ModelState::Missing);
     vec![
         used,
         ready,
@@ -118,30 +121,32 @@ pub fn models(page: u16, used_ticked: bool) -> VoiceSheet {
         slow: false,
         folder: Some(folder()),
         offer: None,
-        side: ModelSide::Local,
         band: None,
+        find: row(THIS_PC, &[]),
     })
 }
 
-/// A language whose default is Not for this PC: its line says local models will be very slow (owner, 2026-11-15).
+/// A language without a list whose default, Nano, is Not for a 2 GB PC (its memory plus `job_mb`): its line says local
+/// models will be very slow (owner, 2026-11-15).
 pub fn slow() -> VoiceSheet {
     let unfit = ModelState::NotHere {
-        need_mb: 5120,
-        have_mb: 4096,
-        free_mb: 2867,
+        need_mb: 2496,
+        have_mb: 2048,
+        free_mb: 1024,
     };
-    let mut default = model("Cohere Transcribe Arabic", 2410, unfit);
+    let nano = "Cohere Transcribe 2.0 Nano";
+    let mut default = model(nano, 528, unfit);
     default.default = true;
     let ready = model("Whisper Large v3 Turbo", 620, ModelState::Ready);
     VoiceSheet::Models(ModelsSheet {
         rows: vec![default, ready],
-        best: Some("Cohere Transcribe Arabic".to_owned()),
+        best: Some(nano.to_owned()),
         untested: true,
         slow: true,
         folder: Some(folder()),
         offer: None,
-        side: ModelSide::Local,
         band: None,
+        find: row(THIS_PC, &[]),
     })
 }
 
@@ -154,15 +159,32 @@ pub fn offer() -> VoiceSheet {
     VoiceSheet::Models(m)
 }
 
-/// Compare's set text, ready on six models.
+/// Compare's set text over this PC's two downloaded models, which start ticked.
 pub fn ready() -> VoiceSheet {
+    let pick = |name: &str| ComparePick {
+        name: secret(name),
+        service: None,
+        tick: true,
+    };
     VoiceSheet::Compare(CompareSheet::Ready {
-        models: 6,
+        models: 2,
         device: DeviceLabel::Auto(DeviceName::Cpu),
         mic: CompareMic::Closed,
-        cloud: Vec::new(),
+        picks: vec![pick("Parakeet TDT 0.6b v3"), pick("Whisper Large v3 Turbo")],
+        find: Some(row(0, &[])),
         send: Vec::new(),
+        text: Some(0),
+        missing: false,
     })
+}
+
+/// Compare's set text with the fourth text picked, and a model on this PC still to download.
+pub fn picked() -> VoiceSheet {
+    let mut sheet = ready();
+    if let VoiceSheet::Compare(CompareSheet::Ready { text, missing, .. }) = &mut sheet {
+        (*text, *missing) = (Some(3), true);
+    }
+    sheet
 }
 
 /// Compare running its third model of six: one done, one failed, one writing and two waiting.
@@ -253,7 +275,7 @@ pub fn history(confirm: bool, empty: bool) -> VoiceSheet {
         "شكرًا جزيلًا، سأرسل الملف مساء اليوم بعد الاجتماع.",
         "ar",
         9,
-        "Cohere Transcribe Arabic",
+        "Cohere Transcribe 2.0",
     );
     (en.tick, fr.tick, fr.pinned) = (Some(2), Some(1), true);
     let (rows, total) = if empty {

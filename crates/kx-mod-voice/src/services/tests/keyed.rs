@@ -20,7 +20,7 @@ fn line_at(part: &str, key: &str) -> (usize, usize) {
 }
 
 /// The line `key = …` in `part`.
-fn keyed(part: &'static str, key: &str) -> &'static str {
+fn keyed<'a>(part: &'a str, key: &str) -> &'a str {
     let (at, len) = line_at(part, key);
     &part[at..at + len]
 }
@@ -33,7 +33,7 @@ fn row_span(text: &str, id: &str) -> (usize, usize) {
 }
 
 /// Row `id`'s line `key = …` in `text`, either file of the table.
-pub(crate) fn row_line(text: &'static str, id: &str, key: &str) -> &'static str {
+pub(crate) fn row_line<'a>(text: &'a str, id: &str, key: &str) -> &'a str {
     let (at, len) = row_span(text, id);
     keyed(&text[at..at + len], key)
 }
@@ -61,7 +61,7 @@ pub(crate) fn row_edit(text: &str, id: &str, edits: &[(&str, &str)]) -> String {
 }
 
 /// `text` with row `id`'s terms number raised by one, as newer terms raise it.
-pub(crate) fn raised(text: &'static str, id: &str) -> String {
+pub(crate) fn raised(text: &str, id: &str) -> String {
     let terms: u16 = field_of(row_line(text, id, "terms"), "terms")
         .parse()
         .unwrap();

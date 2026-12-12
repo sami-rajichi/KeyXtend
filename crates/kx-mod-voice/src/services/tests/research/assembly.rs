@@ -46,7 +46,7 @@ fn it_offers_universal_36_pro_with_the_32_codes_of_its_sync_api() {
     assert_eq!(ids, [UNIVERSAL], "[A1][A6]");
     let model = &assemblyai().models[0];
     assert_eq!(model.name, "Universal-3.6 Pro");
-    assert!(!model.unnamed && model.shape.is_none() && !model.keeps);
+    assert!(!model.keeps);
     for code in CODES {
         assert_eq!(model.code(code), Some(code), "{code}");
     }

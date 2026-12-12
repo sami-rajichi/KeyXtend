@@ -32,7 +32,7 @@ fn a_pick_sends_its_models_code_in_its_own_shape_with_the_cards_reminder() {
             panic!("{lang}: a listed model")
         };
         assert_eq!(model.id, transcribe().id);
-        let shape = choice.service.shape_for(Some(model), true);
+        let shape = choice.service.shape_for(true);
         assert_eq!(shape, CloudShape::Gemini, "{lang}: no form, no keep field");
         let own = &row("gemini").facts.warn;
         assert_eq!(&choice.warn, own, "{lang}: the first dictation's reminder");

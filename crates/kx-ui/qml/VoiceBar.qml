@@ -33,9 +33,10 @@ Window {
     // A press landed on the bar, which closes the tray menu; the press still reaches the button.
     signal touched
 
-    // The box whose pop the shadow follows, and the wave, for the app and the tests.
+    // The box whose pop the shadow follows, the wave, and the room the Voice panel keeps for the bar (`w`, `h`).
     readonly property alias body: body
     readonly property VoiceWave wave: middle.wave
+    readonly property alias room: keep
     readonly property VoiceNames names: VoiceNames {}
     readonly property var shown: view ? view.bar : null
     readonly property string mode: shown ? shown.state : names.states.hidden
@@ -73,7 +74,7 @@ Window {
     property var held: null
     onFitChanged: hold()
     onStackChanged: hold()
-    // The text's width for a text, a note or a warning; else the narrow one, widened up to it for the wave's least room.
+    // A text's, a note's or a warning's width; else the narrow one, widened up to it for the wave's least room.
     readonly property real fit: wide || warns ? broad : Math.min(broad, Math.max(narrow, lead.width + rest))
     readonly property real narrow: lk.shape.voice.bar_px[0] * s
     readonly property real broad: lk.shape.voice.bar_px[1] * s
@@ -82,10 +83,10 @@ Window {
     // The most the lead may take: the text's width, or the take's held width while it writes, less the rest; a model's
     // name on the chip gives way to it.
     readonly property real leadRoom: (kept() ? held.w : broad) - rest
-    // The row's height: one key row, or its parts with their padding.
-    readonly property real row: Math.max(cap.bar_px * s, Math.max(lead.height, middle.need, tail.height) + 2 * pad)
+    // The row's height: one key row, or its parts with their padding, as its room measures it too.
+    readonly property real row: keep.rowOf(Math.max(lead.height, middle.need, tail.height))
     // What sits under the row: the warning's lines, or a note's acts with the padding under them.
-    readonly property real under: warns ? warnLine.height : acts.length > 0 ? actRow.height + pad : 0
+    readonly property real under: warns ? warnLine.height : acts.length > 0 ? keep.actsUnder(actRow.height) : 0
     readonly property real stack: row + under
     // How far the row's parts rise from the middle, so the row stays at the top over what sits under it.
     readonly property real lift: (tall - row) / 2
@@ -206,7 +207,9 @@ Window {
     function gearIn(list) {
         if (!view || list.length === 0)
             return list;
-        const gear = { kind: names.acts.gear, id: names.gear, arg: 0, label: view.words.gear, on: true, tone: names.plain };
+        const gear = {
+            kind: names.acts.gear, id: names.gear, arg: 0, label: view.words.gear, on: true, tone: names.plain
+        };
         return list.slice(0, -1).concat([gear], list.slice(-1));
     }
     // The shown state's `key`, or `none` when it has none.
@@ -247,30 +250,9 @@ Window {
             id: hover
             onHoveredChanged: bar.point(hovered)
         }
-        // Cancel, then the status and the language while it listens or writes, or the mark before a text or a note.
-        Row {
+        VoiceLead {
             id: lead
-            x: bar.pad
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -bar.lift
-            spacing: bar.gap
-            layoutDirection: Qt.LeftToRight
-            Repeater {
-                model: bar.front
-                delegate: VoiceBarButton {
-                    host: bar
-                }
-            }
-            VoiceStatus {
-                visible: bar.listens || bar.writes
-                anchors.verticalCenter: parent.verticalCenter
-                host: bar
-            }
-            VoiceSlot {
-                visible: bar.wide
-                anchors.verticalCenter: parent.verticalCenter
-                host: bar
-            }
+            host: bar
         }
         VoiceMiddle {
             id: middle
@@ -280,31 +262,9 @@ Window {
             anchors.verticalCenterOffset: -bar.lift
             host: bar
         }
-        // The timer while it listens, then the buttons, the gear before the last.
-        Row {
+        VoiceTail {
             id: tail
-            x: bar.width - bar.pad - width
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -bar.lift
-            spacing: bar.gap
-            layoutDirection: Qt.LeftToRight
-            VoiceTimer {
-                visible: bar.listens
-                anchors.verticalCenter: parent.verticalCenter
-                lk: bar.lk
-                res: bar.res
-                s: bar.s
-                format: bar.view ? bar.view.words.timer : ""
-                from: bar.field("elapsedMs", 0)
-                at: bar.heardAt
-                now: bar.now
-            }
-            Repeater {
-                model: bar.back
-                delegate: VoiceBarButton {
-                    host: bar
-                }
-            }
+            host: bar
         }
         VoiceWarn {
             id: warnLine
@@ -320,6 +280,10 @@ Window {
         }
     }
 
+    VoiceBarRoom {
+        id: keep
+        host: bar
+    }
     // Each new state pops in (mock-up .vbar.in, @keyframes rise).
     PopIn {
         id: pop

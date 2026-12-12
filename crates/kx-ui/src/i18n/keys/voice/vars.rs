@@ -58,3 +58,11 @@ pub const SITE: &str = "site";
 pub const NAMES: &str = "names";
 /// The scheme every typed address starts with.
 pub const HTTPS: &str = "https";
+/// A search's typed text.
+pub const TEXT: &str = "text";
+/// Compare's ticked models.
+pub const TICKED: &str = "ticked";
+/// Compare's models in all, ticked or not, or the Summary's texts in all.
+pub const ALL: &str = "all";
+/// The Summary's texts a model read.
+pub const READ: &str = "read";

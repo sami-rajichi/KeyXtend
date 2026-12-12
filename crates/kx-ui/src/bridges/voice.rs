@@ -51,10 +51,16 @@ pub mod qobject {
         #[qinvokable]
         fn bar_at(&self, over: &QString, w: f64, h: f64) -> QString;
 
-        /// Where a `w` by `h` Voice panel goes by the keyboard box `over` and the bar box `bar` (JSON, physical pixels,
-        /// null while hidden), as JSON `{x, y, fit}` in physical pixels, or null.
+        /// Where a `w` by `h` Voice panel goes by the keyboard box `over` (JSON, physical pixels, null while hidden) and
+        /// the spot a bar of `bar_w` by `bar_h` Qt units takes, its widest and tallest, as JSON `{x, y, fit}` in
+        /// physical pixels, or null.
         #[qinvokable]
-        fn panel_at(&self, over: &QString, bar: &QString, w: f64, h: f64) -> QString;
+        fn panel_at(&self, over: &QString, bar_w: f64, bar_h: f64, w: f64, h: f64) -> QString;
+
+        /// Where the shown Voice panel `pane` moves once the shown `bar` grew over it, by the keyboard box `over` (each
+        /// JSON in physical pixels, `over` null while hidden), as JSON `{x, y}` in physical pixels, or null to stay.
+        #[qinvokable]
+        fn panel_off(&self, over: &QString, bar: &QString, pane: &QString) -> QString;
 
         /// A new view, or the keyboard's language changed: read `view`.
         #[qsignal]
@@ -127,14 +133,22 @@ impl qobject::Voice {
         qs(&json(&spot))
     }
 
-    fn panel_at(&self, over: &QString, bar: &QString, w: f64, h: f64) -> QString {
-        let boxes = keyboard_box(&over.to_string())
-            .and_then(|kb| Ok((kb, keyboard_box(&bar.to_string())?)));
-        let Ok((kb, bar)) = boxes else {
-            tracing::warn!("QML sent a keyboard or bar box that does not read");
+    fn panel_at(&self, over: &QString, bar_w: f64, bar_h: f64, w: f64, h: f64) -> QString {
+        let Ok(kb) = keyboard_box(&over.to_string()) else {
+            tracing::warn!("QML sent a keyboard box that does not read");
             return qs(NULL);
         };
-        let spot = self.with(None, |hub| hub.voice_panel_at(kb, bar, w, h));
+        let spot = self.with(None, |hub| hub.voice_panel_at(kb, [bar_w, bar_h], w, h));
+        qs(&json(&spot))
+    }
+
+    fn panel_off(&self, over: &QString, bar: &QString, pane: &QString) -> QString {
+        let read = |b: &QString| keyboard_box(&b.to_string());
+        let (Ok(kb), Ok(Some(bar)), Ok(Some(pane))) = (read(over), read(bar), read(pane)) else {
+            tracing::warn!("QML sent a keyboard, bar or panel box that does not read");
+            return qs(NULL);
+        };
+        let spot = self.with(None, |hub| hub.voice_panel_off(kb, bar, pane));
         qs(&json(&spot))
     }
 

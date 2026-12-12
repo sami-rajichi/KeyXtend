@@ -1,14 +1,14 @@
 //! The panel's tests' rig: the facts the actor would hold, owned, five rows to a page as `[ui] page_rows` is by
-//! default, English in front, the folder's drive and the processor.
+//! default, the ui's set texts told, English in front, the folder's drive and the processor.
 
 use std::collections::BTreeSet;
 
 use kx_module_api::ports::{
-    BarPlace, CardId, Device, DeviceKind, Drive, Fingerprint, FolderScan, LayoutChanged, LayoutId,
-    LocalTime, MB, Memory, ModelFile, VoiceAct, VoiceBar, VoiceClick, VoicePage, VoicePanel,
+    BarPlace, Device, Drive, Fingerprint, FolderScan, LayoutChanged, LayoutId, LocalTime, MB,
+    ModelFile, SetTexts, VoiceAct, VoiceBar, VoiceClick, VoicePage, VoicePanel,
 };
 use kx_module_api::{Redacted, Zeroizing};
-use kx_test_support::paths::{native, native_path};
+use kx_test_support::paths::native;
 
 use super::{Do, Panel};
 use crate::VoiceSettings;
@@ -20,8 +20,25 @@ use crate::models::{Row, table};
 use crate::services::{self, Services};
 use crate::view::Facts;
 
+mod parts;
+pub(crate) use parts::{card, cpu, drive, model_file};
+
 /// Rows a page shows, as `[ui] page_rows` is by default.
 pub(crate) const ROWS: u8 = 5;
+/// Set texts per language, as the ui's files hold them.
+pub(crate) const READS: u8 = 5;
+/// The languages the ui has set texts for.
+const READ_LANGS: [&str; 3] = ["en", "fr", "ar"];
+/// A search no model's name, maker or service holds.
+pub(crate) const TYPED: &str = "zqxv";
+/// The All chip's place.
+pub(crate) const ALL: u8 = 0;
+/// This PC's chip's place.
+pub(crate) const THIS_PC: u8 = 1;
+/// The highest chip place a property test's click names, past the chips drawn.
+pub(crate) const MAX_CHIP: u8 = 3;
+/// Rows a page shows when the whole list must fit one page.
+pub(crate) const ALL_ROWS: u8 = u8::MAX;
 /// The wall time now: 2026-11-14 12:00 UTC.
 const NOW_MS: i64 = 1_794_657_600_000;
 
@@ -84,6 +101,11 @@ impl Rig {
         };
         rig.panel.open();
         rig.click(&VoiceClick::Rows(ROWS));
+        let told = READ_LANGS.map(|lang| SetTexts {
+            lang: lang.into(),
+            count: READS,
+        });
+        rig.click(&VoiceClick::Texts(told.to_vec()));
         rig
     }
 
@@ -244,49 +266,7 @@ pub(crate) fn row(id: &str) -> &'static Row {
     table().unwrap().get(id).unwrap()
 }
 
-/// A fixed drive at `root`, written for Windows, with `free` bytes free.
-pub(crate) fn drive(root: &str, free: u64) -> Drive {
-    Drive {
-        root: Redacted::new(native_path(root)),
-        name: Redacted::new(root.trim_end_matches('\\').to_owned()),
-        free,
-    }
-}
-
-/// The processor with 6 real cores and `total_mb` of memory.
-pub(crate) fn cpu(total_mb: u32) -> Device {
-    Device {
-        kind: DeviceKind::Cpu,
-        name: "CPU".into(),
-        memory: Memory {
-            total_mb,
-            free_mb: total_mb / 2,
-        },
-        driver: String::new(),
-        cores: 6,
-        built_in: false,
-    }
-}
-
-/// A card `Vulkan0` with `free_mb` free under driver `1.0`.
-pub(crate) fn card(free_mb: u32) -> Device {
-    Device {
-        kind: DeviceKind::Card(CardId::new("Vulkan0").unwrap()),
-        name: "Card".into(),
-        memory: Memory {
-            total_mb: 8_192,
-            free_mb,
-        },
-        driver: "1.0".into(),
-        cores: 0,
-        built_in: false,
-    }
-}
-
-/// A file the folder scan finds.
-pub(crate) fn model_file(name: &str, bytes: u64) -> ModelFile {
-    ModelFile {
-        name: Redacted::new(name.to_owned()),
-        bytes,
-    }
+/// The first of `lang`'s order, its default.
+pub(crate) fn first(lang: &str) -> &'static Row {
+    table().unwrap().default_for(lang).unwrap()
 }

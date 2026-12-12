@@ -30,9 +30,9 @@ const CPU_MB: u32 = 32_768;
 /// A card's free memory, roomy for every model and the margin.
 const CARD_MB: u32 = 4_096;
 
-/// Arabic's default model, on a model of its own.
+/// Arabic's model, picked apart from English's default so a switch changes the model.
 pub(super) fn arabic() -> &'static Row {
-    table().unwrap().default_for("ar").unwrap()
+    table().unwrap().get("cohere-2-q8").unwrap()
 }
 
 /// The Arabic layout.
@@ -83,11 +83,11 @@ pub(super) fn differs() -> CheckDone {
     }
 }
 
-/// Cohere Arabic serving English too, as `picks` reads it.
-pub(super) const BOTH: &str = "en = \"cohere-arabic-q8\"";
+/// Arabic's model serving English too, as `picks` reads it.
+pub(super) const BOTH: &str = "en = \"cohere-2-q8\"";
 
-/// A begun rig with `device` set, `kept` on the shelf from an earlier run, the three clips, Arabic's model beside
-/// English's and each card's check answering `check`; `devices` answer the reads when given.
+/// A begun rig with `device` set, `kept` on the shelf from an earlier run, the three clips, Arabic's model picked and
+/// beside English's, and each card's check answering `check`; `devices` answer the reads when given.
 pub(super) fn build(
     device: &str,
     devices: Option<Vec<Device>>,
@@ -97,7 +97,7 @@ pub(super) fn build(
     build_picked(device, devices, check, kept, None)
 }
 
-/// As `build`, with `picks` set from a settings table's text when given.
+/// As `build`, with `picks` from a settings table's text added to Arabic's when given.
 pub(super) fn build_picked(
     device: &str,
     devices: Option<Vec<Device>>,
@@ -107,9 +107,9 @@ pub(super) fn build_picked(
 ) -> Rig {
     Rig::build(|fake, host| {
         host.put("device", device.into());
-        if let Some(picks) = picks {
-            host.put("picks", toml::Value::Table(picks.parse().unwrap()));
-        }
+        let mut set: toml::Table = picks.map(|p| p.parse().unwrap()).unwrap_or_default();
+        set.insert("ar".into(), arabic().id.clone().into());
+        host.put("picks", toml::Value::Table(set));
         if let Some(devices) = devices {
             fake.speech.set_devices(Ok(devices));
         }
@@ -166,7 +166,10 @@ pub(super) fn start_compare(rig: &mut Rig) {
     rig.act(VoiceClick::Open(VoiceTab::Compare));
     let open = vec![SpeechNote::Stage(SpeechStage::Open)];
     rig.fake.speech.on(SpeechCall::Open, open);
-    rig.act(VoiceClick::Compare(Redacted::new("hello world".to_owned())));
+    rig.act(VoiceClick::Compare {
+        set: Redacted::new("hello world".to_owned()),
+        at: 0,
+    });
 }
 
 /// Dictates past a change to the Arabic layout made while it listens.

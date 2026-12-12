@@ -1,6 +1,7 @@
 //! G26 other languages (roadmap G26; the Japanese IME part moved to F16): in each `[g26]` language, every character key
 //! is listed and named after the layout target-window types in, and G2's clicks arrive intact. It switches the
-//! session's input language through `kx-target-window --layout`, so it runs on GitHub's Windows runner only.
+//! session's input language through `kx-target-window --layout`, so it never runs on a developer's PC; the owner
+//! took its CI job out on 2026-12-12, as the app is tested in English, French and Arabic only.
 #![cfg(windows)]
 
 use std::time::Instant;

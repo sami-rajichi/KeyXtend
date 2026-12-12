@@ -1,10 +1,10 @@
-//! Cloud models as the Models page's Cloud side and Compare list them (design "Choosing"): each switched-on service's
-//! models that know the language in front, and its pick waiting for a service Off, with the service, its mark and why
+//! Cloud models as the Models page and Compare list them (design "Choosing"): each switched-on service's
+//! models that know the list's language, and its pick waiting for a service Off, with the service, its mark and why
 //! one cannot be used now. The pick in use or waiting, and its row's key, are read here too.
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    CloudBand, CloudRow, CompareCloud, ModelRow, ModelState, PanelButton, ServiceMark, ServiceName,
+    CloudBand, CloudRow, ComparePick, ModelRow, ModelState, PanelButton, ServiceMark, ServiceName,
 };
 
 use super::Facts;
@@ -13,7 +13,8 @@ use crate::cloud::{Cloud, Offered};
 use crate::panel::{Key, Panel};
 
 impl Panel {
-    /// The Cloud side's rows for the language in front, each keyed by its service and pick id, unticked.
+    /// The cloud rows for the list's language, as All and each service's chip list them, each keyed by its service
+    /// and pick id, unticked.
     pub(crate) fn cloud_list(facts: &Facts<'_>) -> Vec<(Key, ModelRow)> {
         let Some(cloud) = facts.cloud else {
             return Vec::new();
@@ -44,18 +45,18 @@ impl Panel {
         listed(cloud, s, facts.iso()).into_iter().map(row).collect()
     }
 
-    /// The Cloud side's band: cloud off, no service switched on yet, or the models listed.
-    pub(crate) fn cloud_band(facts: &Facts<'_>) -> CloudBand {
+    /// The cloud band: cloud off or no service switched on yet; `None` while a service is on.
+    pub(crate) fn cloud_band(facts: &Facts<'_>) -> Option<CloudBand> {
         let on = |mark: &ServiceMark| *mark != ServiceMark::Off;
         match facts.cloud.filter(|c| c.on(facts.settings)) {
-            None => CloudBand::Off,
-            Some(_) if !Self::services(facts).iter().any(|(_, m)| on(m)) => CloudBand::NoneOn,
-            Some(_) => CloudBand::Listed,
+            None => Some(CloudBand::Off),
+            Some(_) if !Self::services(facts).iter().any(|(_, m)| on(m)) => Some(CloudBand::NoneOn),
+            Some(_) => None,
         }
     }
 
-    /// The Cloud side's buttons: Use on a ticked model whose service is ready, that can be used and is not in use.
-    pub(crate) fn cloud_side_acts(&self, facts: &Facts<'_>) -> Vec<PanelButton> {
+    /// A ticked cloud model's buttons: Use while its service is ready, it can be used and it is not in use.
+    pub(crate) fn cloud_row_acts(&self, facts: &Facts<'_>) -> Vec<PanelButton> {
         let ticked = self.ticked();
         let list = Self::cloud_list(facts);
         let row = list.iter().find(|(k, _)| Some(k) == ticked).map(|(_, r)| r);
@@ -63,46 +64,21 @@ impl Panel {
         usable.then_some(PanelButton::Use).into_iter().collect()
     }
 
-    /// Compare's cloud models: the usable ready ones, ticked or not; and the ticked ones' services, once each.
-    pub(crate) fn compare_clouds(
-        &self,
-        facts: &Facts<'_>,
-    ) -> (Vec<(Key, CompareCloud)>, Vec<ServiceName>) {
+    /// Compare's cloud models: the usable ready ones, ticked or not.
+    pub(crate) fn compare_clouds(&self, facts: &Facts<'_>) -> Vec<(Key, ComparePick)> {
         let mut list = Vec::new();
         for (key, row) in Self::cloud_list(facts) {
             let Some(cloud) = row.cloud.clone().filter(|_| ready(&row)) else {
                 continue;
             };
-            let shown = CompareCloud {
+            let shown = ComparePick {
                 name: row.name,
-                service: cloud.service,
+                service: Some(cloud.service),
                 tick: self.ticks.contains(&key),
             };
             list.push((key, shown));
         }
-        let send = sent_to(&list);
-        (list, send)
-    }
-
-    /// Compare's cloud models while it records: the ones its plan sends to, ticked, and their services once each.
-    pub(crate) fn planned_clouds(&self) -> (Vec<(Key, CompareCloud)>, Vec<ServiceName>) {
-        let planned = self.compare.plan().map_or(&[][..], |p| &p.clouds);
-        let list: Vec<_> = (planned.iter())
-            .map(|r| {
-                let key = Key::Cloud {
-                    service: r.service.clone(),
-                    model: r.model.clone(),
-                };
-                let shown = CompareCloud {
-                    name: r.name.clone(),
-                    service: r.shown.clone(),
-                    tick: true,
-                };
-                (key, shown)
-            })
-            .collect();
-        let send = sent_to(&list);
-        (list, send)
+        list
     }
 }
 
@@ -114,25 +90,26 @@ impl<'a> Facts<'a> {
         held.or_else(|| self.waiting())
     }
 
-    /// The key of that pick's row on the Cloud side.
+    /// The key of that pick's row on the Models page.
     pub(crate) fn pick_key(&self) -> Option<Key> {
         self.cloud_pick().map(key_of)
     }
 }
 
-/// The ticked cloud models' services, once each, in the list's order.
-fn sent_to(list: &[(Key, CompareCloud)]) -> Vec<ServiceName> {
+/// The ticked cloud models' services among Compare's picks, once each, in the list's order.
+pub(super) fn sent_to(list: &[(Key, ComparePick)]) -> Vec<ServiceName> {
     let mut send: Vec<ServiceName> = Vec::new();
-    for (_, c) in list.iter().filter(|(_, c)| c.tick) {
-        if !send.contains(&c.service) {
-            send.push(c.service.clone());
+    let ticked = list.iter().filter(|(_, c)| c.tick);
+    for service in ticked.filter_map(|(_, c)| c.service.as_ref()) {
+        if !send.contains(service) {
+            send.push(service.clone());
         }
     }
     send
 }
 
-/// The models `lang` may pick, with its pick waiting for a service Off among them in the services' order, so the Cloud
-/// side shows it with that Off mark (owner, 2026-11-21).
+/// The models `lang` may pick, with its pick waiting for a service Off among them in the services' order, so the
+/// Models page's All shows it with that Off mark (owner, 2026-11-21).
 fn listed<'s>(cloud: Cloud<'s>, s: &'s VoiceSettings, lang: &str) -> Vec<Offered<'s>> {
     let mut list = cloud.models(s, lang);
     if let Some(waits) = cloud.waits(s, lang) {

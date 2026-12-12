@@ -6,6 +6,7 @@ use kx_module_api::ports::{
     CloudLimits, CloudShape, Date, FactValue, HttpsUrl, Hundredths, LINK_SCHEME,
 };
 
+mod hidden;
 pub(crate) mod keyed;
 mod langs;
 mod parts;
@@ -16,6 +17,7 @@ mod room;
 pub(crate) mod shipped;
 mod split;
 
+pub(crate) use hidden::{HIDDEN, NOT_OFFERED, with_hidden};
 use keyed::{field_of, groq_line, head_line, row_edit, row_line, with_field};
 
 /// The compiled-in table: its first file, its second with the rows of their own shape, and its language sets.
@@ -24,37 +26,36 @@ pub(crate) const OWN: &str = include_str!("../../services-own.toml");
 pub(crate) const LANGS: &str = include_str!("../../langs.toml");
 
 /// The rows the Cloud page offers, in its order: only those the owner tests by hand (ADR-0050).
-pub(crate) const OFFERED: [&str; 7] = [
+pub(crate) const OFFERED: [&str; 6] = [
     "groq",
-    "lemonfox",
     "custom",
     "openrouter",
     "elevenlabs",
     "gemini",
     "assemblyai",
 ];
-/// The rows kept in the table, built and tested, but not offered: each needs a card or a payment before any use.
-pub(crate) const NOT_OFFERED: [&str; 4] = ["openai", "mistral", "together", "deepinfra"];
 /// The rows of a shape other than the upload form, after the form rows, in the table's order.
 pub(crate) const SHAPED: [&str; 3] = ["elevenlabs", "gemini", "assemblyai"];
+/// The rows the owner dropped on 2026-12-10 (P13.5 design §4), whose saved entries and keys go at start.
+pub(crate) const DROPPED: [&str; 5] = ["openai", "mistral", "together", "lemonfox", "deepinfra"];
 
 /// The table `text` gives with the shipped second file and language sets.
 pub(crate) fn parse(text: &str) -> Result<Services, ServicesError> {
     Services::parse(text, OWN, LANGS)
 }
 
-/// An `OpenAI` row as the 2026-11-17 pages give it: `gpt-transcribe` takes `languages[]`, `whisper-1` `language`.
-const OPENAI: &str = r#"
+/// A made-up upload-form row with two models of its own.
+const TWO_MODELS: &str = r#"
 [[services]]
-id = "openai-test"
-name = "OpenAI"
+id = "form-test"
+name = "Form Test"
 shape = "form"
 form = { lang = "language", list = false, fixed = [] }
-host = "api.openai.com"
-address = "https://api.openai.com/v1/audio/transcriptions"
-test = "https://api.openai.com/v1/models"
+host = "form.example.com"
+address = "https://form.example.com/v1/audio/transcriptions"
+test = "https://form.example.com/v1/models"
 header = "bearer"
-keys = "https://platform.openai.com/api-keys"
+keys = "https://form.example.com/keys"
 limits = { cap_mb = 25, max_mb = 23, max_s = 600, per_min = 50, at_once = 2 }
 terms = 1
 offered = true
@@ -64,7 +65,6 @@ untested = true
 id = "gpt-transcribe"
 name = "GPT Transcribe"
 langs = { ar = "ar", en = "en", fr = "fr" }
-form = { lang = "languages", list = true }
 
 [[services.models]]
 id = "whisper-1"
@@ -73,17 +73,17 @@ langs = { ar = "ar", en = "en", fr = "fr" }
 
 [services.facts]
 read = 2026-11-17
-source = "https://developers.openai.com/api/docs/pricing"
+source = "https://form.example.com/pricing"
 currency = "USD"
 place = { id = "us" }
-trains = { id = "opt-in" }
+trains = { id = "never" }
 keeps = { id = "none" }
 free = { id = "none" }
 light = { id = "plain", money = { price = 4.05 } }
 heavy = { id = "plain", money = { price = 16.20 } }
 "#;
 
-/// A form row whose typed address must be under its domain, with a test path and a model the request names not.
+/// A form row whose typed address must be under its domain, with a test path.
 pub(crate) const DOMAIN: &str = r#"
 [[services]]
 id = "domain-test"
@@ -104,7 +104,6 @@ untested = true
 id = "base"
 name = "Base"
 langs = { ar = "ar-SA", en = "en-US", fr = "fr-FR" }
-unnamed = true
 
 [[services.models]]
 id = "large"

@@ -3,14 +3,14 @@
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    ClipText, CloudButton, CloudFault, CloudLine, ModelSide, PanelButton, PanelKey, VoiceClick,
-    VoicePanel, VoiceSheet, VoiceTab,
+    ClipText, CloudButton, CloudFault, CloudLine, PanelButton, PanelKey, VoiceClick, VoicePanel,
+    VoiceSheet, VoiceTab,
 };
 use proptest::collection::vec;
 use proptest::prelude::*;
 use proptest::sample::select;
 
-use super::super::super::rig::Rig;
+use super::super::super::rig::{Rig, THIS_PC};
 use super::super::super::{Do, Panel};
 use super::{apply, on_cloud, put};
 use crate::services::tests::shipped::{entry, first};
@@ -50,7 +50,7 @@ fn click() -> impl Strategy<Value = VoiceClick> {
         3 => (0..MAX_ROW).prop_map(VoiceClick::Row),
         1 => any::<bool>().prop_map(|back| VoiceClick::Page { back }),
         2 => Just(VoiceClick::Button(PanelButton::Back)),
-        1 => select(ModelSide::ALL.to_vec()).prop_map(VoiceClick::Side),
+        1 => (0..=THIS_PC).prop_map(VoiceClick::Chip),
         1 => any::<bool>().prop_map(VoiceClick::KeepNothing),
         2 => lines().prop_map(VoiceClick::Save),
         2 => lines().prop_map(VoiceClick::Paste),

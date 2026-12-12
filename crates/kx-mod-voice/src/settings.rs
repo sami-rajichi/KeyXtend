@@ -10,6 +10,7 @@ mod picks;
 
 pub(crate) use cloud::datetime;
 pub use cloud::{FACTS_DAYS, KEEP_START, ServiceOn};
+use names::shows;
 pub use names::{INSERTS, Insert, PLACES, insert_named, place_name, place_named};
 pub use picks::Picks;
 
@@ -20,9 +21,7 @@ use std::path::Path;
 use kx_module_api::ports::{
     CLIP_ANSWER_MIN_MS, CardUse, DevicePick, FetchAsk, JobLimits, SpeechAsk, path_ok,
 };
-use kx_module_api::{
-    Settings, SettingsError, SettingsSpec, is_hidden, refuse_if, validate_as, within,
-};
+use kx_module_api::{Settings, SettingsError, SettingsSpec, refuse_if, validate_as, within};
 use serde::{Deserialize, Serialize};
 
 /// Seconds without speech before the bar hints that nothing is heard.
@@ -57,6 +56,8 @@ pub const COPY_POLL_MS: RangeInclusive<u32> = 1..=100;
 pub const PASTE_MS: RangeInclusive<u32> = 500..=10_000;
 /// How long the key page's Paste waits for the clipboard's text, in ms: past the clipboard history's longest read.
 pub const TAKE_MS: RangeInclusive<u32> = CLIP_ANSWER_MIN_MS..=10_000;
+/// The most bytes the model search line takes letters up to.
+pub const FIND_MAX: RangeInclusive<u16> = 16..=256;
 
 /// Why a value or a pair was refused.
 const BAD_RESTART: &str = "restart_ms must not pass restart_max_ms";
@@ -200,6 +201,8 @@ pub struct VoiceSettings {
     pub copy_ms: u32,
     /// How often Copy tries again within that wait, in ms.
     pub copy_poll_ms: u32,
+    /// The model search line takes letters until it holds more than this many bytes.
+    pub find_max: u16,
 }
 
 impl VoiceSettings {
@@ -261,6 +264,7 @@ impl VoiceSettings {
         within("copy_poll_ms", self.copy_poll_ms, &COPY_POLL_MS)?;
         within("paste_ms", self.paste_ms, &PASTE_MS)?;
         within("take_ms", self.take_ms, &TAKE_MS)?;
+        within("find_max", self.find_max, &FIND_MAX)?;
         refuse_if(self.copy_poll_ms > self.copy_ms, BAD_POLL)
     }
 
@@ -286,11 +290,6 @@ impl Settings for VoiceSettings {
         self.check_cloud()?;
         self.check_names()
     }
-}
-
-/// True when `text` is at most `chars` characters, each one that shows.
-fn shows(text: &str, chars: usize) -> bool {
-    text.chars().count() <= chars && !text.chars().any(is_hidden)
 }
 
 #[cfg(test)]

@@ -4,7 +4,8 @@
 use std::time::Duration;
 
 use kx_module_api::ports::{
-    AppRef, ClipAct, ClipError, ClipNote, ClipTake, ClipText, MAX_FIELD_CHARS, PasteText, Pasted,
+    AppRef, ClipAct, ClipError, ClipNote, ClipTake, ClipText, ClipboardWriter, MAX_FIELD_CHARS,
+    PasteText, Pasted,
 };
 use kx_module_api::{Clock, ModuleId, Redacted, Zeroizing};
 use proptest::prelude::*;
@@ -14,7 +15,7 @@ use super::super::skip::VAULT;
 use super::super::{SAID, WAIT_MS};
 use super::Run;
 use crate::actor::Msg;
-use crate::fixture::{app, text};
+use crate::fixture::{app, image, text};
 use crate::settings::ClipSettings;
 
 /// The share of answers that say the paste went out.
@@ -31,6 +32,8 @@ pub(super) const VAULTED: &str = "v";
 pub(super) const NUMBERED: &str = "n";
 /// The text an app copies and a take reads before the watch tells it.
 const KEY: &str = "k";
+/// The text voice's Copy writes hidden, our own copy.
+pub(super) const OURS: &str = "o";
 
 /// One thing that can happen around a lent paste.
 #[derive(Clone, Debug)]
@@ -51,6 +54,12 @@ pub(super) enum Step {
     Numbered,
     /// The watch tells a marked copy.
     Marked,
+    /// Voice's Copy writes `OURS` hidden, and the watch tells it as ours.
+    Own,
+    /// An app copies a picture as its PNG alone.
+    Picture,
+    /// The media worker holds the DIBs asked from now on, or makes those held and goes on.
+    Hold(bool),
     /// The user clears the clipboard.
     Clear,
     /// The next text read is refused as busy.
@@ -77,26 +86,42 @@ impl Step {
                 | Self::Private
                 | Self::Numbered
                 | Self::Marked
+                | Self::Own
+                | Self::Picture
                 | Self::Clear
                 | Self::Late
         )
     }
 }
 
-/// Any step; the clock steps hit the gap and the paste wait most.
-pub(super) fn step() -> impl Strategy<Value = Step> {
+/// A clock step; the gap and the paste wait come most.
+fn clock() -> impl Strategy<Value = Step> {
     let s = ClipSettings::from_defaults().unwrap();
     let ms = prop_oneof![
         2 => Just(s.paste_gap_ms),
         2 => Just(s.paste_wait_ms),
         1 => 0..s.paste_wait_ms,
     ];
+    ms.prop_map(|n| Step::Advance(u64::from(n)))
+}
+
+/// An answer to the last request or an older one, most saying the paste went out.
+fn answer() -> impl Strategy<Value = Step> {
+    let ok = prop::bool::weighted(OK_SHARE);
+    (any::<bool>(), ok).prop_map(|(back, ok)| Step::Answer { back, ok })
+}
+
+/// Any step.
+pub(super) fn step() -> impl Strategy<Value = Step> {
     prop_oneof![
         4 => Just(Step::Lend),
-        4 => (any::<bool>(), prop::bool::weighted(OK_SHARE)).prop_map(|(back, ok)| Step::Answer { back, ok }),
-        3 => ms.prop_map(|n| Step::Advance(u64::from(n))),
+        4 => answer(),
+        3 => clock(),
         2 => Just(Step::Copy),
         2 => Just(Step::Marked),
+        2 => Just(Step::Own),
+        1 => Just(Step::Picture),
+        1 => any::<bool>().prop_map(Step::Hold),
         1 => Just(Step::Private),
         1 => Just(Step::Numbered),
         1 => Just(Step::Skipped),
@@ -106,6 +131,22 @@ pub(super) fn step() -> impl Strategy<Value = Step> {
         1 => Just(Step::Take),
         1 => Just(Step::EarlyTake),
         1 => Just(Step::Late),
+        1 => Just(Step::Delete),
+    ]
+}
+
+/// A step around a picture whose DIB the worker may hold; with few kinds of copy, a new ask often meets the wait.
+pub(super) fn picture_step() -> impl Strategy<Value = Step> {
+    prop_oneof![
+        4 => Just(Step::Lend),
+        4 => answer(),
+        3 => clock(),
+        2 => Just(Step::Picture),
+        1 => any::<bool>().prop_map(Step::Hold),
+        1 => Just(Step::Copy),
+        1 => Just(Step::Clear),
+        1 => Just(Step::Busy),
+        1 => Just(Step::Insert),
         1 => Just(Step::Delete),
     ]
 }
@@ -133,6 +174,9 @@ impl Run {
                 rig.push(ClipNote::Marked { app: None });
             }
             Step::Marked => rig.push(ClipNote::Marked { app: None }),
+            Step::Own => self.own(),
+            Step::Picture => self.picture(),
+            Step::Hold(on) => rig.hold_draws(*on),
             Step::Clear => {
                 rig.fakes.clip.set_text(None);
                 rig.push(ClipNote::Cleared { app: None });
@@ -156,6 +200,21 @@ impl Run {
     fn copy(&mut self, said: &str, by: Option<AppRef>) {
         self.rig.fakes.clip.set_text(Some(said));
         self.rig.copy(vec![text(said)], by);
+    }
+
+    /// Voice's Copy writes `OURS` hidden through a writer of the clipboard's run, and the watch tells it.
+    fn own(&mut self) {
+        let rig = &mut self.rig;
+        let voice = rig.fakes.clip.writer();
+        voice.write(&[text(OURS)], rig.settings.wait()).unwrap();
+        rig.fakes.clip.echo(&voice);
+        rig.pump();
+    }
+
+    /// An app copies a picture as its PNG alone, and the watch tells it.
+    fn picture(&mut self) {
+        self.rig.fakes.clip.set_text(None);
+        self.rig.copy(vec![image()], None);
     }
 
     /// Asks for `SAID` pasted on the next round, as the voice module does.

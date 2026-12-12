@@ -1,5 +1,5 @@
 //! `AssemblyAI`'s card in each language (research [A3] to [A5]), read from its own row: the EU, no training, nothing
-//! kept, while an unstated keeping takes the other unstated facts' words, $50 of credit that never expires with no
+//! kept, while an unstated keeping takes an unstated place's words, $50 of credit that never expires with no
 //! card, with Arabic's dollars agreeing with their number after "بقيمة", and the plain price of light and heavy use.
 
 use crate::lang;
@@ -64,7 +64,7 @@ fn its_card_reads_in_each_language_from_its_own_row() {
 }
 
 #[test]
-fn an_unstated_keeping_says_what_the_other_unstated_facts_say() {
+fn an_unstated_keeping_says_what_an_unstated_place_says() {
     let unstated = Fact {
         id: "unstated".to_owned(),
         args: Vec::new(),
@@ -73,7 +73,6 @@ fn an_unstated_keeping_says_what_the_other_unstated_facts_say() {
     for tag in TAGS {
         let t = lang(tag);
         let keeps = t.voice_fact(FACT_KEEPS, &unstated).text;
-        assert_eq!(keeps, t.voice_fact(FACT_TRAINS, &unstated).text, "{tag}");
         assert_eq!(keeps, t.voice_fact(FACT_WHERE, &unstated).text, "{tag}");
     }
 }

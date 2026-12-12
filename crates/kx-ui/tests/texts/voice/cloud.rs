@@ -1,11 +1,12 @@
-//! Voice typing's cloud texts in each language (ADR-0047): every cloud id the hub words has its text, the owner's
-//! main words, each address fault and cloud reason its own line, and the region and account notes. Money is in
-//! `money`, a card's fact with a service's own words in `own`, and the reworded lines in `approved`.
+//! Voice typing's cloud texts in each language (ADR-0047): every cloud id the hub words has its text and the dropped
+//! services' facts none, the owner's main words, each address fault and cloud reason its own line, and the region and
+//! account notes. Money is in `money`, a card's fact with a service's own words in `own`, the reworded lines in
+//! `approved`.
 
 use crate::{all, lang};
 use kx_module_api::ports::{
-    AddressFault, CloudBand, CloudButton, CloudLine, CloudWhy, KeyCheck, LINK_SCHEME, ModelSide,
-    Unavailable, VoiceLang,
+    AddressFault, CloudBand, CloudButton, CloudLine, CloudWhy, KeyCheck, LINK_SCHEME, Unavailable,
+    VoiceLang,
 };
 use kx_ui::i18n::keys::{
     CARD_BILLS, CARD_LABELS, CARD_RULE, CLOUD_WORD, VOICE_ADDRESS, VOICE_ADDRESS_HINT,
@@ -15,12 +16,12 @@ use kx_ui::i18n::keys::{
     VOICE_CLOUD_HOME, VOICE_CLOUD_MODEL, VOICE_CLOUD_OFF, VOICE_CLOUD_READY, VOICE_CLOUD_SUB,
     VOICE_CLOUD_SWITCH, VOICE_CUSTOM, VOICE_CUSTOM_LINE, VOICE_CUSTOM_SHORT, VOICE_KEEP_NOTHING,
     VOICE_KEY, VOICE_KEY_HINT, VOICE_KEY_LINE, VOICE_KEY_LINK, VOICE_KEY_SEALED, VOICE_LINE_SAVE,
-    VOICE_LINE_SAVE_NAME, VOICE_MODEL_HINT, VOICE_MODEL_LINE, VOICE_MODEL_REFUSED,
-    VOICE_MODELS_SIDE, VOICE_MODELS_SIDES, VOICE_MONEY_ANY, VOICE_NOTE_RENEWS,
-    VOICE_NOTE_RENEWS_ON, VOICE_ON_BAR_CLOUD, VOICE_ON_DEVICE, VOICE_SEND_WARNING, VOICE_USE_LOCAL,
-    address_fault_id, cloud_band_id, cloud_button_key, cloud_line_id, key_check_id, key_check_why,
-    model_side_id,
+    VOICE_LINE_SAVE_NAME, VOICE_MODEL_HINT, VOICE_MODEL_LINE, VOICE_MODEL_REFUSED, VOICE_MONEY_ANY,
+    VOICE_NOTE_RENEWS, VOICE_NOTE_RENEWS_ON, VOICE_ON_BAR_CLOUD, VOICE_ON_DEVICE,
+    VOICE_SEND_WARNING, VOICE_USE_LOCAL, address_fault_id, cloud_band_id, cloud_button_key,
+    cloud_line_id, key_check_id, key_check_why,
 };
+use kx_ui::i18n::keys::{FACT_FREE, FACT_KEEPS, FACT_PRICE, FACT_TRAINS, fact_key};
 
 /// Every cloud reason a note gives, chained by `after`.
 fn whys() -> Vec<CloudWhy> {
@@ -61,7 +62,7 @@ fn front(iso: &str) -> VoiceLang {
 }
 
 /// The keys the hub builds for the cloud pages from no id.
-const FIXED: [&str; 41] = [
+const FIXED: [&str; 40] = [
     VOICE_CLOUD_SUB,
     VOICE_CLOUD_SWITCH,
     VOICE_CLOUD_OFF,
@@ -99,7 +100,6 @@ const FIXED: [&str; 41] = [
     VOICE_SEND_WARNING,
     VOICE_NOTE_RENEWS,
     VOICE_NOTE_RENEWS_ON,
-    VOICE_MODELS_SIDES,
     "voice.cloud",
     VOICE_ADDRESS_LINE,
     VOICE_KEY_LINK,
@@ -109,7 +109,8 @@ const FIXED: [&str; 41] = [
 fn keys() -> Vec<String> {
     let mut keys: Vec<String> = FIXED.map(str::to_owned).into();
     keys.extend(CloudButton::ALL.map(|b| cloud_button_key(b).to_owned()));
-    keys.extend(CloudLine::ALL.map(|l| format!("{VOICE_LINE_SAVE_NAME}{}", cloud_line_id(l))));
+    let page = CloudLine::ALL.into_iter().filter(|&l| l != CloudLine::Find);
+    keys.extend(page.map(|l| format!("{VOICE_LINE_SAVE_NAME}{}", cloud_line_id(l))));
     keys.extend(
         KeyCheck::ALL
             .into_iter()
@@ -118,12 +119,39 @@ fn keys() -> Vec<String> {
             .map(|id| format!("{VOICE_KEY}{id}")),
     );
     keys.extend(AddressFault::ALL.map(|f| format!("{VOICE_ADDRESS}{}", address_fault_id(f))));
-    keys.extend(ModelSide::ALL.map(|s| format!("{VOICE_MODELS_SIDE}{}", model_side_id(s))));
     let bands = CloudBand::ALL.into_iter().filter(|&b| b != CloudBand::Off);
     keys.extend(bands.map(|b| format!("{VOICE_BAND}{}", cloud_band_id(b))));
     let labels = CARD_LABELS.into_iter().chain([CARD_BILLS, CARD_RULE]);
     keys.extend(labels.map(|l| format!("{VOICE_CARD}{l}")));
     keys
+}
+
+/// The card facts only the services dropped on 2026-12-10 used, and Gemini's single price before its range, by group.
+const DROPPED: [(&str, &str); 12] = [
+    (FACT_TRAINS, "opt-in"),
+    (FACT_TRAINS, "switch"),
+    (FACT_TRAINS, "unstated"),
+    (FACT_KEEPS, "on-request"),
+    (FACT_KEEPS, "stored"),
+    (FACT_KEEPS, "deleted"),
+    (FACT_KEEPS, "memory"),
+    (FACT_FREE, "none"),
+    (FACT_FREE, "first-buy"),
+    (FACT_FREE, "first-month"),
+    (FACT_PRICE, "range"),
+    (FACT_PRICE, "paid-plain"),
+];
+
+#[test]
+fn the_facts_only_the_dropped_services_used_have_no_text_left() {
+    for t in all() {
+        let left: Vec<String> = DROPPED
+            .iter()
+            .map(|(group, id)| fact_key(group, id))
+            .filter(|k| t.has(k))
+            .collect();
+        assert!(left.is_empty(), "{}: {left:?}", t.lang().tag);
+    }
 }
 
 #[test]

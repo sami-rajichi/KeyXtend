@@ -1,6 +1,8 @@
 //! Tests of G22's bench: the clip's length, the gate worker's command line, the end watch and one take on the fake
-//! speech service; the table's are in `table` and the weak folder's in `weak`. None starts a worker or sleeps.
+//! speech service; the table's are in `table`, the weak folder's in `weak` and the long clip's in `clip`. None starts
+//! a worker or sleeps.
 
+mod clip;
 mod table;
 mod weak;
 

@@ -35,8 +35,8 @@ const RESET: &str = "x-ratelimit-reset-requests";
 const KEEP: &[&str] = &[RETRY, LEFT, RESET];
 /// `LEFT` once the requests are used until their reset.
 const NONE_LEFT: &str = "0";
-/// The exact error codes or types that mean no credit (`OpenAI`'s error page): a rate limit's message may name billing,
-/// so words never decide it.
+/// The exact error codes or types that mean no credit, from `OpenAI`'s API error codes page (developers.openai.com,
+/// read 2026-11-17): a rate limit's message may name billing, so words never decide it.
 const CREDIT: &[&str] = &[
     "insufficient_quota",
     "credit_balance_exhausted",
@@ -69,9 +69,9 @@ const TABLE: &[Row<Says>] = &[
     // No redirect is followed, so the key and the sound reach one address only.
     row(300..=399, Says::Any, Then::Fault(NetFault::Strange)),
     row(401..=401, Says::Any, Then::Fault(NetFault::Key)),
-    // OpenAI's country refusal is a 403 with its own code, which no key fixes.
+    // A country refusal is a 403 with the row's own code, which no key fixes.
     row(400..=499, Says::Region, Then::Fault(NetFault::Region)),
-    // Together's missing payment method and OpenRouter's spending cap are a 403: a step on the account's site.
+    // A missing payment method or OpenRouter's spending cap is a 403: a step on the account's site.
     row(403..=403, Says::Paywall, Then::Fault(NetFault::Account)),
     row(403..=403, Says::Any, Then::Fault(NetFault::Key)),
     row(402..=402, Says::Any, Then::Fault(NetFault::Credit)),

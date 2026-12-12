@@ -171,7 +171,8 @@ fn an_empty_or_busy_paste_says_so_under_the_line_pasted_in_place_of_its_refusal(
     let empty = "The clipboard holds no text.";
     let busy = "The clipboard did not answer. Try Paste again.";
     let https = "The address must use HTTPS, such as https://example.com";
-    for (at, line) in CloudLine::ALL.into_iter().enumerate() {
+    let page = CloudLine::ALL.into_iter().filter(|&l| l != CloudLine::Find);
+    for (at, line) in page.enumerate() {
         for (fault, said) in [(PasteFault::Empty, empty), (PasteFault::Busy, busy)] {
             let p = pasted(line, fault);
             let got = ["key", "address", "model"].map(|id| p["sheet"][id]["fault"].clone());

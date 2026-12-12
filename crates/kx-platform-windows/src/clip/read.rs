@@ -1,5 +1,5 @@
-//! Reading one copy: the markers first, then a clear, then each part sized before it is read. The app is named after
-//! the clipboard closes, so no other app waits on our file reads.
+//! Reading one copy: our own token and the markers first, then a clear, then each part sized before it is read. The
+//! app is named after the clipboard closes, so no other app waits on our file reads.
 
 use kx_module_api::ports::{
     AppRef, ClipConfig, ClipError, ClipNote, ClipPart, ClipWait, ImageCodec,
@@ -10,12 +10,14 @@ use windows::Win32::System::Ole::{CF_DIB, CF_DIBV5, CF_HDROP, CF_UNICODETEXT, DR
 
 use super::gather::{Found, gather};
 use super::open::{self, Open};
+use super::own::{Kept, Own, kept};
 use super::parts::{Formats, Kind, UNITS_PER_CHAR, Want, png_end, text_of, until_nul};
 use super::{Marks, Table, app, hdrop};
 
 /// What one look at the clipboard saw, before its app is named.
 enum Seen {
     Marked,
+    Ours,
     Cleared,
     TooBig(u64),
     Copied(Vec<ClipPart>),
@@ -26,6 +28,7 @@ impl Seen {
     fn note(self, app: Option<AppRef>) -> ClipNote {
         match self {
             Self::Marked => ClipNote::Marked { app },
+            Self::Ours => ClipNote::Ours,
             Self::Cleared => ClipNote::Cleared { app },
             Self::TooBig(bytes) => ClipNote::TooBig { app, bytes },
             Self::Copied(parts) => ClipNote::Copied { parts, app },
@@ -51,22 +54,36 @@ pub(crate) fn ids(table: &Table) -> Result<Formats, ClipError> {
     })
 }
 
-/// What the clipboard holds now, opened for `owner`, a window of this thread; `Busy` past `cfg`'s wait.
-pub(crate) fn note(owner: HWND, cfg: &ClipConfig, marks: &Marks, formats: &Formats) -> ClipNote {
+/// What the clipboard holds now, opened for `owner`, a window of this thread; `Busy` past `cfg`'s wait. A copy holding
+/// `own`'s token is ours, markers or not.
+pub(crate) fn note(
+    owner: HWND,
+    cfg: &ClipConfig,
+    (marks, own): (&Marks, Option<&Own>),
+    formats: &Formats,
+) -> ClipNote {
     let Ok(open) = open::open_for(owner, cfg.wait) else {
         return ClipNote::Busy;
     };
     let maker = app::owner();
-    let seen = look(&open, cfg.max_bytes, marks, formats);
+    let seen = look(&open, cfg.max_bytes, (marks, own), formats);
     drop(open);
     seen.note(app::of(maker))
 }
 
-/// The markers first, then an empty clipboard, then the parts as `gather` fetches them. A blank text is dropped, and
-/// alone it makes a clear.
-fn look(open: &Open, max_bytes: u64, marks: &Marks, formats: &Formats) -> Seen {
-    if marks.on(open) {
-        return Seen::Marked;
+/// Our token and the markers first, then an empty clipboard, then the parts as `gather` fetches them. A blank text is
+/// dropped, and alone it makes a clear.
+fn look(
+    open: &Open,
+    max_bytes: u64,
+    (marks, own): (&Marks, Option<&Own>),
+    formats: &Formats,
+) -> Seen {
+    let token = own.is_some_and(|o| o.on(open));
+    match kept(token, marks.on(open)) {
+        Some(Kept::Ours) => return Seen::Ours,
+        Some(Kept::Marked) => return Seen::Marked,
+        None => {}
     }
     let held = open::formats(open);
     if held.is_empty() {

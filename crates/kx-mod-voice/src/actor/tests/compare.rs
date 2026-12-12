@@ -28,7 +28,10 @@ fn on_compare() -> Rig {
 
 /// Starts the recording of the set text.
 fn record(rig: &mut Rig) {
-    rig.act(VoiceClick::Compare(Redacted::new(SET.to_owned())));
+    rig.act(VoiceClick::Compare {
+        set: Redacted::new(SET.to_owned()),
+        at: 0,
+    });
 }
 
 /// A rig on Compare's page, its recording started and its microphone open.

@@ -27,7 +27,7 @@ Every colour, radius and size is a token copied below from crates/kx-theme/token
 after it; the --voice-* sizes are shape.toml's [voice]. The app window and wall behind are the scene's stand-ins, copied
 from selection-chips.html.
 
-Part 2 (spec 2026-11-10-voice-cloud-design.md, task 2) adds, mostly in voice-cloud-data.js, voice-cloud.js and .css:
+Part 2 (spec 2026-11-10-voice-cloud-design.md) adds, mostly in voice-cloud-data.js, voice-cloud.js and .css:
 - Preparing (owner, 2026-11-17): no bar until the microphone opens, only an amber Dictation key, as a studio's amber
   stand-by light comes before the red on-air light; the bar then opens straight in Listening.
 - The Cloud page: a master switch drawn as Options' switches (Windows Settings' toggles), then the paged services list
@@ -40,6 +40,16 @@ Part 2 (spec 2026-11-10-voice-cloud-design.md, task 2) adds, mostly in voice-clo
   the text: the panel's filter chips (PanelChip.qml), as the clipboard panel's filters; each Models side pages alone.
 Colours prep, prep_ink, warn and warn_ink are in tokens/themes/*.toml; Native's warn pair is Fluent's Caution pair and its
 prep is the Windows accent palette's Gold. Each text pair is at least 4.5:1, also under the row's hover.
+
+Part 3 (P13.5, spec 2026-12-10-voice-models-design.md §5) adds voice-find.js and .css, and the new model list:
+- One find row on Models and on Compare's step 1, in place of Local | Cloud: the clipboard and Quick-fill panels' search
+  line (PanelLine.qml, its Lucide search icon) over one row of the panels' filter chips (PanelChip.qml): All, This PC, then
+  each service switched on. All first, then narrower groups, under the search box: Google Search's All, Images, News.
+- Chips that overflow page with ‹ and › and the lists' page count, never a scroll: YouTube's chip bar steps through its
+  chips with arrow buttons at its end; the buttons are Options' chevron stepper.
+- No match: one muted line where the rows would be, as Quick-fill's "No entry matches." (QuickFillList.qml).
+- Compare's picks, every local model now among them: the product's own pick (VoiceRead.qml), a list row's tick box on a
+  filter chip's target; a dimmed Start with no tick, as the clipboard panel's footer dims what cannot act.
 -->
 <html lang="en">
 <head>
@@ -141,6 +151,7 @@ body{margin:0; overflow:hidden; background:var(--pop-bg); color:var(--pop-ink); 
 </style>
 <link rel="stylesheet" href="voice-bar.css">
 <link rel="stylesheet" href="voice-cloud.css">
+<link rel="stylesheet" href="voice-find.css">
 </head>
 <body>
 <div id="ctl"></div>
@@ -151,5 +162,6 @@ body{margin:0; overflow:hidden; background:var(--pop-bg); color:var(--pop-ink); 
 <script src="voice-bar-scene.js"></script>
 <script src="voice-cloud-data.js"></script>
 <script src="voice-cloud.js"></script>
+<script src="voice-find.js"></script>
 </body>
 </html>

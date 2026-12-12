@@ -14,9 +14,9 @@ const DIFFERS: Verdict = Verdict::Differs {
     allowed: 1,
 };
 
-/// The folder with Cohere Arabic, which knows Arabic and English, its fingerprint read.
+/// The folder with Cohere 2.0, which knows Arabic and English, its fingerprint read.
 fn cohere() -> (Folder, &'static Row) {
-    let row = row("cohere-arabic-q8");
+    let row = row("cohere-2-q8");
     let mut folder = scanned(&[(&row.file, row.bytes)]);
     folder.printed(&at(&row.file), row.bytes, Ok(row.print));
     (folder, row)
@@ -34,9 +34,9 @@ fn kept(print: Fingerprint, lang: Option<&str>, verdict: Verdict) -> Checked {
     }
 }
 
-/// `device` picked and Cohere Arabic serving English too.
+/// `device` picked and Cohere 2.0 picked for Arabic and English.
 fn both(device: &str) -> VoiceSettings {
-    let mut settings = settings(&[("en", "cohere-arabic-q8")]);
+    let mut settings = settings(&[("ar", "cohere-2-q8"), ("en", "cohere-2-q8")]);
     settings.device = device.into();
     settings
 }

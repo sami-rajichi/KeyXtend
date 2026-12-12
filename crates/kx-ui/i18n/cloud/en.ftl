@@ -2,7 +2,7 @@
 ### Plural forms select on $form, or on a fact's $<name>-form; [0] is the exact count 0.
 
 ## In order: the Cloud page and its buttons, a service's card, its facts by group and id (filled with the services
-## table's numbers), money, the key page, the bar and its notes, Compare's warning, and the Models page's Cloud side.
+## table's numbers), money, the key page, the bar and its notes, Compare's warning, and the Models page's band.
 ## $https is the scheme every typed address starts with; a fact's own names from a service's pages come in as they are.
 ## Each warning fact has its row's short mark: warn-mark-, then the fact's id.
 cloud =
@@ -52,9 +52,6 @@ cloud =
     .fact-where-host = Depends on the host that serves the model
     .fact-trains-never = Not used for training
     .fact-trains-unknown = Unknown; it depends on the service
-    .fact-trains-opt-in = Only if you opt in
-    .fact-trains-switch = Not stated; this account switch stops it: { $switch }
-    .fact-trains-unstated = Not stated on its pages
     .fact-trains-host = Depends on the host that serves the model
     .fact-trains-default = Used for training by default
     .fact-trains-free-allowance = Used for training while you use { -cloud-free-use }
@@ -64,10 +61,6 @@ cloud =
     }; this account switch turns that off: { $switch }
     .fact-keeps-unknown = Unknown; it depends on the service
     .fact-keeps-none = Nothing
-    .fact-keeps-on-request = Not stated; keeping nothing is only on request
-    .fact-keeps-stored = Your requests, by default; this account switch stops that: { $switch }
-    .fact-keeps-deleted = Nothing: deleted right after processing
-    .fact-keeps-memory = Nothing: held in memory only while it works
     .fact-keeps-host = Depends on the host; a switch, on to start, sends only to hosts that keep nothing
     .fact-keeps-history = Your history, by default; keeping nothing is for Enterprise plans only
     .fact-keeps-paid-limited = On { -cloud-paid-tier }: your requests, for a limited time to check for abuse
@@ -80,9 +73,6 @@ cloud =
        *[other] { $per_min } requests
     } a minute
     .fact-free-unknown = Unknown; it depends on the service
-    .fact-free-none = None
-    .fact-free-first-buy = None; first purchase at least { $least }
-    .fact-free-first-month = The first month
     .fact-free-small = A small allowance for new accounts
     .fact-free-minutes-month = About { $minutes } { $minutes-form ->
         [one] minute
@@ -93,8 +83,7 @@ cloud =
     .fact-price-free-or = Free within { -cloud-free-use }, else { $low } to { $high } by model
     .fact-price-unknown = Unknown; it depends on the service
     .fact-price-plain = { $price }
-    .fact-price-paid-plain = { $price } on { -cloud-paid-tier }
-    .fact-price-range = { $low } to { $high } by model
+    .fact-price-paid-range = { $low } to { $high } by model on { -cloud-paid-tier }
     .fact-price-range-fee = { $low } to { $high } by model, plus a { $fee }% fee on credit
     .fact-warn-trains = { -cloud-trains } To stop it, turn off this switch: { $switch }
     .fact-warn-trains-profile = { -cloud-trains } To stop it, turn off this switch in your profile menu: { $switch }
@@ -170,11 +159,7 @@ cloud =
     .note-fault = The cloud part stopped after an error. Try again.
     .note-keep-nothing = No host of this model promises to keep nothing.
     .model = In the cloud, with your key
-    .sides = Where the model runs
-    .side-local = Local
-    .side-cloud = Cloud
     .band-none-on = No cloud service is switched on yet.
-    .band-listed = Models of the services you switched on; nothing leaves before Stop.
 
 # The first sentence of every training warning, the shared one and a service's own.
 -cloud-trains = Trains its models on your voice by default.

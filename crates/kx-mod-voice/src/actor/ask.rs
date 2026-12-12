@@ -13,7 +13,7 @@ use kx_module_api::{Redacted, Secret, SecretBytes};
 
 use super::{Actor, Back, Job, Msg};
 use crate::VoiceSettings;
-use crate::cloud::{Choice, Chosen};
+use crate::cloud::Choice;
 use crate::keys::{KEY_UNREAD, Keys};
 
 /// The service's run, which prints nothing of itself; dropping it cancels its requests.
@@ -33,7 +33,7 @@ pub(super) struct Head {
     shape: CloudShape,
     url: HttpsUrl,
     header: KeyHeader,
-    model: Option<Redacted<String>>,
+    model: Redacted<String>,
     lang: String,
     limits: CloudLimits,
     wait_s: u16,
@@ -49,7 +49,7 @@ impl Head {
             url: self.url,
             header: self.header,
             key,
-            model: self.model,
+            model: Some(self.model),
             lang: self.lang,
             limits: self.limits,
             wait_s: self.wait_s,
@@ -66,18 +66,13 @@ pub(super) fn head_of(s: &VoiceSettings, choice: &Choice<'_>) -> Option<Head> {
     if choice.unavailable.is_some() {
         return None;
     }
-    let listed = match choice.model {
-        Chosen::Listed(m) => Some(m),
-        Chosen::Typed(_) => None,
-    };
-    let model = choice.model.sent().map(str::to_owned);
     Some(Head {
         service: row.id.clone(),
         job: s.job(),
-        shape: row.shape_for(listed, entry.keep),
+        shape: row.shape_for(entry.keep),
         url: row.url(&entry.address)?,
         header: row.header.clone(),
-        model: model.map(Redacted::new),
+        model: Redacted::new(choice.model.id().to_owned()),
         lang: choice.code.clone(),
         limits: row.limits,
         wait_s: s.net_wait_s,

@@ -1,29 +1,17 @@
-//! The Models page: each model that knows the language in front with its size and state, a download's progress, the
-//! best model's note, the slow-PC line and the models folder with its drive's room; its Cloud side lists the switched-on
-//! services' models, each with its service and mark (ADR-0047).
+//! The Models page: each model that knows the list's language with its size and state, a download's progress, the
+//! best model's note, the slow-PC line and the models folder with its drive's room, then the switched-on services'
+//! models, each with its service and mark (ADR-0047). Its find row, which Compare shares, narrows the list.
 
 use super::cloud::{ServiceMark, ServiceName};
 use crate::Redacted;
 
 listed! {
-    /// Which models the Models page lists; each side pages alone.
-    pub enum ModelSide ("Both sides.") {
-        /// The models on this PC.
-        Local,
-        /// The models of the cloud services switched on.
-        Cloud,
-    }
-}
-
-listed! {
-    /// What the Cloud side's band says, beside its button to the Cloud page.
+    /// What the cloud band says in a row's place under All, beside its button to the Cloud page.
     pub enum CloudBand ("Every band.") {
         /// Cloud services are off, so none is listed.
         Off,
         /// No service is switched on yet.
         NoneOn,
-        /// The models of the services switched on; nothing leaves before Stop.
-        Listed,
     }
 }
 
@@ -32,6 +20,48 @@ listed! {
     pub enum Unavailable ("Every reason.") {
         /// The keep-nothing switch is on, and no host of the model keeps nothing.
         KeepNothing,
+    }
+}
+
+/// A chip of the find row, which narrows the models listed to its own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ModelChip {
+    /// Every model, on this PC and in the cloud.
+    All,
+    /// This PC: the models on this PC.
+    Local,
+    /// A service switched on: its models.
+    Service(ServiceName),
+}
+
+/// The find row the Models page and Compare share: a search line over one row of chips, the chosen one filled.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FindRow {
+    /// The chips in shown order: All, This PC, then each service switched on in the Cloud page's order.
+    pub chips: Vec<ModelChip>,
+    /// The chosen chip's place in `chips`.
+    pub chip: u8,
+    /// The search line's text, held as typed text is (ADR-0040), so it never prints.
+    pub text: Redacted<String>,
+    /// The search line's caret, in UTF-16 units of its text.
+    pub caret: Redacted<u32>,
+    /// The search line takes the keyboard's letters now.
+    pub aimed: bool,
+    /// The search matches nothing, so the page says so with the language's name.
+    pub none: bool,
+}
+
+impl Default for FindRow {
+    /// All alone and chosen, with an empty search line that is not aimed at.
+    fn default() -> Self {
+        Self {
+            chips: vec![ModelChip::All],
+            chip: 0,
+            text: Redacted::default(),
+            caret: Redacted::default(),
+            aimed: false,
+            none: false,
+        }
     }
 }
 
@@ -122,8 +152,9 @@ pub struct ModelsSheet {
     pub folder: Option<FolderLine>,
     /// The folder offered at the first download, while that question shows.
     pub offer: Option<FolderLine>,
-    /// The side shown.
-    pub side: ModelSide,
-    /// The Cloud side's band; `None` on the Local side.
+    /// The cloud band, which the paging counts as the list's last row: on the page holding it, under All while cloud
+    /// is off or no service is on and nothing is searched; else `None`.
     pub band: Option<CloudBand>,
+    /// The find row over the list.
+    pub find: FindRow,
 }

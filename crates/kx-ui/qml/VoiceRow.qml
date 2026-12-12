@@ -28,6 +28,9 @@ Item {
     // The parts at the row's end, and what shows under its line.
     default property alias ends: ends.data
     property alias under: below.data
+    // Whether the parts at its end move up beside its name when its line does not fit beside them, so the line runs to
+    // the row's end, as a model's marks do.
+    property bool lift: false
 
     // The row was clicked, or pressed or toggled by a screen reader.
     signal clicked
@@ -51,6 +54,11 @@ Item {
     readonly property real gap: pn.row_gap_px * s
     readonly property real tagGap: lk.shape.chip.gap_px * s
     readonly property real scale: host.ar ? lk.look.arabic_scale : 1
+    // Its side padding, and whether the parts at its end moved up beside its name, as its line would not fit beside
+    // them.
+    readonly property real edge: pn.row_px[2] * s
+    readonly property bool lifted: lift && !!line && ends.width > 0
+        && meta.implicitWidth > width - texts.x - edge - ends.width - gap
 
     // The tick the slot showed last, so a new view knows whether it is new.
     property var lastTick: null
@@ -125,7 +133,7 @@ Item {
         Row {
             id: lead
             anchors.left: parent.left
-            anchors.leftMargin: r.pn.row_px[2] * r.s
+            anchors.leftMargin: r.edge
             anchors.verticalCenter: parent.verticalCenter
             spacing: r.gap
             ClipTick {
@@ -158,14 +166,16 @@ Item {
             }
         }
         Column {
+            id: texts
             anchors.left: lead.width > 0 ? lead.right : parent.left
-            anchors.leftMargin: lead.width > 0 ? r.gap : r.pn.row_px[2] * r.s
-            anchors.right: ends.left
-            anchors.rightMargin: ends.width > 0 ? r.gap : 0
+            anchors.leftMargin: lead.width > 0 ? r.gap : r.edge
+            anchors.right: r.lifted ? parent.right : ends.left
+            anchors.rightMargin: r.lifted ? r.edge : (ends.width > 0 ? r.gap : 0)
             anchors.verticalCenter: parent.verticalCenter
             Item {
-                width: parent.width
-                height: Math.max(title.height, chip.visible ? chip.height : 0)
+                id: head
+                width: parent.width - (r.lifted ? ends.width + r.gap : 0)
+                height: Math.max(title.height, chip.visible ? chip.height : 0, r.lifted ? ends.height : 0)
                 Label {
                     id: title
                     // Beside a tag it is as wide as the name reads, so the tag follows the name.
@@ -228,8 +238,9 @@ Item {
         Row {
             id: ends
             anchors.right: parent.right
-            anchors.rightMargin: r.pn.row_px[2] * r.s
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.rightMargin: r.edge
+            // Centred in the row, or beside the name once lifted.
+            y: r.lifted ? texts.y + head.y + (head.height - height) / 2 : (parent.height - height) / 2
             spacing: r.gap
         }
     }

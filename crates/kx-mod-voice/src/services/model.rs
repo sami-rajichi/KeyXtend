@@ -1,15 +1,14 @@
 //! A row's models (design "Connections and services"): at most the table's count, each with its id, shown name and the
-//! code it wants per keyboard language (its own list or a table's set), maybe its own form (`OpenAI`'s `languages[]`
-//! beside a typed id's `language`), whether the request names it, and whether every host of it
-//! keeps the voice.
+//! code it wants per keyboard language (its own list or a table's set), and whether every host of it keeps the voice.
+//! Every model takes its row's form, and the request names it.
 
 use std::collections::BTreeMap;
 
-use kx_module_api::ports::{CloudAsk, CloudShape, fits_iso};
+use kx_module_api::ports::{CloudAsk, fits_iso};
 use serde::Deserialize;
 use thiserror::Error;
 
-use super::{LangCodes, Rules, ServiceError, form};
+use super::{LangCodes, Rules, ServiceError};
 use crate::plain::one_line;
 
 /// Why a model was refused, naming the rule it breaks.
@@ -30,15 +29,6 @@ pub enum ModelError {
     /// It names a language set the table does not have.
     #[error("its language set is not in the table")]
     Set,
-    /// Its own form is odd, too many with the keep field, or on a shape without a form.
-    #[error("its own form is odd or on a shape without a form")]
-    Form,
-    /// Its own form asks for timings or a reply that is not plain text or JSON.
-    #[error("its own form asks for timings or a reply that is not plain text or JSON")]
-    Reply,
-    /// The request would name no model on a shape that needs one.
-    #[error("it is unnamed on a shape that needs a model")]
-    Unnamed,
     /// It is marked as kept on a row without the keep-nothing switch.
     #[error("it is marked as kept on a row without the keep-nothing switch")]
     Keeps,
@@ -54,12 +44,6 @@ pub(super) struct RawModel {
     name: String,
     /// Each keyboard language and the code the service wants for it, or the name of the table's set that holds them.
     langs: RawLangs,
-    /// Its own form, in place of the row's.
-    #[serde(default)]
-    form: Option<form::RawForm>,
-    /// The request names no model.
-    #[serde(default)]
-    unnamed: bool,
     /// Every host of it keeps the voice.
     #[serde(default)]
     keeps: bool,
@@ -84,10 +68,6 @@ pub struct Model {
     pub name: String,
     /// Each keyboard language (ISO 639) and the code the service wants for it.
     pub langs: LangCodes,
-    /// Its own form, in place of the row's.
-    pub shape: Option<CloudShape>,
-    /// The request names no model, as Lemonfox's takes none.
-    pub unnamed: bool,
     /// Every host of it keeps the voice, so the keep-nothing switch makes it unavailable.
     pub keeps: bool,
 }
@@ -101,11 +81,9 @@ impl Model {
 }
 
 /// What a row's models are checked against.
-pub(super) struct Row<'a> {
-    /// The row's shape.
-    pub(super) shape: &'a CloudShape,
-    /// What every form of the row sends: its keep-nothing field and paywall.
-    pub(super) sent: &'a form::Sent<'a>,
+pub(super) struct Row {
+    /// The row has the keep-nothing switch.
+    pub(super) keep: bool,
     /// The row has an Other model line.
     pub(super) other: bool,
 }
@@ -113,7 +91,7 @@ pub(super) struct Row<'a> {
 /// The row's models: at most `max_models`, at least one without an Other line, each checked and with its own id.
 pub(super) fn checked(
     raw: Vec<RawModel>,
-    row: &Row<'_>,
+    row: &Row,
     rules: &Rules<'_>,
 ) -> Result<Vec<Model>, ServiceError> {
     if raw.len() > rules.max_models || (raw.is_empty() && !row.other) {
@@ -136,7 +114,7 @@ pub(super) fn checked(
 
 impl RawModel {
     /// Checks the model against its row and keeps it.
-    fn checked(self, row: &Row<'_>, rules: &Rules<'_>) -> Result<Model, ModelError> {
+    fn checked(self, row: &Row, rules: &Rules<'_>) -> Result<Model, ModelError> {
         let langs = self.langs.codes(rules.sets)?;
         let pair = |(lang, code): (&String, &String)| fits_iso(lang) && CloudAsk::lang_fits(code);
         let checks = [
@@ -146,11 +124,7 @@ impl RawModel {
                 !langs.is_empty() && langs.iter().all(pair),
                 ModelError::Langs,
             ),
-            (
-                !(self.unnamed && row.shape.needs_model()),
-                ModelError::Unnamed,
-            ),
-            (!self.keeps || row.sent.keep.is_some(), ModelError::Keeps),
+            (!self.keeps || row.keep, ModelError::Keeps),
         ];
         if let Some(why) = checks
             .into_iter()
@@ -158,28 +132,12 @@ impl RawModel {
         {
             return Err(why);
         }
-        let shape = self.own_shape(row)?;
         Ok(Model {
             id: self.id,
             name: self.name,
             langs,
-            shape,
-            unnamed: self.unnamed,
             keeps: self.keeps,
         })
-    }
-
-    /// Its own form as a request shape, on a row whose shape is a form; a reply it may not ask for keeps its reason.
-    fn own_shape(&self, row: &Row<'_>) -> Result<Option<CloudShape>, ModelError> {
-        match (&self.form, row.shape) {
-            (None, _) => Ok(None),
-            (Some(form), CloudShape::Form(_)) => match form::fields(form, row.sent) {
-                Ok(shape) => Ok(Some(shape)),
-                Err(ServiceError::Reply) => Err(ModelError::Reply),
-                Err(_) => Err(ModelError::Form),
-            },
-            (Some(_), _) => Err(ModelError::Form),
-        }
     }
 }
 

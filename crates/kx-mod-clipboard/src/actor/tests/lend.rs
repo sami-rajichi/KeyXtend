@@ -18,7 +18,10 @@ use crate::fixture::{files, image, text};
 
 mod back;
 mod due;
+mod failed;
 mod gone;
+mod own;
+mod picture;
 mod props;
 mod skip;
 mod start;
@@ -125,20 +128,18 @@ fn the_echoes_of_our_writes_keep_the_entry_whole_and_another_mark_holds_the_past
 }
 
 #[test]
-fn pictures_and_files_come_back_whole_and_a_png_alone_is_refused() {
+fn pictures_and_files_come_back_whole() {
     let dib = ClipPart::Image {
         codec: ImageCodec::Dib,
         bytes: Redacted::new(vec![4]),
     };
     let mut rig = holding(vec![image(), dib.clone()]);
     assert_eq!(round_trip(&mut rig), [image(), dib]);
+    assert_eq!(rig.fakes.pics.dib_asks(), 0, "it has its DIB");
     let path = native(PATH);
     let mut rig = Rig::build(|f, _| f.clip.set_file(&path, FileFact::Size(1)));
     rig.copy(vec![files(&[&path])], None);
     assert_eq!(round_trip(&mut rig), [files(&[&path])]);
-    let mut rig = holding(vec![image()]);
-    lend(&mut rig);
-    assert_eq!((lent(&rig), rig.fakes.writer.tries()), (vec![false], 0));
 }
 
 #[test]
@@ -169,7 +170,7 @@ fn a_clipboard_it_cannot_put_back_or_read_answers_no_and_writes_nothing() {
 }
 
 #[test]
-fn a_refused_write_answers_no_and_puts_back_unless_the_clipboard_is_held() {
+fn a_failed_write_answers_no_and_puts_back_only_after_an_io_failure() {
     let mut rig = holding(vec![text("kept")]);
     rig.fakes.writer.queue(Err(ClipError::Busy));
     lend(&mut rig);

@@ -4,6 +4,7 @@ var acts = {
   "bar": "bar",
   "button": "button",
   "caret": "caret",
+  "chip": "chip",
   "cloud": "cloud",
   "compare": "compare",
   "confirm": "confirm",
@@ -22,8 +23,8 @@ var acts = {
   "row": "row",
   "save": "save",
   "service": "service",
-  "side": "side",
   "step": "step",
+  "text": "text",
   "wheel": "wheel"
 };
 var views = {
@@ -142,7 +143,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 51,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -194,59 +195,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 41,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloud-deepinfra": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "quiet": "لم يُسمع شيء بعد",
-        "said": "جارٍ الاستماع…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "جارٍ الاستماع…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "DeepInfra",
-        "said": "يُرسَل صوتك إلى DeepInfra عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 45,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -298,7 +247,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 47,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -350,7 +299,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 49,
+      "round": 39,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -412,162 +361,6 @@ var views = {
         "window": "شريط الإملاء في KeyXtend"
       }
     },
-    "cloud-lemonfox": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "quiet": "لم يُسمع شيء بعد",
-        "said": "جارٍ الاستماع…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "جارٍ الاستماع…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Lemonfox",
-        "said": "يُرسَل صوتك إلى Lemonfox عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 39,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloud-mistral": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "quiet": "لم يُسمع شيء بعد",
-        "said": "جارٍ الاستماع…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "جارٍ الاستماع…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Mistral",
-        "said": "يُرسَل صوتك إلى Mistral عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 35,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloud-openai": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "quiet": "لم يُسمع شيء بعد",
-        "said": "جارٍ الاستماع…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "جارٍ الاستماع…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "OpenAI",
-        "said": "يُرسَل صوتك إلى OpenAI عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 33,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
     "cloud-openrouter": {
       "bar": {
         "buttons": [
@@ -610,59 +403,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 43,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloud-together": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": true,
-          "name": "العربية",
-          "rtl": true
-        },
-        "quiet": "لم يُسمع شيء بعد",
-        "said": "جارٍ الاستماع…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "جارٍ الاستماع…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Together AI",
-        "said": "يُرسَل صوتك إلى Together AI عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 37,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1154,7 +895,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 52,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1196,49 +937,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 42,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloudTranscribing-deepinfra": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "جارٍ تحويل الكلام إلى نص…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "DeepInfra",
-        "said": "يُرسَل صوتك إلى DeepInfra عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 46,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1280,7 +979,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 48,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1322,7 +1021,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 50,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1374,132 +1073,6 @@ var views = {
         "window": "شريط الإملاء في KeyXtend"
       }
     },
-    "cloudTranscribing-lemonfox": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "جارٍ تحويل الكلام إلى نص…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Lemonfox",
-        "said": "يُرسَل صوتك إلى Lemonfox عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 40,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloudTranscribing-mistral": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "جارٍ تحويل الكلام إلى نص…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Mistral",
-        "said": "يُرسَل صوتك إلى Mistral عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 36,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloudTranscribing-openai": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "جارٍ تحويل الكلام إلى نص…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "OpenAI",
-        "said": "يُرسَل صوتك إلى OpenAI عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 34,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
     "cloudTranscribing-openrouter": {
       "bar": {
         "buttons": [
@@ -1532,49 +1105,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 44,
-      "sounds": true,
-      "words": {
-        "copied": "تم النسخ",
-        "gear": "إعدادات الإملاء",
-        "timer": "%1:%2",
-        "title": "إملاء",
-        "window": "شريط الإملاء في KeyXtend"
-      }
-    },
-    "cloudTranscribing-together": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "إلغاء",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "إيقاف",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "جارٍ تحويل الكلام إلى نص…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Together AI",
-        "said": "يُرسَل صوتك إلى Together AI عند الإيقاف"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 38,
+      "round": 36,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -2585,7 +2116,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 51,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2637,59 +2168,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 41,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloud-deepinfra": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "quiet": "Nothing heard yet",
-        "said": "Listening…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Listening…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "DeepInfra",
-        "said": "Your voice goes to DeepInfra at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 45,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2741,7 +2220,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 47,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2793,7 +2272,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 49,
+      "round": 39,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2855,162 +2334,6 @@ var views = {
         "window": "KeyXtend dictation bar"
       }
     },
-    "cloud-lemonfox": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "quiet": "Nothing heard yet",
-        "said": "Listening…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Listening…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Lemonfox",
-        "said": "Your voice goes to Lemonfox at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 39,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloud-mistral": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "quiet": "Nothing heard yet",
-        "said": "Listening…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Listening…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Mistral",
-        "said": "Your voice goes to Mistral at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 35,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloud-openai": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "quiet": "Nothing heard yet",
-        "said": "Listening…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Listening…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "OpenAI",
-        "said": "Your voice goes to OpenAI at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 33,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
     "cloud-openrouter": {
       "bar": {
         "buttons": [
@@ -3053,59 +2376,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 43,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloud-together": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "English",
-          "rtl": false
-        },
-        "quiet": "Nothing heard yet",
-        "said": "Listening…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Listening…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Together AI",
-        "said": "Your voice goes to Together AI at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 37,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3597,7 +2868,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 52,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3639,49 +2910,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 42,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloudTranscribing-deepinfra": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcribing…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "DeepInfra",
-        "said": "Your voice goes to DeepInfra at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 46,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3723,7 +2952,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 48,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3765,7 +2994,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 50,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3817,132 +3046,6 @@ var views = {
         "window": "KeyXtend dictation bar"
       }
     },
-    "cloudTranscribing-lemonfox": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcribing…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Lemonfox",
-        "said": "Your voice goes to Lemonfox at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 40,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloudTranscribing-mistral": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcribing…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Mistral",
-        "said": "Your voice goes to Mistral at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 36,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloudTranscribing-openai": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcribing…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "OpenAI",
-        "said": "Your voice goes to OpenAI at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 34,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
     "cloudTranscribing-openrouter": {
       "bar": {
         "buttons": [
@@ -3975,49 +3078,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 44,
-      "sounds": true,
-      "words": {
-        "copied": "Copied",
-        "gear": "Dictation settings",
-        "timer": "%1:%2",
-        "title": "Dictation",
-        "window": "KeyXtend dictation bar"
-      }
-    },
-    "cloudTranscribing-together": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Cancel",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Stop",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcribing…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Together AI",
-        "said": "Your voice goes to Together AI at Stop"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 38,
+      "round": 36,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -5028,7 +4089,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 51,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5080,59 +4141,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 41,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloud-deepinfra": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Écoute…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Écoute…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "DeepInfra",
-        "said": "Votre voix partira vers DeepInfra à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 45,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5184,7 +4193,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 47,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5236,7 +4245,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 49,
+      "round": 39,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5298,162 +4307,6 @@ var views = {
         "window": "Barre de dictée de KeyXtend"
       }
     },
-    "cloud-lemonfox": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Écoute…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Écoute…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Lemonfox",
-        "said": "Votre voix partira vers Lemonfox à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 39,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloud-mistral": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Écoute…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Écoute…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Mistral",
-        "said": "Votre voix partira vers Mistral à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 35,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloud-openai": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Écoute…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Écoute…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "OpenAI",
-        "said": "Votre voix partira vers OpenAI à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 33,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
     "cloud-openrouter": {
       "bar": {
         "buttons": [
@@ -5496,59 +4349,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 43,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloud-together": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": true,
-            "tone": "primary"
-          }
-        ],
-        "elapsedMs": 1200,
-        "hint": null,
-        "lang": {
-          "arabic": false,
-          "name": "Français",
-          "rtl": false
-        },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Écoute…",
-        "state": "listening",
-        "warn": null,
-        "waveMs": 300,
-        "word": "Écoute…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Together AI",
-        "said": "Votre voix partira vers Together AI à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 37,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -6040,7 +4841,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 52,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -6082,49 +4883,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 42,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloudTranscribing-deepinfra": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcription…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "DeepInfra",
-        "said": "Votre voix partira vers DeepInfra à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 46,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -6166,7 +4925,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 48,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -6208,7 +4967,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 50,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -6260,132 +5019,6 @@ var views = {
         "window": "Barre de dictée de KeyXtend"
       }
     },
-    "cloudTranscribing-lemonfox": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcription…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Lemonfox",
-        "said": "Votre voix partira vers Lemonfox à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 40,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloudTranscribing-mistral": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcription…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Mistral",
-        "said": "Votre voix partira vers Mistral à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 36,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloudTranscribing-openai": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcription…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "OpenAI",
-        "said": "Votre voix partira vers OpenAI à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 34,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
     "cloudTranscribing-openrouter": {
       "bar": {
         "buttons": [
@@ -6418,49 +5051,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 44,
-      "sounds": true,
-      "words": {
-        "copied": "Copié",
-        "gear": "Réglages de la dictée",
-        "timer": "%1:%2",
-        "title": "Dictée",
-        "window": "Barre de dictée de KeyXtend"
-      }
-    },
-    "cloudTranscribing-together": {
-      "bar": {
-        "buttons": [
-          {
-            "arg": 0,
-            "id": "cancel",
-            "kind": "bar",
-            "label": "Annuler",
-            "on": true,
-            "tone": "plain"
-          },
-          {
-            "arg": 0,
-            "id": "stop",
-            "kind": "bar",
-            "label": "Arrêter",
-            "on": false,
-            "tone": "primary"
-          }
-        ],
-        "state": "transcribing",
-        "warn": null,
-        "word": "Transcription…"
-      },
-      "mark": {
-        "capped": false,
-        "kind": "cloud",
-        "name": "Together AI",
-        "said": "Votre voix partira vers Together AI à l’arrêt"
-      },
-      "panel": null,
-      "place": "above",
-      "round": 38,
+      "round": 36,
       "sounds": true,
       "words": {
         "copied": "Copié",

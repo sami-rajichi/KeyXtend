@@ -1,15 +1,17 @@
-//! Voice typing's worded parts (P11): a note's line with its language, file sizes, memory, seconds and factors. Digits
-//! stay Western (ADR-0017), with the language's decimal mark; trailing zeros drop, but seconds keep their one decimal.
+//! Voice typing's worded parts (P11): a note's line with its language, file sizes, memory, seconds, factors and
+//! Compare's set texts. Digits stay Western (ADR-0017), with the language's decimal mark; trailing zeros drop, but
+//! seconds keep their one decimal.
 
 use super::I18n;
 use super::compose::{FORM_VAR, FRACTION_FORM, clean, count};
-use super::keys::vars::LANG;
+use super::keys::vars::{LANG, TEXT};
 use super::keys::{
-    LANG_IN, LANG_NAME, NUM_DECIMAL, VOICE_GB, VOICE_MB, VOICE_NOTE, VOICE_SECS, bar_hint_id,
+    LANG_IN, LANG_NAME, NUM_DECIMAL, VOICE_GB, VOICE_MB, VOICE_NOTE, VOICE_READ_KIND,
+    VOICE_READ_TEXT, VOICE_SECS, bar_hint_id,
 };
 use fluent_bundle::{FluentArgs, FluentValue};
-use kx_module_api::MS_PER_S;
 use kx_module_api::ports::{BarHint, Date, Hundredths, VoiceLang};
+use kx_module_api::{MS_PER_S, Zeroizing};
 
 /// Bytes in a megabyte as the models table writes sizes, in decimal units.
 const SI_MB: u128 = 1_000_000;
@@ -30,6 +32,19 @@ const MB_VAR: &str = "mb";
 const GB_VAR: &str = "gb";
 const S_VAR: &str = "s";
 const TIMES_VAR: &str = "times";
+/// What stands in for a typed text while its sentence is worded; no text holds it, as it is a control.
+const TYPED: char = '\u{1}';
+/// What joins a set text's key to its number, from the second text on.
+const NTH: char = '-';
+
+/// One of Compare's set texts with its kind title, as the list shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetText {
+    /// Its kind title, such as Numbers.
+    pub kind: String,
+    /// The text the user reads aloud.
+    pub text: String,
+}
 
 impl I18n {
     /// The line of note `hint`, naming its language where it has one.
@@ -65,6 +80,20 @@ impl I18n {
             return clean(&lang.name);
         }
         self.text(&key)
+    }
+
+    /// Compare's set texts in these texts' own language, in order, up to the first place that lacks its text or kind
+    /// title; none for a language with no set text.
+    #[must_use]
+    pub fn voice_reads(&self) -> Vec<SetText> {
+        let read = |at| {
+            let (kind, text) = (nth(VOICE_READ_KIND, at), nth(VOICE_READ_TEXT, at));
+            (self.has(&kind) && self.has(&text)).then(|| SetText {
+                kind: self.text(&kind),
+                text: self.text(&text),
+            })
+        };
+        (0..=u8::MAX).map_while(read).collect()
     }
 
     /// Text `key` with text arguments `args`, which the caller cleaned of hidden marks.
@@ -131,6 +160,26 @@ impl I18n {
         self.with(VOICE_SECS, [(S_VAR, s)])
     }
 
+    /// Text `key` with `args` and the typed `text` as `$text`, wiped on drop: worded around a stand-in, so the text never
+    /// passes through the texts' buffers, then put in once. A key no language has shows itself, without the text.
+    #[must_use]
+    pub fn voice_typed(
+        &self,
+        key: &str,
+        args: &[(&'static str, String)],
+        text: &str,
+    ) -> Zeroizing<String> {
+        let mut all = args.to_vec();
+        all.push((TEXT, TYPED.to_string()));
+        let shape = self.voice_with(key, &all);
+        let text = Zeroizing::new(clean(text));
+        let filled = shape.split_once(TYPED).map_or_else(
+            || shape.clone(),
+            |(before, after)| [before, text.as_str(), after].concat(),
+        );
+        Zeroizing::new(filled)
+    }
+
     /// Text `key` with factor `value` as `$times`, and `$form` its plural form when it is whole.
     #[must_use]
     pub fn voice_times(&self, key: &str, value: Hundredths) -> String {
@@ -181,6 +230,15 @@ const fn lang_of(hint: &BarHint) -> Option<&VoiceLang> {
             Some(lang)
         }
         _ => None,
+    }
+}
+
+/// Key `base` of the set text at place `at` from 0: the first is `base` itself, the next `base-2` and on.
+fn nth(base: &str, at: u8) -> String {
+    if at == 0 {
+        base.to_owned()
+    } else {
+        format!("{base}{NTH}{}", u16::from(at) + 1)
     }
 }
 

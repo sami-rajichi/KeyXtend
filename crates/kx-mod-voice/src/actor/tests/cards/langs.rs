@@ -97,9 +97,11 @@ fn failed_in_english(row: &Row, picks: Option<&str>) -> Rig {
 
 #[test]
 fn a_failure_in_english_never_stops_automatic_checking_that_model_in_arabic_or_french() {
+    // English's default serves French by a pick, as French's own default differs.
+    let french = format!("fr = \"{}\"", english().id);
     let cases = [
         (failed_in_english(arabic(), Some(BOTH)), arabic_layout()),
-        (failed_in_english(english(), None), french_layout()),
+        (failed_in_english(english(), Some(&french)), french_layout()),
     ];
     for (mut rig, layout) in cases {
         assert!(clips(&rig).is_empty(), "English failed");

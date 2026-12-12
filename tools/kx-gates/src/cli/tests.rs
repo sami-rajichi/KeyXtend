@@ -1,5 +1,7 @@
 //! Tests of `cli`.
 
+mod trial;
+
 use super::*;
 
 fn args(s: &str) -> Vec<String> {
@@ -19,6 +21,7 @@ fn parses_each_gate() {
             attach: false,
             pause_ms: None,
             device: None,
+            model: None,
         }
     );
     let a = parse(&args("g1 word --attach --pause 100")).expect("parses");
@@ -43,7 +46,7 @@ fn parses_each_gate() {
 }
 
 #[test]
-fn only_g22_on_the_product_takes_a_device_pick_and_a_bad_one_is_refused() {
+fn only_g22_on_the_product_or_its_bench_takes_a_device_pick_and_a_bad_one_is_refused() {
     let card = parse(&args("g22 keyxtend --device Vulkan1")).expect("parses");
     assert_eq!(card.device, DevicePick::parse("Vulkan1"));
     assert_eq!(parse(&args("g22 keyxtend")).expect("parses").device, None);
@@ -52,7 +55,7 @@ fn only_g22_on_the_product_takes_a_device_pick_and_a_bad_one_is_refused() {
         bad.contains(g22::DEVICE_FLAG) && !bad.contains('\n'),
         "{bad}"
     );
-    for other in ["g22 bench --device cpu", "g19 keyxtend --device cpu"] {
+    for other in ["g22 staged --device cpu", "g19 keyxtend --device cpu"] {
         let e = parse(&args(other)).expect_err(other);
         assert!(e.starts_with("unknown option"), "{other}: {e}");
     }

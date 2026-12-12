@@ -53,13 +53,24 @@ struct Shared {
 }
 
 /// A clipboard shared by its clones: a pushed note reaches the live watch at once, on the test's thread, and is lost
-/// with no watch; a path nobody scripted is `Gone`.
+/// with no watch; a path nobody scripted is `Gone`. Each new one has its run's token (`echo`).
 ///
 /// A `tell` runs under the fake's lock, so it must not call the fake or drop its run; a second watch replaces the
 /// first's tell, and only the latest watch's drop ends the tells.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct FakeClipboard {
     shared: Arc<Shared>,
+    /// The token its run's hidden writes carry.
+    token: u64,
+}
+
+impl Default for FakeClipboard {
+    /// A clipboard of a run of its own, with a fresh token.
+    fn default() -> Self {
+        let token = writer::fresh_token();
+        let shared = Arc::default();
+        Self { shared, token }
+    }
 }
 
 impl FakeClipboard {
@@ -249,6 +260,7 @@ impl Drop for FakeClipRun {
     }
 }
 
+mod echo;
 mod writer;
 
 #[cfg(test)]

@@ -53,6 +53,6 @@ Item {
         arabic: !!said && said.arabic
         masked: !!said && said.masked
         note: !said && !!told && !!told.text
-        line: !!said && !!told ? told.text : ""
+        line: !!said && !!told ? told.text || "" : ""
     }
 }

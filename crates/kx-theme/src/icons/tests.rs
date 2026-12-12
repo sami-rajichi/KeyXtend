@@ -268,7 +268,8 @@ fn the_voice_panel_shows_the_mock_ups_icons() {
                 buttons.facts=file-text buttons.here=check buttons.insert=clipboard-paste buttons.lines=key-round \
                 buttons.link=link buttons.off=power buttons.on=power buttons.open=folder-open \
                 buttons.paste=clipboard-paste buttons.pause=pause buttons.pin=pin buttons.remove=trash-2 \
-                buttons.rerun=rotate-ccw buttons.resume=play buttons.test=activity buttons.use=check \
+                buttons.rerun=rotate-ccw buttons.resume=play buttons.summary=list-ordered buttons.test=activity \
+                buttons.use=check \
                 marks.cloud=cloud marks.done=check marks.download=download marks.failed=x \
                 marks.needs-address=globe marks.needs-key=key-round marks.not-here=x marks.off=power marks.on=check \
                 marks.other=file marks.passed=check marks.ready=check marks.run-failed=x marks.unavailable=x \

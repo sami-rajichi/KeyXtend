@@ -1,0 +1,42 @@
+/* Part 3 of the voice typing mock-up (design/voice-bar.html, P13.5 spec 2026-12-10-voice-models-design.md §5): the find
+   row on Models and Compare, the line for no model, the cloud band in a row's place, and Compare's picks. Every size is a
+   token voice-bar.html or voice-cloud.css already sets, from shape.toml and panels.toml. */
+:root{--voice-pick-rows:3; /* a page's five picks, two to a row ([voice] pick_across) */}
+
+/* The find row: the panel's search line (PanelLine.qml as a search) over one row of filter chips, with the clipboard
+   panel's search icon; while aimed and empty, the hint waits beside the caret. */
+.find{display:flex; flex-direction:column; gap:calc(var(--panel-body-gap-px) * var(--u)); margin:calc(var(--panel-body-gap-px) * var(--u)) calc(var(--panel-body-pad-px-1) * var(--u)) 0}
+.find .pline{flex:none}
+.seek>.i{flex:none; font-size:calc(var(--panel-line-px-0) * var(--u)); color:var(--pop-muted)}
+.seek .lh .crt{margin-inline:0 calc(var(--panel-line-px-2) * var(--u))}
+/* The chips keep their places in Arabic, as the filters do (ADR-0020); ones past the row's end wait on the next chip page. */
+.frow{display:flex; align-items:center; gap:calc(var(--panel-filter-gap-px) * var(--u))}
+.frow .flt{flex:1; min-width:0; overflow:hidden}
+.frow .fl{flex:none}
+.sc .frow .fl[hidden],.cpg[hidden]{display:none}
+.cpg{flex:none; display:flex; align-items:center; gap:calc(var(--panel-pager-gap-px) * var(--u))}
+
+/* No model: one muted line centred where the rows would be, as Quick-fill's "No entry matches." */
+.pl.hole,.picks{position:relative}
+.nm{position:absolute; inset:0; display:grid; place-items:center; padding:0 calc(var(--panel-head-pad-px-3) * var(--u)); text-align:center; color:var(--pop-muted);
+  font-size:calc(var(--panel-title-px) * var(--u))}
+.nm.ar{font-family:var(--arabic-fonts); font-size:calc(var(--panel-title-px) * var(--arabic-scale) * var(--u))}
+
+/* Under All with no service on: the Cloud side's band in a row's place, in the note band's colours. */
+.pr.band,.pr.band:hover{background:var(--pop-hover)}
+.pr.band>.i{font-size:calc(var(--clip-button-px-4) * var(--u)); color:var(--ring)}
+.pr.band .x{font-size:calc(var(--clip-note-px-2) * var(--u))}
+.pr.band .x.ar{font-size:calc(var(--clip-note-px-2) * var(--arabic-scale) * var(--u))}
+
+/* Compare's step 1 grows past a page of rows by its picks: each a list row's tick box on a filter chip's target
+   (VoiceRead.qml Pick), filled when ticked; a page's picks keep their rows' room, so the panel keeps its size. */
+.read.cmp{height:auto; min-height:calc((var(--panel-row-px-0) * 5 + var(--panel-row-px-1) * 4) * var(--u)); padding-block:calc(var(--panel-body-gap-px) * var(--u))}
+.picks{display:flex; flex-wrap:wrap; align-content:flex-start; gap:calc(var(--panel-filter-gap-px) * var(--u));
+  min-height:calc((var(--panel-filter-px-0) * var(--voice-pick-rows) + var(--panel-filter-gap-px) * (var(--voice-pick-rows) - 1)) * var(--u))}
+.sc .pick{box-sizing:border-box; max-width:100%; display:inline-flex; align-items:center; gap:calc(var(--panel-filter-px-3) * var(--u)); height:calc(var(--panel-filter-px-0) * var(--u));
+  padding:0 calc(var(--panel-filter-px-1) * var(--u)); border-radius:calc(var(--panel-row-px-3) * var(--u)); border:var(--line-px) solid var(--pop-line); background:transparent;
+  color:var(--pop-ink); font:var(--chip-weight) calc(var(--chip-font-px-0) * var(--u))/1 var(--latin-fonts); cursor:pointer}
+.sc .pick.sel{background:var(--pop-sel); border-color:transparent}
+.sc .pick:not(.sel):hover{box-shadow:inset 0 0 0 999px var(--hover)}
+.pick .ck{flex:none}
+.pick .pnm{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}

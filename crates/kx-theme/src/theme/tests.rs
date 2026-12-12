@@ -196,6 +196,22 @@ fn an_odd_weight_or_share_is_refused() {
     assert!(parse(&glow).is_err(), "a share above 1");
 }
 
+/// Each look's dictation bar room holds the warning and hint lines its own fonts wrap the longest shipped ones to,
+/// which the Quick test `tst_voicebar_room` measures; a count of 0 is refused.
+#[test]
+fn each_look_holds_its_own_warning_and_hint_lines() {
+    let lines: Vec<[u8; 2]> = load().list.iter().map(|t| t.look.room_lines).collect();
+    assert_eq!(lines, [[2, 2], [2, 2], [2, 2]], "native, et66, dolch");
+    for bad in ["room_lines = [0, 2]", "room_lines = [2, 0]"] {
+        let odd = text().replacen("room_lines = [2, 2]", bad, 1);
+        let e = parse(&odd).expect_err(bad);
+        assert!(
+            e.contains("native") && e.contains("room_lines"),
+            "{bad}: {e}"
+        );
+    }
+}
+
 #[test]
 fn font_metrics_must_be_shares_with_the_cap_below_the_ascent() {
     let shipped = "font_metrics = [1.079, 0.251, 0.7]";

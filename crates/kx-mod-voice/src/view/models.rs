@@ -1,68 +1,80 @@
-//! The Models page: the language's models in its order, then the other files that may know it, each with its size,
-//! marks and download; the best model's note, the slow-PC line, the folder line and the first download's folder
-//! question.
+//! The Models page (P13.5 design §5): the language's models in its order, the other files that may know it, then each
+//! service's models, narrowed by the find row; under This PC, the best model's note, the slow-PC line, the folder line
+//! and the first download's folder question, and under All the cloud band in a row's place while nothing is searched.
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    Device, ModelRow, ModelSide, ModelState, ModelsSheet, Pages, PanelButton, VoiceSheet,
+    Device, ModelChip, ModelRow, ModelState, ModelsSheet, Pages, PanelButton, VoiceSheet,
 };
 
 use super::Facts;
+use super::find::found;
 use crate::folder::{File, Print, offer};
 use crate::models::{Pick, Ranked, Row, code_in, table};
 use crate::panel::{Choice, Key, Panel};
 
 impl Panel {
-    /// The Models page's shown rows, on its Local or Cloud side (edge 29).
+    /// The Models page: the language's whole list narrowed by the find row, with the local lines under This PC and,
+    /// under All while nothing is searched, the cloud band in the last row's place.
     pub(super) fn models_sheet(&mut self, facts: &Facts<'_>) -> (VoiceSheet, Pages) {
-        let side = self.models_side();
-        let ticks = self.ticks.clone();
-        let list: Vec<(Key, ModelRow)> = match side {
-            ModelSide::Local => (self.model_list(facts).into_iter())
-                .map(|(choice, row)| (Key::Model(choice), row))
-                .collect(),
-            ModelSide::Cloud => Self::cloud_list(facts),
-        };
-        let list = list.into_iter().map(|(key, mut row)| {
-            row.tick = ticks.contains(&key);
-            (key, row)
-        });
-        let (rows, pages) = self.paged(list.collect());
-        let local = side == ModelSide::Local;
-        let band = (!local).then(|| Self::cloud_band(facts));
+        let found = found(&self.find, self.models_all(facts), facts);
+        self.find.drew(&found.row.chips);
+        let all = found.row.chips.get(usize::from(found.row.chip)) == Some(&ModelChip::All);
+        let band = Self::cloud_band(facts).filter(|_| all && !found.searched);
+        let rows = found.list.into_iter().map(|(key, row)| (key, Some(row)));
+        // The band takes a row's place after the list, so the paging counts it; a click there does nothing.
+        let (shown, pages) = self.paged(rows.chain(band.map(|_| (Key::Plain, None))).collect());
+        let band = band.filter(|_| shown.iter().any(Option::is_none));
+        let local = self.find.local();
         let order = table().ok().map(|t| t.order(facts.iso()));
-        let best = order.as_ref().and_then(Ranked::first);
+        let best = order.as_ref().and_then(Ranked::first).filter(|_| local);
         let job_mb = facts.settings.job_mb;
         let slow = (best.zip(facts.cpu()))
             .is_some_and(|(r, cpu)| r.not_here(&cpu.memory, job_mb).is_some());
+        let asked = self.offer.as_ref().and_then(|_| offer(facts.drives));
         let sheet = ModelsSheet {
-            rows,
-            best: best.filter(|_| local).map(|r| r.name.clone()),
+            rows: shown.into_iter().flatten().collect(),
+            best: best.map(|r| r.name.clone()),
             untested: local && order.is_some_and(|o| o.untested),
-            slow: local && slow,
+            slow,
             folder: self.folder.line(facts.drives).filter(|_| local),
-            offer: self
-                .offer
-                .as_ref()
-                .and_then(|_| offer(facts.drives))
-                .map(|(_, l)| l)
-                .filter(|_| local),
-            side,
+            offer: asked.map(|(_, line)| line).filter(|_| local),
             band,
+            find: found.row,
         };
         (VoiceSheet::Models(sheet), pages)
     }
 
-    /// The Models page's buttons that act now; the Cloud side has Use alone.
-    pub(crate) fn models_acts(&self, facts: &Facts<'_>) -> Vec<PanelButton> {
-        if self.models_side() == ModelSide::Cloud {
-            return self.cloud_side_acts(facts);
+    /// The language's whole list with its ticks: the local rows in its order and the other files, then each service's
+    /// models in the Cloud page's order.
+    fn models_all(&self, facts: &Facts<'_>) -> Vec<(Key, ModelRow)> {
+        let local = self.model_list(facts).into_iter();
+        let local = local.map(|(choice, row)| (Key::Model(choice), row));
+        let mut list: Vec<_> = local.chain(Self::cloud_list(facts)).collect();
+        for (key, row) in &mut list {
+            row.tick = self.ticks.contains(key);
         }
-        let mut acts = vec![PanelButton::Change];
-        acts.extend(self.folder.dir().map(|_| PanelButton::Open));
-        let Some(Key::Model(choice)) = self.ticked() else {
-            return acts;
-        };
+        list
+    }
+
+    /// The Models page's buttons that act now: the folder's under This PC, then the ticked row's, by its kind.
+    pub(crate) fn models_acts(&self, facts: &Facts<'_>) -> Vec<PanelButton> {
+        let mut acts = Vec::new();
+        if self.find.local() {
+            acts.push(PanelButton::Change);
+            acts.extend(self.folder.dir().map(|_| PanelButton::Open));
+        }
+        match self.ticked() {
+            Some(Key::Model(choice)) => acts.extend(self.local_acts(choice, facts)),
+            Some(Key::Cloud { .. }) => acts.extend(self.cloud_row_acts(facts)),
+            _ => {}
+        }
+        acts
+    }
+
+    /// The ticked local model `choice`'s buttons: Use, Download or Delete file, as its file stands.
+    fn local_acts(&self, choice: &Choice, facts: &Facts<'_>) -> Vec<PanelButton> {
+        let mut acts = Vec::new();
         let state = self.state_of(choice, facts);
         let fetching = matches!(choice, Choice::Row(id) if self.fetches.state(id).is_some());
         let used = self.used_choice(facts).as_ref() == Some(choice);

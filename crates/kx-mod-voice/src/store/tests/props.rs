@@ -129,15 +129,18 @@ fn scores() -> impl Strategy<Value = Scores> {
             mb,
         });
     let lang = prop::sample::select(vec!["en", "fr", "ar", "de"]);
+    // The first text, or any other place.
+    let text = prop_oneof![Just(0), any::<u8>()];
     let board = (
-        lang,
+        (lang, text),
         date(),
         any::<bool>(),
         prop::option::of(card()),
         prop::collection::vec(score, 0..4),
     )
-        .prop_map(|(lang, day, auto, card, scores)| Board {
+        .prop_map(|((lang, text), day, auto, card, scores)| Board {
             lang: lang.into(),
+            text,
             day,
             auto,
             card,
@@ -153,6 +156,7 @@ fn read_all(bytes: &[u8]) {
     let _ = numbers::decode_checks(bytes);
     let _ = numbers::decode_langs(bytes);
     let _ = numbers::decode_scores(bytes);
+    let _ = numbers::decode_placed(bytes);
 }
 
 proptest! {
@@ -165,6 +169,7 @@ proptest! {
             (numbers::CHECKS_MARK, numbers::VERSION),
             (numbers::LANGS_MARK, numbers::VERSION),
             (numbers::SCORES_MARK, numbers::VERSION),
+            (numbers::PLACED_MARK, numbers::VERSION),
         ];
         for (mark, version) in forms {
             read_all(&[mark.as_slice(), &[version], &bytes].concat());
@@ -192,15 +197,20 @@ proptest! {
         let times = |rows: &[_], row| rows.iter().filter(|r| *r == row).count();
         prop_assert_eq!(back.rows().len(), k.rows().len());
         prop_assert!(k.rows().iter().all(|row| times(back.rows(), row) == times(k.rows(), row)));
-        prop_assert_eq!(numbers::decode_scores(&numbers::encode_scores(&s)), Ok(s));
+        let first = numbers::decode_scores(&numbers::encode_scores(&s)).unwrap();
+        let placed = numbers::decode_placed(&numbers::encode_placed(&s)).unwrap();
+        // The first text's runs come back before the others', each in the order it was kept.
+        let (want, others): (Vec<Board>, Vec<Board>) = s.boards().iter().cloned().partition(|b| b.text == 0);
+        let (read, want) = (Scores::new([first, placed].concat()), [want, others].concat());
+        prop_assert_eq!(read.boards(), want.as_slice());
     }
 
     #[test]
     fn a_shelf_of_random_blobs_opens_without_panic(
-        blobs in prop::collection::btree_map((0..3_usize, 0..7_usize), prop::collection::vec(any::<u8>(), 0..64), 0..12),
+        blobs in prop::collection::btree_map((0..3_usize, 0..9_usize), prop::collection::vec(any::<u8>(), 0..64), 0..12),
     ) {
         let folders = ["texts", "sounds", "numbers"];
-        let names = ["1", "2", "1-0", "2-1", "counts", "checks", "check-langs"];
+        let names = ["1", "2", "1-0", "2-1", "counts", "checks", "check-langs", "scores", "score-texts"];
         let shelf = Arc::new(Mem::default());
         let planted: BTreeMap<_, _> = blobs.into_iter().collect();
         for ((f, n), bytes) in &planted {

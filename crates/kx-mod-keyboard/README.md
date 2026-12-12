@@ -227,9 +227,9 @@ The keyboard never depends on the voice module; they talk only through `kx_modul
 
 ## The Voice panel on the bus
 
-The voice module's panel takes board keys only on a key page's lines (ADR-0049); the keyboard still never depends on the module.
+The voice module's panel takes board keys only on a key page's lines and its find line's search (ADR-0049, ADR-0072); the keyboard still never depends on the module.
 - **Open:** `VoiceLine` says which line the panel shows, `None` once it closed, so the panel opens, closes and aims as the others do on their words. At start it counts as shut.
-- **Panel keys:** while its line is `PanelLine::Private` (a key page's lines) and aimed at, its keys go to the voice module as `VoiceLineKey`, never to the app. Esc, and every key while no such line shows, reach the app.
+- **Panel keys:** while its line is `PanelLine::Private` (a key page's lines) or `PanelLine::Search` (the find line on Models and Compare) and aimed at, its keys go to the voice module as `VoiceLineKey`, never to the app, and on the search Up and Down do nothing. Esc, and every key while no such line shows, reach the app.
 - **One panel:** a newly opened Voice panel closes the clipboard and Quick-fill panels, and either of those opening sends `VoiceClose`.
 
 ## Snip on the bus

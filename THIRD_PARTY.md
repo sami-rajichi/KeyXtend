@@ -54,7 +54,7 @@ Everything we ship or bundle that we did not write ourselves. Updated by the `kx
 | whisper.cpp + Whisper weights | – | MIT | https://github.com/ggml-org/whisper.cpp | Local voice typing; replaced in P11 by transcribe-cpp and the downloaded models below (ADR-0043) | no |
 | whisper.cpp Windows build (`whisper-server`) | b5130 (v1.9.4) | MIT; the bundle also has `SDL2.dll` (Zlib) | https://github.com/ggml-org/whisper.cpp | Local speech server in the spike's voice worker (tested in G22); removed in P11 | no |
 | cpal | 0.18.2 | Apache-2.0; its text is in `licenses/cpal/` | https://github.com/RustAudio/cpal | Microphone in the voice worker (tested in G22); the `record` job's microphone and the computer's sound (P12) | yes, built into the worker (P11) |
-| transcribe-cpp, transcribe-cpp-sys | 0.4.1 | MIT; they vendor ggml (MIT), miniz (MIT) and Silero VAD's timestamp code (MIT); texts in `licenses/transcribe-cpp/` | https://github.com/handy-computer/transcribe.cpp | The speech engine of the worker's `voice` job, for every model (P11, ADR-0043). Its own crates (log, thiserror; at build cmake, serde_json) are checked by `cargo deny` when the worker takes it | yes, in `keyxtend-worker` and its engine parts |
+| transcribe-cpp, transcribe-cpp-sys, transcribe-cpp-types | 0.6.0 | MIT; they vendor ggml (MIT), miniz (MIT) and Silero VAD's timestamp code (MIT); texts in `licenses/transcribe-cpp/` | https://github.com/handy-computer/transcribe.cpp | The speech engine of the worker's `voice` job, for every model (P11, ADR-0043). Its own crates (log, thiserror; at build cmake, serde_json) are checked by `cargo deny` when the worker takes it | yes, in `keyxtend-worker` and its engine parts |
 | Vulkan-Headers (from the Vulkan SDK) | 1.4.363 | Apache-2.0 OR MIT, used as MIT; its MIT text is in `licenses/vulkan-headers/` | https://github.com/KhronosGroup/Vulkan-Headers | Compiled into the engine's graphics-card part (P11) | yes, inside the card part |
 | Vulkan loader (`vulkan-1.dll`) | – | Apache-2.0 | https://github.com/KhronosGroup/Vulkan-Loader | Comes with the graphics driver; the build links the SDK's import library only | no |
 | Silero VAD v6.2, GGUF by handy-computer, as `assets/voice/silero-vad-v6.2-F32.gguf` | silero-vad 6.2.3 (`5cd7945`); file revision `a9b2d61c`, SHA-256 `0d871a80…1c88e6` | MIT; `LICENSE` and `NOTICE` beside it | https://huggingface.co/handy-computer/silero-vad-v6.2-gguf | The voice detector that cuts a dictation at pauses (P11) | yes, as a separate file |
@@ -78,7 +78,7 @@ The versions are filled in when each component is added. Planned items stay here
 
 ## Speech models the user downloads (never shipped)
 
-The Voice panel downloads these on the user's click, from their publisher's repository at a fixed revision (P11, ADR-0043). The user receives each model under its own licence, and the panel shows its credit line. Checked on 2026-11-14.
+The Voice panel downloads these on the user's click, from their publisher's repository at a fixed revision (P11, ADR-0043). The user receives each model under its own licence, and the panel shows its credit line. Checked on 2026-11-14; P13.5's four rows on 2026-12-11.
 
 | Model | File | Licence | Source | Original |
 |---|---|---|---|---|
@@ -87,11 +87,12 @@ The Voice panel downloads these on the user's click, from their publisher's repo
 | Whisper Large v3 | `whisper-large-v3-Q5_K_M.gguf` | MIT (OpenAI; the repository tag says Apache-2.0) | https://huggingface.co/handy-computer/whisper-large-v3-gguf | https://github.com/openai/whisper |
 | Parakeet TDT 0.6b v3 | `parakeet-tdt-0.6b-v3-Q8_0.gguf` | CC-BY-4.0 (model file, credited) | https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 |
 | Canary 1b v2 | `canary-1b-v2-Q8_0.gguf` | CC-BY-4.0 (model file, credited) | https://huggingface.co/handy-computer/canary-1b-v2-gguf | https://huggingface.co/nvidia/canary-1b-v2 |
-| Nemotron 3.5 ASR Streaming 0.6B | `nemotron-3.5-asr-streaming-0.6b-Q8_0.gguf` | OpenMDW-1.1 (accepted by the owner, 2026-11-14) | https://huggingface.co/handy-computer/nemotron-3.5-asr-streaming-0.6b-gguf | https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b |
+| Nemotron Labs Unified ASR 0.6B | `nemotron-labs-unified-asr-0.6b-Q8_0.gguf` | OpenMDW-1.1 (the licence the owner accepted on 2026-11-14) | https://huggingface.co/handy-computer/nemotron-labs-unified-asr-0.6b-gguf | https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b |
 | Qwen3-ASR 0.6B | `Qwen3-ASR-0.6B-Q8_0.gguf` | Apache-2.0 | https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf | https://huggingface.co/Qwen/Qwen3-ASR-0.6B |
 | Qwen3-ASR 1.7B | `Qwen3-ASR-1.7B-Q8_0.gguf` | Apache-2.0 | https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf | https://huggingface.co/Qwen/Qwen3-ASR-1.7B |
-| Cohere Transcribe | `cohere-transcribe-03-2026-Q8_0.gguf` | Apache-2.0 | https://huggingface.co/handy-computer/cohere-transcribe-03-2026-gguf | https://huggingface.co/CohereLabs/cohere-transcribe-03-2026 |
-| Cohere Transcribe Arabic | `cohere-transcribe-arabic-07-2026-Q8_0.gguf` | Apache-2.0 | https://huggingface.co/handy-computer/cohere-transcribe-arabic-07-2026-gguf | https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026 |
+| Cohere Transcribe 2.0 | `cohere-transcribe-2.0-Q8_0.gguf` | Apache-2.0 | https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf | https://huggingface.co/CohereLabs/cohere-transcribe-2.0 |
+| Cohere Transcribe 2.0 Nano | `cohere-transcribe-2.0-nano-Q8_0.gguf` | Apache-2.0 | https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf | https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano |
+| Rumble 2 Flash | `Rumble-2-Flash-Q8_0.gguf` | Apache-2.0 (Reson8, built on Qwen3-ASR by Alibaba Cloud) | https://huggingface.co/nicolamanzini/Rumble-2-Flash-transcribe-cpp-GGUF (a community conversion of Reson8's release) | https://huggingface.co/Reson8/Rumble-2-Flash |
 
 ## Test tools (never shipped)
 

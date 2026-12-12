@@ -4,8 +4,8 @@
 
 use super::*;
 use crate::cloud::pick_text;
-use crate::services::tests::NOT_OFFERED;
-use crate::services::{Service, table};
+use crate::services::Service;
+use crate::services::tests::{NOT_OFFERED, with_hidden};
 use kx_module_api::ports::Date;
 
 /// The day the entries below were confirmed.
@@ -32,9 +32,14 @@ fn at(address: &str) -> ServiceOn {
     entry(|on| address.clone_into(&mut on.address))
 }
 
-/// The shipped row `id`.
+/// Row `id` of the shipped table with the made-up hidden row.
 fn row(id: &str) -> &'static Service {
-    table().unwrap().get(id).unwrap()
+    with_hidden().get(id).unwrap()
+}
+
+/// What a read of `s` drops under the shipped table with the made-up hidden row.
+fn dropped(s: &mut VoiceSettings) -> Vec<String> {
+    s.drop_bad_with(crate::models::table().unwrap(), with_hidden())
 }
 
 #[test]
@@ -90,7 +95,7 @@ fn a_cloud_pick_stays_only_while_it_names_a_service_on_and_a_model_for_its_langu
     let mut custom = at("https://stt.example.com/v1/audio/transcriptions");
     custom.model = "my-model".into();
     s.services.insert("custom".into(), custom);
-    let (groq, hidden) = (&row("groq").models, &row("openai").models[0].id);
+    let (groq, hidden) = (&row("groq").models, &row(NOT_OFFERED[0]).models[0].id);
     let (first, last) = (&groq[0].id, &groq[groq.len() - 1].id);
     let picks = [
         ("fr", pick_text("groq", first)),
@@ -98,17 +103,17 @@ fn a_cloud_pick_stays_only_while_it_names_a_service_on_and_a_model_for_its_langu
         ("en", "custom:my-model".into()),
         ("nl", "canary-v2-q8".into()),
         ("de", pick_text("groq", &format!("{first}-gone"))),
-        ("es", pick_text("openai", hidden)),
+        ("es", pick_text(NOT_OFFERED[0], hidden)),
         ("it", "custom:other-model".into()),
         ("pt", "groq:".into()),
         ("tlh", pick_text("groq", first)),
     ];
     s.picks = picks.map(|(l, p)| (l.to_owned(), p)).into();
     let named = ["picks.de", "picks.es", "picks.it", "picks.pt", "picks.tlh"];
-    assert_eq!(s.drop_bad(), named);
+    assert_eq!(dropped(&mut s), named);
     assert_eq!(s.picks.keys().collect::<Vec<_>>(), ["ar", "en", "fr", "nl"]);
     s.cloud = false;
-    assert!(s.drop_bad().is_empty(), "ADR-0054: cloud off keeps them");
+    assert!(dropped(&mut s).is_empty(), "ADR-0054: cloud off keeps them");
     assert_eq!(
         s.picks.keys().collect::<Vec<_>>(),
         ["ar", "en", "fr", "nl"],
@@ -140,7 +145,7 @@ fn a_saved_entry_of_a_row_not_offered_drops_alone_and_its_picks_go_back_to_local
         ];
         s.picks = picks.map(|(l, p)| (l.to_owned(), p)).into();
         let named = ["picks.fr".to_owned(), format!("services.{id}")];
-        assert_eq!(s.drop_bad(), named, "{id}: no crash, each named");
+        assert_eq!(dropped(&mut s), named, "{id}: no crash, each named");
         assert_eq!(s.services.keys().collect::<Vec<_>>(), ["groq"], "{id}");
         assert_eq!(s.picks.keys().collect::<Vec<_>>(), ["en", "nl"], "{id}");
         let local = models.default_for("fr").map(crate::models::Pick::Row);
@@ -149,7 +154,10 @@ fn a_saved_entry_of_a_row_not_offered_drops_alone_and_its_picks_go_back_to_local
             local,
             "{id}: French goes local"
         );
-        assert!(s.drop_bad().is_empty(), "{id}: a second read drops nothing");
+        assert!(
+            dropped(&mut s).is_empty(),
+            "{id}: a second read drops nothing"
+        );
     }
 }
 
@@ -211,10 +219,10 @@ fn a_parked_entry_is_checked_as_an_on_one_and_named_alone() {
     ];
     for (id, one) in bad {
         let mut s = on();
-        s.parked.insert("lemonfox".into(), entry(|_| {}));
+        s.parked.insert("elevenlabs".into(), entry(|_| {}));
         s.parked.insert(id.into(), one);
-        assert_eq!(s.drop_bad(), [format!("parked.{id}")], "{id}");
-        assert_eq!(s.parked.keys().collect::<Vec<_>>(), ["lemonfox"], "{id}");
+        assert_eq!(dropped(&mut s), [format!("parked.{id}")], "{id}");
+        assert_eq!(s.parked.keys().collect::<Vec<_>>(), ["elevenlabs"], "{id}");
     }
 }
 

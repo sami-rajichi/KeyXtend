@@ -23,17 +23,17 @@ fn facts(langs: &[&str]) -> ModelFacts {
 
 #[test]
 fn a_model_too_big_for_the_pc_is_not_for_this_pc_with_the_reason() {
-    let arabic = row("cohere-arabic-q8");
+    let cohere = row("cohere-2-q8");
     let job_mb = 512;
-    let need_mb = arabic.cpu_mb + job_mb;
+    let need_mb = cohere.cpu_mb + job_mb;
     assert_eq!(
-        arabic.not_here(&pc(need_mb), job_mb),
+        cohere.not_here(&pc(need_mb), job_mb),
         None,
         "exactly enough fits"
     );
     let short = pc(need_mb - 1);
     assert_eq!(
-        arabic.not_here(&short, job_mb),
+        cohere.not_here(&short, job_mb),
         Some(ModelState::NotHere {
             need_mb,
             have_mb: need_mb - 1,
@@ -67,17 +67,19 @@ fn the_usable_models_follow_the_order_and_none_usable_is_empty() {
         usable(2400, "ar"),
         [
             "whisper-turbo-q5km",
-            "nemotron-0.6b-q8",
-            "whisper-small-q5km"
+            "whisper-small-q5km",
+            "rumble-2-flash-q8"
         ]
     );
     assert_eq!(
         usable(2700, "fr"),
         [
             "parakeet-v3-q8",
+            "cohere-2-nano-q8",
             "whisper-turbo-q5km",
+            "rumble-2-flash-q8",
             "whisper-small-q5km",
-            "nemotron-0.6b-q8"
+            "nemotron-unified-0.6b-q8"
         ]
     );
     assert!(

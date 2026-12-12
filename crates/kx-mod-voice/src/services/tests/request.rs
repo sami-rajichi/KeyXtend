@@ -1,4 +1,4 @@
-//! What a request to a row takes: a model's own form (`OpenAI`'s `languages[]`), the keep-nothing
+//! What a request to a row takes: the row's form for every model, the keep-nothing
 //! field while its switch is on, and an address and test only on the row's own host or the typed one (edge 13).
 
 use super::*;
@@ -23,49 +23,30 @@ fn url(table: &Services, id: &str, typed: &str) -> Option<String> {
 }
 
 #[test]
-fn a_model_carries_its_own_form_fields_beside_the_rows() {
-    let table = with_rows(OPENAI);
-    let row = table.get("openai-test").unwrap();
-    let gpt = row.model("gpt-transcribe");
+fn every_ask_of_a_row_takes_its_form_with_no_keep_field_where_it_has_no_switch() {
+    let table = with_rows(TWO_MODELS);
+    let row = table.get("form-test").unwrap();
+    assert_eq!(row.shape_for(false), form("language", false, Vec::new()));
     assert_eq!(
-        row.shape_for(gpt, false),
-        form("languages", true, Vec::new()),
-        "languages[] as a list"
-    );
-    let whisper = row.model("whisper-1");
-    assert_eq!(
-        row.shape_for(whisper, false),
-        form("language", false, Vec::new())
-    );
-    assert_eq!(
-        row.shape_for(None, false),
-        form("language", false, Vec::new()),
-        "a typed model takes the row's"
-    );
-    assert_eq!(
-        row.shape_for(gpt, true),
-        row.shape_for(gpt, false),
+        row.shape_for(true),
+        row.shape_for(false),
         "no keep field, no switch"
     );
 }
 
 #[test]
-fn a_rows_paywall_and_region_go_with_every_form_it_sends_a_models_own_too() {
+fn a_rows_paywall_and_region_go_with_its_form() {
     let rules =
         "shape = \"form\"\npaywall = true\nregion = \"unsupported_country_region_territory\"";
-    let walled = OPENAI.replace("shape = \"form\"", rules);
+    let walled = TWO_MODELS.replace("shape = \"form\"", rules);
     let table = with_rows(&walled);
-    let row = table.get("openai-test").unwrap();
-    for model in [row.model("gpt-transcribe"), row.model("whisper-1"), None] {
-        let shape = row.shape_for(model, false);
-        assert!(
-            matches!(&shape, CloudShape::Form(f) if f.paywall && f.region.is_some()),
-            "{shape:?}"
-        );
-    }
-    let open = with_rows(OPENAI);
-    let row = open.get("openai-test").unwrap();
-    let shape = row.shape_for(row.model("gpt-transcribe"), false);
+    let shape = table.get("form-test").unwrap().shape_for(false);
+    assert!(
+        matches!(&shape, CloudShape::Form(f) if f.paywall && f.region.is_some()),
+        "{shape:?}"
+    );
+    let open = with_rows(TWO_MODELS);
+    let shape = open.get("form-test").unwrap().shape_for(false);
     assert!(
         matches!(&shape, CloudShape::Form(f) if !f.paywall && f.region.is_none()),
         "none by default"
@@ -81,15 +62,8 @@ fn the_keep_nothing_field_goes_last_only_while_its_switch_is_on() {
         value: "{\"zdr\":true}".into(),
     };
     assert_eq!(row.keep.as_ref(), Some(&keep));
-    let turbo = row.model("openai/whisper-large-v3-turbo");
-    assert_eq!(
-        row.shape_for(turbo, true),
-        form("language", false, vec![keep])
-    );
-    assert_eq!(
-        row.shape_for(turbo, false),
-        form("language", false, Vec::new())
-    );
+    assert_eq!(row.shape_for(true), form("language", false, vec![keep]));
+    assert_eq!(row.shape_for(false), form("language", false, Vec::new()));
     assert!(row.model("kept/model").is_some_and(|m| m.keeps));
 }
 
@@ -168,5 +142,4 @@ fn a_typed_address_stays_under_its_rows_domain_and_its_test_on_that_host() {
         Some("https://kx.speech.example.com:8443/v1/models")
     );
     assert_eq!(test("https://evil.example/x"), None);
-    assert!(row.model("base").is_some_and(|m| m.unnamed));
 }

@@ -15,12 +15,12 @@ use super::rig::Rig;
 use crate::fixture::{MB, image, text};
 
 /// The DIB the fake worker makes.
-fn made() -> Vec<u8> {
+pub(super) fn made() -> Vec<u8> {
     vec![40; 44]
 }
 
 /// The DIB part an insert adds.
-fn dib_part(bytes: Vec<u8>) -> ClipPart {
+pub(super) fn dib_part(bytes: Vec<u8>) -> ClipPart {
     ClipPart::Image {
         codec: ImageCodec::Dib,
         bytes: Redacted::new(bytes),

@@ -78,6 +78,7 @@ fn the_defaults_validate_and_hold_the_plans_values() {
         (s.stall_s, s.restart_ms, s.restart_max_ms),
         (30, 1000, 30_000)
     );
+    assert_eq!(s.find_max, 64);
 }
 
 #[test]
@@ -139,6 +140,15 @@ fn the_plans_own_ranges_hold() {
         (64..=65_536, 0..=5, 8)
     );
     assert_eq!(CARD_GAIN, 1.0..=10.0);
+    assert_eq!(FIND_MAX, 16..=256);
+}
+
+#[test]
+fn find_max_takes_its_ends_and_refuses_past_them() {
+    let (lo, hi) = ends(&FIND_MAX);
+    assert!(taken(&with("find_max", lo)) && taken(&with("find_max", hi)));
+    assert!(refused(&with("find_max", lo - 1), "find_max"));
+    assert!(refused(&with("find_max", hi + 1), "find_max"));
 }
 
 #[test]

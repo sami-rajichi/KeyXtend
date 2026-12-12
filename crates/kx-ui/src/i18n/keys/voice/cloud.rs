@@ -1,11 +1,11 @@
 //! Voice typing's cloud texts and ids (ADR-0047), in their own `cloud.` group and files: the Cloud page, a card's
 //! labels and fact groups, the key page's lines, each cloud button, key test, address fault and cloud reason, and
-//! Models' sides.
+//! the Models page's chips and cloud band.
 
 use super::VoiceMark;
 use kx_module_api::ports::{
-    AddressFault, CloudBand, CloudButton, CloudLine, CloudWhy, KeyCheck, ModelSide, PasteFault,
-    Renewal, ServiceMark, Unavailable,
+    AddressFault, CloudBand, CloudButton, CloudLine, CloudWhy, KeyCheck, PasteFault, Renewal,
+    ServiceMark, Unavailable,
 };
 
 /// The start of every cloud key.
@@ -14,7 +14,7 @@ pub const CLOUD_WORD: &str = "cloud.";
 pub const VOICE_CLOUD_SUB: &str = "cloud.sub";
 /// The `cloud` switch's label.
 pub const VOICE_CLOUD_SWITCH: &str = "cloud.switch";
-/// The line while cloud services are off, which the Models page's Cloud side shows too.
+/// The line while cloud services are off, which the Models page's cloud band shows too.
 pub const VOICE_CLOUD_OFF: &str = "cloud.off-line";
 /// A service row's free allowance, short: `$free`.
 pub const VOICE_CLOUD_FREE: &str = "cloud.free";
@@ -130,11 +130,7 @@ pub const VOICE_NOTE_CLOUD: &str = "cloud.note-";
 pub const VOICE_NOTE_RENEWS: &str = "cloud.note-allowance-at";
 /// The used-up allowance's line when it renews on a later day: `$date` and `$at`.
 pub const VOICE_NOTE_RENEWS_ON: &str = "cloud.note-allowance-on";
-/// A Models side's chip: this, then its `model_side_id`.
-pub const VOICE_MODELS_SIDE: &str = "cloud.side-";
-/// The side chips' group name.
-pub const VOICE_MODELS_SIDES: &str = "cloud.sides";
-/// The Cloud side's band: this, then its `cloud_band_id`; Off shows `VOICE_CLOUD_OFF`.
+/// The cloud band: this, then its `cloud_band_id`; Off shows `VOICE_CLOUD_OFF`.
 pub const VOICE_BAND: &str = "cloud.band-";
 /// A cloud model's line on the Models page.
 pub const VOICE_CLOUD_MODEL: &str = "cloud.model";
@@ -176,13 +172,14 @@ pub const fn cloud_button_id(button: CloudButton) -> &'static str {
     }
 }
 
-/// A key page line's id, which QML sends back with a click on it or its Save.
+/// A typed line's id, which QML sends back with a click on it, its Save or its Paste.
 #[must_use]
 pub const fn cloud_line_id(line: CloudLine) -> &'static str {
     match line {
         CloudLine::Key => "key",
         CloudLine::Address => "address",
         CloudLine::Model => "model",
+        CloudLine::Find => "find",
     }
 }
 
@@ -283,21 +280,11 @@ pub const fn cloud_why_id(why: &CloudWhy) -> &'static str {
     }
 }
 
-/// A Models side's id, which QML sends back on a click.
-#[must_use]
-pub const fn model_side_id(side: ModelSide) -> &'static str {
-    match side {
-        ModelSide::Local => "local",
-        ModelSide::Cloud => "cloud",
-    }
-}
-
-/// A Cloud side band's id.
+/// A cloud band's id.
 #[must_use]
 pub const fn cloud_band_id(band: CloudBand) -> &'static str {
     match band {
         CloudBand::Off => "off",
         CloudBand::NoneOn => "none-on",
-        CloudBand::Listed => "listed",
     }
 }

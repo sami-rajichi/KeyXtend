@@ -26,7 +26,7 @@ fn a_pick_of_scribe_sends_its_models_code_in_its_own_shape() {
         };
         assert_eq!(model.id, scribe());
         assert_eq!(Some(choice.code.as_str()), model.code(lang), "{lang}");
-        let shape = choice.service.shape_for(Some(model), true);
+        let shape = choice.service.shape_for(true);
         assert_eq!(shape, choice.service.shape, "the row's own form, as it is");
         assert!(matches!(shape, CloudShape::Eleven(_)));
     }

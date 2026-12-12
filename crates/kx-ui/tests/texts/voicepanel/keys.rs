@@ -142,7 +142,7 @@ pub(super) fn panels(tag: &str) -> Vec<(String, Shown)> {
         out.push((name, shown(sheet, &[])));
     }
     let mut out: Vec<_> = out.into_iter().map(|(n, s)| (n.to_owned(), s)).collect();
-    for line in CloudLine::ALL {
+    for line in CloudLine::ALL.into_iter().filter(|&l| l != CloudLine::Find) {
         let name = format!("servicePasted-{}", cloud_line_id(line));
         out.push((name, shown(pasted(tag, line), &[])));
     }

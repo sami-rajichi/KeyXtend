@@ -1,13 +1,12 @@
 //! The kinds of click QML names to `Hub::voice_act`, and what each one sends. A button, page or download button goes by
-//! the id the view gives it; a row's place, a page's way or an answer is the argument.
+//! the id the view gives it; a row's or a chip's place, a page's way or an answer is the argument.
 
 use crate::i18n::keys::{
-    bar_button_id, cloud_button_id, cloud_line_id, fetch_button_id, model_side_id, panel_button_id,
-    voice_tab_id,
+    bar_button_id, cloud_button_id, cloud_line_id, fetch_button_id, panel_button_id, voice_tab_id,
 };
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    BarButton, CloudButton, CloudLine, FetchButton, ModelSide, PanelButton, VoiceClick, VoiceTab,
+    BarButton, CloudButton, CloudLine, FetchButton, PanelButton, VoiceClick, VoiceTab,
 };
 use std::cmp::Ordering;
 
@@ -37,8 +36,10 @@ pub const PLUS: &str = "plus";
 pub const MINUS: &str = "minus";
 /// The panel button `id`.
 pub const BUTTON: &str = "button";
-/// Start Compare models with the set text.
+/// Start Compare models with the picked set text.
 pub const COMPARE: &str = "compare";
+/// Pick Compare's set text at the argument's place in the list.
+pub const TEXT: &str = "text";
 /// Answer the shown question, a card's switch-on among them: 1 is yes, 0 is no.
 pub const CONFIRM: &str = "confirm";
 /// The `cloud` switch: 1 turns cloud services on, 0 off.
@@ -47,8 +48,8 @@ pub const CLOUD: &str = "cloud";
 pub const SERVICE: &str = "service";
 /// The keep-nothing switch: 1 asks only for hosts that keep nothing, 0 not.
 pub const KEEP: &str = "keep";
-/// Show the Models page's side `id`.
-pub const SIDE: &str = "side";
+/// The find row's chip at the argument's place.
+pub const CHIP: &str = "chip";
 /// Use the local model after a cloud note.
 pub const LOCAL: &str = "local";
 /// Save the key page's line `id` (ADR-0049).
@@ -77,7 +78,7 @@ pub(super) enum Click {
     Send(VoiceClick),
     /// Open the panel.
     Gear,
-    /// Start Compare models, with the set text the hub words.
+    /// Start Compare models, with the picked set text the hub words and its place.
     Compare,
 }
 
@@ -110,7 +111,8 @@ pub(super) fn click_of(kind: &str, id: &str, arg: i32) -> Result<Click, Bad> {
         CLOUD => VoiceClick::Cloud(switch(arg)?),
         SERVICE => VoiceClick::Service(by_id(CloudButton::ALL, cloud_button_id, id)?),
         KEEP => VoiceClick::KeepNothing(switch(arg)?),
-        SIDE => VoiceClick::Side(by_id(ModelSide::ALL, model_side_id, id)?),
+        CHIP => VoiceClick::Chip(place(arg)?),
+        TEXT => VoiceClick::Text(place(arg)?),
         LOCAL => VoiceClick::Local,
         SAVE => VoiceClick::Save(by_id(CloudLine::ALL, cloud_line_id, id)?),
         PASTE => VoiceClick::Paste(by_id(CloudLine::ALL, cloud_line_id, id)?),

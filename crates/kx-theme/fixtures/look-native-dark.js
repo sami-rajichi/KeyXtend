@@ -122,6 +122,10 @@ var lk = {
     "mod_legend_px": 11.0,
     "legend_weight": 400,
     "arabic_scale": 1.12,
+    "room_lines": [
+      2,
+      2
+    ],
     "latin_fonts": [
       "Segoe UI Variable Text",
       "Segoe UI"
@@ -1998,6 +2002,7 @@ var lk = {
           "remove": "trash-2",
           "rerun": "rotate-ccw",
           "resume": "play",
+          "summary": "list-ordered",
           "test": "activity",
           "use": "check"
         },

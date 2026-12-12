@@ -1,10 +1,10 @@
-//! A typed line of the key page (ADR-0049): letters go in at its caret, which a click places and Left and Right move;
-//! it reads left to right in any language, and the key's hidden line steps one dot per character. It reserves its room
-//! at once and is wiped when dropped.
+//! A typed line of the key page (ADR-0049) or a find row: letters go in at its caret, which a click places and Left and
+//! Right move; a key page's line reads left to right in any language, a search in its own, and the key's hidden line
+//! steps one dot per character. It reserves its room at once and is wiped when dropped.
 
 use std::fmt;
 
-use kx_module_api::caret;
+use kx_module_api::caret::{self, Side};
 use kx_module_api::{Redacted, Secret, Zeroizing, is_hidden};
 
 /// A line of letters with no hidden mark, taking them until it holds more than `max` bytes.
@@ -81,6 +81,13 @@ impl Line {
         self.go(to)
     }
 
+    /// Moves the caret one grapheme as the arrow on `side` does, in the text's reading direction (ADR-0040); false when
+    /// it stays. It is meant for a shown line, as a hidden one steps by dots with `step`.
+    pub fn arrow(&mut self, side: Side) -> bool {
+        let to = caret::arrow(&self.text, self.at, side);
+        self.go(to)
+    }
+
     /// Puts the caret `at` into what the line draws: UTF-16 units, or dots on a hidden line; false when it stays.
     pub fn place(&mut self, at: u32) -> bool {
         let to = if self.hidden {
@@ -117,6 +124,17 @@ impl Line {
     #[must_use]
     pub fn text(&self) -> &str {
         &self.text
+    }
+
+    /// The text before the caret, as a search line tells the keyboard.
+    #[must_use]
+    pub fn before(&self) -> &str {
+        caret::before(&self.text, self.at)
+    }
+
+    /// Puts the caret after the last letter.
+    pub fn end(&mut self) {
+        self.at = self.text.len();
     }
 
     /// The text typed, moved out unread as a secret.

@@ -90,7 +90,7 @@ pub(super) struct Sent<'a> {
     /// What a form may ask about its reply.
     reply: &'a Reply,
     /// The row's keep-nothing field, sent while its switch is on.
-    pub(super) keep: Option<&'a FormField>,
+    keep: Option<&'a FormField>,
     /// A 403 is the row's paywall.
     paywall: bool,
     /// The error code by which a reply says the service is not offered in the user's country or region.
@@ -156,7 +156,7 @@ pub(super) fn shape(
 }
 
 /// An upload form's checked fields as its shape (`checked`).
-pub(super) fn fields(form: &RawForm, sent: &Sent<'_>) -> Result<CloudShape, ServiceError> {
+fn fields(form: &RawForm, sent: &Sent<'_>) -> Result<CloudShape, ServiceError> {
     checked(form, sent).map(CloudShape::Form)
 }
 

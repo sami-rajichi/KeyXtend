@@ -4,7 +4,8 @@
 use std::path::Path;
 
 use kx_module_api::ports::{
-    BarHint, FetchAsk, FetchButton, FetchNote, FetchRun, TextAsk, VoiceLevel,
+    BarHint, FetchAsk, FetchButton, FetchNote, FetchRun, FolderScan, ModelError, TextAsk,
+    VoiceLevel,
 };
 use kx_module_api::{Redacted, Zeroizing};
 
@@ -12,6 +13,7 @@ use super::lanes::Owner;
 use super::typing::Source;
 use super::{Actor, Back, Msg};
 use crate::compare::Act;
+use crate::fetch::{part_ext, stale_parts};
 use crate::flow::{In, suffixed};
 use crate::models::table;
 use crate::panel::Do;
@@ -69,6 +71,29 @@ impl Actor {
             return;
         };
         let scan = self.ports.files.scan(&dir, exts());
+        self.scanned(scan);
+    }
+
+    /// Reads the models folder at start with its part files, first deleting each one of a file the table lists as
+    /// left, as its download can never finish (P13.5 design §6, ADR-0072); the panel keeps no part file.
+    pub(super) fn scan_at_start(&mut self) {
+        let Some(dir) = self.panel.folder().dir().map(Path::to_path_buf) else {
+            return;
+        };
+        let mut asked = exts().to_vec();
+        asked.push(part_ext());
+        let scan = self.ports.files.scan(&dir, &asked);
+        let stale = scan.as_ref().map(|found| stale_parts(&dir, found));
+        for part in stale.unwrap_or_default() {
+            if let Err(error) = self.ports.files.remove(&part) {
+                tracing::warn!(%error, "a removed row's part file was not deleted");
+            }
+        }
+        self.scanned(scan);
+    }
+
+    /// Hands a read of the models folder to the panel.
+    fn scanned(&mut self, scan: Result<FolderScan, ModelError>) {
         let facts = self.held.facts(self.ports.calendar.now(), &self.flow);
         let dos = self.panel.scanned(scan, &facts);
         self.dos(dos);

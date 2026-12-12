@@ -20,8 +20,8 @@ const APOSTROPHE: &str = "apostrophe";
 static FOLDS: LazyLock<Folds> = LazyLock::new(|| Folds::parse(TABLE).unwrap_or_default());
 
 /// `word` in lower case as `casing` says, with the characters `fold.toml` lists dropped or replaced unless the casing
-/// keeps them: accents, harakat and tatweel go, the alef forms and ى fold, and `’` becomes `'`. Folding twice changes
-/// nothing.
+/// keeps them: accents, harakat and tatweel go, the alef forms and ى fold, Arabic-Indic digits become plain ones, and
+/// `’` becomes `'`. Folding twice changes nothing.
 #[must_use]
 pub fn fold(word: &str, casing: &Casing) -> String {
     FOLDS.apply(word, casing)

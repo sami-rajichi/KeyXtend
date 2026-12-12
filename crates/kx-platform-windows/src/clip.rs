@@ -1,6 +1,6 @@
-//! The clipboard (spec §7, ADR-0034): a watch that tells each copy, marked copy and clear, a writer that sets parts
-//! with our marker, or none for a kept snip (ADR-0056), and what is at copied paths. The table and the rules are pure;
-//! the Win32 calls are Windows-only.
+//! The clipboard (spec §7, ADR-0034): a watch that tells each copy, marked copy, copy of ours and clear, a writer that
+//! sets parts with our marker and this run's token (ADR-0073), or neither for a kept snip (ADR-0056), and what is at
+//! copied paths. The table and the rules are pure; the Win32 calls are Windows-only.
 #![cfg_attr(
     not(windows),
     allow(
@@ -17,6 +17,7 @@ mod hdrop;
 mod marks;
 #[cfg(windows)]
 pub mod open;
+mod own;
 mod parts;
 #[cfg(windows)]
 mod read;
@@ -84,6 +85,10 @@ pub(crate) struct Table {
     pub(crate) marker: String,
     /// The cloud switch each write of ours sets to 0.
     pub(crate) cloud_off: String,
+    /// Our own format, holding this run's token on each hidden write of ours.
+    pub(crate) own: String,
+    /// The token's length in bytes.
+    pub(crate) own_bytes: usize,
     /// The HTML format's name.
     pub(crate) html: String,
     /// The RTF format's name.
@@ -113,6 +118,7 @@ impl Table {
         let names = [
             &t.marker,
             &t.cloud_off,
+            &t.own,
             &t.html,
             &t.rtf,
             &t.png,
@@ -125,7 +131,8 @@ impl Table {
             .chain(names)
             .any(|n| n.trim().is_empty());
         let no_marks = t.skip.is_empty() && t.skip_zero.is_empty();
-        if blank || no_marks || t.app.version_bytes == 0 || t.app.name_chars == 0 {
+        let zero = t.own_bytes == 0 || t.app.version_bytes == 0 || t.app.name_chars == 0;
+        if blank || no_marks || zero {
             return Err(TableError::Empty);
         }
         if !t.marks().has(&t.marker) {

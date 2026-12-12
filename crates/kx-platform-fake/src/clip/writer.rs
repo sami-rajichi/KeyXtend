@@ -1,12 +1,21 @@
 //! A fake clipboard writer: it records every write with its parts and its kind in order, and answers each with the
-//! result the test queued, or success.
+//! result the test queued, or success. Its hidden writes carry its run's token, which the fake watch checks.
 
-use crate::lock;
+use super::FakeClipboard;
+use super::echo::said;
+use crate::{FakeClock, lock};
 use kx_module_api::ports::{ClipError, ClipPart, ClipWait, ClipboardWriter};
 use std::collections::VecDeque;
 use std::fmt;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::time::Duration;
+
+/// A token no fake made before in this process, as each run makes a fresh one.
+pub(super) fn fresh_token() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
 
 /// Which of the writer's calls set the clipboard, so a test tells their markers apart.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -30,22 +39,64 @@ struct Log {
     kinds: Vec<WriteKind>,
     last_wait: Option<ClipWait>,
     tries: usize,
+    /// The clock each write moves on, and by how much.
+    slow: Option<(FakeClock, Duration)>,
+    /// The clipboard each write sets.
+    follow: Option<FakeClipboard>,
+    /// What the last write left on the clipboard, and its kind.
+    left: Option<(Vec<ClipPart>, WriteKind)>,
 }
 
 /// A clipboard writer shared by its clones: each write takes the next queued result, success once none is left, and
-/// only a write that succeeds sets the clipboard.
-#[derive(Clone, Default)]
+/// only one that succeeds is recorded. A queued `Io` stands for a part that failed after the token and markers, which
+/// `last` and `follow` then show alone; `Busy` and `Refused` change nothing.
+#[derive(Clone)]
 pub struct FakeClipboardWriter {
     log: Arc<Mutex<Log>>,
     /// The signal each write gives, for a test waiting on another thread.
     tried: Arc<Condvar>,
+    /// The run's token its hidden writes carry.
+    pub(super) token: u64,
+}
+
+impl Default for FakeClipboardWriter {
+    /// A writer of a run of its own, with a fresh token.
+    fn default() -> Self {
+        Self::with_token(fresh_token())
+    }
 }
 
 impl FakeClipboardWriter {
-    /// A writer with no write and nothing queued.
+    /// A writer with no write and nothing queued, of a run of its own; `FakeClipboard::writer` gives one of its run.
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// A writer whose hidden writes carry `token`.
+    pub(super) fn with_token(token: u64) -> Self {
+        Self {
+            log: Arc::default(),
+            tried: Arc::default(),
+            token,
+        }
+    }
+
+    /// What the last write left on the clipboard, and its kind: its parts, or none past an `Io` failure; `None` when it
+    /// failed otherwise, changing nothing, or none was tried.
+    pub(super) fn last(&self) -> Option<(Vec<ClipPart>, WriteKind)> {
+        lock(&self.log).left.clone()
+    }
+
+    /// Each write from now on, refused ones too, moves `clock` on by `by`, as a write that takes that long.
+    pub fn slow(&self, clock: &FakeClock, by: Duration) {
+        lock(&self.log).slow = Some((clock.clone(), by));
+    }
+
+    /// Each write from now on also sets `clip`'s text as the system's clipboard then holds it, marked when lent and
+    /// empty past an `Io` failure; the watch still tells only what the test pushes.
+    pub fn follow(&self, clip: &FakeClipboard) {
+        lock(&self.log).follow = Some(clip.clone());
     }
 
     /// Queues `result` for a later write, after those already queued, such as `Err(ClipError::Busy)`.
@@ -114,11 +165,25 @@ impl FakeClipboardWriter {
         log.tries += 1;
         log.last_wait = Some(wait);
         self.tried.notify_all();
+        if let Some((clock, by)) = &log.slow {
+            clock.advance(*by);
+        }
         let result = log.queued.pop_front().unwrap_or(Ok(()));
+        // As the port says, `Busy` and `Refused` leave the clipboard as it was; `Io` stands for a part that failed
+        // after the token and markers, so they alone are left.
+        let left = match result {
+            Ok(()) => Some(parts.to_vec()),
+            Err(ClipError::Io) => Some(Vec::new()),
+            Err(_) => None,
+        };
         if result.is_ok() {
             log.writes.push(parts.to_vec());
             log.kinds.push(kind);
         }
+        if let (Some(clip), Some(left)) = (&log.follow, &left) {
+            clip.hold(said(left), kind == WriteKind::Lent);
+        }
+        log.left = left.map(|parts| (parts, kind));
         result
     }
 }

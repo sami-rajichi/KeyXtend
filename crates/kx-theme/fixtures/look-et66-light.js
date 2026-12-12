@@ -122,6 +122,10 @@ var lk = {
     "mod_legend_px": 10.5,
     "legend_weight": 500,
     "arabic_scale": 1.14,
+    "room_lines": [
+      2,
+      2
+    ],
     "latin_fonts": [
       "IBM Plex Sans"
     ],
@@ -2000,6 +2004,7 @@ var lk = {
           "remove": "trash-2",
           "rerun": "rotate-ccw",
           "resume": "play",
+          "summary": "list-ordered",
           "test": "activity",
           "use": "check"
         },

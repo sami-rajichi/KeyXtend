@@ -73,7 +73,7 @@ pub struct NetForm<'a> {
     /// bad key.
     pub paywall: bool,
     /// The error code a reply gives where the service is not offered in the user's country or region (`rules::token`),
-    /// such as `OpenAI`'s `unsupported_country_region_territory`; `None` for none.
+    /// such as `unsupported_country_region_territory`; `None` for none.
     pub region: Option<Cow<'a, str>>,
     /// Key-test reply fields (`rules::field_path`), at most `MAX_ADMIN`; any one true marks a management key.
     pub admin: Vec<Cow<'a, str>>,

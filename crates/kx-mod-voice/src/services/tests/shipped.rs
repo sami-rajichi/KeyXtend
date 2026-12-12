@@ -1,11 +1,16 @@
-//! The shipped rows as other tests read them (final review I2), so a check-day refresh of `services.toml` edits no
-//! test; `research.rs` alone pins the dated facts.
+//! The shipped rows as other tests read them, so a check-day refresh of `services.toml` edits no test; `research.rs`
+//! alone pins the dated facts.
 
 use crate::cloud::pick_text;
 use crate::services::{Model, Service, table};
 
 /// The day the tests' entries were switched on, before any row's facts day.
 pub(crate) const ON_DAY: &str = "2026-11-01";
+
+/// The shipped service `id`.
+pub(crate) fn service(id: &str) -> &'static Service {
+    table().unwrap().get(id).unwrap()
+}
 
 /// The first row the Cloud page offers (edge 24).
 pub(crate) fn first() -> &'static Service {

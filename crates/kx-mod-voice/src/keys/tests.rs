@@ -84,7 +84,7 @@ fn each_service_seals_its_own_key_in_the_keys_folder() {
         (read("groq"), read("custom")),
         (Some(groq), Some(custom.clone()))
     );
-    assert_eq!(read("openai"), None, "no key set");
+    assert_eq!(read("elevenlabs"), None, "no key set");
     let next = made_key(3);
     keys.set("custom", secret(&next)).unwrap();
     assert_eq!(
@@ -92,7 +92,7 @@ fn each_service_seals_its_own_key_in_the_keys_folder() {
         Some(next),
         "a new key takes the old one's place"
     );
-    assert!(keys.has("groq").unwrap() && !keys.has("openai").unwrap());
+    assert!(keys.has("groq").unwrap() && !keys.has("elevenlabs").unwrap());
 }
 
 #[test]

@@ -28,16 +28,16 @@ Item {
 
         // The cloud pages: the Cloud page, also with an Off row ticked, and each page of the table's rows, also with
         // each row Off, the cards with each table service's long one, the key pages, also with a management key's
-        // answer and each line's empty Paste, Models with its Local | Cloud chips, and Compare's set text and run with
-        // cloud models and the warning.
+        // answer and each line's empty Paste, Models with its find row's chips and its widest memory line, and
+        // Compare's set text and run with cloud models and the warning.
         readonly property var pasted: Kit.named("en", "servicePasted-")
-        // The most lines the send warning may take (T24 wave 2 review).
+        // The most lines the send warning may take.
         readonly property int warnLines: 2
         readonly property var looks: ({ "native-light": NL, "native-dark": ND, "native-contrast": NH, "native-reduced": NR, "et66-light": EL, "et66-dark": ED, "dolch-light": DL, "dolch-dark": DD })
         readonly property var cloudPages: ["cloud", "cloudSealed", "cloudOff", "card", "cardOld"].concat(Kit.named("en", "cloudLong-"), Kit.named("en", "cloudLongOff-"),
             Kit.named("en", "cardLong"), pasted, [
             "service", "serviceRouter", "serviceAssembly", "serviceCustom", "serviceTyped", "serviceLong",
-            "serviceAdmin", "models", "modelsSlow", "modelsCloud", "modelsLong",
+            "serviceAdmin", "models", "modelsSlow", "modelsCloud", "modelsLong", "modelsUnfit",
             "compareCloud", "comparingCloud", "compareLong"])
 
         // Pick `o`'s service mark.
@@ -99,10 +99,37 @@ Item {
                     ["en", "fr", "ar"].forEach(t => all.push({ tag: tag + " " + name + " " + t, name, lk: f.lk, t }));
             return all;
         }
-        // T24 wave 4 re-review, note 5: at the default rows no long card part or key page grows the panel in any look;
+        // At the default rows no long card part or key page grows the panel in any look;
         // the typed address's key pages have their own test above.
         function test_cards_and_key_pages_keep_their_height_in_every_look(d) {
             keeps(make(d.name, d.t, d.lk));
+        }
+
+        function test_a_memory_line_shows_whole_in_every_look_data() {
+            const all = [];
+            for (const [tag, f] of Object.entries(looks))
+                for (const name of ["models", "modelsSlow", "modelsUnfit"])
+                    ["en", "fr", "ar"].forEach(t => all.push({ tag: tag + " " + name + " " + t, name, lk: f.lk, t }));
+            return all;
+        }
+        // Each model row shows its line whole, beside its marks or under them with no mark on it, on the pages with a
+        // model Not for this PC, and the page keeps a list's height.
+        function test_a_memory_line_shows_whole_in_every_look(d) {
+            const box = make(d.name, d.t, d.lk);
+            keeps(box);
+            uncut(box);
+            const rows = Board.all(box.contentItem, o => o.visible && o.lineText !== undefined && o.filled);
+            verify(rows.length > 0, "model rows show");
+            for (const r of rows) {
+                const line = rect(box, r.lineText), row = rect(box, r);
+                for (const m of Board.all(r, o => o.visible && o.markId !== undefined)) {
+                    const at = rect(box, m), tag = r.name + " " + m.markId;
+                    verify(at.y >= row.y - 0.5 && at.y + at.h <= row.y + row.h + 0.5, "the mark in its row: " + tag);
+                    const apart = at.y + at.h <= line.y + 0.5
+                        || at.x >= line.x + line.w - 0.5 || at.x + at.w <= line.x + 0.5;
+                    verify(!r.lineText.visible || apart, "the mark off the line: " + tag);
+                }
+            }
         }
 
         function test_compares_widest_picks_stay_in_the_body_data() {
@@ -112,7 +139,7 @@ Item {
                     ["en", "fr", "ar"].forEach(t => all.push({ tag: tag + " " + name + " " + t, name, typed, lk: f.lk, t }));
             return all;
         }
-        // T24 re-review 1: the offered picks longest by name plus mark, by the pager, beside a typed id at its most or
+        // The offered picks longest by name plus mark, by the pager, beside a typed id at its most or
         // beside Custom's and OpenRouter's, under the warning naming every service. The page keeps its height and every
         // other text shows whole, each chip stays in the body, and only a pick past its room is shortened.
         function test_compares_widest_picks_stay_in_the_body(d) {
@@ -147,7 +174,7 @@ Item {
         function test_the_send_warning_takes_two_lines_at_most_data() {
             return test_compares_widest_picks_stay_in_the_body_data();
         }
-        // T24 re-review 3, note 2: the warning naming every service wraps with no line cap, so its lines are counted.
+        // The warning naming every service wraps with no line cap, so its lines are counted.
         function test_the_send_warning_takes_two_lines_at_most(d) {
             const box = make(d.name, d.t, d.lk);
             const band = Kit.only(Board.all(box.contentItem, o => o.visible && o.warn === true && o.pieces !== undefined));
@@ -163,7 +190,7 @@ Item {
         function test_a_cut_name_keeps_its_least_and_its_end_data() {
             return test_compares_widest_picks_stay_in_the_body_data();
         }
-        // T24 re-review 2: a cut name loses its middle and keeps the least a name keeps; only then is its service's mark
+        // A cut name loses its middle and keeps the least a name keeps; only then is its service's mark
         // cut too, and readers hear both whole.
         function test_a_cut_name_keeps_its_least_and_its_end(d) {
             const box = make(d.name, d.t, d.lk);
@@ -186,7 +213,7 @@ Item {
                     ["en", "fr", "ar"].forEach(t => all.push({ tag: size + " " + name + " " + t, size, name, t }));
             return all;
         }
-        // T24 re-review 3: at the keyboard's smallest and largest sizes a mark is capped only once its name is at its
+        // At the keyboard's smallest and largest sizes a mark is capped only once its name is at its
         // least, so a whole mark keeps every letter and only a pick past its room is shortened.
         function test_a_whole_mark_keeps_every_letter_at_other_sizes(d) {
             const box = make(d.name, d.t, null, null, d.size);
@@ -212,7 +239,7 @@ Item {
                 ["en", "fr", "ar"].forEach(t => all.push({ tag: tag + " " + t, lk: f.lk, t }));
             return all;
         }
-        // T24 re-review 2: a short last page whose picks fit at their own widths never pairs them, so nothing is cut.
+        // A short last page whose picks fit at their own widths never pairs them, so nothing is cut.
         function test_a_short_page_keeps_every_name_whole(d) {
             const box = make("compareShort", d.t, d.lk);
             keeps(box);
@@ -223,12 +250,13 @@ Item {
         function test_a_page_at_the_pairing_edge_keeps_every_name_whole_data() {
             return test_a_short_page_keeps_every_name_whole_data();
         }
-        // T24 re-review 3, note 3: three picks too wide to share a row take a full page's rows paired, so they do not
+        // Three picks too wide to share a row take a full page's rows paired, so they do not
         // pair and every name shows whole.
         function test_a_page_at_the_pairing_edge_keeps_every_name_whole(d) {
             const box = make("compareEdge", d.t, d.lk);
             const p = page(box);
-            const flow = Kit.only(Board.all(p.body, o => o.visible && o.flow !== undefined));
+            // The picks' Flow, not the set texts' group above the read box.
+            const flow = Kit.only(Board.all(p.body, o => o.visible && o.flow !== undefined && o.Accessible.role !== Accessible.Grouping));
             compare(p.rows(flow.children), Math.ceil(box.per / p.across), "a full page's rows, paired");
             verify(!p.pair, "its picks do not pair");
             keeps(box);
@@ -238,7 +266,7 @@ Item {
         function test_compare_fits_at_the_fewest_rows_data() {
             return test_a_short_page_keeps_every_name_whole_data();
         }
-        // T24 re-review 2: at the fewest rows a page may show, Compare's page is at least a list's height and grows to
+        // At the fewest rows a page may show, Compare's page is at least a list's height and grows to
         // hold its set text and picks, so no text is cut or drawn past the panel.
         function test_compare_fits_at_the_fewest_rows(d) {
             const box = make("compareFew", d.t, d.lk, Panel.fewest);

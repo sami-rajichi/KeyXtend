@@ -71,6 +71,7 @@ fn plan(set: &str, models: Vec<Entrant>) -> Plan {
     Plan {
         lang: "en".into(),
         set: Redacted::new(set.to_owned()),
+        text: 0,
         entrants: models,
         clouds: Vec::new(),
         day: Date::new(2026, 11, 14).unwrap(),
@@ -228,4 +229,27 @@ fn one_models_fault_does_not_stop_the_others() {
         .map(|l| l.name.expose().clone())
         .collect();
     assert_eq!(names, ["Model 2"]);
+}
+
+#[test]
+fn the_kept_numbers_name_their_texts_place() {
+    let mut compare = Compare::default();
+    let plan = Plan {
+        text: 3,
+        ..plan(SET, vec![entrant(1, false)])
+    };
+    let acts = compare.start(plan, &settings());
+    let [Act::Open { take, .. }] = acts[..] else {
+        panic!("no open: {acts:?}");
+    };
+    compare.note(take, SpeechNote::Heard);
+    compare.stop();
+    compare.note(take, done(0, 0));
+    compare.note(take, piece(SET));
+    let last = compare.note(take, done(900, 800));
+    let saved = last.iter().find_map(|a| match a {
+        Act::Save(board) => Some(board.text),
+        _ => None,
+    });
+    assert_eq!(saved, Some(3));
 }

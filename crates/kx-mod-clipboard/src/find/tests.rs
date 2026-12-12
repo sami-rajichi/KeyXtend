@@ -52,6 +52,14 @@ fn arabic_finds_past_the_alef_forms_harakat_and_tatweel() {
 }
 
 #[test]
+fn arabic_indic_digits_and_plain_digits_find_each_other() {
+    assert!(finds("2026", "الموعد ٢٠٢٦"));
+    assert!(finds("٢٠٢٦", "the 2026 plan"));
+    assert!(finds("2026", "۲۰۲۶"));
+    assert!(!finds("2027", "٢٠٢٦"));
+}
+
+#[test]
 fn a_joiner_in_the_query_or_the_copy_does_not_stop_a_match_and_the_copy_keeps_it() {
     // Persian "the books", written with ZWNJ before its plural ending, and the same word typed without it.
     let (joined, plain) = ("کتاب\u{200c}ها", "کتابها");

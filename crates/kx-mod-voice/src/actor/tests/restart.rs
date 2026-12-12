@@ -9,7 +9,7 @@ use std::path::Path;
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    CloudButton, CloudSheet, LayoutChanged, LayoutId, ModelRow, ModelSide, ModelState, ModelsSheet,
+    CloudButton, CloudSheet, LayoutChanged, LayoutId, ModelChip, ModelRow, ModelState, ModelsSheet,
     PanelButton, ServiceMark, ServiceName, ServiceSheet, VoiceClick, VoiceSheet, VoiceTab,
 };
 use kx_settings::{Files, Store};
@@ -78,6 +78,13 @@ fn used(rig: &Rig) -> Option<String> {
     row.map(|r| r.name.expose().clone())
 }
 
+/// The name of the cloud model the Models page shows in use, as a local row may share its name.
+fn cloud_in_use(rig: &Rig) -> Option<String> {
+    let rows = models(rig).rows;
+    let row = rows.iter().find(|r| r.used && r.cloud.is_some());
+    row.map(|r| r.name.expose().clone())
+}
+
 /// The Cloud page as last drawn.
 fn cloud(rig: &Rig) -> CloudSheet {
     match sheet(rig) {
@@ -123,22 +130,32 @@ fn groq_everywhere(rig: &mut Rig) -> Vec<String> {
     confirm(rig, &named("Groq"));
     let pick = |rig: &mut Rig, lang| {
         open(rig, lang, VoiceTab::Models);
-        rig.act(VoiceClick::Side(ModelSide::Cloud));
+        assert!(show(rig, &named("Groq")), "Groq's chip");
         rig.act(VoiceClick::Row(0));
         rig.act(VoiceClick::Button(PanelButton::Use));
-        used(rig).expect("a cloud model in use")
+        cloud_in_use(rig).expect("a cloud model in use")
     };
     (0..LANGS.len()).map(|lang| pick(rig, lang)).collect()
 }
 
-/// The cloud model each language uses, as its Models page's Cloud side shows.
+/// The model each language uses, as its Models page opens on it: a cloud pick under its service's chip.
 fn cloud_used(rig: &mut Rig) -> Vec<Option<String>> {
-    let show = |rig: &mut Rig, lang| {
+    let shown = |rig: &mut Rig, lang| {
         open(rig, lang, VoiceTab::Models);
-        rig.act(VoiceClick::Side(ModelSide::Cloud));
-        used(rig)
+        cloud_in_use(rig)
     };
-    (0..LANGS.len()).map(|lang| show(rig, lang)).collect()
+    (0..LANGS.len()).map(|lang| shown(rig, lang)).collect()
+}
+
+/// Chooses service `name`'s chip on the Models page; false when it has none, as a service Off.
+fn show(rig: &mut Rig, name: &ServiceName) -> bool {
+    let chip = ModelChip::Service(name.clone());
+    let at = models(rig).find.chips.iter().position(|c| *c == chip);
+    let Some(at) = at.and_then(|at| u8::try_from(at).ok()) else {
+        return false;
+    };
+    rig.act(VoiceClick::Chip(at));
+    true
 }
 
 /// A service by its own name.

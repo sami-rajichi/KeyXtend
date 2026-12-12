@@ -14,7 +14,7 @@ use kx_module_api::ports::{FileFact, PanelNote, Pasted};
 use super::Actor;
 use crate::insert::{Insert, Sorted, files_of, sort};
 use crate::media::{Look, Why};
-pub(super) use dib::wants_dib;
+pub(super) use dib::{add_made, alone, wants_dib};
 use step::Run;
 
 /// Where an insert is.
@@ -84,9 +84,13 @@ impl Pasting {
 
 impl Actor {
     /// Starts inserting `ids` in tick order once their files are looked at; one under way, or a lent paste, goes on
-    /// alone.
+    /// alone, but a put-back waiting only for its DIB first goes back as its PNG alone.
     pub(super) fn insert(&mut self, ids: Vec<u64>) {
-        if !matches!(self.paste.state, Paste::Idle) || !self.lent.idle() {
+        let idle = matches!(self.paste.state, Paste::Idle);
+        if idle {
+            self.end_dib_wait();
+        }
+        if !idle || !self.lent.idle() {
             return;
         }
         self.redraw |= self.note.take().is_some();

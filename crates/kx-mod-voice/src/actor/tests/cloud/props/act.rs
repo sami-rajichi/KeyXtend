@@ -243,7 +243,7 @@ impl Seen {
         self.cue();
         let opened = self.rig.fake.speech.runs().len();
         let text = Redacted::new(SET_TEXT.into());
-        self.rig.act(VoiceClick::Compare(text));
+        self.rig.act(VoiceClick::Compare { set: text, at: 0 });
         let now = self.rig.fake.speech.runs().len();
         self.compare.extend(opened..now);
     }

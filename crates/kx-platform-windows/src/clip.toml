@@ -10,6 +10,11 @@ skip_zero = ["CanIncludeInClipboardHistory"]
 marker = "CanIncludeInClipboardHistory"
 # Also set to 0 on every write of ours, so Windows never syncs it to the user's other devices.
 cloud_off = "CanUploadToCloudClipboard"
+# The KeyXtend-only format every hidden write of ours carries, holding this run's token, so our watch tells our own
+# copy from another app's marked one (ADR-0073); a kept write carries none.
+own = "KeyXtend.OwnCopy"
+# The token's length in bytes, read from the system's random source once per run.
+own_bytes = 16
 
 # The registered formats we keep and set again.
 html = "HTML Format"

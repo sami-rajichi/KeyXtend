@@ -71,33 +71,33 @@ use crate::flow::Ready;
 
 #[test]
 fn the_default_in_the_folder_serves_with_its_own_code() {
-    let parakeet = row("parakeet-v3-q8");
-    let mut folder = scanned(&[("renamed.gguf", parakeet.bytes)]);
-    folder.printed(&at("renamed.gguf"), parakeet.bytes, Ok(parakeet.print));
+    let default = first("fr");
+    let mut folder = scanned(&[("renamed.gguf", default.bytes)]);
+    folder.printed(&at("renamed.gguf"), default.bytes, Ok(default.print));
     let ready = supplied(&folder, &settings(&[]), &[], &Checks::default(), "fr").unwrap();
     assert_eq!(
         ready.model.file.expose(),
         &Path::new(&dir()).join("renamed.gguf")
     );
-    assert_eq!(ready.model.lang, parakeet.code("fr").unwrap());
-    assert_eq!(ready.model.cpu_mb, parakeet.cpu_mb);
+    assert_eq!(ready.model.lang, default.code("fr").unwrap());
+    assert_eq!(ready.model.cpu_mb, default.cpu_mb);
     assert_eq!(
         (ready.name.expose().as_str(), ready.print),
-        (parakeet.id.as_str(), parakeet.print)
+        (default.id.as_str(), default.print)
     );
     assert_eq!(
         ready.short.expose(),
-        &parakeet.short,
+        &default.short,
         "its row's, not the file's"
     );
-    assert_eq!((ready.bytes, ready.card), (parakeet.bytes, None));
+    assert_eq!((ready.bytes, ready.card), (default.bytes, None));
 }
 
 #[test]
 fn a_missing_file_or_folder_asks_for_its_download() {
-    let parakeet = row("parakeet-v3-q8");
+    let default = first("en");
     let missing = Err(Lack::Missing {
-        bytes: parakeet.bytes,
+        bytes: default.bytes,
     });
     let empty = scanned(&[]);
     assert_eq!(
@@ -127,9 +127,9 @@ fn a_language_no_model_knows_has_none() {
 
 #[test]
 fn a_model_too_big_for_this_pc_does_not_fit() {
-    let parakeet = row("parakeet-v3-q8");
-    let folder = scanned(&[(&parakeet.file, parakeet.bytes)]);
-    let small_pc = devices(parakeet.cpu_mb, 0);
+    let default = first("en");
+    let folder = scanned(&[(&default.file, default.bytes)]);
+    let small_pc = devices(default.cpu_mb, 0);
     let got = supplied(&folder, &settings(&[]), &small_pc, &Checks::default(), "en");
     assert_eq!(got, Err(Lack::NoFit));
 }
@@ -174,19 +174,19 @@ fn a_picked_file_whose_facts_or_fingerprint_cannot_be_read_is_a_stranger() {
 
 #[test]
 fn a_picked_file_that_is_gone_takes_the_default() {
-    let parakeet = row("parakeet-v3-q8");
-    let folder = scanned(&[(&parakeet.file, parakeet.bytes)]);
+    let default = first("fr");
+    let folder = scanned(&[(&default.file, default.bytes)]);
     let picked = settings(&[("fr", "gone.gguf")]);
     let ready = supplied(&folder, &picked, &[], &Checks::default(), "fr").unwrap();
-    assert_eq!(ready.name.expose(), &parakeet.id);
+    assert_eq!(ready.name.expose(), &default.id);
 }
 
 #[test]
 fn automatic_runs_on_a_card_once_its_check_passed_and_it_has_room() {
-    let parakeet = row("parakeet-v3-q8");
-    let unread = scanned(&[(&parakeet.file, parakeet.bytes)]);
+    let default = first("en");
+    let unread = scanned(&[(&default.file, default.bytes)]);
     let mut folder = unread.clone();
-    folder.printed(&at(&parakeet.file), parakeet.bytes, Ok(parakeet.print));
+    folder.printed(&at(&default.file), default.bytes, Ok(default.print));
     let s = settings(&[]);
     let pc = devices(32_768, 8_000);
     assert_eq!(
@@ -198,7 +198,7 @@ fn automatic_runs_on_a_card_once_its_check_passed_and_it_has_room() {
     let passed = Checked {
         card: card(),
         driver: "1.0".into(),
-        model: parakeet.print,
+        model: default.print,
         lang: Some("en".into()),
         verdict: Verdict::Passed {
             gain: Hundredths(900),
@@ -210,13 +210,13 @@ fn automatic_runs_on_a_card_once_its_check_passed_and_it_has_room() {
         .unwrap()
         .card
         .unwrap();
-    assert_eq!((used.id, used.need_mb), (card(), parakeet.card_mb));
+    assert_eq!((used.id, used.need_mb), (card(), default.card_mb));
     let ready = supplied(&unread, &s, &pc, &checks, "en").unwrap();
     assert_eq!(
         ready.card, None,
         "a file not read yet runs on the processor"
     );
-    let crowded = devices(32_768, parakeet.card_mb);
+    let crowded = devices(32_768, default.card_mb);
     assert_eq!(
         supplied(&folder, &s, &crowded, &checks, "en").unwrap().card,
         None

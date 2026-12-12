@@ -31,13 +31,13 @@ fn a_model_that_breaks_a_rule_is_refused_by_its_id() {
     let gpt = |why| Some(("gpt-transcribe".to_owned(), why));
     let quoted = "\"gpt-transcribe\"";
     assert_eq!(
-        model_err(OPENAI, quoted, "\"a//b\""),
+        model_err(TWO_MODELS, quoted, "\"a//b\""),
         Some(("a//b".into(), M::Id))
     );
     let twice = Some(("whisper-1".to_owned(), M::Twice));
-    assert_eq!(model_err(OPENAI, quoted, "\"whisper-1\""), twice);
+    assert_eq!(model_err(TWO_MODELS, quoted, "\"whisper-1\""), twice);
     assert_eq!(
-        model_err(OPENAI, "\"GPT Transcribe\"", "\"\""),
+        model_err(TWO_MODELS, "\"GPT Transcribe\"", "\"\""),
         gpt(M::Name)
     );
     let langs = "langs = { ar = \"ar\", en = \"en\", fr = \"fr\" }";
@@ -48,15 +48,11 @@ fn a_model_that_breaks_a_rule_is_refused_by_its_id() {
         "{ ar = \"a r\" }",
     ] {
         let to = format!("langs = {bad}");
-        assert_eq!(model_err(OPENAI, langs, &to), gpt(M::Langs), "{bad}");
+        assert_eq!(model_err(TWO_MODELS, langs, &to), gpt(M::Langs), "{bad}");
     }
-    let own = "form = { lang = \"languages\", list = true }";
-    let odd = own.replace("\"languages\"", "\"a b\"");
-    assert_eq!(model_err(OPENAI, own, &odd), gpt(M::Form));
-    assert_eq!(
-        model_err(OPENAI, own, &format!("{own}\nkeeps = true")),
-        gpt(M::Keeps)
-    );
+    let named = "\"GPT Transcribe\"";
+    let kept = format!("{named}\nkeeps = true");
+    assert_eq!(model_err(TWO_MODELS, named, &kept), gpt(M::Keeps));
 }
 
 #[test]
@@ -85,13 +81,16 @@ fn a_model_takes_a_named_language_set_that_must_exist() {
 }
 
 #[test]
-fn a_models_own_form_that_asks_for_timings_says_so() {
-    let own = "form = { lang = \"languages\", list = true }";
-    let timed = "form = { lang = \"languages\", list = true, fixed = [{ name = \"timestamp_granularities\", value = \"word\" }] }";
-    let err = model_err(OPENAI, own, timed);
-    assert_eq!(err, Some(("gpt-transcribe".into(), M::Reply)));
-    let said = err.map(|(_, why)| why.to_string()).unwrap_or_default();
-    assert!(said.contains("timings"), "{said}");
+fn a_models_own_form_or_unnamed_line_is_a_field_the_table_does_not_know() {
+    let named = "name = \"GPT Transcribe\"";
+    for extra in [
+        "form = { lang = \"languages\", list = true }",
+        "unnamed = true",
+    ] {
+        let rows = edits_text(TWO_MODELS, &[(named, &format!("{named}\n{extra}"))]);
+        let refused = parse(&format!("{TEXT}{rows}"));
+        assert!(matches!(refused, Err(ServicesError::Parse(_))), "{extra}");
+    }
 }
 
 #[test]
@@ -103,19 +102,6 @@ fn groqs_least_billed_length_is_a_fact_the_validator_checks() {
     assert!(shipped().get("custom").unwrap().facts.bills.is_none());
     let upper = with_field(least, "id", &field_of(least, "id").to_uppercase());
     refused(least, &upper, "bills", F::Id);
-}
-
-#[test]
-fn a_model_on_a_shape_that_needs_a_name_or_takes_no_form_is_refused() {
-    let base = |why| Some(("base".to_owned(), why));
-    let shape = "shape = \"form\"";
-    let eleven = edits_text(DOMAIN, &[(shape, "shape = \"eleven\"")]);
-    assert_eq!(
-        model_err(DOMAIN, shape, "shape = \"eleven\""),
-        base(M::Unnamed)
-    );
-    let form = "\nform = { lang = \"language\", list = false }";
-    assert_eq!(model_err(&eleven, "\nunnamed = true", form), base(M::Form));
 }
 
 #[test]
@@ -169,7 +155,7 @@ fn a_fact_value_with_an_odd_or_twice_given_name_or_day_is_refused() {
 #[test]
 fn a_model_refusal_names_its_rule_in_plain_words() {
     let err =
-        model_err(OPENAI, "\"GPT Transcribe\"", "\"\"").map(|(id, why)| format!("{id}: {why}"));
+        model_err(TWO_MODELS, "\"GPT Transcribe\"", "\"\"").map(|(id, why)| format!("{id}: {why}"));
     let want = "gpt-transcribe: its name is empty or holds a hidden mark";
     assert_eq!(err.as_deref(), Some(want));
 }

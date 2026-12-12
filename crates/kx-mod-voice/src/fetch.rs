@@ -1,14 +1,19 @@
 //! Downloads (design "The models folder and downloads", ADR-0043 decision 8): one at a time, as the `fetch` job takes
 //! them, each on its row with progress, Pause and Cancel. Room on the drive is checked first; a fault becomes the
-//! note the panel shows. Pure: the actor starts the run and hands its notes in.
+//! note the panel shows; a left file's part is stale. Pure: the actor starts the run and hands its notes in.
+
+use std::path::{Path, PathBuf};
 
 use kx_module_api::ports::{
-    BarHint, Drive, FetchAsk, FetchButton, FetchNote, FetchState, ModelError,
+    BarHint, Drive, FetchAsk, FetchButton, FetchNote, FetchState, FolderScan, ModelError, PART_EXT,
 };
 
 use crate::VoiceSettings;
 use crate::folder::Folder;
-use crate::models::Row;
+use crate::models::{Row, table};
+
+/// The mark before a file's extension, which `PART_EXT` starts with.
+const DOT: char = '.';
 
 /// What a download's note did.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -131,6 +136,32 @@ pub fn hint(error: ModelError) -> Option<BarHint> {
         }
         E::Cancelled => return None,
     })
+}
+
+/// The extension a folder scan asks for to list part files: `PART_EXT` without its dot.
+#[must_use]
+pub fn part_ext() -> String {
+    PART_EXT.strip_prefix(DOT).unwrap_or(PART_EXT).to_owned()
+}
+
+/// The part files in `scan` of `dir` of a file the table lists as left, in any case, as their downloads can never
+/// finish; any other part file, such as a browser's, stays.
+#[must_use]
+pub fn stale_parts(dir: &Path, scan: &FolderScan) -> Vec<PathBuf> {
+    let Ok(table) = table() else {
+        return Vec::new();
+    };
+    let left = |file: &str| table.left().iter().any(|l| l.eq_ignore_ascii_case(file));
+    let stale = |name: &&String| part_of(name).is_some_and(left);
+    let names = scan.files.iter().map(|f| f.name.expose());
+    names.filter(stale).map(|name| dir.join(name)).collect()
+}
+
+/// `name` without `PART_EXT` at its end, in any case; `None` when it has none.
+fn part_of(name: &str) -> Option<&str> {
+    let cut = name.len().checked_sub(PART_EXT.len())?;
+    let (file, ext) = (name.get(..cut)?, name.get(cut..)?);
+    ext.eq_ignore_ascii_case(PART_EXT).then_some(file)
 }
 
 #[cfg(test)]

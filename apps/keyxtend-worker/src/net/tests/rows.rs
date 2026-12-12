@@ -1,6 +1,6 @@
-//! The upload form in each variant its rows take, with made-up models and fields at one example address: a list field
-//! and a region code, a paywall, no model, a keep-nothing field on and off. Each sends its fields in order with the key
-//! in its header, and `replies` reads each service's faults from its fixtures; kx-mod-voice pins the rows themselves.
+//! The upload form in each variant its rows take, with made-up models and fields at one example address: a paywall, a
+//! region code, a keep-nothing field on and off. Each sends its fields in order with the key in its header, and
+//! `replies` reads each service's faults from its fixtures; kx-mod-voice pins the rows themselves.
 
 mod replies;
 
@@ -21,16 +21,15 @@ const ADDRESS: &str = "https://stt.example.com/v1/audio/transcriptions";
 const WAV: &[u8] = b"RIFF-and-samples";
 /// What the rows' text fixtures say.
 const SAID: &str = "Bonjour tout le monde.";
-/// `OpenAI`'s error code for a country or region it does not serve [O5].
-const REGION: &str = "unsupported_country_region_territory";
+/// A made-up error code for a country or region a row does not serve.
+const REGION: &str = "region_not_served";
 
-/// A form row's parameters: the service it stands for, its language field, list flag, fixed fields, paywall, region
-/// code and key-reply paths.
+/// A form row's parameters: the service it stands for, its language field, fixed fields, paywall, region code and
+/// key-reply paths; `form`'s own tests send a list language.
 #[derive(Clone, Copy)]
 struct Row {
     name: &'static str,
     lang: &'static str,
-    list: bool,
     fixed: &'static [(&'static str, &'static str)],
     paywall: bool,
     region: Option<&'static str>,
@@ -42,7 +41,6 @@ const fn plain(name: &'static str) -> Row {
     Row {
         name,
         lang: "language",
-        list: false,
         fixed: &[],
         paywall: false,
         region: None,
@@ -55,24 +53,11 @@ const ZDR: (&str, &str) = ("keep", r#"{"none":true}"#);
 
 /// Groq [G1].
 const GROQ: Row = plain("groq");
-/// `OpenAI`'s variant: a made-up list field in place of `language` [O2], and a country refusal with its code [O5].
-const OPENAI: Row = Row {
-    lang: "langs",
-    list: true,
+/// A made-up row that reads a country refusal by its code.
+const REGIONAL: Row = Row {
     region: Some(REGION),
-    ..plain("openai")
+    ..plain("regional")
 };
-/// Mistral: multipart is the working reading of its guide [M1].
-const MISTRAL: Row = plain("mistral");
-/// Together: its 403 is a plan limit or a missing payment method [T5].
-const TOGETHER: Row = Row {
-    paywall: true,
-    ..plain("together")
-};
-/// Lemonfox [L2].
-const LEMONFOX: Row = plain("lemonfox");
-/// `DeepInfra` [D3].
-const DEEPINFRA: Row = plain("deepinfra");
 /// `OpenRouter`'s key-reply fields, either of which marks a management key that cannot transcribe.
 pub(super) const ROUTER_ADMIN: [&str; 2] = ["data.is_management_key", "data.is_provisioning_key"];
 /// `OpenRouter` with its keep-nothing switch on: its 403 is a key's spending cap [R2][R7].
@@ -99,7 +84,7 @@ impl Row {
         });
         let form = NetForm {
             lang: Cow::Borrowed(self.lang),
-            list: self.list,
+            list: false,
             fixed: fixed.collect(),
             paywall: self.paywall,
             region: self.region.map(Cow::Borrowed),
@@ -117,14 +102,9 @@ struct Case {
     parts: &'static [(&'static str, &'static str)],
 }
 
-/// Each row with a made-up model; Lemonfox names none and wants an English name [L2], a Custom row a typed id.
-const CASES: [Case; 9] = [
+/// Each row with a made-up model, a Custom row a typed id.
+const CASES: [Case; 4] = [
     case(GROQ, Some("model-large-v3-turbo"), "fr", &[]),
-    case(OPENAI, Some("transcribe"), "fr", &[]),
-    case(MISTRAL, Some("model-mini-transcribe-3-0"), "ar", &[]),
-    case(TOGETHER, Some("vendor/model-large-v3"), "en", &[]),
-    case(LEMONFOX, None, "french", &[]),
-    case(DEEPINFRA, Some(VENDOR_MODEL), "fr", &[]),
     case(ROUTER, Some(VENDOR_MODEL), "fr", &[ZDR]),
     case(ROUTER_OPEN, Some(VENDOR_MODEL), "fr", &[]),
     case(CUSTOM, Some("my-own-model"), "fr", &[]),
@@ -150,11 +130,7 @@ const fn case(
 impl Case {
     /// The parts the request holds, in order: the model, the language, the fixed fields, JSON asked, the sound.
     fn want(&self) -> Vec<(String, Vec<u8>)> {
-        let lang = if self.row.list {
-            format!("{}[]", self.row.lang)
-        } else {
-            self.row.lang.to_owned()
-        };
+        let lang = self.row.lang.to_owned();
         let model = self
             .model
             .map(|m| ("model".to_owned(), m.as_bytes().to_vec()));

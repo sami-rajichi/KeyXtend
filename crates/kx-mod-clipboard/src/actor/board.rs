@@ -1,7 +1,8 @@
 //! What the clipboard holds, as the watch and our own writes told it, so Paste at once puts an entry back whole but
-//! never a skipped app's or a marked copy (owner, 2026-11-17, ADR-0048), nor one that left the history or a take read,
-//! for which it leaves the clipboard empty (owner's check, 2026-11-21). A copy made before the start is unknown, our
-//! writes' echoes keep the board, and a presence marker is checked live at the read.
+//! never a skipped app's or a foreign marked copy (owner, 2026-11-17, ADR-0048), nor one that left the history or a
+//! take read, for which it leaves the clipboard empty (owner's check, 2026-11-21); our own hidden copy comes back
+//! (ADR-0073). A copy made before the start is unknown, our writes' echoes keep the board, and a presence marker is
+//! checked live at the read.
 
 use std::mem;
 
@@ -9,7 +10,7 @@ use kx_module_api::ports::{ClipError, ClipNote, ClipPart};
 use kx_module_api::{Redacted, Secret};
 
 use super::Actor;
-use super::paste::wants_dib;
+use super::lend::DibWait;
 use super::take::wipe;
 use crate::entry::text_of;
 
@@ -27,23 +28,29 @@ pub(super) enum Held {
     Gone,
 }
 
-/// What the clipboard holds, how many of our writes the watch has not told back yet, and whether it may hold a
-/// skipped app's or a marked copy.
+/// What the clipboard holds, how many of our writes the watch has not told back yet, whether it may hold a skipped
+/// app's or a marked copy, and whether our last write failed after it emptied the clipboard.
 #[derive(Debug, Default)]
 pub(super) struct Board {
     held: Held,
     echoes: u32,
     skipped: bool,
+    failed: bool,
 }
 
 impl Board {
     /// The watch told `note`, from a skipped app or unread when `skipped`; true for our own write's echo, which keeps
-    /// the board. Any other note drops the echoes still due, and a mark among them holds like a skipped app's note, as
-    /// number markers alone may mark a password; only another app's copy, a clear or our own write lets either go.
+    /// the board, while any other note drops the echoes still due. A foreign mark holds like a skipped app's note, as
+    /// number markers alone may mark a password, until another app's copy, a clear or our own write; our own hidden
+    /// copy that is no echo, such as voice's Copy, holds `Other`, whose text may come back (ADR-0073).
     pub(super) fn heard(&mut self, note: &ClipNote, skipped: bool) -> bool {
         let cleared = matches!(note, ClipNote::Cleared { .. });
         let marked = matches!(note, ClipNote::Marked { .. });
-        if marked && self.echoes > 0 && !skipped {
+        let ours = matches!(note, ClipNote::Ours);
+        if mem::take(&mut self.failed) && (ours || cleared) && !skipped {
+            return true;
+        }
+        if (marked || ours) && self.echoes > 0 && !skipped {
             self.echoes -= 1;
             return true;
         }
@@ -75,29 +82,47 @@ impl Board {
         (self.held, self.skipped) = (held, false);
         self.echoes = self.echoes.saturating_add(1);
     }
+
+    /// Our write failed with `Io`, after it emptied the clipboard, so its note is sure to come, ours or a clear; the
+    /// next such note is our echo once, apart from the echoes counted, and any other next note ends that (ADR-0073).
+    pub(super) const fn failed(&mut self) {
+        self.failed = true;
+    }
 }
 
-/// What to write back after a paste, and what the board then holds.
+/// What to write back after a paste, what the board then holds, and the DIB its PNG alone still waits for.
 #[derive(Debug)]
 pub(super) struct Back {
     pub(super) parts: Vec<ClipPart>,
     pub(super) held: Held,
+    pub(super) dib: Option<DibWait>,
+}
+
+impl Back {
+    /// `parts` to write back, the board then holding `held`, with no DIB asked yet.
+    const fn new(parts: Vec<ClipPart>, held: Held) -> Self {
+        Self {
+            parts,
+            held,
+            dib: None,
+        }
+    }
 }
 
 /// What a kept entry on the board gives back.
 enum Found {
-    /// All its stored parts.
+    /// All its stored parts; a PNG alone gets its DIB from the lend.
     Whole(Vec<ClipPart>),
     /// The clipboard's text differs, so the entry is no longer there.
     Moved,
-    /// It may still be there but cannot come back whole, so nothing goes back.
+    /// The store cannot read it, so nothing goes back.
     Partial,
 }
 
 impl Actor {
     /// What to put back after a paste: the entry on the board, whole; else the clipboard's unmarked text alone; or
     /// nothing for an empty clipboard or a text that left the history or a take read. `None` for a skipped app's or a
-    /// marked copy, an unreadable clipboard, an entry that cannot come back whole, or no text the history can name, as
+    /// foreign marked copy, an unreadable clipboard, an entry the store cannot read, or no text the history can name, as
     /// it may be a picture.
     pub(super) fn previous(&mut self) -> Option<Back> {
         if self.board.skipped {
@@ -110,7 +135,7 @@ impl Actor {
         let held = self.board.held;
         if let Held::Entry(id) = held {
             match self.whole(id, text.as_ref()) {
-                Found::Whole(parts) => return Some(Back { parts, held }),
+                Found::Whole(parts) => return Some(Back::new(parts, held)),
                 Found::Partial => {
                     tracing::info!(
                         "the entry on the clipboard cannot come back whole, so the text is typed"
@@ -133,7 +158,7 @@ impl Actor {
             (None, Held::Empty) => (Vec::new(), held),
             (None, _) => return None,
         };
-        Some(Back { parts, held })
+        Some(Back::new(parts, held))
     }
 
     /// The clipboard's text once the live check finds no private marker on it; a marked, long or unreadable one is
@@ -154,19 +179,18 @@ impl Actor {
         read
     }
 
-    /// Entry `id` as the clipboard holds it: whole when the text agrees, or neither has text, and a picture needs no
-    /// DIB made; moved when the text differs; partial otherwise, a store that cannot read it included.
+    /// Entry `id` as the clipboard holds it: whole when the text agrees, or neither has text; moved when the text
+    /// differs; partial when the store cannot read it.
     fn whole(&self, id: u64, text: Option<&Secret>) -> Found {
         let stored = self.history.get(id).map(|e| self.store.parts(e));
         let Some(Ok(Some(parts))) = stored else {
             return Found::Partial;
         };
-        let same = text_of(&parts) == text.map(|t| t.expose().as_str());
-        if same && !wants_dib(&parts) {
+        if text_of(&parts) == text.map(|t| t.expose().as_str()) {
             return Found::Whole(parts);
         }
         wipe(parts);
-        if same { Found::Partial } else { Found::Moved }
+        Found::Moved
     }
 }
 

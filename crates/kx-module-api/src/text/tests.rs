@@ -1,5 +1,5 @@
-//! The neutral fold for search: capitals, accents, harakat, tatweel and the alef forms match in any language; the
-//! wiped fold agrees with it, and a run of blanks reads as one space.
+//! The neutral fold for search: capitals, accents, harakat, tatweel, the alef forms and Arabic-Indic digits match in
+//! any language; the wiped fold agrees with it, and a run of blanks reads as one space.
 
 use super::*;
 use crate::Zeroizing;
@@ -53,6 +53,14 @@ fn prediction_keeps_joiners_where_the_packs_keep_them_and_drops_them_elsewhere()
     for iso in ["en", "fr", "de"] {
         assert_eq!(fold(BOOKS, Casing::of(iso)), "کتابها", "{iso}");
     }
+}
+
+#[test]
+fn digits_typed_in_either_arabic_indic_set_find_plain_digits() {
+    assert!(finds("Qwen3-ASR 0.6B", "٠.٦"), "Arabic-Indic");
+    assert!(finds("Whisper Large v3", "V۳"), "Extended Arabic-Indic");
+    assert!(finds("نموذج ٣", "3") && finds("نموذج 3", "۳"), "both ways");
+    assert!(!finds("Whisper Large v3", "٤"));
 }
 
 #[test]

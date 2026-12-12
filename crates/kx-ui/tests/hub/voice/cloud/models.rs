@@ -1,20 +1,19 @@
-//! Cloud models and the bar through the hub: the Models page's Local | Cloud chips and band (edge 29), a cloud model's
-//! row with its service and mark or why it is Unavailable (edge 17), Compare's ticked cloud models and send warning,
-//! a cloud model's reason while Compare runs (carry 5), the bar's chip for a service or the model on this PC, and a
-//! cloud note's buttons (carry 4), with Open service under the line of a note the service's pages settle, a key on the
-//! key note's (final review m5).
+//! Cloud models and the bar through the hub: the Models page's band (edge 29), a cloud model's row with its service
+//! and mark or why it is Unavailable (edge 17), Compare's ticked cloud models and send warning, a cloud model's reason
+//! while Compare runs, the bar's chip for a service or the model on this PC, and a cloud note's buttons, with Open
+//! service under the line of a note the service's pages settle, a key on the key note's.
 
 use super::super::{button, buttons, english, heard, json, listening_bar, page, panel, panel_json};
 use super::{groq, marks, pairs};
 use crate::Rig;
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    BarButton, BarHint, BarMark, BarNote, CloudBand, CloudRow, CloudWhy, CompareCloud, CompareMic,
-    CompareRun, CompareSheet, DeviceLabel, DeviceName, LocalUse, ModelRow, ModelSide, ModelState,
+    BarButton, BarHint, BarMark, BarNote, CloudBand, CloudRow, CloudWhy, CompareMic, ComparePick,
+    CompareRun, CompareSheet, DeviceLabel, DeviceName, FindRow, LocalUse, ModelRow, ModelState,
     ModelsSheet, RunStep, ServiceMark, ServiceName, Unavailable, VoiceBar, VoiceSheet,
 };
 use kx_ui::i18n::keys::SERVICE_KEY_ICON;
-use kx_ui::voice_acts::{BAR, LOCAL, OPEN, SIDE};
+use kx_ui::voice_acts::{BAR, LOCAL, OPEN};
 use serde_json::{Value, json};
 
 /// A cloud model `name` of `service` standing at `mark`, maybe Unavailable.
@@ -35,8 +34,8 @@ fn cloud_model(name: &str, service: ServiceName, mark: ServiceMark, na: bool) ->
     }
 }
 
-/// The Models page's Cloud side with `rows` and `band`.
-fn cloud_side(rows: Vec<ModelRow>, band: CloudBand) -> VoiceSheet {
+/// The Models page under All with `rows` and the cloud band `band`.
+fn under_all(rows: Vec<ModelRow>, band: Option<CloudBand>) -> VoiceSheet {
     VoiceSheet::Models(ModelsSheet {
         rows,
         best: None,
@@ -44,8 +43,8 @@ fn cloud_side(rows: Vec<ModelRow>, band: CloudBand) -> VoiceSheet {
         slow: false,
         folder: None,
         offer: None,
-        side: ModelSide::Cloud,
-        band: Some(band),
+        band,
+        find: FindRow::default(),
     })
 }
 
@@ -55,7 +54,7 @@ fn one(b: &Value) -> Value {
 }
 
 #[test]
-fn the_cloud_side_lists_each_model_with_its_service_and_where_it_stands() {
+fn under_all_each_cloud_model_shows_its_service_and_where_it_stands_with_no_band() {
     let rig = Rig::new();
     let heard = heard(&rig);
     let router = ServiceName::Named("OpenRouter".to_owned());
@@ -64,22 +63,8 @@ fn the_cloud_side_lists_each_model_with_its_service_and_where_it_stands() {
         cloud_model("voxtral", router.clone(), ServiceMark::Ready, true),
         cloud_model("nemotron", router, ServiceMark::NeedsKey, false),
     ];
-    let p = panel_json(&rig, &heard, panel(cloud_side(rows, CloudBand::Listed)));
-    let sides = &p["sheet"]["sides"];
-    assert_eq!(
-        (sides["name"].as_str(), sides["shown"].as_str()),
-        (Some("Where the model runs"), Some("cloud"))
-    );
-    let chips = [
-        button(SIDE, "local", "Local", true, "plain"),
-        button(SIDE, "cloud", "Cloud", true, "plain"),
-    ];
-    assert_eq!(buttons(&sides["chips"]), chips, "edge 29");
-    let band = &p["sheet"]["band"];
-    let listed = "Models of the services you switched on; nothing leaves before Stop.";
-    assert_eq!(band["text"], listed);
-    let to = button(OPEN, "cloud", "Cloud services", true, "plain");
-    assert_eq!(buttons(&one(&band["button"])), [to]);
+    let p = panel_json(&rig, &heard, panel(under_all(rows, None)));
+    assert!(p["sheet"]["band"].is_null(), "a service is on");
     let rows = p["sheet"]["rows"].as_array().cloned().unwrap_or_default();
     assert_eq!(rows[0]["line"], "In the cloud, with your key");
     assert_eq!(
@@ -103,8 +88,10 @@ fn each_band_says_where_cloud_stands() {
         (CloudBand::Off, off),
         (CloudBand::NoneOn, "No cloud service is switched on yet."),
     ] {
-        let p = panel_json(&rig, &heard, panel(cloud_side(Vec::new(), band)));
+        let p = panel_json(&rig, &heard, panel(under_all(Vec::new(), Some(band))));
         assert_eq!(p["sheet"]["band"]["text"], text);
+        let to = button(OPEN, "cloud", "Cloud services", true, "plain");
+        assert_eq!(buttons(&one(&p["sheet"]["band"]["button"])), [to]);
     }
 }
 
@@ -112,17 +99,20 @@ fn each_band_says_where_cloud_stands() {
 fn compare_lists_its_cloud_models_and_warns_where_the_voice_goes_before_start() {
     let rig = Rig::new();
     let heard = heard(&rig);
-    let pick = CompareCloud {
+    let pick = ComparePick {
         name: Redacted::new("Whisper Large v3 Turbo".to_owned()),
-        service: groq(),
+        service: Some(groq()),
         tick: true,
     };
     let sheet = VoiceSheet::Compare(CompareSheet::Ready {
         models: 2,
         device: DeviceLabel::Auto(DeviceName::Cpu),
         mic: CompareMic::Closed,
-        cloud: vec![pick],
+        picks: vec![pick],
+        find: Some(FindRow::default()),
         send: vec![groq(), ServiceName::Custom],
+        text: Some(0),
+        missing: false,
     });
     let p = panel_json(&rig, &heard, panel(sheet));
     let said = "Whisper Large v3 Turbo, Groq";

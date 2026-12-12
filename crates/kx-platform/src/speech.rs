@@ -165,7 +165,8 @@ impl<S: Spawner<VoiceFrames, Worker: Split<VoiceFrames>>> Speech for WorkerSpeec
 }
 
 /// The processor threads to ask for: `asked`, or the real cores for 0, never past them or the frames' top.
-fn threads(asked: u8, cores: usize) -> u8 {
+#[must_use]
+pub fn threads(asked: u8, cores: usize) -> u8 {
     let top = u8::try_from(cores).unwrap_or(u8::MAX);
     let real = top.clamp(1, *SpeechAsk::THREADS.end());
     match asked {

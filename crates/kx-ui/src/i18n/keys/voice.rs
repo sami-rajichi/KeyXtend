@@ -129,17 +129,35 @@ pub const VOICE_USE_DEVICE: &str = "voice.use-device";
 pub const VOICE_INTRO: &str = "voice.intro";
 /// Compare's instruction for a language with no set text.
 pub const VOICE_INTRO_FREE: &str = "voice.intro-free";
-/// Compare's set text, which the user reads aloud.
+/// Compare's first set text, which the user reads aloud; the next ones add `-2` and on.
 pub const VOICE_READ_TEXT: &str = "voice.read-text";
-/// Compare's models: `$count` and `$device`, plural by `$form`.
-pub const VOICE_READY: &str = "voice.ready";
+/// The first set text's kind title; the next ones add `-2` and on, as the texts do.
+pub const VOICE_READ_KIND: &str = "voice.read-kind";
+/// The name readers hear for Compare's list of set texts.
+pub const VOICE_READ_LIST: &str = "voice.read-list";
+/// Compare's line while a model on this PC that knows the list's language waits for its download.
+pub const VOICE_FETCH_FIRST: &str = "voice.fetch-first";
+/// Compare's count line: `$a` ticked of `$b` models, on `$device`.
+pub const VOICE_TICKED_OF: &str = "voice.ticked-of";
+/// The find row's search hint.
+pub const VOICE_SEARCH: &str = "voice.search";
+/// The find row's All chip.
+pub const VOICE_CHIP_ALL: &str = "voice.chip-all";
+/// The find row's This PC chip.
+pub const VOICE_CHIP_PC: &str = "voice.chip-pc";
+/// The find row chips' group name, which readers hear.
+pub const VOICE_FIND_CHIPS: &str = "voice.find-chips";
+/// No model for `$lang` holds the search `$text`.
+pub const VOICE_NO_MATCH: &str = "voice.no-match";
+/// No model for `$lang` under the chosen chip.
+pub const VOICE_NONE_HERE: &str = "voice.none-here";
 /// Compare's Start.
 pub const VOICE_START: &str = "voice.start";
 /// Compare while the user reads.
 pub const VOICE_RECORDING: &str = "voice.recording";
 /// Compare's step: `$at` of `$of`.
 pub const VOICE_STEP: &str = "voice.step";
-/// The results' columns: this, then `model`, `wrong`, `wait` or `memory`.
+/// The results' columns: this, then `model`, `wrong`, `wait`, `memory`, or the Summary's `texts`.
 pub const VOICE_COL: &str = "voice.col-";
 /// The results' columns, in order.
 pub const VOICE_COLS: [&str; 4] = ["model", "wrong", "wait", "memory"];
@@ -149,6 +167,12 @@ pub const VOICE_WRONG_OF: &str = "voice.wrong-of";
 pub const VOICE_KEPT: &str = "voice.kept";
 /// The results' header: `$date` and `$device`.
 pub const VOICE_RESULT_LINE: &str = "voice.result-line";
+/// The Summary's column of texts read, after `VOICE_COL`, which heads each name's line.
+pub const VOICE_TEXTS_COL: &str = "texts";
+/// A model's texts read: `$read` of `$all`.
+pub const VOICE_TEXTS_OF: &str = "voice.texts-of";
+/// The Summary with no text read in its language.
+pub const VOICE_SUMMARY_NONE: &str = "voice.summary-none";
 /// History's header: `$texts`.
 pub const VOICE_HISTORY_SUB: &str = "voice.history-sub";
 /// A History row's line: `$when`, `$lang` and `$model`.

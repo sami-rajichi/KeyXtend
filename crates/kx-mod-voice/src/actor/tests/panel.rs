@@ -9,9 +9,9 @@ use kx_module_api::ports::{
 };
 use kx_platform_fake::FileCall;
 
-use super::Msg;
 use super::rig::{Rig, dir};
 use super::taps::{held, release, waiting};
+use super::{Msg, cards};
 
 /// The note band of the panel told last.
 fn band(rig: &Rig) -> Option<BarHint> {
@@ -51,7 +51,10 @@ fn a_switch_the_panel_flips_is_written_and_followed() {
 
 #[test]
 fn download_on_the_bar_starts_the_languages_model_and_its_end_reads_the_folder() {
-    let mut rig = Rig::new();
+    let mut rig = Rig::build(|_, host| {
+        let pick = [("ar".to_owned(), cards::arabic().id.clone().into())];
+        host.put("picks", toml::Value::Table(pick.into_iter().collect()));
+    });
     let arabic = LayoutChanged {
         id: LayoutId::new(2),
         iso: "ar".into(),

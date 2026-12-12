@@ -32,7 +32,7 @@ fn product_lines() -> String {
     );
     let (apps, records, clip) = (names(&g6::APPS), g6rec::NAMES.join("|"), g8clip::CLIP);
     let (bench, staged, device) = (g22::BENCH, g22::STAGED, g22::DEVICE_FLAG);
-    let trap = g24::TRAP;
+    let (trap, model) = (g24::TRAP, g22::MODEL_FLAG);
     format!(
         "       {PROG} g2 <{NAME}> [--clicks N] [--seed S]
        {PROG} g3 <{NAME}>
@@ -47,6 +47,7 @@ fn product_lines() -> String {
        {PROG} g13 <{NAME}>
        {PROG} g22 <{NAME}|{bench}|{staged}>
        {PROG} g22 {NAME} [{device} <pick>]
+       {PROG} g22 {bench} {model} <row id|model file> [{device} <pick>]
        {PROG} g23 <{NAME}>
        {PROG} g24 <{NAME}|{trap}>
        {PROG} g26 <{NAME}>
@@ -75,7 +76,7 @@ g24 {trap} does only the trap part, in about a minute on one copy with its keybo
 fn voice_lines() -> String {
     let (bench, staged, build) = (g22::BENCH, g22::STAGED, g22::worker_build());
     let (app, device, voice) = (g22::app_build(), g22::DEVICE_FLAG, g22::voice_build());
-    let (cpu, auto) = (DevicePick::CPU, DevicePick::AUTO);
+    let (cpu, auto, model) = (DevicePick::CPU, DevicePick::AUTO, g22::MODEL_FLAG);
     format!(
         "g22 {NAME} starts the build with {app} beside the gate worker on a data folder it makes, so \
          close the product first; it dictates each shipped clip into target-window by clicks and prints numbers and \
@@ -86,6 +87,10 @@ g22 {NAME} with {DAILY} set in {LOCAL_FILE} then borrows each offered service's 
          folder and dictates the clips its model knows to every service with a key, which uses that account's allowance.
 g22 {bench} starts no screen and moves nothing: each language's default voice model reads its shipped clip through \
          the worker built with {build}, normal then weak, and it prints a table of numbers.
+g22 {bench} {model} with a models table row's id or a model file's full path runs that model alone on every clip, \
+         then on the clip repeated to a whole [voice] piece_s, on {cpu} or the card {device} names. It prints each \
+         clip's words wrong, wait, peak memory and card memory, then the cpu_mb and card_mb its rule gives; never the \
+         text.
 g22 {staged} starts no screen and moves nothing: it copies the worker cargo xtask stage wrote, checks edges 28, 29 \
          and 39 on it, then deletes every copy.
 g22 {NAME} and g22 {bench} pass the sound flag, so they run only from kx-gates built with {voice}, never the \

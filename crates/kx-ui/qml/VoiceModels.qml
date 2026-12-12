@@ -1,5 +1,6 @@
 // A model row (mock-up models()): one tick, the name over its size or why it does not fit, then its marks; a download
-// shows its progress under its line, with Pause or Resume and Cancel at its end.
+// shows its progress under its line, with Pause or Resume and Cancel at its end. Marks that leave its line too little
+// room move up beside its name.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -11,6 +12,7 @@ VoiceRow {
     tick: entry ? entry.tick : undefined
     name: entry ? entry.name : ""
     line: entry ? entry.line : ""
+    lift: !fetch
     under: VoiceProgress {
         visible: !!row.fetch
         width: parent ? parent.width : 0

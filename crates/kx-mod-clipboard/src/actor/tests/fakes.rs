@@ -22,11 +22,12 @@ pub(super) struct Fakes {
 }
 
 impl Fakes {
-    /// Fresh fakes at `T0`, on 31 October 2026 at 16:32 in Paris.
+    /// Fresh fakes at `T0`, on 31 October 2026 at 16:32 in Paris; the writer is of the clipboard's run.
     pub(super) fn new() -> Self {
+        let clip = FakeClipboard::new();
         Self {
-            clip: FakeClipboard::new(),
-            writer: FakeClipboardWriter::new(),
+            writer: clip.writer(),
+            clip,
             shelf: FakeShelf::new(),
             pics: FakePictures::new(),
             clock: FakeClock::new(T0),

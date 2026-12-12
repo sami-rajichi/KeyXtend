@@ -1,7 +1,7 @@
-// Compare's set text (mock-up compare()): what to do, the text to read aloud in a box, in its language's direction and
-// font, then how many models it runs on which device, or the recording's line while the user reads, then its cloud
-// models to tick, a page of them at a time with the pager beside; it takes a page of rows' height, so the panel keeps
-// its size, or its body's or pager's when too few rows to a page cannot hold them.
+// Compare's set text (mock-up findCompare()): what to do, the texts to pick from, the picked one to read aloud in a
+// box, in its language's direction and font, then the models to tick, this PC's then the cloud's, a page at a time
+// with the pager beside, or one line when the find row finds none; the footer holds the count and the ask to read. It
+// takes a page of rows' height, so the panel keeps its size, or its body's or pager's when they need more.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -19,6 +19,8 @@ Item {
     readonly property real side: pn.head_pad_px[3] * s
     readonly property real scale: host.ar ? lk.look.arabic_scale : 1
     readonly property var all: sheet.picks || []
+    // The line in place of the picks when the find row finds none.
+    readonly property string hole: sheet.find && sheet.find.none || ""
     // Start shows only while the microphone is closed; once it opens the run's plan is fixed, so the picks only show.
     readonly property bool idle: host.view.foot.some(b => b.kind === host.names.acts.compare)
     // The pager's room beside the body while the picks take more than one page.
@@ -59,9 +61,14 @@ Item {
         Line {
             text: read.sheet.intro || ""
         }
+        VoiceTexts {
+            width: parent.width
+            host: read.host
+        }
         Rectangle {
             width: parent.width
-            height: big.height + 2 * read.side
+            // The note band's padding above and below, so the texts and a page of picks keep a list's height.
+            height: big.height + 2 * read.lk.shape.clip.note_px[0] * read.s
             radius: read.lk.shape.clip.note_px[1] * read.s
             color: read.lk.palette.pop_hover
             border.width: read.lk.shape.line.px
@@ -83,11 +90,8 @@ Item {
                 Accessible.name: text
             }
         }
-        Line {
-            text: read.sheet.recording || read.sheet.line || ""
-        }
-        // The cloud models it may send the recording to, each a tick target; slots stay while the count does, so a
-        // tick pops and fades in place.
+        // The models it may run, each a tick target; slots stay while the count does, so a tick pops and fades in
+        // place.
         Flow {
             id: flow
             visible: picks.count > 0
@@ -98,6 +102,21 @@ Item {
                 id: picks
                 model: read.all.length
                 delegate: Pick {}
+            }
+        }
+        // No model to tick: one line centred in the room a page of picks takes, naming the list's language (mock-up
+        // holeLine in .picks).
+        Item {
+            readonly property int rows: Math.ceil(read.host.per / read.across)
+            visible: !!read.hole
+            width: parent.width
+            height: Math.max(rows * read.pn.filter_px[0] * read.s + (rows - 1) * flow.spacing, none.height)
+            Line {
+                id: none
+                anchors.centerIn: parent
+                text: read.hole
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: read.pn.title_px * read.s * read.scale
             }
         }
     }
@@ -122,9 +141,9 @@ Item {
         Accessible.role: Accessible.StaticText
         Accessible.name: text
     }
-    // A cloud model to tick (no mock-up of its own, so a list row's tick box and ticked fill, VoiceRow, on a filter
-    // chip's big target, WCAG 2.5.8): its tick box, name and service's mark; a click ticks it at let-go (ADR-0024). A
-    // name too wide for its room loses its middle, then its mark is shortened too, and readers still hear both whole.
+    // A model to tick (mock-up pick(): a list row's tick box and ticked fill, VoiceRow, on a filter chip's big target,
+    // WCAG 2.5.8): its tick box, name and a cloud one's service mark; a click ticks it at let-go (ADR-0024). A name too
+    // wide for its room loses its middle, then its mark is shortened too, and readers still hear both whole.
     component Pick: Rectangle {
         id: pick
         required property int index
@@ -133,9 +152,12 @@ Item {
         readonly property bool hot: read.idle && area.containsMouse
         readonly property bool lit: on || hot
         readonly property var sh: read.pn.filter_px
+        // A cloud pick names its service in a mark; one on this PC has none.
+        readonly property bool cloud: !!entry.service
         // Its width with the whole name and mark, and the room its name and mark share within the widest a pick may be.
-        readonly property real natural: label.implicitWidth + box.width + mark.natural + 2 * parts.spacing + 2 * sh[1] * read.s
-        readonly property real room: read.most - 2 * sh[1] * read.s - box.width - 2 * parts.spacing
+        readonly property real marked: cloud ? mark.natural + parts.spacing : 0
+        readonly property real natural: label.implicitWidth + box.width + marked + parts.spacing + 2 * sh[1] * read.s
+        readonly property real room: read.most - 2 * sh[1] * read.s - box.width - (cloud ? 2 : 1) * parts.spacing
 
         // Sends the tick click, which the module takes only while the microphone is closed.
         function act() {
@@ -189,7 +211,7 @@ Item {
                 // The name keeps all the room the whole mark leaves, but never less than the least a name keeps.
                 readonly property real least: Math.min(implicitWidth, read.lk.shape.voice.pick_name_px * read.s)
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, Math.max(least, pick.room - mark.natural))
+                width: Math.min(implicitWidth, Math.max(least, pick.room - (pick.cloud ? mark.natural : 0)))
                 elide: Text.ElideMiddle
                 text: pick.entry.name
                 font.family: read.host.res.fam.latin
@@ -199,6 +221,7 @@ Item {
             }
             VoiceMark {
                 id: mark
+                visible: pick.cloud
                 anchors.verticalCenter: parent.verticalCenter
                 host: read.host
                 mark: ({ id: read.host.names.cloud, text: pick.entry.service })

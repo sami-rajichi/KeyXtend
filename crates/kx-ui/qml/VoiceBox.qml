@@ -48,9 +48,9 @@ Window {
     readonly property real lines: nameH + pn.hint_px[1] * s + metaH + (pn.row_pad_px + lk.shape.voice.progress_px) * s
     readonly property real rowH: Math.max(pn.row_px[0] * s, lk.shape.clip.tick_px[0] * s, pn.tile_px[1] * s, lines + 2 * pn.row_pad_px * s)
     readonly property real pageH: per * rowH + (per - 1) * pn.row_px[1] * s
-    // The bands over the list: the page's note, the slow-PC line and the Cloud side's band with their button to the Cloud
-    // page, the untested line, why cloud services send nothing, a card's or Compare's warning, then a note, which readers
-    // hear at once.
+    // The bands over the list: the page's note, the slow-PC line with its button to the Cloud page, the untested
+    // line, why cloud services send nothing, a card's or Compare's warning, Compare's download line, then a note, which
+    // readers hear at once; the cloud band takes a row's place in the list.
     readonly property var bands: {
         const i = lk.icons.voice;
         const models = sheet.is === names.sheets.models;
@@ -60,8 +60,6 @@ Window {
             band(i.panel.tops[view.top.id] || "", view.top.text, { name: view.top.name || "" });
         if (sheet.slow)
             band(i.panel.slow, sheet.slow.text, { button: sheet.slow.button });
-        if (sheet.band)
-            band(i.panel.cloud.switch, sheet.band.text, { button: sheet.band.button });
         if (models && sheet.untested)
             band(i.panel.untested, sheet.untested, {});
         if (sheet.off)
@@ -70,10 +68,14 @@ Window {
             band("", sheet.warn.text, { parts: sheet.warn.parts, warn: true });
         if (sheet.send)
             band("", sheet.send, { warn: true });
+        if (sheet.fetch)
+            band(i.panel.buttons.download, sheet.fetch, {});
         if (view.note)
             band(i.notes[view.note.id] || "", view.note.text, { alert: true });
         return all;
     }
+    // The find row a page without one keeps hidden.
+    readonly property var noFind: ({ id: "", name: "", hint: "", said: { text: "", rtl: false, arabic: false }, caret: 0, aimed: false, chips: [], chip: 0, none: null })
     // The sheets drawn as a page of their own rather than a paged list.
     readonly property var whole: [names.sheets.ready, names.sheets.card, names.sheets.service]
 
@@ -151,7 +153,7 @@ Window {
             Column {
                 x: box.pn.body_pad_px[1] * box.s
                 width: col.width - 2 * x
-                visible: box.bands.length > 0 || !!box.sheet.switch || !!box.sheet.sides
+                visible: box.bands.length > 0 || !!box.sheet.switch || !!box.sheet.find
                 topPadding: box.pn.body_gap_px * box.s
                 spacing: box.pn.body_gap_px * box.s
                 VoiceToggle {
@@ -162,10 +164,11 @@ Window {
                     icon: box.lk.icons.voice.panel.cloud.switch
                     uid: box.res.uid(box.names.group, box.names.acts.cloud)
                 }
-                VoiceSides {
-                    visible: !!box.sheet.sides
+                VoiceFind {
+                    visible: !!box.sheet.find
+                    width: parent.width
                     host: box
-                    sides: box.sheet.sides || ({ name: "", shown: "", chips: [] })
+                    seek: box.sheet.find || box.noFind
                 }
                 Repeater {
                     model: box.bands

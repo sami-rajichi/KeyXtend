@@ -1,8 +1,9 @@
 //! The fake clipboard writer, held to the port: every write recorded with its parts in order, and failures on cue.
 
 use super::*;
-use kx_module_api::Redacted;
+use crate::FakeClock;
 use kx_module_api::ports::ImageCodec;
+use kx_module_api::{Clock, Mono, Redacted};
 use std::path::PathBuf;
 use std::thread;
 
@@ -104,6 +105,16 @@ fn a_write_on_another_thread_wakes_a_waiting_test() {
     assert!(writer.wait_tries(1, WITHIN));
     assert_eq!(module.join().unwrap(), Ok(()));
     assert_eq!(writer.writes(), [vec![text("x")]]);
+}
+
+#[test]
+fn a_slow_writer_moves_the_clock_on_at_each_write_refused_ones_too() {
+    let (writer, clock) = (FakeClipboardWriter::new(), FakeClock::new(Mono::default()));
+    writer.slow(&clock, Duration::from_millis(5));
+    writer.queue(Err(ClipError::Busy));
+    assert_eq!(writer.write(&[text("a")], WAIT), Err(ClipError::Busy));
+    assert_eq!(writer.write_lent(&[text("b")], WAIT), Ok(()));
+    assert_eq!(clock.now(), Mono::from_us(10_000));
 }
 
 #[test]

@@ -1,4 +1,4 @@
-//! The language codes as the pages give them: ISO 639-1's list, which `OpenAI`'s models send on its row and through
+//! The language codes as the pages give them: ISO 639-1's list, which `OpenAI`'s GPT Transcribe sends through
 //! `OpenRouter` [O2][R1] with Javanese as `jv`, and Whisper's own codes, `jw` for Javanese and `tl` for Filipino.
 
 use super::*;
@@ -11,11 +11,8 @@ const ISO_639_1: &str = "aa ab ae af ak am an ar as av ay az ba be bg bi bm bn b
     sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo \
     za zh zu";
 
-/// `OpenAI`'s own models: on its row, and through `OpenRouter`, whose `language` is ISO 639-1 too [R1].
-const GPT: [(&str, &str); 2] = [
-    ("openai", "gpt-transcribe"),
-    ("openrouter", "openai/gpt-transcribe"),
-];
+/// `OpenAI`'s own model through `OpenRouter`, whose `language` is ISO 639-1 [R1].
+const GPT: [(&str, &str); 1] = [("openrouter", "openai/gpt-transcribe")];
 
 #[test]
 fn the_iso_list_is_its_183_codes_in_order_each_once() {

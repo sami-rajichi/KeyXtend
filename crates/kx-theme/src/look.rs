@@ -187,6 +187,9 @@ pub struct Look {
     pub legend_weight: u16,
     /// Arabic legends are this much larger.
     pub arabic_scale: f32,
+    /// The dictation bar's room: the lines it holds of a card's warning, then of a hint under a text, as this look's
+    /// fonts wrap the longest shipped ones.
+    pub room_lines: [u8; 2],
     /// Latin fonts, first found wins.
     pub latin_fonts: Vec<String>,
     /// Arabic fonts, first found wins.
@@ -215,7 +218,7 @@ pub struct Look {
 
 impl Look {
     /// Refuses shares outside 0 to 1, an odd weight, an accent on sculpted caps, a label spill past the skirt, odd font
-    /// metrics and D-pad names that `p` lacks.
+    /// metrics, a bar room with no warning or hint line, and D-pad names that `p` lacks.
     pub(crate) fn check(&self, p: &Palette) -> Result<(), String> {
         if !FONT_WEIGHTS.contains(&self.legend_weight) {
             let (w, lo, hi) = (self.legend_weight, FONT_WEIGHTS.start(), FONT_WEIGHTS.end());
@@ -230,6 +233,10 @@ impl Look {
         }
         self.cap.check_spill()?;
         self.check_metrics()?;
+        if self.room_lines.contains(&0) {
+            let n = self.room_lines;
+            return Err(format!("room_lines {n:?} must be 1 or more each"));
+        }
         self.dpad.resolve(p).map(|_| ())
     }
 
