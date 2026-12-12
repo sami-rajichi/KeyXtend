@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-12 21:00 — P15: the cloud suite flake
+The hosts' scripted worker kept one shared pipe for every worker it started, so an earlier job's late goodbye could close the next job's notes; on a busy CI machine the cloud suite then read `Gone`. Each scripted worker now has a pipe of its own, as each real worker is a process of its own, and two tests pin it. With the race window widened by hand the suite failed every run before the fix and passed after it; under load the old code failed 1 of 9,600 runs and the fixed code 0 of 19,200.
+
 ## 2026-12-12 17:00 — P13.5: voice typing models
 Voice typing moved to transcribe-cpp 0.6.0, gained Cohere Transcribe 2.0 and 2.0 Nano, Nemotron Unified 0.6B and Rumble-2-Flash on this PC, and Gemini Transcribe 1, Voxtral Small, Qwen-Audio and MAI 2.5 in the cloud, while Lemonfox and the four hidden services left; `g22 bench --model` tries one model on every check clip. The Models page and Compare have a search line with provider chips, Compare reads five set texts per language with a Summary that adds up each model's results, and the panel keeps its place and size while dictating. Paste at once now works after any copy, and dictations never reach the clipboard history (ADR-0072, ADR-0073); gate G26 left CI, as the owner tests English, French and Arabic only. After the owner's Compare and G22, Cohere Transcribe 2.0 Nano is the default in every language it knows but French, which keeps Parakeet ([test report](test-reports/2026-12-11-p13.5-voice-models.md)).
 
