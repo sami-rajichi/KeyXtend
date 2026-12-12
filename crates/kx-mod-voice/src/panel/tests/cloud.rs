@@ -1,16 +1,17 @@
 //! The Cloud page and a service's card (ADR-0047): nothing offered while cloud is off (edge 21), Groq first (edge 24),
 //! the untested mark (edge 18), the facts' day turning old (edge 15), newer terms asked again (edge 16), the Home's
-//! count, the Models page's Cloud side with Use (edge 29), and Compare's cloud ticks with the send warning (edge 12).
+//! count, the Models page's cloud rows under All with Use (edge 29), and Compare's cloud ticks with the send warning
+//! (edge 12).
 
 use kx_module_api::ports::{
-    Calendar, CloudBand, CloudButton, CloudCard, CloudRow, CloudSheet, Date, LocalTime, ModelSide,
+    Calendar, CloudBand, CloudButton, CloudCard, CloudRow, CloudSheet, Date, LocalTime,
     PanelButton, ServiceMark, ServiceName, ServiceSheet, Unavailable, VoiceClick, VoiceHome,
     VoiceSheet, VoiceTab,
 };
 
 use super::super::rig::Rig;
 use super::super::{Do, Page};
-use super::{models, on_models};
+use super::{ALL, THIS_PC, models, on_models};
 use crate::services::tests::shipped::{entry, first, pick};
 use crate::services::tests::{ROUTER, with_rows};
 use crate::settings::{PICKS, SERVICES};
@@ -20,6 +21,7 @@ pub(super) use writes::{apply, put, written};
 mod address;
 mod answers;
 mod cleared;
+mod find;
 mod lines;
 mod offered;
 mod opens;
@@ -107,13 +109,12 @@ fn cloud_off_offers_no_service_on_the_page_on_models_or_at_home() {
     assert_eq!(cloud_sheet(&mut rig), off);
     assert_eq!(home(&mut rig).cloud, None);
     rig.click(&VoiceClick::Open(VoiceTab::Models));
-    rig.click(&VoiceClick::Side(ModelSide::Cloud));
+    rig.click(&VoiceClick::Rows(u8::MAX));
+    rig.click(&VoiceClick::Chip(ALL));
     let view = rig.view().unwrap();
     let sheet = models(&view);
-    assert_eq!(
-        (sheet.side, sheet.band, sheet.rows.len()),
-        (ModelSide::Cloud, Some(CloudBand::Off), 0)
-    );
+    assert_eq!((sheet.find.chip, sheet.band), (ALL, Some(CloudBand::Off)));
+    assert!(sheet.rows.iter().all(|r| r.cloud.is_none()), "no cloud row");
 }
 
 #[test]
@@ -221,26 +222,35 @@ fn newer_terms_ask_again_and_a_no_switches_the_service_off_its_picks_waiting_and
 }
 
 #[test]
-fn the_models_page_has_a_cloud_side_that_pages_alone_and_leads_to_the_cloud_page() {
+fn the_models_pages_all_chip_shows_the_cloud_band_on_its_last_page_and_leads_to_the_cloud_page() {
     let mut rig = on_models(&[]);
     rig.settings.cloud = true;
     rig.click(&VoiceClick::Page { back: false });
     let local = rig.view().unwrap().pages;
     assert!(
         local.count > 1 && local.at == 1,
-        "the Local side has a second page"
+        "This PC has a second page"
     );
-    rig.click(&VoiceClick::Side(ModelSide::Cloud));
+    rig.click(&VoiceClick::Chip(ALL));
+    let view = rig.view().unwrap();
+    assert_eq!((models(&view).band, view.pages.at), (None, 0), "page one");
+    for _ in 1..view.pages.count {
+        rig.click(&VoiceClick::Page { back: false });
+    }
     let view = rig.view().unwrap();
     let sheet = models(&view);
     assert_eq!(
-        (sheet.band, sheet.folder.is_none(), view.pages.at),
-        (Some(CloudBand::NoneOn), true, 0)
+        (sheet.band, sheet.folder.is_none(), view.pages.at + 1),
+        (Some(CloudBand::NoneOn), true, view.pages.count)
     );
     assert_eq!(view.acts, [PanelButton::Back, PanelButton::Close]);
-    rig.click(&VoiceClick::Side(ModelSide::Local));
-    assert_eq!(rig.view().unwrap().pages, local);
-    rig.click(&VoiceClick::Side(ModelSide::Cloud));
+    rig.click(&VoiceClick::Chip(THIS_PC));
+    assert_eq!(
+        rig.view().unwrap().pages.at,
+        0,
+        "a chip change goes to page one"
+    );
+    rig.click(&VoiceClick::Chip(ALL));
     rig.click(&VoiceClick::Open(VoiceTab::Cloud));
     assert!(matches!(rig.view().unwrap().sheet, VoiceSheet::Cloud(_)));
 }
@@ -257,16 +267,18 @@ fn use_on_a_ready_cloud_model_picks_it_and_a_kept_model_is_unavailable_with_its_
         &format!("{}\n{router}", entry(first(), "")),
     );
     rig.keyed.extend([first().id.clone(), "router-test".into()]);
-    rig.click(&VoiceClick::Side(ModelSide::Cloud));
+    rig.click(&VoiceClick::Rows(u8::MAX));
+    rig.click(&VoiceClick::Chip(ALL));
     let view = rig.view().unwrap();
     let sheet = models(&view);
-    assert_eq!(sheet.band, Some(CloudBand::Listed));
+    assert_eq!(sheet.band, None, "no band while a service is on");
     let groq = CloudRow {
         service: first().shown(),
         mark: ServiceMark::Ready,
         unavailable: None,
     };
-    assert_eq!(sheet.rows[0].cloud, Some(groq));
+    let at = sheet.rows.iter().position(|r| r.cloud.is_some()).unwrap();
+    assert_eq!(sheet.rows[at].cloud, Some(groq), "after the local rows");
     let kept = sheet
         .rows
         .iter()
@@ -276,11 +288,11 @@ fn use_on_a_ready_cloud_model_picks_it_and_a_kept_model_is_unavailable_with_its_
     assert_eq!(reason, Some(Unavailable::KeepNothing));
     rig.click(&VoiceClick::Row(u8::try_from(kept).unwrap()));
     assert!(!rig.view().unwrap().acts.contains(&PanelButton::Use));
-    rig.click(&VoiceClick::Row(0));
+    rig.click(&VoiceClick::Row(u8::try_from(at).unwrap()));
     let out = rig.click(&VoiceClick::Button(PanelButton::Use));
     assert!(matches!(&out[..], [Do::Set(PICKS, _)]));
     apply(&mut rig, &out);
     assert_eq!(rig.settings.picks.get("en"), Some(&pick(first(), 0)));
     let view = rig.view().unwrap();
-    assert!(models(&view).rows[0].used);
+    assert!(models(&view).rows[at].used);
 }

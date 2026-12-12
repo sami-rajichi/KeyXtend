@@ -49,9 +49,9 @@ heavy = { id = "plain", money = { price = 22.00 } }
 warn = { id = "trains-profile", text = { switch = "Terms and privacy → Data use → Improve the models for everyone" } }
 rule = { id = "non-commercial" }
 
-# Gemini: aistudio.google.com read 2026-11-17 and again 2026-11-21 (transcribe, the model, pricing, terms, rate
-# limits, audio, troubleshooting, the models reference). Gemini 3.5 Transcribe in one JSON request with the sound
-# inline as Base64.
+# Gemini: aistudio.google.com read 2026-11-17, again 2026-11-21 and 2026-12-10 (transcribe, the model, pricing, terms,
+# rate limits, audio, troubleshooting, the models reference). Gemini 3.5 Transcribe and Gemini Transcribe 1 in one
+# JSON request with the sound inline as Base64.
 [[services]]
 id = "gemini"
 name = "Gemini"
@@ -76,19 +76,26 @@ id = "models/gemini-3.5-transcribe"
 name = "Gemini 3.5 Transcribe"
 langs = "bcp-47"
 
+# Added 2026-12-10: Google's model page lists Arabic only as `ar-EG`, experimental; the hands-on check judges `ar-SA`,
+# as for 3.5.
+[[services.models]]
+id = "models/gemini-transcribe-1"
+name = "Gemini Transcribe 1"
+langs = "bcp-47"
+
 # Free of charge with no card, but the free allowance's input trains Google's products and human reviewers may read it
-# [N3][N4]. Its keeping is the paid tier's abuse logging [N4], and light and heavy use take the paid tier's $0.005 a
-# minute [N3]; each says it is the paid tier's.
+# [N3][N4]. Its keeping is the paid tier's abuse logging [N4], and light and heavy use take the paid tier's range by
+# model, Transcribe 1's $0.0032 a minute to 3.5's $0.005 (read 2026-12-10) [N3]; each says it is the paid tier's.
 [services.facts]
-read = 2026-11-21
+read = 2026-12-10
 source = "https://aistudio.google.com/docs/pricing"
 currency = "USD"
 place = { id = "unstated" }
 trains = { id = "free-allowance", warn = true }
 keeps = { id = "paid-limited" }
 free = { id = "no-card" }
-light = { id = "paid-plain", money = { price = 4.50 } }
-heavy = { id = "paid-plain", money = { price = 18.00 } }
+light = { id = "paid-range", money = { low = 2.88, high = 4.50 } }
+heavy = { id = "paid-range", money = { low = 11.52, high = 18.00 } }
 warn = { id = "free-allowance" }
 rule = { id = "eea-paid-18" }
 

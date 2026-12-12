@@ -17,7 +17,17 @@ use crate::services::tests::shipped::{entry, first};
 /// Custom with its typed address and model, as a second ready service.
 const CUSTOM: &str = r#"custom = { on = 2026-11-01, terms = 1, address = "https://speech.example.com/v1/audio", model = "whisper-1" }"#;
 
-/// Groq and Custom on with their keys, on Compare's page with the models at `ticks` ticked and the recording stopped.
+/// The local picks Compare lists before its cloud ones, each ticked as it opens.
+fn locals(rig: &Rig) -> u8 {
+    let panel = rig.views().last().and_then(|v| v.panel.clone()).unwrap();
+    let VoiceSheet::Compare(CompareSheet::Ready { picks, .. }) = panel.sheet else {
+        panic!("Compare is not ready");
+    };
+    u8::try_from(picks.iter().filter(|p| p.service.is_none()).count()).unwrap()
+}
+
+/// Groq and Custom on with their keys, on Compare's page with the cloud models at `ticks` ticked beside the local one,
+/// and the recording stopped.
 fn ticked(ticks: &[u8]) -> Rig {
     let mut rig = Rig::build(|fake, host| {
         host.put("cloud", true.into());
@@ -30,14 +40,18 @@ fn ticked(ticks: &[u8]) -> Rig {
     rig.send(Msg::Open);
     rig.act(VoiceClick::Rows(ROWS));
     rig.act(VoiceClick::Open(VoiceTab::Compare));
+    let local = locals(&rig);
     for at in ticks {
-        rig.act(VoiceClick::Row(*at));
+        rig.act(VoiceClick::Row(local + *at));
     }
     rig.fake
         .speech
         .on(SpeechCall::Open, vec![SpeechNote::Stage(SpeechStage::Open)]);
     rig.fake.speech.set_speech(vec![vec![0; PIECE]; 2]);
-    rig.act(VoiceClick::Compare(Redacted::new("hello world".into())));
+    rig.act(VoiceClick::Compare {
+        set: Redacted::new("hello world".into()),
+        at: 0,
+    });
     rig.tell(SpeechNote::Heard);
     rig.key();
     rig

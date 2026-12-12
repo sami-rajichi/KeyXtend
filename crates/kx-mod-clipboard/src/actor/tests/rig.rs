@@ -90,7 +90,7 @@ impl Rig {
     }
 
     /// Runs each note the watch told, each media task and each look asked, handing the answers back, until none.
-    fn pump(&mut self) {
+    pub fn pump(&mut self) {
         loop {
             let sides = self.settings.sides();
             let msg = if let Ok(note) = self.notes.try_recv() {

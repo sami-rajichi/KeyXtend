@@ -30,10 +30,14 @@ impl Panel {
         vec![Do::Browse(dir)]
     }
 
-    /// Up one folder; from the drives, back to Models.
+    /// Up one folder; from the drives, back to Models, with a waiting first download's row shown.
     pub(super) fn up(&mut self) -> Vec<Do> {
         let Some(dir) = self.browse.clone() else {
-            return self.go(Page::Tab(VoiceTab::Models));
+            let out = self.go(Page::Tab(VoiceTab::Models));
+            if let Some(id) = self.offer.clone() {
+                self.go_local(Some(&id));
+            }
+            return out;
         };
         let parent = dir.parent().map(Path::to_path_buf);
         self.show_dir(parent.clone());

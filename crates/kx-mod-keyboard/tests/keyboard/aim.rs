@@ -24,8 +24,10 @@ use kx_platform_fake::Stroke;
 
 /// The board's Q key.
 const LETTER: &str = "c-0x0010";
+/// The board's Esc key, which the Voice panel leaves to the app.
+const ESC: &str = "esc";
 /// A key of each kind: a letter, an arrow, Delete, Enter and Esc.
-const KEYS: [&str; 5] = [LETTER, "up", "del", "enter", "esc"];
+const KEYS: [&str; 5] = [LETTER, "up", "del", "enter", ESC];
 /// The board's Up arrow, as it reaches the app.
 const UP: u16 = 0xE048;
 /// A window other than the one in front while the tests aim.

@@ -18,6 +18,7 @@ use super::super::{Actor, Msg, Ports};
 pub(super) use super::fakes::{Fakes, dir, done, english, english_layout};
 use super::taps::{Heard, in_place, listen, typist};
 use crate::module::read;
+use crate::services::Services;
 use crate::{MANIFEST, VoiceSettings};
 
 /// The actor on a fake host, its fakes, and what it published.
@@ -40,6 +41,14 @@ impl Rig {
     /// A begun rig whose fakes and settings `setup` prepares first, then a text box focused and English in front.
     pub fn build(setup: impl FnOnce(&Fakes, &mut FakeHost)) -> Self {
         Self::begun(Self::unbegun(setup))
+    }
+
+    /// A begun rig whose run holds `table` as its services table, its fakes and settings `setup` prepares first; as in
+    /// `build`, the settings reach the actor as written, with no `drop_bad`, so a test meets the actor's own rules.
+    pub fn build_on(table: &'static Services, setup: impl FnOnce(&Fakes, &mut FakeHost)) -> Self {
+        let mut rig = Self::unbegun(setup);
+        rig.actor.held.table = Some(table);
+        Self::begun(rig)
     }
 
     /// A begun rig of a run whose saves would be hidden (ADR-0037).

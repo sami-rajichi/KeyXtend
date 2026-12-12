@@ -65,8 +65,11 @@ fn compare_shows_its_ready_models_and_results_with_their_day_and_device() {
         models: 6,
         device: DeviceLabel::Auto(DeviceName::Cpu),
         mic: CompareMic::Closed,
-        cloud: Vec::new(),
+        picks: Vec::new(),
+        find: Some(FindRow::default()),
         send: Vec::new(),
+        text: Some(0),
+        missing: false,
     };
     let shown = [ready, results].map(|s| shown(VoiceSheet::Compare(s)));
     holds(&shown[0], &["models: 6", "Auto(Cpu)", "mic: Closed"]);
@@ -112,4 +115,66 @@ fn history_carries_its_counts_for_the_header_pin_and_delete_all() {
     ];
     holds(&shown, &parts);
     assert!(!shown.contains(SECRETS[1]), "{shown}");
+}
+
+#[test]
+fn compare_names_its_picked_text_by_place_and_the_download_note() {
+    let ready = CompareSheet::Ready {
+        models: 2,
+        device: DeviceLabel::Cpu,
+        mic: CompareMic::Closed,
+        picks: Vec::new(),
+        find: None,
+        send: Vec::new(),
+        text: Some(3),
+        missing: true,
+    };
+    holds(
+        &shown(VoiceSheet::Compare(ready)),
+        &["text: Some(3)", "missing: true"],
+    );
+    let told = SetTexts {
+        lang: "fr".into(),
+        count: 5,
+    };
+    let start = VoiceClick::Compare {
+        set: hidden(0),
+        at: 3,
+    };
+    let clicks = format!(
+        "{:?}{:?}{start:?}",
+        VoiceClick::Texts(vec![told]),
+        VoiceClick::Text(4)
+    );
+    holds(&clicks, &["lang: \"fr\"", "count: 5", "Text(4)", "at: 3"]);
+    assert!(!clicks.contains(SECRETS[0]), "{clicks}");
+}
+
+#[test]
+fn the_summary_adds_up_each_model_over_its_texts_and_never_prints_its_name() {
+    let row = SummaryRow {
+        name: hidden(2),
+        wrong: 7,
+        words: 140,
+        wait_ms: 1_250,
+        mb: 900,
+        read: 3,
+        of: 5,
+    };
+    let shown = shown(VoiceSheet::Compare(CompareSheet::Summary {
+        rows: vec![row],
+    }));
+    let parts = [
+        "wrong: 7",
+        "words: 140",
+        "wait_ms: 1250",
+        "mb: 900",
+        "read: 3",
+        "of: 5",
+    ];
+    holds(&shown, &parts);
+    assert!(
+        PanelButton::ALL.contains(&PanelButton::Summary),
+        "it opens from Compare"
+    );
 }

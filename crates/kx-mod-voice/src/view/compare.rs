@@ -1,18 +1,28 @@
-//! The Compare page: the set text with the ready models and where they run, each model's turn while they run, and the
-//! results with their day and device. A text shows only for a language with no set text.
+//! The Compare page: the picked set text with every model it may run, local then cloud, one ticking list under its
+//! find row (P13.5 design §5), each ticked model's turn while they run, and the results with their day and device; the
+//! Summary is `summary`'s. A text shows only for a language with no set text.
 
 use kx_module_api::ports::{
     CompareMic, CompareRow, CompareRun, CompareSheet, Pages, PanelButton, VoiceSheet,
 };
 
+use super::find::found;
+use super::remote::sent_to;
 use super::{Facts, device, short};
 use crate::compare::Line;
 use crate::flow::{Lend, net_why};
 use crate::panel::{Key, Panel};
 
 impl Panel {
-    /// The Compare page as it stands: the set text, each model's turn while they run, or the results.
+    /// The Compare page as it stands: the set text, each model's turn while they run, the results, or the Summary while
+    /// the list's language has set texts.
     pub(super) fn compare_sheet(&mut self, facts: &Facts<'_>) -> (VoiceSheet, Pages) {
+        if self.summary.is_some() && self.text_count(facts) == 0 {
+            self.summarise(false);
+        }
+        if self.summary.is_some() {
+            return self.summary_sheet(facts);
+        }
         if let Some((at, models)) = self.compare.running() {
             let name = models
                 .get(at.unwrap_or(0))
@@ -41,23 +51,38 @@ impl Panel {
         self.ready_sheet(facts)
     }
 
-    /// The set text with the cloud models it may send the recording to and the warning; while it records, the ones its
-    /// plan sends to.
+    /// The picked set text with every pick counted, the shown page of them as the find row narrows them, the services a
+    /// ticked one sends to, and whether a model is still to download; while it records, every one its plan runs, with
+    /// no find row or note, as a run draws none.
     fn ready_sheet(&mut self, facts: &Facts<'_>) -> (VoiceSheet, Pages) {
         let entrants = self.entrants(facts);
-        let lend = self.compare.lend();
-        let (clouds, send) = if self.compare.recording() {
-            self.planned_clouds()
+        let recording = self.compare.recording();
+        let all = if recording {
+            self.planned_picks()
         } else {
-            self.compare_clouds(facts)
+            self.compare_picks(&entrants, facts)
         };
-        let (cloud, pages) = self.paged(clouds);
+        let (models, send) = (short(all.len()), sent_to(&all));
+        let (list, find) = if recording {
+            (all, None)
+        } else {
+            let found = found(&self.picks.find, all, facts);
+            (found.list, Some(found.row))
+        };
+        self.picks
+            .find
+            .drew(find.as_ref().map_or(&[], |f| &f.chips));
+        let (picks, pages) = self.paged(list);
+        let first = entrants.iter().find(|(key, _)| self.ticks.contains(key));
         let sheet = CompareSheet::Ready {
-            models: short(entrants.len()),
-            device: device::label(facts, entrants.first().map(|e| &e.ready)),
-            mic: mic(lend),
-            cloud,
+            models,
+            device: device::label(facts, first.map(|(_, e)| &e.ready)),
+            mic: mic(self.compare.lend()),
+            picks,
+            find,
             send,
+            text: self.text_pick(facts),
+            missing: !recording && self.missing(facts),
         };
         (VoiceSheet::Compare(sheet), pages)
     }
@@ -80,16 +105,22 @@ impl Panel {
         (VoiceSheet::Compare(sheet), pages)
     }
 
-    /// The Compare page's buttons that act now.
-    pub(crate) fn compare_acts(&self) -> Vec<PanelButton> {
+    /// The Compare page's buttons that act now: the Summary on its set text and beside Compare again on its results,
+    /// while the list's language has set texts.
+    pub(crate) fn compare_acts(&self, facts: &Facts<'_>) -> Vec<PanelButton> {
         if self.compare.busy() {
             return vec![PanelButton::Cancel];
         }
-        if self.compare.results().is_empty() {
+        if self.summary.is_some() {
             return Vec::new();
+        }
+        let summary = (self.text_count(facts) > 0).then_some(PanelButton::Summary);
+        if self.compare.results().is_empty() {
+            return summary.into_iter().collect();
         }
         let ticked = matches!(self.ticked(), Some(Key::Score(_) | Key::Cloud { .. }));
         let mut acts = vec![PanelButton::Rerun];
+        acts.extend(summary);
         acts.extend(ticked.then_some(PanelButton::Use));
         acts
     }

@@ -189,8 +189,7 @@ impl Service {
         let keys = keys_page(raw.keys.as_deref(), named)?;
         let limits = limits::checked(&raw.limits, form::base64(&raw.shape), rules.room)?;
         let row = model::Row {
-            shape: &shape,
-            sent: &sent,
+            keep: keep.is_some(),
             other: raw.other,
         };
         let models = model::checked(raw.models, &row, rules)?;
@@ -231,13 +230,11 @@ impl Service {
             .map_or(ServiceName::Custom, ServiceName::Named)
     }
 
-    /// The request's shape for `model` (a typed one is `None`): the model's own form, such as `OpenAI`'s `languages[]`
-    /// list, else the row's, with the keep-nothing field last while `keep` is on.
+    /// The request's shape for any of its models, listed or typed: the row's, with the keep-nothing field last while
+    /// `keep` is on.
     #[must_use]
-    pub fn shape_for(&self, model: Option<&Model>, keep: bool) -> CloudShape {
-        let mut shape = model
-            .and_then(|m| m.shape.clone())
-            .unwrap_or_else(|| self.shape.clone());
+    pub fn shape_for(&self, keep: bool) -> CloudShape {
+        let mut shape = self.shape.clone();
         if let (CloudShape::Form(form), Some(field), true) = (&mut shape, &self.keep, keep) {
             form.fixed.push(field.clone());
         }

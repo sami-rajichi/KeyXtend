@@ -28,7 +28,7 @@ const POINT: char = '.';
 /// Base ten, for a span's fraction.
 const TEN: u128 = 10;
 /// The names an error's words sit under: `error` or its message, type and code, and a 422's `detail[]` with each item's
-/// `msg`, `type` and `loc`, at the top as `DeepInfra` sends it or under `message`.
+/// `msg`, `type` and `loc`, at the top or under `message`.
 pub const SAYING: &[&str] = &["error", "message", "type", "code", "detail", "msg", "loc"];
 
 /// `body`'s bytes, read into wiped chunks of `READ` bytes, each filled before the next, then joined once into a wiped
@@ -149,7 +149,7 @@ pub const UNCODED: Coded = Coded {
     names: &[],
 };
 
-/// The upload form's errors (Groq's and `OpenAI`'s pages): `error.code` or `error.type`.
+/// The `OpenAI`-style upload form's errors (Groq's pages): `error.code` or `error.type`.
 pub const ERROR: Coded = Coded {
     object: "error",
     names: &["code", "type"],

@@ -1,8 +1,8 @@
-//! The clicks the bar and the Voice panel send: a bar button, the pointer over the bar, a page, a row, a download's
-//! button, an option, a panel button, Compare's start with its set text, an answer, and the cloud pages' switches,
-//! buttons and typed lines, whose text stays redacted.
+//! The clicks the bar and the Voice panel send: a bar button, the pointer over the bar, a page, a row, a chip, a
+//! download's button, an option, a panel button, Compare's set texts, pick and start, an answer, and the cloud pages'
+//! switches, buttons and typed lines, whose text stays redacted.
 
-use super::panel::{CloudLine, ModelSide, VoiceTab};
+use super::panel::{CloudLine, VoiceTab};
 use crate::{Redacted, Secret};
 
 listed! {
@@ -50,6 +50,8 @@ listed! {
         Again,
         /// Compare again: back to the set text, to record it once more.
         Rerun,
+        /// Compare's Summary: each model's results over the language's set texts; Back returns to Compare.
+        Summary,
         /// Insert the ticked texts, in tick order.
         Insert,
         /// Copy the ticked texts.
@@ -101,6 +103,15 @@ listed! {
     }
 }
 
+/// How many set texts the ui has in one language, from its translation files.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetTexts {
+    /// The language, an ISO 639 code.
+    pub lang: String,
+    /// Its texts.
+    pub count: u8,
+}
+
 /// What a click on the bar or the panel names.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum VoiceClick {
@@ -110,10 +121,10 @@ pub enum VoiceClick {
     Over(bool),
     /// A home row: open its page; the Models page's Cloud band and slow line open the Cloud page too.
     Open(VoiceTab),
-    /// Show the Models page's Local or Cloud side.
-    Side(ModelSide),
     /// A row of the shown page: tick or untick it, or open a folder in the folder list.
     Row(u8),
+    /// A chip of the find row, by its place in `FindRow.chips`.
+    Chip(u8),
     /// Turn a page, from the panel's arrows or a scroll pad page tap, which the ui turns into this.
     Page {
         /// Turn back.
@@ -137,8 +148,17 @@ pub enum VoiceClick {
     },
     /// A panel button.
     Button(PanelButton),
-    /// Start Compare models with the set text the ui shows, from its translations; empty when the language has none.
-    Compare(Redacted<String>),
+    /// Start Compare models with the set text the ui shows, from its translations, and its place in the list.
+    Compare {
+        /// The text; empty when the language has none.
+        set: Redacted<String>,
+        /// Its place in the list, from 0; 0 when the language has none.
+        at: u8,
+    },
+    /// Pick Compare's set text at this place in the list.
+    Text(u8),
+    /// The set texts the ui has, per language; Compare lists them by place.
+    Texts(Vec<SetTexts>),
     /// Answer the shown question, a card's switch-on among them: yes on true.
     Confirm(bool),
     /// The ui's rows per page (`page_rows`); the module pages by the last one heard.
@@ -153,9 +173,11 @@ pub enum VoiceClick {
     SetAddress(Redacted<String>),
     /// The Other model line's text, set as the shown service's model id.
     SetModel(Redacted<String>),
-    /// Save a typed line's text as the shown service's key, address or model id, as Enter on it does (ADR-0049).
+    /// Save a typed line's text as the shown service's key, address or model id, as Enter on it does (ADR-0049). The
+    /// find line ignores it.
     Save(CloudLine),
-    /// Put the clipboard history's text on a typed line: the key as dots, an address or model id as text to save.
+    /// Put the clipboard history's text on a typed line: the key as dots, an address or model id as text to save. The
+    /// find line ignores it.
     Paste(CloudLine),
     /// A click on a typed line: it takes the letters, with its caret `at` into what it draws.
     Caret {

@@ -66,14 +66,17 @@ fn range(id: &str, low: u32, high: u32) -> Fact {
 
 #[test]
 fn two_dollars_after_a_preposition_read_in_the_genitive_and_alone_in_the_nominative() {
-    for id in ["free-or", "range", "range-fee"] {
+    for id in ["free-or", "paid-range", "range-fee"] {
         let said = lang("ar").voice_fact(FACT_PRICE, &range(id, 200, 200)).text;
         assert!(said.contains("من دولارين إلى دولارين"), "{id}: {said}");
     }
     let said = lang("ar")
-        .voice_fact(FACT_PRICE, &range("range", 200, 1500))
+        .voice_fact(FACT_PRICE, &range("paid-range", 200, 1500))
         .text;
-    assert_eq!(said, "من دولارين إلى 15 دولارًا حسب النموذج");
+    assert_eq!(
+        said,
+        "من دولارين إلى 15 دولارًا حسب النموذج في المستوى المدفوع"
+    );
     let plain = Fact {
         id: "plain".to_owned(),
         args: vec![usd("price", 200)],
@@ -81,7 +84,7 @@ fn two_dollars_after_a_preposition_read_in_the_genitive_and_alone_in_the_nominat
     };
     assert_eq!(lang("ar").voice_fact(FACT_PRICE, &plain).text, "دولاران");
     let en = lang("en")
-        .voice_fact(FACT_PRICE, &range("range", 200, 1500))
+        .voice_fact(FACT_PRICE, &range("paid-range", 200, 1500))
         .text;
-    assert_eq!(en, "$2 to $15 by model");
+    assert_eq!(en, "$2 to $15 by model on the paid tier");
 }

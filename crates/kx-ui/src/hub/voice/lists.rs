@@ -1,25 +1,26 @@
-//! Compare models and History as QML reads them: the set text and its models, each model's turn, the results' table,
-//! and each dictated text with its line and the name readers hear, then each page's footer.
+//! Compare models and History as QML reads them: each model's turn, the results' table, and each dictated text with
+//! its line and the name readers hear, then each page's footer; Compare's first page is in `ready`, its Summary in
+//! `summary`.
 
-use super::acts::COMPARE;
-use super::cloud;
 use super::panel::{Cx, Page, Sheet, count};
 use super::parts::{Button, Hint, TOP_KEPT, TOP_STEP, Tone, Top, word};
+use super::ready::{self, Ready};
 use super::sheets::{mark, mark_key, tab_id};
+use super::summary;
 use crate::I18n;
 use crate::hub::wiped;
 use crate::i18n::clean;
 use crate::i18n::keys::vars::{AT, DATE, DEVICE, LANG, MODEL, OF, TEXTS, WAIT, WHEN, WORDS, WRONG};
 use crate::i18n::keys::{
     LANG_NAME, VOICE_COL, VOICE_COLS, VOICE_CONFIRM, VOICE_EMPTY, VOICE_HISTORY_SUB, VOICE_INSERT,
-    VOICE_INSERT_ONE, VOICE_INTRO, VOICE_INTRO_FREE, VOICE_JOIN, VOICE_KEPT, VOICE_META,
-    VOICE_PINNED, VOICE_READY, VOICE_RECORDING, VOICE_RESULT_LINE, VOICE_START, VOICE_STEP,
-    VOICE_TEXTS, VOICE_TICKED, VOICE_UNPIN, VOICE_WRONG_OF, VoiceMark, mark_id, panel_button_id,
+    VOICE_INSERT_ONE, VOICE_JOIN, VOICE_KEPT, VOICE_META, VOICE_PINNED, VOICE_RESULT_LINE,
+    VOICE_STEP, VOICE_TEXTS, VOICE_TICKED, VOICE_UNPIN, VOICE_WRONG_OF, VoiceMark, mark_id,
+    panel_button_id,
 };
 use kx_module_api::Zeroizing;
 use kx_module_api::ports::{
-    CompareCloud, CompareMic, CompareRow, CompareRun, CompareSheet, DeviceLabel, HistoryRow,
-    HistorySheet, PanelButton, RunStep, ServiceName, VoiceTab,
+    CompareRow, CompareRun, CompareSheet, Date, DeviceLabel, HistoryRow, HistorySheet, PanelButton,
+    RunStep, VoiceTab,
 };
 use serde::Serialize;
 
@@ -58,7 +59,8 @@ pub(super) struct HistoryView {
     name: Zeroizing<String>,
 }
 
-/// Compare models: the set text with Start, each model's turn with Cancel, or the results with Compare again and Use.
+/// Compare models: the set text with the Summary and Start, each model's turn with Cancel, the results with Compare
+/// again, the Summary and Use, or the Summary's own page.
 pub(super) fn compare(cx: &Cx<'_>, c: &CompareSheet) -> Page {
     let t = cx.t;
     let new = |sub, sheet| compare_page(cx, sub, sheet);
@@ -67,9 +69,24 @@ pub(super) fn compare(cx: &Cx<'_>, c: &CompareSheet) -> Page {
             models,
             device,
             mic,
-            cloud,
+            picks,
+            find,
             send,
-        } => ready(cx, *models, device, *mic, (cloud, send)),
+            text,
+            missing,
+        } => ready::page(
+            cx,
+            &Ready {
+                models: *models,
+                device,
+                mic: *mic,
+                picks,
+                find: find.as_ref(),
+                send,
+                text: *text,
+                missing: *missing,
+            },
+        ),
         CompareSheet::Running { at, of, name, rows } => {
             let sheet = Sheet::Running {
                 rows: rows.iter().map(|r| run(t, r)).collect(),
@@ -80,65 +97,34 @@ pub(super) fn compare(cx: &Cx<'_>, c: &CompareSheet) -> Page {
             page.foot = vec![cx.button(PanelButton::Cancel)];
             page
         }
-        CompareSheet::Results { day, device, rows } => {
-            let args = [(DATE, t.voice_date(*day)), (DEVICE, cx.device(device))];
-            let head = VOICE_COLS.map(|c| t.text(&format!("{VOICE_COL}{c}")));
-            let rows = rows.iter().map(|r| result(t, r)).collect();
-            let sheet = Sheet::Results {
-                head: head.into(),
-                rows,
-            };
-            let mut page = new(t.voice_with(VOICE_RESULT_LINE, &args), sheet);
-            page.top = Some(Top::new(TOP_KEPT, t.text(VOICE_KEPT), None));
-            let used = cx.button(PanelButton::Use).tone(Tone::Primary);
-            page.foot = vec![cx.button(PanelButton::Rerun), used];
-            page
-        }
+        CompareSheet::Results { day, device, rows } => results(cx, *day, device, rows),
+        CompareSheet::Summary { rows } => summary::page(cx, rows),
     }
 }
 
-/// Compare's page showing `sheet` under line `sub`.
-fn compare_page(cx: &Cx<'_>, sub: String, sheet: Sheet) -> Page {
-    let tab = VoiceTab::Compare;
-    Page::new(tab_id(tab), cx.tab(tab), sub, sheet)
+/// The results of the run on `day` on `device`, with Compare again, the Summary while the module offers it, and Use.
+fn results(cx: &Cx<'_>, day: Date, device: &DeviceLabel, rows: &[CompareRow]) -> Page {
+    let t = cx.t;
+    let args = [(DATE, t.voice_date(day)), (DEVICE, cx.device(device))];
+    let head = VOICE_COLS.map(|c| t.text(&format!("{VOICE_COL}{c}")));
+    let sheet = Sheet::Results {
+        head: head.into(),
+        rows: rows.iter().map(|r| result(t, r)).collect(),
+    };
+    let mut page = compare_page(cx, t.voice_with(VOICE_RESULT_LINE, &args), sheet);
+    page.top = Some(Top::new(TOP_KEPT, t.text(VOICE_KEPT), None));
+    let used = cx.button(PanelButton::Use).tone(Tone::Primary);
+    let offered = cx.panel.acts.contains(&PanelButton::Summary);
+    let summary = offered.then(|| cx.button(PanelButton::Summary));
+    let again = [cx.button(PanelButton::Rerun)].into_iter().chain(summary);
+    page.foot = again.chain([used]).collect();
+    page
 }
 
-/// The set text with the `models` it runs on `device`, its cloud models and where they send the voice, and Start, or
-/// Cancel while its microphone `mic` opens or reads; only reading asks to read.
-fn ready(
-    cx: &Cx<'_>,
-    models: u16,
-    device: &DeviceLabel,
-    mic: CompareMic,
-    (picks, send): (&[CompareCloud], &[ServiceName]),
-) -> Page {
-    let t = cx.t;
-    let line = t.voice_counted(
-        VOICE_READY,
-        usize::from(models),
-        &[(DEVICE, cx.device(device))],
-    );
-    let intro = if cx.read.is_some() {
-        VOICE_INTRO
-    } else {
-        VOICE_INTRO_FREE
-    };
-    let sheet = Sheet::Ready {
-        intro: t.text(intro),
-        text: cx.read.map(str::to_owned),
-        line,
-        recording: (mic == CompareMic::Reading).then(|| t.text(VOICE_RECORDING)),
-        picks: picks.iter().map(|p| cloud::pick(t, p)).collect(),
-        send: cloud::send(t, send),
-    };
-    let mut page = compare_page(cx, cx.for_lang(), sheet);
-    let start = Button::new(COMPARE, "", 0, t.text(VOICE_START)).on(models > 0);
-    page.foot = if mic == CompareMic::Closed {
-        vec![start.tone(Tone::Primary)]
-    } else {
-        vec![cx.button(PanelButton::Cancel)]
-    };
-    page
+/// Compare's page showing `sheet` under line `sub`.
+pub(super) fn compare_page(cx: &Cx<'_>, sub: String, sheet: Sheet) -> Page {
+    let tab = VoiceTab::Compare;
+    Page::new(tab_id(tab), cx.tab(tab), sub, sheet)
 }
 
 /// A model's turn while Compare runs, with why a cloud model failed.

@@ -1,6 +1,7 @@
 //! G22's bench settings (`[g22_bench]` in `kx-gates-p11.toml`): the gate worker and its weak copy, the models folder
-//! from this PC's local file, the shipped voice folder with its detector and clips, and the pass rule; weak mode is
-//! `[weak]`. The dictation's numbers, the words a text may differ by and each default come from kx-mod-voice.
+//! from this PC's local file, the shipped voice folder with its detector and clips, the pass rule and the model
+//! trial's rule; weak mode is `[weak]`. The dictation's numbers, the words a text may differ by and each default come
+//! from kx-mod-voice.
 #![cfg(windows)]
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -13,7 +14,7 @@ use kx_module_api::ports::path_ok;
 use kx_platform_windows::worker::WORKER_EXE;
 use serde::Deserialize;
 
-use super::plain_name;
+use super::{Trial, TrialRule, plain_name};
 use crate::cfgfile::{FILE, LOCAL_FILE};
 
 /// True when `name` is one of the engine's processor parts: it starts with `prefix`, in any case.
@@ -96,6 +97,15 @@ pub struct G22Bench {
     pub end_wait_ms: u64,
     /// The check clips, by language.
     pub clips: BTreeMap<String, Clip>,
+    /// The model trial's memory rule and room (`[g22_bench.trial]`).
+    pub trial: TrialRule,
+    /// The trial this run's command line asks for (`g22 bench --model`); never read from a file.
+    #[serde(skip)]
+    #[cfg_attr(
+        not(feature = "voice"),
+        allow(dead_code, reason = "Only the voice gates run a trial.")
+    )]
+    pub asked: Option<Trial>,
 }
 
 impl G22Bench {
@@ -108,6 +118,7 @@ impl G22Bench {
         self.check_workers()?;
         self.check_files()?;
         self.check_rule(&settings)?;
+        self.trial.check()?;
         self.check_clips(table)?;
         self.check_asks(&settings, table)
     }

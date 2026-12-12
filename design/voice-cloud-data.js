@@ -19,7 +19,7 @@ en:{cloud:'Cloud services', cloudSub:'Your own key · nothing leaves before Stop
   remove:'Remove key', firstTest:'No test call here: the first dictation tests the key.', keySealed:'The key is kept encrypted on this PC and never shown.',
   addrCap:'Address', addrHint:'Your service’s address, such as {ex}', addrBad:'The address must use HTTPS, such as {ex}',
   modelCap:'Other model', modelHint:'A model id from the service’s page', keepNothing:'Only hosts that keep nothing', makeKey:'Make a key at {site}',
-  cloudModelSub:'In the cloud, with your key', sides:'Where the model runs', sideLocal:'Local', sideCloud:'Cloud',
+  cloudModelSub:'In the cloud, with your key', sides:'Where the model runs',
   noneOn:'No cloud service is switched on yet.', cloudLine:'Models of the services you switched on; nothing leaves before Stop.', slow:'Local models for {lang} will be very slow on this PC.',
   onBar:'Your voice goes to {name} at Stop', onBarSend:'Sending your voice to {name}',
   useLocal:'Use the local model', openSvc:'Open service',
@@ -28,13 +28,13 @@ en:{cloud:'Cloud services', cloudSub:'Your own key · nothing leaves before Stop
     allowance:'The free allowance is used up. It renews at {at}.', off:'The service is off, so nothing was sent.'},
   mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
   fx:{where:{us:'United States', eu:'European Union', typed:'The address you type', host:'Depends on the host that serves the model', unstated:'Not stated on its pages'},
-    trains:{never:'Not used for training', unknown:'Unknown; it depends on the service', unstated:'Not stated on its pages', host:'Depends on the host that serves the model',
+    trains:{never:'Not used for training', unknown:'Unknown; it depends on the service', host:'Depends on the host that serves the model',
       default:'Used for training by default', freeAllowance:'Used for training while you use the free allowance'},
     keeps:{logs:'Nothing by default, but checks may keep requests up to {d}; this account switch turns that off: {sw}', unknown:'Unknown; it depends on the service',
-      deleted:'Nothing: deleted right after processing', host:'Depends on the host; a switch, on to start, sends only to hosts that keep nothing',
+      host:'Depends on the host; a switch, on to start, sends only to hosts that keep nothing',
       history:'Your history, by default; keeping nothing is for Enterprise plans only', paidLimited:'On the paid tier: your requests, for a limited time to check for abuse',
       unstated:'Not stated on its pages'},
-    free:{daily:'{h} a day, {r} a minute', unknown:'Unknown; it depends on the service', firstMonth:'The first month', small:'A small allowance for new accounts',
+    free:{daily:'{h} a day, {r} a minute', unknown:'Unknown; it depends on the service', small:'A small allowance for new accounts',
       minutesMonth:'About {m} a month', noCard:'No card needed', credit:'{c} of credit that never expires, no card needed'},
     price:{freeOr:'Free within the free allowance, else {lo} to {hi} by model', unknown:'Unknown; it depends on the service', plain:'{p}', paidPlain:'{p} on the paid tier',
       rangeFee:'{lo} to {hi} by model, plus a {fee}% fee on credit'},
@@ -54,7 +54,7 @@ fr:{cloud:'Services cloud', cloudSub:'Votre propre clé · rien ne part avant l�
   remove:'Retirer la clé', firstTest:'Pas de test possible ici : la première dictée testera la clé.', keySealed:'La clé est chiffrée sur ce PC et jamais affichée.',
   addrCap:'Adresse', addrHint:'L’adresse de votre service, par exemple {ex}', addrBad:'L’adresse doit utiliser HTTPS, par exemple {ex}',
   modelCap:'Autre modèle', modelHint:'L’identifiant du modèle, sur la page du service', keepNothing:'Seulement des hébergeurs qui ne gardent rien', makeKey:'Créer une clé sur {site}',
-  cloudModelSub:'Dans le cloud, avec votre clé', sides:'Où le modèle s’exécute', sideLocal:'Sur ce PC', sideCloud:'Dans le cloud',
+  cloudModelSub:'Dans le cloud, avec votre clé', sides:'Où le modèle s’exécute',
   noneOn:'Aucun service cloud n’est encore activé.', cloudLine:'Modèles des services que vous avez activés ; rien ne part avant l’arrêt.', slow:'Les modèles locaux en {lang} seront très lents sur ce PC.', langIn:{en:'anglais', fr:'français', ar:'arabe'},
   onBar:'Votre voix partira chez {name} à l’arrêt', onBarSend:'Envoi de votre voix à {name}',
   useLocal:'Utiliser le modèle local', openSvc:'Ouvrir le service',
@@ -63,13 +63,13 @@ fr:{cloud:'Services cloud', cloudSub:'Votre propre clé · rien ne part avant l�
     allowance:'Le quota gratuit est épuisé. Il se renouvelle à {at}.', off:'Le service est désactivé ; rien n’a été envoyé.'},
   mo:['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],
   fx:{where:{us:'États-Unis', eu:'Union européenne', typed:'L’adresse que vous saisissez', host:'Dépend de l’hébergeur qui sert le modèle', unstated:'Non précisé sur ses pages'},
-    trains:{never:'Non utilisée pour l’entraînement', unknown:'Inconnu ; cela dépend du service', unstated:'Non précisé sur ses pages', host:'Dépend de l’hébergeur qui sert le modèle',
+    trains:{never:'Non utilisée pour l’entraînement', unknown:'Inconnu ; cela dépend du service', host:'Dépend de l’hébergeur qui sert le modèle',
       default:'Utilisée pour l’entraînement par défaut', freeAllowance:'Utilisée pour l’entraînement tant que vous utilisez le quota gratuit'},
     keeps:{logs:'Rien par défaut, mais les requêtes peuvent être gardées jusqu’à {d} pour contrôle ; ce réglage du compte l’empêche : {sw}', unknown:'Inconnu ; cela dépend du service',
-      deleted:'Rien : tout est supprimé juste après le traitement', host:'Dépend de l’hébergeur ; un réglage, activé d’emblée, n’envoie qu’aux hébergeurs qui ne gardent rien',
+      host:'Dépend de l’hébergeur ; un réglage, activé d’emblée, n’envoie qu’aux hébergeurs qui ne gardent rien',
       history:'Votre historique, par défaut ; ne rien garder est réservé aux offres Enterprise', paidLimited:'Au niveau payant : vos requêtes, pendant un temps limité pour détecter les abus',
       unstated:'Non précisé sur ses pages'},
-    free:{daily:'{h} par jour, {r} par minute', unknown:'Inconnu ; cela dépend du service', firstMonth:'Le premier mois', small:'Un petit quota pour les nouveaux comptes',
+    free:{daily:'{h} par jour, {r} par minute', unknown:'Inconnu ; cela dépend du service', small:'Un petit quota pour les nouveaux comptes',
       minutesMonth:'Environ {m} par mois', noCard:'Sans carte bancaire', credit:'{c} de crédit sans expiration, sans carte'},
     price:{freeOr:'Gratuit dans la limite du quota gratuit, sinon de {lo} à {hi} selon le modèle', unknown:'Inconnu ; cela dépend du service', plain:'{p}', paidPlain:'{p} au niveau payant',
       rangeFee:'De {lo} à {hi} selon le modèle, plus {fee} % de frais sur le crédit'},
@@ -89,7 +89,7 @@ ar:{cloud:'الخدمات السحابية', cloudSub:'بمفتاحك الخاص
   remove:'إزالة المفتاح', firstTest:'لا يوجد اختبار مسبق لهذه الخدمة، فسيُختبر المفتاح عند أول إملاء.', keySealed:'يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.',
   addrCap:'العنوان', addrHint:'عنوان خدمتك، مثل {ex}', addrBad:'يجب أن يستخدم العنوان HTTPS، مثل {ex}',
   modelCap:'نموذج آخر', modelHint:'معرّف النموذج من صفحة الخدمة', keepNothing:'الاقتصار على مضيفين لا يحتفظون بشيء', makeKey:'إنشاء مفتاح في {site}',
-  cloudModelSub:'في السحابة، بمفتاحك', sides:'مكان تشغيل النموذج', sideLocal:'محلية', sideCloud:'سحابية',
+  cloudModelSub:'في السحابة، بمفتاحك', sides:'مكان تشغيل النموذج',
   noneOn:'لم تُفعَّل أي خدمة سحابية بعد.', cloudLine:'نماذج الخدمات التي فعّلتها، ولا يُرسَل شيء قبل الإيقاف.', slow:'ستكون النماذج المحلية للغة {lang} بطيئة جدًا على هذا الحاسوب.',
   onBar:'يُرسَل صوتك إلى {name} عند الإيقاف', onBarSend:'جارٍ إرسال صوتك إلى {name}',
   useLocal:'استخدام النموذج المحلي', openSvc:'فتح الخدمة',
@@ -98,13 +98,13 @@ ar:{cloud:'الخدمات السحابية', cloudSub:'بمفتاحك الخاص
     allowance:'نفدت الحصة المجانية، وتتجدد في الساعة {at}.', off:'الخدمة معطّلة، فلم يُرسَل شيء.'},
   mo:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
   fx:{where:{us:'الولايات المتحدة', eu:'الاتحاد الأوروبي', typed:'العنوان الذي تكتبه', host:'يتوقف على المضيف الذي يشغّل النموذج', unstated:'غير مذكور في صفحات الخدمة'},
-    trains:{never:'لا يُستخدم للتدريب', unknown:'غير معروف، ويتوقف على الخدمة', unstated:'غير مذكور في صفحات الخدمة', host:'يتوقف على المضيف الذي يشغّل النموذج',
+    trains:{never:'لا يُستخدم للتدريب', unknown:'غير معروف، ويتوقف على الخدمة', host:'يتوقف على المضيف الذي يشغّل النموذج',
       default:'يُستخدم للتدريب افتراضيًا', freeAllowance:'يُستخدم للتدريب ما دمت ضمن الحصة المجانية'},
     keeps:{logs:'لا شيء افتراضيًا، لكن قد تُحفَظ الطلبات للفحص مدةً تصل إلى {d}، ويمكن إيقاف ذلك من هذا الخيار في حسابك: {sw}', unknown:'غير معروف، ويتوقف على الخدمة',
-      deleted:'لا شيء: يُحذف كل شيء فور المعالجة', host:'يتوقف على المضيف، وهناك خيار مفعّل من البداية لا يرسل إلا إلى المضيفين الذين لا يحتفظون بشيء',
+      host:'يتوقف على المضيف، وهناك خيار مفعّل من البداية لا يرسل إلا إلى المضيفين الذين لا يحتفظون بشيء',
       history:'سجلّك افتراضيًا، وعدم الاحتفاظ بأي شيء متاح لخطط المؤسسات فقط', paidLimited:'في المستوى المدفوع: طلباتك لمدة محدودة لكشف إساءة الاستخدام',
       unstated:'غير مذكور في صفحات الخدمة'},
-    free:{daily:'{h} يوميًا، و{r} في الدقيقة', unknown:'غير معروف، ويتوقف على الخدمة', firstMonth:'الشهر الأول', small:'حصة صغيرة للحسابات الجديدة',
+    free:{daily:'{h} يوميًا، و{r} في الدقيقة', unknown:'غير معروف، ويتوقف على الخدمة', small:'حصة صغيرة للحسابات الجديدة',
       minutesMonth:'نحو {m} شهريًا', noCard:'دون الحاجة إلى بطاقة دفع', credit:'رصيد دائم بقيمة {c}، دون بطاقة دفع'},
     price:{freeOr:'مجاني ضمن الحصة المجانية، وإلا فمن {lo} إلى {hi} حسب النموذج', unknown:'غير معروف، ويتوقف على الخدمة', plain:'{p}', paidPlain:'{p} في المستوى المدفوع',
       rangeFee:'من {lo} إلى {hi} حسب النموذج، مع رسوم بنسبة {fee}% عند شراء الرصيد'},
@@ -134,9 +134,10 @@ const CUR = {usd:{en:a => '$' + a, fr:a => a + ' $', ar:(a, v) => Number.isInteg
 // The day the owner checks the mock-up and settings [voice] facts_days: a card read longer ago shows its date as old.
 const TODAY = '2026-11-20', FACTS_DAYS = 180;
 // Light and heavy use in hours a month (services.toml light_hours, heavy_hours); a sample key's length; the samples typed
-// on the lines: a good Custom address, one the line refuses, and an Other model id for OpenRouter.
+// on the lines: a good Custom address, one the line refuses, an Other model id for OpenRouter and a model for Custom.
 const USE_H = {light:15, heavy:60}, KEY_LEN = 56, READ = '2026-11-17', OLD_READ = '2026-04-02';
 const HOME = 'https://speech.example.net/v1/audio/transcriptions', LAN = 'http://192.168.1.20:8000/v1/audio/transcriptions', OR_MODEL = 'mistralai/voxtral-small-24b-2507';
+const CU_MODEL = 'whisper-large-v3';
 // The clock time a used free allowance renews at, on its note (owner, 2026-11-20: a clock time, never a wait).
 const RENEW_AT = '14:30';
 
@@ -148,8 +149,6 @@ const SVC = [
   {id:'groq', name:'Groq', site:'console.groq.com/docs/your-data', keys:'console.groq.com/keys', test:true, untested:true, cur:'usd', where:'us', trains:'never',
     keeps:['logs', {d:30, sw:'Settings → Data Controls'}], free:['daily', {h:8, r:20}], light:['freeOr', {lo:0.60, hi:1.67}], heavy:['freeOr', {lo:2.40, hi:6.66}],
     bills:['least', {s:10}]},
-  {id:'lemonfox', name:'Lemonfox', site:'www.lemonfox.ai', keys:'www.lemonfox.ai/apis/keys', test:false, untested:true, cur:'usd', where:'unstated', trains:'unstated',
-    keeps:'deleted', free:'firstMonth', light:['plain', {p:5}], heavy:['plain', {p:10}]},
   {id:'custom', test:false, untested:true, addr:true, where:'typed', trains:'unknown', keeps:'unknown', free:'unknown', light:'unknown', heavy:'unknown'},
   {id:'openrouter', name:'OpenRouter', site:'openrouter.ai/docs/guides/features/zdr', keys:'openrouter.ai/settings/keys', test:true, untested:true, keep0:true, cur:'usd',
     where:'host', trains:'host', keeps:'host', free:'small', light:['rangeFee', {lo:0.16, hi:4.05, fee:5.5}], heavy:['rangeFee', {lo:0.65, hi:16.20, fee:5.5}]},
@@ -160,22 +159,26 @@ const SVC = [
     where:'unstated', trains:'freeAllowance', keeps:'paidLimited', free:'noCard', light:['paidPlain', {p:4.50}], heavy:['paidPlain', {p:18}], rule:'eea'},
   {id:'assemblyai', name:'AssemblyAI', site:'www.assemblyai.com/pricing', keys:'www.assemblyai.com/dashboard/api-keys', read:'2026-11-19', test:false, untested:true, cur:'usd',
     where:'eu', trains:'never', keeps:'unstated', free:['credit', {c:50}], light:['plain', {p:4.50}], heavy:['plain', {p:18}]}];
-// A hidden row (OpenAI, Mistral, Together, DeepInfra: offered = false, ADR-0050) never shows, so the sample leaves it out.
-// Each warning's short mark on its row.
+// P13.5 removed Lemonfox, and the hidden OpenAI, Mistral, Together and DeepInfra rows. Each warning's short mark on its row.
 const WARN_MARK = {trainsProfile:'mTrains', freeAllowance:'mFree'};
-// Cloud models for every language of the keyboard, shown while their service is on: Groq's two, Lemonfox's Whisper,
-// ElevenLabs' Scribe v3 and the "Other model" id typed for OpenRouter.
-const CM = {'gq-turbo':['Whisper Large v3 Turbo', 'groq'], 'gq-large':['Whisper Large v3', 'groq'], 'lf-large':['Whisper Large v3', 'lemonfox'],
-  'el-scribe':['Scribe v3', 'elevenlabs'], 'or-typed':[OR_MODEL, 'openrouter']};
+// Cloud models for every language of the keyboard, shown while their service is on, in each service's table order;
+// P13.5 adds OpenRouter's Voxtral Small Transcribe 3 and Qwen-Audio-3.1-ASR Flash, MAI-Transcribe 2.5 in place of 2,
+// and Gemini Transcribe 1. A typed id shows once typed, and a third field false marks a model no keep-nothing host
+// serves.
+const CM = {'gq-turbo':['Whisper Large v3 Turbo', 'groq'], 'gq-large':['Whisper Large v3', 'groq'], 'cu-typed':[CU_MODEL, 'custom'],
+  'or-turbo':['Whisper Large v3 Turbo', 'openrouter'], 'or-large':['Whisper Large v3', 'openrouter'], 'or-gpt':['GPT Transcribe', 'openrouter'],
+  'or-mai':['MAI-Transcribe 2.5', 'openrouter'], 'or-vmini':['Voxtral Mini Transcribe 3', 'openrouter'], 'or-vsmall':['Voxtral Small Transcribe 3', 'openrouter'],
+  'or-qwen':['Qwen-Audio-3.1-ASR Flash', 'openrouter'], 'or-typed':[OR_MODEL, 'openrouter', false], 'el-scribe':['Scribe v3', 'elevenlabs'],
+  'gm-35':['Gemini 3.5 Transcribe', 'gemini'], 'gm-t1':['Gemini Transcribe 1', 'gemini'], 'aa-u36':['Universal-3.6 Pro', 'assemblyai']};
+const TYPED = {'or-typed':'openrouter', 'cu-typed':'custom'};
 Object.keys(CM).forEach(id => { M[id] = [CM[id][0], 0]; });
 
-// Sample state: the user already switched on Groq (tested), Lemonfox (a key; it has no test call) and OpenRouter (no key).
-// ElevenLabs is Off but keeps its sealed key, as after declined newer terms, so ticking its row offers Remove key.
+// Sample state: the user already switched on Groq (tested) and OpenRouter (no key). ElevenLabs is Off but keeps its sealed
+// key, as after declined newer terms, so ticking its row offers Remove key.
 S.cloud = true;
 S.svc = Object.fromEntries(SVC.map(s => [s.id, {st:'off', key:0, test:'', will:'ok', on:'', keep0:true}]));
 Object.assign(S.svc.groq, {st:'ready', key:KEY_LEN, test:'ok', on:READ});
 Object.assign(S.svc.openrouter, {st:'key', on:'2026-11-18'});
-Object.assign(S.svc.lemonfox, {st:'ready', key:48, on:'2026-11-18'});
 S.svc.elevenlabs.key = KEY_LEN;
 S.typed = {addr:{custom:LAN}, model:{}}; S.aim = ''; S.card = {id:'groq', ask:true, read:''}; S.cur = 'groq'; S.ret = 'cloud';
 if (['svccard','svcpage'].includes(S.panel)) S.panel = 'cloud';

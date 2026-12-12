@@ -1,12 +1,13 @@
-//! The Voice panel's lines from the keyboard's side (ADR-0049): one panel shows at a time, the keys go to the voice
-//! module only while its page shows a line and that line is aimed at, Esc always reaches the app, and prediction hears
-//! a private line, so its lane stays empty.
+//! The Voice panel's lines from the keyboard's side (ADR-0049, ADR-0072): one panel shows at a time, the keys go to
+//! the voice module only while its page shows a key line or the find line's search and it is aimed at, and Esc always
+//! reaches the app. Prediction hears a private line, so its lane stays empty, and reads a search as the clipboard's,
+//! whose picked word reaches the search as one key.
 
 use crate::assist::{Bench, ear};
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
     AimedLine, ClipAct, ClipPanel, FaceAction, FillClose, FillPanel, PanelKey, PanelLine, Piece,
-    PointerPressed, Scan, TextRoute, Typed, VoiceClose, VoiceLine, VoiceLineKey,
+    PointerPressed, Scan, TextRoute, TypeWord, Typed, VoiceClose, VoiceLine, VoiceLineKey,
 };
 use kx_platform_fake::Stroke;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -66,8 +67,13 @@ impl Lines {
 
     /// The keyboard with the Voice panel open on a key page, with what that said already taken.
     fn on_key_page() -> Self {
+        Self::on(PanelLine::Private)
+    }
+
+    /// The keyboard with the Voice panel open on `line`, with what that said already taken.
+    fn on(line: PanelLine) -> Self {
         let l = Self::new();
-        l.line(Some(PanelLine::Private));
+        l.line(Some(line));
         l.said();
         l.strokes();
         l
@@ -103,6 +109,11 @@ impl Lines {
             other => panic!("the letter went nowhere or twice: {other:?}"),
         }
     }
+}
+
+/// The find line's search holding `text`, as the voice module tells it.
+fn search(text: &str) -> PanelLine {
+    PanelLine::Search(Redacted::new(text.into()))
 }
 
 /// The letter as it reaches the app.
@@ -144,11 +155,75 @@ fn with_no_line_on_its_page_every_key_reaches_the_app() {
 
 #[test]
 fn esc_reaches_the_app_while_the_line_is_aimed() {
-    let l = Lines::on_key_page();
-    l.b.rig.tap("esc").unwrap();
-    assert_eq!(l.strokes(), [Stroke::Tap(Scan::new(ESC))]);
+    for line in [PanelLine::Private, search("a")] {
+        let l = Lines::on(line.clone());
+        l.b.rig.tap("esc").unwrap();
+        assert_eq!(l.strokes(), [Stroke::Tap(Scan::new(ESC))], "{line:?}");
+        assert!(!l.said().iter().any(|s| matches!(s, Said::Key(_))));
+        assert!(l.letter_to_line(), "{line:?}: the line keeps its aim");
+    }
+}
+
+#[test]
+fn on_the_find_lines_search_the_keys_go_to_it_unlearned_and_prediction_reads_it() {
+    let l = Lines::new();
+    l.line(Some(search("")));
+    assert!(l.said().contains(&Said::Line(search(""))));
+    assert!(l.letter_to_line(), "a letter, and no piece");
+    let keys = [
+        ("space", PanelKey::Tick),
+        ("bksp", PanelKey::Erase),
+        ("del", PanelKey::Delete),
+        ("left", PanelKey::Left),
+        ("right", PanelKey::Right),
+        ("enter", PanelKey::Enter),
+    ];
+    for (id, key) in keys {
+        l.b.rig.tap(id).unwrap();
+        assert_eq!(l.said(), [Said::Key(key)], "{id}");
+    }
+    assert!(l.strokes().is_empty());
+}
+
+#[test]
+fn a_word_picked_for_the_search_reaches_the_voice_module_as_one_key_and_nothing_reaches_the_app() {
+    let l = Lines::on(search("co"));
+    let text = || Redacted::new("cohere ".to_owned());
+    let pick = TypeWord {
+        round: 0,
+        erase: 2,
+        text: text(),
+        line: true,
+    };
+    l.b.send(&pick);
+    let word = PanelKey::Word {
+        erase: 2,
+        text: text(),
+    };
+    assert_eq!(l.said(), [Said::Key(word)], "one key, and no piece learned");
+    assert!(l.strokes().is_empty(), "nothing reaches the app");
+}
+
+#[test]
+fn once_the_search_lets_go_every_key_reaches_the_app() {
+    let l = Lines::on(search("a"));
+    l.line(Some(PanelLine::None));
+    l.said();
+    let keys = [
+        LETTER, "space", "bksp", "del", "left", "right", "up", "down", "enter", "esc",
+    ];
+    for id in keys {
+        l.b.rig.tap(id).unwrap();
+        assert_eq!(l.strokes().len(), 1, "{id}");
+    }
     assert!(!l.said().iter().any(|s| matches!(s, Said::Key(_))));
-    assert!(l.letter_to_line(), "the line keeps its aim");
+}
+
+#[test]
+fn a_window_taking_the_front_takes_the_searchs_keys_as_the_clipboards() {
+    let l = Lines::on(search("a"));
+    l.b.rig.fakes.injector.set_window(Some(ELSEWHERE));
+    assert!(!l.letter_to_line(), "a search follows the window in front");
 }
 
 #[test]

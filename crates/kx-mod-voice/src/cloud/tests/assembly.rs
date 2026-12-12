@@ -31,7 +31,7 @@ fn a_pick_sends_its_models_code_in_its_own_shape_with_the_cards_reminder() {
         };
         assert_eq!(model.id, universal());
         assert_eq!(Some(choice.code.as_str()), model.code(lang), "{lang}");
-        let shape = choice.service.shape_for(Some(model), true);
+        let shape = choice.service.shape_for(true);
         assert!(
             matches!(shape, CloudShape::Assembly { .. }),
             "{lang}: no keep field"

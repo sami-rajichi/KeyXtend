@@ -1,18 +1,22 @@
 //! The cloud panels with their longest content, which the fit test measures: each Cloud page of the services table's
-//! rows, page by page, then with each row Off and the ticked one's Remove key, the Models page's Cloud side, and each
-//! part of each table service's card with every line on.
+//! rows, page by page, then with each row Off and the ticked one's Remove key, the Models page with every chip, its
+//! widest memory line, and each part of each table service's card with every line on.
 
 use super::cloud::{TRAINS, card, named};
+use super::find::{every, row};
+use super::sheets::{THIS_PC, folder};
 use super::{Shown, paged, shown};
 use kx_mod_voice::VoiceSettings;
 use kx_mod_voice::cloud::Cloud;
+use kx_mod_voice::models::{self, Row};
 use kx_mod_voice::services::{Address, Service, Services, table};
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    CardPart, CloudBand, CloudButton, CloudRow, CloudSheet, Fact, ModelRow, ModelSide, ModelState,
+    CardPart, CloudButton, CloudRow, CloudSheet, Fact, JobLimits, Memory, ModelRow, ModelState,
     ModelsSheet, PanelButton, ServiceMark, ServiceName, ServiceRow, Unavailable, VoiceSheet,
 };
 use kx_ui::UiSettings;
+use std::cmp::Reverse;
 
 /// The start of each long Cloud page's name, then its page number from 1, and of the same with each row Off.
 const CLOUD_LONG: &str = "cloudLong-";
@@ -98,7 +102,8 @@ fn model(name: &str, service: ServiceName, mark: ServiceMark, na: bool) -> Model
     }
 }
 
-/// The Models page's Cloud side with Groq's models, a typed Custom model and one no keep-nothing host serves.
+/// The Models page under All with every service's chip, Groq's models, a typed Custom model and one no keep-nothing
+/// host serves.
 fn models_long() -> VoiceSheet {
     let mut used = model(
         "Whisper Large v3 Turbo",
@@ -130,9 +135,46 @@ fn models_long() -> VoiceSheet {
         slow: false,
         folder: None,
         offer: None,
-        side: ModelSide::Cloud,
-        band: Some(CloudBand::Listed),
+        band: None,
+        find: row(0, &every()),
     })
+}
+
+/// The Models page under This PC with the table's heaviest models first, on a PC just short of the first at the most
+/// work memory: that one the default and Not for this PC, its line the widest memory numbers beside both marks.
+fn models_unfit() -> Shown {
+    let table = models::table().expect("the models table");
+    let mut heavy: Vec<&Row> = table.rows().iter().collect();
+    heavy.sort_by_key(|r| Reverse(r.cpu_mb));
+    let job = *JobLimits::JOB_MB.end();
+    let need = heavy[0].cpu_mb + job;
+    let pc = Memory {
+        total_mb: need - 1,
+        free_mb: need - 2,
+    };
+    let rows = heavy.iter().take(per()).zip(0..).map(|(r, i)| ModelRow {
+        name: Redacted::new(r.name.clone()),
+        bytes: r.bytes,
+        default: i == 0,
+        state: r.not_here(&pc, job).unwrap_or(ModelState::Missing),
+        used: false,
+        tick: false,
+        fetch: None,
+        cloud: None,
+    });
+    let sheet = VoiceSheet::Models(ModelsSheet {
+        rows: rows.collect(),
+        best: Some(heavy[0].name.clone()),
+        untested: false,
+        slow: true,
+        folder: Some(folder()),
+        offer: None,
+        band: None,
+        find: row(THIS_PC, &[]),
+    });
+    let count = u16::try_from(heavy.len().div_ceil(per())).expect("a few pages");
+    let acts = [PanelButton::Change, PanelButton::Open];
+    paged(shown(sheet, &acts), 0, count, 0)
 }
 
 /// Part `part` of service `s`'s card as the module builds it from the table, asking again, old and untested, with the
@@ -168,6 +210,7 @@ pub fn panels() -> Vec<(String, Shown)> {
             two(card_long(s, CardPart::Price), 1),
         ));
     }
+    out.push(("modelsUnfit".to_owned(), models_unfit()));
     out
 }
 
@@ -212,4 +255,19 @@ fn a_custom_row_shows_its_own_warning_and_none_without_one() {
     });
     let warn = long_row(&custom, false, false).warn;
     assert_eq!(warn.as_deref(), Some("keeps-logs"));
+}
+
+/// The unfit page's default needs the most memory a model may ask for, and the PC lacks it, so its line is the widest.
+#[test]
+fn the_unfit_pages_default_needs_the_most_memory_a_model_may_ask_for() {
+    let VoiceSheet::Models(m) = models_unfit().sheet else {
+        panic!("the Models page")
+    };
+    let rows = models::table().expect("the models table").rows();
+    let most = rows.iter().map(|r| r.cpu_mb).max().expect("a model") + JobLimits::JOB_MB.end();
+    assert!(m.rows[0].default, "the heaviest is the default");
+    let ModelState::NotHere { need_mb, .. } = m.rows[0].state else {
+        panic!("Not for this PC")
+    };
+    assert_eq!(need_mb, most, "at the most memory");
 }

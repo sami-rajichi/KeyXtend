@@ -21,6 +21,7 @@ fn row(weak: bool, total_ms: u32, words: u16) -> Row {
         total_ms,
         peak_mb: 812,
         wrong: Some(Wrong { words, total: 15 }),
+        card: false,
     };
     Row {
         lang: "en".into(),

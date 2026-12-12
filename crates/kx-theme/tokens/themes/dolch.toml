@@ -9,6 +9,8 @@ legend_px = 13.0
 mod_legend_px = 10.5
 legend_weight = 500
 arabic_scale = 1.1
+# The dictation bar's room: 2 lines of a card's warning and 2 of a hint under a text (tst_voicebar_room).
+room_lines = [2, 2]
 latin_fonts = ["Rubik"]
 font_metrics = [0.935, 0.25, 0.7]
 arabic_fonts = ["Rubik", "Noto Sans Arabic"]

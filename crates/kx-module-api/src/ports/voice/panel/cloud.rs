@@ -92,14 +92,17 @@ listed! {
 }
 
 listed! {
-    /// A typed line of a service's key page (ADR-0049).
-    pub enum CloudLine ("Every line, in page order.") {
+    /// A typed line of the panel: a service key page's lines (ADR-0049), then the find row's search line (ADR-0072). The
+    /// name dates from the key page; the find line shares its clicks but takes no Save or Paste.
+    pub enum CloudLine ("Every line, the key page's in page order, then the find line.") {
         /// The key, shown only as dots.
         Key,
         /// The address, for a typed row such as Custom.
         Address,
         /// The Other model id.
         Model,
+        /// The search line of the find row on the Models page and Compare.
+        Find,
     }
 }
 

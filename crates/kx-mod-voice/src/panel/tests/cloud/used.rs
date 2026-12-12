@@ -1,15 +1,15 @@
 //! A language that dictates with a cloud pick (voice-b C1, edge 29): no local row is in use, so the default keeps Use,
 //! and the Home names the cloud model with the device picked, not the card the local model would take. A pick waiting
-//! for a service Off leaves no local row in use either, the Home names it, and the Cloud side lists it in the services'
+//! for a service Off leaves no local row in use either, the Home names it, and All lists it in the services'
 //! order.
 
 use kx_module_api::ports::{
-    DeviceLabel, DeviceName, ModelSide, PanelButton, ServiceMark, VoiceClick, VoiceHome,
+    DeviceLabel, DeviceName, ModelRow, PanelButton, ServiceMark, VoiceClick, VoiceHome,
 };
 
 use super::super::super::rig::{Rig, card};
-use super::super::device::clips::parakeet_in;
-use super::super::{models, on_models};
+use super::super::device::clips::kept_in;
+use super::super::{ALL, models, on_models};
 use super::{home, put};
 use crate::models::table;
 use crate::panel::{Key, Panel};
@@ -21,7 +21,7 @@ fn on_local() -> Rig {
     let default = table().unwrap().default_for("en").unwrap();
     let mut rig = on_models(&[default.id.as_str()]);
     rig.devices.push(card(4_096));
-    rig.checks.put(parakeet_in(Some("en")));
+    rig.checks.put(kept_in(default, Some("en")));
     rig.settings.cloud = true;
     rig
 }
@@ -57,24 +57,26 @@ fn a_cloud_pick_leaves_no_local_row_in_use_so_one_click_moves_back_to_the_defaul
 }
 
 #[test]
-fn a_pick_waiting_for_a_service_off_leaves_no_local_row_in_use_and_shows_off_on_the_cloud_side() {
+fn a_pick_waiting_for_a_service_off_leaves_no_local_row_in_use_and_shows_off_under_all() {
     let mut rig = on_local();
     pick_cloud(&mut rig);
     rig.settings.services.clear(); // Groq Off, its pick kept (owner, 2026-11-21).
     let view = rig.view().unwrap();
     let rows = &models(&view).rows;
     assert!(rows.iter().all(|r| !r.used), "Start shows the Off note");
-    rig.click(&VoiceClick::Side(ModelSide::Cloud));
+    rig.click(&VoiceClick::Rows(u8::MAX));
+    rig.click(&VoiceClick::Chip(ALL));
     let view = rig.view().unwrap();
     let name = &model(first(), 0).name;
-    let held = models(&view).rows.iter().find(|r| r.name.expose() == name);
+    let cloud = |r: &&ModelRow| r.name.expose() == name && r.cloud.is_some();
+    let held = models(&view).rows.iter().find(cloud);
     let mark = held.and_then(|r| r.cloud.as_ref()).map(|c| c.mark);
     let off = Some(ServiceMark::Off);
     assert_eq!(mark, off, "the pick, with its Off reason");
 }
 
 #[test]
-fn a_waiting_pick_sits_on_the_cloud_side_in_the_services_order() {
+fn a_waiting_pick_sits_among_the_cloud_rows_in_the_services_order() {
     let knows = |r: &&Service| r.models.iter().any(|m| m.code("en").is_some());
     let table = services::table().unwrap();
     let rows: Vec<&Service> = table.offered().filter(knows).take(3).collect();

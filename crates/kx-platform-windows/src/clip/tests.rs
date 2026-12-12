@@ -19,6 +19,7 @@ mod gather;
 #[cfg(windows)]
 mod live;
 mod marks;
+mod own;
 
 /// Made-up format ids, as Windows would give them.
 const F: Formats = Formats {
@@ -76,6 +77,8 @@ fn a_table_with_an_empty_name_or_limit_is_refused() {
     for (from, to) in [
         (r#"png = "PNG""#, r#"png = " ""#),
         ("name_chars = 80", "name_chars = 0"),
+        (r#"own = "KeyXtend.OwnCopy""#, r#"own = "  ""#),
+        ("own_bytes = 16", "own_bytes = 0"),
     ] {
         let text = TABLE.replace(from, to);
         assert_ne!(text, TABLE, "{from}");

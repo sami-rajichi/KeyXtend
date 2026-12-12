@@ -28,14 +28,17 @@ pub struct Remote {
     pub model: Redacted<String>,
 }
 
-/// What a run compares: the language, the set text the ui showed, the ready models, the day and the device pick.
+/// What a run compares: the language, the set text the ui showed and its place, the ticked models, the day and the
+/// device pick.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Plan {
     /// The language, an ISO 639 code.
     pub lang: String,
     /// The set text; empty for a language with none, which gives no count.
     pub set: Redacted<String>,
-    /// The ready models that know the language, in its order.
+    /// The set text's place in the list, from 0; 0 for a language with none.
+    pub text: u8,
+    /// The ticked ready models that know the language, in its order; empty for none.
     pub entrants: Vec<Entrant>,
     /// The ticked cloud models, which get the recording once it ends; empty for none.
     pub clouds: Vec<Remote>,

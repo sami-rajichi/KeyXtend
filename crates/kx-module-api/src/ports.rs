@@ -166,15 +166,15 @@ pub use speech::{
 };
 pub use voice::{
     AddressFault, BarButton, BarHint, BarMark, BarNote, BarPlace, BarText, CardCheck, CardPart,
-    CloudBand, CloudButton, CloudCard, CloudLine, CloudRow, CloudSheet, CloudWhy, CompareCloud,
-    CompareMic, CompareRow, CompareRun, CompareSheet, DeviceItem, DeviceLabel, DeviceName,
+    CloudBand, CloudButton, CloudCard, CloudLine, CloudRow, CloudSheet, CloudWhy, CompareMic,
+    ComparePick, CompareRow, CompareRun, CompareSheet, DeviceItem, DeviceLabel, DeviceName,
     DeviceRow, DeviceSheet, Ends, Fact, FactArg, FactValue, FailedCheck, FetchButton, FetchState,
-    FolderLine, FolderList, HistoryRow, HistorySheet, KeyCheck, Listening, LocalUse, ModelRow,
-    ModelSide, ModelState, ModelsSheet, OptionRow, OptionUnit, OptionValue, PanelButton,
-    PasteFault, Renewal, RunStep, ServiceMark, ServiceName, ServiceRow, ServiceSheet, TextAsk,
-    TextDone, Unavailable, UsePrice, VoiceAct, VoiceAsk, VoiceBar, VoiceClick, VoiceClose,
-    VoiceHome, VoiceKey, VoiceLang, VoiceLevel, VoiceLine, VoiceLineKey, VoiceLit, VoiceOpen,
-    VoicePage, VoicePanel, VoiceSheet, VoiceTab, VoiceText, VoiceView,
+    FindRow, FolderLine, FolderList, HistoryRow, HistorySheet, KeyCheck, Listening, LocalUse,
+    ModelChip, ModelRow, ModelState, ModelsSheet, OptionRow, OptionUnit, OptionValue, PanelButton,
+    PasteFault, Renewal, RunStep, ServiceMark, ServiceName, ServiceRow, ServiceSheet, SetTexts,
+    SummaryRow, TextAsk, TextDone, Unavailable, UsePrice, VoiceAct, VoiceAsk, VoiceBar, VoiceClick,
+    VoiceClose, VoiceHome, VoiceKey, VoiceLang, VoiceLevel, VoiceLine, VoiceLineKey, VoiceLit,
+    VoiceOpen, VoicePage, VoicePanel, VoiceSheet, VoiceTab, VoiceText, VoiceView,
 };
 pub use words::{
     AimedLine, CHIPS_KEY, Chip, ChipKind, ChipPicked, ChipRoom, ChipRoomAsk, Lane, ListPage,

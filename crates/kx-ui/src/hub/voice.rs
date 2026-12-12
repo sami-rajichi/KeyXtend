@@ -12,25 +12,26 @@ mod options;
 mod panel;
 mod parts;
 mod place;
+mod read;
+mod ready;
 mod rows;
 mod service;
 mod sheets;
+mod summary;
 mod view;
 
 use super::unread::Unread;
 use super::{Hub, NULL, bus, wiped};
-use crate::i18n::keys::VOICE_READ_TEXT;
 use crate::ui_module::MANIFEST;
-use crate::{I18n, spoken};
 use acts::{Click, click_of, round_of, silent};
 use kx_module_api::ports::{
-    BarMark, BarPlace, CompareSheet, Fact, LEVEL_FULL, VoiceAct, VoiceAsk, VoiceBar, VoiceClick,
-    VoiceLevel, VoiceOpen, VoicePage, VoiceSheet, VoiceView,
+    BarMark, BarPlace, Fact, LEVEL_FULL, SetTexts, VoiceAct, VoiceAsk, VoiceBar, VoiceClick,
+    VoiceLevel, VoiceOpen, VoicePage, VoiceView,
 };
-use kx_module_api::{Bus, Event, EventError, Redacted, Subscription, Zeroizing};
+use kx_module_api::{Bus, Event, EventError, Subscription, Zeroizing};
 use kx_theme::sounds::Event as Sound;
 use std::sync::atomic::{AtomicU8, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 /// What changed for the Voice object.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -44,7 +45,8 @@ pub enum VoiceWake {
 /// Hands a wake to the Voice object on the Qt thread; it must not block.
 pub type VoiceWaker = Box<dyn Fn(VoiceWake) + Send + Sync>;
 
-/// Voice typing's side of the hub: the view, the level, whether each wake waits for a read, and the object's waker.
+/// Voice typing's side of the hub: the view, the level, whether each wake waits for a read, the object's waker, and
+/// each UI language's set texts, counted once as the files never change while the app runs.
 #[derive(Default)]
 pub(super) struct Voice {
     state: Mutex<State>,
@@ -52,6 +54,7 @@ pub(super) struct Voice {
     meter: Unread,
     level: AtomicU8,
     waker: Mutex<Option<Arc<VoiceWaker>>>,
+    sets: OnceLock<Vec<SetTexts>>,
 }
 
 /// The view shown and the handle that sends the clicks.
@@ -96,9 +99,9 @@ impl Hub {
         let Some(page) = page else {
             return Zeroizing::new(NULL.to_owned());
         };
-        let read = reads(&page).then(|| self.set_text()).flatten();
+        let reads = self.set_texts(&page);
         let t = self.i18n();
-        wiped::json(&view::of(&page, &t, read.as_deref(), warn.as_ref()))
+        wiped::json(&view::of(&page, &t, &reads, warn.as_ref()))
     }
 
     /// The sound level while the bar listens, 0 to 1, else 0; reading it lets the next level wake again.
@@ -127,9 +130,7 @@ impl Hub {
         }
         let click = match click {
             Click::Gear => return self.voice_send(&VoiceOpen),
-            Click::Compare => {
-                VoiceClick::Compare(Redacted::new(self.set_text().unwrap_or_default()))
-            }
+            Click::Compare => self.set_start(),
             Click::Send(click) => click,
         };
         if let VoiceClick::Over(over) = click {
@@ -237,22 +238,6 @@ impl Hub {
         }
     }
 
-    /// Compare's set text in the panel's language, the layout's in front, which the user reads aloud; `None` before a
-    /// panel or for a language the UI has no text for. The panel's own words may be pinned to another language.
-    fn set_text(&self) -> Option<String> {
-        let iso = self.voice().page.as_ref()?.panel.as_ref()?.lang.iso.clone();
-        let lang = spoken(&iso)?;
-        let shown = self.i18n();
-        let other;
-        let t = if shown.lang().tag == lang.tag {
-            &*shown
-        } else {
-            other = I18n::new(lang, self.host);
-            &other
-        };
-        t.has(VOICE_READ_TEXT).then(|| t.text(VOICE_READ_TEXT))
-    }
-
     /// Wakes the object with `what` unless a wake already waits for its read.
     fn voice_woken(&self, unread: &Unread, what: VoiceWake) {
         if unread.arm() {
@@ -291,10 +276,4 @@ fn kept(was: Option<(BarMark, Fact)>, page: &VoicePage) -> Option<(BarMark, Fact
         VoiceBar::Transcribing => was.filter(|(mark, _)| page.mark.as_ref() == Some(mark)),
         _ => None,
     }
-}
-
-/// True when `page` shows Compare's set text.
-fn reads(page: &VoicePage) -> bool {
-    let sheet = page.panel.as_ref().map(|p| &p.sheet);
-    matches!(sheet, Some(VoiceSheet::Compare(CompareSheet::Ready { .. })))
 }

@@ -52,16 +52,16 @@ fn ask_as(row: &Service, typed: &str, listed: Option<&Model>, keep: bool) -> Clo
     let s = VoiceSettings::from_defaults().unwrap();
     let model = listed
         .map_or(Chosen::Typed(TYPED_MODEL), Chosen::Listed)
-        .sent();
+        .id();
     let lang = listed.and_then(|m| m.code("en")).unwrap_or("en");
     let bytes = SOUND_BYTES_PER_S * usize::try_from(PIECE_MS / MS_PER_S).unwrap();
     CloudAsk {
         job: s.job(),
-        shape: row.shape_for(listed, keep),
+        shape: row.shape_for(keep),
         url: row.url(typed).unwrap(),
         header: row.header.clone(),
         key: key(),
-        model: model.map(|m| Redacted::new(m.to_owned())),
+        model: Some(Redacted::new(model.to_owned())),
         lang: lang.to_owned(),
         limits: row.limits,
         wait_s: s.net_wait_s,
@@ -168,17 +168,10 @@ fn a_fixed_rows_own_ask_is_that_row_and_custom_at_its_address_is_custom() {
 }
 
 #[test]
-fn custom_at_a_listed_rows_address_is_named_custom_even_a_hidden_rows() {
+fn custom_at_a_listed_rows_address_is_named_custom() {
     let (custom, rows) = (custom(), table().unwrap().rows().iter());
     let mine = Some(custom.id.as_str());
-    let listed: Vec<_> = rows
-        .filter(|r| matches!(r.address, Address::Fixed(_)))
-        .collect();
-    assert!(
-        listed.iter().any(|r| !r.offered),
-        "a hidden row's address too"
-    );
-    for r in listed {
+    for r in rows.filter(|r| matches!(r.address, Address::Fixed(_))) {
         let mut a = ask_as(custom, r.url("").unwrap().expose(), None, false);
         assert_eq!(service_of(&a), mine, "at {}'s address", r.id);
         a.model = r.models.first().map(|m| Redacted::new(m.id.clone()));

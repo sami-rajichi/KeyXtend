@@ -114,6 +114,7 @@ impl Compare {
         };
         let board = Board {
             lang: plan.lang.clone(),
+            text: plan.text,
             day: plan.day,
             auto: plan.auto,
             card: self.served().cloned(),

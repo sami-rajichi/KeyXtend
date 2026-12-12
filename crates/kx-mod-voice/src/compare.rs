@@ -1,5 +1,5 @@
-//! Compare models (design "Compare models"), pure: the set text is read aloud once, then each ready local model and
-//! ticked cloud model writes that recording in turn. Only the numbers are kept, through `Scores::put`, never a text.
+//! Compare models (design "Compare models"), pure: the set text is read aloud once, then each ticked model, local and
+//! cloud, writes that recording in turn. Only the numbers are kept, through `Scores::put`, never a text.
 
 mod act;
 mod end;
@@ -64,7 +64,7 @@ pub struct Compare {
 }
 
 impl Compare {
-    /// Starts a run of `plan`: its run opens and listens with no model; nothing with no ready model or while busy.
+    /// Starts a run of `plan`: its run opens and listens with no model; nothing with no model ticked or while busy.
     pub fn start(&mut self, plan: Plan, settings: &VoiceSettings) -> Vec<Act> {
         if (plan.entrants.is_empty() && plan.clouds.is_empty()) || self.busy() {
             return Vec::new();

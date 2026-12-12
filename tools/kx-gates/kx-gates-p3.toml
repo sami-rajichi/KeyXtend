@@ -191,9 +191,9 @@ needs = ["dark", "accent", "contrast"]
 # window's clear margin, the plate's corners and a backdrop never count as a redraw.
 key_inset = 0.25
 
-# G26 other languages (CI runner only): each language's first installed layout, its labels and its typed text.
+# G26 other languages (out of CI since 2026-12-12): each language's first layout, its labels and its typed text.
 [g26]
-# Language tags; the CI job adds each to the runner's languages, and G26 uses the first layout of its language part.
+# Language tags, each added to a throwaway machine's languages first; G26 uses the first layout of its language part.
 languages = ["de-DE", "ru-RU", "he-IL", "fa-IR"]
 # Clicks on character keys per language; pauses and limits come from [g2].
 clicks = 100

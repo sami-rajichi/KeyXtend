@@ -7,23 +7,24 @@ use std::cell::Cell;
 
 use super::*;
 use crate::services::Services;
+use crate::services::tests::{HIDDEN, NOT_OFFERED, with_hidden};
 use proptest::collection::vec;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, TestCaseError, TestRunner};
 
 /// The keyboard languages the steps touch; `tlh` is one no Groq model knows.
 const LANGS: [&str; 4] = ["en", "fr", "ar", "tlh"];
-/// The services a step names: `openrouter` has the keep-nothing switch, `openai` is offered only in a later table,
-/// and `ovhcloud` is in no table here.
-const SERVICES: [&str; 5] = ["groq", "custom", "openrouter", "openai", "ovhcloud"];
+/// The services a step names: `openrouter` has the keep-nothing switch, the made-up hidden row is offered only in a
+/// later table, and `ovhcloud` is in no table here.
+const SERVICES: [&str; 5] = ["groq", "custom", "openrouter", NOT_OFFERED[0], "ovhcloud"];
 /// The models a step names, read from the table: Groq's first two, two typed ids, the `OpenRouter` model the switch
-/// rules out, and `OpenAI`'s first.
+/// rules out, and the hidden row's first.
 fn cloud_models() -> [&'static str; 6] {
-    let (groq, openai) = (&row("groq").models, &row("openai").models);
-    let (two, own) = ((&groq[0].id, &groq[1].id), &openai[0].id);
+    let own = &with_hidden().get(NOT_OFFERED[0]).unwrap().models[0].id;
+    let groq = &row("groq").models;
     [
-        two.0,
-        two.1,
+        &groq[0].id,
+        &groq[1].id,
         "my-model",
         "other-model",
         router_model(true),
@@ -43,7 +44,7 @@ const HELD_PCT: u32 = 45;
 
 /// One thing the user, the file or an update does.
 #[derive(Clone, Debug)]
-enum Step {
+pub(super) enum Step {
     /// The `cloud` switch on the Cloud page.
     Switch(bool),
     /// A card confirmed.
@@ -109,21 +110,21 @@ fn mostly_on() -> impl Strategy<Value = bool> {
     prop_oneof![1 => Just(false), 3 => Just(true)]
 }
 
-/// The shipped table, then Groq's terms raised, Groq not offered, Groq's turbo gone, Groq with no Other line, and
-/// `OpenAI`, the first row not offered, offered as a later version may, so its entries and picks meet a load hiding it.
-/// Each edit finds its line by key or from the table, so a missing one fails rather than leaves the table as it is.
-fn tables() -> Vec<Services> {
+/// The shipped table with the made-up hidden row, then Groq's terms raised, Groq hidden, its turbo gone, its Other line
+/// gone, and the hidden row offered as a later version may, so its entries meet a load hiding it; no edit is skipped.
+pub(super) fn tables() -> Vec<Services> {
     let gone = (
         format!("id = \"{}\"", turbo()),
         format!("id = \"{}-2\"", turbo()),
     );
+    let shipped = format!("{TEXT}{HIDDEN}");
     let texts = [
-        TEXT.to_owned(),
-        raised(TEXT, "groq"),
-        row_edit(TEXT, "groq", &[("offered", "offered = false")]),
-        edits_text(TEXT, &[(&gone.0, &gone.1)]),
-        row_edit(TEXT, "groq", &[("other", "other = false")]),
-        row_edit(TEXT, "openai", &[("offered", "offered = true")]),
+        shipped.clone(),
+        raised(&shipped, "groq"),
+        row_edit(&shipped, "groq", &[("offered", "offered = false")]),
+        edits_text(&shipped, &[(&gone.0, &gone.1)]),
+        row_edit(&shipped, "groq", &[("other", "other = false")]),
+        row_edit(&shipped, NOT_OFFERED[0], &[("offered", "offered = true")]),
     ];
     let tables: Vec<Services> = texts.iter().map(|text| parse(text).unwrap()).collect();
     assert_eq!(tables.len(), TABLES);
@@ -131,13 +132,13 @@ fn tables() -> Vec<Services> {
         tables[1..].iter().all(|t| *t != tables[0]),
         "each edit changes the table"
     );
-    let offers = |t: &Services| t.get("openai").is_some_and(|r| r.offered);
+    let offers = |t: &Services| t.get(NOT_OFFERED[0]).is_some_and(|r| r.offered);
     assert!(!offers(&tables[0]) && offers(&tables[TABLES - 1]));
     tables
 }
 
 /// The start: cloud on, Groq and Custom confirmed, Custom's address and model typed, and three languages in the cloud.
-fn seeded(table: &Services) -> VoiceSettings {
+pub(super) fn seeded(table: &Services) -> VoiceSettings {
     let rules = Cloud::new(table, false);
     let mut s = VoiceSettings::from_defaults().unwrap();
     rules.switch(&mut s, true);
@@ -156,25 +157,25 @@ fn seeded(table: &Services) -> VoiceSettings {
 }
 
 /// The service each language dictates with, or `None` for its local model.
-fn used(table: &Services, s: &VoiceSettings) -> [Option<String>; 4] {
+pub(super) fn used(table: &Services, s: &VoiceSettings) -> [Option<String>; 4] {
     let rules = Cloud::new(table, false);
     LANGS.map(|lang| rules.choice(s, lang).map(|c| c.service.id.clone()))
 }
 
 /// The service Off each language's pick waits for, if any.
-fn waiting(table: &Services, s: &VoiceSettings) -> [Option<String>; 4] {
+pub(super) fn waiting(table: &Services, s: &VoiceSettings) -> [Option<String>; 4] {
     let rules = Cloud::new(table, false);
     LANGS.map(|lang| rules.waits(s, lang).map(|o| o.service.id.clone()))
 }
 
-/// The service each language's cloud pick names, whether it serves, waits or not.
-fn named(s: &VoiceSettings) -> [Option<String>; 4] {
-    LANGS.map(|lang| Some(cloud_pick(s.picks.get(lang)?)?.0.to_owned()))
+/// The service each language's cloud pick names in `table`, whether it serves, waits or not.
+pub(super) fn named(table: &Services, s: &VoiceSettings) -> [Option<String>; 4] {
+    LANGS.map(|lang| Some(table.pick(s.picks.get(lang)?)?.0.to_owned()))
 }
 
 /// Carries out `step` on `s` with table `at`, which a load changes. A refused act changes nothing, and the property
 /// checks it all the same.
-fn apply(step: &Step, tables: &[Services], at: &mut usize, s: &mut VoiceSettings) {
+pub(super) fn apply(step: &Step, tables: &[Services], at: &mut usize, s: &mut VoiceSettings) {
     let models = models::table().unwrap();
     let rules = Cloud::new(&tables[*at], false);
     let _ = match *step {
@@ -212,7 +213,7 @@ fn apply(step: &Step, tables: &[Services], at: &mut usize, s: &mut VoiceSettings
 
 /// The property after `step`: no language reached a service it did not pick or wait for, no cloud pick is kept that
 /// Cloud On would neither serve nor show waiting, and a hidden run or `cloud` off dictates nowhere in the cloud.
-fn check(
+pub(super) fn check(
     step: &Step,
     table: &Services,
     s: &VoiceSettings,
@@ -230,7 +231,7 @@ fn check(
     }
     let (rules, on) = (Cloud::new(table, false), s.cloud_on());
     let hidden_pick = s.picks.iter().any(|(l, p)| {
-        cloud_pick(p).is_some() && rules.choice(&on, l).is_none() && rules.waits(&on, l).is_none()
+        table.pick(p).is_some() && rules.choice(&on, l).is_none() && rules.waits(&on, l).is_none()
     });
     prop_assert!(!hidden_pick, "a cloud pick waits hidden: {:?}", s.picks);
     let hidden = Cloud::new(table, true);
@@ -275,7 +276,7 @@ fn no_step_moves_a_language_from_local_to_a_service_by_itself() {
         let mut s = seeded(&tables[0]);
         for step in &steps {
             chained |= hid;
-            let before = [used(&tables[at], &s), waiting(&tables[at], &s), named(&s)];
+            let before = [used, waiting, named].map(|f| f(&tables[at], &s));
             let in_cloud = before[0].iter().any(Option::is_some);
             held.set(held.get() + u32::from(in_cloud));
             all.set(all.get() + 1);

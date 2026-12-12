@@ -9,6 +9,8 @@ legend_px = 13.0
 mod_legend_px = 11.0
 legend_weight = 400
 arabic_scale = 1.12
+# The dictation bar's room: 2 lines of a card's warning and 2 of a hint under a text (tst_voicebar_room).
+room_lines = [2, 2]
 # Windows's own UI font; the mock-up's web fallback Noto Sans (line 106) is not bundled, so it is left out.
 latin_fonts = ["Segoe UI Variable Text", "Segoe UI"]
 # Its ascent, descent and cap height as shares of its size, as Qt reads them: where its legends sit on a cap.

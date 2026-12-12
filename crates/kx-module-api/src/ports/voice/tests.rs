@@ -6,14 +6,15 @@ use crate::capability::is_kebab;
 use crate::{REDACTED_MARKER, Redacted, Secret, Zeroizing};
 use std::collections::HashSet;
 
+mod band;
 mod cloud;
 mod compare;
+mod find;
 mod lines;
 pub(in crate::ports) mod names;
 mod note;
 mod options;
 mod panel;
-mod sides;
 
 /// The `Voice` gate.
 const VOICE: Option<Capability> = Some(Capability::Voice);
@@ -261,7 +262,10 @@ fn a_text_ask_and_a_compare_click_hide_their_text() {
     };
     let act = VoiceAct {
         round: 3,
-        click: VoiceClick::Compare(hidden(0)),
+        click: VoiceClick::Compare {
+            set: hidden(0),
+            at: 0,
+        },
     };
     let shown = format!("{ask:?}{act:?}");
     assert!(keeps_secrets(&shown), "{shown}");

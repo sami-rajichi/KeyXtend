@@ -1,6 +1,6 @@
-//! A service's key page (design "Keys"): Paste puts the clipboard's text on the key line as dots (edges 23 and carry
-//! 9), whose caret waits after them until a new key is typed, a test's answer counts only while its page and key stand
-//! (carry 3), and the link opens only the row's own HTTPS address (edge 23); a typed address's checks are in `address`.
+//! A service's key page (design "Keys"): Paste puts the clipboard's text on the key line as dots (edge 23), whose caret
+//! waits after them until a new key is typed, a test's answer counts only while its page and key stand, and the link
+//! opens only the row's own HTTPS address (edge 23); a typed address's checks are in `address`.
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
@@ -223,10 +223,10 @@ fn with_a_sealed_key_and_nothing_typed_the_caret_waits_after_its_dots() {
 #[test]
 fn a_row_with_no_test_call_shows_no_test_and_its_note_while_keyed() {
     let mut rig = on_cloud("");
-    let lemon = table().unwrap().get("lemonfox").unwrap();
-    put(&mut rig, "services", &entry(lemon, ""));
-    rig.keyed.insert(lemon.id.clone());
-    act(&mut rig, &lemon.shown(), CloudButton::Lines);
+    let assembly = table().unwrap().get("assemblyai").unwrap();
+    put(&mut rig, "services", &entry(assembly, ""));
+    rig.keyed.insert(assembly.id.clone());
+    act(&mut rig, &assembly.shown(), CloudButton::Lines);
     let sheet = lines_sheet(&mut rig);
     let test = (sheet.tests, sheet.acts.contains(&CloudButton::Test));
     assert_eq!(test, (false, false), "no Test at all");

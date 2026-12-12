@@ -1,15 +1,19 @@
-//! Compare models: the set text in the language in front with its models and Start, Cancel while the user reads, each
-//! model's turn, and the results' table with what Compare keeps; a language with no set text asks for free speech.
+//! Compare models: the set text in the list's language with its ticked models and Start, its picks each in its place,
+//! Cancel while the user reads, each model's turn, and the results' table with what Compare keeps; a language with no
+//! set text asks for free speech.
 
+use super::cloud::groq;
 use super::{acting, button, buttons, coded, english_text, heard, panel, panel_json};
 use crate::Rig;
 use crate::texts::rig;
 use kx_module_api::ports::{
-    CompareMic, CompareRow, CompareRun, CompareSheet, Date, DeviceLabel, DeviceName, PanelButton,
-    RunStep, VoiceSheet,
+    CompareMic, ComparePick, CompareRow, CompareRun, CompareSheet, Date, DeviceLabel, DeviceName,
+    FindRow, PanelButton, RunStep, VoiceSheet,
 };
 use kx_module_api::{Redacted, Secret, Zeroizing};
-use kx_ui::i18n::keys::{VOICE_INTRO, VOICE_INTRO_FREE, VOICE_KEPT, VOICE_READ_TEXT};
+use kx_ui::i18n::keys::{
+    VOICE_INTRO, VOICE_INTRO_FREE, VOICE_KEPT, VOICE_READ_LIST, VOICE_READ_TEXT,
+};
 use serde_json::{Value, json};
 
 /// Compare's set text, ready on `models` models, its microphone at `mic`.
@@ -18,9 +22,17 @@ fn ready(models: u16, mic: CompareMic) -> VoiceSheet {
         models,
         device: DeviceLabel::Auto(DeviceName::Cpu),
         mic,
-        cloud: Vec::new(),
+        picks: Vec::new(),
+        find: (mic == CompareMic::Closed).then(FindRow::default),
         send: Vec::new(),
+        text: Some(0),
+        missing: false,
     })
+}
+
+/// The Summary button, dimmed as its view does not list it.
+fn summary_button() -> [String; 5] {
+    button("button", "summary", "Summary", false, "plain")
 }
 
 /// `name`, redacted.
@@ -34,27 +46,38 @@ fn spoken(text: &str) -> Secret {
 }
 
 #[test]
-fn the_set_text_shows_with_its_models_and_start() {
+fn the_set_text_shows_the_ticked_of_every_pick_and_start_dims_with_no_tick() {
     let (rig, _face, _host) = rig("en", "en", "auto");
     let heard = heard(&rig);
-    let p = panel_json(&rig, &heard, panel(ready(6, CompareMic::Closed)));
+    let mut two = panel(ready(6, CompareMic::Closed));
+    two.ticked = 2;
+    let p = panel_json(&rig, &heard, two);
     assert_eq!(
         (&p["page"], &p["title"]),
         (&json!("compare"), &json!("Compare models"))
     );
     assert_eq!(p["sub"], "For English");
-    let sheet = json!({"is": "ready", "intro": english_text(VOICE_INTRO),
-        "text": english_text(VOICE_READ_TEXT), "line": "6 ready models · Automatic (processor)", "recording": null,
-        "picks": [], "send": null});
-    assert_eq!(p["sheet"], sheet);
-    let start = button("compare", "", "Start reading", true, "primary");
-    assert_eq!(buttons(&p["foot"]), [start]);
-    let none = panel_json(&rig, &heard, panel(ready(0, CompareMic::Closed)));
-    assert_eq!(buttons(&none["foot"])[0][3], "false", "no ready model");
+    let mut sheet = p["sheet"].clone();
+    let fields = sheet.as_object_mut().unwrap();
+    assert!(fields.remove("find").is_some(), "the find row");
+    assert!(fields.remove("texts").is_some(), "the texts, as in `reads`");
+    let line = "Ticked models: 2 of 6 · Automatic (processor)";
+    let want = json!({"is": "ready", "intro": english_text(VOICE_INTRO),
+        "text": english_text(VOICE_READ_TEXT), "picks": [], "send": null, "list": english_text(VOICE_READ_LIST),
+        "pick": 0, "fetch": null});
+    assert_eq!(p["line"], line, "the count, beside Start");
+    assert_eq!(sheet, want);
+    let start = |on| button("compare", "", "Start reading", on, "primary");
+    let summary = summary_button();
+    assert_eq!(buttons(&p["foot"]), [summary.clone(), start(true)]);
+    let none = panel_json(&rig, &heard, panel(ready(6, CompareMic::Closed)));
     assert_eq!(
-        none["sheet"]["line"],
-        "0 ready models · Automatic (processor)"
+        buttons(&none["foot"]),
+        [summary, start(false)],
+        "dimmed, never hidden"
     );
+    let zero = "Ticked models: 0 of 6 · Automatic (processor)";
+    assert_eq!(none["line"], zero);
 }
 
 #[test]
@@ -66,14 +89,13 @@ fn while_the_user_reads_start_goes_and_cancel_stays() {
         &heard,
         acting(ready(1, CompareMic::Reading), &[PanelButton::Cancel]),
     );
-    assert_eq!(
-        p["sheet"]["recording"],
-        "Read the text now, then press Stop on the bar."
-    );
-    assert_eq!(p["sheet"]["line"], "1 ready model · Automatic (processor)");
+    assert_eq!(p["line"], "Read the text now, then press Stop on the bar.");
     assert_eq!(
         buttons(&p["foot"]),
-        [button("button", "cancel", "Cancel", true, "plain")]
+        [
+            summary_button(),
+            button("button", "cancel", "Cancel", true, "plain")
+        ]
     );
 }
 
@@ -83,14 +105,14 @@ fn while_its_microphone_opens_start_goes_and_nothing_asks_to_read() {
     let heard = heard(&rig);
     let preparing = ready(1, CompareMic::Opening);
     let p = panel_json(&rig, &heard, acting(preparing, &[PanelButton::Cancel]));
-    assert_eq!(
-        p["sheet"]["recording"],
-        Value::Null,
-        "no bar yet, so no ask to read"
-    );
+    let line = "Ticked models: 0 of 1 · Automatic (processor)";
+    assert_eq!(p["line"], line, "no bar yet, so no ask to read");
     assert_eq!(
         buttons(&p["foot"]),
-        [button("button", "cancel", "Cancel", true, "plain")]
+        [
+            summary_button(),
+            button("button", "cancel", "Cancel", true, "plain")
+        ]
     );
 }
 
@@ -130,7 +152,7 @@ fn each_model_shows_its_turn_and_the_step_names_the_one_writing() {
         run("Whisper small", RunStep::Done { wait_ms: 2100 }),
         run("Parakeet", RunStep::Failed),
         run("Whisper medium", RunStep::Writing),
-        run("Cohere", RunStep::Waiting),
+        run("Cohere 2.0", RunStep::Waiting),
     ];
     let sheet = VoiceSheet::Compare(CompareSheet::Running {
         at: 3,
@@ -212,4 +234,34 @@ fn the_results_show_each_models_numbers_and_what_is_kept() {
         button("button", "use", "Use for this language", false, "primary"),
     ];
     assert_eq!(buttons(&p["foot"]), foot);
+}
+
+#[test]
+fn a_local_pick_shows_in_its_place_with_no_service_so_a_click_by_place_ticks_it() {
+    let rig = Rig::new();
+    let heard = heard(&rig);
+    let pick = |n: &str, service, tick| ComparePick {
+        name: name(n),
+        service,
+        tick,
+    };
+    let sheet = VoiceSheet::Compare(CompareSheet::Ready {
+        models: 2,
+        device: DeviceLabel::Auto(DeviceName::Cpu),
+        mic: CompareMic::Closed,
+        picks: vec![
+            pick("Parakeet", None, true),
+            pick("Whisper", Some(groq()), false),
+        ],
+        find: Some(FindRow::default()),
+        send: Vec::new(),
+        text: Some(0),
+        missing: false,
+    });
+    let p = panel_json(&rig, &heard, panel(sheet));
+    let picks = json!([
+        {"name": "Parakeet", "service": "", "said": "Parakeet", "tick": true},
+        {"name": "Whisper", "service": "Groq", "said": "Whisper, Groq", "tick": false},
+    ]);
+    assert_eq!(p["sheet"]["picks"], picks);
 }

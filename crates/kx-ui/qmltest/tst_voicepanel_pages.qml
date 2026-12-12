@@ -1,6 +1,6 @@
-// The Voice panel's other pages over the hub's views: devices with their memory, check and mark, Compare's set text,
-// its run with each step's mark and its table, Options with switches, steppers and chips and never a slider, and the
-// drives, in English, French and Arabic.
+// The Voice panel's other pages over the hub's views: devices with their memory, check and mark, Compare's set texts
+// in their own script with the picked one and its download line, its run with each step's mark and its table, Options
+// with switches, steppers and chips and never a slider, and the drives, in English, French and Arabic.
 import QtQuick
 import QtTest
 import "../qml"
@@ -54,12 +54,86 @@ Item {
         function test_compare_reads_the_set_text_aloud(d) {
             const box = make("compare", d.t);
             const s = box.view.sheet;
-            for (const line of [s.intro, s.text, s.line])
+            for (const line of [s.intro, s.text, box.view.line])
                 compare(heard(box.contentItem, line).length, 1, line);
             const text = Kit.texts(box.contentItem, s.text)[0];
             compare(text.effectiveHorizontalAlignment, d.t === "ar" ? Text.AlignRight : Text.AlignLeft, "in its language's way");
+            const summary = one(box, "voice.summary", box.foot);
+            compare(summary.Accessible.name, box.view.foot[0].label, "the Summary beside Start");
             mouseClick(one(box, "voice.start"));
-            compare(acts(box), ["act compare  0 " + box.round]);
+            mouseClick(summary);
+            compare(acts(box), ["act compare  0 " + box.round, "act button summary 0 " + box.round]);
+            box.visible = false;
+        }
+
+        // The shown chips of Compare's set texts, in the list's order.
+        function textChips(box) {
+            return Board.all(box.contentItem, o => o.visible && o.Accessible.role === Accessible.RadioButton && o.Accessible.id.startsWith("voice.text-"));
+        }
+
+        function test_compare_lists_its_texts_and_reads_the_picked_one_data() {
+            return langs_data();
+        }
+        function test_compare_lists_its_texts_and_reads_the_picked_one(d) {
+            const box = make("compareText", d.t);
+            const s = box.view.sheet;
+            const chips = textChips(box);
+            compare(chips.length, 5, "five texts on one page");
+            compare(chips.map(c => c.Accessible.name), s.texts.map(c => c.label), "each by its kind");
+            compare(chips.map(c => c.Accessible.checked), [false, false, false, true, false], "the fourth picked");
+            compare(heard(box.contentItem, s.list).length, 1, "the list's name");
+            compare(Kit.texts(box.contentItem, s.text).length, 1, "the picked text in full");
+            const [a, b] = chips.map(c => c.mapToItem(null, 0, 0).x);
+            verify(d.t === "ar" ? a > b : a < b, "in the panel's way");
+            mouseClick(chips[1]);
+            compare(acts(box), ["act text  1 " + box.round]);
+            box.visible = false;
+        }
+
+        function test_the_download_line_shows_only_when_the_view_has_it_data() {
+            return langs_data();
+        }
+        function test_the_download_line_shows_only_when_the_view_has_it(d) {
+            const fetch = Kit.view(d.t, "compareText").panel.sheet.fetch;
+            verify(!!fetch, "the view words it");
+            const box = make("compareText", d.t);
+            compare(heard(box.contentItem, fetch).length, 1);
+            box.visible = false;
+            for (const name of ["compare", "compareRecording"]) {
+                const other = make(name, d.t);
+                compare(heard(other.contentItem, fetch).length, 0, name);
+                other.visible = false;
+            }
+        }
+
+        function test_while_a_run_records_the_texts_hold_still_data() {
+            return langs_data();
+        }
+        function test_while_a_run_records_the_texts_hold_still(d) {
+            const box = make("compareRecording", d.t);
+            const chips = textChips(box);
+            compare(chips.length, 5);
+            verify(chips.every(c => !c.enabled && c.opacity < 1), "dimmed");
+            mouseClick(chips[2]);
+            compare(acts(box), [], "no pick");
+            box.visible = false;
+        }
+
+        function test_the_text_chips_take_the_lists_script_data() {
+            return langs_data();
+        }
+        // Arabic texts under English or French words, and English ones under Arabic: each chip takes the size its
+        // text's script reads in, as the text itself does.
+        function test_the_text_chips_take_the_lists_script(d) {
+            const box = make("compareAcross", d.t);
+            const arabic = box.view.lang.arabic;
+            verify(arabic !== box.ar, "the list in the other script");
+            // A font takes whole pixels.
+            const px = Math.round(N.lk.shape.chip.font_px[arabic ? 1 : 0] * box.s);
+            const chips = textChips(box);
+            compare(chips.length, 5);
+            for (const c of chips)
+                compare(Kit.only(Kit.texts(c, c.label)).font.pixelSize, px, c.label);
             box.visible = false;
         }
 
@@ -110,9 +184,12 @@ Item {
                 for (const cell of [r.wrong, r.wait, r.memory])
                     compare(Kit.texts(all[at], cell).length, 1, r.name + ": " + cell);
             compare(heard(box.contentItem, p.top.text).length, 1, "what is kept");
+            const ids = o => buttons(o.foot).map(b => b.Accessible.id);
+            compare(ids(box), ["voice.rerun", "voice.summary", "voice.use"], "the Summary beside Compare again");
             mouseClick(all[0]);
             const free = make("freeResults", d.t);
             compare(Kit.texts(rows(free)[0], free.view.sheet.rows[0].text).length, 1, "with no set text, its text");
+            compare(ids(free), ["voice.rerun", "voice.use"], "with no set text, no Summary");
             compare(acts(box), ["act row  0 " + box.round]);
             box.visible = free.visible = false;
         }

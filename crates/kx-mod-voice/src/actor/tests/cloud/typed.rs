@@ -1,6 +1,7 @@
 //! The key page's lines through the actor (ADR-0049): the keyboard hears which line the panel shows after each view,
 //! once per change, again when it asks and closed at the stop; a key typed on the key line and saved by Enter or Save
-//! is sealed and shown at once only as dots; and another panel opening closes this one.
+//! is sealed and shown at once only as dots; the aimed find line takes the keys too (ADR-0072); and another panel
+//! opening closes this one.
 
 use kx_module_api::ports::{
     CloudButton, CloudLine, PanelKey, PanelLine, ServiceSheet, VoiceClick, VoiceSheet, VoiceTab,
@@ -95,6 +96,34 @@ fn a_key_typed_on_its_line_and_saved_by_enter_or_save_is_sealed_and_shown_only_a
         let heard = format!("{:?}", rig.heard());
         assert!(!heard.contains(&key), "no event printed it");
     }
+}
+
+#[test]
+fn the_aimed_find_line_takes_the_keys_and_the_keyboard_hears_the_text_before_its_caret() {
+    let mut rig = Rig::new();
+    rig.send(Msg::Open);
+    rig.act(VoiceClick::Open(VoiceTab::Models));
+    let at = Redacted::new(0);
+    rig.act(VoiceClick::Caret {
+        line: CloudLine::Find,
+        at,
+    });
+    for c in ["a", "b"] {
+        rig.send(Msg::LineKey(PanelKey::Text(Redacted::new(c.into()))));
+    }
+    rig.send(Msg::LineKey(PanelKey::Left));
+    rig.send(Msg::LineKey(PanelKey::Enter));
+    let search = |s: &str| Some(PanelLine::Search(Redacted::new(s.into())));
+    let none = Some(PanelLine::None);
+    let heard = [
+        none.clone(),
+        search(""),
+        search("a"),
+        search("ab"),
+        search("a"),
+        none,
+    ];
+    assert_eq!(told(&rig), heard);
 }
 
 #[test]

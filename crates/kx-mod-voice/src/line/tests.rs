@@ -1,4 +1,5 @@
 use kx_module_api::REDACTED_MARKER;
+use kx_module_api::caret::Side;
 
 use super::Line;
 
@@ -76,6 +77,19 @@ fn the_caret_counts_utf16_units_on_a_shown_line_and_dots_on_a_hidden_one() {
 }
 
 #[test]
+fn the_arrows_follow_the_texts_reading_direction() {
+    let mut latin = shown("ab");
+    assert!(latin.arrow(Side::Left));
+    assert_eq!(latin.caret(), 1, "Left goes back");
+    let mut arabic = shown("سل");
+    assert!(arabic.arrow(Side::Right));
+    assert_eq!(arabic.caret(), 1, "Right goes back in a right-to-left text");
+    assert!(arabic.arrow(Side::Left));
+    assert!(!arabic.arrow(Side::Left), "at its end");
+    assert_eq!(arabic.caret(), 2);
+}
+
+#[test]
 fn the_caret_stops_at_both_ends() {
     let mut line = shown("a");
     assert!(!line.step(true));
@@ -109,6 +123,16 @@ fn hidden_marks_and_line_breaks_never_go_in() {
         "ab",
         "a kept text loses them too"
     );
+}
+
+#[test]
+fn before_gives_the_text_up_to_the_caret_and_end_moves_it_after_the_last_letter() {
+    let mut line = shown(&format!("a{WIDE}b"));
+    line.step(false);
+    line.step(false);
+    assert_eq!(line.before(), "a");
+    line.end();
+    assert_eq!((line.before(), line.caret()), (line.text(), 4));
 }
 
 #[test]

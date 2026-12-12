@@ -71,7 +71,7 @@ pub(super) fn form(
     })
 }
 
-/// `shape` with its 403 read as a paywall, as Together's and `OpenRouter`'s rows say.
+/// `shape` with its 403 read as a paywall, as `OpenRouter`'s row says.
 pub(super) fn paywalled(shape: NetShape<'static>) -> NetShape<'static> {
     match shape {
         NetShape::Form(form) => NetShape::Form(NetForm {

@@ -1,6 +1,6 @@
-//! Removing a key through the actor (voice-a I1, final review I1): a removal the shelf refuses keeps the key listed,
-//! shown and in use, and says so; at the start, the keys of rows no longer offered are deleted, but never in a hidden
-//! run.
+//! Removing a key through the actor: a removal the shelf refuses keeps the key listed, shown and in use, and says so;
+//! at the start, the keys of rows no longer offered, such as the services P13.5 dropped, are deleted, but never in a
+//! hidden run.
 
 use kx_module_api::ports::{BarHint, BlobName, CloudButton, SealedError, VoiceClick, VoiceTab};
 use kx_platform_fake::ShelfCall;
@@ -8,8 +8,8 @@ use kx_platform_fake::ShelfCall;
 use super::*;
 use crate::actor::Msg;
 use crate::keys::KEYS;
-use crate::services::tests::NOT_OFFERED;
 use crate::services::tests::shipped::first;
+use crate::services::tests::{DROPPED, NOT_OFFERED, with_hidden};
 
 /// Groq on with its key, on its key page.
 fn on_lines() -> Rig {
@@ -79,7 +79,7 @@ fn left(rig: &Rig, ids: &[&str]) -> Vec<String> {
 fn the_start_deletes_the_keys_of_rows_no_longer_offered_and_keeps_the_rest() {
     let hidden = NOT_OFFERED[0];
     let ids = [first().id.as_str(), hidden, "gone-row"];
-    let rig = Rig::build(|fake, _| plant(fake, &ids));
+    let rig = Rig::build_on(with_hidden(), |fake, _| plant(fake, &ids));
     assert_eq!(
         left(&rig, &ids),
         [ids[0]],
@@ -94,4 +94,29 @@ fn a_hidden_run_deletes_no_key_at_its_start() {
     assert_eq!(left(&rig, &ids), ids);
     let removed = rig.fake.shelf.calls(ShelfCall::Remove);
     assert_eq!(removed, 0, "its keys have no shelf, the sweep's one guard");
+}
+
+/// An offered row first, then each service dropped in P13.5.
+fn with_dropped() -> Vec<&'static str> {
+    let offered = [first().id.as_str()].into_iter();
+    offered.chain(DROPPED).collect()
+}
+
+#[test]
+fn the_start_on_the_shipped_table_deletes_the_dropped_services_keys_alone() {
+    let ids = with_dropped();
+    let rig = Rig::build(|fake, _| plant(fake, &ids));
+    assert_eq!(
+        left(&rig, &ids),
+        [ids[0]],
+        "only the offered row's key stays"
+    );
+}
+
+#[test]
+fn a_hidden_run_keeps_the_dropped_services_keys() {
+    let ids = with_dropped();
+    let rig = Rig::hidden_with(|fake, _| plant(fake, &ids));
+    assert_eq!(left(&rig, &ids), ids);
+    assert_eq!(rig.fake.shelf.calls(ShelfCall::Remove), 0);
 }

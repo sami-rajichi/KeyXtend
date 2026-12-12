@@ -21,11 +21,13 @@ fn device(rig: &mut Rig) -> DeviceSheet {
     }
 }
 
-/// The rig on the Device page with Parakeet in the folder and a card of 4 GB free.
+/// The rig on the Device page with Parakeet in the folder, picked for English, and a card of 4 GB free.
 fn on_device() -> Rig {
     let mut rig = Rig::foldered();
     rig.devices.push(card(4_096));
-    rig.holds(&[row("parakeet-v3-q8")]);
+    let parakeet = row("parakeet-v3-q8");
+    rig.settings.picks.insert("en".into(), parakeet.id.clone());
+    rig.holds(&[parakeet]);
     rig.click(&VoiceClick::Open(VoiceTab::Device));
     rig
 }

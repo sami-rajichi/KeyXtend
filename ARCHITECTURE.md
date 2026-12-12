@@ -190,7 +190,8 @@ crates/
                          `media.toml`), the limits (`keep`), follow-the-clear and skipped apps (`follow`), the sealed
                          day folders (`store`), search (`find`), the panel and its page (`panel`, `view`), insert
                          (`insert`), the take Paste asks for (`actor/take`, P9) and the media and files threads
-                         (`media`); voice's Paste at once (`actor/lend`, `actor/board`; ADR-0048); `[clipboard]`
+                         (`media`); voice's Paste at once (`actor/lend`, its picture's DIB in `actor/lend/dib`,
+                         `actor/board`; ADR-0048, ADR-0073); `[clipboard]`
   kx-mod-vault/         Quick-fill (P9, ADR-0038): the `kx-vault` actor over the notebook sealed with the account
                          key, its kinds and labels tables (`kinds`), the entry rules (`entry`), the notebook (`book`)
                          and its blob (`store`), search (`find`), order and By label (`order`), Make one (`make`),
@@ -201,8 +202,9 @@ crates/
                          machine (`strip`), the Translate link and its site table (`link`, `sites.toml`) and the
                          `kx-selection` actor over the watch and the link; `[selection]`; Translate's target
                          languages (`langs.toml`) and the question's picks (P13)
-  kx-mod-voice/         voice typing (P11, ADR-0042 to ADR-0052): the `kx-voice` actor, its tables, flow, panel, cloud
-                         pick and sealed keys; `[voice]`; each crate's voice parts: docs/architecture/voice.md
+  kx-mod-voice/         voice typing (P11, P13.5; ADR-0042 to ADR-0052, ADR-0072): the `kx-voice` actor, its tables,
+                         flow, panel, cloud pick, sealed keys and find rows; `[voice]`; each crate's voice parts:
+                         docs/architecture/voice.md
   kx-mod-snip/          Snip and screen recording (P12, ADR-0055 to ADR-0060): the `kx-snip` actor, its flow, picking
                          rules and picture editor; `[snip]`; each crate's Snip parts: docs/architecture/snip.md
   kx-crypto/            sealed files: XChaCha20-Poly1305 under a data key the `KeyGuard` port wraps
@@ -328,7 +330,7 @@ Window flags, the window guard, owners and drawing: [docs/architecture/qt-window
 - [Word prediction (P7, ADR-0032, ADR-0033)](docs/architecture/prediction.md)
 - [Quick-fill (P9, ADR-0037, ADR-0038, ADR-0039)](docs/architecture/quick-fill.md)
 - [Selection chips (P10, ADR-0041)](docs/architecture/selection.md)
-- [Voice typing (P11, ADR-0042 to ADR-0052)](docs/architecture/voice.md)
+- [Voice typing (P11 and P13.5, ADR-0042 to ADR-0052 and ADR-0072)](docs/architecture/voice.md)
 - [Snip and screen recording (P12, ADR-0055 to ADR-0060)](docs/architecture/snip.md)
 - [The Settings window (P13, ADR-0063 to ADR-0071)](docs/architecture/settings.md)
 - [Platform notes](docs/architecture/platforms.md): each concern on Windows, macOS and Linux.

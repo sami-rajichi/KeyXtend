@@ -28,17 +28,20 @@ impl Actor {
             ClipNote::TooBig { app, .. } if !self.follow.skips(app.as_ref()) => {
                 self.say_note(PanelNote::TooBig);
             }
-            ClipNote::TooBig { .. } | ClipNote::Marked { .. } | ClipNote::Busy => {}
+            ClipNote::TooBig { .. } | ClipNote::Marked { .. } | ClipNote::Ours | ClipNote::Busy => {
+            }
         }
     }
 
-    /// True when `note` comes from a skipped app, or tells a change the watch could not read, which may be one.
+    /// True when `note` comes from a skipped app, or tells a change the watch could not read, which may be one; our own
+    /// copy never is.
     fn unsure(&self, note: &ClipNote) -> bool {
         match note {
             ClipNote::Copied { app, .. }
             | ClipNote::Marked { app }
             | ClipNote::Cleared { app }
             | ClipNote::TooBig { app, .. } => self.follow.skips(app.as_ref()),
+            ClipNote::Ours => false,
             ClipNote::Busy => true,
         }
     }

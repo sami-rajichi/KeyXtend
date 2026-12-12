@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-12 17:00 — P13.5: voice typing models
+Voice typing moved to transcribe-cpp 0.6.0, gained Cohere Transcribe 2.0 and 2.0 Nano, Nemotron Unified 0.6B and Rumble-2-Flash on this PC, and Gemini Transcribe 1, Voxtral Small, Qwen-Audio and MAI 2.5 in the cloud, while Lemonfox and the four hidden services left; `g22 bench --model` tries one model on every check clip. The Models page and Compare have a search line with provider chips, Compare reads five set texts per language with a Summary that adds up each model's results, and the panel keeps its place and size while dictating. Paste at once now works after any copy, and dictations never reach the clipboard history (ADR-0072, ADR-0073); gate G26 left CI, as the owner tests English, French and Arabic only. After the owner's Compare and G22, Cohere Transcribe 2.0 Nano is the default in every language it knows but French, which keeps Parakeet ([test report](test-reports/2026-12-11-p13.5-voice-models.md)).
+
 ## 2026-12-10 14:02 — P13: live runs, the hands-on check and the records
 The hands-on check passed every step but high contrast, which was skipped, and the live runs and G24 are recorded in the [test report](test-reports/2026-12-06-p13-settings.md). G8's churn tail stayed above its 3 MB limit and scrolled commit 1.3 MB over its limit; both were accepted for v0.9, and P14 follows them up. serde_json moved to 1.0.157 for three new advisories, and the yanked serde and pin-project-lite versions moved too. P13.5, voice typing models, comes next, and P15 now runs before P14, so the release is last.
 

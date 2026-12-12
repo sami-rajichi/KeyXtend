@@ -211,18 +211,22 @@ fn g22_on_the_product_says_its_cloud_line_borrows_keys_and_uses_the_allowance() 
 }
 
 #[test]
-fn only_g22_on_the_product_takes_a_device_in_place_of_its_setting() {
+fn only_g22_on_the_product_or_its_bench_trial_takes_a_device_in_place_of_its_setting() {
     let text = usage();
-    let flag = g22::DEVICE_FLAG;
+    let (flag, model, bench) = (g22::DEVICE_FLAG, g22::MODEL_FLAG, g22::BENCH);
     let offered: Vec<&str> = text.lines().filter(|l| l.contains(flag)).collect();
-    let form = format!("{PROG} g22 {NAME} [{flag} <");
     let forms: Vec<&&str> = offered
         .iter()
         .filter(|l| l.contains(&format!("{PROG} g22")))
         .collect();
+    let product = format!("{PROG} g22 {NAME} [{flag} <");
+    let trial = format!("{PROG} g22 {bench} {model} <");
+    let shaped = |l: &&&str| {
+        l.contains(&product) || (l.contains(&trial) && l.contains(&format!("[{flag} <")))
+    };
     assert!(
-        forms.len() == 1 && forms[0].contains(&form),
-        "only {NAME}'s form: {text}"
+        forms.len() == 2 && forms.iter().all(shaped),
+        "{NAME}'s form and the trial's: {text}"
     );
     let device = offered
         .iter()
@@ -230,4 +234,18 @@ fn only_g22_on_the_product_takes_a_device_in_place_of_its_setting() {
     let names = format!("{}, {} or", DevicePick::CPU, DevicePick::AUTO);
     let instead = |l: &&str| l.contains("[g22_product] device") && l.contains(&names);
     assert!(device.is_some_and(instead), "{text}");
+}
+
+#[test]
+fn g22s_trial_says_what_it_takes_and_prints_never_the_text() {
+    let text = usage();
+    let line = text
+        .lines()
+        .find(|l| l.starts_with(&format!("g22 {} {} ", g22::BENCH, g22::MODEL_FLAG)));
+    let says = |l: &str| {
+        let takes =
+            l.contains("row's id") && l.contains("full path") && l.contains(DevicePick::CPU);
+        takes && l.contains("cpu_mb") && l.contains("card_mb") && l.contains("never the text")
+    };
+    assert!(line.is_some_and(says), "{text}");
 }

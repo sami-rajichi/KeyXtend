@@ -8,6 +8,8 @@ use kx_module_api::ports::{CardId, Fingerprint, Hundredths, SpeechDone, Verdict}
 
 mod checks;
 mod cloud;
+mod scores;
+mod sums;
 
 /// A row of the models table.
 const ROW: &str = "parakeet-v3-q8";
@@ -235,6 +237,7 @@ fn compare_numbers_replace_the_languages_last_run() {
     };
     let board = |lang: &str, n: u8, scores: Vec<Score>| Board {
         lang: lang.into(),
+        text: 0,
         day: day(n),
         auto: false,
         card: None,

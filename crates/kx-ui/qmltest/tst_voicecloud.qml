@@ -1,8 +1,8 @@
 // The Voice panel's cloud pages over the hub's views (ADR-0047): the Cloud page's switch, services, marks and Remove
 // key, the warning in its own tone, a card's facts with the day read and its link, an old card's warning, the key
-// page's dots, answers and refused lines, the keep-nothing switch, the Models page's Local | Cloud chips and band, and
-// Compare's cloud models with their warning and why one failed, in English, French and Arabic, each page fitting its
-// height; a page change inside one panel warns nothing.
+// page's dots, answers and refused lines, the keep-nothing switch, the Models page's cloud rows under All, no band
+// while a service is on, and Compare's cloud models with their warning and why one failed, in English, French and
+// Arabic, each page fitting its height; a page change inside one panel warns nothing.
 import QtQuick
 import QtTest
 import "../qml"
@@ -241,32 +241,31 @@ Item {
             fits(part(router, "lines"), "OpenRouter's page");
             const custom = make("serviceCustom", d.t);
             const c = custom.view.sheet;
-            compare(heard(custom.contentItem, c.address.fault).length, 1, "carry 1: the address fault");
-            compare(heard(custom.contentItem, c.model.fault).length, 1, "carry 5: the refused model");
+            compare(heard(custom.contentItem, c.address.fault).length, 1, "the address fault");
+            compare(heard(custom.contentItem, c.model.fault).length, 1, "the refused model");
             compare(one(custom, "voice.line-address").drawn, c.address.text);
             compare(one(custom, "voice.line-key").drawn, "", "no key yet shows its hint");
             fits(part(custom, "lines"), "the Custom page");
             router.visible = custom.visible = false;
         }
 
-        function test_the_cloud_side_lists_its_models_with_their_service_data() {
+        function test_all_lists_the_cloud_models_with_their_service_data() {
             return langs_data();
         }
-        function test_the_cloud_side_lists_its_models_with_their_service(d) {
+        function test_all_lists_the_cloud_models_with_their_service(d) {
             const box = make("modelsCloud", d.t);
             const s = box.view.sheet;
-            const local = one(box, "voice.side-local");
-            const cloud = one(box, "voice.side-cloud");
-            verify(cloud.shown && !local.shown, "edge 29: the Cloud side shows");
-            compare(heard(box.contentItem, s.band.text).length, 1, "the band");
-            const all = rows(box);
+            const pc = one(box, "voice.chip-1");
+            const all = one(box, "voice.chip-0");
+            verify(all.shown && !pc.shown, "All shows");
+            verify(!s.band, "no band while a service is on");
+            const listed = rows(box);
             for (const [at, r] of s.rows.entries())
-                compare(shown(all[at]), r.marks.map(m => [m.id, m.text]), r.name);
-            compare(all[1].Accessible.description, s.rows[1].line, "why it is Unavailable");
-            compare(marks(all[0])[0].icon, N.lk.icons.voice.panel.marks.cloud, "the cloud mark");
-            mouseClick(local);
-            mouseClick(one(box, "voice.cloud"));
-            compare(acts(box), ["act side local 0 " + box.round, "act open cloud 0 " + box.round]);
+                compare(shown(listed[at]), r.marks.map(m => [m.id, m.text]), r.name);
+            compare(listed[1].Accessible.description, s.rows[1].line, "why it is Unavailable");
+            compare(marks(listed[0])[0].icon, N.lk.icons.voice.panel.marks.cloud, "the cloud mark");
+            mouseClick(pc);
+            compare(acts(box), ["act chip  1 " + box.round]);
             box.visible = false;
         }
 
@@ -280,7 +279,7 @@ Item {
             const p = s.picks[0];
             compare(heard(box.contentItem, p.said).length, 1, "a ticked cloud model");
             const run = make("comparingCloud", d.t);
-            compare(rows(run)[0].Accessible.description, run.view.sheet.rows[0].why, "carry 5: why it failed");
+            compare(rows(run)[0].Accessible.description, run.view.sheet.rows[0].why, "why it failed");
             box.visible = run.visible = false;
         }
     }

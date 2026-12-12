@@ -11,11 +11,14 @@ use crate::{REDACTED_MARKER, Redacted};
 const LENGTH: u32 = 4417;
 
 #[test]
-fn the_lines_come_in_page_order() {
-    assert_eq!(
-        CloudLine::ALL,
-        [CloudLine::Key, CloudLine::Address, CloudLine::Model]
-    );
+fn the_lines_come_in_page_order_then_the_find_line() {
+    let lines = [
+        CloudLine::Key,
+        CloudLine::Address,
+        CloudLine::Model,
+        CloudLine::Find,
+    ];
+    assert_eq!(CloudLine::ALL, lines);
 }
 
 #[test]

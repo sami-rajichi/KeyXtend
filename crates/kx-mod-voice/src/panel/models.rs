@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use kx_module_api::ports::{
-    BarHint, FetchButton, FetchNote, Fingerprint, FolderScan, ModelError, ModelFacts, ModelState,
-    PanelButton, SpeechError, VoiceTab, path_ok,
+    BarHint, FetchButton, FetchNote, Fingerprint, FolderScan, ModelChip, ModelError, ModelFacts,
+    ModelState, PanelButton, SpeechError, VoiceTab, path_ok,
 };
 
 use super::{Choice, Do, Key, Page, Panel};
@@ -41,7 +41,7 @@ impl Panel {
         }
     }
 
-    /// Use `choice` for the language in front: its pick is written, by row id or file name.
+    /// Use `choice` for the list's language: its pick is written, by row id or file name.
     pub(super) fn pick(&mut self, choice: &Choice, facts: &Facts<'_>) -> Vec<Do> {
         let value = match choice {
             Choice::Row(id) | Choice::File(id) => id.clone(),
@@ -55,14 +55,16 @@ impl Panel {
             .collect()
     }
 
-    /// Download language `iso`'s model (`Out::Download`): the Models page opens and the pick, else the default, starts.
+    /// Download language `iso`'s model (`Out::Download`): the Models page shows its row on This PC, and the pick,
+    /// else the default, starts.
     pub fn download_for(&mut self, iso: &str, facts: &Facts<'_>) -> Vec<Do> {
         let mut out = Vec::new();
         if self.page != Some(Page::Tab(VoiceTab::Models)) {
             out = self.go(Page::Tab(VoiceTab::Models));
         }
-        if let Some(row) = self.stock(facts).wanted(iso) {
-            let id = row.id.clone();
+        let id = self.stock(facts).wanted(iso).map(|row| row.id.clone());
+        self.go_local(id.as_deref());
+        if let Some(id) = id {
             out.extend(self.download(&id, facts));
         }
         out
@@ -78,10 +80,7 @@ impl Panel {
             return Vec::new();
         }
         if self.folder.dir().is_none() {
-            match crate::folder::offer(facts.drives) {
-                Some(_) => self.offer = Some(id.to_owned()),
-                None => self.note = Some(BarHint::Folder),
-            }
+            self.ask_folder(id, facts);
             return Vec::new();
         }
         if self.folder.reading() {
@@ -104,6 +103,17 @@ impl Panel {
                 Vec::new()
             }
         }
+    }
+
+    /// The first download of row `id` asks for the folder, under This PC where the question shows; with no drive to
+    /// offer, the note says so.
+    fn ask_folder(&mut self, id: &str, facts: &Facts<'_>) {
+        if crate::folder::offer(facts.drives).is_none() {
+            self.note = Some(BarHint::Folder);
+            return;
+        }
+        self.choose_chip(&ModelChip::Local);
+        self.offer = Some(id.to_owned());
     }
 
     /// The folder is read: a waiting download starts if its model is still missing, and a picked card gets the check
@@ -162,7 +172,7 @@ impl Panel {
     }
 
     /// The chosen folder was made, or not: it becomes `models_dir` and is read, then a waiting first download starts
-    /// unless its model is already there.
+    /// unless its model is already there, its row shown with the aim kept.
     pub fn made(&mut self, dir: &Path, made: Result<(), ModelError>) -> Vec<Do> {
         if self.making.as_deref() != Some(dir) {
             return Vec::new();
@@ -178,6 +188,9 @@ impl Panel {
             self.go(Page::Tab(VoiceTab::Models));
         }
         self.waiting = self.offer.take();
+        if let Some(id) = self.waiting.clone() {
+            self.show_local(Some(&id));
+        }
         let path = toml::Value::String(dir.to_string_lossy().into_owned());
         vec![Do::Set(MODELS_DIR, path), Do::Scan]
     }

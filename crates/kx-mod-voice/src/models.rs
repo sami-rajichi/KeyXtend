@@ -65,6 +65,9 @@ pub enum TableError {
     /// The general order breaks a rule.
     #[error("the general order is refused: {0}")]
     General(OrderError),
+    /// A left file is a row's file or no plain model file name.
+    #[error("the left file {0} is a row's or not a plain model file name")]
+    Left(String),
 }
 
 /// The table as written.
@@ -79,6 +82,8 @@ struct Raw {
     runners: Vec<String>,
     /// The hex digits of the commit each address names.
     revision: usize,
+    /// The files of rows that left the table.
+    left: Vec<String>,
     /// The rows.
     models: Vec<row::RawRow>,
     /// The tested orders.
@@ -99,13 +104,16 @@ struct Rules<'a> {
     revision: usize,
 }
 
-/// The checked table: its rows, the file extensions, the tested orders by language and the general order.
+/// The checked table: its rows, the file extensions, the left files, the tested orders by language and the general
+/// order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Table {
     /// The rows, in the table's order.
     rows: Vec<Row>,
     /// The extensions a model file may have.
     exts: Vec<String>,
+    /// The files of rows that left the table.
+    left: Vec<String>,
     /// Each tested language's order.
     orders: BTreeMap<String, order::Order>,
     /// The order for a language without its own.
@@ -126,11 +134,13 @@ impl Table {
             revision: raw.revision,
         };
         let rows = checked_rows(raw.models, &rules)?;
+        let left = checked_left(raw.left, &rows, &raw.exts)?;
         let orders = order::orders(raw.orders, &rows)?;
-        let general = order::general(&raw.general, &rows, &orders)?;
+        let general = order::general(&raw.general, &rows)?;
         Ok(Self {
             rows,
             exts: raw.exts,
+            left,
             orders,
             general,
         })
@@ -170,6 +180,25 @@ impl Table {
     #[must_use]
     pub fn is_model_file(&self, name: &str) -> bool {
         has_ext(name, &self.exts)
+    }
+
+    /// The files of rows that left the table, whose partial downloads are deleted at start.
+    #[must_use]
+    pub fn left(&self) -> &[String] {
+        &self.left
+    }
+}
+
+/// The left files, each a plain model file name (`file_ok`) that no row's file has, in any case.
+fn checked_left(
+    left: Vec<String>,
+    rows: &[Row],
+    exts: &[String],
+) -> Result<Vec<String>, TableError> {
+    let a_row = |name: &String| rows.iter().any(|r| r.file.eq_ignore_ascii_case(name));
+    match left.iter().find(|name| !file_ok(name, exts) || a_row(name)) {
+        Some(bad) => Err(TableError::Left(bad.clone())),
+        None => Ok(left),
     }
 }
 

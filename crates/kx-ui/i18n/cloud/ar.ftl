@@ -2,7 +2,7 @@
 ### تُختار صيغة الجمع حسب $form، أو حسب صيغة القيمة في المعلومة، مثل $days-form؛ وصيغة الصفر للعدد 0.
 
 ## بالترتيب: صفحة الخدمات السحابية وأزرارها، ثم بطاقة الخدمة ومعلوماتها حسب المجموعة والمعرّف (تُملأ بأرقام جدول الخدمات)،
-## ثم المبالغ، وصفحة المفتاح، والشريط وملاحظاته، وتحذير المقارنة، وجانب السحابة في صفحة النماذج. و$https بداية كل عنوان يُكتب.
+## ثم المبالغ، وصفحة المفتاح، والشريط وملاحظاته، وتحذير المقارنة، وشريط السحابة في صفحة النماذج. و$https بداية كل عنوان يُكتب.
 ## لكل تحذير علامة قصيرة في سطر خدمته: warn-mark- ثم معرّف المعلومة.
 cloud =
     .sub = بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف
@@ -57,9 +57,6 @@ cloud =
     .fact-where-host = يتوقف على المضيف الذي يشغّل النموذج
     .fact-trains-never = لا يُستخدم للتدريب
     .fact-trains-unknown = غير معروف، ويتوقف على الخدمة
-    .fact-trains-opt-in = لا يُستخدم للتدريب إلا إذا وافقتَ على ذلك
-    .fact-trains-switch = غير مذكور، ويوقفه هذا الخيار في حسابك: { $switch }
-    .fact-trains-unstated = غير مذكور في صفحات الخدمة
     .fact-trains-host = يتوقف على المضيف الذي يشغّل النموذج
     .fact-trains-default = يُستخدم للتدريب افتراضيًا
     .fact-trains-free-allowance = يُستخدم للتدريب ما دمت ضمن { -cloud-free-use }
@@ -72,10 +69,6 @@ cloud =
     }، ويمكن إيقاف ذلك من هذا الخيار في حسابك: { $switch }
     .fact-keeps-unknown = غير معروف، ويتوقف على الخدمة
     .fact-keeps-none = لا شيء
-    .fact-keeps-on-request = غير مذكور، وعدم الاحتفاظ بأي شيء متاح عند الطلب فقط
-    .fact-keeps-stored = طلباتك افتراضيًا، ويوقف ذلك هذا الخيار في حسابك: { $switch }
-    .fact-keeps-deleted = لا شيء: يُحذف كل شيء فور المعالجة
-    .fact-keeps-memory = لا شيء: يبقى في الذاكرة أثناء المعالجة فقط
     .fact-keeps-host = يتوقف على المضيف، وهناك خيار مفعّل من البداية لا يرسل إلا إلى المضيفين الذين لا يحتفظون بشيء
     .fact-keeps-history = سجلّك افتراضيًا، وعدم الاحتفاظ بأي شيء متاح لخطط المؤسسات فقط
     .fact-keeps-paid-limited = في { -cloud-paid-tier }: طلباتك لمدة محدودة لكشف إساءة الاستخدام
@@ -94,9 +87,6 @@ cloud =
        *[other] { $per_min } طلب
     } في الدقيقة
     .fact-free-unknown = غير معروف، ويتوقف على الخدمة
-    .fact-free-none = لا شيء
-    .fact-free-first-buy = لا شيء، وأول شراء { $least } على الأقل
-    .fact-free-first-month = الشهر الأول
     .fact-free-small = حصة صغيرة للحسابات الجديدة
     .fact-free-minutes-month = نحو { $minutes-form ->
         [one] دقيقة واحدة
@@ -110,8 +100,7 @@ cloud =
     .fact-price-free-or = مجاني ضمن { -cloud-free-use }، وإلا فمن { $low-after } إلى { $high-after } حسب النموذج
     .fact-price-unknown = غير معروف، ويتوقف على الخدمة
     .fact-price-plain = { $price }
-    .fact-price-paid-plain = { $price } في { -cloud-paid-tier }
-    .fact-price-range = من { $low-after } إلى { $high-after } حسب النموذج
+    .fact-price-paid-range = من { $low-after } إلى { $high-after } حسب النموذج في { -cloud-paid-tier }
     .fact-price-range-fee = من { $low-after } إلى { $high-after } حسب النموذج، مع رسوم بنسبة { $fee }% عند شراء الرصيد
     .fact-warn-trains = { -cloud-trains } لإيقاف ذلك، عطِّل هذا الخيار: { $switch }
     .fact-warn-trains-profile = { -cloud-trains } لإيقاف ذلك، عطِّل هذا الخيار في قائمة ملفك الشخصي: { $switch }
@@ -199,11 +188,7 @@ cloud =
     .note-fault = توقّف الجزء السحابي بسبب خطأ. حاول مرة أخرى.
     .note-keep-nothing = لا يتعهّد أي مضيف لهذا النموذج بعدم الاحتفاظ بشيء.
     .model = في السحابة، بمفتاحك
-    .sides = مكان تشغيل النموذج
-    .side-local = محلية
-    .side-cloud = سحابية
     .band-none-on = لم تُفعَّل أي خدمة سحابية بعد.
-    .band-listed = نماذج الخدمات التي فعّلتها، ولا يُرسَل شيء قبل الإيقاف.
 
 # الجملة الأولى في كل تحذير من التدريب، العام منه والخاص بإحدى الخدمات.
 -cloud-trains = تستخدم الخدمة صوتك لتدريب نماذجها افتراضيًا.

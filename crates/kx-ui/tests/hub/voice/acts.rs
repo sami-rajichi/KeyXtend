@@ -8,7 +8,7 @@ use crate::logs::lines_of;
 use crate::texts::rig;
 use kx_module_api::HostOs;
 use kx_module_api::ports::{
-    BarButton, BarText, CompareMic, CompareSheet, DeviceLabel, DeviceName, FetchButton,
+    BarButton, BarText, CompareMic, CompareSheet, DeviceLabel, DeviceName, FetchButton, FindRow,
     PanelButton, ScrollPage, VoiceAct, VoiceBar, VoiceClick, VoicePanel, VoiceSheet, VoiceTab,
     VoiceText, VoiceView,
 };
@@ -16,7 +16,7 @@ use kx_module_api::{Redacted, Zeroizing};
 use kx_ui::i18n::keys::VOICE_READ_TEXT;
 use kx_ui::voice_acts::{
     BAR, BUTTON, COMPARE, CONFIRM, FETCH, FLIP, GEAR, MINUS, OPEN, OVER, PAGE, PLUS, ROW, STEP,
-    WHEEL,
+    TEXT, WHEEL,
 };
 use kx_ui::{I18n, Wake, find};
 
@@ -34,8 +34,11 @@ fn ready() -> VoiceSheet {
         models: 6,
         device: DeviceLabel::Auto(DeviceName::Cpu),
         mic: CompareMic::Closed,
-        cloud: Vec::new(),
+        picks: Vec::new(),
+        find: Some(FindRow::default()),
         send: Vec::new(),
+        text: Some(0),
+        missing: false,
     })
 }
 
@@ -68,6 +71,7 @@ fn each_kind_sends_its_click_with_the_round_qml_drew() {
         ),
         (CONFIRM, "", 1, VoiceClick::Confirm(true)),
         (CONFIRM, "", 0, VoiceClick::Confirm(false)),
+        (TEXT, "", 2, VoiceClick::Text(2)),
     ];
     for (kind, id, arg, want) in cases {
         rig.hub.voice_act(kind, id, arg, i64::from(ROUND - 1));
@@ -100,7 +104,10 @@ fn start_sends_the_set_text_of_the_panels_language_not_its_words_or_the_face() {
     heard.shown(&rig, page(ROUND, VoiceBar::Hidden, Some(ready_in("fr"))));
     rig.hub.voice_act(COMPARE, "", 0, i64::from(ROUND));
     let french = I18n::new(find("fr").unwrap(), HostOs::Windows).text(VOICE_READ_TEXT);
-    let want = VoiceClick::Compare(Redacted::new(french));
+    let want = VoiceClick::Compare {
+        set: Redacted::new(french),
+        at: 0,
+    };
     assert_eq!(heard.sent.acts(), [act(ROUND, want)]);
 }
 
@@ -110,7 +117,10 @@ fn a_language_with_no_set_text_starts_compare_with_none() {
     let heard = heard(&rig);
     heard.shown(&rig, page(ROUND, VoiceBar::Hidden, Some(ready_in("de"))));
     rig.hub.voice_act(COMPARE, "", 0, i64::from(ROUND));
-    let want = VoiceClick::Compare(Redacted::new(String::new()));
+    let want = VoiceClick::Compare {
+        set: Redacted::new(String::new()),
+        at: 0,
+    };
     assert_eq!(heard.sent.acts(), [act(ROUND, want)]);
 }
 
@@ -135,6 +145,7 @@ fn a_bad_click_sends_nothing() {
         (BAR, "stop", 0, -1),
         (BAR, "stop", 0, past),
         (GEAR, "", 0, -1),
+        (TEXT, "", -1, 9),
     ];
     for (kind, id, arg, round) in bad {
         rig.hub.voice_act(kind, id, arg, round);

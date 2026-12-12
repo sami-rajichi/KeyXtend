@@ -3,7 +3,7 @@
 // Cancel left and Stop right with its text read right to left, a long text cut to its first lines, every icon loaded in
 // its tint, the red dot beside any note while the microphone listens, Copy turning to Copied, a window that takes
 // clicks but never focus, each button found by its accessible id, and no bar while preparing, when the amber Dictation
-// key says so instead.
+// key says so instead. The room the Voice panel keeps for it is tst_voicebar_room's.
 import QtQuick
 import QtTest
 import "../qml"

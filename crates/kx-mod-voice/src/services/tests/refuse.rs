@@ -26,7 +26,11 @@ fn a_fixed_address_or_test_off_the_rows_own_https_host_is_refused() {
     let host = field_of(host_line, "host").trim_matches('"');
     refused(address, &address.replace("https://", "http://"), E::Address);
     refused(address, &address.replace(host, "192.168.1.20"), E::Address);
-    refused(address, &address.replace(host, "api.openai.com"), E::Host);
+    refused(
+        address,
+        &address.replace(host, "other-host.example"),
+        E::Host,
+    );
     refused(test, &test.replace(host, "evil.example"), E::Host);
     refused(test, &test.replace("https://", "http://"), E::Test);
     let parent = host.split_once('.').map_or(host, |(_, rest)| rest);

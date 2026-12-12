@@ -1,5 +1,7 @@
-//! The `[voice]` values a word names: the bar's places and the ways a dictated text goes in, each name written once.
+//! The `[voice]` values a word names, each name written once: the bar's places and the ways a dictated text goes in; and
+//! the rule for the short texts typed after or between dictated ones.
 
+use kx_module_api::is_hidden;
 use kx_module_api::ports::BarPlace;
 
 /// Each bar place's name in the setting.
@@ -46,4 +48,9 @@ pub fn insert_named(name: &str) -> Option<Insert> {
         .iter()
         .find(|(n, _)| *n == name)
         .map(|(_, way)| *way)
+}
+
+/// True when `text` is at most `chars` characters, each one that shows.
+pub(super) fn shows(text: &str, chars: usize) -> bool {
+    text.chars().count() <= chars && !text.chars().any(is_hidden)
 }

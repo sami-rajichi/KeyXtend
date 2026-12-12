@@ -19,6 +19,7 @@ mod parked;
 mod picks;
 mod props;
 mod router;
+mod shrunk;
 mod typed;
 mod warn;
 

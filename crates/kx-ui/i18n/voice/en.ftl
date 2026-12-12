@@ -4,6 +4,8 @@
 ## In order: the bar (name, gear, states, buttons, the hint while nothing is heard yet, the password dots, the timer),
 ## each note by hint id, the panel's header and home list, Models, Device, Compare models, History, then Options (each
 ## option by its setting key, hyphens for underscores), the bar's places and units. $lang is the language's own name.
+## Compare's set texts are read-text, then read-text-2 and on, each with its kind title read-kind, read-kind-2 and on;
+## their count comes from this file.
 voice =
     .title = Dictation
     .gear = Dictation settings
@@ -73,6 +75,12 @@ voice =
     .best = Recommended for { $lang }:
     .untested = This order is not tested for { $lang }.
     .slow = Local models for { $lang } will be very slow on this PC.
+    .search = Search models
+    .chip-all = All
+    .chip-pc = This PC
+    .find-chips = Where the model runs
+    .no-match = No model for { $lang } matches “{ $text }”.
+    .none-here = No model for { $lang } here.
     .mark-used = In use
     .mark-default = Default
     .mark-ready = Ready
@@ -115,13 +123,21 @@ voice =
     .failed = { $name }: check failed. { $why }
     .check = Check
     .use-device = Use
-    .intro = Read this text aloud once. Each ready model then writes it, one after another.
-    .intro-free = Say a few sentences aloud once. Each ready model then writes them, one after another.
+    .intro = Read this text aloud once. Each ticked model then writes it, one after another.
+    .intro-free = Say a few sentences aloud once. Each ticked model then writes them, one after another.
     .read-text = The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.
-    .ready = { $form ->
-        [one] { $count } ready model · { $device }
-       *[other] { $count } ready models · { $device }
-    }
+    .read-text-2 = Last spring, Amira and Julian drove from Edinburgh to Marseille, then took the ferry to Tunis to visit their friend Doctor Haddad.
+    .read-text-3 = Please book 2 rooms for 3 nights and add 1 extra bed. We arrive in the evening with 4 bags and 10 boxes.
+    .read-text-4 = Could you call me back tomorrow morning, before ten? If you cannot, send me a short message, and I will read it after lunch.
+    .read-text-5 = Open the settings, turn on Bluetooth, pair the wireless keyboard, and restart the laptop if the cursor freezes.
+    .read-kind = Everyday
+    .read-kind-2 = Names and places
+    .read-kind-3 = Numbers
+    .read-kind-4 = A question
+    .read-kind-5 = Technical words
+    .read-list = Texts to read
+    .fetch-first = To compare a model on this PC, download it first on the Models page.
+    .ticked-of = Ticked models: { $ticked } of { $all } · { $device }
     .start = Start reading
     .recording = Read the text now, then press Stop on the bar.
     .step = Model { $at } of { $of }
@@ -143,6 +159,10 @@ voice =
     .kept = Only these numbers are kept, not the recording or the texts.
     .result-line = { $date } · { $device }
     .rerun = Compare again
+    .summary = Summary
+    .col-texts = Texts read
+    .texts-of = { $read } of { $all }
+    .summary-none = No text read in this language yet.
     .history-sub = { $texts } · newest first
     .meta = { $when } · { $lang } · { $model }
     .pin = Pin

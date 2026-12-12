@@ -1,4 +1,5 @@
-//! The models table: every row valid, the table's refusals, the orders and defaults, picks, the fit and other files.
+//! The models table: the trial's files, every row valid, the table's refusals, the orders and defaults, picks, the fit
+//! and other files.
 
 use super::*;
 use kx_test_support::paths::native_path;
@@ -10,6 +11,7 @@ mod refuse;
 mod rows;
 mod short;
 mod tested;
+mod trial;
 
 /// The compiled-in table, which must load.
 fn shipped() -> &'static Table {

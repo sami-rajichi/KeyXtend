@@ -29,20 +29,26 @@ fn used(s: &VoiceSettings, lang: &str) -> String {
     }
 }
 
+/// The id of the table's default for `lang`.
+fn default(lang: &str) -> String {
+    table().unwrap().default_for(lang).unwrap().id.clone()
+}
+
 #[test]
 fn a_pick_of_a_row_no_longer_in_the_table_falls_back_alone() {
     let (mut s, notices) =
-        load("picks = { fr = \"whisper-medium-q5\", ar = \"cohere-q8\" }\nthreads = 4\n");
+        load("picks = { fr = \"whisper-medium-q5\", ar = \"cohere-2-q8\" }\nthreads = 4\n");
     assert!(
         notices.is_empty(),
         "the kernel keeps the picks whole: {notices:?}"
     );
     assert_eq!((s.picks.len(), s.threads), (2, 4));
     assert_eq!(s.drop_bad(), ["picks.fr"]);
-    assert_eq!(used(&s, "fr"), "parakeet-v3-q8", "the default");
+    assert_eq!(used(&s, "fr"), default("fr"), "the default");
+    assert_ne!(default("ar"), "cohere-2-q8", "a pick, not the default");
     assert_eq!(
         used(&s, "ar"),
-        "cohere-q8",
+        "cohere-2-q8",
         "the other language's pick stays"
     );
 }
@@ -51,13 +57,13 @@ fn a_pick_of_a_row_no_longer_in_the_table_falls_back_alone() {
 fn a_pick_of_a_row_that_does_not_know_the_language_falls_back_alone() {
     let (mut s, _) = load("picks = { ar = \"canary-v2-q8\", fr = \"canary-v2-q8\" }\n");
     assert_eq!(s.drop_bad(), ["picks.ar"]);
-    assert_eq!(used(&s, "ar"), "cohere-arabic-q8");
+    assert_eq!(used(&s, "ar"), default("ar"));
     assert_eq!(used(&s, "fr"), "canary-v2-q8");
 }
 
 #[test]
 fn a_pick_that_is_not_text_resets_the_whole_table_with_the_notice() {
-    let (s, notices) = load("picks = { fr = 3, ar = \"cohere-q8\" }\nsounds = false\n");
+    let (s, notices) = load("picks = { fr = 3, ar = \"cohere-2-nano-q8\" }\nsounds = false\n");
     assert_eq!(notices, [keys::SETTINGS_RESET]);
     assert!(s.picks.is_empty() && !s.sounds, "the other values stay");
 }
@@ -81,7 +87,7 @@ fn a_bad_device_goes_back_to_automatic_with_the_notice() {
     }
 }
 
-// History's join (P11 task 25): too long, or a mark that does not show, goes back to a space with the notice.
+// History's join: too long, or a mark that does not show, goes back to a space with the notice.
 #[test]
 fn a_bad_history_join_goes_back_to_a_space_with_the_notice() {
     for bad in ["\"123456789\"", "\"\\n\"", "\"\\u200B\"", "3"] {
@@ -97,7 +103,7 @@ fn a_bad_history_join_goes_back_to_a_space_with_the_notice() {
 #[test]
 fn a_good_section_raises_no_notice() {
     let (mut s, notices) = load(
-        "place = \"top\"\ndevice = \"Vulkan1\"\npicks = { ar = \"cohere-q8\", de = \"my.gguf\" }\n",
+        "place = \"top\"\ndevice = \"Vulkan1\"\npicks = { ar = \"cohere-2-nano-q8\", de = \"my.gguf\" }\n",
     );
     assert!(notices.is_empty(), "{notices:?}");
     assert_eq!(s.bar_place(), BarPlace::Top);

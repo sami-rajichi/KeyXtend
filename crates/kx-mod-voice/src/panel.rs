@@ -3,28 +3,33 @@
 //! and says what the actor does next, as `Do`s; `view` draws it with the facts the actor holds.
 
 mod act;
+mod clicks;
 mod cloud;
 mod device;
+mod find;
 mod folders;
 mod history;
 mod lines;
 mod models;
+mod opening;
 pub mod options;
 mod pages;
+mod picks;
 mod rows;
-mod sides;
+mod texts;
 mod trial;
 mod typing;
 
 pub use act::{Check, Do};
 pub(crate) use cloud::Clouds;
+pub(crate) use find::Find;
+use picks::Picks;
 
 use std::path::PathBuf;
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    BarButton, BarHint, CardId, DevicePick, Fingerprint, PanelButton, VoiceAct, VoiceClick,
-    VoicePage, VoiceTab,
+    BarHint, CardId, DevicePick, Fingerprint, ModelChip, SetTexts, VoicePage, VoiceTab,
 };
 
 use crate::VoiceSettings;
@@ -86,17 +91,17 @@ pub struct Panel {
     pub(crate) rows: usize,
     /// The shown page of the list, or the one holding `hold`.
     pub(crate) at: usize,
-    /// The row kept on screen until the page turns, the side switches or another page opens: an option a stepper or
-    /// chip click moved, or the cloud pick Models opened on.
+    /// The row kept on screen until the page turns, the find row changes or another page opens: an option a stepper or
+    /// chip click moved, or the choice Models opened on.
     pub(crate) hold: Option<Key>,
     pub(crate) ticks: Vec<Key>,
     /// What each row of the last view stands for.
     pub(crate) shown: Vec<Key>,
     pub(crate) note: Option<BarHint>,
     pub(crate) asked: Option<Asked>,
-    /// The page and rows the flow last drew, and the rounds since they last changed and of the latest view, so a row
-    /// click names the rows it saw; a tick or a download's progress keeps them.
-    pub(crate) face: (Option<Page>, Vec<Key>),
+    /// The page, rows and find chips the flow last drew, and the rounds since they last changed and of the latest view,
+    /// so a row or chip click names what it saw; a tick or a download's progress keeps them.
+    pub(crate) face: (Option<Page>, Vec<Key>, Vec<ModelChip>),
     pub(crate) rounds: (u32, u32),
     /// The row a first download waits on while the folder question shows.
     pub(crate) offer: Option<String>,
@@ -116,6 +121,15 @@ pub struct Panel {
     pub(crate) fetches: Fetches,
     pub(crate) compare: Compare,
     pub(crate) cloud: Clouds,
+    /// The Models page's find row.
+    pub(crate) find: Find,
+    /// Compare's find row and what its ticks are for.
+    pub(crate) picks: Picks,
+    /// The ui's set texts per language, as it last told them.
+    pub(crate) sets: Vec<SetTexts>,
+    /// While Compare's Summary shows in place of its own page, the page of Compare's list it left, which Back returns
+    /// to; another page closes it.
+    pub(crate) summary: Option<usize>,
 }
 
 impl Panel {
@@ -172,70 +186,18 @@ impl Panel {
         }
     }
 
-    /// Notes a page the flow told (each `Out::View`, after `view`), so a row click names the rows it saw.
+    /// Notes a page the flow told (each `Out::View`, after `view`), so a row or chip click names what it saw.
     pub fn told(&mut self, page: &VoicePage) {
         let face = (
             self.page.filter(|_| page.panel.is_some()),
             self.shown.clone(),
+            find::drawn(page),
         );
         if self.face != face {
             self.face = face;
             self.rounds.0 = page.round;
         }
         self.rounds.1 = page.round;
-    }
-
-    /// True for a click on a row of a view whose rows changed since: its round lies outside the drawn rows' last change
-    /// and the latest view, wrapping.
-    fn stale(&self, act: &VoiceAct) -> bool {
-        let at_row = matches!(
-            act.click,
-            VoiceClick::Row(_)
-                | VoiceClick::Fetch { .. }
-                | VoiceClick::Flip(_)
-                | VoiceClick::Step { .. }
-        );
-        let (since, latest) = self.rounds;
-        at_row && latest.wrapping_sub(act.round) > latest.wrapping_sub(since)
-    }
-
-    /// A click on the panel, or the bar's Stop or Cancel that the flow gave Compare (`Out::Lent`). A click on a row of
-    /// a view whose rows changed since is dropped.
-    pub fn click(&mut self, act: &VoiceAct, facts: &Facts<'_>) -> Vec<Do> {
-        let row = |r: &u8| usize::from(*r);
-        if self.stale(act) {
-            return Vec::new();
-        }
-        match &act.click {
-            VoiceClick::Rows(rows) => self.rows = row(rows),
-            VoiceClick::Open(VoiceTab::Cloud)
-            | VoiceClick::Cloud(_)
-            | VoiceClick::Service(_)
-            | VoiceClick::SetKey(_)
-            | VoiceClick::SetAddress(_)
-            | VoiceClick::SetModel(_)
-            | VoiceClick::Save(_)
-            | VoiceClick::Paste(_)
-            | VoiceClick::Caret { .. }
-            | VoiceClick::KeepNothing(_)
-            | VoiceClick::Side(_) => return self.cloud_click(&act.click, facts),
-            VoiceClick::Open(tab) if self.page == Some(Page::Home) => {
-                return self.open_tab(*tab, facts);
-            }
-            VoiceClick::Page { back } => self.turn(*back),
-            VoiceClick::Row(at) => return self.row(row(at)),
-            VoiceClick::Fetch { row: at, button } => return self.fetch_button(row(at), *button),
-            VoiceClick::Flip(at) => return self.flip(row(at), facts.settings),
-            VoiceClick::Step { row: at, up } => return self.step(row(at), *up, facts.settings),
-            VoiceClick::Button(button) => return self.button(*button, facts),
-            VoiceClick::Compare(set) => return self.start(set, facts),
-            VoiceClick::Confirm(yes) => return self.confirm(*yes, facts),
-            VoiceClick::Bar(BarButton::Stop) => return wrap(self.compare.stop()),
-            VoiceClick::Bar(BarButton::Cancel) => return wrap(self.compare.cancel()),
-            // "Use the local model" is the flow's.
-            VoiceClick::Open(_) | VoiceClick::Bar(_) | VoiceClick::Over(_) | VoiceClick::Local => {}
-        }
-        Vec::new()
     }
 
     /// Follows `[voice]` after a change: a new models folder is read, and a picked card gets the check it lacks.
@@ -259,30 +221,9 @@ impl Panel {
         self.compare.reset();
         (self.page, self.offer, self.asked) = (None, None, None);
         self.cloud.reset();
+        (self.find, self.picks) = (Find::default(), Picks::default());
         out.push(Do::Close);
         out
-    }
-
-    /// A header or footer button, where the page offers it now.
-    fn button(&mut self, button: PanelButton, facts: &Facts<'_>) -> Vec<Do> {
-        if !self.acts(facts).contains(&button) {
-            return Vec::new();
-        }
-        self.note = None;
-        if let (PanelButton::Use, Some((service, model))) = (button, self.cloud_ticked()) {
-            return self.cloud_pick(&service, model.expose(), facts);
-        }
-        match (button, self.page) {
-            (PanelButton::Back, _) => self.back(),
-            (PanelButton::Close, _) => self.close(),
-            (_, Some(Page::Tab(VoiceTab::Models) | Page::Folders)) => {
-                self.models_button(button, facts)
-            }
-            (_, Some(Page::Tab(VoiceTab::Device))) => self.device_button(button, facts),
-            (_, Some(Page::Tab(VoiceTab::Compare))) => self.compare_button(button, facts),
-            (_, Some(Page::Tab(VoiceTab::History))) => self.history_button(button, facts),
-            _ => Vec::new(),
-        }
     }
 }
 

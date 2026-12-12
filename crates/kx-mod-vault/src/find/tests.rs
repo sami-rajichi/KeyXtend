@@ -39,6 +39,14 @@ fn case_and_accents_fold_both_ways() {
 }
 
 #[test]
+fn arabic_indic_digits_and_plain_digits_find_each_other() {
+    assert!(finds("2026", "بطاقة ٢٠٢٦", "x"));
+    assert!(finds("٢٠٢٦", "x", "2026"));
+    assert!(finds("۲۰۲۶", "Card 2026", "x"));
+    assert!(!finds("2027", "بطاقة ٢٠٢٦", "x"));
+}
+
+#[test]
 fn arabic_folds_its_alef_forms_harakat_tatweel_and_alef_maksura() {
     assert!(finds("احمد", "أحمد", "x"));
     assert!(finds("أحمد", "x", "احمد"));

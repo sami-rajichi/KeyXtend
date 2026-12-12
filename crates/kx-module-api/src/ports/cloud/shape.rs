@@ -12,8 +12,7 @@ pub const MAX_FIELD_VALUE: usize = kx_ipc::MAX_NAME_BYTES;
 /// The request shape a service row names; `speech-net` holds one adapter per shape.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CloudShape {
-    /// The `OpenAI`-style upload form, with the row's field names: Groq, `OpenAI`, Mistral, Together, Lemonfox,
-    /// `DeepInfra`, `OpenRouter` and the Custom row.
+    /// The `OpenAI`-style upload form, with the row's field names: Groq, `OpenRouter` and the Custom row.
     Form(FormFields),
     /// `ElevenLabs`' own form: the row's language field and fixed fields, and nothing else.
     Eleven(OwnFields),
@@ -66,21 +65,21 @@ impl CloudShape {
 }
 
 /// How an upload form names its fields; it sends the model, the language, the fixed fields, then the sound last, as
-/// Together asks the model before the file. Its `paywall`, `region` and `admin` are rules for reading the replies,
+/// some services ask the model before the file. Its `paywall`, `region` and `admin` are rules for reading the replies,
 /// never fields.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FormFields {
     /// The language field's name, such as `language`.
     pub lang: String,
-    /// The language goes as a list of one, its name followed by `[]`, as `OpenAI`'s `languages[]`.
+    /// The language goes as a list of one, its name followed by `[]`, such as `languages[]`.
     pub list: bool,
     /// Fields sent as they are after the language, in order, at most `MAX_FIXED`.
     pub fixed: Vec<FormField>,
-    /// A 403 asks the account to pay, as Together's missing payment method or `OpenRouter`'s spending cap: the
+    /// A 403 asks the account to pay, as a missing payment method or `OpenRouter`'s spending cap: the
     /// account's step, not a bad key.
     pub paywall: bool,
     /// The error code a reply gives where the service is not offered in the user's country or region, a plain name,
-    /// such as `OpenAI`'s `unsupported_country_region_territory`; `None` for none.
+    /// such as `unsupported_country_region_territory`; `None` for none.
     pub region: Option<String>,
     /// The key test's reply fields, each a dotted path such as `data.is_management_key`, at most `MAX_ADMIN`; any one
     /// `true` marks a management key, which cannot transcribe.

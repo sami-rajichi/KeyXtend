@@ -49,8 +49,8 @@ struct Watch {
 }
 
 impl Watch {
-    /// Watches with `marks` and a cap of `max_bytes`.
-    fn start(marks: Marks, max_bytes: u64) -> Self {
+    /// Watches through `clip` with a cap of `max_bytes`.
+    fn start(clip: &WinClipboard, max_bytes: u64) -> Self {
         let (tx, rx) = mpsc::channel();
         let cfg = ClipConfig {
             max_bytes,
@@ -59,18 +59,19 @@ impl Watch {
         let tell = Box::new(move |n: ClipNote| {
             let _ = tx.send(n);
         });
-        let run = WinClipboard::with_marks(marks).watch(cfg, tell).unwrap();
+        let run = clip.watch(cfg, tell).unwrap();
         Self { _run: run, rx }
     }
 
-    /// Watches with the shipped markers, as the product does.
+    /// Watches as the product does, so the product's hidden writes are told as `Ours`.
     fn shipped(max_bytes: u64) -> Self {
-        Self::start(table().unwrap().marks(), max_bytes)
+        Self::start(&WinClipboard::new(), max_bytes)
     }
 
-    /// Watches with every marker but Windows' history switch, so it hears the tests' own writes.
+    /// Watches with every marker but Windows' history switch and no token check, so it hears each test write as a copy.
     fn own(max_bytes: u64) -> Self {
-        Self::start(table().unwrap().marks().without(HISTORY), max_bytes)
+        let marks = table().unwrap().marks().without(HISTORY);
+        Self::start(&WinClipboard::with_marks_no_token(marks), max_bytes)
     }
 
     /// The first note that `wants`, within `HEAR`; other notes, maybe another app's copies, are dropped, and listed with
@@ -120,6 +121,11 @@ fn is_marked(n: &ClipNote) -> bool {
     matches!(n, ClipNote::Marked { .. })
 }
 
+/// Our own hidden write, told apart by this run's token.
+fn is_ours(n: &ClipNote) -> bool {
+    *n == ClipNote::Ours
+}
+
 /// Writes `parts` as the product does.
 fn write(parts: &[ClipPart]) {
     WinClipboardWriter.write(parts, WAIT).unwrap();
@@ -143,19 +149,20 @@ fn a_written_text_comes_back_with_windows_line_breaks() {
 
 #[test]
 #[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
-fn a_write_carries_our_marker_first_so_our_own_watch_skips_it() {
+fn a_write_carries_our_marker_and_token_first_so_our_own_watch_tells_it_as_ours() {
     let _real = hold();
     let watch = Watch::shipped(ROOMY);
     write(&[text(TEXT)]);
-    assert!(watch.hear(is_marked).is_some());
+    assert!(watch.hear(is_ours).is_some());
     let open = open::open(WAIT).unwrap();
     let held = open::formats(&open);
     let at = |f: u32| held.iter().position(|&h| h == f).unwrap();
     let marker = open::format_id(HISTORY).unwrap();
-    assert!(
-        at(marker) < at(u32::from(CF_UNICODETEXT.0)),
-        "the marker before any part"
-    );
+    let own = open::format_id(&table().unwrap().own).unwrap();
+    let text_at = at(u32::from(CF_UNICODETEXT.0));
+    assert!(at(marker) < text_at, "the marker before any part");
+    assert!(at(own) < text_at, "the token before any part");
+    assert!(at(own) < at(marker), "the token before the markers");
 }
 
 #[test]
@@ -169,7 +176,7 @@ fn a_write_that_fails_part_way_still_carries_our_marker() {
     };
     let got = WinClipboardWriter.write(&[text(TEXT), empty], WAIT);
     assert_eq!(got, Err(ClipError::Io), "Windows locks no empty memory");
-    assert!(watch.hear(is_marked).is_some());
+    assert!(watch.hear(is_ours).is_some());
 }
 
 #[test]
@@ -180,7 +187,7 @@ fn each_marker_alone_skips_a_copy_before_its_size_is_looked_at() {
     for mark in shipped.names() {
         let others = shipped.names().filter(|m| *m != mark);
         let alone = others.fold(shipped.clone(), |m, other| m.without(other));
-        let watch = Watch::start(alone, 1);
+        let watch = Watch::start(&WinClipboard::with_marks(alone), 1);
         write_text(Some(TEXT), &[mark, HISTORY], WAIT).unwrap();
         assert!(watch.hear(is_marked).is_some(), "{mark}");
     }
@@ -239,8 +246,7 @@ fn the_tell_runs_on_the_watch_thread() {
     let tell = Box::new(move |_: ClipNote| {
         let _ = tx.send(std::thread::current().name().map(str::to_owned));
     });
-    let marks = table().unwrap().marks();
-    let run = WinClipboard::with_marks(marks).watch(cfg, tell).unwrap();
+    let run = WinClipboard::new().watch(cfg, tell).unwrap();
     write(&[text(TEXT)]);
     let name = rx.recv_timeout(HEAR);
     drop(run);

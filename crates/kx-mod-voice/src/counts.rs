@@ -1,12 +1,14 @@
 //! The numbers the store keeps, never content (design "Counts"): per day, model and device, a cloud service's too, the
 //! dictations, the time heard and the time waited, for P13's dashboard; each card's check (`checks`); and Compare's
-//! results (`scores`).
+//! results (`scores`) with their Summary (`sums`).
 
 mod checks;
 mod scores;
+mod sums;
 
 pub use checks::{Checked, Checks};
 pub use scores::{Board, Score, Scores};
+pub use sums::Sum;
 
 use std::collections::BTreeMap;
 

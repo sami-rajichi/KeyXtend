@@ -4,7 +4,7 @@
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    BarButton, CloudFault, CloudNote, CompareCloud, CompareSheet, PanelButton, ServiceName,
+    BarButton, CloudFault, CloudNote, ComparePick, CompareSheet, PanelButton, ServiceName,
     SpeechNote, VoiceClick, VoiceSheet, VoiceTab,
 };
 use std::time::Duration;
@@ -29,16 +29,19 @@ fn on_compare() -> Rig {
 }
 
 /// The ready page's cloud models and send warning.
-fn ready(rig: &mut Rig) -> (Vec<CompareCloud>, Vec<ServiceName>) {
+fn ready(rig: &mut Rig) -> (Vec<ComparePick>, Vec<ServiceName>) {
     match rig.view().unwrap().sheet {
-        VoiceSheet::Compare(CompareSheet::Ready { cloud, send, .. }) => (cloud, send),
+        VoiceSheet::Compare(CompareSheet::Ready { picks, send, .. }) => (picks, send),
         other => panic!("not ready: {other:?}"),
     }
 }
 
 /// Start with a set text; the run's id.
 fn start(rig: &mut Rig) -> u32 {
-    let out = rig.click(&VoiceClick::Compare(Redacted::new("hello world".into())));
+    let out = rig.click(&VoiceClick::Compare {
+        set: Redacted::new("hello world".into()),
+        at: 0,
+    });
     match out[..] {
         [Do::Compare(Act::Open { take, .. })] => take,
         _ => panic!("no start: {out:?}"),
@@ -78,16 +81,17 @@ fn while_compare_records_its_picks_and_warning_show_the_plan_and_a_click_ticks_n
     let mut rig = on_compare();
     rig.click(&VoiceClick::Row(0));
     let take = start(&mut rig);
-    let planned = CompareCloud {
+    let planned = ComparePick {
         name: turbo().name,
-        service: turbo().shown,
+        service: Some(turbo().shown),
         tick: true,
     };
     let want = (vec![planned], vec![first().shown()]);
     assert_eq!(ready(&mut rig), want, "while the microphone opens");
     rig.with(|p, _| p.compare_note(take, SpeechNote::Heard));
+    let ticks = rig.panel.ticks.clone();
     assert!(rig.click(&VoiceClick::Row(0)).is_empty());
-    assert!(rig.panel.ticks.is_empty(), "the plan is fixed at Start");
+    assert_eq!(rig.panel.ticks, ticks, "the plan is fixed at Start");
     assert_eq!(ready(&mut rig), want, "while the user reads");
 }
 
@@ -99,7 +103,7 @@ fn cloud_off_or_a_hidden_run_lists_and_plans_no_cloud_model() {
         assert!(ready(&mut rig).0.is_empty(), "hidden {hidden}");
         rig.click(&VoiceClick::Row(0));
         let set = Redacted::new("hello world".into());
-        let out = rig.click(&VoiceClick::Compare(set));
+        let out = rig.click(&VoiceClick::Compare { set, at: 0 });
         assert!(out.is_empty(), "no local model and no cloud one, so no run");
         assert!(rig.panel.compare.plan().is_none());
     }
@@ -137,7 +141,7 @@ fn compare_lists_the_ready_cloud_models_and_names_each_ticked_service_once_befor
     let mut rig = on_compare();
     rig.keyed.clear();
     let ready = |rig: &mut Rig| match rig.view().unwrap().sheet {
-        VoiceSheet::Compare(CompareSheet::Ready { cloud, send, .. }) => (cloud, send),
+        VoiceSheet::Compare(CompareSheet::Ready { picks, send, .. }) => (picks, send),
         other => panic!("not ready: {other:?}"),
     };
     assert!(

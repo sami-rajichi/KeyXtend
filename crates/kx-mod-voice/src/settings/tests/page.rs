@@ -63,6 +63,7 @@ const ABSENT: &[&str] = &[
     "copy_ms",
     "copy_poll_ms",
     "facts_days",
+    "find_max",
 ];
 
 #[test]

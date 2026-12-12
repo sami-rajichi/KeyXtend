@@ -1,5 +1,6 @@
 // Voice typing mock-up (design/voice-bar.html): the app and keyboard behind the bar, the controls, placing, motion and
-// clicks. Part 2's voice-cloud-data.js and voice-cloud.js load after it and before boot(). Reference only.
+// clicks. Part 2's voice-cloud-data.js and voice-cloud.js, then part 3's voice-find.js, load after it and before boot().
+// Reference only.
 'use strict';
 
 // The scene: the app behind and the keyboard (selection-chips.html), with the microphone key lit while listening.
@@ -34,7 +35,7 @@ function keyboard() {
 function controls() {
   const g = (label, k, opts, cur) => '<div class="grp"><b>' + label + '</b><div class="opts">' + opts.map(([v, s]) => '<button class="o" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (String(v) === String(cur)) + '">' + s + '</button>').join('') + '</div></div>';
   return g('Bar', 'bar', CTL.bar, S.bar) + g('Cloud notes (part 2)', 'bar', CTL.notes, S.bar) + g('Voice panel', 'panel', CTL.panel, S.panel) +
-    g('Cloud (part 2)', 'panel', CTL.cloud, S.panel) + g('Dictating with', 'engine', CTL.engine, S.engine) +
+    g('Cloud (part 2)', 'panel', CTL.cloud, S.panel) + g('Find row (P13.5)', 'panel', CTL.find, S.panel) + g('Dictating with', 'engine', CTL.engine, S.engine) +
     g('Theme', 'theme', CTL.theme, S.theme) + g('Light or dark', 'mode', CTL.mode, S.mode) +
     g('Language', 'lang', CTL.lang, S.lang) + g('Keyboard size', 'size', CTL.size, S.size) + g('Motion', 'still', CTL.still, S.still ? 1 : 0) + g('View', 'view', CTL.view, S.view);
 }
@@ -85,7 +86,7 @@ function frame(now) {
   const mt = document.querySelector('.meter i');
   if (mt && now - wave.meter > 100) { mt.style.width = Math.round(env * 100) + '%'; wave.meter = now; }
   S.models.forEach((r, i) => {
-    if (r.st !== 'dl' || r.paused || S.panel !== 'models') return;
+    if (r.st !== 'dl' || r.paused || !modelsShown()) return;
     r.p = Math.min(1, r.p + dt / 120);
     if (r.p >= 1) { r.st = r.after || 'ready'; delete r.after; render(); return; }
     const bar = document.querySelector('[data-dl="' + i + '"]'), txt = document.querySelector('[data-dlt="' + i + '"]');
@@ -157,7 +158,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-a]:not(button)')) { e.preventDefault(); e.target.click(); } });
 addEventListener('resize', fit);
-// Starts once voice-cloud-data.js and voice-cloud.js have added part 2's texts, pages and acts.
+// Starts once part 2's and part 3's files have added their texts, pages and acts.
 function boot() {
   fresh();
   if (S.panel === 'device' || PRESET[S.panel]) go(S.panel);

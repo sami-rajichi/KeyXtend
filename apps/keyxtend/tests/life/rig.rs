@@ -115,10 +115,11 @@ pub struct Rig {
 }
 
 impl Rig {
-    /// Fresh folders and fakes, with an empty portable data folder.
+    /// Fresh folders and fakes, with an empty portable data folder; the clipboard writer is of the clipboard's run.
     pub fn new() -> Self {
         let (exe, user, dirs) = folders();
         let platform = Arc::new(FakePlatform::new(dirs));
+        let clip = FakeClipboard::new();
         Self {
             exe,
             _user: user,
@@ -134,8 +135,8 @@ impl Rig {
             packs: Arc::new(FakeWordPacks::new()),
             sealed: Arc::new(FakeSealedStore::new()),
             tray: tray(),
-            clip: FakeClipboard::new(),
-            writer: FakeClipboardWriter::new(),
+            writer: clip.writer(),
+            clip,
             shelf: FakeShelf::new(),
             pics: FakePictures::new(),
             calendar: calendar(),

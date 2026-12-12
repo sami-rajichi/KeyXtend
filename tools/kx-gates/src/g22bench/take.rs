@@ -50,6 +50,8 @@ pub(super) struct Take {
     pub(super) memory_mb: u32,
     /// Words wrong of the sentence; `None` for a language without rules.
     pub(super) wrong: Option<Wrong>,
+    /// A card served the take to its end.
+    pub(super) card: bool,
 }
 
 /// A note, and when the bench heard it.
@@ -123,6 +125,7 @@ fn measure(got: &Gathered, script: &Script, began: Instant) -> Result<Take, Stri
         total_ms: since(end),
         memory_mb: done.memory_mb,
         wrong,
+        card: done.card,
     })
 }
 

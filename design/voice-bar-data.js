@@ -14,13 +14,15 @@ en:{code:'EN', own:'English', ar:false,
   pageBack:'Previous page', pageOn:'Next page', of:'{a}<br>of {b}',
   homeDevice:'Automatic (processor)', homeCompare:'Last run: 12 Nov', homeOptions:'All at defaults', changed:'Changed: {n}',
   againHint:'Transcribes the last recording again with the choices here.',
-  forLang:'For English', best:'Recommended for English:', inUse:'In use', def:'Default', ready:'Ready', notDl:'Not downloaded', notHere:'Not for this PC', other:'Other file, not checked',
+  forLang:'For {lang}', best:'Recommended for {lang}:', langFor:{en:'English', fr:'French', ar:'Arabic'}, inUse:'In use', def:'Default', ready:'Ready', notDl:'Not downloaded', notHere:'Not for this PC', other:'Other file, not checked',
   unfitWhy:'Needs {need} of memory, {free} free', folderLine:'Models folder: {path} · {free} free', change:'Change', open:'Open',
   use:'Use for this language', delFile:'Delete file', pause:'Pause', resume:'Resume', got:'{a} of {b}', paused:'Paused · {a} of {b}',
   devHint:'Cards are checked before use', auto:'Automatic', autoSub:'The processor until a card passes its check', cpu:'Processor', cpuSub:'{n} cores · {mem} memory, {free} free',
   cardSub:'Graphics card · {mem}, {free} free', builtSub:'Built-in graphics · {mem} shared, {free} free', checking:'Checking: warming up the card',
   passed:'Passed · {x} faster', failed:'Check failed', failWhy:'Its text differed by {a}; {b} allowed.', devUse:'Use', check:'Check',
-  intro:'Read this text aloud once. Each ready model then writes it, one after another.',
+  intro:'Read this text aloud once. Each ticked model then writes it, one after another.', ticks:'Ticked models: {a} of {b}',
+  // P13.5's find row (spec 2026-12-10 §5): the search line's hint, the first two chips, and the lines for no model.
+  seek:'Search models', chipAll:'All', chipPc:'This PC', noMatch:'No model for {lang} matches “{text}”.', noneHere:'No model for {lang} here.',
   read:'The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.',
   start:'Start reading', step:'Model {a} of {b}', writing:'Writing…', doneIn:'Done · {t}', waiting:'Waiting',
   cols:['Model','Words wrong','Wait','Memory'], wrongOf:'{a} of {b}', kept:'Only these numbers are kept, not the recording or the texts.', againBtn:'Compare again', resultLine:'12 Nov · Automatic (processor)',
@@ -44,13 +46,14 @@ fr:{code:'FR', own:'Français', ar:false,
   pageBack:'Page précédente', pageOn:'Page suivante', of:'{a}<br>sur {b}',
   homeDevice:'Automatique (processeur)', homeCompare:'Dernière comparaison\u00A0: 12 nov.', homeOptions:'Toutes par défaut', changed:'Modifiées\u00A0: {n}',
   againHint:'Retranscrit le dernier enregistrement avec les choix faits ici.',
-  forLang:'Pour le français', best:'Conseillé pour le français\u00A0:', inUse:'Utilisé', def:'Par défaut', ready:'Prêt', notDl:'Non téléchargé', notHere:'Ne convient pas à ce PC', other:'Autre fichier, non vérifié',
+  forLang:'Pour {lang}', best:'Conseillé pour {lang}\u00A0:', langFor:{en:'l’anglais', fr:'le français', ar:'l’arabe'}, inUse:'Utilisé', def:'Par défaut', ready:'Prêt', notDl:'Non téléchargé', notHere:'Ne convient pas à ce PC', other:'Autre fichier, non vérifié',
   unfitWhy:'Demande {need} de mémoire, {free} libres', folderLine:'Dossier des modèles\u00A0: {path} · {free} libres', change:'Changer', open:'Ouvrir',
   use:'Utiliser pour cette langue', delFile:'Supprimer le fichier', pause:'Pause', resume:'Reprendre', got:'{a} sur {b}', paused:'En pause · {a} sur {b}',
   devHint:'Les cartes sont testées avant usage', auto:'Automatique', autoSub:'Le processeur tant qu’aucune carte n’a réussi son test', cpu:'Processeur', cpuSub:'{n} cœurs · {mem} de mémoire, {free} libres',
   cardSub:'Carte graphique · {mem}, {free} libres', builtSub:'Carte graphique intégrée · {mem} partagés, {free} libres', checking:'Test\u00A0: préchauffage de la carte',
   passed:'Réussi · {x} plus rapide', failed:'Test échoué', failWhy:'Son texte différait de {a}\u202F; {b} permis.', devUse:'Utiliser', check:'Tester',
-  intro:'Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.',
+  intro:'Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.', ticks:'Modèles cochés\u00A0: {a} sur {b}',
+  seek:'Rechercher un modèle', chipAll:'Tous', chipPc:'Ce PC', noMatch:'Aucun modèle pour {lang} ne correspond à «\u00A0{text}\u00A0».', noneHere:'Aucun modèle pour {lang} ici.',
   read:'Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.',
   start:'Commencer la lecture', step:'Modèle {a} sur {b}', writing:'Écriture…', doneIn:'Terminé · {t}', waiting:'En attente',
   cols:['Modèle','Mots erronés','Attente','Mémoire'], wrongOf:'{a} sur {b}', kept:'Seuls ces chiffres sont gardés, ni l’enregistrement ni les textes.', againBtn:'Comparer à nouveau', resultLine:'12 nov. · Automatique (processeur)',
@@ -74,13 +77,14 @@ ar:{code:'ع', own:'العربية', ar:true,
   pageBack:'الصفحة السابقة', pageOn:'الصفحة التالية', of:'{a}<br>من {b}',
   homeDevice:'تلقائي (المعالج)', homeCompare:'آخر مقارنة: 12 نوفمبر', homeOptions:'جميعها على الوضع الافتراضي', changed:'المعدَّلة: {n}',
   againHint:'يعيد تحويل آخر تسجيل إلى نص بالاختيارات المحددة هنا.',
-  forLang:'للغة العربية', best:'النموذج المُوصى به للعربية:', inUse:'قيد الاستخدام', def:'افتراضي', ready:'جاهز', notDl:'غير مُنزَّل', notHere:'لا يناسب هذا الحاسوب', other:'ملف آخر، لم يُتحقَّق منه',
+  forLang:'للغة {lang}', best:'النموذج المُوصى به للغة {lang}:', langFor:{en:'الإنجليزية', fr:'الفرنسية', ar:'العربية'}, inUse:'قيد الاستخدام', def:'افتراضي', ready:'جاهز', notDl:'غير مُنزَّل', notHere:'لا يناسب هذا الحاسوب', other:'ملف آخر، لم يُتحقَّق منه',
   unfitWhy:'يحتاج إلى {need} من الذاكرة، والمتوفر {free}', folderLine:'مجلد النماذج: {path} · {free} متوفرة', change:'تغيير', open:'فتح',
   use:'استخدامه لهذه اللغة', delFile:'حذف الملف', pause:'إيقاف مؤقت', resume:'استئناف', got:'{a} من {b}', paused:'متوقف مؤقتًا · {a} من {b}',
   devHint:'تُفحَص البطاقات قبل استخدامها', auto:'تلقائي', autoSub:'يُستخدم المعالج إلى أن تنجح إحدى البطاقات في الفحص', cpu:'المعالج', cpuSub:'{n} أنوية · ذاكرة {mem}، المتوفر {free}',
   cardSub:'بطاقة الرسوميات · {mem}، المتوفر {free}', builtSub:'رسوميات مدمجة · {mem} مشتركة، المتوفر {free}', checking:'جارٍ الفحص: تهيئة البطاقة',
   passed:'نجح الفحص · أسرع بـ {x}', failed:'فشل الفحص', failWhy:'اختلف نصّها بـ {a}، والمسموح {b}.', devUse:'استخدام', check:'فحص',
-  intro:'اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج جاهز، واحدًا تلو الآخر.',
+  intro:'اقرأ هذا النص بصوت عالٍ مرة واحدة، ثم يكتبه كل نموذج محدَّد، واحدًا تلو الآخر.', ticks:'النماذج المحدَّدة: {a} من {b}',
+  seek:'ابحث عن نموذج', chipAll:'الكل', chipPc:'هذا الحاسوب', noMatch:'لا يوجد نموذج للغة {lang} يطابق «{text}».', noneHere:'لا يوجد نموذج للغة {lang} هنا.',
   read:'يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.',
   start:'بدء القراءة', step:'النموذج {a} من {b}', writing:'جارٍ الكتابة…', doneIn:'انتهى · {t}', waiting:'في الانتظار',
   cols:['النموذج','كلمات خاطئة','الانتظار','الذاكرة'], wrongOf:'{a} من {b}', kept:'تُحفَظ هذه الأرقام فقط، لا التسجيل ولا النصوص.', againBtn:'إعادة المقارنة', resultLine:'12 نوفمبر · تلقائي (المعالج)',
@@ -112,19 +116,29 @@ const FM = {
     times:v => Number.isInteger(v) ? arP(v, AR.times) : nf(v) + ' مرة', texts:n => arP(n, AR.texts), words:n => arP(n, AR.words), ready:n => arP(n, AR.ready)}
 };
 
-// Sample data: names and sizes from the spec's models table; words wrong, waits and memory follow the trial in docs/items/P11.md.
+// Sample data: names and sizes from the spec's models table and P13.5's (2026-12-10): Cohere Transcribe 2.0 and 2.0 Nano,
+// Nemotron Labs Unified (no Arabic) and Rumble-2-Flash replace Cohere Transcribe, its Arabic model and Nemotron 3.5.
 const M = {parakeet:['Parakeet TDT 0.6b v3', 740], canary:['Canary 1b v2', 1140], small:['Whisper Small', 194], turbo:['Whisper Large v3 Turbo', 620],
-  large:['Whisper Large v3', 1160], nemo:['Nemotron 3.5 ASR 0.6B', 751], qwen6:['Qwen3-ASR 0.6B', 850], qwen17:['Qwen3-ASR 1.7B', 2190],
-  cohere:['Cohere Transcribe', 2410], cohereAr:['Cohere Transcribe Arabic', 2410], other:['ggml-medium.bin', 1530]};
+  large:['Whisper Large v3', 1160], qwen6:['Qwen3-ASR 0.6B', 850], qwen17:['Qwen3-ASR 1.7B', 2190], cohere2:['Cohere Transcribe 2.0', 2350],
+  cohereNano:['Cohere Transcribe 2.0 Nano', 530], nemoU:['Nemotron Labs Unified ASR 0.6B', 740], rumble:['Rumble-2-Flash', 557], other:['ggml-medium.bin', 1530],
+  // A removed row: History keeps its texts' model name as it was (P13.5 spec §6).
+  cohereAr:['Cohere Transcribe Arabic', 2410]};
+// Each local model's maker (models.toml credit), which the find row's search also matches.
+const MAKER = {parakeet:'NVIDIA', canary:'NVIDIA', nemoU:'NVIDIA', small:'OpenAI', turbo:'OpenAI', large:'OpenAI', qwen6:'Alibaba Cloud', qwen17:'Alibaba Cloud',
+  cohere2:'Cohere Labs', cohereNano:'Cohere Labs', rumble:'Reson8'};
 // Each language's order (the first is its default) and each row's state: use, ready, dl (downloading), none, unfit, other.
+// Each new row takes the place of the one it replaces, Nano right after Cohere 2.0 and Rumble after Qwen3-ASR 0.6B (§7).
 const LIST = {
-  en:[['parakeet','use'],['turbo','ready'],['cohere','none'],['large','dl'],['qwen17','unfit'],['canary','ready'],['small','ready'],['qwen6','ready'],['cohereAr','none'],['nemo','ready'],['other','other']],
-  fr:[['parakeet','use'],['cohere','none'],['turbo','ready'],['qwen17','unfit'],['large','dl'],['canary','ready'],['small','ready'],['qwen6','ready'],['nemo','ready'],['other','other']],
-  ar:[['cohereAr','use'],['large','dl'],['turbo','ready'],['qwen17','unfit'],['nemo','ready'],['small','ready'],['cohere','none'],['qwen6','ready'],['other','other']]};
+  en:[['parakeet','use'],['turbo','ready'],['cohere2','none'],['cohereNano','ready'],['large','dl'],['qwen17','unfit'],['canary','ready'],['small','ready'],['qwen6','ready'],
+    ['rumble','ready'],['nemoU','ready'],['other','other']],
+  fr:[['parakeet','use'],['cohere2','none'],['cohereNano','ready'],['turbo','ready'],['qwen17','unfit'],['large','dl'],['canary','ready'],['small','ready'],['qwen6','ready'],
+    ['rumble','ready'],['nemoU','ready'],['other','other']],
+  ar:[['cohere2','use'],['cohereNano','ready'],['large','dl'],['turbo','ready'],['qwen17','unfit'],['small','ready'],['qwen6','ready'],['rumble','ready'],['other','other']]};
+// The last run's results (12 Nov), less the removed models' rows; the new models get theirs at the owner's test.
 const RESULT = {
-  en:{total:28, rows:[['small',0,2.1,.5],['turbo',0,4.0,.5],['canary',1,1.8,1.2],['qwen6',1,2.5,.9],['parakeet',2,1.0,.8],['nemo',3,.9,.7]]},
-  fr:{total:28, rows:[['parakeet',0,1.0,.8],['turbo',1,4.1,.5],['canary',2,1.9,1.2],['small',4,2.2,.5],['qwen6',5,2.6,.9],['nemo',9,1.0,.7]]},
-  ar:{total:19, rows:[['cohereAr',0,2.4,1.7],['turbo',4,8.5,.5],['nemo',5,1.0,.7],['small',8,2.1,.5],['qwen6',13,2.6,.9]]}};
+  en:{total:28, rows:[['small',0,2.1,.5],['turbo',0,4.0,.5],['canary',1,1.8,1.2],['qwen6',1,2.5,.9],['parakeet',2,1.0,.8]]},
+  fr:{total:28, rows:[['parakeet',0,1.0,.8],['turbo',1,4.1,.5],['canary',2,1.9,1.2],['small',4,2.2,.5],['qwen6',5,2.6,.9]]},
+  ar:{total:19, rows:[['turbo',4,8.5,.5],['small',8,2.1,.5],['qwen6',13,2.6,.9]]}};
 const HIST = [
   ['en','Thanks for the update. I will send the signed form on Thursday morning.','today','14:32','parakeet',false],
   ['fr','Bonjour Maya, la réunion est déplacée à jeudi à dix heures.','today','11:05','parakeet',true],
@@ -178,8 +192,8 @@ const SAY = {
   home:' <strong>Voice panel.</strong> Each row shows its value and opens its page; Try again works while a text is on the bar.',
   models:' <strong>Models.</strong> Tick a row, then act in the footer, as in the clipboard panel; the download row has its own Pause and Cancel (Microsoft Store).',
   device:' <strong>Device.</strong> Automatic, the processor and each card with its memory (Windows Settings › Graphics); a card is checked before use.',
-  compare:' <strong>Compare models, step 1.</strong> Read the set text aloud once.',
-  comparing:' <strong>Step 2.</strong> Each ready model writes the recording in turn, with Cancel.',
+  compare:' <strong>Compare models, step 1.</strong> Read the set text aloud once. Every downloaded model on this PC has a tick and starts ticked each time Compare opens; cloud models start unticked, as before. Only ticked models run, and with none ticked Start reading is dimmed, never hidden. The find row above narrows the ticks, five a page.',
+  comparing:' <strong>Step 2.</strong> Each ticked model writes the recording in turn, with Cancel.',
   results:' <strong>Step 3.</strong> The trial table’s columns; tick a model and use it for this language.',
   history:' <strong>History.</strong> Tick texts in order, then Insert, Copy, Pin or Delete; only Delete all asks first.',
   options:' <strong>Options.</strong> Switches with On or Off, minus and plus steppers, no slider (Windows Settings).',
@@ -189,15 +203,18 @@ const SAY = {
 // The mock-up's own pacing in ms (writing, a Copied flash, preparing, a key's test), not the product's timings.
 const PACE = {write:1800, flash:1200, prep:1600, test:1200};
 
-// State, kept between visits like selection-chips.html.
+// State, kept between visits like selection-chips.html. The find row's chip, text and chip page (-1: the page holding the
+// chip) last while the panel is open; Compare's ticks are model ids; held is the list's language while the line is aimed.
 const S = {theme:'native', mode:'light', lang:'en', size:1.25, still:matchMedia('(prefers-reduced-motion: reduce)').matches, view:'kb', bar:'listening', panel:'none',
   pg:0, tick:[], ask:false, pw:false, undone:false, copied:false, hcopied:false, extra:'', devUse:'auto', check:null, passed:{}, failed:{amd:true}, opt:{...OPT0}, t0:performance.now(),
-  engine:'local', weak:false};
+  engine:'local', weak:false, find:{chip:'', text:'', cpg:-1}, ctick:[], held:''};
+// The list's language: the one held while the find row's line is aimed, else the keyboard's (P13.5 spec §5).
+const listLang = () => S.held || S.lang;
 const KEEP = ['theme','mode','lang','size','still','view','bar','panel','engine','weak'];
 try { const k = JSON.parse(localStorage.getItem('kx-voice') || '{}'); KEEP.forEach(n => { if (n in k) S[n] = k[n]; }); } catch (e) {}
 const save = () => { try { localStorage.setItem('kx-voice', JSON.stringify(Object.fromEntries(KEEP.map(n => [n, S[n]])))); } catch (e) {} };
 function fresh() {
-  S.models = LIST[S.lang].map(([id, st], i) => ({id, st, def:i === 0, p:st === 'dl' ? .46 : 0, paused:false}));
+  S.models = LIST[listLang()].map(([id, st], i) => ({id, st, def:i === 0, p:st === 'dl' ? .46 : 0, paused:false}));
   addCloud();
   S.hist = HIST.map(h => ({lang:h[0], text:h[1], day:h[2], time:h[3], model:h[4], pin:h[5]}));
   S.tick = []; S.pg = 0; S.ask = false; S.undone = false;

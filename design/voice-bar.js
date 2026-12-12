@@ -1,5 +1,6 @@
 // Voice typing mock-up (design/voice-bar.html): icons, shared parts, the bar in each state and the Voice panel's pages,
-// drawn from voice-bar-data.js, which loads first. voice-bar-scene.js places them; part 2's cloud files load last.
+// drawn from voice-bar-data.js, which loads first. voice-bar-scene.js places them; part 2's cloud files, then part 3's find
+// row (voice-find.js), load after.
 'use strict';
 
 // Lucide icons (ISC), copied from assets/icons/lucide; win-logo is our own drawing (selection-chips.html).
@@ -77,15 +78,20 @@ const gap = '<span style="flex:1"></span>';
 // Filter chips (PanelChip.qml): a radio group of acts, the shown one filled and checked.
 const chips = (name, items, on, cls = '', desc = '') => '<div class="flt' + cls + '" role="radiogroup" aria-label="' + name + '"' + (desc ? ' aria-describedby="' + desc + '"' : '') + '>' + items.map(([act, label], i) =>
   '<button class="fl' + A + '" role="radio" aria-checked="' + (i === on) + '" data-a="' + act + '">' + (i === on ? ic('check') : '') + '<span' + D + '>' + label + '</span></button>').join('') + '</div>';
-function list(rows, head = '') {
-  const pages = Math.max(1, Math.ceil(rows.length / 5));
+// Lists page five rows at a time (ADR-0008): the shown page of `items`, clamped, with the page count; its page buttons.
+const PER = 5;
+function paged(items) {
+  const pages = Math.max(1, Math.ceil(items.length / PER));
   S.pg = Math.max(0, Math.min(S.pg, pages - 1));
-  const shown = rows.slice(S.pg * 5, S.pg * 5 + 5);
-  while (shown.length < 5) shown.push('<div class="pr pad"></div>');
-  return '<div class="pb"><div class="pl' + (head ? ' th' : '') + '">' + head + shown.join('') + '</div><div class="pager">' +
-    '<button class="pg" data-a="pg:-1" aria-label="' + l.pageBack + '"' + (S.pg <= 0 ? ' disabled' : '') + '>' + ic('chevron-up') + '</button>' +
-    '<div class="pgn' + A + '">' + t(l.of, {a:S.pg + 1, b:pages}) + '</div>' +
-    '<button class="pg" data-a="pg:1" aria-label="' + l.pageOn + '"' + (S.pg >= pages - 1 ? ' disabled' : '') + '>' + ic('chevron-down') + '</button></div></div>';
+  return [items.slice(S.pg * PER, S.pg * PER + PER), pages];
+}
+const pager = pages => '<div class="pager"><button class="pg" data-a="pg:-1" aria-label="' + l.pageBack + '"' + (S.pg <= 0 ? ' disabled' : '') + '>' + ic('chevron-up') + '</button>' +
+  '<div class="pgn' + A + '">' + t(l.of, {a:S.pg + 1, b:pages}) + '</div>' +
+  '<button class="pg" data-a="pg:1" aria-label="' + l.pageOn + '"' + (S.pg >= pages - 1 ? ' disabled' : '') + '>' + ic('chevron-down') + '</button></div>';
+function list(rows, head = '') {
+  const [shown, pages] = paged(rows);
+  while (shown.length < PER) shown.push('<div class="pr pad"></div>');
+  return '<div class="pb"><div class="pl' + (head ? ' th' : '') + '">' + head + shown.join('') + '</div>' + pager(pages) + '</div>';
 }
 
 // The bar's parts: a round icon button, a pill with its word, the mark before a text or note, and a note's line.
@@ -114,9 +120,33 @@ function bar() {
   return '<div class="vbar' + (wide ? ' wide' : '') + (S.bar !== seen.bar ? ' in' : '') + '" role="toolbar" aria-label="' + l.title + '">' + inner + '</div>';
 }
 
-// The Voice panel's pages: each gives its header, the lines above and below its list, and its footer.
+// The Voice panel's pages: each gives its header, the lines above and below its list, and its footer. Models and Compare
+// are part 3's (voice-find.js), with the find row.
 const inUse = () => S.models.find(r => r.st === 'use') || S.models[0];
 const ticked = () => S.tick.length ? S.models[S.tick[0]] : null;
+// A local model's look. "Models, slow PC" draws the default as Not for this PC, and the next ready local model in use in its place.
+function localLook(r) {
+  const def = S.models[0], spare = S.weak && def.st === 'use' ? S.models.find(m => !m.cloud && m.st === 'ready') : null;
+  return S.weak && r === def ? 'unfit' : r === spare ? 'use' : r.st;
+}
+// A local model's row: its tick, name and size or download, then its marks, or the download's own Pause and Cancel.
+function localRow(r, i) {
+  const [name, mb] = M[r.id], st = localLook(r);
+  let sub = fileSize(mb), right = '';
+  if (st === 'use') right = mark(l.inUse, 'check', 'lit') + (r.def ? mark(l.def) : '');
+  if (st === 'ready') right = (r.def ? mark(l.def) : '') + mark(l.ready, 'check');
+  if (st === 'none') right = mark(l.notDl, 'download', 'out');
+  if (st === 'other') right = mark(l.other, 'file', 'out');
+  if (st === 'unfit') { right = mark(l.notHere, 'x', 'out'); sub = t(l.unfitWhy, {need:gb1(3.2), free:gb1(2.8)}); }
+  if (r.st === 'dl') {
+    sub = '<span data-dlt="' + i + '">' + dlText(r) + '</span><div class="prog"><i data-dl="' + i + '" style="width:' + (r.p * 100).toFixed(1) + '%"></i></div>';
+    right = '<div class="acts">' + btn('pause:' + i, r.paused ? 'play' : 'pause', r.paused ? l.resume : l.pause) + btn('dlcancel:' + i, 'x', l.cancel) + '</div>';
+  }
+  return tickRow([CK, '1fr', 'auto'], tickBox(i, true) + cell(name, sub) + '<div class="marks">' + right + '</div>', i);
+}
+// The models folder's line, with Change and Open.
+const folderLine = () => '<div class="room' + A + '">' + ic('hard-drive') + '<span class="x"' + D + '>' + t(l.folderLine, {path:'<bdi dir="ltr">D:\\KeyXtend\\models</bdi>', free:fileSize(212000)}) + '</span>' +
+  btn('noop', 'folder', l.change) + btn('noop', 'folder-open', l.open) + '</div>';
 const PAGE = {
   home() {
     const changed = Object.keys(OPT0).filter(k => S.opt[k] !== OPT0[k]).length;
@@ -125,32 +155,6 @@ const PAGE = {
       ['options','settings-2',changed ? t(l.changed, {n:changed}) : l.homeOptions]].map(([p, icon, v]) => row([TL, '1fr'], tile(icon) + cell(l[p], v), 'go:' + p));
     return {icon:'mic', title:l.title, sub:l.langLine, body:list(rows),
       foot:'<span class="x' + A + '"' + D + '>' + l.againHint + '</span>' + btn('again', 'rotate-ccw', l.again, 'enter', !['text','password'].includes(S.bar))};
-  },
-  models() {
-    // The Local side (owner, 2026-11-17). "Models, slow PC" draws the default as Not for this PC, and the next ready local model in use in its place.
-    const weak = S.weak, def = S.models[0], spare = weak && def.st === 'use' ? S.models.find(m => !m.cloud && m.st === 'ready') : null;
-    const look = r => weak && r === def ? 'unfit' : r === spare ? 'use' : r.st;
-    const rows = S.models.map((r, i) => {
-      if (r.cloud) return '';
-      const [name, mb] = M[r.id], st = look(r);
-      let sub = fileSize(mb), right = '';
-      if (st === 'use') right = mark(l.inUse, 'check', 'lit') + (r.def ? mark(l.def) : '');
-      if (st === 'ready') right = (r.def ? mark(l.def) : '') + mark(l.ready, 'check');
-      if (st === 'none') right = mark(l.notDl, 'download', 'out');
-      if (st === 'other') right = mark(l.other, 'file', 'out');
-      if (st === 'unfit') { right = mark(l.notHere, 'x', 'out'); sub = t(l.unfitWhy, {need:gb1(3.2), free:gb1(2.8)}); }
-      if (r.st === 'dl') {
-        sub = '<span data-dlt="' + i + '">' + dlText(r) + '</span><div class="prog"><i data-dl="' + i + '" style="width:' + (r.p * 100).toFixed(1) + '%"></i></div>';
-        right = '<div class="acts">' + btn('pause:' + i, r.paused ? 'play' : 'pause', r.paused ? l.resume : l.pause) + btn('dlcancel:' + i, 'x', l.cancel) + '</div>';
-      }
-      return tickRow([CK, '1fr', 'auto'], tickBox(i, true) + cell(name, sub) + '<div class="marks">' + right + '</div>', i);
-    }).filter(Boolean);
-    const r = ticked();
-    return {icon:'audio-lines', title:l.models, sub:l.forLang, top:sides('local') + note('check', l.best + ' <b>' + M[S.models.find(m => m.def).id][0] + '</b>') + (weak ? slowBand() : ''), body:list(rows),
-      room:'<div class="room' + A + '">' + ic('hard-drive') + '<span class="x"' + D + '>' + t(l.folderLine, {path:'<bdi dir="ltr">D:\\KeyXtend\\models</bdi>', free:fileSize(212000)}) + '</span>' +
-        btn('noop', 'folder', l.change) + btn('noop', 'folder-open', l.open) + '</div>',
-      foot:btn('del', 'trash-2', l.delFile, 'danger', !r || !['ready','other'].includes(look(r))) + btn('dl', 'download', l.download, '', !r || look(r) !== 'none') + gap +
-        btn('use', 'check', l.use, 'enter', !r || look(r) !== 'ready')};
   },
   device() {
     const rows = DEV.map((d, i) => {
@@ -167,20 +171,6 @@ const PAGE = {
     return {icon:'cpu', title:l.device, sub:l.devHint, body:list(rows),
       top:S.failed.amd ? note('x', '<bdi>' + amd.name + '</bdi>: ' + l.failed + '. ' + t(l.failWhy, {a:f().words(amd.diff), b:f().words(S.opt.cardDiff)})) : '',
       foot:btn('devcheck', 'activity', l.check, '', !d || !d.name || !!S.check) + gap + btn('devuse', 'check', l.devUse, 'enter', !d || d.id === S.devUse)};
-  },
-  compare() {
-    const n = S.models.filter(r => !r.cloud && (r.st === 'use' || r.st === 'ready')).length;
-    return {icon:'scale', title:l.compare, sub:l.forLang,
-      body:'<div class="pb"><div class="read' + A + '"><p class="m"' + D + '>' + l.intro + '</p><div class="big' + A + '"' + D + '>' + l.read + '</div><p class="m"' + D + '>' + f().ready(n) + ' · ' + l.homeDevice + '</p></div></div>',
-      foot:gap + btn('start', 'mic', l.start, 'enter')};
-  },
-  comparing() {
-    const ready = S.models.filter(r => !r.cloud && (r.st === 'use' || r.st === 'ready')), cur = 2;
-    const wait = id => (RESULT[S.lang].rows.find(r => r[0] === id) || [0, 0, 1.5])[2];
-    const rows = ready.map((r, i) => row(['1fr', 'auto'], cell(M[r.id][0]) + '<div class="marks">' + (i < cur ? mark(t(l.doneIn, {t:secs(wait(r.id))}), 'check') :
-      i === cur ? '<div class="chk' + A + '"><span' + D + '>' + l.writing + '</span><div class="prog run"><i></i></div></div>' : mark(l.waiting, '', 'out')) + '</div>', '', 'flat'));
-    return {icon:'scale', title:l.compare, sub:l.forLang, top:note('scale', t(l.step, {a:cur + 1, b:ready.length}) + ' · <b>' + M[ready[cur].id][0] + '</b>'), body:list(rows),
-      foot:gap + btn('ccancel', 'x', l.cancel)};
   },
   results() {
     const R = RESULT[S.lang], cols = [CK, '1fr', COL, COL, COL];

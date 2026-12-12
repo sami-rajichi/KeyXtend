@@ -41,6 +41,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - Key labels and texts per system: the bottom row and the system key take per-system texts and icons (P13, ADR-0065).
 - The settings file opens with a line saying a value out of its range is put back to its default (P13).
 - A key pressed in Settings, outside a text field, brings up a footer note that Settings works by clicking only (P13).
+- Voice typing models (P13.5): Cohere Transcribe 2.0 and 2.0 Nano, Nemotron Unified 0.6B and Rumble-2-Flash on this PC, and Gemini Transcribe 1, Voxtral Small, Qwen-Audio and MAI 2.5 in the cloud, with a search line and provider chips on the Models page and Compare (ADR-0072).
+- Compare reads five set texts per language, and its Summary adds up each model's results over the texts read (P13.5).
 
 ### Changed
 - The theme is chosen in Settings; the top bar's palette button is gone (P13).
@@ -51,10 +53,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - A malformed section version in the settings file repairs each value alone instead of resetting the section (P13).
 - The licence: KeyXtend is now view only, all rights reserved, and the app is sold under its own user licence (ADR-0030). Versions published before keep the GPL-3.0-or-later.
 - `[ui] frame_latency` defaults to 0, so a window shown again draws at once (ADR-0061).
+- The voice engine is transcribe-cpp 0.6.0, and Cohere Transcribe 2.0 Nano is the default model in every language it knows but French, which keeps Parakeet (P13.5).
 
 ### Removed
 - The Slint and Tauri prototype keyboards from the toolkit test round.
 - The toolkit test round's mirrored Arabic panel; G7 now types Arabic in the Settings window (P13).
+- Lemonfox and the hidden OpenAI, Mistral, Together and DeepInfra voice services (P13.5, ADR-0072).
+- Gate G26 (German, Russian, Hebrew and Persian) from CI, as the app is tested in English, French and Arabic only (P13.5).
 
 ### Fixed
 - The window guard: Windows can ignore a lift while saying yes, so a window still out of the topmost band now goes up alone.
@@ -69,6 +74,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - Making a window while the app runs could crash it, as Qt's step-by-step garbage collection could free a new window's parts; each collection now runs whole (P13, ADR-0071).
 - Settings: a refused change's note no longer comes back at the next open, another section's note stays after a write, Add (n) past the limit names both the apps left out and the full list, a number with no value still names its ends, and the email endings count reads "Endings: 1 of 20" (P13).
 - The pointer badge hides over the Settings window as over the keyboard's other windows, and a window dropped during the guard's pause is lifted back even when the window told of the drop went meanwhile (P13).
+- Paste at once no longer waits after a copy the keyboard made itself, and dictations never reach the clipboard history (P13.5, ADR-0073).
+- The Voice panel keeps its place and size while dictating (P13.5).
 
 ### Security
 - serde_json moves to 1.0.157 for RUSTSEC-2026-0649, 0650 and 0659, and the yanked serde 1.0.229 and pin-project-lite 0.2.17 move to 1.0.230 and 0.2.19 (P13).

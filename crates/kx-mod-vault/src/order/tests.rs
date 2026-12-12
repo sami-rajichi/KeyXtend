@@ -52,6 +52,17 @@ fn the_last_used_come_first_then_the_rest_a_to_z_by_folded_name() {
 }
 
 #[test]
+fn arabic_indic_digits_sort_as_the_plain_digits_they_read_as() {
+    let b = book(vec![
+        (note("3 Banque"), None),
+        (note("٢ بنك"), None),
+        (note("۱ Agence"), None),
+    ]);
+    let want = ["۱ Agence", "٢ بنك", "3 Banque"];
+    assert_eq!(names(&sorted(b.entries(), FREE)), want);
+}
+
+#[test]
 fn arabic_names_sort_by_their_folded_letters() {
     let b = book(vec![
         (note("بنك"), None),

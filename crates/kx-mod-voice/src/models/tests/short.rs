@@ -6,7 +6,7 @@ use kx_module_api::ports::MB;
 use std::collections::BTreeSet;
 
 /// The owner's short names, in the table's order.
-const SHORT: [&str; 10] = [
+const SHORT: [&str; 11] = [
     "Whisper Small",
     "Whisper Turbo",
     "Whisper Large v3",
@@ -15,8 +15,9 @@ const SHORT: [&str; 10] = [
     "Nemotron",
     "Qwen3 0.6B",
     "Qwen3 1.7B",
-    "Cohere",
-    "Cohere Arabic",
+    "Cohere 2.0",
+    "Cohere Nano",
+    "Rumble",
 ];
 
 #[test]

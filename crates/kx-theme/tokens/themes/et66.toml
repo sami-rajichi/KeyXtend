@@ -9,6 +9,8 @@ legend_px = 13.0
 mod_legend_px = 10.5
 legend_weight = 500
 arabic_scale = 1.14
+# The dictation bar's room: 2 lines of a card's warning and 2 of a hint under a text (tst_voicebar_room).
+room_lines = [2, 2]
 latin_fonts = ["IBM Plex Sans"]
 font_metrics = [1.025, 0.275, 0.698]
 arabic_fonts = ["IBM Plex Sans Arabic", "Noto Sans Arabic"]

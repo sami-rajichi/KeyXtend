@@ -1,5 +1,6 @@
 # The models table (ADR-0043): one row per model file the Voice panel downloads on the user's click; none ships.
-# The rows are the ten files of the 2026-11-10 trial (docs/items/P11.md), licences and credits as THIRD_PARTY.md.
+# The rows are the eleven files of the 2026-12-10/11 trial on engine 0.6.0 (docs/items/P13.5.md), licences and
+# credits as THIRD_PARTY.md.
 #
 # Each row:
 # - `id`: the name `picks` stores; `name`: the shown name; `short`: the bar's name for it (owner, 2026-11-22), each its
@@ -10,10 +11,12 @@
 #   its firewall guide (huggingface.co/docs/hub/models-downloading) lists them and says they change.
 # - `licence`, `credit`, `origin`: the licence, who to credit and the original model's page.
 # - `cpu_mb`: the system memory a job needs: the larger of peak working set and peak commit over the trial's processor
-#   and card runs (8 threads, clips up to 31.5 s), plus 25 %, rounded up to 64 MB.
-# - `card_mb`: the card memory it takes: card free memory before the run less after it (RTX 4060 Laptop, Vulkan), plus
-#   25 %, rounded up to 64 MB; `card_margin_mb` is added when it is checked against a card.
-# - `live`: it can write while hearing (recorded, unused); `lead`: false keeps it from heading any order (never a default).
+#   and card runs, with 8 threads on a long take of each check clip repeated to `[voice] piece_s` plus `pad_ms`
+#   (30.3 s), plus 25 %, rounded up to 64 MB.
+# - `card_mb`: the card memory it takes: the worker's dedicated card memory while it holds the model (Windows' GPU
+#   Process Memory counters; RTX 4060 Laptop, Vulkan), plus 25 %, rounded up to 64 MB; `card_margin_mb` is added when
+#   it is checked against a card.
+# - `live`: it can write while hearing (recorded, unused). Any row may head an order (owner, 2026-12-10).
 # - `langs`: each keyboard language (ISO 639) and the model's own code for it, as the engine listed them; a model with
 #   region codes takes the first region it lists, and `jv`, `nb` and `fil` reach Whisper's `jw`, `no` and `tl`.
 
@@ -25,6 +28,11 @@ licences = ["MIT", "Apache-2.0", "CC-BY-4.0", "OpenMDW-1.1"]
 runners = ["transcribe"]
 # Hex digits of the commit every address names as one part of its path, so it never follows a moving branch.
 revision = 40
+# The files of rows that left the table (P13.5): a partial download of one is deleted at start, as it can never finish.
+left = [
+    "cohere-transcribe-03-2026-Q8_0.gguf", "cohere-transcribe-arabic-07-2026-Q8_0.gguf",
+    "nemotron-3.5-asr-streaming-0.6b-Q8_0.gguf",
+]
 
 [[models]]
 id = "whisper-small-q5km"
@@ -39,10 +47,9 @@ hosts = ["huggingface.co", ".hf.co"]
 licence = "MIT"
 credit = "OpenAI"
 origin = "https://github.com/openai/whisper"
-cpu_mb = 1344
-card_mb = 384
+cpu_mb = 1216
+card_mb = 448
 live = false
-lead = true
 langs = {
     af = "af", am = "am", ar = "ar", as = "as", az = "az", ba = "ba", be = "be", bg = "bg", bn = "bn", bo = "bo",
     br = "br", bs = "bs", ca = "ca", cs = "cs", cy = "cy", da = "da", de = "de", el = "el", en = "en", es = "es",
@@ -70,10 +77,9 @@ hosts = ["huggingface.co", ".hf.co"]
 licence = "MIT"
 credit = "OpenAI"
 origin = "https://github.com/openai/whisper"
-cpu_mb = 1792
+cpu_mb = 1600
 card_mb = 896
 live = false
-lead = true
 langs = {
     af = "af", am = "am", ar = "ar", as = "as", az = "az", ba = "ba", be = "be", bg = "bg", bn = "bn", bo = "bo",
     br = "br", bs = "bs", ca = "ca", cs = "cs", cy = "cy", da = "da", de = "de", el = "el", en = "en", es = "es",
@@ -101,10 +107,9 @@ hosts = ["huggingface.co", ".hf.co"]
 licence = "MIT"
 credit = "OpenAI"
 origin = "https://github.com/openai/whisper"
-cpu_mb = 2688
-card_mb = 1856
+cpu_mb = 2560
+card_mb = 1920
 live = false
-lead = true
 langs = {
     af = "af", am = "am", ar = "ar", as = "as", az = "az", ba = "ba", be = "be", bg = "bg", bn = "bn", bo = "bo",
     br = "br", bs = "bs", ca = "ca", cs = "cs", cy = "cy", da = "da", de = "de", el = "el", en = "en", es = "es",
@@ -132,10 +137,9 @@ hosts = ["huggingface.co", ".hf.co"]
 licence = "CC-BY-4.0"
 credit = "NVIDIA"
 origin = "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"
-cpu_mb = 2112
+cpu_mb = 1856
 card_mb = 960
 live = false
-lead = true
 langs = {
     bg = "bg", cs = "cs", da = "da", de = "de", el = "el", en = "en", es = "es", et = "et", fi = "fi", fr = "fr",
     hr = "hr", hu = "hu", it = "it", lt = "lt", lv = "lv", mt = "mt", nl = "nl", pl = "pl", pt = "pt", ro = "ro",
@@ -155,10 +159,9 @@ hosts = ["huggingface.co", ".hf.co"]
 licence = "CC-BY-4.0"
 credit = "NVIDIA"
 origin = "https://huggingface.co/nvidia/canary-1b-v2"
-cpu_mb = 2944
+cpu_mb = 2688
 card_mb = 1600
 live = false
-lead = true
 langs = {
     bg = "bg", cs = "cs", da = "da", de = "de", el = "el", en = "en", es = "es", et = "et", fi = "fi", fr = "fr",
     hr = "hr", hu = "hu", it = "it", lt = "lt", lv = "lv", mt = "mt", nl = "nl", pl = "pl", pt = "pt", ro = "ro",
@@ -166,27 +169,25 @@ langs = {
 }
 
 [[models]]
-id = "nemotron-0.6b-q8"
-name = "Nemotron 3.5 ASR 0.6B"
+id = "nemotron-unified-0.6b-q8"
+name = "Nemotron Labs Unified ASR 0.6B"
 short = "Nemotron"
 runner = "transcribe"
-file = "nemotron-3.5-asr-streaming-0.6b-Q8_0.gguf"
-bytes = 751094240
-sha256 = "b94545b313b3223fda7b2857a52681da813935c2127643d1e9ff0c23d988089c"
-links = ["https://huggingface.co/handy-computer/nemotron-3.5-asr-streaming-0.6b-gguf/resolve/53ce288f69326b415aeef030cfcb02a08a8096dd/nemotron-3.5-asr-streaming-0.6b-Q8_0.gguf"]
+file = "nemotron-labs-unified-asr-0.6b-Q8_0.gguf"
+bytes = 740361088
+sha256 = "53af479a0b724cf53a4c60931bac1808f5cee6d3c0fe52bbd29a310ad8fd662c"
+links = ["https://huggingface.co/handy-computer/nemotron-labs-unified-asr-0.6b-gguf/resolve/b4e9896606dea32ab54d35ad8751e54864fb1af2/nemotron-labs-unified-asr-0.6b-Q8_0.gguf"]
 hosts = ["huggingface.co", ".hf.co"]
 licence = "OpenMDW-1.1"
 credit = "NVIDIA"
-origin = "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"
-cpu_mb = 1792
+origin = "https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b"
+cpu_mb = 1600
 card_mb = 960
 live = true
-lead = false
 langs = {
-    ar = "ar-AR", bg = "bg-BG", cs = "cs-CZ", da = "da-DK", de = "de-DE", en = "en-US", es = "es-US", et = "et-EE",
-    fi = "fi-FI", fr = "fr-FR", hi = "hi-IN", hr = "hr-HR", hu = "hu-HU", it = "it-IT", ja = "ja-JP", ko = "ko-KR",
-    nb = "nb-NO", nl = "nl-NL", pl = "pl-PL", pt = "pt-BR", ro = "ro-RO", ru = "ru-RU", sk = "sk-SK", sv = "sv-SE",
-    tr = "tr-TR", uk = "uk-UA", vi = "vi-VN", zh = "zh-CN",
+    bg = "bg", cs = "cs", da = "da", de = "de", el = "el", en = "en", es = "es", et = "et", fi = "fi", fr = "fr",
+    hr = "hr", hu = "hu", it = "it", lt = "lt", lv = "lv", mt = "mt", nl = "nl", pl = "pl", pt = "pt", ro = "ro",
+    ru = "ru", sk = "sk", sl = "sl", sv = "sv", uk = "uk",
 }
 
 [[models]]
@@ -202,10 +203,9 @@ hosts = ["huggingface.co", ".hf.co"]
 licence = "Apache-2.0"
 credit = "Alibaba Cloud"
 origin = "https://huggingface.co/Qwen/Qwen3-ASR-0.6B"
-cpu_mb = 2624
-card_mb = 1408
+cpu_mb = 2368
+card_mb = 1344
 live = false
-lead = true
 langs = {
     ar = "ar", cs = "cs", da = "da", de = "de", el = "el", en = "en", es = "es", fa = "fa", fi = "fi", fil = "fil",
     fr = "fr", hi = "hi", hu = "hu", id = "id", it = "it", ja = "ja", ko = "ko", mk = "mk", ms = "ms", nl = "nl",
@@ -225,10 +225,9 @@ hosts = ["huggingface.co", ".hf.co"]
 licence = "Apache-2.0"
 credit = "Alibaba Cloud"
 origin = "https://huggingface.co/Qwen/Qwen3-ASR-1.7B"
-cpu_mb = 4224
+cpu_mb = 3968
 card_mb = 2944
 live = false
-lead = true
 langs = {
     ar = "ar", cs = "cs", da = "da", de = "de", el = "el", en = "en", es = "es", fa = "fa", fi = "fi", fil = "fil",
     fr = "fr", hi = "hi", hu = "hu", id = "id", it = "it", ja = "ja", ko = "ko", mk = "mk", ms = "ms", nl = "nl",
@@ -236,79 +235,108 @@ langs = {
 }
 
 [[models]]
-id = "cohere-q8"
-name = "Cohere Transcribe"
-short = "Cohere"
+id = "cohere-2-q8"
+name = "Cohere Transcribe 2.0"
+short = "Cohere 2.0"
 runner = "transcribe"
-file = "cohere-transcribe-03-2026-Q8_0.gguf"
-bytes = 2410655232
-sha256 = "931916663432fd895423a4291a8400221802b288967ca2d435fc5e3141c9e71e"
-links = ["https://huggingface.co/handy-computer/cohere-transcribe-03-2026-gguf/resolve/7353b6040bdc1be9e5a3823d99d5fe12afe88264/cohere-transcribe-03-2026-Q8_0.gguf"]
+file = "cohere-transcribe-2.0-Q8_0.gguf"
+bytes = 2352361856
+sha256 = "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca"
+links = ["https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q8_0.gguf"]
 hosts = ["huggingface.co", ".hf.co"]
 licence = "Apache-2.0"
 credit = "Cohere Labs"
-origin = "https://huggingface.co/CohereLabs/cohere-transcribe-03-2026"
-cpu_mb = 4608
-card_mb = 3008
+origin = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
+cpu_mb = 4160
+card_mb = 2944
 live = false
-lead = true
 langs = {
     ar = "ar", de = "de", el = "el", en = "en", es = "es", fr = "fr", it = "it", ja = "ja", ko = "ko", nl = "nl",
     pl = "pl", pt = "pt", vi = "vi", zh = "zh",
 }
 
 [[models]]
-id = "cohere-arabic-q8"
-name = "Cohere Transcribe Arabic"
-short = "Cohere Arabic"
+id = "cohere-2-nano-q8"
+name = "Cohere Transcribe 2.0 Nano"
+short = "Cohere Nano"
 runner = "transcribe"
-file = "cohere-transcribe-arabic-07-2026-Q8_0.gguf"
-bytes = 2410655136
-sha256 = "910de5c9c57f9fd8a280e1701f9cd96f63768878c1ca9e4ecf23638a5e0fef16"
-links = ["https://huggingface.co/handy-computer/cohere-transcribe-arabic-07-2026-gguf/resolve/11a54d6895f94cce78d0ece142b8e552e7822539/cohere-transcribe-arabic-07-2026-Q8_0.gguf"]
+file = "cohere-transcribe-2.0-nano-Q8_0.gguf"
+bytes = 527797280
+sha256 = "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89"
+links = ["https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q8_0.gguf"]
 hosts = ["huggingface.co", ".hf.co"]
 licence = "Apache-2.0"
 credit = "Cohere Labs"
-origin = "https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026"
-cpu_mb = 4608
-card_mb = 3008
+origin = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"
+cpu_mb = 1984
+card_mb = 704
 live = false
-lead = true
-langs = { ar = "ar", en = "en" }
+langs = {
+    ar = "ar", de = "de", el = "el", en = "en", es = "es", fr = "fr", it = "it", ja = "ja", ko = "ko", nl = "nl",
+    pl = "pl", pt = "pt", vi = "vi", zh = "zh",
+}
+
+# A community conversion, proven bit-identical to Reson8's release; it moves to an official file when one appears.
+[[models]]
+id = "rumble-2-flash-q8"
+name = "Rumble 2 Flash"
+short = "Rumble"
+runner = "transcribe"
+file = "Rumble-2-Flash-Q8_0.gguf"
+bytes = 557329984
+sha256 = "bef26807d155ddb50a92aac5c985d51e7cd9206e311b51d640482d1d3e5431af"
+links = ["https://huggingface.co/nicolamanzini/Rumble-2-Flash-transcribe-cpp-GGUF/resolve/16579a78af16f526b0a949f8616d6038901686b0/Rumble-2-Flash-Q8_0.gguf"]
+hosts = ["huggingface.co", ".hf.co"]
+licence = "Apache-2.0"
+credit = "Reson8 (built on Qwen3-ASR by Alibaba Cloud)"
+origin = "https://huggingface.co/Reson8/Rumble-2-Flash"
+cpu_mb = 1856
+card_mb = 896
+live = false
+langs = {
+    ar = "ar", cs = "cs", da = "da", de = "de", el = "el", en = "en", es = "es", fa = "fa", fi = "fi", fil = "fil",
+    fr = "fr", hi = "hi", hu = "hu", id = "id", it = "it", ja = "ja", ko = "ko", mk = "mk", ms = "ms", nl = "nl",
+    pl = "pl", pt = "pt", ro = "ro", ru = "ru", sv = "sv", th = "th", tr = "tr", vi = "vi", yue = "yue", zh = "zh",
+}
 
 # The tested order per keyboard language: the first is its default and the model the panel's note names (ADR-0043
-# decision 4). Each lists exactly the rows that know the language: the owner's default first (2026-11-10), then fewest
-# words wrong on the owner's six clips with the voice detector at pad 300 ms (2026-11-14), ties to the shorter wait.
+# decision 4), and each lists exactly the rows that know the language. Nano, the owner's pick from Compare (2026-12-12),
+# leads where it passed the owner's check, French keeps Parakeet (Nano got 3 of 16 words wrong in G22), and the rest
+# keep the 2026-11-14 order that `tested` dates: fewest words wrong on the owner's six clips (voice detector, pad
+# 300 ms), ties to the shorter wait, the new rows in the old rows' places.
 [[orders]]
 lang = "en"
 tested = 2026-11-14
 models = [
-    "parakeet-v3-q8", "whisper-small-q5km", "cohere-arabic-q8", "cohere-q8", "whisper-turbo-q5km",
-    "whisper-large-v3-q5km", "qwen3-1.7b-q8", "canary-v2-q8", "qwen3-0.6b-q8", "nemotron-0.6b-q8",
+    "cohere-2-nano-q8", "parakeet-v3-q8", "whisper-small-q5km", "cohere-2-q8", "whisper-turbo-q5km",
+    "whisper-large-v3-q5km", "qwen3-1.7b-q8", "canary-v2-q8", "qwen3-0.6b-q8", "rumble-2-flash-q8",
+    "nemotron-unified-0.6b-q8",
 ]
 
 [[orders]]
 lang = "fr"
 tested = 2026-11-14
 models = [
-    "parakeet-v3-q8", "cohere-q8", "whisper-turbo-q5km", "canary-v2-q8", "whisper-large-v3-q5km", "qwen3-0.6b-q8",
-    "qwen3-1.7b-q8", "whisper-small-q5km", "nemotron-0.6b-q8",
+    "parakeet-v3-q8", "cohere-2-q8", "cohere-2-nano-q8", "whisper-turbo-q5km", "canary-v2-q8",
+    "whisper-large-v3-q5km", "qwen3-0.6b-q8", "rumble-2-flash-q8", "qwen3-1.7b-q8", "whisper-small-q5km",
+    "nemotron-unified-0.6b-q8",
 ]
 
 [[orders]]
 lang = "ar"
 tested = 2026-11-14
 models = [
-    "cohere-arabic-q8", "cohere-q8", "whisper-large-v3-q5km", "whisper-turbo-q5km", "nemotron-0.6b-q8",
-    "qwen3-1.7b-q8", "whisper-small-q5km", "qwen3-0.6b-q8",
+    "cohere-2-nano-q8", "cohere-2-q8", "whisper-large-v3-q5km", "whisper-turbo-q5km", "qwen3-1.7b-q8",
+    "whisper-small-q5km", "qwen3-0.6b-q8", "rumble-2-flash-q8",
 ]
 
 # The order for a language without its own list, limited to the rows that know it and marked untested (ADR-0043
-# decision 5): Parakeet, the owner's European default, first; then the smallest share of words wrong over the tested
-# languages each model knows (2026-11-14); Nemotron last, as it never leads. It names every row once.
+# decision 5); it names every row once. Nano, the owner's pick from Compare (2026-12-12), leads; the rest keep the
+# 2026-11-14 order, Parakeet first, then the smallest share of words wrong over the tested languages each model knows.
 [general]
 tested = 2026-11-14
 models = [
-    "parakeet-v3-q8", "cohere-arabic-q8", "cohere-q8", "whisper-turbo-q5km", "canary-v2-q8", "whisper-large-v3-q5km",
-    "qwen3-1.7b-q8", "whisper-small-q5km", "qwen3-0.6b-q8", "nemotron-0.6b-q8",
+    "cohere-2-nano-q8", "parakeet-v3-q8", "cohere-2-q8", "whisper-turbo-q5km", "canary-v2-q8",
+    "whisper-large-v3-q5km", "qwen3-1.7b-q8", "whisper-small-q5km", "qwen3-0.6b-q8", "rumble-2-flash-q8",
+    "nemotron-unified-0.6b-q8",
 ]

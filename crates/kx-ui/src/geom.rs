@@ -269,7 +269,7 @@ pub fn screen_near(at: Point, screens: &[Screen]) -> Option<&Screen> {
 }
 
 mod bar;
-pub use bar::by_bar;
+pub use bar::{by_bar, off_bar};
 
 #[cfg(test)]
 mod tests;

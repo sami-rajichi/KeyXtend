@@ -8,6 +8,7 @@ use kx_module_api::ports::{CloudLine, HttpsUrl, MAX_KEY_BYTES, PanelKey, PanelLi
 use kx_module_api::text::SPACE;
 
 use super::{Do, Page, Panel};
+use crate::VoiceSettings;
 use crate::line::Line;
 use crate::services::{Address, Service};
 use crate::view::Facts;
@@ -26,21 +27,23 @@ pub(crate) struct Typed {
 }
 
 impl Typed {
-    /// `line`'s text as edited, if it was.
+    /// `line`'s text as edited, if it was; the find line holds none here.
     const fn draft(&self, line: CloudLine) -> Option<&Line> {
         match line {
             CloudLine::Key => self.key.as_ref(),
             CloudLine::Address => self.address.as_ref(),
             CloudLine::Model => self.model.as_ref(),
+            CloudLine::Find => None,
         }
     }
 
-    /// `line`'s text as edited, to edit.
-    const fn slot(&mut self, line: CloudLine) -> &mut Option<Line> {
+    /// `line`'s text as edited, to edit; `None` for the find line, which no key page shows.
+    const fn slot(&mut self, line: CloudLine) -> Option<&mut Option<Line>> {
         match line {
-            CloudLine::Key => &mut self.key,
-            CloudLine::Address => &mut self.address,
-            CloudLine::Model => &mut self.model,
+            CloudLine::Key => Some(&mut self.key),
+            CloudLine::Address => Some(&mut self.address),
+            CloudLine::Model => Some(&mut self.model),
+            CloudLine::Find => None,
         }
     }
 
@@ -55,15 +58,19 @@ impl Typed {
         self.key.as_ref().map_or(0, Line::count)
     }
 
-    /// Puts `text` on `line` as typed, such as a pasted address, and aims the letters at it.
-    pub(super) fn put(&mut self, line: CloudLine, text: &str) {
-        *self.slot(line) = Some(Line::with(text, line_max(line)));
+    /// Puts `text` on `line` as typed, such as a pasted address, on a line of `max` bytes, and aims the letters at it.
+    pub(super) fn put(&mut self, line: CloudLine, text: &str, max: usize) {
+        let Some(slot) = self.slot(line) else {
+            return;
+        };
+        *slot = Some(Line::with(text, max));
         self.at = Some(line);
     }
 }
 
 impl Panel {
-    /// The line the page shows, which the keyboard aims by (ADR-0049): `Private` on a key page, `None` while closed.
+    /// The line the page shows, which the keyboard aims by (ADR-0049): `Private` on a key page, the search before its
+    /// caret while the find line is aimed, `None` while closed.
     #[must_use]
     pub fn line(&self, facts: &Facts<'_>) -> Option<PanelLine> {
         let page = self.page?;
@@ -71,13 +78,17 @@ impl Panel {
         Some(if lines {
             PanelLine::Private
         } else {
-            PanelLine::None
+            self.find_line().unwrap_or_default()
         })
     }
 
-    /// A key from our keyboard while a key page's line is aimed at: Up and Down pick the line, Enter saves it, and the
-    /// rest work it at its caret. Off a key page it does nothing.
+    /// A key from our keyboard while a line is aimed at: the aimed find line takes it, and on a key page Up and
+    /// Down pick the line, Enter saves it and the rest work it at its caret. Elsewhere it does nothing.
     pub fn line_key(&mut self, key: &PanelKey, facts: &Facts<'_>) -> Vec<Do> {
+        if self.find_aimed() {
+            self.find_key(key, facts);
+            return Vec::new();
+        }
         let Some(lines) = self.typed_lines(facts) else {
             return Vec::new();
         };
@@ -102,7 +113,9 @@ impl Panel {
 
     /// Works `key` on `line` at its caret: an arrow moves it, and Space, Backspace, Delete and letters change the text.
     fn edit(&mut self, line: CloudLine, key: &PanelKey, facts: &Facts<'_>) {
-        let draft = self.draft(line, facts);
+        let Some(draft) = self.draft(line, facts) else {
+            return;
+        };
         let _ = match key {
             PanelKey::Left => draft.step(false),
             PanelKey::Right => draft.step(true),
@@ -118,21 +131,28 @@ impl Panel {
         };
     }
 
-    /// A click on the shown `line`: it takes the letters, with its caret `at` into what it draws.
+    /// A click on the shown `line`: it takes the letters, with its caret `at` into what it draws; a click on the find
+    /// line aims it or lets it go, its place ignored.
     pub(super) fn place_caret(&mut self, line: CloudLine, at: u32, facts: &Facts<'_>) {
+        if line == CloudLine::Find {
+            self.toggle_aim(facts);
+            return;
+        }
         if !self.shows_line(line, facts) {
             return;
         }
         self.cloud.typed.at = Some(line);
-        if line != CloudLine::Key || self.cloud.typed.key.is_some() {
-            self.draft(line, facts).place(at);
+        if (line != CloudLine::Key || self.cloud.typed.key.is_some())
+            && let Some(draft) = self.draft(line, facts)
+        {
+            draft.place(at);
         }
     }
 
-    /// Saves `line` through the key page's own acts, as Enter does: an empty key saves nothing, an emptied address or
-    /// model clears it. The key typed is wiped; a refused address or model stays on its line to be put right.
+    /// Saves `line` through the key page's own acts, as Enter does: an empty key or the find line saves nothing, and an
+    /// emptied address or model clears it. The key typed is wiped; a refused address or model stays to be put right.
     pub(super) fn save(&mut self, line: CloudLine, facts: &Facts<'_>) -> Vec<Do> {
-        if !self.shows_line(line, facts) {
+        if line == CloudLine::Find || !self.shows_line(line, facts) {
             return Vec::new();
         }
         if line == CloudLine::Key {
@@ -147,8 +167,8 @@ impl Panel {
             let out = self.type_model(&text, facts);
             (out, self.cloud.refused_model.is_some())
         };
-        if !refused {
-            *self.cloud.typed.slot(line) = None;
+        if !refused && let Some(slot) = self.cloud.typed.slot(line) {
+            *slot = None;
         }
         out
     }
@@ -161,9 +181,10 @@ impl Panel {
         self.shown_row(facts).map(page_lines)
     }
 
-    /// What `line` shows: its text as edited, else the one just refused, else the one kept; never the key.
+    /// What `line` shows: its text as edited, else the one just refused, else the one kept; never the key, and nothing
+    /// on the find line, which no key page shows.
     pub(crate) fn line_text(&self, line: CloudLine, facts: &Facts<'_>) -> String {
-        if line == CloudLine::Key {
+        if matches!(line, CloudLine::Key | CloudLine::Find) {
             return String::new();
         }
         if let Some(draft) = self.cloud.typed.draft(line) {
@@ -176,12 +197,12 @@ impl Panel {
         refused.map_or_else(|| self.kept(line, facts), |t| t.expose().clone())
     }
 
-    /// The address or model `line` keeps in `services`; none for the key, which is never read back.
+    /// The address or model `line` keeps in `services`; none for the key, which is never read back, or the find line.
     fn kept(&self, line: CloudLine, facts: &Facts<'_>) -> String {
         let id = self.cloud.shown.as_ref();
         let entry = id.and_then(|id| facts.settings.services.get(id));
         let kept = entry.map(|e| match line {
-            CloudLine::Key => "",
+            CloudLine::Key | CloudLine::Find => "",
             CloudLine::Address => e.address.as_str(),
             CloudLine::Model => e.model.as_str(),
         });
@@ -227,18 +248,17 @@ impl Panel {
         }
     }
 
-    /// `line`'s text to edit: the key starts empty and hidden, an address or model from what its line shows.
-    fn draft(&mut self, line: CloudLine, facts: &Facts<'_>) -> &mut Line {
+    /// `line`'s text to edit: the key starts empty and hidden, an address or model from what its line shows; the find
+    /// line has none here.
+    fn draft(&mut self, line: CloudLine, facts: &Facts<'_>) -> Option<&mut Line> {
         let seed = (line != CloudLine::Key && self.cloud.typed.draft(line).is_none())
             .then(|| self.line_text(line, facts));
-        let max = line_max(line);
-        self.cloud
-            .typed
-            .slot(line)
-            .get_or_insert_with(|| match seed {
-                Some(text) => Line::with(&text, max),
-                None => Line::new(max, true),
-            })
+        let max = line_max(line, facts.settings);
+        let slot = self.cloud.typed.slot(line)?;
+        Some(slot.get_or_insert_with(|| match seed {
+            Some(text) => Line::with(&text, max),
+            None => Line::new(max, true),
+        }))
     }
 }
 
@@ -251,11 +271,13 @@ const fn page_lines(row: &Service) -> &'static [CloudLine] {
     }
 }
 
-/// The most `line` holds before Save refuses it, from the frames' own limits: a header's key, an address, a model id.
-pub(super) fn line_max(line: CloudLine) -> usize {
+/// The most `line` holds before Save refuses it, from the frames' own limits: a header's key, an address, a model id;
+/// the find line takes letters up to `find_max`.
+pub(super) fn line_max(line: CloudLine, settings: &VoiceSettings) -> usize {
     match line {
         CloudLine::Key => MAX_KEY_BYTES,
         CloudLine::Address => HttpsUrl::MAX_BYTES,
         CloudLine::Model => *TAG_LEN.end(),
+        CloudLine::Find => usize::from(settings.find_max),
     }
 }

@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 
 use crate::apps::{AppKind, Ctx};
 use crate::config::GatesConfig;
+use crate::g22cfg::{Trial, TrialModel, model_arg, trial_of};
 use crate::mouseguard::Mouse;
 use crate::usage::usage;
 use crate::{
@@ -34,8 +35,10 @@ pub struct Args {
     attach: bool,
     /// G1: pause between characters, instead of the one in kx-gates.toml.
     pause_ms: Option<u64>,
-    /// G22 on the product: the device pick for this run, in place of `[g22_product] device`.
+    /// G22 on the product: the device pick for this run, in place of `[g22_product] device`; or the bench trial's.
     device: Option<DevicePick>,
+    /// G22's bench: the one model its trial runs, in place of each language's default.
+    model: Option<TrialModel>,
 }
 
 fn number<T: std::str::FromStr>(value: &str) -> Result<T, String> {
@@ -65,6 +68,7 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
         attach: false,
         pause_ms: None,
         device: None,
+        model: None,
     };
     let mut it = rest.iter();
     while let Some(flag) = it.next() {
@@ -75,7 +79,16 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
         let value = it.next().ok_or_else(|| format!("{flag} needs a value"))?;
         option(&mut out, (flag, value), (count_flag, g1))?;
     }
+    trial(&out)?;
     Ok(out)
+}
+
+/// G22 bench's trial from `args`' model and device; none for any other run, and a pair it cannot run is refused.
+fn trial(args: &Args) -> Result<Option<Trial>, String> {
+    if !g22::takes_model(&args.gate, &args.name) {
+        return Ok(None);
+    }
+    trial_of(args.model.clone(), args.device.clone())
 }
 
 /// Sets option `flag` to `value` on `out`, given the gate's count option and whether it is G1; an unknown one is
@@ -93,6 +106,9 @@ fn option(
         f if f == g22::DEVICE_FLAG && g22::takes_device(gate, &out.name) => {
             out.device = Some(g22::device_arg(value)?);
         }
+        f if f == g22::MODEL_FLAG && g22::takes_model(gate, &out.name) => {
+            out.model = Some(model_arg(value)?);
+        }
         _ => return Err(format!("unknown option {flag}\n{}", usage())),
     }
     Ok(())
@@ -102,8 +118,8 @@ fn option(
 type NamedRun = fn(&Ctx, &str) -> Result<Value, String>;
 
 /// Every gate: whether it holds the mouse, and its run when it takes only a name. G5, G6, G12, G17 and G18 drive the
-/// test build, as `DRIVEN`'s names do; the hand try and G13 wait on the owner's own mouse, G26 runs on the CI
-/// runner and `close` moves nothing.
+/// test build, as `DRIVEN`'s names do; the hand try and G13 wait on the owner's own mouse, G26 runs on a
+/// throwaway machine only and `close` moves nothing.
 const GATES: [(&str, Mouse, Option<NamedRun>); 26] = [
     ("g1", Mouse::Held, None),
     ("g2", Mouse::Held, None),
@@ -222,7 +238,10 @@ pub fn run(args: &Args) -> Result<Value, String> {
         return Err(hint);
     }
     let mut cfg = config::load()?;
-    cfg.g22_product.set_pick(args.device.as_ref());
+    cfg.g22_bench.asked = trial(args)?;
+    if cfg.g22_bench.asked.is_none() {
+        cfg.g22_product.set_pick(args.device.as_ref());
+    }
     let spike = spike_core::config::load()?;
     let target = kx_target_window::config::load().map_err(|e| e.to_string())?;
     let out = out::out_dir(&cfg.out_dir())?;

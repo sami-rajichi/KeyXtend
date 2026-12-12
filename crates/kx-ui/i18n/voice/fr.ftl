@@ -5,6 +5,8 @@
 ## le chronomètre), chaque note par identifiant, l’en-tête et l’accueil du panneau, Modèles, Unité de calcul, Comparer
 ## les modèles, Historique, puis Options (chaque option par sa clé de réglage, tirets pour les soulignés), les positions
 ## de la barre et les unités. $lang est le nom de la langue dans cette langue.
+## Les textes à lire de Comparer sont read-text, puis read-text-2 et suivants, chacun avec son titre read-kind,
+## read-kind-2 et suivants ; leur nombre vient de ce fichier.
 voice =
     .title = Dictée
     .gear = Réglages de la dictée
@@ -74,6 +76,12 @@ voice =
     .best = Conseillé en { $lang } :
     .untested = Cet ordre n’a pas été testé en { $lang }.
     .slow = Les modèles locaux en { $lang } seront très lents sur ce PC.
+    .search = Rechercher un modèle
+    .chip-all = Tous
+    .chip-pc = Ce PC
+    .find-chips = Où le modèle s’exécute
+    .no-match = Aucun modèle en { $lang } ne correspond à « { $text } ».
+    .none-here = Aucun modèle en { $lang } ici.
     .mark-used = Utilisé
     .mark-default = Par défaut
     .mark-ready = Prêt
@@ -116,13 +124,21 @@ voice =
     .failed = { $name } : test échoué. { $why }
     .check = Tester
     .use-device = Utiliser
-    .intro = Lisez ce texte à voix haute une fois. Chaque modèle prêt l’écrit ensuite, l’un après l’autre.
-    .intro-free = Dites quelques phrases à voix haute une fois. Chaque modèle prêt les écrit ensuite, l’un après l’autre.
+    .intro = Lisez ce texte à voix haute une fois. Chaque modèle coché l’écrit ensuite, l’un après l’autre.
+    .intro-free = Dites quelques phrases à voix haute une fois. Chaque modèle coché les écrit ensuite, l’un après l’autre.
     .read-text = Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.
-    .ready = { $form ->
-        [one] { $count } modèle prêt · { $device }
-       *[other] { $count } modèles prêts · { $device }
-    }
+    .read-text-2 = Au printemps dernier, Amira et Julien sont allés de Bordeaux à Marseille, puis ont pris le bateau pour Tunis afin de rendre visite au docteur Haddad.
+    .read-text-3 = Réservez 2 chambres pour 3 nuits et ajoutez 1 lit d’appoint. Nous arrivons le soir avec 4 valises et 10 cartons.
+    .read-text-4 = Pourriez-vous me rappeler demain matin, avant dix heures ? Sinon, envoyez-moi un court message, je le lirai après le déjeuner.
+    .read-text-5 = Ouvrez les paramètres, activez le Bluetooth, associez le clavier sans fil, puis redémarrez l’ordinateur portable si le curseur se fige.
+    .read-kind = Quotidien
+    .read-kind-2 = Noms et lieux
+    .read-kind-3 = Nombres
+    .read-kind-4 = Une question
+    .read-kind-5 = Mots techniques
+    .read-list = Textes à lire
+    .fetch-first = Pour comparer un modèle sur ce PC, téléchargez-le d’abord sur la page Modèles.
+    .ticked-of = Modèles cochés : { $ticked } sur { $all } · { $device }
     .start = Commencer la lecture
     .recording = Lisez le texte maintenant, puis appuyez sur Arrêter dans la barre.
     .step = Modèle { $at } sur { $of }
@@ -144,6 +160,10 @@ voice =
     .kept = Seuls ces chiffres sont gardés, ni l’enregistrement ni les textes.
     .result-line = { $date } · { $device }
     .rerun = Comparer à nouveau
+    .summary = Résumé
+    .col-texts = Textes lus
+    .texts-of = { $read } sur { $all }
+    .summary-none = Aucun texte lu dans cette langue pour l’instant.
     .history-sub = { $texts } · les plus récents d’abord
     .meta = { $when } · { $lang } · { $model }
     .pin = Épingler

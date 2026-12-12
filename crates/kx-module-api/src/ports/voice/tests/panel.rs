@@ -99,8 +99,8 @@ fn model_names_and_folders_never_print_but_sizes_and_room_do() {
         slow: false,
         folder: Some(folder()),
         offer: Some(folder()),
-        side: ModelSide::Local,
         band: None,
+        find: FindRow::default(),
     };
     let shown = shown(VoiceSheet::Models(models));
     let parts = [
@@ -136,8 +136,8 @@ fn a_model_not_for_this_pc_carries_its_need_the_total_and_the_free_memory() {
         slow: true,
         folder: None,
         offer: None,
-        side: ModelSide::Local,
         band: None,
+        find: FindRow::default(),
     };
     let shown = shown(VoiceSheet::Models(models));
     let parts = [

@@ -1,5 +1,5 @@
-//! G22 bench's rows, its pass rule and the text table it prints, ready for `docs/items/P11.md`. A row holds numbers
-//! and a fault's words only, never a transcript.
+//! G22 bench's rows, its pass rule and the text table it prints, ready for `docs/items/P11.md`, with the cells the
+//! trial's table shares. A row holds numbers and a fault's words only, never a transcript.
 #![cfg(windows)]
 
 use kx_mod_voice::score::Wrong;
@@ -11,7 +11,9 @@ const HUNDREDTHS: u32 = 100;
 const MS_PER_TENTH: u32 = 100;
 const TENTHS_PER_S: u32 = 10;
 /// What a cell shows without a number.
-const NONE: &str = "–";
+pub(super) const NONE: &str = "–";
+/// Why the trial has no numbers for a clip in a language its model does not know.
+const UNKNOWN: &str = "the model does not know this language";
 /// The table's head.
 const HEAD: [&str; 14] = [
     "Language",
@@ -71,6 +73,8 @@ pub(super) struct Timed {
     pub(super) peak_mb: u32,
     /// The warm take's words wrong; `None` for a language without rules.
     pub(super) wrong: Option<Wrong>,
+    /// A card served the warm take to its end.
+    pub(super) card: bool,
 }
 
 /// Why a row has no numbers.
@@ -80,16 +84,19 @@ pub(super) enum Miss {
     NotHere { need_mb: u32, have_mb: u32 },
     /// The run failed, and why.
     Fault(String),
+    /// The trial's model does not know the clip's language.
+    Unknown,
 }
 
 impl Miss {
     /// The words the table and the result line show.
-    fn text(&self) -> String {
+    pub(super) fn text(&self) -> String {
         match self {
             Self::NotHere { need_mb, have_mb } => {
                 format!("needs {need_mb} MB of {have_mb} MB")
             }
             Self::Fault(why) => why.replace('|', "/"),
+            Self::Unknown => UNKNOWN.to_owned(),
         }
     }
 }
@@ -125,7 +132,7 @@ pub(super) enum Verdict {
 
 impl Verdict {
     /// The word the table and the result line show.
-    const fn word(self) -> &'static str {
+    pub(super) const fn word(self) -> &'static str {
         match self {
             Self::Pass => "pass",
             Self::Slow => "slow",
@@ -144,8 +151,7 @@ pub(super) const fn mode(weak: bool) -> &'static str {
 impl Row {
     /// The warm wait over the clip's length; `None` without a measure or a length.
     pub(super) fn rtf(&self) -> Option<f64> {
-        let t = self.got.as_ref().ok()?;
-        (self.clip_ms > 0).then(|| f64::from(t.total_ms) / f64::from(self.clip_ms))
+        rate(self.got.as_ref().ok()?.total_ms, self.clip_ms)
     }
 
     /// The row against `rule`: not for this PC or failed without a rate, then too many words wrong, then too slow.
@@ -211,11 +217,9 @@ impl Row {
                 secs(t.first_use_ms),
                 t.first_ms.map_or_else(|| NONE.to_owned(), secs),
                 secs(t.total_ms),
-                self.rtf()
-                    .map_or_else(|| NONE.to_owned(), |r| format!("{r:.2}")),
-                format!("{} MB", t.peak_mb),
-                t.wrong
-                    .map_or_else(|| NONE.to_owned(), |w| format!("{}/{}", w.words, w.total)),
+                ratio(self.rtf()),
+                size(t.peak_mb),
+                words(t.wrong),
                 self.verdict(rule).word().to_owned(),
             ]),
             Err(miss) => {
@@ -234,21 +238,44 @@ pub(super) fn pass(rows: &[Row], rule: &Rule) -> bool {
 
 /// The table of `rows`: a head, its rule line, then one line per row.
 pub(super) fn lines(rows: &[Row], rule: &Rule) -> Vec<String> {
-    let mut out = vec![
-        line(HEAD.map(str::to_owned)),
-        line(HEAD.map(|_| "---".to_owned())),
-    ];
+    let mut out = Vec::from(head(&HEAD));
     out.extend(rows.iter().map(|r| line(r.cells(rule))));
     out
 }
 
+/// A table's head of `names`, then its rule line.
+pub(super) fn head(names: &[&str]) -> [String; 2] {
+    let rule = names.iter().map(|_| "---".to_owned());
+    [line(names.iter().map(|n| (*n).to_owned())), line(rule)]
+}
+
 /// One table line of `cells`.
-fn line(cells: impl IntoIterator<Item = String>) -> String {
+pub(super) fn line(cells: impl IntoIterator<Item = String>) -> String {
     format!("| {} |", cells.into_iter().collect::<Vec<_>>().join(" | "))
 }
 
+/// A wait of `total_ms` over a clip of `clip_ms`; `None` without a length.
+pub(super) fn rate(total_ms: u32, clip_ms: u32) -> Option<f64> {
+    (clip_ms > 0).then(|| f64::from(total_ms) / f64::from(clip_ms))
+}
+
+/// A rate to two places, or `NONE`.
+pub(super) fn ratio(rate: Option<f64>) -> String {
+    rate.map_or_else(|| NONE.to_owned(), |r| format!("{r:.2}"))
+}
+
+/// Words wrong of the total, or `NONE` for a language without rules.
+pub(super) fn words(wrong: Option<Wrong>) -> String {
+    wrong.map_or_else(|| NONE.to_owned(), |w| format!("{}/{}", w.words, w.total))
+}
+
+/// `mb` as a cell.
+pub(super) fn size(mb: u32) -> String {
+    format!("{mb} MB")
+}
+
 /// `ms` in seconds to a tenth, rounded.
-fn secs(ms: u32) -> String {
+pub(super) fn secs(ms: u32) -> String {
     let tenths = ms.saturating_add(MS_PER_TENTH / 2) / MS_PER_TENTH;
     format!("{}.{} s", tenths / TENTHS_PER_S, tenths % TENTHS_PER_S)
 }

@@ -1,5 +1,5 @@
-//! The panel (plan task 19): the Models page with its folder line, Change and Open; tick, then act; a download's
-//! progress, Pause and Cancel on its row; and a bad fingerprint's note.
+//! The panel: the Models page with its folder line, Change and Open; tick, then act; a download's progress, Pause and
+//! Cancel on its row; and a bad fingerprint's note.
 
 use std::path::Path;
 
@@ -8,16 +8,25 @@ use kx_module_api::ports::{
     VoicePanel, VoiceSheet, VoiceTab,
 };
 
-use super::rig::{Rig, dir, row};
+use super::rig::{ALL, ALL_ROWS, Rig, THIS_PC, TYPED, dir, first, row};
 use super::*;
 
+mod aim;
+mod chips;
 mod cloud;
 mod compare;
 mod device;
+mod find;
 mod folder;
 mod insert;
+mod keys;
+mod left;
 mod lists;
+mod picks;
 mod props;
+mod runs;
+mod summary;
+mod texts;
 
 /// The Models page as shown.
 fn models(view: &VoicePanel) -> &ModelsSheet {
@@ -25,6 +34,12 @@ fn models(view: &VoicePanel) -> &ModelsSheet {
         VoiceSheet::Models(sheet) => sheet,
         other => panic!("not Models: {other:?}"),
     }
+}
+
+/// The chip the find row shows chosen.
+fn chosen(view: &VoicePanel) -> ModelChip {
+    let find = &models(view).find;
+    find.chips[usize::from(find.chip)].clone()
 }
 
 /// The rig on the Models page, with the folder holding `held`.
@@ -69,19 +84,19 @@ const MB_TEST: u64 = kx_module_api::ports::MB;
 
 #[test]
 fn the_models_page_marks_default_ready_download_and_names_the_best() {
-    let parakeet = row("parakeet-v3-q8");
-    let mut rig = on_models(&["parakeet-v3-q8"]);
+    let default = first("en");
+    let mut rig = on_models(&[default.id.as_str()]);
     let view = rig.view().unwrap();
     let sheet = models(&view);
-    let first = &sheet.rows[0];
-    assert_eq!(first.name.expose(), &parakeet.name);
-    assert!(first.default && first.used && first.state == ModelState::Ready);
+    let top = &sheet.rows[0];
+    assert_eq!(top.name.expose(), &default.name);
+    assert!(top.default && top.used && top.state == ModelState::Ready);
     assert!(
         sheet.rows[1..]
             .iter()
             .all(|r| !r.default && r.state == ModelState::Missing)
     );
-    assert_eq!(sheet.best.as_deref(), Some(parakeet.name.as_str()));
+    assert_eq!(sheet.best.as_deref(), Some(default.name.as_str()));
     assert!(!sheet.untested);
 }
 
@@ -130,9 +145,9 @@ fn a_ready_row_is_used_for_the_language_or_deleted() {
 
 #[test]
 fn the_model_in_use_keeps_its_file() {
-    let parakeet = row("parakeet-v3-q8");
-    let mut rig = on_models(&["parakeet-v3-q8"]);
-    let at = place(&mut rig, &parakeet.name);
+    let default = first("en");
+    let mut rig = on_models(&[default.id.as_str()]);
+    let at = place(&mut rig, &default.name);
     rig.click(&VoiceClick::Row(at));
     let acts = rig.view().unwrap().acts;
     assert!(!acts.contains(&PanelButton::Delete) && !acts.contains(&PanelButton::Use));

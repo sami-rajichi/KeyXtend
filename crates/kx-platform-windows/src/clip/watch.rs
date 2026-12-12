@@ -1,6 +1,6 @@
 //! The watch: a message-only window on its own thread (`kx-clip-watch`) hears each clipboard change through
-//! `AddClipboardFormatListener` and tells its note there. Dropping the run removes the listener and ends the thread,
-//! waiting `STOP_WAIT` at most.
+//! `AddClipboardFormatListener` and tells its note there, our own hidden copy as `Ours`. Dropping the run removes the
+//! listener and ends the thread, waiting `STOP_WAIT` at most.
 
 use std::cell::OnceCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -17,6 +17,7 @@ use windows::Win32::System::DataExchange::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{WM_CLIPBOARDUPDATE, WM_CREATE, WM_DESTROY};
 
+use super::own::Own;
 use super::parts::Formats;
 use super::{Marks, facts, read, table};
 use crate::hidden::{Hidden, Kind, Stopped, answer};
@@ -34,10 +35,12 @@ const STOP_WAIT: Duration = Duration::from_secs(1);
 /// Where a watch tells its notes.
 type Tell = Box<dyn Fn(ClipNote) + Send>;
 
-/// What a watch thread holds.
+/// What a watch thread holds: our own format and token tell our hidden copies, `None` when the run has no token or a
+/// test leaves it unchecked.
 struct Here {
     cfg: ClipConfig,
     marks: Marks,
+    own: Option<Own>,
     formats: Formats,
     tell: Tell,
 }
@@ -52,6 +55,8 @@ thread_local! {
 pub struct WinClipboard {
     /// The markers to skip in place of the shipped ones, for tests.
     marks: Option<Marks>,
+    /// Whether the watch leaves our token unchecked, for tests that hear our hidden writes as copies.
+    no_token: bool,
 }
 
 impl WinClipboard {
@@ -64,7 +69,19 @@ impl WinClipboard {
     /// A clipboard whose watch skips only `marks`, so a test can hear its own writes.
     #[cfg(test)]
     pub(crate) fn with_marks(marks: Marks) -> Self {
-        Self { marks: Some(marks) }
+        Self {
+            marks: Some(marks),
+            no_token: false,
+        }
+    }
+
+    /// As `with_marks`, but its watch never checks our token, so a test hears the product's hidden writes as copies.
+    #[cfg(test)]
+    pub(crate) fn with_marks_no_token(marks: Marks) -> Self {
+        Self {
+            marks: Some(marks),
+            no_token: true,
+        }
     }
 }
 
@@ -76,10 +93,11 @@ impl Clipboard for WinClipboard {
         let here = Here {
             cfg,
             marks,
+            own: Own::shipped(table).filter(|_| !self.no_token),
             formats,
             tell,
         };
-        let setup = move || drop(HERE.with(|h| h.set(here)));
+        let setup = move || HERE.with(|h| drop(h.set(here)));
         let hidden = Hidden::named(THREAD, wide(CLASS), Kind::MessageOnly, Some(proc), setup);
         Ok(Box::new(Run(Some(hidden.map_err(|_| ClipError::Refused)?))))
     }
@@ -162,7 +180,8 @@ fn unlisten(hwnd: HWND) {
 fn heard(hwnd: HWND) {
     HERE.with(|h| {
         if let Some(here) = h.get() {
-            let tell = || (here.tell)(read::note(hwnd, &here.cfg, &here.marks, &here.formats));
+            let checks = (&here.marks, here.own.as_ref());
+            let tell = || (here.tell)(read::note(hwnd, &here.cfg, checks, &here.formats));
             let _ = catch_unwind(AssertUnwindSafe(tell));
         }
     });

@@ -7,14 +7,15 @@ use kx_module_api::ports::{
 };
 use kx_ui::i18n::keys::{
     LANG_IN, LANG_NAME, TRAY_VOICE, VOICE_COL, VOICE_COLS, VOICE_MARK, VOICE_NOTE, VOICE_PLACE,
-    VOICE_TITLE, VOICE_WORD, VoiceMark, bar_button_id, bar_hint_id, fetch_button_id, mark_id,
-    panel_button_id, place_id, voice_tab_id,
+    VOICE_TEXTS_COL, VOICE_TITLE, VOICE_WORD, VoiceMark, bar_button_id, bar_hint_id,
+    fetch_button_id, mark_id, panel_button_id, place_id, voice_tab_id,
 };
 
 mod approved;
 mod assembly;
 mod cloud;
 mod eleven;
+mod find;
 mod gemini;
 mod icons;
 mod lines;
@@ -22,6 +23,7 @@ mod money;
 mod newer;
 mod numbers;
 pub(crate) mod own;
+mod reads;
 mod renewal;
 mod sentences;
 
@@ -84,6 +86,7 @@ fn keys() -> Vec<String> {
     keys.extend(BarPlace::ALL.map(|p| format!("{VOICE_PLACE}{}", place_id(p))));
     keys.extend(VoiceMark::ALL.map(|m| format!("{VOICE_MARK}{}", mark_id(m))));
     keys.extend(VOICE_COLS.map(|c| format!("{VOICE_COL}{c}")));
+    keys.push(format!("{VOICE_COL}{VOICE_TEXTS_COL}"));
     for group in [LANG_NAME, LANG_IN] {
         keys.extend(["en", "fr", "ar"].map(|iso| format!("{group}.{iso}")));
     }

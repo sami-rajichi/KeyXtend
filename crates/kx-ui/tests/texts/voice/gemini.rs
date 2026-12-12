@@ -1,7 +1,7 @@
 //! Gemini's card in each language (research [N3] to [N5]): training while the free allowance is used, the paid tier's
-//! limited keeping, no card needed in one meaning in all three, the paid tier's price for light and heavy use with
-//! Arabic's dollars agreeing with their number, its rule for the EEA and for age, and its own warning and mark naming
-//! the one free-allowance term; the paid tier is one term too.
+//! limited keeping, no card needed in one meaning in all three, the paid tier's range by model for light and heavy use
+//! with Arabic's dollars agreeing with their number, its rule for the EEA and for age, and its own warning and mark
+//! naming the one free-allowance term; the paid tier is one term too.
 
 use crate::lang;
 use kx_mod_voice::services::table;
@@ -73,22 +73,23 @@ const WARNING: [(&str, &str); 3] = [
     ),
 ];
 
-/// Light and heavy use at the paid tier's $0.005 a minute [N3], in hundredths, and their words.
-const PRICES: [(u32, [&str; 3]); 2] = [
+/// Light and heavy use on the paid tier, from Transcribe 1's $0.0032 a minute to 3.5's $0.005 [N3], in hundredths,
+/// and their words.
+const PRICES: [([u32; 2], [&str; 3]); 2] = [
     (
-        450,
+        [288, 450],
         [
-            "$4.50 on the paid tier",
-            "4,50\u{a0}$ au niveau payant",
-            "4,50 دولار في المستوى المدفوع",
+            "$2.88 to $4.50 by model on the paid tier",
+            "De 2,88\u{a0}$ à 4,50\u{a0}$ selon le modèle au niveau payant",
+            "من 2,88 دولار إلى 4,50 دولار حسب النموذج في المستوى المدفوع",
         ],
     ),
     (
-        1800,
+        [1152, 1800],
         [
-            "$18 on the paid tier",
-            "18\u{a0}$ au niveau payant",
-            "18 دولارًا في المستوى المدفوع",
+            "$11.52 to $18 by model on the paid tier",
+            "De 11,52\u{a0}$ à 18\u{a0}$ selon le modèle au niveau payant",
+            "من 11,52 دولار إلى 18 دولارًا حسب النموذج في المستوى المدفوع",
         ],
     ),
 ];
@@ -138,23 +139,23 @@ fn its_warning_and_mark_read_in_each_language_with_the_one_free_allowance_term()
 }
 
 #[test]
-fn its_light_and_heavy_prices_read_in_each_language_on_the_paid_tier() {
-    for (h, words) in PRICES {
-        let price = FactArg {
-            name: "price".to_owned(),
-            value: FactValue::Money {
-                amount: Hundredths(h),
-                currency: "USD".to_owned(),
-            },
-        };
+fn its_light_and_heavy_price_ranges_read_in_each_language_on_the_paid_tier() {
+    let usd = |name: &str, h| FactArg {
+        name: name.to_owned(),
+        value: FactValue::Money {
+            amount: Hundredths(h),
+            currency: "USD".to_owned(),
+        },
+    };
+    for ([low, high], words) in PRICES {
         let fact = Fact {
-            id: "paid-plain".to_owned(),
-            args: vec![price],
+            id: "paid-range".to_owned(),
+            args: vec![usd("high", high), usd("low", low)],
             warn: false,
         };
         for ((tag, want), term) in TAGS.into_iter().zip(words).zip(PAID_TERM) {
             let said = lang(tag).voice_fact(FACT_PRICE, &fact).text;
-            assert_eq!(said, want, "{tag} {h}");
+            assert_eq!(said, want, "{tag} {low} to {high}");
             assert!(said.contains(term), "{tag}: {term}");
         }
     }

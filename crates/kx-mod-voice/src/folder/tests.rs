@@ -17,6 +17,11 @@ fn row(id: &str) -> &'static Row {
     table().unwrap().get(id).unwrap()
 }
 
+/// The first of `lang`'s order, its default.
+fn first(lang: &str) -> &'static Row {
+    table().unwrap().default_for(lang).unwrap()
+}
+
 /// A fixed drive at `root`, written for Windows, with `free` bytes free.
 fn drive(root: &str, free: u64) -> Drive {
     Drive {

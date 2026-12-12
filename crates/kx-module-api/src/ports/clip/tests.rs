@@ -105,6 +105,11 @@ fn debug_never_shows_a_part_or_the_app() {
             bytes: 9,
         },
     ];
+    assert_eq!(
+        format!("{:?}", ClipNote::Ours),
+        "Ours",
+        "it carries nothing"
+    );
     let parts = parts().iter().map(|p| format!("{p:?}")).collect::<Vec<_>>();
     let notes = notes.iter().map(|n| format!("{n:?}"));
     for shown in parts.into_iter().chain(notes) {

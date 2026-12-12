@@ -4,7 +4,7 @@
 use super::*;
 use kx_module_api::ports::{FormField, OwnFields};
 
-/// `OpenAI`'s error code for a country or region it does not serve.
+/// An error code for a country or region a row does not serve, as a form's reply gives it.
 const REGION: &str = "unsupported_country_region_territory";
 /// `OpenRouter`'s key-reply field for a management key.
 const ADMIN: &str = "data.is_management_key";

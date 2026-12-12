@@ -10,9 +10,10 @@ use kx_module_api::ports::{BlobName, MAX_BLOB_BYTES, SealedError, SealedShelf};
 
 use super::codec::Bad;
 use super::names::{
-    CHECKS, COUNTS, LANGS, NUMBERS, SCORES, SOUNDS, TEXTS, name, sound_of, text_id,
+    CHECKS, COUNTS, LANGS, NUMBERS, PLACED, SCORES, SOUNDS, TEXTS, name, sound_of, text_id,
 };
 use super::{Damage, Opened, Store, StoreError, numbers, text};
+use crate::counts::Scores;
 use crate::history::{Edit, Entry, History, Sound};
 
 /// The kind of blob a read was for, so its damage is told by name.
@@ -71,7 +72,9 @@ impl Store {
         let plain = store.number(CHECKS, numbers::decode_checks, &mut found)?;
         let langs = store.number(LANGS, numbers::decode_langs, &mut found)?;
         let checks = numbers::named(plain, langs);
-        let scores = store.number(SCORES, numbers::decode_scores, &mut found)?;
+        let first = store.number(SCORES, numbers::decode_scores, &mut found)?;
+        let placed = store.number(PLACED, numbers::decode_placed, &mut found)?;
+        let scores = Scores::new([first, placed].concat());
         let history = History::new(std::mem::take(&mut found.entries), found.next);
         let damaged = found.damaged;
         store.clean(&history, found);

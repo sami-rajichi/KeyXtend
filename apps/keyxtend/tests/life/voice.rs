@@ -13,12 +13,14 @@ use kx_mod_voice::models::table;
 use kx_mod_voice::{INSERTS, VoiceSettings};
 use kx_module_api::ModuleState::Active;
 use kx_module_api::ports::{
-    ClipPart, Drive, FaceAction, FieldKind, KeyId, LayoutChanged, LayoutId, MB, ShortcutId,
-    SpeechDone, SpeechNote, SpeechStage, TextDone, TextPasted, VoiceLit,
+    BarButton, ClipPart, Drive, FaceAction, FieldKind, KeyId, LayoutChanged, LayoutId, MB,
+    ShortcutId, SpeechDone, SpeechNote, SpeechStage, TextDone, TextPasted, VoiceAct, VoiceBar,
+    VoiceClick, VoiceLit, VoiceView,
 };
-use kx_module_api::{Event, Redacted, Zeroizing};
-use kx_platform_fake::{ShelfCall, SpeechCall};
+use kx_module_api::{Bus, Event, Redacted, Zeroizing};
+use kx_platform_fake::{RunLog, ShelfCall, SpeechCall, WriteKind};
 use std::path::Path;
+use std::sync::mpsc::Receiver;
 
 /// The models folder the tests set.
 const MODELS: &str = r"D:\KeyXtend\models";
@@ -95,10 +97,8 @@ fn stop(rig: &Rig, boot: &Boot) {
     rig.clock()
         .advance(VoiceSettings::from_defaults().unwrap().debounce());
     tap_mic(boot);
-    assert!(
-        rig.speech.wait(WAIT, |runs| runs[0].stops == 1),
-        "the key stops it"
-    );
+    let stopped = |runs: &[RunLog]| runs.last().is_some_and(|r| r.stops == 1);
+    assert!(rig.speech.wait(WAIT, stopped), "the key stops it");
 }
 
 /// A run's end after it wrote `pieces` pieces; a listen-only run writes none.
@@ -127,6 +127,18 @@ fn speak<E: Event + Clone>(rig: &Rig, boot: &mut Boot) -> E {
 fn dictate(rig: &Rig, boot: &mut Boot) -> TextDone {
     start(boot, INSERTS[0].0);
     speak(rig, boot)
+}
+
+/// Clicks Copy on the first view in `views` whose bar shows the text, as the ui does.
+fn copy_bar(bus: &Bus, views: &Receiver<VoiceView>) {
+    let round = loop {
+        let view = views.recv_timeout(WAIT).unwrap();
+        if matches!(view.0.bar, VoiceBar::Text(_)) {
+            break view.0.round;
+        }
+    };
+    let click = VoiceClick::Bar(BarButton::Copy);
+    bus.publish(&VoiceAct { round, click }).unwrap();
 }
 
 #[test]
@@ -187,5 +199,39 @@ fn paste_at_once_pastes_the_text_through_the_clipboard_history_then_puts_the_cli
         |parts: &[ClipPart]| matches!(parts, [ClipPart::Text(t)] if t.expose().starts_with(SAID));
     assert!(said(&writes[0]), "the text, as ours");
     assert_eq!(writes[1], [ClipPart::Text(Redacted::new(KEPT.to_owned()))]);
+    boot.kernel.stop_all();
+}
+
+#[test]
+fn paste_at_once_after_our_own_copy_pastes_and_puts_the_copy_back_hidden() {
+    let rig = rig();
+    rig.shortcuts.set_known(vec![crate::clip::paste()]);
+    let mut boot = rig.load();
+    start(&mut boot, INSERTS[0].0);
+    let bus = boot.kernel.bus();
+    let (_views, views) = hear::<VoiceView>(&bus);
+    let typed: TextDone = speak(&rig, &mut boot);
+    assert!(typed.ok, "{typed:?}");
+    copy_bar(&bus, &views);
+    assert!(rig.writer.wait_tries(1, WAIT), "Copy writes the text");
+    assert!(rig.clip.wait_watching(WAIT));
+    rig.clip.echo(&rig.writer);
+    let paste = toml::Value::String(INSERTS[1].0.into());
+    boot.kernel
+        .set_setting(kx_mod_voice::ID, "insert", paste)
+        .unwrap();
+    let strokes = rig.injector.strokes().len();
+    let pasted: TextPasted = speak(&rig, &mut boot);
+    assert!(pasted.ok, "{pasted:?}");
+    let sent: Vec<ShortcutId> = rig.shortcuts.sent().into_iter().map(|s| s.0).collect();
+    assert_eq!(sent, [crate::clip::paste().id], "one paste");
+    assert_eq!(rig.injector.strokes().len(), strokes, "nothing typed");
+    rig.clock()
+        .advance(ClipSettings::from_defaults().unwrap().paste_gap());
+    assert!(rig.writer.wait_tries(3, WAIT), "the copy goes back");
+    let writes = rig.writer.writes();
+    assert_eq!(writes[2], writes[0], "the copied text again");
+    let hidden = [WriteKind::Marked, WriteKind::Lent, WriteKind::Marked];
+    assert_eq!(rig.writer.kinds(), hidden, "still hidden");
     boot.kernel.stop_all();
 }

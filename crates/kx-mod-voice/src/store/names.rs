@@ -1,5 +1,6 @@
 //! The shelf's folders and blob names: `texts/<id>`, `sounds/<id>-<n>` and
-//! `numbers/{counts,checks,check-langs,scores}`. Ids are plain decimal, so a name reads back to one number only.
+//! `numbers/{counts,checks,check-langs,scores,score-texts}`. Ids are plain decimal, so a name reads back to one
+//! number only.
 
 use kx_module_api::ports::{BlobName, SealedError};
 
@@ -15,8 +16,10 @@ pub(super) const COUNTS: &str = "counts";
 pub(super) const CHECKS: &str = "checks";
 /// The blob of the card checks' languages, beside theirs, which older builds never open (ADR-0052).
 pub(super) const LANGS: &str = "check-langs";
-/// Compare's results' blob.
+/// The blob of Compare's first text's runs, which older builds read.
 pub(super) const SCORES: &str = "scores";
+/// The blob of Compare's other texts' runs, beside the first's, which older builds never open.
+pub(super) const PLACED: &str = "score-texts";
 /// What parts a recording's id from its blob's number.
 const SEP: char = '-';
 

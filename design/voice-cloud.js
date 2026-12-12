@@ -35,11 +35,11 @@ const MARK = {off:['mOff', '', 'out'], key:['mKey', 'key', ''], ready:['mReady',
 const stateMark = id => { const [k, icon, cls] = MARK[S.svc[id].st]; return mark(l[k], icon, cls); };
 const untestedTag = s => s.untested ? '<span class="tag' + A + '"' + D + '>' + l.mUntested + '</span>' : '';
 const cloudReady = id => S.cloud && S.svc[id].st === 'ready';
-// The Cloud side lists the models of switched-on services (a typed id once typed); one needing a key says so. Edge 17:
-// with OpenRouter's keep-nothing switch on, a model with no such host is Unavailable (the sample's typed id has none).
-const cloudOn = r => S.cloud && S.svc[r.cloud].st !== 'off' && (r.id !== 'or-typed' || !!S.typed.model.openrouter);
+// The models of switched-on services show (a typed id once typed); one needing a key says so. Edge 17: with OpenRouter's
+// keep-nothing switch on, a model with no such host is Unavailable (the sample's typed id has none).
+const cloudOn = r => S.cloud && S.svc[r.cloud].st !== 'off' && (!TYPED[r.id] || !!S.typed.model[TYPED[r.id]]);
 const cloudShown = r => cloudReady(r.cloud) && cloudOn(r);
-const cloudLook = r => r.cloud === 'openrouter' && S.svc.openrouter.keep0 ? 'na' : S.svc[r.cloud].st === 'key' ? 'key' : r.st;
+const cloudLook = r => CM[r.id][2] === false && S.svc[r.cloud].keep0 ? 'na' : S.svc[r.cloud].st === 'key' ? 'key' : r.st;
 
 // Picks: edge 21, a cloud pick whose service stops being ready falls back to the language's local default.
 function fallback() {
@@ -61,11 +61,11 @@ function addCloud() {
   if (ENGINE[S.engine]) useEngine(S.engine);
 }
 
-// The bar's cloud mark, the home row's value, the Models page's Local | Cloud chips, a cloud model's row and its bands.
+// The bar's cloud mark, the home row's value, a cloud model's row on the Models page and its bands.
 function cloudChip(kind) {
   const u = inUse();
   if (!u.cloud) return '';
-  const name = byId(u.cloud).name;
+  const name = svcName(byId(u.cloud));
   return '<span class="lc cm" role="img" aria-label="' + t(kind === 'send' ? l.onBarSend : l.onBar, {name}) + '">' + ic('cloud') + '<span>' + name + '</span></span>';
 }
 // The first dictation to a service with a warning (VoiceWarn.qml): the bar widens and the card's warning wraps under its
@@ -89,26 +89,18 @@ function noteBar() {
     vb('gear', 'settings-2', l.gear) + vb('close', 'x', l.close) + '<div class="cna">' + acts + '</div></div>';
 }
 const cloudHome = () => S.cloud ? l.on + ' · ' + cn().svc(SVC.filter(s => S.svc[s.id].st === 'ready').length) : l.off;
-// Local | Cloud (owner, 2026-11-17): the panel's filter chips (PanelChip.qml), the shown one filled and checked.
-const sides = on => chips(l.sides, [['side:local', l.sideLocal], ['side:cloud', l.sideCloud]], on === 'cloud' ? 1 : 0);
 const CMARK = {na:['mNa', 'x', 'out'], key:['mKey', 'key', ''], ready:['ready', 'check', '']};
 function cloudModelRow(r, i) {
   if (!cloudOn(r)) return '';
-  const st = cloudLook(r), svc = mark(byId(r.cloud).name, 'cloud'), [k, icon, cls] = CMARK[st] || CMARK.ready;
+  const st = cloudLook(r), svc = mark(svcName(byId(r.cloud)), 'cloud'), [k, icon, cls] = CMARK[st] || CMARK.ready;
   const right = st === 'use' ? mark(l.inUse, 'check', 'lit') + svc : svc + mark(l[k], icon, cls);
   return tickRow([CK, '1fr', 'auto'], tickBox(i, true) + cell(M[r.id][0], st === 'na' ? l.noKeep : l.cloudModelSub) + '<div class="marks">' + right + '</div>', i);
 }
-function cloudBand() {
-  const on = SVC.some(s => S.svc[s.id].st !== 'off'), say = !S.cloud ? l.masterOff : on ? l.cloudLine : l.noneOn;
-  return '<div class="pn' + A + '">' + ic('cloud') + '<span class="x"' + D + '>' + say + '</span>' + btn('go:cloud', 'settings-2', l.cloud) + '</div>';
-}
-// The Cloud side: its own paged list; Use works only on a model whose service has a key.
-function cloudModels() {
-  const rows = S.models.map((r, i) => r.cloud ? cloudModelRow(r, i) : '').filter(Boolean), r = ticked();
-  return {icon:'audio-lines', title:l.models, sub:l.forLang, top:sides('cloud') + cloudBand(), body:list(rows),
-    foot:gap + btn('use', 'check', l.use, 'enter', !r || !r.cloud || cloudLook(r) !== 'ready')};
-}
-const slowBand = () => '<div class="pn' + A + '">' + ic('cpu') + '<span class="x"' + D + '>' + t(l.slow, {lang:(l.langIn || l.langs)[S.lang]}) + '</span>' + btn('go:cloud', 'cloud', l.cloud) + '</div>';
+// Under All, with cloud services off or none switched on, a band in a row's place says so and leads to Cloud services.
+const svcOn = () => S.cloud && SVC.some(s => S.svc[s.id].st !== 'off');
+const cloudBand = () => row(['auto', '1fr', 'auto'], ic('cloud') + '<span class="x' + A + '"' + D + '>' + (S.cloud ? l.noneOn : l.masterOff) + '</span>' +
+  btn('go:cloud', 'settings-2', l.cloud), '', 'flat band');
+const slowBand = () => '<div class="pn' + A + '">' + ic('cpu') + '<span class="x"' + D + '>' + t(l.slow, {lang:(l.langIn || l.langs)[listLang()]}) + '</span>' + btn('go:cloud', 'cloud', l.cloud) + '</div>';
 
 // The Cloud page: the master switch, then the services, five a page; a ticked row's acts in the footer. Remove key acts on
 // the ticked row whenever its key is sealed, on or off (owner, 2026-11-21). With the master switch off it lists none.
@@ -180,7 +172,7 @@ function svcPage() {
     foot:btn('facts', 'file', l.facts) + btn('rmkey', 'trash-2', l.remove, 'danger', !v.key) + '<span class="x' + A + '"' + D + '>' + l.keySealed + '</span>' + btn('svcoff', 'power', l.swOff)};
 }
 Object.assign(PAGE, {cloud:cloudPage, svccard:cardPage, card:cardPage, cardwarn:cardPage, cardgem:cardPage, cardold:cardPage, svcpage:svcPage, key:svcPage, keybad:svcPage,
-  address:svcPage, model:svcPage, slow:() => PAGE.models(), mcloud:cloudModels, paste:() => PAGE.options()});
+  address:svcPage, model:svcPage, slow:() => PAGE.models(), paste:() => PAGE.options()});
 
 // Navigation: the controls' presets, and Back from a card or a service's page to where it was opened.
 function openCard(id, ask, ret, read) { S.card = {id, ask, read:read || ''}; S.ret = ret; }
@@ -220,21 +212,19 @@ Object.assign(ACT, {
   rmsvc:() => { const v = S.svc[tickedSvc().id]; Object.assign(v, {key:0, test:'', st:v.st === 'off' ? 'off' : 'key'}); fallback(); },
   uselocal:transcribe,
   opensvc:() => { const id = noteSvc(), k = NOTE[S.bar]; if (k === 'key') { openSvc(id); go('svcpage'); } else { openCard(id, ['terms','off'].includes(k), 'cloud'); go('svccard'); } },
-  side:x => go(x === 'cloud' ? 'mcloud' : S.weak ? 'slow' : 'models'),
   aim:x => { S.aim = S.aim === x ? '' : x; }, keep0:() => { const v = S.svc[S.cur]; v.keep0 = !v.keep0; fallback(); }, link:() => {}});
 
 // The controls on top, in English as on the other mock-ups, and what each new state shows.
 CTL.cloud = [['cloud','Cloud page'],['card','Card: Groq'],['cardwarn','Card: ElevenLabs'],['cardgem','Card: Gemini'],['cardold','Card: old facts'],['key','Key works'],
-  ['keybad','Key refused'],['address','Custom address'],['model','Other model'],['mcloud','Models: Cloud'],['slow','Models, slow PC'],['paste','Options: Paste']];
+  ['keybad','Key refused'],['address','Custom address'],['model','Other model'],['slow','Models, slow PC'],['paste','Options: Paste']];
 CTL.engine = [['local','Local model'],['cloud','Groq (cloud)'],['elevenlabs','ElevenLabs, first dictation']];
 CTL.notes = [['nkey','Key'],['nterms','New terms'],['naccount','Account step'],['nallow','Allowance used'],['noff','Service off']];
 SAY.home += ' Part 2 adds Cloud services as the second row, so Options moves to page 2.';
 SAY.options += ' Part 2: Insert the text, Type it or Paste at once, as two filter chips (page 3).';
-SAY.models += ' Part 2: Local | Cloud at the top, as the clipboard panel’s filter chips; this Local side lists only the models on this PC.';
 Object.assign(SAY, {
   preparing:'<strong>Preparing.</strong> No bar yet: from the Dictation click until the microphone is truly open, only the Dictation key glows amber, as a studio’s amber stand-by light comes before the red on-air light. Narrator hears “{name}”. Click the amber key to cancel with nothing sent; otherwise the bar opens straight in the red Listening state. Click the Dictation key, or Listen again, to start it.',
   cloudbar:' <strong>Cloud mark:</strong> a cloud and the service’s name beside the language, so you always know where the voice goes; nothing leaves before Stop. At the first dictation to a service with a warning (ElevenLabs, Gemini), the bar widens and the card’s warning wraps under its row in the warning ink, holding nothing back; pick “ElevenLabs, first dictation” above to see it.',
-  cloud:' <strong>Cloud services.</strong> The master switch, then the services five a page, Groq first; tick one, then act in the footer (the clipboard panel’s pattern). Marks: Off, Needs a key, Ready (a key set but not yet tested is Ready); the Untested tag beside a name marks a row no real key has checked, which is every row until the owner’s hands-on check. Only the offered rows show: OpenAI, Mistral, Together and DeepInfra stay hidden. The sample user already switched on Groq, Lemonfox and OpenRouter; in the product the switch starts off.',
+  cloud:' <strong>Cloud services.</strong> The master switch, then the services five a page, Groq first; tick one, then act in the footer (the clipboard panel’s pattern). Marks: Off, Needs a key, Ready (a key set but not yet tested is Ready); the Untested tag beside a name marks a row no real key has checked, which is every row until the owner’s hands-on check. P13.5 removed Lemonfox and the hidden OpenAI, Mistral, Together and DeepInfra. The sample user already switched on Groq and OpenRouter; in the product the switch starts off.',
   card:' <strong>Service card, before switching on.</strong> Fixed rows, as an app store’s privacy label: where the voice goes, training, what is kept, the free allowance, light and heavy use, the least billed or the terms of use when the service sets them, the date read and a link to the service’s page.',
   cardwarn:' <strong>Card with a warning.</strong> ElevenLabs trains on the voice by default, so a band in the warning colours (Windows 11 InfoBar) names the switch in its profile menu that stops it.',
   cardgem:' <strong>Gemini’s card.</strong> While the user stays on the free allowance, Google uses the voice to improve its products and human reviewers may read it, so the band warns; in the EEA, Switzerland and the UK its terms allow only paid use, from age 18.',
@@ -244,10 +234,9 @@ Object.assign(SAY, {
   keybad:' <strong>Key refused.</strong> Test answered no, in the warning colours; Paste a new key, then Test again.',
   address:' <strong>Address line.</strong> The Custom row’s address taking the letters: ring, caret and accent line (WinUI’s focused TextBox). It must be an HTTPS host name; a plain http:// or an IP address is refused, with the reason. The address, model and key lines share one page, in that order, each with its own Paste.',
   model:' <strong>Model line.</strong> OpenRouter’s Other model taking a model id. With its keep-nothing switch on, a model with no such host is Unavailable, with the reason, here and on the Models page; switch it off and the model is Ready.',
-  svcpage:' <strong>Key and model.</strong> The key line, Test, the model line and where to make a key; Custom also has its address line, which must be https. Lemonfox, AssemblyAI and Custom have no test call, so the first dictation tests the key.',
-  slow:' <strong>Models on a weak PC.</strong> The Local side: the default is Not for this PC, so the band says local models will be very slow here and leads to Cloud services.',
+  svcpage:' <strong>Key and model.</strong> The key line, Test, the model line and where to make a key; Custom also has its address line, which must be https. AssemblyAI and Custom have no test call, so the first dictation tests the key.',
+  slow:' <strong>Models on a weak PC.</strong> Under This PC: the default is Not for this PC, so the band says local models will be very slow here and leads to Cloud services.',
   paste:' <strong>Insert the text: Paste at once.</strong> Two filter chips, Type it the default; while Paste is chosen, its one-line hint takes the row below.',
-  mcloud:' <strong>Models, Cloud side.</strong> Its own list, five a page: only the models of the services you switched on, each with the cloud mark and its service; one still needing a key says so and Use stays dimmed. The band leads to Cloud services.',
   nkey:'<strong>Cloud note: the key.</strong> Try again, Use the local model, and Open service, which opens the service’s key page in one click; the buttons sit under the line, as the Windows 11 InfoBar’s under a long message.',
   nterms:'<strong>Cloud note: new terms.</strong> Nothing is sent until the terms are confirmed again; Open service opens the card, ready to confirm.',
   naccount:'<strong>Cloud note: a step on the service’s site.</strong> Open service opens the card, with the link to the service’s page.',

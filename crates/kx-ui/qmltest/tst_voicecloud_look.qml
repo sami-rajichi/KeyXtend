@@ -1,7 +1,6 @@
 // The cloud pages as the approved mock-up draws them (design/voice-cloud.css): Remove key in the footer in the danger
-// look, the switch band's hover tint, Untested as an outlined tag beside a service's name, Key works as a lit mark, a
-// refused answer or line as a warning band, a used allowance, too many requests and a strange reply too, and Models'
-// side chips in their places in Arabic too (ADR-0020).
+// look, the switch band's hover tint, Untested as an outlined tag beside a service's name, Key works as a lit mark, and
+// a refused answer or line as a warning band, a used allowance, too many requests and a strange reply too.
 import QtQuick
 import QtTest
 import "../qml"
@@ -118,18 +117,6 @@ Item {
             const check = box.view.sheet.check;
             verify(check.warns && !check.works, "the hub says it warns");
             compare(bands(box), [check.text], "its band");
-            box.visible = false;
-        }
-
-        function test_the_side_chips_keep_their_places_in_every_language_data() {
-            return langs_data();
-        }
-        function test_the_side_chips_keep_their_places_in_every_language(d) {
-            const box = make("modelsCloud", d.t);
-            const [local, cloud] = [at(one(box, "voice.side-local")), at(one(box, "voice.side-cloud"))];
-            verify(local.x < cloud.x, "Local, then Cloud");
-            const caption = Kit.only(Kit.texts(box.contentItem, box.view.sheet.sides.name));
-            verify(at(caption).x < local.x, "the caption first");
             box.visible = false;
         }
     }

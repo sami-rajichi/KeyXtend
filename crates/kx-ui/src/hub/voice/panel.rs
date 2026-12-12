@@ -6,10 +6,8 @@ use super::acts::CONFIRM;
 use super::card::{self, FactView, Read};
 use super::cloud::{self, Lead, ServiceView, Switch};
 use super::parts::{Button, Hint, Lang, Tone, Top, word};
-use super::service;
-use super::{device, lists, options, sheets};
+use super::{device, lists, options, service, sheets, summary};
 use crate::I18n;
-use crate::i18n::Said;
 use crate::i18n::clean;
 use crate::i18n::keys::vars::{DATE, DEVICE, LANG, READY};
 use crate::i18n::keys::{
@@ -18,6 +16,7 @@ use crate::i18n::keys::{
     VOICE_NEVER, VOICE_NO, VOICE_NO_MODEL, VOICE_OFF, VOICE_TEXTS, VOICE_TITLE, VOICE_YES,
     WINDOW_VOICE_PANEL, voice_tab_id,
 };
+use crate::i18n::{Said, SetText};
 use kx_module_api::ports::{
     DeviceLabel, DeviceName, PanelButton, VoiceHome, VoicePanel, VoiceSheet, VoiceTab,
 };
@@ -66,7 +65,7 @@ pub(super) enum Sheet {
         rows: Vec<sheets::ModelView>,
         untested: Option<String>,
         slow: Option<Lead>,
-        sides: sheets::Sides,
+        find: Box<sheets::find::FindView>,
         band: Option<Lead>,
         room: Option<sheets::Room>,
     },
@@ -75,9 +74,14 @@ pub(super) enum Sheet {
     },
     Ready {
         intro: String,
+        // The set texts by their kind titles, named `list`; `pick` is the place of `text`, shown in full.
+        texts: Vec<Button>,
+        list: String,
+        pick: Option<u8>,
         text: Option<String>,
-        line: String,
-        recording: Option<String>,
+        // The download line, a band over the page like `send`.
+        fetch: Option<String>,
+        find: Option<Box<sheets::find::FindView>>,
         picks: Vec<cloud::PickView>,
         send: Option<String>,
     },
@@ -87,6 +91,13 @@ pub(super) enum Sheet {
     Results {
         head: Vec<String>,
         rows: Vec<lists::ResultView>,
+    },
+    // `under` heads each row's line, the texts it read; `empty` shows in place of the rows.
+    Summary {
+        head: Vec<String>,
+        under: String,
+        rows: Vec<summary::SummaryView>,
+        empty: Option<String>,
     },
     History {
         rows: Vec<lists::HistoryView>,
@@ -154,8 +165,8 @@ impl Page {
 pub(super) struct Cx<'a> {
     pub(super) t: &'a I18n,
     pub(super) panel: &'a VoicePanel,
-    /// Compare's set text in the language in front, if it has one.
-    pub(super) read: Option<&'a str>,
+    /// Compare's set texts in the list's language, if it shows them.
+    pub(super) reads: &'a [SetText],
 }
 
 impl Cx<'_> {
@@ -175,12 +186,12 @@ impl Cx<'_> {
         vec![yes, Button::new(CONFIRM, "", 0, self.t.text(VOICE_NO))]
     }
 
-    /// The language in front as the panel's sentences name it.
+    /// The list's language as the panel's sentences name it.
     pub(super) fn lang(&self) -> String {
         self.t.voice_lang(&self.panel.lang)
     }
 
-    /// A page's line naming the language in front.
+    /// A page's line naming the list's language.
     pub(super) fn for_lang(&self) -> String {
         self.t.voice_with(VOICE_FOR_LANG, &[(LANG, self.lang())])
     }
@@ -204,9 +215,9 @@ impl Cx<'_> {
     }
 }
 
-/// `panel` with every text in `t`; `read` is Compare's set text in the language in front, if it has one.
-pub(super) fn of(panel: &VoicePanel, t: &I18n, read: Option<&str>) -> Panel {
-    let cx = Cx { t, panel, read };
+/// `panel` with every text in `t`; `reads` are Compare's set texts in the list's language, if it shows them.
+pub(super) fn of(panel: &VoicePanel, t: &I18n, reads: &[SetText]) -> Panel {
+    let cx = Cx { t, panel, reads };
     let page = match &panel.sheet {
         VoiceSheet::Home(h) => home(&cx, h),
         VoiceSheet::Models(m) => sheets::models(&cx, m),

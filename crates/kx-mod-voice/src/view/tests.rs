@@ -1,6 +1,6 @@
-//! The panel's view (plan task 19): pages hold `page_rows` rows, 5 by default, and turn within the list; the home list
-//! names the model, the device, the last Compare and the counts; Try again acts as the flow allows; History names a
-//! cloud text's model and service, as the run's table names them.
+//! The panel's view: pages hold `page_rows` rows, 5 by default, and turn within the list; the home list names the
+//! model, the device, the last Compare and the counts; Try again acts as the flow allows; History names a cloud text's
+//! model and service, as the run's table names them.
 
 use kx_module_api::ports::{
     DeviceLabel, DeviceName, Pages, PanelButton, ServiceName, VoiceClick, VoiceHome, VoiceSheet,
@@ -12,9 +12,11 @@ use kx_module_api::{Redacted, Zeroizing};
 use super::{service_of, shown_name};
 use crate::cloud::pick_text;
 use crate::counts::Board;
-use crate::panel::rig::{ROWS, Rig, cpu, row};
+use crate::panel::rig::{ROWS, Rig, cpu};
 use crate::services::tests::shipped::{first, model, pick};
 use crate::services::tests::{ROUTER, with_rows};
+
+mod models;
 
 /// The rig on `tab`.
 fn on(tab: VoiceTab) -> Rig {
@@ -27,7 +29,11 @@ fn on(tab: VoiceTab) -> Rig {
 fn a_page_holds_five_rows_and_turns_within_the_list() {
     let mut rig = on(VoiceTab::Models);
     let view = rig.view().unwrap();
-    assert_eq!(view.pages, Pages { at: 0, count: 2 }, "ten English models");
+    assert_eq!(
+        view.pages,
+        Pages { at: 0, count: 3 },
+        "eleven English models"
+    );
     let VoiceSheet::Models(sheet) = view.sheet else {
         panic!("not Models");
     };
@@ -37,11 +43,11 @@ fn a_page_holds_five_rows_and_turns_within_the_list() {
     }
     assert_eq!(
         rig.view().unwrap().pages,
-        Pages { at: 1, count: 2 },
+        Pages { at: 2, count: 3 },
         "the last page holds"
     );
     rig.click(&VoiceClick::Page { back: true });
-    assert_eq!(rig.view().unwrap().pages.at, 0);
+    assert_eq!(rig.view().unwrap().pages.at, 1);
 }
 
 #[test]
@@ -73,19 +79,20 @@ fn a_row_on_another_page_ticks_what_that_page_shows() {
 fn zero_rows_from_the_ui_count_as_one() {
     let mut rig = on(VoiceTab::Models);
     rig.click(&VoiceClick::Rows(0));
-    assert_eq!(rig.view().unwrap().pages.count, 10);
+    assert_eq!(rig.view().unwrap().pages.count, 11);
 }
 
 #[test]
 fn the_home_list_names_the_model_the_device_compare_and_the_counts() {
-    let parakeet = row("parakeet-v3-q8");
+    let default = crate::models::table().unwrap().default_for("en").unwrap();
     let mut rig = Rig::foldered();
-    rig.holds(&[parakeet]);
+    rig.holds(&[default]);
     rig.texts(3);
     rig.settings.sounds = false;
     let day = rig.with(|_, f| f.now.date);
     assert!(rig.scores.put(Board {
         lang: "en".into(),
+        text: 0,
         day,
         auto: true,
         card: None,
@@ -95,7 +102,7 @@ fn the_home_list_names_the_model_the_device_compare_and_the_counts() {
         panic!("not Home");
     };
     let want = VoiceHome {
-        model: Some(kx_module_api::Redacted::new(parakeet.name.clone())),
+        model: Some(kx_module_api::Redacted::new(default.name.clone())),
         device: DeviceLabel::Auto(DeviceName::Cpu),
         compared: Some(day),
         history: 3,

@@ -80,4 +80,11 @@ TestCase {
     function acts(box) {
         return box.voice.calls;
     }
+    // Shows the keyboard window `win` with its top at Qt `top`, the real pointer passing through it.
+    function showKeyboard(win, top) {
+        Pointer.through([win]);
+        win.at = Qt.point(0, top);
+        win.visible = true;
+        verify(waitForPolish(win), "laid out");
+    }
 }

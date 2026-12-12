@@ -94,11 +94,11 @@ Versions are pre-1.0 until the Windows feature set is complete.
 | G19 Selection helper | A selection in Notepad and Chrome is noticed without copying it (core). On the product, the selection strip shows without taking focus in Notepad, Chrome, Windows Terminal and the console: Copy, Cut and Paste work, a page shows no Cut, a terminal takes keys that never stop its program, a caret shows Paste, and Translate asks once; its real open is in the owner's manual check |
 | G20 Clipboard (core) | Every copy is seen; copies marked "exclude from history" are skipped; one click pastes an older entry into Notepad and Word |
 | G21 Password fields (core) | Focus in a password box is flagged in Chrome and in a Win32 password field; normal fields are not flagged |
-| G22 Voice | The mic records in a separate worker process (core); the voice bar never takes focus. The transcribe.cpp models (Parakeet v3 for EN and FR, Cohere Transcribe Arabic for AR) transcribe each language's check clip; its speed is recorded normally and in weak mode |
+| G22 Voice | The mic records in a separate worker process (core); the voice bar never takes focus. Each language's default model in the models table transcribes its check clip through transcribe.cpp; its speed is recorded normally and in weak mode |
 | G23 Quick-fill | Quick-fill's Both types a test user, a Tab and the password into a login page from the no-focus keyboard; nothing reaches the clipboard and no Enter is sent |
 | G24 Snip | The capture overlay covers every window; a region is picked by click, move, click; the image matches the region at 125 % |
 | G25 Language and shortcuts (core) | The language key also switches the target app's input language; the shortcuts layer's Copy, Paste, Undo, Copy all and Switch app, Win+V and the Power key's dialog (always cancelled) work from the keyboard |
-| G26 Other languages (core, GitHub Windows) | German, Russian, Hebrew and Persian labels match their layouts and their text arrives intact. The Japanese IME part (key presses produce 日本) moved to F16 |
+| G26 Other languages (core, GitHub Windows) | German, Russian, Hebrew and Persian labels match their layouts and their text arrives intact. The Japanese IME part (key presses produce 日本) moved to F16. Out of CI since 2026-12-12: the owner tests English, French and Arabic only, and the gate's code stays in `kx-gates` |
 | G27 Word prediction (P7) | With learning paused, each case in `kx-gates-p7.toml` `[g27]` (one per language: EN, FR and AR) is typed by the product's keys in the test window and its first chip picked; the box then holds the typed text less the prefix, the word and its script's gap. Edge 6: after a click moves the caret with the mouse module off, a pick types nothing |
 
 **Decision rule:** ADR-0011. **Kept:** `cargo xtask dev-cert`, `dev-install` and `check-uiaccess`, and the spike code (ADR-0014). **Deleted:** screenshots, logs, scratch scripts and virtual PCs. The owner decides when the test certificate and the Program Files test install go.
@@ -260,9 +260,10 @@ Versions are pre-1.0 until the Windows feature set is complete.
 - The quick settings strip (theme, light or dark, size), shown only when asked: out (owner, 2026-11-28). "Reset size" and the bubble corner in Settings.
 - UI translations in EN/FR/AR; the settings window's Arabic text reads right to left in place (ADR-0020).
 
-## Phase 13.5 — Voice typing models
+## Phase 13.5 — Voice typing models — v0.9.5
 
 - New and replaced dictation models for P11's voice typing, plus one more change the owner names in its session; notes in `docs/items/P13.5.md`.
+- Decided on 2026-12-10 ([design](superpowers/specs/2026-12-10-voice-models-design.md), [plan](superpowers/plans/2026-12-10-phase-13.5-voice-models.md)): engine 0.6.0, new local and cloud models, five services dropped, and a search line with provider chips on the Models page and Compare.
 - Every model passes `kx-licence-check`, and only models the owner can test by hand ship.
 
 ## Phase 15+ — macOS, then Linux

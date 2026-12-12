@@ -4,7 +4,7 @@ Decided with the owner on 2026-11-09 and 2026-11-10, from two research rounds re
 
 ## As built (2026-11-20)
 
-- **Offered rows:** Groq, Lemonfox, Custom, OpenRouter, ElevenLabs, Gemini and AssemblyAI. OpenAI, Mistral, Together and DeepInfra are built and tested but hidden (`offered = false`), since the owner cannot test them by hand (ADR-0050).
+- **Offered rows:** Groq, Lemonfox, Custom, OpenRouter, ElevenLabs, Gemini and AssemblyAI. OpenAI, Mistral, Together and DeepInfra are built and tested but hidden (`offered = false`), since the owner cannot test them by hand (ADR-0050). P13.5 removed Lemonfox and the four hidden rows ([design](2026-12-10-voice-models-design.md), ADR-0072).
 - **Dropped:** OVHcloud (owner, 2026-11-17) and Azure, classic and MAI (owner, 2026-11-19). MAI-Transcribe-2 is reached through OpenRouter.
 - **Four request shapes, not six** (ADR-0050, ADR-0051): the upload form (OpenRouter and DeepInfra took it too), ElevenLabs' form, Gemini's single JSON request, and AssemblyAI Sync. AssemblyAI's classic upload-and-poll API stays a non-goal.
 - **Facts:** the rows carry the facts read on 2026-11-17 (AssemblyAI's on 2026-11-19), in `crates/kx-mod-voice/services.toml` and `services-own.toml`. The table below stays as the design day's record.

@@ -85,8 +85,6 @@ pub(super) struct RawRow {
     card_mb: u32,
     /// It can write while hearing.
     live: bool,
-    /// It may head an order.
-    lead: bool,
     /// Each keyboard language and the model's own code for it.
     langs: BTreeMap<String, String>,
 }
@@ -124,8 +122,6 @@ pub struct Row {
     pub card_mb: u32,
     /// It can write while hearing (recorded, unused).
     pub live: bool,
-    /// It may head an order; false keeps it from ever being a default.
-    pub lead: bool,
     /// Each keyboard language (ISO 639) and the model's own code for it.
     pub langs: BTreeMap<String, String>,
 }
@@ -153,7 +149,6 @@ impl Row {
             cpu_mb: raw.cpu_mb,
             card_mb: raw.card_mb,
             live: raw.live,
-            lead: raw.lead,
             langs: raw.langs,
         })
     }

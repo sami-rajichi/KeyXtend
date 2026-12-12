@@ -1,6 +1,6 @@
 //! The cloud models a language may pick (design "Choosing"): each switched-on service's listed models that know it,
-//! then its typed Other id, why one cannot be used now, and the pick waiting for a service Off. The Models page's Cloud
-//! side and Compare list them.
+//! then its typed Other id, why one cannot be used now, and the pick waiting for a service Off. The Models page's All
+//! and service chips and Compare list them.
 
 use kx_module_api::ports::Unavailable;
 
@@ -115,7 +115,7 @@ impl<'a> Cloud<'a> {
 
     /// Why `service`'s `model` cannot be used now: a model every host of which keeps the voice, listed or typed by its
     /// id, while the row's keep-nothing switch is on (edge 17). Another typed id still sends the keep-nothing field,
-    /// and with no host that keeps nothing its refusal reads as Strange until task 24 captures the real reply.
+    /// and with no host that keeps nothing its refusal reads as Strange until the service's real reply is known.
     #[must_use]
     pub fn unavailable(
         &self,

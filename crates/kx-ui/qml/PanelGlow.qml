@@ -16,11 +16,14 @@ Glow {
     // The share of its size the panel takes, as the hub works it out for the room beside the keyboard.
     property real fit: 1
     // Where a `w` by `h` panel goes in Qt units, with its fit (`spot(w, h)` gives `{x, y, fit}` or null), as the Voice
-    // panel opens by the bar; null opens it beside the keyboard.
+    // panel opens by the bar's room; null opens it beside the keyboard.
     property var spot: null
     // A note came or went, or the display scale changed, so the next settle takes the hub's fit as it comes.
     property bool renew: false
     readonly property bool noted: !!view.note
+
+    // The pane took the hub's spot.
+    signal placed
 
     lk: win.lk
     res: win.res
@@ -42,6 +45,7 @@ Glow {
             p = fits(w * fit, h * fit) || p;
         pane.x = p.x;
         pane.y = p.y;
+        placed();
     }
     // Where a `w` by `h` panel goes, with its fit: where `spot` puts it, else beside the keyboard.
     function fits(w, h) {

@@ -1,28 +1,30 @@
-//! The orders: each language's default, Nemotron never first, the general order for a language without a list, a
-//! language no model knows, and the picks with their fallback to the default (plan edge cases 18 and 19).
+//! The orders: each language's default, the owner's defaults heading the 2026-11-14 ranking, the general order for a
+//! language without a list, a language no model knows, and the picks with their fallback to the default (plan edge
+//! cases 18 and 19).
 
 use super::*;
 use kx_module_api::ports::Date;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// The owner's default from Compare over the set texts (2026-12-12).
+const NANO: &str = "cohere-2-nano-q8";
+/// French's default, kept after Nano failed the owner's French check (2026-12-12), and the general order's second.
+const PARAKEET: &str = "parakeet-v3-q8";
 
 /// The ids of `ranked`'s rows, in order.
 fn ids<'a>(ranked: &Ranked<'a>) -> Vec<&'a str> {
     ranked.rows.iter().map(|r| r.id.as_str()).collect()
 }
 
-/// The day the orders were tested.
+/// The day of the ranking the orders keep below their head.
 fn tested() -> Date {
     Date::new(2026, 11, 14).unwrap()
 }
 
 #[test]
-fn the_defaults_are_parakeet_for_english_and_french_and_cohere_arabic_for_arabic() {
+fn the_defaults_are_nano_for_english_and_arabic_and_parakeet_for_french() {
     let t = shipped();
-    for (lang, id) in [
-        ("en", "parakeet-v3-q8"),
-        ("fr", "parakeet-v3-q8"),
-        ("ar", "cohere-arabic-q8"),
-    ] {
+    for (lang, id) in [("en", NANO), ("fr", PARAKEET), ("ar", NANO)] {
         let ranked = t.order(lang);
         assert_eq!(ranked.first().map(|r| r.id.as_str()), Some(id), "{lang}");
         assert_eq!(
@@ -32,6 +34,25 @@ fn the_defaults_are_parakeet_for_english_and_french_and_cohere_arabic_for_arabic
         );
         assert!(!ranked.untested, "{lang} has its own tested list");
         assert_eq!(ranked.tested, tested(), "{lang}");
+    }
+}
+
+#[test]
+fn nano_leads_every_language_it_knows_but_french_and_parakeet_leads_french_and_the_rest() {
+    let t = shipped();
+    let nano = row(NANO);
+    assert_eq!(nano.langs.len(), 14);
+    for lang in nano.langs.keys().filter(|l| *l != "fr") {
+        assert_eq!(
+            t.default_for(lang).map(|r| r.id.as_str()),
+            Some(NANO),
+            "{lang}"
+        );
+    }
+    for lang in ["fr", "ru", "uk", "bg"] {
+        assert_eq!(nano.code(lang).is_some(), lang == "fr", "{lang}");
+        let first = t.default_for(lang).map(|r| r.id.as_str());
+        assert_eq!(first, Some(PARAKEET), "{lang}");
     }
 }
 
@@ -53,28 +74,50 @@ fn each_tested_order_lists_exactly_the_rows_that_know_its_language() {
     assert_eq!(
         t.order("ar").rows.len(),
         8,
-        "Parakeet and Canary know no Arabic"
+        "Parakeet, Canary and Nemotron know no Arabic"
     );
-    assert_eq!(t.order("fr").rows.len(), 9, "Cohere Arabic knows no French");
+    assert_eq!(t.order("fr").rows.len(), 11, "every row knows French");
 }
 
 #[test]
-fn nemotron_is_never_first_and_is_the_only_row_that_never_leads() {
+fn nano_leads_but_in_french_and_the_rest_keep_their_2026_11_14_order() {
+    let t = shipped();
+    let (cohere, nano, nemotron) = ("cohere-2-q8", NANO, "nemotron-unified-0.6b-q8");
+    let (small, turbo, large) = (
+        "whisper-small-q5km",
+        "whisper-turbo-q5km",
+        "whisper-large-v3-q5km",
+    );
+    let (parakeet, canary) = (PARAKEET, "canary-v2-q8");
+    let (qwen, qwen_big, rumble) = ("qwen3-0.6b-q8", "qwen3-1.7b-q8", "rumble-2-flash-q8");
+    let en = [
+        nano, parakeet, small, cohere, turbo, large, qwen_big, canary, qwen, rumble, nemotron,
+    ];
+    let fr = [
+        parakeet, cohere, nano, turbo, canary, large, qwen, rumble, qwen_big, small, nemotron,
+    ];
+    let ar = [nano, cohere, large, turbo, qwen_big, small, qwen, rumble];
+    let general = [
+        nano, parakeet, cohere, turbo, canary, large, qwen_big, small, qwen, rumble, nemotron,
+    ];
+    assert_eq!(ids(&t.order("en")), en);
+    assert_eq!(ids(&t.order("fr")), fr);
+    assert_eq!(ids(&t.order("ar")), ar);
+    assert_eq!(ids(&t.general()), general);
+    let once: BTreeSet<&str> = general.into_iter().collect();
+    let every: BTreeSet<&str> = t.rows().iter().map(|r| r.id.as_str()).collect();
+    assert_eq!(once, every, "the general order names every row once");
+}
+
+#[test]
+fn every_language_a_model_knows_has_a_default_that_knows_it() {
     let t = shipped();
     let langs = t.langs();
     assert!(langs.len() > 100, "{}", langs.len());
     for lang in langs {
         let first = t.order(lang).first().unwrap();
-        assert_ne!(first.id, "nemotron-0.6b-q8", "{lang}");
-        assert!(first.lead, "{lang}");
+        assert!(first.code(lang).is_some(), "{lang}");
     }
-    let followers: Vec<&str> = t
-        .rows()
-        .iter()
-        .filter(|r| !r.lead)
-        .map(|r| r.id.as_str())
-        .collect();
-    assert_eq!(followers, ["nemotron-0.6b-q8"]);
 }
 
 #[test]
@@ -94,10 +137,7 @@ fn a_language_without_a_list_takes_the_general_order_of_the_models_that_know_it(
         let knowing = t.rows().iter().filter(|r| r.code(lang).is_some()).count();
         assert_eq!(ranked.rows.len(), knowing, "{lang}");
     }
-    assert_eq!(
-        ids(&t.order("de"))[..3],
-        ["parakeet-v3-q8", "cohere-q8", "whisper-turbo-q5km"]
-    );
+    assert_eq!(ids(&t.order("de"))[..3], [NANO, PARAKEET, "cohere-2-q8"]);
     assert_eq!(
         ids(&t.order("haw")),
         [
@@ -112,7 +152,8 @@ fn a_language_without_a_list_takes_the_general_order_of_the_models_that_know_it(
             "whisper-turbo-q5km",
             "whisper-large-v3-q5km",
             "qwen3-1.7b-q8",
-            "qwen3-0.6b-q8"
+            "qwen3-0.6b-q8",
+            "rumble-2-flash-q8"
         ]
     );
 }
@@ -139,19 +180,19 @@ fn a_pick_names_its_row_or_file_and_anything_else_takes_the_default() {
     let used = |lang: &str| t.used(lang, &picks);
     assert!(matches!(used("fr"), Some(Pick::Row(r)) if r.id == "canary-v2-q8"));
     assert!(
-        matches!(used("ar"), Some(Pick::Row(r)) if r.id == "cohere-arabic-q8"),
+        matches!(used("ar"), Some(Pick::Row(r)) if r.id == NANO),
         "a row that knows no Arabic"
     );
     assert!(
-        matches!(used("en"), Some(Pick::Row(r)) if r.id == "parakeet-v3-q8"),
+        matches!(used("en"), Some(Pick::Row(r)) if r.id == NANO),
         "a row no longer in the table"
     );
     assert!(matches!(used("de"), Some(Pick::File("my-model.gguf"))));
     assert!(
-        matches!(used("es"), Some(Pick::Row(r)) if r.id == "parakeet-v3-q8"),
+        matches!(used("es"), Some(Pick::Row(r)) if r.id == NANO),
         "no pick"
     );
-    assert!(t.pick("fr", "parakeet-v3-q8").is_some() && t.pick("fr", "cohere-arabic-q8").is_none());
+    assert!(t.pick("ar", "cohere-2-q8").is_some() && t.pick("ar", "canary-v2-q8").is_none());
     for bad in [
         "",
         "x.exe",

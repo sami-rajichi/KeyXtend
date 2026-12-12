@@ -3,7 +3,7 @@
 
 ## Dans l’ordre : la page Services cloud et ses boutons, la fiche d’un service, ses informations par groupe et identifiant
 ## (remplies avec les chiffres de la table des services), les montants, la page de la clé, la barre et ses notes,
-## l’avertissement de Comparer, puis le côté Cloud de la page Modèles. $https est le début de toute adresse saisie.
+## l’avertissement de Comparer, puis le bandeau cloud de la page Modèles. $https est le début de toute adresse saisie.
 ## Chaque avertissement a sa marque courte sur la ligne du service : warn-mark-, puis l’identifiant de l’information.
 cloud =
     .sub = Votre propre clé · rien ne part avant l’arrêt
@@ -52,9 +52,6 @@ cloud =
     .fact-where-host = Dépend de l’hébergeur qui sert le modèle
     .fact-trains-never = Non utilisée pour l’entraînement
     .fact-trains-unknown = Inconnu ; cela dépend du service
-    .fact-trains-opt-in = Seulement si vous l’acceptez
-    .fact-trains-switch = Non précisé ; ce réglage du compte l’arrête : { $switch }
-    .fact-trains-unstated = Non précisé sur ses pages
     .fact-trains-host = Dépend de l’hébergeur qui sert le modèle
     .fact-trains-default = Utilisée pour l’entraînement par défaut
     .fact-trains-free-allowance = Utilisée pour l’entraînement tant que vous utilisez { -cloud-free-use }
@@ -64,10 +61,6 @@ cloud =
     } pour contrôle ; ce réglage du compte l’empêche : { $switch }
     .fact-keeps-unknown = Inconnu ; cela dépend du service
     .fact-keeps-none = Rien
-    .fact-keeps-on-request = Non précisé ; ne rien garder n’est possible que sur demande
-    .fact-keeps-stored = Vos requêtes, par défaut ; ce réglage du compte l’arrête : { $switch }
-    .fact-keeps-deleted = Rien : tout est supprimé juste après le traitement
-    .fact-keeps-memory = Rien : gardé en mémoire le temps du traitement seulement
     .fact-keeps-host = Dépend de l’hébergeur ; un réglage, activé d’emblée, n’envoie qu’aux hébergeurs qui ne gardent rien
     .fact-keeps-history = Votre historique, par défaut ; ne rien garder est réservé aux offres Enterprise
     .fact-keeps-paid-limited = Au { -cloud-paid-tier } : vos requêtes, pendant un temps limité pour détecter les abus
@@ -80,9 +73,6 @@ cloud =
        *[other] { $per_min } requêtes
     } par minute
     .fact-free-unknown = Inconnu ; cela dépend du service
-    .fact-free-none = Aucun
-    .fact-free-first-buy = Aucun ; premier achat d’au moins { $least }
-    .fact-free-first-month = Le premier mois
     .fact-free-small = Un petit quota pour les nouveaux comptes
     .fact-free-minutes-month = Environ { $minutes } { $minutes-form ->
         [one] minute
@@ -93,8 +83,7 @@ cloud =
     .fact-price-free-or = Gratuit dans la limite du quota gratuit, sinon de { $low } à { $high } selon le modèle
     .fact-price-unknown = Inconnu ; cela dépend du service
     .fact-price-plain = { $price }
-    .fact-price-paid-plain = { $price } au { -cloud-paid-tier }
-    .fact-price-range = De { $low } à { $high } selon le modèle
+    .fact-price-paid-range = De { $low } à { $high } selon le modèle au { -cloud-paid-tier }
     .fact-price-range-fee = De { $low } à { $high } selon le modèle, plus { $fee } % de frais sur le crédit
     .fact-warn-trains = { -cloud-trains } Pour arrêter cela, désactivez ce réglage : { $switch }
     .fact-warn-trains-profile = { -cloud-trains } Pour arrêter cela, désactivez ce réglage dans le menu de votre profil : { $switch }
@@ -170,11 +159,7 @@ cloud =
     .note-fault = La partie cloud s’est arrêtée après une erreur. Réessayez.
     .note-keep-nothing = Aucun hébergeur ne s’engage à ne rien garder.
     .model = Dans le cloud, avec votre clé
-    .sides = Où le modèle s’exécute
-    .side-local = Sur ce PC
-    .side-cloud = Dans le cloud
     .band-none-on = Aucun service cloud n’est encore activé.
-    .band-listed = Modèles des services que vous avez activés ; rien ne part avant l’arrêt.
 
 # La première phrase de chaque avertissement d’entraînement, le commun comme celui propre à un service.
 -cloud-trains = Entraîne ses modèles sur votre voix par défaut.

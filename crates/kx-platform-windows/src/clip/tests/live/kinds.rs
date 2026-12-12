@@ -188,3 +188,43 @@ fn a_lent_write_carries_the_presence_markers_so_an_unmarked_read_refuses_it() {
     let lent = WinClipboard::new().unmarked_text(WAIT, TEXT.len());
     assert_eq!(lent, Err(ClipError::Marked), "never read back");
 }
+
+#[test]
+#[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
+fn a_marked_copy_with_another_runs_token_is_marked_not_ours() {
+    let _real = hold();
+    let watch = Watch::shipped(ROOMY);
+    let t = table().unwrap();
+    let mut other = crate::clip::own::token().unwrap().to_vec();
+    other[0] ^= 1;
+    let zero = 0u32.to_ne_bytes();
+    let put = |open: &open::Open| {
+        open::empty(open)?;
+        for name in [HISTORY, t.cloud_off.as_str()] {
+            open::put(open, open::format_id(name)?, &zero)?;
+        }
+        open::put(open, open::format_id(&t.own)?, &other)?;
+        open::put(open, u32::from(CF_UNICODETEXT.0), &wide_z(TEXT))
+    };
+    open::open(WAIT).and_then(|o| put(&o)).unwrap();
+    assert!(watch.hear(is_marked).is_some(), "never ours");
+}
+
+#[test]
+#[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
+fn a_copy_with_this_runs_token_and_no_marker_is_ours() {
+    let _real = hold();
+    let watch = Watch::shipped(ROOMY);
+    let own = table().unwrap().own.as_str();
+    let token = crate::clip::own::token().unwrap();
+    let put = |open: &open::Open| {
+        open::empty(open)?;
+        open::put(open, open::format_id(own)?, token)?;
+        open::put(open, u32::from(CF_UNICODETEXT.0), &wide_z(TEXT))
+    };
+    open::open(WAIT).and_then(|o| put(&o)).unwrap();
+    assert!(
+        watch.hear(is_ours).is_some(),
+        "a write cut short before its markers"
+    );
+}

@@ -72,6 +72,7 @@ Early development. Done so far:
 - P11: voice typing, with speech models on this PC and optional cloud services that use your own key.
 - P12: Snip and screen recording, without dragging.
 - P13: the Settings window, with the themes, the effects and the settings the design lists, five rows a page, in English, French and Arabic.
+- P13.5: newer voice models on this PC and in the cloud, a search line to find them, and Compare over five set texts with a Summary.
 
 The build list is in [FEATURES.md](docs/FEATURES.md), and progress is in [WORKLOG.md](docs/WORKLOG.md).
 

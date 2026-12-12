@@ -3,6 +3,9 @@
 #[cfg(windows)]
 use super::open::{self, Open};
 
+/// The 32-bit number that turns a Windows switch format off, as our number markers hold.
+pub(crate) const OFF: &[u8] = &0u32.to_ne_bytes();
+
 /// The markers a watch checks before it reads anything; the shipped ones come from `clip.toml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Marks {

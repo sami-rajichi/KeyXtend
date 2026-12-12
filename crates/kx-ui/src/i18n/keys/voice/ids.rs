@@ -157,6 +157,7 @@ pub const fn panel_button_id(button: PanelButton) -> &'static str {
         PanelButton::Check => "check",
         PanelButton::Again => "again",
         PanelButton::Rerun => "rerun",
+        PanelButton::Summary => "summary",
         PanelButton::Insert => "insert",
         PanelButton::Copy => "copy",
         PanelButton::Pin => "pin",

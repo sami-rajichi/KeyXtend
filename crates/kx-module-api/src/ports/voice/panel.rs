@@ -13,12 +13,14 @@ pub use cloud::{
     AddressFault, CardPart, CloudCard, CloudLine, CloudSheet, Fact, FactArg, FactValue, KeyCheck,
     PasteFault, ServiceMark, ServiceName, ServiceRow, ServiceSheet, UsePrice,
 };
-pub use compare::{CompareCloud, CompareMic, CompareRow, CompareRun, CompareSheet, RunStep};
+pub use compare::{
+    CompareMic, ComparePick, CompareRow, CompareRun, CompareSheet, RunStep, SummaryRow,
+};
 pub use device::{CardCheck, DeviceItem, DeviceRow, DeviceSheet, FailedCheck};
 pub use history::{HistoryRow, HistorySheet};
 pub use models::{
-    CloudBand, CloudRow, FetchState, FolderLine, ModelRow, ModelSide, ModelState, ModelsSheet,
-    Unavailable,
+    CloudBand, CloudRow, FetchState, FindRow, FolderLine, ModelChip, ModelRow, ModelState,
+    ModelsSheet, Unavailable,
 };
 pub use options::{Ends, OptionRow, OptionUnit, OptionValue};
 
@@ -123,7 +125,8 @@ pub enum VoiceSheet {
 pub struct VoicePanel {
     /// The page shown.
     pub sheet: VoiceSheet,
-    /// The language in front, which the home list, Models and Compare name.
+    /// The list's language, which the home list, Models and Compare name: the one in front, the one held while the find
+    /// line is aimed, or a Compare run's while its run or results show.
     pub lang: VoiceLang,
     /// Where the shown list is.
     pub pages: Pages,

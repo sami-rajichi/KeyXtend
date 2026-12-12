@@ -69,6 +69,9 @@ pub enum ClipNote {
         /// The app that copied.
         app: Option<AppRef>,
     },
+    /// One of our own hidden writes in this run (`ClipboardWriter::write` or `write_lent`), told apart by the run's
+    /// token and left unread (ADR-0073).
+    Ours,
     /// The clipboard was emptied, or now holds only blank text.
     Cleared {
         /// The app that cleared it.
@@ -160,8 +163,9 @@ pub trait ClipRun: Send {}
 
 /// Watches the system clipboard; the platform provides it.
 pub trait Clipboard: Send + Sync {
-    /// Starts a watch as `cfg` says; `tell` hears each copy, skip and clear, on any thread. Our own writes carry the
-    /// marker, so they come back as `Marked`, unread, but for a kept one (`write_kept`).
+    /// Starts a watch as `cfg` says; `tell` hears each copy, skip and clear, on any thread. A copy holding this run's
+    /// token, as our hidden writes do first, even cut short, comes back as `Ours`, unread; a marked copy without it is
+    /// `Marked`, and a kept write (`write_kept`) comes back as any copy.
     ///
     /// # Errors
     /// `Refused` when the OS refuses to watch.
@@ -192,11 +196,12 @@ pub trait Clipboard: Send + Sync {
 
 /// Sets the system clipboard; the platform provides it.
 pub trait ClipboardWriter: Send + Sync {
-    /// Sets the clipboard to `parts` with our "leave out of history" marker; files always go as a copy, never a move.
+    /// Sets the clipboard to `parts` with our "leave out of history" marker and this run's token, so the watch tells it
+    /// as `Ours`; files always go as a copy, never a move.
     ///
     /// # Errors
-    /// `Busy` when another app holds the clipboard past `wait.open_ms`, `Refused` when the OS refuses, `Io` when a
-    /// part cannot be written.
+    /// `Busy` when another app holds the clipboard past `wait.open_ms` and `Refused` when the OS refuses, both leaving
+    /// the clipboard as it was; `Io` when a part cannot be written once it was emptied, which the watch then tells.
     fn write(&self, parts: &[ClipPart], wait: ClipWait) -> Result<(), ClipError>;
 
     /// Sets the clipboard as `write` does, and also with the private markers whose mere presence asks every clipboard

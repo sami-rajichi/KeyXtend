@@ -1,7 +1,7 @@
 //! The rows of the shown page: turning pages, ticking (one row, or History's in order), opening a folder, an option's
-//! switch and stepper, and the answer to the question shown.
+//! switch and stepper, the answer to the question shown, and whether a click by place saw rows or chips gone since.
 
-use kx_module_api::ports::{BarHint, VoiceTab};
+use kx_module_api::ports::{BarHint, VoiceAct, VoiceClick, VoiceTab};
 
 use super::{Do, Key, Page, Panel, options};
 use crate::VoiceSettings;
@@ -9,6 +9,22 @@ use crate::folder::offer;
 use crate::view::Facts;
 
 impl Panel {
+    /// True for a click by place on a view whose rows or find chips changed since: its round lies outside their last
+    /// change and the latest view, wrapping.
+    pub(super) fn stale(&self, act: &VoiceAct) -> bool {
+        let by_place = matches!(
+            act.click,
+            VoiceClick::Row(_)
+                | VoiceClick::Fetch { .. }
+                | VoiceClick::Flip(_)
+                | VoiceClick::Step { .. }
+                | VoiceClick::Chip(_)
+                | VoiceClick::Text(_)
+        );
+        let (since, latest) = self.rounds;
+        by_place && latest.wrapping_sub(act.round) > latest.wrapping_sub(since)
+    }
+
     /// Turns the page, letting go of a held row; the view keeps it within the list.
     pub(super) fn turn(&mut self, back: bool) {
         self.hold = None;
@@ -33,9 +49,9 @@ impl Panel {
         match key {
             Key::Dir(dir) => return self.open_dir(dir),
             Key::Opt(_) | Key::Plain => {}
-            // History's texts, and the cloud models Compare sends the recording to.
+            // History's texts, and the models Compare runs, local and cloud.
             Key::Text(_) => self.tick_many(key),
-            Key::Cloud { .. } if many => self.tick_many(key),
+            Key::Model(_) | Key::Cloud { .. } if many => self.tick_many(key),
             Key::Model(_)
             | Key::Device(_)
             | Key::Score(_)

@@ -60,7 +60,7 @@ pub struct G13 {
     pub key_inset: f64,
 }
 
-/// G26 settings: the languages checked on the CI runner.
+/// G26 settings: the languages checked on a throwaway machine.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct G26 {
@@ -178,18 +178,6 @@ mod tests {
         assert!(c.g26.clicks >= keys, "the shipped clicks sweep the board");
         c.g26.clicks = keys - 1;
         assert!(checked(&c).is_err(), "a key would never be typed");
-    }
-
-    #[test]
-    fn the_ci_job_can_read_the_g26_languages_line_as_json() {
-        // ci.yml's G26 job finds this line with `^languages = (\[.*\])$` and reads the list as JSON.
-        let lines: Vec<&str> = include_str!("../kx-gates-p3.toml")
-            .lines()
-            .filter_map(|l| l.strip_prefix("languages = "))
-            .collect();
-        assert_eq!(lines.len(), 1, "one languages line in the file");
-        let tags: Vec<String> = serde_json::from_str(lines[0]).expect("a JSON list");
-        assert_eq!(tags, load().expect("loads").g26.languages);
     }
 
     #[test]

@@ -4,14 +4,13 @@
 use kx_module_api::ports::{ClipError, ClipPart, ClipWait, ClipboardWriter};
 use windows::Win32::System::Ole::CF_UNICODETEXT;
 
-use super::open::{self, Open};
+use super::marks::OFF;
+use super::open;
 use super::parts::wide_z;
-use super::{Table, read, table};
+use super::{Table, own, read, table};
 
-/// The 32-bit number that turns a Windows switch format off.
-const OFF: [u8; 4] = 0u32.to_ne_bytes();
-
-/// Sets the Windows clipboard; a write carries our marker and keeps out of Windows' history and cloud, but a kept one.
+/// Sets the Windows clipboard; a write carries our marker and this run's token and keeps out of Windows' history and
+/// cloud, but a kept one.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WinClipboardWriter;
 
@@ -32,7 +31,7 @@ impl ClipboardWriter for WinClipboardWriter {
 /// Which write sets the clipboard, so it sets that write's markers.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Kind {
-    /// `write`: our marker and the cloud switch.
+    /// `write`: our marker, the cloud switch and this run's token.
     Marked,
     /// `write_lent`: those and the presence markers.
     Lent,
@@ -40,27 +39,28 @@ pub(crate) enum Kind {
     Kept,
 }
 
-/// Sets the clipboard to `parts` with the markers of a `kind` write.
+/// Sets the clipboard to `parts` with the token and markers of a `kind` write. Every id is found before the open, so
+/// the port's rule holds: `Busy` and `Refused` leave the clipboard as it was, and only `Io` comes once it is emptied.
 fn put_all(parts: &[ClipPart], wait: ClipWait, kind: Kind) -> Result<(), ClipError> {
     let table = table()?;
     let formats = read::ids(table)?;
+    let heads = own::heads(&table.own, kind != Kind::Kept, marks(table, kind));
+    let heads = heads
+        .iter()
+        .map(|(name, bytes)| Ok((open::format_id(name)?, *bytes)))
+        .collect::<Result<Vec<_>, ClipError>>()?;
+    let encoded = formats.encode_all(parts);
     let open = open::open(wait)?;
     open::empty(&open)?;
-    // Markers go first, so a part that fails never leaves a half copy that becomes a row. A kept write has none, so one
-    // that fails leaves the formats put before it, which both histories may keep.
-    mark(&open, table, kind)?;
-    let encoded = formats.encode_all(parts);
-    encoded
+    // The token, then the markers, go first, so a part that fails never leaves a half copy that becomes a row, and the
+    // watch tells it as ours (ADR-0073). A kept write has none, so one that fails leaves the formats put before it.
+    let rest = encoded
         .iter()
-        .try_for_each(|(format, bytes)| open::put(&open, *format, bytes))
-}
-
-/// Sets each marker of a `kind` write to 0 on the open clipboard.
-fn mark(open: &Open, table: &Table, kind: Kind) -> Result<(), ClipError> {
-    for name in marks(table, kind) {
-        open::put(open, open::format_id(&name)?, &OFF)?;
-    }
-    Ok(())
+        .map(|(format, bytes)| (*format, bytes.as_ref()));
+    heads
+        .into_iter()
+        .chain(rest)
+        .try_for_each(|(format, bytes)| open::put(&open, format, bytes))
 }
 
 /// The markers a `kind` write sets: our marker and the cloud switch, and for a lent text the presence markers too, whose
@@ -91,7 +91,7 @@ pub fn write_text(text: Option<&str>, zero: &[&str], wait: ClipWait) -> Result<(
     };
     open::put(&open, u32::from(CF_UNICODETEXT.0), &wide_z(text))?;
     for name in zero.iter().copied().chain([cloud]) {
-        open::put(&open, open::format_id(name)?, &OFF)?;
+        open::put(&open, open::format_id(name)?, OFF)?;
     }
     Ok(())
 }

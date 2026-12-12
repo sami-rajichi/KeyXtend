@@ -69,7 +69,7 @@ impl Library for Transcribe {
     }
 
     fn langs(&self, path: &Path) -> Result<Vec<String>, Failed> {
-        let model = Model::load_with(path, &on_cpu()).map_err(|e| load_failed(&e))?;
+        let model = Model::load_with(path, &header()).map_err(|e| load_failed(&e))?;
         let caps = model.capabilities().map_err(|_| Failed::BadFile)?;
         Ok(caps.languages)
     }
@@ -141,6 +141,14 @@ fn on_cpu() -> ModelOptions {
     ModelOptions {
         backend: Backend::Cpu,
         ..ModelOptions::default()
+    }
+}
+
+/// A model's header alone, on the processor: its info without its weights, so it never runs.
+fn header() -> ModelOptions {
+    ModelOptions {
+        metadata_only: true,
+        ..on_cpu()
     }
 }
 
@@ -230,6 +238,16 @@ mod tests {
         ] {
             assert!(!clean(names(&["PATH", set])), "{set}");
         }
+    }
+
+    #[test]
+    fn the_language_read_loads_the_header_alone_and_a_run_the_whole_model() {
+        let want = ModelOptions {
+            metadata_only: true,
+            ..on_cpu()
+        };
+        assert_eq!(header(), want);
+        assert!(!on_cpu().metadata_only && on_cpu().backend == Backend::Cpu);
     }
 
     #[test]

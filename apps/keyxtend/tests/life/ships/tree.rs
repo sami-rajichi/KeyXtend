@@ -17,8 +17,14 @@ const APP: &str = env!("CARGO_PKG_NAME");
 const DECODERS: [&str; 2] = ["png", "fdeflate"];
 /// The formats of the backup box and of `KeePass`, which only the worker's vault job may use.
 const BOX_FORMATS: [&str; 2] = ["age", "keepass"];
-/// The speech engine and the microphone's audio crate, which only the worker's `voice` job may use (ADR-0042).
-const VOICE: [&str; 3] = ["transcribe-cpp", "transcribe-cpp-sys", "cpal"];
+/// The speech engine with its parts and the microphone's audio crate, which only the worker's `voice` job may use
+/// (ADR-0042).
+const VOICE: [&str; 4] = [
+    "transcribe-cpp",
+    "transcribe-cpp-sys",
+    "transcribe-cpp-types",
+    "cpal",
+];
 /// The HTTPS crate only the worker's `fetch` and `speech-net` jobs may use (ADR-0042, ADR-0047).
 const NETWORK: [&str; 1] = ["kx-platform-net"];
 /// The app's crate that relays a cloud dictation's sound to `speech-net` unread (ADR-0047 decision 3).

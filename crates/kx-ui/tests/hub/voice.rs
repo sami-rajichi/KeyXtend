@@ -6,6 +6,7 @@ mod bar;
 mod cloud;
 mod compare;
 mod device;
+mod find;
 mod gate;
 mod history;
 mod models;
@@ -14,6 +15,8 @@ mod options;
 mod pane;
 mod panel;
 mod place;
+mod reads;
+mod summary;
 // Without `qt` the sound table is empty, as for the hub's own sound tests.
 #[cfg(feature = "qt")]
 mod sounds;

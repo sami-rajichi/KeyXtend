@@ -27,6 +27,10 @@ const COMBINING_LAST: u32 = 0x036F;
 const GREEK_CAPITALS: (char, char) = ('\u{0391}', '\u{03A9}');
 /// The Greek small letters, `α` to `ω`, final sigma included.
 const GREEK_SMALL: (char, char) = ('\u{03B1}', '\u{03C9}');
+/// The Arabic-Indic digits, `٠` to `٩`.
+const ARABIC_INDIC: (u32, u32) = (0x0660, 0x0669);
+/// The Extended Arabic-Indic digits of Persian and Urdu, `۰` to `۹`.
+const EXTENDED_ARABIC_INDIC: (u32, u32) = (0x06F0, 0x06F9);
 
 /// Asserts that each `(word, folded)` pair folds as given.
 fn folds(pairs: &[(&str, &str)]) {
@@ -202,6 +206,22 @@ fn ta_marbuta_hamza_on_a_seat_and_other_letters_stay() {
     for word in ["مدرسة", "مسؤول", "سائل", "شيء", "ثقة", "كتب"] {
         assert_eq!(fold(word), word);
     }
+}
+
+#[test]
+fn both_sets_of_arabic_indic_digits_fold_to_plain_digits() {
+    for (first, last) in [ARABIC_INDIC, EXTENDED_ARABIC_INDIC] {
+        let digits = (first..=last).filter_map(char::from_u32);
+        for (value, digit) in digits.enumerate() {
+            assert_eq!(
+                fold(&digit.to_string()),
+                value.to_string(),
+                "U+{:04X}",
+                u32::from(digit)
+            );
+        }
+    }
+    folds(&[("Qwen3 ١٫٧", "qwen3 1٫7"), ("v۳", "v3"), ("2026", "2026")]);
 }
 
 #[test]
