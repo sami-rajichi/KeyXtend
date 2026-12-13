@@ -22,8 +22,6 @@ Item {
     // Measures a theme's Latin font, as the drawn check's metrics must match it, and a label's own advance.
     FontMetrics { id: fm }
     FontMetrics { id: labelFm }
-    // Qt's platform with no display, which draws text with FreeType.
-    readonly property string offscreen: "offscreen"
 
     Component { id: uiC; FakeUi {} }
     Component { id: kbC; FakeKeyboard {} }
@@ -136,10 +134,10 @@ Item {
             if (p1)
                 keepsSize(l, slack, at);
         }
-        // Label `l` keeps its set size. Offscreen, FreeType rounds each glyph's ink out to whole pixels, so Qt can fit a
-        // label a pixel smaller than the system's own font engine does; there its advance at the set size must fit.
+        // Label `l` keeps its set size. FreeType rounds each glyph's ink out to whole pixels, so where it draws (fonts.js)
+        // Qt can fit a label a pixel smaller than another font engine does; there its advance at the set size must fit.
         function keepsSize(l, slack, at) {
-            if (Qt.platform.pluginName !== root.offscreen) {
+            if (!Fonts.freetype()) {
                 compare(l.fontInfo.pixelSize, l.font.pixelSize, at + " keeps the P1 size");
                 return;
             }

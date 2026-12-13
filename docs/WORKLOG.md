@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-13 01:35 — P15: Linux CI builds the app with Qt
+The Linux job now installs Qt 6.11.2 with its few system packages, then lints and tests the app, `kx-ui` with Qt and the icon test tool, and runs every Qt Quick test offscreen through one shared action. `kx-ui` is also linted and tested without Qt, and Qt's library folder reaches only the steps that start Qt. Windows-only test parts (the device check, the stage agreement) now skip elsewhere, a voice test takes neutral paths, and the font helper tells FreeType from Windows' engine.
+
 ## 2026-12-12 21:00 — P15: the cloud suite flake
 The hosts' scripted worker kept one shared pipe for every worker it started, so an earlier job's late goodbye could close the next job's notes; on a busy CI machine the cloud suite then read `Gone`. Each scripted worker now has a pipe of its own, as each real worker is a process of its own, and two tests pin it. With the race window widened by hand the suite failed every run before the fix and passed after it; under load the old code failed 1 of 9,600 runs and the fixed code 0 of 19,200.
 

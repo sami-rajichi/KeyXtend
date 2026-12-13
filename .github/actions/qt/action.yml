@@ -1,10 +1,18 @@
 name: Qt
-description: Installs the Qt that the stage settings pin, and sets QMAKE and PATH as a developer does for a Qt build.
+description: Installs the Qt that the stage settings pin, with the system packages a Linux build needs, and sets QMAKE and PATH as a developer does for a Qt build.
+
+inputs:
+  linux-packages:
+    description: The Linux packages Qt needs beyond the runner's own; OpenGL's for Qt's `-lGL`, and the EGL, xkbcommon and fontconfig libraries QtGui loads.
+    default: libgl-dev libegl1 libxkbcommon0 libfontconfig1
 
 outputs:
   version:
     description: The Qt version, from `qt_version` in the root Cargo.toml's `[workspace.metadata.stage]`.
     value: ${{ steps.pin.outputs.version }}
+  libs:
+    description: Qt's library folder, which Linux's test steps put in LD_LIBRARY_PATH so its programs find Qt.
+    value: ${{ steps.paths.outputs.libs }}
 
 runs:
   using: composite
@@ -16,11 +24,21 @@ runs:
         $meta = cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json
         "version=$($meta.metadata.stage.qt_version)" >> $env:GITHUB_OUTPUT
 
+    - if: runner.os == 'Linux'
+      shell: bash
+      env:
+        APT_PACKAGES: ${{ inputs.linux-packages }}
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends $APT_PACKAGES
+
     - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
       with:
         version: ${{ steps.pin.outputs.version }}
-        arch: win64_msvc2022_64
+        arch: ${{ runner.os == 'Windows' && 'win64_msvc2022_64' || 'linux_gcc_64' }}
         cache: true
+        # The step before installs Linux's packages, so the action's own longer list stays out.
+        install-deps: false
         # The next step sets only what a developer sets, so no Qt plugin or import path leaks into the tests.
         set-env: false
         # The aqtinstall commit THIRD_PARTY.md reviewed, which installed the dev Qt, and the py7zr version it needs.
@@ -29,12 +47,16 @@ runs:
         py7zrversion: ==1.1.3
 
     # QMAKE names Qt for cxx-qt, `cargo xtask stage` and the agree test, and Qt's bin folder leads PATH for its DLLs
-    # and tools. The action puts Qt in `$RUNNER_WORKSPACE/Qt` by default.
-    - shell: pwsh
+    # and tools. Qt's library folder is only an output, as LD_LIBRARY_PATH would reach every program. The action puts
+    # Qt in `$RUNNER_WORKSPACE/Qt`.
+    - id: paths
+      shell: pwsh
       env:
         QT_VERSION: ${{ steps.pin.outputs.version }}
       run: |
-        $qmake = @(Get-ChildItem "$env:RUNNER_WORKSPACE/Qt/$env:QT_VERSION/*/bin/qmake.exe")
+        $name = if ($IsWindows) { 'qmake.exe' } else { 'qmake' }
+        $qmake = @(Get-ChildItem "$env:RUNNER_WORKSPACE/Qt/$env:QT_VERSION/*/bin/$name")
         if ($qmake.Count -ne 1) { throw "expected one qmake for Qt $env:QT_VERSION, found $($qmake.Count)" }
         "QMAKE=$($qmake[0].FullName)" >> $env:GITHUB_ENV
         $qmake[0].DirectoryName >> $env:GITHUB_PATH
+        "libs=$(& $qmake[0].FullName -query QT_INSTALL_LIBS)" >> $env:GITHUB_OUTPUT

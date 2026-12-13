@@ -32,6 +32,12 @@ use std::process::ExitCode;
 
 #[cfg(debug_assertions)]
 fn main() -> ExitCode {
+    if !cfg!(windows) {
+        eprintln!(
+            "only Windows shares one graphics device yet (ADR-0021), so this test checks nothing here"
+        );
+        return ExitCode::SUCCESS;
+    }
     match rig::run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(why) => {

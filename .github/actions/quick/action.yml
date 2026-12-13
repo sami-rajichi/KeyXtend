@@ -1,0 +1,27 @@
+name: Qt Quick tests
+description: Runs the Qt Quick tests over the layout the texts test wrote; a warning fails them, and a skip shows on the pull request.
+
+inputs:
+  log:
+    description: The file that takes Qt's test log, which the job shows after this step even when the tests hang.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      env:
+        QML_LOG: ${{ inputs.log }}
+        # Each QML file compiles afresh, so a stale cache never hides a change.
+        QML_DISABLE_DISK_CACHE: "1"
+        # Whole garbage collections, as the app pins them; Qt 6.11.2's step-by-step ones free new windows' parts.
+        QV4_GC_TIMELIMIT: "0"
+      run: |
+        # Qt's test log reaches a file, never a redirected stdout (`-o -,txt` printed nothing on the dev PC).
+        qmltestrunner -input crates/kx-ui/qmltest -o "$env:QML_LOG,txt"
+        $code = $LASTEXITCODE
+        $log = Get-Content $env:QML_LOG
+        # A skip (fonts.js: a Windows font this system lacks) shows on the pull request, so it never passes unseen.
+        $log | Where-Object { $_ -like 'SKIP*' } | ForEach-Object { "::warning title=Qt Quick test skipped::$_" }
+        if ($log | Where-Object { $_ -like 'QWARN*' }) { throw 'a Qt Quick test logged a warning' }
+        exit $code

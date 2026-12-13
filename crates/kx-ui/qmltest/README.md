@@ -4,8 +4,8 @@ This is the one place that says how to run them. `cargo test -p kx-ui --test tex
 plugin first.
 
 On a PC someone uses, run each test offscreen, never on the real screen, at display scale 1 and again at 1.5: tests
-that hover move the real pointer (`pointer.js`). CI runs them on its runner's own display at scale 1 only, so a local
-run covers both scales.
+that hover move the real pointer (`pointer.js`). CI runs them at scale 1 only, on Windows' own display and on Linux
+offscreen, so a local run covers both scales.
 
 Set these in the same shell as `qmltestrunner`, from the repository root:
 
@@ -30,4 +30,5 @@ Offscreen differs from a real display in a few ways the tests allow for:
 
 - Every shown window takes the keys, even one that refuses focus, so a key test gives its own window the keys back.
 - `grabImage` cuts in Qt units from a picture in device pixels, so pictures at 1.5 go through `Board.grab`.
-- FreeType draws the fonts, so `tst_fit` checks a label's advance at its size, not the drawn size.
+- FreeType draws the fonts, as on Linux, so `tst_fit` checks a label's advance at its size, not the drawn size
+  (`fonts.js`).

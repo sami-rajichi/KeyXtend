@@ -8,6 +8,7 @@ use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QStringList};
 use kx_test_support::tempdir::TempDir;
 use kx_ui::FrameLog;
 use std::env;
+use std::env::consts::{DLL_PREFIX, DLL_SUFFIX};
 use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use std::pin::Pin;
 use std::process::{Command, ExitCode};
@@ -33,9 +34,18 @@ const ALIASES: [(&str, &str); 2] = [
 ];
 /// The variable naming Qt's `qmake`, two folders above Qt's own plugins.
 const QMAKE: &str = "QMAKE";
-/// Qt's plugin folder, and the platform plugin Qt needs to start, inside it.
+/// Qt's plugin folder, and the platform plugin Qt needs to start, in its folder: Windows' own, else offscreen, as a
+/// Linux runner has no display.
 const PLUGINS: &str = "plugins";
-const PLATFORM: [&str; 2] = ["platforms", "qwindows.dll"];
+#[cfg(windows)]
+const PLATFORM: [&str; 2] = ["platforms", "qwindows"];
+#[cfg(not(windows))]
+const PLATFORM: [&str; 2] = ["platforms", "qoffscreen"];
+/// The child's arguments that pick that plugin, as the clear drops `QT_QPA_PLATFORM`; Qt picks Windows' own alone.
+#[cfg(windows)]
+const PLATFORM_ARGS: [&str; 0] = [];
+#[cfg(not(windows))]
+const PLATFORM_ARGS: [&str; 2] = ["-platform", "offscreen"];
 
 type Outcome = Result<(), String>;
 
@@ -65,11 +75,13 @@ fn qt_plugins() -> Result<PathBuf, String> {
 fn parent() -> Outcome {
     let planted = TempDir::new("planted").map_err(|e| e.to_string())?;
     let pinned = TempDir::new("pinned").map_err(|e| e.to_string())?;
-    let [folder, plugin] = PLATFORM;
+    let [folder, name] = PLATFORM;
+    let plugin = format!("{DLL_PREFIX}{name}{DLL_SUFFIX}");
     std::fs::create_dir(pinned.path().join(folder)).map_err(|e| e.to_string())?;
-    let from = qt_plugins()?.join(folder).join(plugin);
-    std::fs::copy(from, pinned.path().join(folder).join(plugin)).map_err(|e| e.to_string())?;
+    let from = qt_plugins()?.join(folder).join(&plugin);
+    std::fs::copy(from, pinned.path().join(folder).join(&plugin)).map_err(|e| e.to_string())?;
     let mut run = Command::new(env::current_exe().map_err(|e| e.to_string())?);
+    run.args(PLATFORM_ARGS);
     run.env(CHILD, planted.path()).env(PINNED, pinned.path());
     for (name, value) in vars::FROM_OUTSIDE {
         run.env(name, value);
@@ -174,8 +186,12 @@ fn imports(mut e: Pin<&mut QQmlApplicationEngine>, planted: &Path) -> Outcome {
         ));
     }
     let dir = TempDir::new("app").map_err(|e| e.to_string())?;
-    kx_ui::pin_imports(e.as_mut(), dir.path());
     let qml = dir.path().join(kx_ui::QML_DIR);
+    // Off Windows, Qt drops an import folder that is missing, so the app's own folder is made, as the stage makes it.
+    if !cfg!(windows) {
+        std::fs::create_dir(&qml).map_err(|e| e.to_string())?;
+    }
+    kx_ui::pin_imports(e.as_mut(), dir.path());
     let imports = items(&e.import_path_list());
     let want = slashed(&qml);
     if imports.len() != 2 || !imports[0].starts_with("qrc:") || imports[1].to_lowercase() != want {

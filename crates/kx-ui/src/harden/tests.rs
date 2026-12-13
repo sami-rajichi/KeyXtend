@@ -41,8 +41,8 @@ fn the_garbage_collector_runs_each_cycle_whole() {
     }
 }
 
-/// CI's workflow, whose Qt Quick step sets the garbage collection variable for its runs.
-const CI: &str = include_str!("../../../../.github/workflows/ci.yml");
+/// CI's Qt Quick action, which sets the garbage collection variable for each system's runs.
+const QUICK_ACTION: &str = include_str!("../../../../.github/actions/quick/action.yml");
 /// The Qt Quick tests' README, whose variable table sets it for local runs.
 const QUICK_README: &str = include_str!("../../qmltest/README.md");
 
@@ -70,7 +70,11 @@ fn row_values<'a>(md: &'a str, name: &str) -> Vec<&'a str> {
 fn ci_and_the_quick_tests_readme_collect_garbage_as_the_app_does() {
     // Qt's test runner cannot read `GC_VARS`, so this holds both copies equal to it (ADR-0071).
     for (name, value) in GC_VARS {
-        assert_eq!(yaml_values(CI, name), [value], "ci.yml's {name}");
+        assert_eq!(
+            yaml_values(QUICK_ACTION, name),
+            [value],
+            "the Quick action's {name}"
+        );
         assert_eq!(
             row_values(QUICK_README, name),
             [value],

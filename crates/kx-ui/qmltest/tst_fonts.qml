@@ -39,4 +39,21 @@ TestCase {
         const all = Qt.fontFamilies();
         compare(said(Assets.system.filter(f => all.indexOf(f) >= 0)), null);
     }
+
+    // Qt's system and platform plugin names, and whether FreeType draws the text there.
+    function test_freetype_follows_the_system_and_platform_data() {
+        return [
+            { tag: "linux", os: "linux", plugin: "xcb", freetype: true },
+            { tag: "windows", os: "windows", plugin: "windows", freetype: false },
+            { tag: "windows offscreen", os: "windows", plugin: "offscreen", freetype: true },
+            { tag: "macOS offscreen", os: "osx", plugin: "offscreen", freetype: false }
+        ];
+    }
+    function test_freetype_follows_the_system_and_platform(row) {
+        compare(Fonts.freetype(row.os, row.plugin), row.freetype);
+    }
+
+    function test_qt_s_own_system_and_platform_are_the_default() {
+        compare(Fonts.freetype(), Fonts.freetype(Qt.platform.os, Qt.platform.pluginName));
+    }
 }

@@ -18,6 +18,10 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # The Qt Quick tests' log, which the step after them shows even when they hang.
+  QML_LOG: target/qmltest.txt
+  # A hung Qt Quick test fails after these minutes, not at the job's 6-hour limit; the suite took 20–21 offscreen (P13).
+  QUICK_MINUTES: "35"
 
 jobs:
   # Builds and tests everything with Qt (ADR-0013): the workspace, the Qt Quick tests and the stage the installer takes.
@@ -27,8 +31,6 @@ jobs:
     name: check (windows-latest)
     runs-on: windows-latest
     env:
-      # The Qt Quick tests' log, which the step after them shows even when they hang.
-      QML_LOG: target/qmltest.txt
       # Runs kx-platform-windows' live clipboard tests (its build script's `LIVE_VAR`) on the runner's own clipboard.
       KX_LIVE_CLIPBOARD: "1"
     steps:
@@ -77,22 +79,10 @@ jobs:
       # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
       - run: cargo test -p kx-ui --test texts --locked
       - name: Qt Quick tests
-        # A hung test fails here after 35 minutes, not at the job's 6-hour limit; the suite took 20–21 offscreen (P13).
-        timeout-minutes: 35
-        env:
-          # Each QML file compiles afresh, so a stale cache never hides a change.
-          QML_DISABLE_DISK_CACHE: "1"
-          # Whole garbage collections, as the app pins them; Qt 6.11.2's step-by-step ones free new windows' parts.
-          QV4_GC_TIMELIMIT: "0"
-        run: |
-          # Qt's test log reaches a file, never a redirected stdout (`-o -,txt` printed nothing on the dev PC).
-          qmltestrunner -input crates/kx-ui/qmltest -o "$env:QML_LOG,txt"
-          $code = $LASTEXITCODE
-          $log = Get-Content $env:QML_LOG
-          # A skip (fonts.js: a Windows font this image lacks) shows on the pull request, so it never passes unseen.
-          $log | Where-Object { $_ -like 'SKIP*' } | ForEach-Object { "::warning title=Qt Quick test skipped::$_" }
-          if ($log | Where-Object { $_ -like 'QWARN*' }) { throw 'a Qt Quick test logged a warning' }
-          exit $code
+        timeout-minutes: ${{ fromJSON(env.QUICK_MINUTES) }}
+        uses: ./.github/actions/quick
+        with:
+          log: ${{ env.QML_LOG }}
       # Runs even when the tests fail or hang past the timeout, so the job log shows how far they got.
       - name: Qt Quick test log
         if: always()
@@ -103,8 +93,8 @@ jobs:
       # Builds the app and the worker in release, stages only the files they load, then checks the stage (ADR-0012).
       - run: cargo xtask stage
 
-  # Linux has no Qt until P15 (ADR-0016): the app is left out, kx-ui builds without its default `qt` feature, and the
-  # worker without its default speech engine (ADR-0044), which Linux builds lack until P15.
+  # Linux builds and tests everything with Qt (P15 ends ADR-0016's wait), kx-ui also without it, and runs the Qt Quick
+  # tests offscreen; the worker builds without its default speech engine (ADR-0044), which Linux builds lack for now.
   linux:
     if: github.event_name != 'schedule'
     name: check (ubuntu-latest)
@@ -112,13 +102,15 @@ jobs:
     env:
       # Every workspace package sits in exactly one list; the first step fails when a package is missing or extra.
       PACKAGES: >-
-        -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel -p kx-mod-clipboard -p kx-mod-keyboard
+        -p keyxtend -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel -p kx-mod-clipboard -p kx-mod-keyboard
         -p kx-mod-layouts -p kx-mod-mouse -p kx-mod-power -p kx-mod-predict -p kx-mod-scroll -p kx-mod-selection
         -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice -p kx-module-api -p kx-platform -p kx-platform-fake -p kx-platform-net
-        -p kx-platform-record -p kx-platform-windows -p kx-settings -p kx-target-window -p kx-test-support -p kx-theme
-        -p xtask
-      NO_DEFAULT: -p keyxtend-worker -p kx-ui
-      QT_ONLY: -p keyxtend -p kx-test-icons
+        -p kx-platform-record -p kx-platform-windows -p kx-settings -p kx-target-window -p kx-test-icons -p kx-test-support
+        -p kx-theme -p kx-ui -p xtask
+      NO_DEFAULT: -p keyxtend-worker
+      # The runner has no display, so Qt draws offscreen on the Quick tests' one 1920 × 1080 screen, for them and for
+      # the Rust tests that start Qt.
+      QT_QPA_PLATFORM: offscreen:configfile=${{ github.workspace }}/crates/kx-ui/qmltest/offscreen.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,18 +118,44 @@ jobs:
       - run: rustup toolchain install
       - name: The package lists hold every workspace package once
         run: |
-          listed=$(printf '%s\n' $PACKAGES $NO_DEFAULT $QT_ONLY | grep -vx -- -p | sort)
+          listed=$(printf '%s\n' $PACKAGES $NO_DEFAULT | grep -vx -- -p | sort)
           meta=$(cargo metadata --no-deps --format-version 1 --locked)
           names='import json, sys; [print(p["name"]) for p in json.load(sys.stdin)["packages"]]'
           found=$(echo "$meta" | python3 -c "$names" | sort)
           diff <(echo "$listed") <(echo "$found")
+      - id: qt
+        uses: ./.github/actions/qt
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          # cxx-qt builds against Qt, so a new Qt starts a new cache.
+          key: qt-${{ steps.qt.outputs.version }}
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets --locked $PACKAGES -- -D warnings
       - run: cargo clippy --all-targets --locked --no-default-features $NO_DEFAULT -- -D warnings
+      # kx-ui once more without its `qt` feature, outside the lists, so the code that feature gates never breaks unseen.
+      - run: cargo clippy -p kx-ui --all-targets --no-default-features --locked -- -D warnings
+      # Only the steps that run Qt's libraries find them, as LD_LIBRARY_PATH reaches every program a step starts.
       - run: cargo test --locked $PACKAGES
+        env:
+          LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
       - run: cargo test --locked --no-default-features $NO_DEFAULT
+      - run: cargo test -p kx-ui --no-default-features --locked
       - run: cargo xtask tidy
+      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
+      - run: cargo test -p kx-ui --test texts --locked
+        env:
+          LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
+      - name: Qt Quick tests
+        timeout-minutes: ${{ fromJSON(env.QUICK_MINUTES) }}
+        uses: ./.github/actions/quick
+        with:
+          log: ${{ env.QML_LOG }}
+        env:
+          LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
+      # Runs even when the tests fail or hang past the timeout, so the job log shows how far they got.
+      - name: Qt Quick test log
+        if: always()
+        run: if [ -f "$QML_LOG" ]; then cat "$QML_LOG"; fi
 
   # Checks licences, bans and advisories against deny.toml, and scans for known vulnerabilities.
   supply-chain:
