@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-13 12:20 — P15: Quit in Settings
+Plain GNOME shows no tray, so KeyXtend had no Quit there; Features and system now has a Quit row on every system, with the tray's power icon. One click takes the tray's own quit path, which sends Settings' waiting changes first, and it still works on a section a newer version saved. Settings rows now measure their lines unhinted, as they draw them, so the Arabic hint fits at 640×400.
+
 ## 2026-12-13 10:45 — P15: the Linux review's fixes
 Six reviews of every changed file found no blocker, and their fixes are in. A borrowed X11 key now carries its character on both levels, so "É" no longer types "é"; Wayland typing lets go of held keys when its link fails, and its portal steps have time limits. The command flags, owner-only folders and plain platform are shared by Linux and macOS, the Linux copy check takes its folder mode and command names from them, and one setter pins Qt's variables. CI now runs the Linux bus and Xvfb tests and builds the Linux folder, whose ELF paths match exactly.
 

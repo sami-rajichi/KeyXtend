@@ -2205,6 +2205,7 @@ var lk = {
       },
       "acts": {
         "backup": "arrow-up-right",
+        "quit": "power",
         "reset_size": "rotate-ccw",
         "settings_folder": "folder-open",
         "snip_panel": "arrow-up-right",

@@ -88,6 +88,8 @@ listed! {
         SnipPanel,
         /// Shows the settings folder in the system's file manager.
         SettingsFolder,
+        /// Quits the app, as the tray's Quit does.
+        Quit,
     }
 }
 

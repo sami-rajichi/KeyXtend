@@ -5,8 +5,8 @@ use kx_module_api::page::{Choices, Control, Section};
 use kx_test_support::page::{Expected, OwnerPage, reach_ends};
 use toml::Value;
 
-/// The design's main rows, in order; `features` opens the Features page.
-const MAIN: &[Expected<'static>] = &[(Section::System, &["features", "settings_folder"])];
+/// The design's main rows, in order; `features` opens the Features page, and `quit` quits on every system (P15).
+const MAIN: &[Expected<'static>] = &[(Section::System, &["features", "settings_folder", "quit"])];
 /// The design's Advanced rows, in order.
 const ADVANCED: &[Expected<'static>] = &[(Section::System, &["log_level", "log_max_mb"])];
 /// The switched-off list, which is the Features page's, and the kept copies, the owner's Hide pick.

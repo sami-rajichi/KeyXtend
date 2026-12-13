@@ -1,6 +1,7 @@
 //! The page's buttons that open something else: Voice and Snip open their panels as the tray's rows
 //! do, Backup page asks the vault module to open Quick-fill on its backup pages, so no secret is typed into Settings
-//! (ADR-0040), and Open my settings folder shows the folder. Reset size writes as any change does.
+//! (ADR-0040), Open my settings folder shows the folder, and Quit takes the tray's one quit path. Reset size writes as
+//! any change does.
 
 use super::pages;
 use crate::hub::Hub;
@@ -23,6 +24,7 @@ impl Hub {
             Action::SnipPanel => self.snip_open(),
             Action::Backup => return Some(self.fill_backup()),
             Action::SettingsFolder => return Some(self.settings_folder_show()),
+            Action::Quit => return Some(self.quit()),
             Action::ResetSize => return None,
         }
         Some(true)

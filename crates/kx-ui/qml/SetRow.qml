@@ -52,10 +52,10 @@ Item {
     function shown() {
         return r.row || r.held;
     }
-    // The lines of metrics `m` a text gets in the slot beside `taken` of the other text: `hint_lines` at most, one at
-    // least, so a short slot cuts the hint before the words leave the row (P15).
+    // The lines of metrics `m` a text gets in the slot beside `taken` of the other text, each line whole pixels as Text
+    // lays it out: `hint_lines` at most, one at least, so a short slot cuts the hint before the words leave the row (P15).
     function lines(m, taken) {
-        return Math.max(1, Math.min(r.pg.hint_lines, Math.floor((r.slot - r.pg.label_px[2] - taken) / m.height)));
+        return Math.max(1, Math.min(r.pg.hint_lines, Math.floor((r.slot - r.pg.label_px[2] - taken) / Math.ceil(m.height))));
     }
     // Asks the hub for `kind` on this row with `arg`.
     function act(kind, arg) {
@@ -110,7 +110,7 @@ Item {
         Line {
             id: label
             text: r.row ? r.row.label : ""
-            lines: r.lines(labelM, hintM.height)
+            lines: r.lines(labelM, Math.ceil(hintM.height))
             size: r.pg.label_px[0]
             weight: r.pg.label_weight
             color: r.ink
@@ -273,15 +273,17 @@ Item {
             onClicked: r.press()
         }
     }
-    // A line of the label and of the hint, which the slot must hold.
+    // A line of the label and of the hint, unhinted as the labels draw them, which the slot must hold.
     FontMetrics {
         id: labelM
+        font.hintingPreference: Font.PreferNoHinting
         font.family: r.res.fam.ui
         font.pixelSize: r.pg.label_px[0] * r.scale
         font.weight: r.pg.label_weight
     }
     FontMetrics {
         id: hintM
+        font.hintingPreference: Font.PreferNoHinting
         font.family: r.res.fam.ui
         font.pixelSize: r.pg.label_px[1] * r.scale
     }

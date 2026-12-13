@@ -16,6 +16,7 @@ mod looks;
 mod off;
 mod parts;
 mod place;
+mod quit;
 mod ranges;
 mod slots;
 mod starting;
