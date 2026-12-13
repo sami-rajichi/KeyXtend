@@ -8,13 +8,14 @@
 pub mod snip;
 
 use crate::fakes::{ports, tray};
-use keyxtend::boot::{Boot, Services};
+use keyxtend::boot::{Boot, Services, modules};
 use keyxtend::hidden::Run;
 use kx_crypto::MemoryStore;
 use kx_mod_keyboard::BoardSpec;
 use kx_mod_keyboard::spec::RowKey;
 use kx_module_api::ports::{Date, Scan, TypingMode, TypingModeAsk};
-use kx_module_api::{Bus, Event, HostOs, Subscription};
+use kx_module_api::{Bus, Event, HostOs, Module, Subscription};
+use kx_platform::ships::Ships;
 use kx_platform::{AppDirs, PORTABLE_DIR};
 use kx_platform_fake::{
     FakeBoxes, FakeCalendar, FakeClipboard, FakeClipboardWriter, FakeClock, FakeCloud,
@@ -27,7 +28,6 @@ use kx_settings::Files;
 use kx_test_support::tempdir::TempDir;
 use kx_ui::Wake;
 use snip::Snips;
-use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -172,9 +172,14 @@ impl Rig {
         self.platform.clock_handle()
     }
 
-    /// The app loaded over the fakes in a normal run, as `main` loads it over the Windows adapter.
+    /// The app loaded over the fakes in a normal run with every module, as `main` loads it over the Windows adapter.
     pub fn load(&self) -> Boot {
         self.load_as(&Run::Normal)
+    }
+
+    /// The modules a fresh rig's normal run ships with every module offered, in the order the app adds them.
+    pub fn shipped() -> Vec<Box<dyn Module>> {
+        modules(&Self::new().load().hub, &Run::Normal, &Ships::every())
     }
 
     /// The app loaded over the fakes as `run` says, normal or hidden.
@@ -188,7 +193,7 @@ impl Rig {
         ports.reveal = self.reveal.clone();
         ports.look = self.look.clone();
         ports.esc = self.snip.esc.clone();
-        Boot::load(self.platform(), services, ports, run, host).unwrap()
+        Boot::load(self.platform(), services, ports, run, host, &Ships::every()).unwrap()
     }
 
     /// The services over the rig's fakes for `run`; Snip's follow the run, as the app's do.
@@ -287,12 +292,4 @@ pub fn char_key(sc: u16) -> String {
         _ => None,
     })
     .unwrap()
-}
-
-/// The folder `cargo xtask words` writes the packs to: `xtask/words.toml`'s `[text] out`, under the workspace root.
-pub fn words_out() -> PathBuf {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let manifest = std::fs::read_to_string(root.join("xtask/words.toml")).unwrap();
-    let manifest: toml::Table = manifest.parse().unwrap();
-    root.join(manifest["text"]["out"].as_str().unwrap())
 }

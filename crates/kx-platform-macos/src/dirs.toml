@@ -1,0 +1,3 @@
+# Where macOS keeps per-user app data: `Library/Application Support` in the home folder.
+home = "HOME"
+in_home = ["Library", "Application Support"]

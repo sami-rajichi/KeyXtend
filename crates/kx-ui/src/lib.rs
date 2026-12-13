@@ -30,8 +30,8 @@ pub use bridges::device::Device;
 pub use bridges::frames::FrameLog;
 #[cfg(feature = "qt")]
 pub use bridges::harden::{
-    ADAPTER_VAR, QML_DIR, drawing_pinned, harden_qt, pin_adapter, pin_drawing, pin_gc, pin_imports,
-    pin_timing, qt_reads, qt_sees, swap_interval_set,
+    ADAPTER_VAR, Cleared, QML_DIR, drawing_pinned, harden_qt, pin_adapter, pin_drawing, pin_gc,
+    pin_imports, pin_timing, pin_vars, qt_reads, qt_sees, swap_interval_set,
 };
 #[cfg(feature = "qt")]
 pub use bridges::install;

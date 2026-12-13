@@ -1,6 +1,7 @@
 // Settings fits a small work area (P15): at each size the hub cuts the window to, down to the least, every page and
 // sub-page draws whole above its footer and inside the window, its slots at their least; a new scale or work area fits
-// it again, the rows and their view change together, and Arabic still flips text only.
+// it again, the rows and their view change together, a feature's words stay in its card, and Arabic still flips text
+// only.
 import QtQuick
 import QtTest
 import "../qml"
@@ -167,6 +168,33 @@ Item {
             const of = set => Object.keys(set).map(k => set[k]).filter(v => !!v && Array.isArray(v.rows)).map(Kit.copy);
             const tr = Tr.views[data.lang];
             each(win, of(Parts.views[data.lang]).concat(of(Lists.views[data.lang]), of(tr), tr.pages.map(Kit.copy)), data.tag);
+        }
+
+        function test_each_feature_keeps_its_words_whole_beside_its_controls_data() {
+            return sized();
+        }
+        // P15: a feature's words stay in its card, never narrower than Try again, which shows its word at the theme's
+        // width and its icon alone, keeping its name, in Arabic at the least size.
+        function test_each_feature_keeps_its_words_whole_beside_its_controls(data) {
+            const [win] = fitted(data.lang, data.at);
+            const v = Lists.views[data.lang].features;
+            show(win, pagesOf(Kit.copy(v), win.page.rows, 0, win.page.rows)[0]);
+            const worded = [];
+            for (const card of Kit.all(win.page, o => o.visible && o.item === true && o.f !== undefined)) {
+                const at = data.tag + " " + card.f.id;
+                const words = Kit.all(card, o => o.visible && o.font !== undefined && !!o.text && !ownerOf(win, o));
+                compare(words.filter(o => !within(span(win, o), span(win, card), sh.page.fit_px)).map(said), [], at + ": in its card");
+                const again = Kit.all(card, o => heard(o, Accessible.Button) && o.Accessible.name === v.names.retry);
+                compare(again.length, card.f.retry ? 1 : 0, at + ": Try again by its name");
+                const name = Kit.texts(card, card.f.name)[0];
+                verify(again.every(k => name.width >= k.width), at + ": its words " + name.width + " wide");
+                worded.push(...again.map(k => Kit.texts(k, v.names.retry).length === 1));
+            }
+            verify(worded.length > 0, data.tag + ": a card offers Try again");
+            if (data.at.w === sh.size_px[0])
+                verify(worded.every(w => w), data.tag + ": Try again's word, where it fits");
+            if (data.lang === "ar" && data.at.w === sh.least_px[0])
+                verify(worded.some(w => !w), data.tag + ": Try again's icon alone, where its word does not fit");
         }
 
         // At the theme's size the page holds `[ui] page_rows` slots of the mock-up's height, as before.

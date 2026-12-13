@@ -1,6 +1,7 @@
 use super::*;
 use kx_platform_fake::FakeInstance;
 
+mod blind;
 mod ending;
 
 /// Three tries, 7 ms apart, with no wait for an ending copy.
@@ -120,14 +121,20 @@ fn file(ui: &str) -> toml::Table {
     format!("[ui]\nversion = 1\n{ui}").parse().unwrap()
 }
 
+/// The reach a peeked settings `file` gives, through its `[ui]` section as the app reads it.
+fn reach(file: Option<&toml::Table>) -> Reach {
+    let ui = kx_settings::peek_section::<UiSettings>(file, kx_ui::ID, &kx_ui::SPEC);
+    Reach::of(&ui.unwrap())
+}
+
 #[test]
 fn the_reach_follows_the_users_file() {
     let ui = "send_tries = 3\nsend_wait_ms = 40\nend_wait_ms = 400\nkill_wait_ms = 30";
-    let reach = Reach::from_file(Some(&file(ui))).unwrap();
-    assert_eq!(reach.tries, 3);
-    assert_eq!(reach.wait, Duration::from_millis(40));
-    assert_eq!(reach.ending, Duration::from_millis(400));
-    assert_eq!(reach.kill_wait, Duration::from_millis(30));
+    let got = reach(Some(&file(ui)));
+    assert_eq!(got.tries, 3);
+    assert_eq!(got.wait, Duration::from_millis(40));
+    assert_eq!(got.ending, Duration::from_millis(400));
+    assert_eq!(got.kill_wait, Duration::from_millis(30));
 }
 
 #[test]
@@ -141,6 +148,6 @@ fn a_bad_or_missing_ui_section_gives_the_defaults() {
         Some(file("kill_wait_ms = 0")),
         Some(toml::Table::new()),
     ] {
-        assert_eq!(Reach::from_file(f.as_ref()).unwrap(), defaults, "{f:?}");
+        assert_eq!(reach(f.as_ref()), defaults, "{f:?}");
     }
 }

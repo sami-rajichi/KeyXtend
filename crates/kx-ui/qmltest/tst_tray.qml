@@ -184,6 +184,15 @@ Item {
             tryVerify(() => !pic.visible, 2000, "hidden again");
         }
 
+        // A system with no tray answers 0 pixels: nothing is drawn, shown or handed over, and nothing is logged.
+        function test_no_tray_draws_no_picture() {
+            const ui = createTemporaryObject(uiC, root, { trayPixels: 0 });
+            const pic = createTemporaryObject(picC, root, { ui: ui, lk: N.lk, res: root.res });
+            pic.draw();
+            verify(!pic.visible && !pic.busy, "nothing shown or grabbed");
+            compare(ui.calls.indexOf("trayShow"), -1, "nothing handed over");
+        }
+
         function test_a_draw_asked_during_a_grab_follows_it() {
             const ui = createTemporaryObject(uiC, root);
             const pic = createTemporaryObject(picC, root, { ui: ui, lk: N.lk, res: root.res });

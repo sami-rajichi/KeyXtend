@@ -1,0 +1,68 @@
+# Each shortcut id with its steps, sent in order: a step names keys from `keynames.toml`, the last tapped and the others
+# held, on the desktops `on` names (all when absent). `call = "files"` asks the file manager over D-Bus instead.
+#
+# The clipboard-history chord by the same names, the key last: KDE's Klipper opens on Meta+V. GNOME has none, and its
+# Super+V shows the notifications, so the keyboard leaves that chord alone there.
+history = { keys = ["win", "v"], on = ["kde"] }
+shortcuts = [
+    { id = "copy", steps = [["ctrl", "c"]] },
+    { id = "paste", steps = [["ctrl", "v"]] },
+    { id = "cut", steps = [["ctrl", "x"]] },
+    # GNOME Terminal's and Konsole's own copy and paste; only the keyboard's edit route sends them.
+    { id = "copy-term", steps = [["ctrl", "shift", "c"]] },
+    { id = "paste-term", steps = [["ctrl", "shift", "v"]] },
+    { id = "select-all", steps = [["ctrl", "a"]] },
+    { id = "undo", steps = [["ctrl", "z"]] },
+    # GNOME's and KDE's standard redo; not every app takes Ctrl+Y.
+    { id = "redo", steps = [["ctrl", "shift", "z"]] },
+    { id = "copy-all", steps = [["ctrl", "a"], ["ctrl", "c"]] },
+    { id = "cut-all", steps = [["ctrl", "a"], ["ctrl", "x"]] },
+    { id = "delete-all", steps = [["ctrl", "a"], ["del"]] },
+    { id = "find", steps = [["ctrl", "f"]] },
+    { id = "save", steps = [["ctrl", "s"]] },
+    { id = "print", steps = [["ctrl", "p"]] },
+    # IBus's emoji picker on GNOME, the Emoji Selector on KDE.
+    { id = "emoji", steps = [["win", "period"]] },
+    # Both switch straight to the last app once Alt goes up.
+    { id = "switch-app", steps = [["alt", "tab"]] },
+    # KWin's Peek at Desktop; GNOME binds no key to it.
+    { id = "show-desktop", steps = [["win", "d"]], on = ["kde"] },
+    { id = "file-explorer", steps = [], call = "files" },
+    # GNOME's and KDE's screen lock.
+    { id = "lock-pc", steps = [["win", "l"]], on = ["gnome", "kde"] },
+    # Plasma 6's System Monitor; GNOME binds no key to one.
+    { id = "task-manager", steps = [["win", "esc"]], on = ["kde"] },
+    { id = "close-window", steps = [["alt", "f4"]] },
+    { id = "new-tab", steps = [["ctrl", "t"]] },
+    { id = "close-tab", steps = [["ctrl", "w"]] },
+    { id = "reopen-tab", steps = [["ctrl", "shift", "t"]] },
+    { id = "refresh", steps = [["f5"]] },
+    # The number pad's keys: one place in every layout.
+    { id = "zoom-in", steps = [["ctrl", "numplus"]] },
+    { id = "zoom-out", steps = [["ctrl", "numminus"]] },
+    { id = "f1", steps = [["f1"]] },
+    { id = "f2", steps = [["f2"]] },
+    { id = "f3", steps = [["f3"]] },
+    { id = "f4", steps = [["f4"]] },
+    { id = "f5", steps = [["f5"]] },
+    { id = "f6", steps = [["f6"]] },
+    { id = "f7", steps = [["f7"]] },
+    { id = "f8", steps = [["f8"]] },
+    { id = "f9", steps = [["f9"]] },
+    { id = "f10", steps = [["f10"]] },
+    { id = "f11", steps = [["f11"]] },
+    { id = "f12", steps = [["f12"]] },
+]
+
+# The file manager's D-Bus interface (freedesktop.org's FileManager1, which Nautilus, Dolphin and others own): it shows
+# the home folder as a `file` URI, each byte outside the letters, digits and `keep` written as %XX.
+[files]
+bus = "org.freedesktop.FileManager1"
+path = "/org/freedesktop/FileManager1"
+interface = "org.freedesktop.FileManager1"
+method = "ShowFolders"
+home = "HOME"
+scheme = "file://"
+keep = "-._~/"
+# How long joining the session bus may take.
+timeout_ms = 500

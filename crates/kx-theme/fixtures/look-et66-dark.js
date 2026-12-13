@@ -1782,8 +1782,8 @@ var lk = {
       "zoom-out": "a-arrow-down"
     },
     "system_key": {
-      "linux": "",
-      "macos": "command",
+      "linux": "penguin",
+      "macos": "",
       "windows": "win-logo"
     },
     "layer": {
@@ -2217,3 +2217,5 @@ var lk = {
   "margin": 50.0,
   "badge_margin": 13.0
 };
+Object.assign(lk.look, (lk.look.hosts || {})[{ windows: "windows", osx: "macos" }[Qt.platform.os] || "linux"]);
+delete lk.look.hosts;

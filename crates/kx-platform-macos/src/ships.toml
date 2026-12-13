@@ -1,0 +1,3 @@
+# The modules KeyXtend offers on macOS (P15): the core is listed only so the CI build starts, and macOS stays unreleased
+# until a hands-on check on a real Mac (ADR-0076 decision 6). A module joins only once every port it needs is real.
+modules = ["layouts", "keyboard"]

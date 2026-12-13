@@ -21,8 +21,11 @@ Window {
     property bool busy: false
     property bool again: false
 
-    // Draws the picture again and hands it over, as when the look changes; a draw asked during a grab follows it.
+    // Draws the picture again and hands it over, as when the look changes; a draw asked during a grab follows it. A
+    // system with no tray answers 0 pixels, so nothing is drawn.
     function draw() {
+        if (ui.trayPx() <= 0)
+            return;
         if (busy) {
             again = true;
             return;

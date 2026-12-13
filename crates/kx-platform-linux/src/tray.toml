@@ -1,0 +1,77 @@
+# The tray icon on Linux (P15, ADR-0019): a StatusNotifierItem (freedesktop.org's draft, under KDE's names, which every
+# host uses) that the desktop's watcher shows; its clicks open our own QML menu.
+
+# The picture's side in pixels: hosts scale the item's picture to their panel (KDE and GNOME's AppIndicator extension
+# pick the closest size), so one twice the usual 24-pixel panel icon stays sharp at 200 %.
+icon_px = 48
+# The longest wait for the bus, in milliseconds: joining it, and asking whether a watcher runs.
+wait_ms = 1000
+
+[codes]
+# The refusal codes, as D-Bus gives no numbers: no session bus or no answer in time, and a picture too large for the
+# item's format. With no watcher yet (plain GNOME without the AppIndicator extension) the item waits for one.
+lost = -1
+picture = -3
+
+# The message bus: NameHasOwner(s) says whether a watcher runs, and NameOwnerChanged(s name, s old, s new) when one
+# starts again.
+[bus]
+name = "org.freedesktop.DBus"
+path = "/org/freedesktop/DBus"
+interface = "org.freedesktop.DBus"
+has_owner = "NameHasOwner"
+owner_changed = "NameOwnerChanged"
+
+# The watcher: RegisterStatusNotifierItem(s) takes the item's path, and the watcher pairs it with our name, as KDE's
+# and GNOME's AppIndicator extension's do. The register asks for no answer, since GNOME's waits for the shell's start.
+[watcher]
+bus = "org.kde.StatusNotifierWatcher"
+path = "/StatusNotifierWatcher"
+interface = "org.kde.StatusNotifierWatcher"
+register = "RegisterStatusNotifierItem"
+
+[item]
+path = "/StatusNotifierItem"
+interface = "org.kde.StatusNotifierItem"
+id = "keyxtend"
+category = "ApplicationStatus"
+status = "Active"
+# A menu's path: GNOME's AppIndicator extension shows an item only once it names one (`appIndicator.js`,
+# `_checkIfReady`). Nothing answers there, so no system menu shows; our own menu opens on `Activate`.
+menu = "/MenuBar"
+# The signals that tell hosts to read the picture, the tooltip and the title again.
+new_icon = "NewIcon"
+new_tip = "NewToolTip"
+new_title = "NewTitle"
+# The item's methods, each with its arguments' types; a click opens our menu with the position it gives, while the
+# middle click and the wheel do nothing, as on Windows.
+methods = [
+    { name = "Activate", args = ["i", "i"], click = true },
+    { name = "ContextMenu", args = ["i", "i"], click = true },
+    { name = "SecondaryActivate", args = ["i", "i"], click = false },
+    { name = "Scroll", args = ["i", "s"], click = false },
+]
+
+# The item's properties.
+[props]
+category = "Category"
+id = "Id"
+title = "Title"
+status = "Status"
+icon_name = "IconName"
+icon_pixmap = "IconPixmap"
+tool_tip = "ToolTip"
+item_is_menu = "ItemIsMenu"
+menu = "Menu"
+
+# The bus's standard interfaces the item answers, and the errors it answers anything else with.
+[std]
+properties = "org.freedesktop.DBus.Properties"
+get = "Get"
+get_all = "GetAll"
+introspectable = "org.freedesktop.DBus.Introspectable"
+introspect = "Introspect"
+peer = "org.freedesktop.DBus.Peer"
+ping = "Ping"
+unknown_method = "org.freedesktop.DBus.Error.UnknownMethod"
+unknown_property = "org.freedesktop.DBus.Error.UnknownProperty"

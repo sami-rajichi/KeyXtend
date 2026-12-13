@@ -14,13 +14,13 @@ const ROW: [&str; 3] = ["ctrl", "win", "alt"];
 /// What each host's keys print in each language (decision 3).
 const PRINTED: [(&str, HostOs, [&str; 3]); 9] = [
     ("en", Windows, ["Ctrl", "Win", "Alt"]),
-    ("en", MacOs, ["control", "command", "option"]),
+    ("en", MacOs, ["control", "cmd", "option"]),
     ("en", Linux, ["Ctrl", "Super", "Alt"]),
     ("fr", Windows, ["Ctrl", "Win", "Alt"]),
     ("fr", MacOs, ["ctrl", "cmd", "alt"]),
     ("fr", Linux, ["Ctrl", "Super", "Alt"]),
     ("ar", Windows, ["Ctrl", "Win", "Alt"]),
-    ("ar", MacOs, ["control", "command", "option"]),
+    ("ar", MacOs, ["control", "cmd", "option"]),
     ("ar", Linux, ["Ctrl", "Super", "Alt"]),
 ];
 /// What readers hear of each host's keys in each language.
@@ -77,7 +77,7 @@ pub fn plain(key: String) -> String {
 }
 
 /// Each per-host key's plain key, by the host it names.
-fn hosted(tag: &str) -> Vec<(HostOs, String)> {
+pub fn hosted(tag: &str) -> Vec<(HostOs, String)> {
     let lang = kx_ui::find(tag).expect("a shipped language");
     let keys = lang.files().flat_map(keys_of).collect::<Vec<_>>();
     keys.iter().filter_map(|k| split(k)).collect()

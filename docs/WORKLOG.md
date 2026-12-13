@@ -4,6 +4,15 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-13 10:45 — P15: the Linux review's fixes
+Six reviews of every changed file found no blocker, and their fixes are in. A borrowed X11 key now carries its character on both levels, so "É" no longer types "é"; Wayland typing lets go of held keys when its link fails, and its portal steps have time limits. The command flags, owner-only folders and plain platform are shared by Linux and macOS, the Linux copy check takes its folder mode and command names from them, and one setter pins Qt's variables. CI now runs the Linux bus and Xvfb tests and builds the Linux folder, whose ELF paths match exactly.
+
+## 2026-12-13 07:00 — P15: KeyXtend runs on Linux
+One start-up now serves every system through an `Os` trait, and each platform's `ships.toml` lists the modules it offers, so Linux and macOS start only layouts and the keyboard while the rest answer through shared "not on this system" adapters (ADR-0076). `kx-platform-linux` keeps our windows above and unfocused over X11, also on Wayland through XWayland (ADR-0074), and types, sends shortcuts and reads layouts over XTest on X11 and the RemoteDesktop portal's EIS on Wayland, asked once with a kept token (ADR-0075). It also gives the tray, the look, links, folders, one running copy, the key guard, memory, calendar and disk room, and `cargo xtask stage` builds a Linux folder whose libraries all resolve by `$ORIGIN`. Each part is tested on Windows and in WSL, X11 parts under Xvfb; the hands-on in GNOME and KDE virtual PCs comes next.
+
+## 2026-12-13 06:55 — P15: macOS on GitHub's Macs, and fonts per system
+A `macos` CI job on `macos-26` lints and tests every package with Qt, and `kx-platform-macos` holds the shared folder and ships tables until its ports are written. A theme can name each system's fonts, so Native draws Ubuntu Sans on Linux and the system font on macOS; Linux's Arabic takes the bundled IBM Plex Sans Arabic, as Noto Sans Arabic's tall lines overflowed the panels. The macOS system key shows "cmd" and Linux's our own penguin drawing (ADR-0078), checked in every theme and language.
+
 ## 2026-12-13 02:45 — P15: the Settings window fits the work area
 Settings took a fixed 880×560 window, so at 1920×1080 and 200 % its footer fell off the screen; now its size is cut to its screen's work area, never under 640×400, and it fits again when the screen, scale or work area changes (ADR-0077). Each page holds the rows that fit at a slot's least height, notes counted, and Keyboard parts, Arrange and Translate fit their room without shrinking any text. A Quick test checks every page and sub-page at 880×476, 880×448 and 640×400 in English, French and Arabic; the page heading moved into its own file.
 

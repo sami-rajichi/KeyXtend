@@ -36,3 +36,15 @@ fn a_missing_or_damaged_file_gives_nothing_and_is_left_as_it_was() {
     );
     assert!(!files.broken.exists(), "not set aside");
 }
+
+#[test]
+fn a_missing_or_damaged_file_gives_the_previous_copy_as_a_load_does() {
+    const PREVIOUS: &str = "[keyboard]\nversion = 1\nsize = 2\n";
+    let (_dir, files) = setup("peek-previous");
+    std::fs::write(&files.previous, PREVIOUS).unwrap();
+    assert_eq!(peek(&files), Some(PREVIOUS.parse().unwrap()), "missing");
+    std::fs::write(&files.settings, BAD_TOML).unwrap();
+    assert_eq!(peek(&files), Some(PREVIOUS.parse().unwrap()), "damaged");
+    assert_eq!(std::fs::read(&files.settings).unwrap(), BAD_TOML);
+    assert!(!files.broken.exists(), "not set aside");
+}

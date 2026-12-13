@@ -1,0 +1,20 @@
+name: Package lists
+description: Fails when a job's package lists miss a workspace package, name one twice or name one the workspace lacks.
+
+inputs:
+  lists:
+    description: Every package list of the job, as cargo's `-p` flags.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        LISTS: ${{ inputs.lists }}
+      run: |
+        listed=$(printf '%s\n' $LISTS | grep -vx -- -p | sort)
+        meta=$(cargo metadata --no-deps --format-version 1 --locked)
+        names='import json, sys; [print(p["name"]) for p in json.load(sys.stdin)["packages"]]'
+        found=$(echo "$meta" | python3 -c "$names" | sort)
+        diff <(echo "$listed") <(echo "$found")

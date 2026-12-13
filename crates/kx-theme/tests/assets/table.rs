@@ -1,29 +1,44 @@
 //! The font table (`font_files.toml`): each family a theme bundles maps to files that exist and name themselves that
 //! family, under the names the bundle gives them, and every bundled file belongs to a family some theme names.
 
-use crate::{assets, fontname};
-use kx_theme::Themes;
-use kx_theme::assets::{FontFiles, SYSTEM_FONTS, bundle, font_files};
+use crate::{assets, fontname, looks, looks_on, table};
+use kx_module_api::HostOs;
+use kx_theme::Look;
+use kx_theme::assets::{bundle, font_files};
 use std::collections::BTreeSet;
 
-/// Every family the themes name, Latin, Arabic and marks, once.
+/// The families of `looks`, Latin, Arabic and marks, once.
+fn families(looks: Vec<Look>) -> BTreeSet<String> {
+    let lists = looks
+        .into_iter()
+        .flat_map(|look| [look.latin_fonts, look.arabic_fonts, look.mark_fonts]);
+    lists.flatten().collect()
+}
+
+/// Every family the themes name on any system, once.
 fn named() -> BTreeSet<String> {
-    let t = Themes::shipped().expect("tokens load");
-    let lists = t.list.iter().flat_map(|th| {
-        let look = &th.look;
-        [&look.latin_fonts, &look.arabic_fonts, &look.mark_fonts]
-    });
-    lists.flatten().cloned().collect()
+    families(looks())
+}
+
+/// Every family a theme names on a system that does not ship it, so the app bundles it, once.
+fn bundled() -> BTreeSet<String> {
+    let table = table();
+    let mut out = BTreeSet::new();
+    for host in HostOs::ALL {
+        out.extend(
+            families(looks_on(host))
+                .into_iter()
+                .filter(|f| !table.ships(host, f)),
+        );
+    }
+    out
 }
 
 #[test]
 fn each_family_a_theme_bundles_maps_to_files_that_exist_and_name_it() {
-    let table = FontFiles::shipped().expect("the font table loads");
+    let table = table();
     let mut checked = 0;
-    for family in named()
-        .iter()
-        .filter(|f| !SYSTEM_FONTS.contains(&f.as_str()))
-    {
+    for family in &bundled() {
         let files = table
             .files(family)
             .unwrap_or_else(|| panic!("{family} has no files"));
@@ -43,7 +58,7 @@ fn each_family_a_theme_bundles_maps_to_files_that_exist_and_name_it() {
 
 #[test]
 fn every_bundled_file_belongs_to_a_family_some_theme_names() {
-    let table = FontFiles::shipped().expect("the font table loads");
+    let table = table();
     let named = named();
     let dir = assets().join(kx_theme::assets::FONT_DIR);
     let listed: BTreeSet<_> = table
@@ -64,7 +79,7 @@ fn every_bundled_file_belongs_to_a_family_some_theme_names() {
 
 #[test]
 fn the_table_gives_each_file_the_name_the_bundle_gives_it() {
-    let table = FontFiles::shipped().expect("the font table loads");
+    let table = table();
     let b = bundle(&assets()).expect("the bundle is found");
     let bundled: BTreeSet<&str> = b.fonts.iter().map(|f| f.name.as_str()).collect();
     let names: BTreeSet<String> = table

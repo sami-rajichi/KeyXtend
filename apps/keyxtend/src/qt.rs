@@ -1,38 +1,65 @@
-//! Qt on the main thread: hardened first, kept on the lowest-power graphics adapter and drawing every window on this
-//! thread with whole garbage collections and the `[ui]` frame timing and buffer pool, then the app object, the shared
-//! graphics device with the root QML over the installed hub, and the event loop, run again each time the windows are
-//! made again or wait for the next try at a device.
+//! Qt on the main thread: its environment, hardened and pinned before any other thread starts, then the app object,
+//! the shared graphics device with the root QML, and the event loop, run again each time the windows are made again.
 
 use cxx_qt_lib::QGuiApplication;
+use keyxtend::os::{Os, OsPlatform};
 use kx_ui::{
-    After, FrameLog, Pick, Shell, UiSettings, harden_qt, pin_adapter, pin_drawing, pin_gc,
-    pin_timing,
+    After, Cleared, FrameLog, Pick, Shell, UiSettings, harden_qt, pin_adapter, pin_drawing, pin_gc,
+    pin_timing, pin_vars,
 };
 use std::path::Path;
 use std::process::ExitCode;
 
-/// Loads the root QML and runs Qt's loop until the UI ends; `end` runs after the loop, while Qt's objects still live.
-/// With `pinned`, Qt loads plugins and QML modules only from that folder; it draws on the adapter `pick` finds, with
-/// the frame timing and buffer pool of the `[ui]` settings `ui`, and logs each press's and frame's times when they say
-/// so.
-pub fn run(pinned: Option<&Path>, pick: Pick, ui: &UiSettings, end: impl FnOnce()) -> ExitCode {
+/// What preparing Qt's environment did, told once the log is open; only `prepare` makes one, so Qt never starts
+/// unprepared.
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "Each flag is one part of Qt's environment that was set or not, told on its own line."
+)]
+pub struct Prepared {
+    /// The `[ui]` settings it used.
+    ui: UiSettings,
+    /// The Qt variables the harden cleared, and those it could not.
+    cleared: Cleared,
+    /// The caller picked Qt's platform itself.
+    theirs: bool,
+    /// The system's own Qt variables were set.
+    system: bool,
+    /// The graphics adapter found, and whether it was pinned.
+    adapter: Option<(u32, bool)>,
+    /// The drawing variables were set.
+    drawing: bool,
+    /// Each garbage collection runs whole.
+    whole_gc: bool,
+    /// The frame timing and buffer pool were set.
+    timing: bool,
+}
+
+/// Prepares Qt's environment from the `[ui]` settings `ui`, with plugins and QML modules only from `pinned` when
+/// given and drawing on the adapter `pick` finds. Call it while this thread is the only one, as the environment it
+/// writes has no lock on Linux.
+pub fn prepare(pinned: Option<&Path>, pick: Pick, ui: UiSettings) -> Prepared {
+    let system = OsPlatform::qt_vars();
     let cleared = harden_qt(pinned);
-    if cleared > 0 {
-        tracing::info!(cleared, "Qt variables were cleared before Qt started");
+    Prepared {
+        cleared,
+        theirs: system.theirs,
+        system: pin_vars(&system.vars),
+        adapter: pick().map(|index| (index, pin_adapter(index))),
+        drawing: pin_drawing(),
+        whole_gc: pin_gc(),
+        timing: pin_timing(&ui),
+        ui,
     }
-    pin(pick());
-    if !pin_drawing() {
-        tracing::warn!("Qt's drawing variables could not be set, so each window draws as Qt picks");
-    }
-    let whole_gc = pin_gc();
-    if !whole_gc {
-        tracing::warn!(
-            "Qt's garbage collection variable could not be set, so it runs step by step"
-        );
-    }
-    timing(ui, whole_gc);
+}
+
+/// Loads the root QML and runs Qt's loop in the `prepared` environment until the UI ends; `end` runs after the loop,
+/// while Qt's objects still live. With `pinned`, Qt loads QML modules only from that folder; a device rebuild draws on
+/// the adapter `pick` finds, and each press's and frame's times are logged when the settings say so.
+pub fn run(prepared: &Prepared, pinned: Option<&Path>, pick: Pick, end: impl FnOnce()) -> ExitCode {
+    prepared.tell();
     let mut app = QGuiApplication::new();
-    let frames = ui.frame_log.then(log_frames).flatten();
+    let frames = prepared.ui.frame_log.then(log_frames).flatten();
     let mut shell = Shell::open(pinned, pick);
     let exec = || app.as_mut().map(QGuiApplication::exec);
     let code = shell.as_mut().and_then(|s| looped(exec, s));
@@ -72,14 +99,43 @@ fn looped(mut exec: impl FnMut() -> Option<i32>, shell: &mut impl Rebuild) -> Op
     }
 }
 
-/// Sets Qt's frame timing and buffer pool from `ui` and logs them with `whole_gc`, whether each garbage collection runs
-/// whole, so a measured run says which it had.
-fn timing(ui: &UiSettings, whole_gc: bool) {
-    if !pin_timing(ui) {
-        tracing::warn!(
-            "Qt's frame timing or buffer pool could not be set, so some of it stays Qt's own"
-        );
+impl Prepared {
+    /// Logs what preparing did: a warning for each part not set, and the timing it set.
+    fn tell(&self) {
+        cleared(self.cleared);
+        if self.theirs {
+            tracing::warn!(
+                "Qt's platform was set by the caller, so our windows may not stay on top"
+            );
+        }
+        if !self.system {
+            tracing::warn!(
+                "the system's Qt variables could not be set, so Qt picks its own platform"
+            );
+        }
+        adapter(self.adapter);
+        if !self.drawing {
+            tracing::warn!(
+                "Qt's drawing variables could not be set, so each window draws as Qt picks"
+            );
+        }
+        if !self.whole_gc {
+            tracing::warn!(
+                "Qt's garbage collection variable could not be set, so it runs step by step"
+            );
+        }
+        if !self.timing {
+            tracing::warn!(
+                "Qt's frame timing or buffer pool could not be set, so some of it stays Qt's own"
+            );
+        }
+        timing(&self.ui, self.whole_gc);
     }
+}
+
+/// Logs Qt's frame timing and buffer pool from `ui` with `whole_gc`, whether each garbage collection runs whole, so a
+/// measured run says which it had.
+fn timing(ui: &UiSettings, whole_gc: bool) {
     tracing::info!(
         frame_latency = ui.frame_latency,
         vblank_updates = ui.vblank_updates,
@@ -102,9 +158,22 @@ fn log_frames() -> Option<FrameLog> {
     log
 }
 
-/// Has Qt draw on `adapter`, its place in DXGI's adapter list; with none, Qt picks its own.
-fn pin(adapter: Option<u32>) {
-    let pinned = adapter.map(|index| (index, pin_adapter(index)));
+/// Logs what the harden did to Qt's variables `c`: how many went, and a warning when some could not.
+fn cleared(c: Cleared) {
+    if c.gone > 0 {
+        tracing::info!(
+            cleared = c.gone,
+            "Qt variables were cleared before Qt started"
+        );
+    }
+    if c.left > 0 {
+        tracing::warn!(left = c.left, "some Qt variables could not be cleared");
+    }
+}
+
+/// Logs the graphics adapter `pinned`: its place in the system's adapter list (DXGI's on Windows) and whether Qt draws
+/// on it; with none, as on a system that pins none, Qt picks its own.
+fn adapter(pinned: Option<(u32, bool)>) {
     match pinned {
         Some((index, true)) => {
             tracing::info!(
@@ -115,7 +184,9 @@ fn pin(adapter: Option<u32>) {
         Some((index, false)) => {
             tracing::warn!(adapter = index, "the graphics adapter could not be pinned");
         }
-        None => tracing::info!("no graphics adapter was found to pin, so Qt picks one"),
+        None => tracing::info!(
+            "Qt picks its own graphics adapter, as none was found or this system pins none"
+        ),
     }
 }
 

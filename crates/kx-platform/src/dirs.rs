@@ -80,6 +80,17 @@ pub fn pick_data_dir(exe_dir: &Path, user_dir: &Path, is_dir: impl Fn(&Path) -> 
 }
 
 impl AppDirs {
+    /// The folders for a program at `exe`: its own folder, and the app folder inside the per-user folder `per_user`;
+    /// `None` when `exe` names no folder.
+    #[must_use]
+    pub fn of(exe: &Path, per_user: &Path) -> Option<Self> {
+        let exe_dir = exe.parent().filter(|dir| !dir.as_os_str().is_empty())?;
+        Some(Self {
+            exe_dir: exe_dir.to_path_buf(),
+            user_dir: per_user.join(APP_DIR_NAME),
+        })
+    }
+
     /// The data folder, checked on the real file system.
     #[must_use]
     pub fn data_dir(&self) -> DataDir {
@@ -143,6 +154,19 @@ mod tests {
         let unsaved = snip_dirs(data);
         assert_eq!(unsaved.0, data.join(SNIP_DIR));
         assert_eq!(unsaved.1, data.join(SNIP_DIR).join(UNSAVED_DIR));
+    }
+
+    #[test]
+    fn a_program_gives_its_folder_and_the_app_folder_in_the_per_user_one() {
+        let exe = Path::new("root").join("app").join("keyxtend");
+        let got = AppDirs::of(&exe, Path::new("home")).unwrap();
+        assert_eq!(got.exe_dir, Path::new("root").join("app"));
+        assert_eq!(got.user_dir, Path::new("home").join(APP_DIR_NAME));
+    }
+
+    #[test]
+    fn a_program_path_with_no_folder_gives_none() {
+        assert_eq!(AppDirs::of(Path::new("keyxtend"), Path::new("home")), None);
     }
 
     #[test]

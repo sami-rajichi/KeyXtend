@@ -4,6 +4,7 @@
 
 use crate::logs::warnings_of;
 use crate::{FakeFace, Rig};
+use kx_module_api::HostOs;
 use kx_test_support::host::FakeHost;
 use kx_theme::assets::FontFiles;
 use kx_ui::{FontBook, MANIFEST, UiSettings};
@@ -101,6 +102,22 @@ fn native_needs_no_bundled_font_as_windows_ships_segoe_ui() {
     rig.hub.set_fonts(Box::new(book.clone()));
     assert!(book.loaded().is_empty());
     assert!(!rig.hub.sync_fonts(), "nothing changed");
+}
+
+// ADR-0079: each system draws its own row's families, so Native loads only what that system lacks.
+#[test]
+fn native_on_each_system_loads_only_the_families_that_system_lacks() {
+    let lacks: [(HostOs, &[&str]); 3] = [
+        (HostOs::Windows, &[]),
+        (HostOs::Linux, &["IBM Plex Sans Arabic"]),
+        (HostOs::MacOs, &["Noto Sans Arabic"]),
+    ];
+    for (host, families) in lacks {
+        let rig = Rig::on(host);
+        let book = Book::default();
+        rig.hub.set_fonts(Box::new(book.clone()));
+        assert_eq!(book.loaded(), files(families), "{}", host.name());
+    }
 }
 
 #[test]

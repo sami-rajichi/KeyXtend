@@ -46,6 +46,7 @@ pub mod screen;
 pub mod scroll;
 pub mod selection;
 pub mod session;
+pub mod ships;
 pub mod shortcut;
 #[cfg(windows)]
 pub mod snip;
@@ -117,6 +118,7 @@ pub use scroll::WinScroll;
 pub use selection::WinSelectionWatch;
 #[cfg(windows)]
 pub use session::WinSessionWatch;
+pub use ships::ships;
 #[cfg(windows)]
 pub use shortcut::WinShortcuts;
 #[cfg(windows)]

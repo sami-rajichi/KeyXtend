@@ -1,24 +1,31 @@
-//! `cargo xtask stage`: builds the app and the worker in release and stages them with only the Qt files the app loads,
-//! the speech engine's parts, the voice files and the word packs, then checks the stage.
+//! `cargo xtask stage`: builds the app, and where it ships the worker, in release and stages them with only the Qt
+//! files the app loads, as this system's table (`os.rs`) lays them out, the speech engine's parts, the voice files and
+//! the word packs where they ship, then checks the stage.
 
 mod check;
 mod config;
+mod elf;
 mod engine;
 mod error;
+mod os;
 mod pe;
 mod qt;
 mod voice;
+mod walk;
 mod words;
 mod worker;
 
 pub(crate) use self::check::refuse_gate_exe;
-pub(crate) use self::config::{Network, StageConfig};
+pub(crate) use self::config::StageConfig;
 pub(crate) use self::error::StageError;
+#[cfg(test)]
+pub(crate) use self::os::Host;
 #[cfg(test)]
 pub(crate) use self::pe::bare_image;
 
 use std::path::{Path, PathBuf};
 
+use self::os::OsStage;
 use self::qt::QtDirs;
 use self::words::Words;
 use super::config::DevSetup;
@@ -41,43 +48,33 @@ pub(crate) struct Copy {
     pub to: PathBuf,
 }
 
-/// Every file the stage holds: the program and the worker from the `release` folder, then Qt's libraries, plugins and
-/// QML files.
-pub(crate) fn plan(config: &StageConfig, qt: &QtDirs, release: &Path) -> Vec<Copy> {
-    let at = |base: &Path, rel: &str| paths::join_rel(base.to_path_buf(), rel);
-    let qml_to = PathBuf::from(&config.qml_dir);
-    let built = [config.program(), config.worker_program()].map(|exe| Copy {
+/// Every file the stage holds: the program, and the worker where it ships, from the `release` folder, then Qt's
+/// libraries, plugins and QML files.
+pub(crate) fn plan(
+    config: &StageConfig,
+    qt: &QtDirs,
+    release: &Path,
+) -> Result<Vec<Copy>, DevError> {
+    let os = config.os()?;
+    let worker = os.worker.then(|| config.worker_program());
+    let built = std::iter::once(config.program()).chain(worker);
+    let built = built.map(|exe| Copy {
         from: release.join(&exe),
-        to: PathBuf::from(exe),
+        to: os.bin().join(exe),
     });
-    let libs = config.libs.iter().map(|l| Copy {
-        from: qt.bins.join(l),
-        to: PathBuf::from(l),
-    });
-    let plugins = config.plugins.iter().map(|p| Copy {
-        from: at(&qt.plugins, p),
-        to: at(Path::new(""), p),
-    });
-    let qml = config.qml.iter().map(|q| Copy {
-        from: at(&qt.qml, q),
-        to: at(&qml_to, q),
-    });
-    built
-        .into_iter()
-        .chain(libs)
-        .chain(plugins)
-        .chain(qml)
-        .collect()
+    Ok(built.chain(os.qt_files(qt, &config.qml_dir)).collect())
 }
 
 /// The stage-relative path of every file `plan`, the engine and the voice files stage; the check refuses any other
 /// file outside the packs folder.
-pub(crate) fn planned(config: &StageConfig) -> Vec<PathBuf> {
+pub(crate) fn planned(config: &StageConfig) -> Result<Vec<PathBuf>, DevError> {
     let (unread, none) = (QtDirs::default(), Path::new(""));
-    let mut files = plan(config, &unread, none);
-    files.extend(engine::plan(&config.engine, none));
-    files.extend(voice::plan(&config.voice, none));
-    files.into_iter().map(|c| c.to).collect()
+    let mut files = plan(config, &unread, none)?;
+    if config.os()?.worker {
+        files.extend(engine::plan(&config.engine, none));
+        files.extend(voice::plan(&config.voice, none));
+    }
+    Ok(files.into_iter().map(|c| c.to).collect())
 }
 
 /// Empties `stage`, then copies each file into it; a missing source is named.
@@ -118,23 +115,32 @@ fn discard(stage: &Path, err: DevError) -> DevError {
     }
 }
 
-/// Runs the stage check on the app folder `folder`, reading real imports and Windows' system folder and measuring the
-/// download at the words build's level, checks the worker, the engine's floor part and the voice files, then holds
-/// its installed size to the install's limit and checks its packs.
+/// Runs the stage check on the app folder `folder`, reading real programs in the table's format and its system folder
+/// and measuring the download at the words build's level, checks the worker, the engine's floor part and the voice
+/// files where they ship, then holds its installed size to the install's limit and checks its packs where they ship.
 pub(crate) fn verify(
     setup: &DevSetup,
     config: &StageConfig,
     folder: &Path,
     env: impl Fn(&str) -> Option<String>,
 ) -> Result<check::Summary, DevError> {
-    let system = paths::join_rel(setup.windows(env)?, &config.system_dir);
-    let in_system = |lib: &str| system.join(lib).is_file();
-    let summary = check::check(folder, config, level()?, pe::read, in_system)?;
-    worker::check(folder, config, &setup.config)?;
-    engine::check(folder, &config.engine)?;
-    voice::check(folder, &config.voice)?;
+    let os = config.os()?;
+    let system = match &os.system_dir {
+        Some(dir) => Some(paths::join_rel(setup.windows(env)?, dir)),
+        None => None,
+    };
+    let in_system = |lib: &str| system.as_ref().is_some_and(|s| s.join(lib).is_file());
+    let read = |path: &Path| os.format.read(path);
+    let summary = check::check_links(folder, config, level()?, read, in_system)?;
+    if os.worker {
+        worker::check(folder, config, &setup.config)?;
+        engine::check(folder, &config.engine)?;
+        voice::check(folder, &config.voice)?;
+    }
     paths::fits(summary.size.bytes, setup.config.install_max_mb)?;
-    words::check(folder, &Words::load(&setup.root)?.credits)?;
+    if os.words {
+        words::check(folder, &Words::load(&setup.root)?.credits)?;
+    }
     Ok(summary)
 }
 
@@ -177,42 +183,53 @@ fn build(package: &str, extra: &[String]) -> Result<(), DevError> {
     }
 }
 
-/// Runs `cargo xtask stage`: builds the app, and the worker with its stage features, stages them in `<out_dir>/<app>`,
-/// checks the stage and reports its size.
+/// Runs `cargo xtask stage`: builds the app, and where it ships the worker with its stage features, stages them in
+/// `<out_dir>/<app>`, checks the stage and reports its size.
 pub(crate) fn run() -> Result<(), DevError> {
     let json = workspace::metadata_json()?;
     let (setup, config) = (super::config::load(&json)?, load(&json)?);
-    let env = |key: &str| std::env::var(key).ok();
+    let (os, env) = (config.os()?, |key: &str| std::env::var(key).ok());
     let qt = qt::find(&config, env)?;
-    let words = words::plan(&Words::load(&setup.root)?)?;
+    qt::mirrored(&qt, os, &config.qml_dir)?;
+    let words = if os.words {
+        words::plan(&Words::load(&setup.root)?)?
+    } else {
+        Vec::new()
+    };
     build(&config.app, &[])?;
-    build(&config.worker, &worker::build_args(&config))?;
     let release = workspace::target_dir(&json)?.join(RELEASE_DIR);
-    let stage = setup.path(&config.out_dir).join(&config.app);
-    let mut files = plan(&config, &qt, &release);
-    files.extend(engine::plan(&config.engine, &release));
-    files.extend(voice::plan(&config.voice, &setup.root));
+    let mut files = plan(&config, &qt, &release)?;
+    if os.worker {
+        build(&config.worker, &worker::build_args(&config))?;
+        files.extend(engine::plan(&config.engine, &release));
+        files.extend(voice::plan(&config.voice, &setup.root));
+    }
     files.extend(words);
+    let stage = setup.path(&config.out_dir).join(&config.app);
     let summary = fill(&stage, &files, |s| verify(&setup, &config, s, env))?;
-    report(&setup, &stage, &config, &summary);
+    report(&setup, &stage, os, config.max_mb, &summary);
     Ok(())
 }
 
-/// Prints where the stage is, its files, its download against the budget beside its installed size, and the shares of
-/// the packs, the engine and the voice files.
-fn report(setup: &DevSetup, stage: &Path, config: &StageConfig, summary: &check::Summary) {
+/// Prints where the stage is, its files, its download against the budget `max` beside its installed size, and the
+/// shares of the packs, the engine and the voice files where `os` ships them.
+fn report(setup: &DevSetup, stage: &Path, os: &OsStage, max: u64, summary: &check::Summary) {
     let rel = stage.strip_prefix(&setup.root).unwrap_or(stage);
     println!("Staged {}: {} files.", paths::text(rel), summary.files);
-    let (size, packs) = (summary.size, summary.packs);
-    let (mb, max, installed) = (size.mb(), config.max_mb, size.raw_mb());
+    let size = summary.size;
+    let (mb, installed) = (size.mb(), size.raw_mb());
     println!("Download: {mb} MB deflated of the {max} MB budget; {installed} MB installed.");
-    let (packs_mb, packs_installed) = (packs.mb(), packs.raw_mb());
-    println!("Word packs: {packs_mb} MB deflated of it, {packs_installed} MB installed.");
-    let (engine, voice) = (summary.engine, summary.voice);
-    let (engine_mb, engine_installed) = (engine.mb(), engine.raw_mb());
-    println!("Speech engine: {engine_mb} MB deflated of it, {engine_installed} MB installed.");
-    let (voice_mb, voice_installed) = (voice.mb(), voice.raw_mb());
-    println!("Voice files: {voice_mb} MB deflated of it, {voice_installed} MB installed.");
+    let share = |what: &str, part: check::Size| {
+        let (part_mb, part_installed) = (part.mb(), part.raw_mb());
+        println!("{what}: {part_mb} MB deflated of it, {part_installed} MB installed.");
+    };
+    if os.words {
+        share("Word packs", summary.packs);
+    }
+    if os.worker {
+        share("Speech engine", summary.engine);
+        share("Voice files", summary.voice);
+    }
 }
 
 #[cfg(test)]

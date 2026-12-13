@@ -4,7 +4,6 @@
 //! uiAccess process.
 
 use kx_platform::ui::Command;
-use kx_platform_windows::instance::{flag, from_flag};
 use std::ffi::OsString;
 use std::fmt;
 
@@ -13,8 +12,6 @@ pub use kx_ipc::SOUND_FLAG;
 
 /// The command when no argument is given: start, or show the running copy.
 const DEFAULT: Command = Command::Show;
-/// Every command a flag can name, for the usage line.
-const COMMANDS: [Command; 2] = [Command::Show, Command::Quit];
 /// The gate-only flag, which only the `gate-input` build takes; the stage settings name it too (the agree test).
 pub const SIM_INPUT: &str = "--sim-input";
 
@@ -39,7 +36,7 @@ pub enum ArgError {
 
 impl fmt::Display for ArgError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let flags: Vec<String> = COMMANDS.into_iter().map(flag).collect();
+        let flags: Vec<String> = Command::ALL.into_iter().map(Command::flag).collect();
         let flags = flags.join(" or ");
         match self {
             Self::Unknown(arg) => write!(f, "unknown argument {arg:?}; use {flags}"),
@@ -73,6 +70,8 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<(Command, Input
 pub struct Flags {
     /// Whose input the hold engine takes.
     pub input: Input,
+    /// The command line named its command, rather than taking the default.
+    pub named: bool,
     /// The clip played in place of the microphone.
     #[cfg(feature = "gate-voice")]
     pub clip: Option<std::path::PathBuf>,
@@ -85,9 +84,13 @@ pub struct Flags {
 pub fn read(raw: Vec<OsString>) -> Result<(Command, Flags), ArgError> {
     #[cfg(feature = "gate-voice")]
     let clip = clip(&raw);
+    let named = raw
+        .iter()
+        .any(|arg| arg.to_str().and_then(Command::from_flag).is_some());
     let (command, input) = parse(raw)?;
     let flags = Flags {
         input,
+        named,
         #[cfg(feature = "gate-voice")]
         clip,
     };
@@ -105,14 +108,14 @@ fn command(args: Vec<OsString>) -> Result<Command, ArgError> {
     }
     first
         .to_str()
-        .and_then(from_flag)
+        .and_then(Command::from_flag)
         .ok_or_else(|| ArgError::Unknown(first.to_string_lossy().into_owned()))
 }
 
 /// Show, when `args` are the gate-only flag alone or followed by `--show`; anything else is the plain parser's.
 #[cfg(feature = "gate-input")]
 fn gate(args: &[OsString]) -> Option<Command> {
-    let show = flag(Command::Show);
+    let show = Command::Show.flag();
     let shows = match args {
         [sim] => sim.to_str() == Some(SIM_INPUT),
         [sim, next] => sim.to_str() == Some(SIM_INPUT) && next.to_str() == Some(show.as_str()),

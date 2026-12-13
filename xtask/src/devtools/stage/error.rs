@@ -7,24 +7,33 @@ use crate::devtools::DevError;
 /// Why the stage check, or the install's look at its build folder, refused it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum StageError {
-    /// The folder has no program directly inside it.
+    /// The folder lacks the program where this system's table puts it.
     NoExe(String),
     /// A staged file lies in a folder the stage must never hold.
     Banned(String),
-    /// A staged file imports a library found neither in the stage nor in the system folder.
+    /// A staged file needs a library its loader finds neither in the stage nor among the system's libraries.
     Unresolved {
         /// The staged file, relative to the stage.
         by: String,
         /// The library it names.
         lib: String,
     },
-    /// A library beside the program that nothing staged imports.
+    /// A library in the libraries' folder that nothing staged imports.
     Unused(String),
     /// A staged file that is not in the stage's list.
     Unplanned(String),
     /// A file that is not a readable Windows program or library.
     BadPe(String),
-    /// A staged file other than the listed Qt libraries imports Qt's network library.
+    /// A file that is not a readable 64-bit ELF program or library.
+    BadElf(String),
+    /// A staged ELF file searches a folder that does not start at its own folder or leaves the stage.
+    RunPath {
+        /// The staged file, relative to the stage.
+        by: String,
+        /// The folder it names.
+        path: String,
+    },
+    /// A staged file the network rule does not list imports Qt's network library.
     NetworkImport {
         /// The staged file, relative to the stage.
         by: String,
@@ -64,6 +73,13 @@ pub(crate) enum StageError {
         /// The budget in MB.
         max: u64,
     },
+    /// A stage that mirrors Qt's layout puts a Qt folder where Qt does not keep it.
+    NotMirrored {
+        /// The stage's folder.
+        ours: String,
+        /// Qt's own folder.
+        qt: String,
+    },
     /// `QMAKE` names a Qt other than the reviewed one.
     QtVersion {
         /// The version qmake reports.
@@ -71,6 +87,8 @@ pub(crate) enum StageError {
         /// The reviewed version.
         want: String,
     },
+    /// The system xtask runs on has no stage table.
+    NoTable,
 }
 
 impl From<StageError> for DevError {
@@ -82,20 +100,15 @@ impl From<StageError> for DevError {
 impl fmt::Display for StageError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoExe(path) => write!(f, "no program directly in {path}; pick the build output"),
+            Self::NoExe(path) => write!(
+                f,
+                "no program in {path} where this system's table puts it; pick the build output"
+            ),
             Self::Banned(path) => write!(f, "{path} is a network, TLS or debug plugin; none ship"),
-            Self::Unresolved { by, lib } => {
-                write!(f, "{by} needs {lib}: not staged, not in the system folder")
-            }
-            Self::Unused(lib) => write!(f, "{lib} is staged but nothing staged imports it"),
             Self::Unplanned(path) => write!(
                 f,
                 "{path} is not in the stage's list; only listed files ship"
             ),
-            Self::BadPe(path) => write!(f, "{path} is not a readable Windows program or library"),
-            Self::NetworkImport { by, lib } => {
-                write!(f, "{by} imports {lib}; only the listed Qt libraries may")
-            }
             Self::GateFlag { exe, flag } => {
                 write!(
                     f,
@@ -105,9 +118,10 @@ impl fmt::Display for StageError {
             Self::OverBudget { mb, max } => {
                 write!(f, "{mb} MB deflated is over the {max} MB download budget")
             }
-            Self::QtVersion { found, want } => {
-                write!(f, "qmake reports Qt {found}; only Qt {want} is reviewed")
-            }
+            Self::Unresolved { .. }
+            | Self::Unused(_)
+            | Self::NetworkImport { .. }
+            | Self::RunPath { .. } => self.fmt_walk(f),
             Self::NoWorker(_)
             | Self::WorkerUiAccess(_)
             | Self::NoFloor(_)
@@ -115,11 +129,66 @@ impl fmt::Display for StageError {
             | Self::NoVoice(_)
             | Self::NoWords(_)
             | Self::BadIndex(_) => self.fmt_beside(f),
+            Self::BadPe(_)
+            | Self::BadElf(_)
+            | Self::NotMirrored { .. }
+            | Self::QtVersion { .. }
+            | Self::NoTable => self.fmt_read(f),
         }
     }
 }
 
 impl StageError {
+    /// The texts of the import walk's refusals: what a staged file needs, imports and searches.
+    fn fmt_walk(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unresolved { by, lib } => {
+                write!(
+                    f,
+                    "{by} needs {lib}: not staged where it looks, not a system library"
+                )
+            }
+            Self::Unused(lib) => write!(f, "{lib} is staged but nothing staged imports it"),
+            Self::NetworkImport { by, lib } => {
+                write!(
+                    f,
+                    "{by} imports {lib}; only the files the network rule lists may"
+                )
+            }
+            Self::RunPath { by, path } => {
+                write!(
+                    f,
+                    "{by} searches {path}; a search folder must start at its own ($ORIGIN) and stay in the stage"
+                )
+            }
+            // `fmt` sends only the refusals above here; any other still reads as its name, never as nothing.
+            other => write!(f, "{other:?}"),
+        }
+    }
+
+    /// The texts of the refusals about how a staged file reads, which Qt and table the stage takes, and where Qt's
+    /// folders sit.
+    fn fmt_read(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BadPe(path) => write!(f, "{path} is not a readable Windows program or library"),
+            Self::BadElf(path) => {
+                write!(f, "{path} is not a readable 64-bit ELF program or library")
+            }
+            Self::QtVersion { found, want } => {
+                write!(f, "qmake reports Qt {found}; only Qt {want} is reviewed")
+            }
+            Self::NoTable => write!(f, "no stage table for this system"),
+            Self::NotMirrored { ours, qt } => {
+                write!(
+                    f,
+                    "the stage's {ours} is not where Qt keeps {qt}, so Qt would not find it"
+                )
+            }
+            // `fmt` sends only the refusals above here; any other still reads as its name, never as nothing.
+            other => write!(f, "{other:?}"),
+        }
+    }
+
     /// The texts of the refusals about what ships beside the program: the worker, its engine, voice files and packs.
     fn fmt_beside(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

@@ -1,6 +1,6 @@
 [package]
 name = "keyxtend"
-description = "KeyXtend, the eXtended keyboard: the app that picks the Windows adapter and the modules, then runs the kernel and the UI."
+description = "KeyXtend, the eXtended keyboard: the app that picks the system's adapter and the modules it offers, then runs the kernel and the UI."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -53,7 +53,6 @@ kx-mod-vault = { path = "../../crates/kx-mod-vault", optional = true }
 kx-mod-voice = { path = "../../crates/kx-mod-voice", optional = true }
 kx-module-api = { path = "../../crates/kx-module-api" }
 kx-platform = { path = "../../crates/kx-platform" }
-kx-platform-windows = { path = "../../crates/kx-platform-windows" }
 # The data folder's file names, where the log opens.
 kx-settings = { path = "../../crates/kx-settings" }
 kx-ui = { path = "../../crates/kx-ui" }
@@ -64,10 +63,24 @@ tracing.workspace = true
 # Qt's app object and QML engine, which run the UI on the main thread.
 cxx-qt-lib.workspace = true
 
+# Each system's adapter, only on its own system.
+[target.'cfg(windows)'.dependencies]
+kx-platform-windows = { path = "../../crates/kx-platform-windows" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+kx-platform-linux = { path = "../../crates/kx-platform-linux" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+kx-platform-macos = { path = "../../crates/kx-platform-macos" }
+
 [build-dependencies]
 embed-manifest.workspace = true
+# Reads the stage's Linux layout from the root manifest for the release program's RUNPATH.
+toml.workspace = true
 
 [dev-dependencies]
+# The Windows tables the agree tests read (the shortcuts and the worker's name), on every system.
+kx-platform-windows = { path = "../../crates/kx-platform-windows" }
 # The worker's frame limits, which the clipboard's settings must fit (the agree test).
 kx-ipc = { path = "../../crates/kx-ipc" }
 kx-platform-fake = { path = "../../crates/kx-platform-fake" }

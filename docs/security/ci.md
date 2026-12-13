@@ -1,7 +1,7 @@
 # Security note: CI and supply chain
 
 - **Owner:** product owner
-- **Last review:** 2026-12-12 (P13.5: the G26 job left CI)
+- **Last review:** 2026-12-13 (P15: the macOS job)
 - **Status:** Reviewed
 
 ## Capabilities
@@ -25,9 +25,10 @@
 | crates.io (via `cargo`) | `cargo deny check` and `--locked` pin sources and versions | N/A | No |
 | RustSec advisory DB (via `cargo audit`) | Signed, versioned advisory database | N/A | No |
 | `cargo metadata` JSON and `git log` output (read by `xtask`) | Parsed into typed values; every error is reported, never a panic | N/A (developer tool) | Property tests only |
-| Qt binaries (`.github/actions/qt`, Windows and Linux jobs) | aqtinstall checks each archive's SHA-256 against Qt's own server; the version comes from the stage settings, and `cargo xtask stage` refuses any other | Cached per Qt version and runner OS | No |
+| Qt binaries (`.github/actions/qt`, Windows, Linux and macOS jobs) | aqtinstall checks each archive's SHA-256 against Qt's own server; the version comes from the stage settings, and `cargo xtask stage` refuses any other | Cached per Qt version and runner OS | No |
 | aqtinstall and its Python packages (pip, at run time) | aqtinstall is pinned to the reviewed commit and py7zr to one version; the rest resolve from PyPI at run time (Accepted below). py7zr is `==1.1.3`, not upstream's `==1.1.0` Bad7zFile workaround, since that commit asks `py7zr>=1.1.3`; the action's setup-python `>=3.14.0` is a floor (the dev venv is 3.13) | N/A | No |
 | Ubuntu packages (apt, Linux job) | Ubuntu's signed archive; the Qt action names each one (`linux-packages`) | N/A | No |
+| macOS runner tools (macOS job) | Nothing is installed beyond Qt: the image's Xcode compiler and CMake build the worker's processor engine from the crate `--locked` pins, and only the test commands set `DYLD_FRAMEWORK_PATH`, to the installed Qt's own folder | Standard GitHub Actions job timeout | No |
 
 ## Threats (STRIDE-lite)
 - **Spoofing:** a hijacked action tag. Mitigation: every action is pinned to a full commit SHA, and Dependabot opens the update PRs.
@@ -56,4 +57,4 @@ The DCO exemption matches the commit author *name*, so it could be spoofed. This
 
 The `xtask` parsers are not fuzzed. They are developer tools that never ship, so property tests that prove they never panic are enough.
 
-aqtinstall's own dependencies (requests, beautifulsoup4 and others) are not pinned. The Windows jobs hold only the read-only token and ship nothing. A bad release on a `push: main` run could still poison the Qt and cargo caches that later runs restore, which is why a release never restores them (Should fix above).
+aqtinstall's own dependencies (requests, beautifulsoup4 and others) are not pinned. The Windows, Linux and macOS jobs that run it hold only the read-only token and ship nothing. A bad release on a `push: main` run could still poison the Qt and cargo caches that later runs restore, which is why a release never restores them (Should fix above).

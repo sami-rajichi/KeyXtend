@@ -16,7 +16,7 @@ const ROW: &str = "history_key";
 /// The system key's short name on each host (decision 3), as its bottom-row key prints it in English.
 const SYSTEM_LABELS: [(HostOs, &str); 3] = [
     (HostOs::Windows, "Win"),
-    (HostOs::MacOs, "command"),
+    (HostOs::MacOs, "cmd"),
     (HostOs::Linux, "Super"),
 ];
 
@@ -59,7 +59,10 @@ fn the_history_switch_shows_the_chord_as_each_hosts_own_keys() {
         assert_eq!(chord["caps"], json!([system, { "label": "V" }]), "{os:?}");
         assert_eq!(chord["said"], format!("For example: {label} + V"), "{os:?}");
     }
-    assert!(system_icon(HostOs::Linux).is_none(), "Super shows its word");
+    assert!(
+        system_icon(HostOs::MacOs).is_none(),
+        "cmd shows its word (ADR-0078)"
+    );
 }
 
 #[test]

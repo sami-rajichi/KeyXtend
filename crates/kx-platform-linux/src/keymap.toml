@@ -1,0 +1,73 @@
+# How the layouts and the typing read a keymap xkbcommon compiled (P15).
+
+# The real modifiers a key's level depends on, by xkbcommon's names (xkbcommon.h, XKB_MOD_NAME_*): Shift, Caps Lock, and
+# the third level that ISO_Level3_Shift (AltGr) sets.
+[mods]
+shift = "Shift"
+lock = "Lock"
+level3 = "Mod5"
+
+# The keysyms of the keys that hold Shift and the third level, as xkeyboard-config binds them (xkbcommon-keysyms.h).
+[keys]
+shift = [0xffe1, 0xffe2] # Shift_L, Shift_R
+level3 = [0xfe03] # ISO_Level3_Shift
+
+# The names compiled when X11 names none: xkeyboard-config's own defaults.
+[defaults]
+rules = "evdev"
+model = "pc105"
+
+# Dead keysyms: the spacing character each shows, as Windows shows a dead key's own one, and what it types before Space
+# under X11's stock Compose table (`en_US.UTF-8/Compose`). Another dead keysym shows nothing and is never typed so.
+[[dead]]
+sym = 0xfe50 # dead_grave
+ch = "`"
+space = "`"
+[[dead]]
+sym = 0xfe51 # dead_acute
+ch = "´"
+space = "'"
+[[dead]]
+sym = 0xfe52 # dead_circumflex
+ch = "^"
+space = "^"
+[[dead]]
+sym = 0xfe53 # dead_tilde
+ch = "~"
+space = "~"
+[[dead]]
+sym = 0xfe54 # dead_macron
+ch = "¯"
+space = "¯"
+[[dead]]
+sym = 0xfe55 # dead_breve
+ch = "˘"
+space = "˘"
+[[dead]]
+sym = 0xfe56 # dead_abovedot
+ch = "˙"
+space = "˙"
+[[dead]]
+sym = 0xfe57 # dead_diaeresis
+ch = "¨"
+space = '"'
+[[dead]]
+sym = 0xfe58 # dead_abovering
+ch = "˚"
+space = "°"
+[[dead]]
+sym = 0xfe59 # dead_doubleacute
+ch = "˝"
+space = "˝"
+[[dead]]
+sym = 0xfe5a # dead_caron
+ch = "ˇ"
+space = "ˇ"
+[[dead]]
+sym = 0xfe5b # dead_cedilla
+ch = "¸"
+space = "¸"
+[[dead]]
+sym = 0xfe5c # dead_ogonek
+ch = "˛"
+space = "˛"

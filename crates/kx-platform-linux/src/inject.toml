@@ -1,0 +1,11 @@
+# Typing on X11 (P15): how long a borrowed keycode keeps its character, and where a process's program shows.
+
+[borrow]
+# How long a borrowed keycode keeps its character after its press, in milliseconds, so the app in front reads the new
+# keymap before the keycode is given back; xdotool waits 12 ms per key by default.
+settle_ms = 25
+
+[proc]
+# A process's program: `/proc/<id>/exe`, a link to the program's file.
+root = "/proc"
+exe = "exe"

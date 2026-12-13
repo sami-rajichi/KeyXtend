@@ -30,6 +30,47 @@
                 0.251,
                 0.7,
             ],
+            hosts: {
+                "linux": HostFonts {
+                    latin_fonts: [
+                        "Ubuntu Sans",
+                        "Adwaita Sans",
+                        "Noto Sans",
+                        "Cantarell",
+                    ],
+                    arabic_fonts: [
+                        "IBM Plex Sans Arabic",
+                        "Noto Sans Arabic",
+                    ],
+                    mark_fonts: [
+                        "IBM Plex Sans Arabic",
+                        "Noto Sans Arabic",
+                    ],
+                    font_metrics: [
+                        0.94,
+                        0.26,
+                        0.693,
+                    ],
+                },
+                "macos": HostFonts {
+                    latin_fonts: [
+                        ".AppleSystemUIFont",
+                    ],
+                    arabic_fonts: [
+                        "SF Arabic",
+                        "Geeza Pro",
+                        "Noto Sans Arabic",
+                    ],
+                    mark_fonts: [
+                        "Noto Sans Arabic",
+                    ],
+                    font_metrics: [
+                        0.967,
+                        0.211,
+                        0.705,
+                    ],
+                },
+            },
             led_glow_px: 5.0,
             lock_glow_px: 0.0,
             lock_glow_mix: 0.0,
@@ -737,6 +778,7 @@
                 0.275,
                 0.698,
             ],
+            hosts: {},
             led_glow_px: 5.0,
             lock_glow_px: 0.0,
             lock_glow_mix: 0.0,
@@ -1442,6 +1484,7 @@
                 0.25,
                 0.7,
             ],
+            hosts: {},
             led_glow_px: 5.0,
             lock_glow_px: 8.0,
             lock_glow_mix: 0.55,

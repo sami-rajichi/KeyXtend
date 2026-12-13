@@ -1,0 +1,52 @@
+[package]
+name = "kx-platform-linux"
+description = "The Linux adapter (P15): the session, Qt through X11, the window guard and screens, and the other ports Linux has; the rest are absent until their hands-on check."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The data key's guard, the disk room and the seal the guard wraps data keys with.
+kx-crypto = { path = "../kx-crypto" }
+kx-module-api = { path = "../kx-module-api" }
+kx-platform = { path = "../kx-platform" }
+# The adapter tables are TOML read into checked structs, as the Windows adapter's are.
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+# The one-copy socket and the key guard log why they failed, never what they read.
+tracing.workspace = true
+
+# The OS calls, on Linux alone: the C library's local time and heap trim, safe system calls, and the Secret Service.
+[target.'cfg(target_os = "linux")'.dependencies]
+# Typing on Wayland (ADR-0075): the RemoteDesktop portal's keyboard session, and the EIS client that sends its keys.
+ashpd.workspace = true
+# The portal's steps bounded by the table's wait, and the thread's end once the last handle goes.
+async-io.workspace = true
+# The `Stream` trait the tray and the look watch poll zbus's message streams through.
+futures-core.workspace = true
+libc.workspace = true
+oo7.workspace = true
+reis.workspace = true
+# The kernel's node name, as Qt writes it in WM_CLIENT_MACHINE, needs `system`; EIS frames' monotonic time, `time`.
+rustix = { workspace = true, features = ["system", "time"] }
+# The window guard and the screens: monitors (RandR) and click-through (Shape) over X11; typing (XTest) and the layout
+# in front (XKB).
+x11rb = { workspace = true, features = ["randr", "shape", "xkb", "xtest"] }
+# The layouts' keys, compiled from their XKB names by the system's libxkbcommon.
+xkbcommon.workspace = true
+# The layouts' list and switch over D-Bus (GNOME's settings portal, KDE's layouts) and the file manager; the tray's
+# StatusNotifierItem, the look's settings portal, and folders and links through the OpenURI portal.
+zbus.workspace = true
+
+[dev-dependencies]
+# The golden EN, FR and AR layout tables the XKB labels are checked against.
+kx-platform-fake = { path = "../kx-platform-fake" }
+kx-test-support = { path = "../kx-test-support" }
+proptest.workspace = true

@@ -1,4 +1,4 @@
-// The shared font rule: a test that needs a font Windows ships skips, naming it, only when this system lacks it; a
+// The shared font rule: a test that needs a font a system ships skips, naming it, only when this system lacks it; a
 // missing bundled font never skips, so a broken bundle still fails.
 import QtQuick
 import QtTest
@@ -19,19 +19,19 @@ TestCase {
         return why;
     }
 
-    function test_a_missing_windows_family_skips_and_is_named() {
+    function test_a_missing_system_family_skips_and_is_named() {
         const win = Assets.system[0];
         const why = said([win], []);
         verify(why !== null && why.indexOf(win) >= 0, "named: " + why);
     }
 
-    function test_a_windows_family_qt_has_does_not_skip() {
+    function test_a_system_family_qt_has_does_not_skip() {
         compare(said(Assets.system, Assets.system), null);
     }
 
     function test_a_missing_bundled_family_does_not_skip() {
         const bundled = "A family no system ships";
-        verify(Assets.system.indexOf(bundled) < 0, "not a Windows family");
+        verify(Assets.system.indexOf(bundled) < 0, "not a system family");
         compare(said([bundled], []), null);
     }
 

@@ -92,7 +92,7 @@ pub(crate) fn parse(text: &str) -> Result<(Vec<Theme>, Common), String> {
 }
 
 /// One theme table: its two mode tables, with the `common` press unless they write their own and the badge's shadow,
-/// then its look, whose marks take its Arabic fonts unless it names its own.
+/// then its look, whose marks take its Arabic fonts on each system unless it names its own.
 fn theme(mut t: toml::Table, common: &Common) -> Result<Theme, String> {
     let id = t
         .get(ID)
@@ -104,9 +104,7 @@ fn theme(mut t: toml::Table, common: &Common) -> Result<Theme, String> {
     let mut look: Look = toml::Value::Table(t)
         .try_into()
         .map_err(|e| format!("{id}: {e}"))?;
-    if look.mark_fonts.is_empty() {
-        look.mark_fonts.clone_from(&look.arabic_fonts);
-    }
+    look.fill_marks();
     for p in [&light, &dark] {
         look.check(p).map_err(|e| format!("{id}: {e}"))?;
     }

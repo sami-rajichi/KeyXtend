@@ -1,0 +1,98 @@
+//! The X11 screens: each `RandR` monitor, cut to the window manager's work area (Mutter's per-monitor one where it
+//! publishes it), at the desktop's DPI (`Xft.dpi`), and the pointer, all in the X server's pixels (ADR-0074).
+
+use super::area::{self, desktop_area, xft_dpi};
+use super::conn::{Link, X};
+use kx_module_api::ports::{Point, Rect, Screen};
+use kx_platform::ui::{Screens, UiError};
+use x11rb::NONE;
+use x11rb::connection::Connection;
+use x11rb::protocol::randr::{self, ConnectionExt as _};
+use x11rb::protocol::xproto::ConnectionExt as _;
+
+/// The X11 screens, over a connection made at their first call.
+#[derive(Default)]
+pub struct X11Screens {
+    link: Link,
+}
+
+impl X11Screens {
+    /// Screens that connect at their first call.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
+impl Screens for X11Screens {
+    fn work_areas(&self) -> Vec<Screen> {
+        self.link.get().map(|x| areas(&x)).unwrap_or_default()
+    }
+
+    fn cursor(&self) -> Result<Point, UiError> {
+        let x = self.link.get()?;
+        let at = x.reply(x.conn.query_pointer(x.root))?;
+        Ok(Point {
+            x: at.root_x.into(),
+            y: at.root_y.into(),
+        })
+    }
+}
+
+/// Every screen on `x`'s display.
+fn areas(x: &X) -> Vec<Screen> {
+    let desktop = x
+        .longs(x.root, x.atoms.desktop)
+        .ok()
+        .and_then(|d| d.first().copied());
+    let work = x.longs(x.root, x.atoms.workarea).ok();
+    let work = work.and_then(|v| desktop_area(&v, desktop));
+    let listed = desktop.map(|d| per_monitor(x, d)).unwrap_or_default();
+    let text = x.bytes(x.root, x.atoms.resources).unwrap_or_default();
+    let dpi = xft_dpi(&String::from_utf8_lossy(&text), &x.table.resources.dpi);
+    area::screens(&monitors(x), &listed, work, dpi)
+}
+
+/// Mutter's per-monitor work areas of desktop `desktop` (`_GTK_WORKAREAS_D<n>`), read as GTK reads them: only while the
+/// window manager says it publishes them, and only when the desktop's atom exists. Empty otherwise.
+fn per_monitor(x: &X, desktop: u32) -> Vec<u32> {
+    if !x.supports(x.atoms.gtk_workareas) {
+        return Vec::new();
+    }
+    let name = format!("{}{desktop}", x.table.gtk.workareas);
+    let atom = x.reply(x.conn.intern_atom(true, name.as_bytes()));
+    match atom.map(|a| a.atom) {
+        Ok(atom) if atom != NONE => x.longs(x.root, atom).unwrap_or_default(),
+        _ => Vec::new(),
+    }
+}
+
+/// Each active `RandR` monitor's box and primary flag; the root's whole box as the one monitor when `RandR` lists none.
+fn monitors(x: &X) -> Vec<(Rect, bool)> {
+    let (major, minor) = randr::X11_XML_VERSION;
+    // The version talk only tells the server what this client speaks; a refusal shows in the next request.
+    let _ = x.reply(x.conn.randr_query_version(major, minor));
+    let listed = x.reply(x.conn.randr_get_monitors(x.root, true));
+    let boxes: Vec<(Rect, bool)> = listed
+        .map(|r| r.monitors)
+        .unwrap_or_default()
+        .iter()
+        .map(|m| (rect(m.x, m.y, m.width, m.height), m.primary))
+        .collect();
+    if !boxes.is_empty() {
+        return boxes;
+    }
+    let root = x.conn.setup().roots.iter().find(|s| s.root == x.root);
+    root.map(|s| vec![(rect(0, 0, s.width_in_pixels, s.height_in_pixels), true)])
+        .unwrap_or_default()
+}
+
+/// An X box as a rect.
+fn rect(x: i16, y: i16, w: u16, h: u16) -> Rect {
+    Rect {
+        x: x.into(),
+        y: y.into(),
+        w: w.into(),
+        h: h.into(),
+    }
+}

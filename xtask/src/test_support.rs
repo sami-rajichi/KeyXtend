@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use crate::config::{DcoConfig, HostWord, TidyConfig};
 use crate::devtools::config::DevToolsConfig;
-use crate::devtools::stage::StageConfig;
+use crate::devtools::stage::{Host, StageConfig};
 
 static UNIQUE: AtomicU32 = AtomicU32::new(0);
 
@@ -166,14 +166,8 @@ pub(crate) fn stage_json() -> serde_json::Value {
         "max_mb": 80,
         "qmake_env": "QMAKE",
         "qt_version": "6.11.2",
-        "libs": ["Qt6Core.dll", "Qt6Qml.dll", "Qt6Quick.dll", "Qt6Network.dll"],
-        "plugins": ["platforms/qwindows.dll"],
-        "qml": ["QtQuick/qmldir", "QtQuick/qtquick2plugin.dll"],
         "qml_dir": "qml",
         "banned": ["tls", "networkinformation", "qmltooling"],
-        "network": { "lib": "Qt6Network.dll", "by": ["Qt6Qml.dll", "Qt6Quick.dll"] },
-        "api_sets": ["api-ms-", "ext-ms-"],
-        "system_dir": "System32",
         "gate_flag": "--sim-input",
         "worker_features": ["card"],
         "worker_gate": { "feature": "gate" },
@@ -183,13 +177,59 @@ pub(crate) fn stage_json() -> serde_json::Value {
             "floor": "ggml-cpu-x64.dll",
             "driver": { "lib": "vulkan-1.dll", "by": ["ggml-vulkan.dll"] }
         },
-        "voice": { "from": "assets/voice", "notices": ["LICENSE"] }
+        "voice": { "from": "assets/voice", "notices": ["LICENSE"] },
+        "windows": windows_json(),
+        "linux": linux_json()
     })
 }
 
-/// The test stage settings, deserialized.
+/// The test Windows table: PE files, all beside the program, which ships the worker and the packs.
+fn windows_json() -> serde_json::Value {
+    serde_json::json!({
+        "format": "pe",
+        "libs_from": "QT_INSTALL_BINS",
+        "libs": ["Qt6Core.dll", "Qt6Qml.dll", "Qt6Quick.dll", "Qt6Network.dll"],
+        "plugins": ["platforms/qwindows.dll"],
+        "qml": ["QtQuick/qmldir", "QtQuick/qtquick2plugin.dll"],
+        "network": { "lib": "Qt6Network.dll", "by": ["Qt6Qml.dll", "Qt6Quick.dll"] },
+        "api_sets": ["api-ms-", "ext-ms-"],
+        "system_dir": "System32",
+        "worker": true,
+        "words": true
+    })
+}
+
+/// The test Linux table: ELF files in Qt's own layout, with a QML plugin that may import the network library.
+fn linux_json() -> serde_json::Value {
+    serde_json::json!({
+        "format": "elf",
+        "libs_from": "QT_INSTALL_LIBS",
+        "layout": { "bin": "bin", "lib": "lib", "plugins": "plugins" },
+        "libs": ["libQt6Core.so.6", "libQt6Qml.so.6", "libQt6Network.so.6", "libicudata.so.73"],
+        "plugins": ["platforms/libqxcb.so"],
+        "qml": ["QtQuick/qmldir", "QtQuick/libqtquick2plugin.so"],
+        "network": { "lib": "libQt6Network.so.6", "by": ["libQt6Qml.so.6", "libqtquick2plugin.so"] },
+        "system": ["libc.so.6", "libstdc++.so.6"],
+        "worker": false,
+        "words": false
+    })
+}
+
+/// The test stage settings, deserialized, run with Windows' table on every system.
 pub(crate) fn stage_config() -> StageConfig {
-    serde_json::from_value(stage_json()).expect("the test settings are valid")
+    let config = serde_json::from_value(stage_json()).expect("the test settings are valid");
+    StageConfig {
+        host: Some(Host::Windows),
+        ..config
+    }
+}
+
+/// The test stage settings run with Linux's table.
+pub(crate) fn linux_config() -> StageConfig {
+    StageConfig {
+        host: Some(Host::Linux),
+        ..stage_config()
+    }
 }
 
 /// `len` bytes that deflate cannot shrink: a xorshift stream.

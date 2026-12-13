@@ -5,6 +5,8 @@ use std::path::Path;
 use super::StageError;
 use crate::devtools::{DevError, paths};
 
+/// The extension of Windows libraries, which Qt's plugins are too.
+pub(super) const LIB_EXT: &str = "dll";
 /// The DOS header's magic, and where it keeps the PE header's place.
 const DOS_MAGIC: &[u8] = b"MZ";
 const PE_AT: usize = 0x3C;
@@ -161,6 +163,12 @@ pub(crate) fn bare_image() -> Vec<u8> {
     b[pe..pe + PE_MAGIC.len()].copy_from_slice(PE_MAGIC);
     b[opt..opt + size_of::<u16>()].copy_from_slice(&PE64.to_le_bytes());
     b
+}
+
+/// True if `path` has the Windows library extension, in any letter case.
+pub(super) fn is_lib(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|e| e.to_string_lossy().eq_ignore_ascii_case(LIB_EXT))
 }
 
 /// The library names the file at `path` imports.

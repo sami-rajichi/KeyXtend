@@ -18,6 +18,9 @@ mod dots;
 #[path = "../common/fakes.rs"]
 mod fakes;
 mod icons;
+// The Linux adapter serves its shortcut table on Linux only.
+#[cfg(target_os = "linux")]
+mod linux_shortcuts;
 mod pages;
 mod paint;
 mod pool;

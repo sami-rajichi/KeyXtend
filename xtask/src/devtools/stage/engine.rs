@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use super::config::each;
-use super::{Copy, StageError, check};
+use super::{Copy, StageError, check, pe};
 use crate::config::ConfigError;
 use crate::devtools::{DevError, paths};
 
@@ -43,10 +43,10 @@ impl Engine {
             ("loaded", &self.loaded),
             ("driver", &self.driver.by),
         ];
-        let not_lib = |name: &'static str| ConfigError::NotType(name, check::LIB_EXT);
+        let not_lib = |name: &'static str| ConfigError::NotType(name, pe::LIB_EXT);
         for (name, list) in lists {
             each(name, list, paths::is_plain_name, ConfigError::NotPlain)?;
-            each(name, list, |v| check::is_lib(Path::new(v)), not_lib)?;
+            each(name, list, |v| pe::is_lib(Path::new(v)), not_lib)?;
         }
         if !paths::is_plain_name(&self.driver.lib) {
             return Err(ConfigError::NotPlain("driver"));

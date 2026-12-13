@@ -1,12 +1,17 @@
-//! The app on Windows starts in order: pinned folders, command line, hook, the data folder's probe, one copy, hub and
-//! kernel, log, modules, the hidden copies' questions, kernel thread, then hardened Qt on the lowest-power graphics
-//! adapter. It stops as Quit stops hearing later copies, stops the modules and ends the UI, then `drain::stop` hides the
-//! tray icon and joins the kernel's thread, and `drain::release` frees the session before it waits for the deletes.
+//! The app starts in order on every system, over its adapter (`OsPlatform`): pinned folders, command line, hook, the
+//! data folder's probe, one copy, Qt's environment while no other thread runs, hub and kernel with the modules the
+//! system offers, log, modules, the hidden copies' questions, kernel thread, then Qt. It stops as Quit stops hearing
+//! later copies, stops the modules and ends the UI, then `drain::stop` hides the tray icon and joins the kernel's
+//! thread, and `drain::release` frees the session before it waits for the deletes.
 
+mod given;
+
+use given::{Given, peek_ui};
 use keyxtend::args::{self, Flags, Input};
 use keyxtend::boot::{Boot, BootError, Services};
 use keyxtend::copy::{self, Became, Reach, Session, Start};
 use keyxtend::hidden::{Asked, Deletes, Probed, Run};
+use keyxtend::os::{Os, OsPlatform};
 #[cfg(feature = "gate-voice")]
 use keyxtend::played;
 use keyxtend::relay::Relay;
@@ -17,7 +22,6 @@ use kx_module_api::HostOs;
 use kx_module_api::ports::{CloudSpeech, MicSeal, PointerHook, Speech};
 use kx_platform::Platform;
 use kx_platform::speech::Assets;
-use kx_platform_windows::{WindowsPlatform, dll, gpu, release_now, uiaccess};
 use kx_settings::Files;
 use kx_ui::{Hub, UiPorts};
 use std::env;
@@ -31,39 +35,41 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Runs the app to its end and says how it ended.
 pub fn main() -> ExitCode {
-    if let Err(e) = UI_ACCESS.then(dll::pin).transpose() {
+    if let Err(e) = UI_ACCESS.then(OsPlatform::pin_dlls).transpose() {
         return fail(&e);
     }
     let (command, flags) = match args::read(env::args_os().skip(1).collect()) {
         Ok(parsed) => parsed,
         Err(e) => return fail(&e),
     };
-    quiet::install(release_now);
-    let platform = match WindowsPlatform::new() {
+    quiet::install(OsPlatform::release_now);
+    let platform = match OsPlatform::open() {
         Ok(platform) => Arc::new(platform),
         Err(e) => return fail(&e),
     };
     let data = platform.dirs().data_dir();
+    kx_platform::owned::data_folder(data.path());
     let probed = Run::probe(&*platform.hidden(), data.path());
     let files = Files::new(data.path());
-    let reach = match Reach::from_file(probed.run.peek(&files).as_ref()) {
-        Ok(reach) => reach,
+    let ui = match peek_ui(&probed, &files) {
+        Ok(ui) => ui,
         Err(e) => return fail(&e),
     };
-    let started = copy::start(&*platform.instance(), command, reach, thread::sleep);
+    let (instance, reach) = (platform.instance(), Reach::of(&ui));
+    let started = copy::begin(&*instance, command, flags.named, reach, thread::sleep);
     let (mut claim, ended) = match started {
         Start::Run { claim, ended } => (claim, ended),
         Start::Done => return ExitCode::SUCCESS,
         Start::Unanswered(e) => return fail(&format!("another copy runs but did not answer: {e}")),
+        Start::Blind => return fail(&copy::BLIND),
     };
+    let given = Given::prepare(&flags, &probed, &platform, ui);
     let relay = Arc::new(Relay::default());
     let heard = Arc::clone(&relay);
     let listened = claim.listen(Box::new(move |c| heard.hear(c)));
     let became = Became { listened, ended };
     let session = Session::new(claim);
-    let (code, deletes) = run(
-        &platform, &files, &relay, &session, &became, &flags, &probed,
-    );
+    let (code, deletes) = run(&platform, &files, &relay, &session, &became, given);
     drain::release(&session, &deletes);
     tracing::info!("KeyXtend ended");
     code
@@ -73,13 +79,17 @@ pub fn main() -> ExitCode {
 /// hidden, then runs Qt until the UI ends, the kernel's thread deafening `session` at Quit; it gives the deletes still
 /// running.
 fn run(
-    platform: &Arc<WindowsPlatform>,
+    platform: &Arc<OsPlatform>,
     files: &Files,
     relay: &Relay,
     session: &Session,
     became: &Became,
-    flags: &Flags,
-    probed: &Probed,
+    Given {
+        flags,
+        probed,
+        pinned,
+        qt,
+    }: Given<'_>,
 ) -> (ExitCode, Deletes) {
     let mut boot = match boot(platform, flags, &probed.run) {
         Ok(boot) => boot,
@@ -107,8 +117,7 @@ fn run(
         Ok(handle) => handle,
         Err(e) => return (fail(&e), deletes),
     };
-    let pinned = UI_ACCESS.then(|| platform.dirs().exe_dir.as_path());
-    let code = crate::qt::run(pinned, gpu::low_power_adapter, &hub.settings(), || {
+    let code = crate::qt::run(&qt, pinned, OsPlatform::gpu, || {
         let _ = drain::stop(&hub, kernel_thread);
     });
     (code, deletes)
@@ -124,16 +133,16 @@ fn tell_booted(boot: &Boot, probed: &Probed, files: &Files, became: &Became) {
     if let Some(kind) = boot.no_snip_dir {
         tracing::warn!(error = %kind, "the Snips folder could not be made, so a video may not record");
     }
-    let ui_access = uiaccess::active();
+    let ui_access = OsPlatform::ui_access();
     tracing::info!(version = VERSION, ui_access, "KeyXtend started");
     became.tell();
 }
 
-/// The hub and the kernel over `platform` for `run`, with every module added and the settings loaded; the learned
-/// words, the clipboard history, Quick-fill's notebook and voice typing's history each keep their own sealed folder and
-/// key, or memory alone in a hidden run; `flags` choose the mouse hook and, in the voice gate build, the played clip.
-fn boot(platform: &Arc<WindowsPlatform>, flags: &Flags, run: &Run) -> Result<Boot, BootError> {
-    let dirs = platform.dirs();
+/// The hub and kernel over `platform` for `run` with the modules the system offers, settings loaded; the learned words,
+/// clipboard history, Quick-fill's notebook and voice history keep their own sealed folder and key, or memory alone in
+/// a hidden run; `flags` choose the mouse hook and, in the voice gate build, the played clip.
+fn boot(platform: &Arc<OsPlatform>, flags: &Flags, run: &Run) -> Result<Boot, BootError> {
+    let (dirs, ships) = (platform.dirs(), OsPlatform::ships()?);
     let sealed = dirs.data_dir().path().join(words::SEALED_DIR);
     let guard = || platform.key_guard();
     let shelf = run.shelf(clip::folder(dirs), guard, platform.disk_room());
@@ -166,15 +175,15 @@ fn boot(platform: &Arc<WindowsPlatform>, flags: &Flags, run: &Run) -> Result<Boo
         models: platform.model_files(),
         session: platform.session_watch(),
         voice_shelf,
-        snip: snip::Ports::of(&**platform, run, MicSeal::new()),
+        snip: snip::Ports::of(platform.kit(), run, MicSeal::new()),
     };
     let (ui, host) = (ports(platform), HostOs::current());
-    Boot::load(platform.clone(), services, ui, run, host)
+    Boot::load(platform.clone(), services, ui, run, host, &ships)
 }
 
 /// Speech by the worker beside the program in `exe_dir`, with the shipped voice files, or by the gate worker playing
 /// the clip `flags` name.
-fn speech(platform: &WindowsPlatform, exe_dir: &Path, flags: &Flags) -> Arc<dyn Speech> {
+fn speech(platform: &OsPlatform, exe_dir: &Path, flags: &Flags) -> Arc<dyn Speech> {
     let assets = voice::assets(exe_dir);
     played(platform, flags, exe_dir, &assets).unwrap_or_else(|| platform.speech(assets))
 }
@@ -183,7 +192,7 @@ fn speech(platform: &WindowsPlatform, exe_dir: &Path, flags: &Flags) -> Arc<dyn 
 /// none without one. The parse already refused a clip whose path is not UTF-8, the only other none.
 #[cfg(feature = "gate-voice")]
 fn played(
-    platform: &WindowsPlatform,
+    platform: &OsPlatform,
     flags: &Flags,
     exe_dir: &Path,
     assets: &Assets,
@@ -194,12 +203,12 @@ fn played(
 
 /// None: only the voice gate build plays a clip.
 #[cfg(not(feature = "gate-voice"))]
-fn played(_: &WindowsPlatform, _: &Flags, _: &Path, _: &Assets) -> Option<Arc<dyn Speech>> {
+fn played(_: &OsPlatform, _: &Flags, _: &Path, _: &Assets) -> Option<Arc<dyn Speech>> {
     None
 }
 
 /// Cloud speech by the worker; the voice gate build playing a clip logs each cloud dictation's service.
-fn cloud(platform: &WindowsPlatform, flags: &Flags) -> Arc<dyn CloudSpeech> {
+fn cloud(platform: &OsPlatform, flags: &Flags) -> Arc<dyn CloudSpeech> {
     let cloud = platform.cloud_speech();
     #[cfg(feature = "gate-voice")]
     let cloud = if flags.clip.is_some() {
@@ -213,7 +222,7 @@ fn cloud(platform: &WindowsPlatform, flags: &Flags) -> Arc<dyn CloudSpeech> {
 }
 
 /// The mouse hook on `input`: the hand's, or in the gate-only build the gate tool's.
-fn pointer(platform: &WindowsPlatform, input: Input) -> Arc<dyn PointerHook> {
+fn pointer(platform: &OsPlatform, input: Input) -> Arc<dyn PointerHook> {
     match input {
         Input::Hand => platform.pointer_hook(),
         #[cfg(feature = "gate-input")]
@@ -247,8 +256,8 @@ fn warn_voice(clip: Option<&Path>) {
     }
 }
 
-/// Every UI port from the Windows adapter, the tray icon too.
-fn ports(platform: &WindowsPlatform) -> UiPorts {
+/// Every UI port from the system's adapter, the tray icon too.
+fn ports(platform: &OsPlatform) -> UiPorts {
     UiPorts {
         guard: platform.guard(),
         screens: platform.screens(),
@@ -263,8 +272,7 @@ fn ports(platform: &WindowsPlatform) -> UiPorts {
     }
 }
 
-/// Opens the `probed` run's log, in `files` unless hidden, from the kernel's `loaded` settings or its defaults, then
-/// logs how the probe went.
+/// Opens the `probed` run's log in `files` unless hidden, from the `loaded` settings or the defaults; logs the probe.
 fn start_log(probed: &Probed, loaded: Option<KernelSettings>, files: &Files) {
     match probed.run.log(loaded, files) {
         Some(opened) => {

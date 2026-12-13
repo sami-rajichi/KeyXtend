@@ -143,6 +143,47 @@ var lk = {
       0.251,
       0.7
     ],
+    "hosts": {
+      "linux": {
+        "latin_fonts": [
+          "Ubuntu Sans",
+          "Adwaita Sans",
+          "Noto Sans",
+          "Cantarell"
+        ],
+        "arabic_fonts": [
+          "IBM Plex Sans Arabic",
+          "Noto Sans Arabic"
+        ],
+        "mark_fonts": [
+          "IBM Plex Sans Arabic",
+          "Noto Sans Arabic"
+        ],
+        "font_metrics": [
+          0.94,
+          0.26,
+          0.693
+        ]
+      },
+      "macos": {
+        "latin_fonts": [
+          ".AppleSystemUIFont"
+        ],
+        "arabic_fonts": [
+          "SF Arabic",
+          "Geeza Pro",
+          "Noto Sans Arabic"
+        ],
+        "mark_fonts": [
+          "Noto Sans Arabic"
+        ],
+        "font_metrics": [
+          0.967,
+          0.211,
+          0.705
+        ]
+      }
+    },
     "led_glow_px": 5.0,
     "lock_glow_px": 0.0,
     "lock_glow_mix": 0.0,
@@ -1780,8 +1821,8 @@ var lk = {
       "zoom-out": "a-arrow-down"
     },
     "system_key": {
-      "linux": "",
-      "macos": "command",
+      "linux": "penguin",
+      "macos": "",
       "windows": "win-logo"
     },
     "layer": {
@@ -2215,3 +2256,5 @@ var lk = {
   "margin": 44.0,
   "badge_margin": 13.0
 };
+Object.assign(lk.look, (lk.look.hosts || {})[{ windows: "windows", osx: "macos" }[Qt.platform.os] || "linux"]);
+delete lk.look.hosts;

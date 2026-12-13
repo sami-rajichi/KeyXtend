@@ -8,6 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
+use kx_module_api::HostOs;
 use kx_platform::ui::SysLook;
 use kx_test_support::golden::assert_golden;
 use kx_theme::contrast::WCAG_AA;
@@ -21,8 +22,17 @@ mod sample;
 const DIR: &str = "fixtures";
 /// What starts each fixture, so QML imports it as a JavaScript library and reads `lk`.
 const HEAD: &str = ".pragma library\n// Written by kx-theme's fixtures test from the tokens; do not edit.\nvar lk = ";
-/// What ends each fixture.
-const TAIL: &str = ";\n";
+/// Qt's name for macOS in `Qt.platform.os`; it names Windows as `HostOs` does.
+const QT_MACOS: &str = "osx";
+
+/// What ends each fixture: the look takes the fonts of the system the test runs on, as `Themes::on` does in the app;
+/// any other system draws as Linux, as `HostOs::from_target` reads it.
+fn tail() -> String {
+    let [win, mac, linux] = [HostOs::Windows, HostOs::MacOs, HostOs::Linux].map(HostOs::name);
+    let hosts = format!("{{ {win}: \"{win}\", {QT_MACOS}: \"{mac}\" }}");
+    let pick = format!("(lk.look.hosts || {{}})[{hosts}[Qt.platform.os] || \"{linux}\"]");
+    format!(";\nObject.assign(lk.look, {pick});\ndelete lk.look.hosts;\n")
+}
 
 /// Theme `id` in `mode`, keeping its own colours, with full motion.
 fn choice(id: &str, mode: Mode) -> LookChoice {
@@ -48,7 +58,7 @@ fn dir() -> PathBuf {
 fn fixture(t: &Themes, name: String, choice: &LookChoice, sys: &SysLook) -> String {
     let view = look_view(t, choice, sys, None).expect("a shipped theme");
     let json = serde_json::to_string_pretty(&view).expect("the look is JSON");
-    assert_golden(dir().join(&name), &format!("{HEAD}{json}{TAIL}"));
+    assert_golden(dir().join(&name), &format!("{HEAD}{json}{}", tail()));
     name
 }
 

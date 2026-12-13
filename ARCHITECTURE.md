@@ -39,9 +39,11 @@ Cargo.toml               virtual workspace; internal crates use version 0.0.0
 rust-toolchain.toml      pinned stable toolchain
 deny.toml                cargo-deny: licences, advisories, bans, sources
 apps/
-  keyxtend/              composition root: picks the platform adapter and the enabled modules (one Cargo feature per
-                         module); the command line, one running copy (it ends on Quit, ADR-0067), the log, the panic
-                         hook and Qt's hardened start;
+  keyxtend/              composition root: picks the system's adapter through the `os::Os` trait, where each
+                         `os/<system>.rs` names every provider (the absent port where a system has none yet), and the
+                         enabled modules the adapter's `ships.toml` offers (one Cargo feature per module; P15); the
+                         command line, one running copy (it ends on Quit, ADR-0067), the log, the panic hook and Qt's
+                         hardened start; the data folder, owner-only on Unix (`kx_platform::owned`);
                          the packs' folders and the sealed store's folder (`words.rs`, P7); the clipboard history's
                          folder, made at boot (`clip.rs`, P8); the notebook's folder (`vault.rs`, P9); the probe before
                          the log and the settings, and a hidden run's memory stores and banner, with the questions
@@ -94,7 +96,12 @@ crates/
                          session thread and vault frames) and `mirror` (P9: the probe's steps, the copies list and the
                          checked delete, over an adapter's `MirrorDisk`), and `selection` (P10: the watch's `kx-select`
                          thread, its settle wait, look cap and read deadline, over a `SelProbe`); and the voice hosts
-                         (`worker/stream`, `speech`, `models` and `cloud`; P11)
+                         (`worker/stream`, `speech`, `models` and `cloud`; P11); and, for every adapter (P15),
+                         `SteadyClock`, `HomeTable` (the per-user folder a Unix adapter's `dirs.toml` names; Windows
+                         has none) with `DirsError` keeping each cause, `PlainPlatform` (a clock and those folders),
+                         `owned` (Unix owner-only folders, the mode from `owned.toml`), `ships` (the modules a system
+                         offers, each id checked, the core required), `absent` (each port's "not on this system"
+                         answer) and `ui::Command`'s words and command-line flags
   kx-platform-windows/  the only crate that may call Win32/WinRT: input, hooks, UIA, windows, look, tray, sound, the
                          scroll target (`scroll`), the shortcuts (`WinShortcuts`, from the `shortcuts.toml` and
                          `keynames.toml` tables), the power dialog (`WinPower`), the box watch (`WinFieldWatch`, kinds
@@ -115,8 +122,13 @@ crates/
                          front window, noted by the tray's front-window hook and the layout reader, and the open apps
                          with their windows' icons (`WinApps`; P13, ADR-0064); a stuck copy's end, aimed by the pure
                          `instance::aim` (P13, ADR-0067)
-  kx-platform-macos/    (P15)
-  kx-platform-linux/    X11 + Wayland portals (P15)
+  kx-platform-macos/    macOS adapter (P15): clock, Application Support folder, `ships.toml` with the core modules;
+                         plain Rust, built on macOS only by the app
+  kx-platform-linux/    Linux adapter (P15): clock, XDG data home, `ships.toml` with the core modules; the session
+                         and Qt's `xcb` pin, the X11 window guard and screens (ADR-0074); typing, shortcuts and
+                         layouts over one xkbcommon keymap, sent by XTest on X11 or the portal's EIS on Wayland
+                         (ADR-0075); the tray (StatusNotifierItem), look, links and folders over D-Bus portals; one
+                         running copy on a Unix socket, the key guard (Secret Service), memory, calendar, disk room
   kx-platform-fake/     deterministic fake for tests (records injected input, fake clock, golden layout tables, a
                          layouts service, the UI ports and the speaker); `FakePointerHook` runs an engine on the test's
                          thread, and its `let_go` and `give_up` act as the real host does; `FakeScrollTarget` answers
@@ -211,7 +223,8 @@ crates/
                          (DPAPI/Keychain/Secret Service); `SealedFiles` backs the `SealedStore` port (P7), and
                          `SealedShelfFiles` the `SealedShelf` port: folders of blobs under a root with its own
                          key, each tag naming the folder (P8); `MemoryStore` and `MemoryShelf` for a hidden run
-                         (ADR-0037) and `OsRandom` for the `Random` port (P9)
+                         (ADR-0037) and `OsRandom` for the `Random` port (P9); `NoKeyGuard` and `NoDiskRoom`, the
+                         key guard and disk room of a system that has none yet (P15)
   kx-test-support/      shared test helpers, golden files, the fake kernel host for module tests; it
                          depends on kx-settings, whose key names its fake settings sink checks as the store does
 tools/
@@ -245,7 +258,8 @@ assets/                  fonts, icons and sounds with their licences, compiled i
 spike/                   tested P1 code, moved out phase by phase (ADR-0014, docs/spike-move-map.md)
 xtask/                   cargo xtask: tidy (architecture rules), dco (sign-off check), licences, dist (stub until P14),
                          stage (the release app with its Qt files, the word packs, and the worker with its engine parts
-                         and voice files), dev-cert / dev-install / check-uiaccess (uiAccess test builds), sounds
+                         and voice files; one table per system, PE imports on Windows and ELF RUNPATHs in Qt's own
+                         layout on Linux, P15), dev-cert / dev-install / check-uiaccess (uiAccess test builds), sounds
                          (recipes, import, join; format and RIFF walker from kx-theme), words (P7: source hashes in
                          `words.toml`, wordfreq lists checked against the Hunspell dictionaries; packs from
                          kx-mod-predict's writer, the index, the meter), sign, sbom (P14)
@@ -297,7 +311,8 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 - Windows sets `KX_LIVE_CLIPBOARD=1`, so the adapter's live clipboard tests run there; elsewhere they are ignored, as they overwrite the real clipboard (`ci_opts_in_to_these_tests` pins the line).
 - Windows also lints and tests the gate-only builds in steps of their own: the app's `gate-input` and `gate-voice`, the adapter's `sim-input`, the worker's `gate` and kx-gates' `voice`; the stage then refuses their flags (ADR-0027). It installs the pinned Vulkan SDK for the staged worker's card part.
 - Windows also lints the app with the scroll module's feature off, so the scroll module stays optional.
-- Linux leaves out the app and builds `kx-ui` without Qt until P15 (ADR-0016), and the worker without its default speech engine (ADR-0044).
+- Linux builds and tests everything with Qt, and kx-ui also without it, and runs the Qt Quick tests offscreen (P15); the worker builds without its default speech engine (ADR-0044).
+- macOS (Apple silicon, `macos-26`) builds and tests everything with Qt, the app over `kx-platform-macos` and the worker with its processor engine included, and runs the Qt Quick tests offscreen (P15, G15's build half). Each job's package lists name every workspace package once (`.github/actions/packages`).
 
 ## Cross-cutting patterns
 

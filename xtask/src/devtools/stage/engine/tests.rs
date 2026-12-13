@@ -31,7 +31,7 @@ fn parts_are_plain_library_names_in_lists_that_hold_some() {
         invalid(|e| e.linked = bad("x/ggml.dll")),
         Err(ConfigError::NotPlain("linked"))
     );
-    let not_lib = Err(ConfigError::NotType("loaded", check::LIB_EXT));
+    let not_lib = Err(ConfigError::NotType("loaded", pe::LIB_EXT));
     assert_eq!(invalid(|e| e.loaded.push("ggml.exe".to_string())), not_lib);
 }
 
@@ -114,7 +114,7 @@ fn only_the_card_part_may_import_the_driver() {
 
 #[test]
 fn the_stage_list_holds_every_part_beside_the_program_and_every_voice_file_in_its_folder() {
-    let listed = crate::devtools::stage::planned(&stage_config());
+    let listed = crate::devtools::stage::planned(&stage_config()).unwrap();
     let parts = [
         "transcribe.dll",
         "ggml.dll",

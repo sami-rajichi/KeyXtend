@@ -2,7 +2,7 @@
 //! backdrops and the accent, which the drawn check measures on the face's own board row.
 
 use crate::Rig;
-use kx_module_api::WriteError;
+use kx_module_api::{HostOs, WriteError};
 use kx_platform::ui::{Accent, BackdropKind, SysLook, UiError};
 use kx_theme::contrast::WCAG_AA;
 use kx_theme::drawn::low;
@@ -27,6 +27,28 @@ fn the_look_view_draws_the_chosen_theme_in_the_mode_shown() {
     });
     assert_eq!(rig.wakes(), [Wake::Look]);
     assert_eq!(look(&rig)["dark"], true, "auto follows the system");
+}
+
+#[test]
+fn native_draws_with_the_hosts_own_fonts_and_no_other_systems() {
+    for os in HostOs::ALL {
+        let v = look(&Rig::on(os));
+        let t = Themes::shipped().unwrap().on(os);
+        let native = &t.find("native").unwrap().look;
+        // As JSON text, as the hub writes it, so the f32 metrics read the same.
+        let fonts = (
+            &native.latin_fonts,
+            &native.font_metrics,
+            &native.mark_fonts,
+        );
+        let got = ["latin_fonts", "font_metrics", "mark_fonts"].map(|k| v["look"][k].clone());
+        let want = serde_json::to_string(&fonts).unwrap();
+        assert_eq!(serde_json::to_string(&got).unwrap(), want, "{os:?}");
+        assert!(
+            v["look"].get("hosts").is_none(),
+            "{os:?}: no other system's fonts"
+        );
+    }
 }
 
 #[test]

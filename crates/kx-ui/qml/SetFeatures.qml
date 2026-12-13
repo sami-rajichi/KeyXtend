@@ -33,6 +33,13 @@ Item {
     // Its window shows: an item stays visible in a hidden window, where the loader would turn for nothing (ADR-0068).
     readonly property bool shown: !!Window.window && Window.window.visible
 
+    // The lines of metrics `m` a text gets under the name past its band's `pad`, each line whole pixels as Text lays
+    // it out: `hint_lines` at most, one at least, so a short slot cuts the hint or note before the words leave (P15).
+    function lines(m, pad) {
+        return Math.max(1, Math.min(fs.pg.hint_lines,
+            Math.floor((fs.slot - fs.pg.label_px[2] - Math.ceil(nameM.height) - pad) / Math.ceil(m.height))));
+    }
+
     Column {
         width: parent.width
         spacing: fs.gap
@@ -43,6 +50,11 @@ Item {
                 required property var modelData
                 readonly property var f: modelData
                 readonly property bool item: true
+                // The words' width beside Try again's word and the switch; where that is narrower than Try again
+                // itself, it shows its icon alone (P15).
+                readonly property real room: width - words.x - fs.pg.row_px[2] - fs.pg.row_px[1] - again.wide
+                    - (flip.visible ? flip.width + ctl.spacing : 0)
+                readonly property bool bare: again.visible && room < again.wide
                 width: parent.width
                 height: fs.slot
                 radius: fs.lk.look.key_radius_px
@@ -91,7 +103,7 @@ Item {
                         visible: !card.f.note && !!card.f.hint
                         text: card.f.hint || ""
                         wrapMode: Text.Wrap
-                        maximumLineCount: fs.pg.hint_lines
+                        maximumLineCount: fs.lines(hintM, 0)
                         elide: Text.ElideRight
                         horizontalAlignment: fs.ar ? Text.AlignRight : Text.AlignLeft
                         font.family: fs.res.fam.ui
@@ -139,7 +151,7 @@ Item {
                                 width: Math.min(implicitWidth, words.width - mark.width - stat.spacing - 2 * fs.l.status_px[4])
                                 text: card.f.note || ""
                                 wrapMode: Text.Wrap
-                                maximumLineCount: fs.pg.hint_lines
+                                maximumLineCount: fs.lines(noteM, 2 * fs.l.status_px[3])
                                 elide: Text.ElideRight
                                 font.family: fs.res.fam.ui
                                 font.pixelSize: fs.l.status_px[0] * fs.wordScale
@@ -157,6 +169,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: fs.l.retry_px[6]
                     SetKey {
+                        id: again
                         anchors.verticalCenter: parent.verticalCenter
                         visible: card.f.retry
                         width: implicitWidth
@@ -165,6 +178,7 @@ Item {
                         res: fs.res
                         icon: fs.lk.icons.settings.lists.retry
                         text: fs.retryWord
+                        worded: !card.bare
                         can: !fs.readOnly
                         pad: fs.l.retry_px[1]
                         padEnd: fs.l.retry_px[2]
@@ -175,6 +189,7 @@ Item {
                         onClicked: fs.acted(fs.names.acts.retry, card.f.id, "", 0)
                     }
                     SetSwitch {
+                        id: flip
                         anchors.verticalCenter: parent.verticalCenter
                         visible: card.f.switch
                         lk: fs.lk
@@ -187,5 +202,26 @@ Item {
                 }
             }
         }
+    }
+    // A line of the name, of the hint and of the status, unhinted as the labels draw them, which the slot must hold.
+    FontMetrics {
+        id: nameM
+        font.hintingPreference: Font.PreferNoHinting
+        font.family: fs.res.fam.ui
+        font.pixelSize: fs.pg.label_px[0] * fs.wordScale
+        font.weight: fs.pg.label_weight
+    }
+    FontMetrics {
+        id: hintM
+        font.hintingPreference: Font.PreferNoHinting
+        font.family: fs.res.fam.ui
+        font.pixelSize: fs.pg.label_px[1] * fs.wordScale
+    }
+    FontMetrics {
+        id: noteM
+        font.hintingPreference: Font.PreferNoHinting
+        font.family: fs.res.fam.ui
+        font.pixelSize: fs.l.status_px[0] * fs.wordScale
+        font.weight: fs.l.status_weight
     }
 }

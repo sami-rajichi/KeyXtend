@@ -11,7 +11,8 @@ legend_weight = 400
 arabic_scale = 1.12
 # The dictation bar's room: 2 lines of a card's warning and 2 of a hint under a text (tst_voicebar_room).
 room_lines = [2, 2]
-# Windows's own UI font; the mock-up's web fallback Noto Sans (line 106) is not bundled, so it is left out.
+# Windows's own UI font, which other systems swap for theirs ([theme.hosts]). The mock-up's web fallback Noto Sans
+# (line 106) is not bundled, so it is left out.
 latin_fonts = ["Segoe UI Variable Text", "Segoe UI"]
 # Its ascent, descent and cap height as shares of its size, as Qt reads them: where its legends sit on a cap.
 font_metrics = [1.079, 0.251, 0.7]
@@ -37,6 +38,24 @@ stop_ink = "rec_ink"
 # Settings: the lit segment of the sunken selector lifts off its well (design/settings-parts.css .seg .kc.on).
 [theme.settings]
 lift = [{ x = 0.0, y = 1.0, blur = 3.0, spread = 0.0, color = "#0000002E" }]
+
+# The free desktops' own UI font (ADR-0065): Ubuntu Sans (Ubuntu 24.04+), Adwaita Sans (GNOME 48+), Noto Sans (KDE),
+# then Cantarell (older GNOME). Arabic takes the bundled IBM Plex Sans Arabic, then Noto Sans Arabic: Noto's lines are
+# 2.11 times its size, more than the layouts' pages hold (P15).
+[theme.hosts.linux]
+latin_fonts = ["Ubuntu Sans", "Adwaita Sans", "Noto Sans", "Cantarell"]
+# Ubuntu Sans's ascent, descent and cap height, as Qt reads them on Ubuntu 24.04 at 1000 px.
+font_metrics = [0.94, 0.26, 0.693]
+arabic_fonts = ["IBM Plex Sans Arabic", "Noto Sans Arabic"]
+
+# macOS's system UI font, under the name Core Text gives it and Qt lists (qcoretextfontdatabase.mm).
+[theme.hosts.macos]
+latin_fonts = [".AppleSystemUIFont"]
+# SF Pro's ascent, descent and cap height over its 2048 units, as capsize's systemFonts.json lists -apple-system.
+font_metrics = [0.967, 0.211, 0.705]
+arabic_fonts = ["SF Arabic", "Geeza Pro", "Noto Sans Arabic"]
+# Its marks take the bundled Noto Sans Arabic, which the asset tests check draws the dotted circle and each mark.
+mark_fonts = ["Noto Sans Arabic"]
 
 [theme.light]
 # The mock-up's 88% #F3F3F3 frosted plate as it shows over its wallpaper.

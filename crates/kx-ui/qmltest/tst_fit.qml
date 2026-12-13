@@ -1,6 +1,6 @@
-// Every key label in each theme, language and size, on the usual board and the shortcuts layer's F-key page: set in the
-// theme's font and inside its cap, as the keyboard window lays it out over stand-in bridges fed from the face's golden
-// files, the hub's texts and the real look; and each theme's font metrics, which the drawn check places legends by.
+// Every key label in each theme, language and size, on the usual board, the shortcuts layer's F-key page and each
+// system's bottom row: set in the theme's font and inside its cap, as the keyboard window lays it out over stand-in
+// bridges fed from the face's golden files, the hub's texts and the real look; and each theme's font metrics.
 import QtQuick
 import QtTest
 import "../qml"
@@ -8,11 +8,13 @@ import "fixtures/face.js" as Face
 import "fixtures/ui-en.js" as En
 import "fixtures/ui-fr.js" as Fr
 import "fixtures/ui-ar.js" as Ar
+import "fixtures/hosts.js" as Hosts
 import "../../kx-theme/fixtures/look-native-light.js" as N
 import "../../kx-theme/fixtures/look-et66-light.js" as E
 import "../../kx-theme/fixtures/look-dolch-light.js" as D
 import "pointer.js" as Pointer
 import "fonts.js" as Fonts
+import "../qml/icons.js" as Icons
 
 Item {
     id: root
@@ -70,16 +72,48 @@ Item {
             const grid = Array.from({ length: steps + 1 }, (_, i) => Face.sizeMin + i * Face.sizeStep);
             const sizes = [...new Set(grid.concat(Face.board.presets))];
             for (const t of [En, Fr, Ar])
-                for (const page of [null, "layer-3"])
-                    labelsFit(row.lk, t, sizes, page);
+                for (const page of [null, "layer-3"]) {
+                    const off = labelsFit(row.lk, t, sizes, page).misfits;
+                    verify(off.length === 0, off.map(m => m.text).join("; "));
+                }
+        }
+        // Each system's bottom row in each theme (ADR-0078): its system key draws the look's icon for it, or its word,
+        // and every label fits at the smallest size in each language. macOS's own words that do not are expected
+        // failures, reported and kept as written (docs/items/P15.md), so the log names them on every run.
+        function test_each_systems_bottom_row_fits_at_the_smallest_size_data() {
+            const looks = test_every_label_fits_its_face_in_each_language_and_size_data();
+            const on = r => Object.keys(Hosts.icons).map(h => Object.assign({}, r, { tag: r.tag + " " + h, host: h }));
+            return looks.reduce((rows, r) => rows.concat(on(r)), []);
+        }
+        function test_each_systems_bottom_row_fits_at_the_smallest_size(row) {
+            Fonts.need([row.lk.look.latin_fonts[0]], skip);
+            const icon = Hosts.icons[row.host];
+            const keys = Face.board.keys.map(k => k.id === Hosts.system ? Object.assign({}, k, { icon: icon }) : k);
+            const board = Object.assign({}, Face.board, { keys: keys });
+            const file = Icons.of(row.lk.icons, icon);
+            let off = [];
+            for (const t of [En, Fr, Ar]) {
+                const texts = Hosts.texts[t.lang.tag][row.host];
+                const fit = labelsFit(row.lk, t, [Face.sizeMin], null, { board: board, texts: texts });
+                const key = all(fit.win.contentItem, o => o.kv !== undefined && o.kv.id === Hosts.system)[0];
+                const word = file ? "" : texts[key.kv.label];
+                compare([key.icon, key.label], [file, word], t.lang.tag + " " + row.host + ": the drawing or the word");
+                const mac = Hosts.texts[t.lang.tag].macos;
+                off = off.concat(fit.misfits.map(m => Object.assign(m, { mac: row.host === "macos" && m.kv.label in mac })));
+            }
+            const [mac, other] = [off.filter(m => m.mac), off.filter(m => !m.mac)];
+            verify(other.length === 0, other.map(m => m.text).join("; "));
+            if (mac.length > 0)
+                expectFail(row.tag, "reported, kept as written: " + mac.map(m => m.text).join("; "));
+            verify(mac.length === 0, "macOS's own words fit");
         }
         // The drawn check places each legend by its theme's font metrics (kx-theme look.rs), so they are the font's own.
         function test_the_drawn_checks_font_metrics_are_the_fonts_own_data() {
             return test_every_label_fits_its_face_in_each_language_and_size_data();
         }
         function test_the_drawn_checks_font_metrics_are_the_fonts_own(row) {
-            // A large size, so Qt's rounding is a small share; a capital H's top is the cap height.
-            const px = 100;
+            // A large size, so FreeType's whole-pixel rounding is a small share; a capital H's top is the cap height.
+            const px = 1000;
             const font = row.lk.look.latin_fonts[0];
             Fonts.need([font], skip);
             make({ look: row.lk });
@@ -100,28 +134,35 @@ Item {
             const more = cap.kind === "skirt" ? cap.label_spill_px * size : -lk.shape.legend.label_pad_px * size;
             return [left - more, left + face.width + more];
         }
-        // Each label in look `lk` and texts `t`, at every size in `sizes`, is set in the theme's font and fits; one
-        // hidden window takes each size in turn, and the keyboard moves the same keys. With `page`, it shows that page of
-        // the shortcuts layer.
-        function labelsFit(lk, t, sizes, page) {
-            const board = page ? Face.layers[page] : Face.board;
-            const kb = page ? { board: board, state: Face.states[page] } : {};
-            const win = make({ settings: t.settings, lang: t.lang, texts: t.texts, look: lk }, kb);
+        // Each label in look `lk` and texts `t`, at every size in `sizes`, is set in the theme's font; one hidden window
+        // takes each size in turn, and the keyboard moves the same keys. With `page`, it shows that page of the shortcuts
+        // layer; with `hostRow`, that system's board and texts. Returns the window and each label that does not fit.
+        function labelsFit(lk, t, sizes, page, hostRow) {
+            const board = hostRow ? hostRow.board : page ? Face.layers[page] : Face.board;
+            const kb = page ? { board: board, state: Face.states[page] } : { board: board };
+            const texts = hostRow ? Object.assign({}, t.texts, hostRow.texts) : t.texts;
+            const win = make({ settings: t.settings, lang: t.lang, texts: texts, look: lk }, kb);
             const font = lk.look.latin_fonts[0];
-            const where = font + " " + t.lang.tag + " " + (page || "") + " ";
+            const where = font + " " + t.lang.tag + " " + (page || (hostRow ? "host" : "")) + " ";
             const keys = all(win.contentItem, o => o.kv !== undefined && o.later !== undefined && o.label.length > 0);
             verify(keys.length > 0, where + "labels");
             verify(!page || keys.some(k => k.kv.side), where + "the layer's F keys among them");
             const labels = keys.map(k => all(k, o => o.text === k.label && o.fontInfo !== undefined && o.visible)[0]);
             tryVerify(() => labels.every(l => l.fontInfo.family === font), 5000, where + "in " + labels[0].fontInfo.family);
+            const misfits = [];
             for (const size of sizes) {
                 win.board = scaled(size, board);
-                keys.forEach((k, i) => fits(k, labels[i], lk, size, t !== Fr, where + size.toFixed(2) + ": " + k.label));
+                keys.forEach((k, i) => {
+                    const why = misfit(k, labels[i], lk, size, t !== Fr);
+                    if (why)
+                        misfits.push({ kv: k.kv, text: where + size.toFixed(2) + ": " + k.label + " " + why });
+                });
             }
+            return { win: win, misfits: misfits };
         }
-        // Label `l` stays in cap `k`'s room, give or take float rounding, above the smallest size, and at the P1 size
-        // when `p1`.
-        function fits(k, l, lk, size, p1, at) {
+        // Why label `l` does not fit cap `k`'s room, give or take float rounding: off the room, below the smallest size,
+        // or, when `p1`, not at its set size; empty when it fits.
+        function misfit(k, l, lk, size, p1) {
             const slack = 0.01;
             // A row lays out once a frame; the window is hidden, so any row around the label lays out now.
             for (let p = l.parent; p && p !== k; p = p.parent)
@@ -129,21 +170,20 @@ Item {
                     p.forceLayout();
             const [lo, hi] = room(k, lk, size);
             const left = l.mapToItem(k, (l.width - l.contentWidth) / 2, 0).x;
-            verify(left >= lo - slack && left + l.contentWidth <= hi + slack, at + " off by " + [lo - left, left + l.contentWidth - hi]);
-            verify(l.fontInfo.pixelSize >= lk.shape.legend.label_min_px, at + " not below the smallest size");
-            if (p1)
-                keepsSize(l, slack, at);
+            if (left < lo - slack || left + l.contentWidth > hi + slack)
+                return "off by " + [lo - left, left + l.contentWidth - hi];
+            if (l.fontInfo.pixelSize < lk.shape.legend.label_min_px)
+                return "below the smallest size";
+            return p1 ? shrunk(l, slack) : "";
         }
-        // Label `l` keeps its set size. FreeType rounds each glyph's ink out to whole pixels, so where it draws (fonts.js)
-        // Qt can fit a label a pixel smaller than another font engine does; there its advance at the set size must fit.
-        function keepsSize(l, slack, at) {
-            if (!Fonts.freetype()) {
-                compare(l.fontInfo.pixelSize, l.font.pixelSize, at + " keeps the P1 size");
-                return;
-            }
+        // Why label `l` does not keep its set size, or empty. FreeType rounds each glyph's ink out to whole pixels, so
+        // where it draws (fonts.js) Qt can fit a label a pixel smaller than another engine does; there its advance counts.
+        function shrunk(l, slack) {
+            if (!Fonts.freetype())
+                return l.fontInfo.pixelSize === l.font.pixelSize ? "" : "not at the P1 size: " + l.fontInfo.pixelSize;
             labelFm.font = l.font;
             const wide = labelFm.advanceWidth(l.text);
-            verify(wide <= l.width + slack, at + " fits at the P1 size: " + wide + " in " + l.width);
+            return wide <= l.width + slack ? "" : "not at the P1 size: " + wide + " in " + l.width;
         }
     }
 }

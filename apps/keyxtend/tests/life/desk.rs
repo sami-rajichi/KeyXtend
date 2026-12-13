@@ -2,8 +2,8 @@
 //! `[clipboard]` key, timed with the real modules' restarts and no windows. Run it with `-- --nocapture` to see
 //! `desk_probe_real keyboard=<ms> clipboard=<ms>` and which modules each write restarted; times are never asserted.
 
-use crate::SHIPPED;
 use crate::rig::{Rig, hear};
+use crate::shipped_ids;
 use keyxtend::boot::Boot;
 use kx_module_api::ModuleState::Active;
 use kx_module_api::{ModuleId, ModuleStateChanged};
@@ -36,7 +36,7 @@ fn write(boot: &mut Boot, module: ModuleId, key: &str, n: usize) -> (Duration, V
         .map(|m| m.module)
         .collect();
     assert!(back.contains(&module), "{module} runs again: {back:?}");
-    let running = SHIPPED
+    let running = shipped_ids()
         .iter()
         .all(|&m| boot.kernel.state(m) == Some(Active));
     assert!(running, "every shipped module runs after the write");

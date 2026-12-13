@@ -100,6 +100,7 @@ fn bare_app(label: &str) -> (TempDir, DevSetup) {
     std::fs::write(dir.path().join(helper), worker("false")).unwrap();
     std::fs::write(dir.path().join(&config.engine.floor), stage::bare_image()).unwrap();
     let voice = stage::planned(&config)
+        .unwrap()
         .into_iter()
         .filter(|p| p.starts_with(VOICE_FILES));
     for file in voice.map(|f| dir.path().join(f)) {

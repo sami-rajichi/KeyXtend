@@ -120,18 +120,21 @@ const PLUGIN: &str = "plugin";
 /// The word before `plugin` that marks a plugin Qt skips only when a library the program links registered the module.
 const OPTIONAL: &str = "optional";
 /// QML modules a library the program links registers, by URI and library (measured in P3 Task 20).
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 const BY_PROGRAM: &[(&str, &str)] = &[("QtQml", "Qt6Qml")];
 /// The app's program, which cargo builds for this test.
 #[cfg(windows)]
 const PROGRAM: &str = env!("CARGO_BIN_EXE_keyxtend");
 /// qmake's flag and key that print Qt's QML folder.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 const QML_QUERY: [&str; 2] = ["-query", "QT_INSTALL_QML"];
 
-/// The files of the stage's `qml` list.
-fn staged_qml(stage: &toml::Table) -> Vec<String> {
-    let list = stage["qml"].as_array().unwrap().iter();
+/// The stage's tables, one per system, by the names Rust gives the systems.
+const SYSTEMS: [&str; 2] = ["windows", "linux"];
+
+/// The files of one system table's `qml` list.
+fn staged_qml(table: &toml::Value) -> Vec<String> {
+    let list = table["qml"].as_array().unwrap().iter();
     list.filter_map(toml::Value::as_str)
         .map(str::to_string)
         .collect()
@@ -177,7 +180,7 @@ fn a_qmldir_needs_its_optional_plugins_unless_the_program_registers_the_module()
 }
 
 /// Qt's QML folder, asked of the qmake the stage settings name, as `cargo xtask stage` does.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn qt_qml(stage: &toml::Table) -> std::path::PathBuf {
     let var = stage["qmake_env"].as_str().unwrap();
     let qmake = std::env::var(var).unwrap_or_else(|_| panic!("{var} must name Qt's qmake"));
@@ -189,12 +192,13 @@ fn qt_qml(stage: &toml::Table) -> std::path::PathBuf {
     String::from_utf8(out.stdout).unwrap().trim().into()
 }
 
-// The stage lists Windows' files until Linux has its own stage (P15).
-#[cfg(windows)]
+// This system's table, against this system's Qt; macOS has no stage yet (P15).
+#[cfg(any(windows, target_os = "linux"))]
 #[test]
 fn every_staged_qmldir_has_the_plugins_qt_loads() {
     let stage = stage();
-    let (staged, qml) = (staged_qml(&stage), qt_qml(&stage));
+    let own = &stage[std::env::consts::OS];
+    let (staged, qml) = (staged_qml(own), qt_qml(&stage));
     let folders = staged.iter().filter_map(|f| {
         let folder = f.strip_suffix(QMLDIR)?;
         (folder.is_empty() || folder.ends_with('/')).then_some((f, folder))
@@ -242,21 +246,23 @@ fn the_program_links_each_library_that_spares_a_plugin() {
 #[test]
 fn every_qml_import_has_its_qmldir_staged() {
     let stage = stage();
-    let staged = staged_qml(&stage);
     let imports = imports();
     assert!(
         imports.iter().any(|uri| compiled_in(uri)),
         "the app's own module is imported"
     );
-    for uri in imports
-        .iter()
-        .filter(|uri| !compiled_in(uri) && !FROM_LIBRARIES.contains(&uri.as_str()))
-    {
-        let qmldir = format!("{}/{QMLDIR}", uri.replace('.', "/"));
-        assert!(
-            staged.contains(&qmldir),
-            "{uri} needs {qmldir} in the stage's qml list"
-        );
+    for system in SYSTEMS {
+        let staged = staged_qml(&stage[system]);
+        for uri in imports
+            .iter()
+            .filter(|uri| !compiled_in(uri) && !FROM_LIBRARIES.contains(&uri.as_str()))
+        {
+            let qmldir = format!("{}/{QMLDIR}", uri.replace('.', "/"));
+            assert!(
+                staged.contains(&qmldir),
+                "{uri} needs {qmldir} in {system}'s qml list"
+            );
+        }
     }
     for uri in FROM_LIBRARIES {
         assert!(
@@ -265,3 +271,5 @@ fn every_qml_import_has_its_qmldir_staged() {
         );
     }
 }
+
+mod ships;

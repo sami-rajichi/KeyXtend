@@ -1,11 +1,12 @@
 # Security note: kx-crypto
 
 - **Owner:** product owner
-- **Last review:** 2026-11-05 (P9 Task 23: the notebook's store, the hidden run's memory stores and `OsRandom`); 2026-10-31 (P8 security check: the shelf, its paths, deletes and set-aside files); 2026-10-26 (P7 security review: what the tag defeats, rollback and a lost key file)
+- **Last review:** 2026-12-13 (P15: `NoKeyGuard` and `NoDiskRoom`, which refuse every call, from the code); 2026-11-05 (P9 Task 23: the notebook's store, the hidden run's memory stores and `OsRandom`); 2026-10-31 (P8 security check: the shelf, its paths, deletes and set-aside files); 2026-10-26 (P7 security review: what the tag defeats, rollback and a lost key file)
 - **Status:** Reviewed
 - **Scope:** `crates/kx-crypto`, a library with no module of its own. The Windows adapter implements its `KeyGuard` with DPAPI (`kx-platform-windows.md`), and the app serves one `SealedFiles` as the `SealedStore` port (`keyxtend.md`). `SealedShelfFiles` backs the `SealedShelf` port (P8, ADR-0034 decision 4), with a `DiskRoom` the platform fills for the drive's free space and name.
 - Both stores share one `Sealer`: the key file, the guard, the seal and the file steps, so they cannot drift apart.
 - P9 adds a third `SealedFiles`, for Quick-fill's notebook and backup blobs in `<data>/quickfill/`, under `VaultStoreKey` (ADR-0038, ADR-0039). It also adds `MemoryStore` and `MemoryShelf` for a hidden run (ADR-0037) and `OsRandom` behind the `Random` port.
+- P15 adds `NoKeyGuard` and `NoDiskRoom`, for a system with no key service or drive reading yet: both refuse every call, so nothing sealed reads or saves there.
 
 ## Capabilities
 | Capability | Why needed | What breaks without it |

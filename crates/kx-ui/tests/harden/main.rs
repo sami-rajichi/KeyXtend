@@ -131,7 +131,10 @@ fn wide() -> Vec<&'static str> {
 /// Clears Qt's variables, pins its plugins, starts Qt, and checks its plugin and import paths.
 fn child(planted: &Path, pinned: &Path) -> Outcome {
     let (before, wide_before) = (seen(), wide());
-    let cleared = kx_ui::harden_qt(Some(pinned));
+    let kx_ui::Cleared {
+        gone: cleared,
+        left,
+    } = kx_ui::harden_qt(Some(pinned));
     let after = seen();
     eprintln!("Qt's narrow view before harden_qt: {before:?}; after: {after:?}");
     if wide_before.len() != PLANTED.len() || !wide().is_empty() {
@@ -140,9 +143,9 @@ fn child(planted: &Path, pinned: &Path) -> Outcome {
             wide()
         ));
     }
-    if cleared < PLANTED.len() || PLANTED.iter().any(|v| env::var_os(v).is_some()) {
+    if cleared < PLANTED.len() || left > 0 || PLANTED.iter().any(|v| env::var_os(v).is_some()) {
         return Err(format!(
-            "{cleared} Qt variables were cleared, and some are still set"
+            "{cleared} Qt variables were cleared, and {left} are still set"
         ));
     }
     if after.iter().any(|(_, set)| *set) {
@@ -193,7 +196,8 @@ fn imports(mut e: Pin<&mut QQmlApplicationEngine>, planted: &Path) -> Outcome {
     }
     kx_ui::pin_imports(e.as_mut(), dir.path());
     let imports = items(&e.import_path_list());
-    let want = slashed(&qml);
+    // Qt keeps a folder that exists at its real path, as macOS's temp folder lies behind the `/var` link.
+    let want = slashed(&std::fs::canonicalize(&qml).unwrap_or(qml));
     if imports.len() != 2 || !imports[0].starts_with("qrc:") || imports[1].to_lowercase() != want {
         return Err(format!(
             "pinned imports are {imports:?}, not the resources and {want}"

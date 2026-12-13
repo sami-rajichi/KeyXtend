@@ -78,5 +78,9 @@ pub use voice::note::VoiceNote;
 pub use voice::{Device, DeviceKind, Model, Setup, SoundPiece, Stage, Target, VoiceFault};
 pub use wiped::Wiped;
 
+/// The code a port refuses with where the system has it not built yet: `E_NOTIMPL`'s bits, which the absent
+/// adapters and the worker's absent dialogs share (P15).
+pub const NOT_BUILT: u32 = 0x8000_4001;
+
 #[cfg(test)]
 mod tests;

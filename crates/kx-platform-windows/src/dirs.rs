@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use kx_platform::{APP_DIR_NAME, AppDirs};
+use kx_platform::AppDirs;
 
 use crate::PlatformError;
 
@@ -14,14 +14,7 @@ pub use os::{current, local_data};
 /// # Errors
 /// `PlatformError::NoExeDir` when `exe` names no folder.
 pub fn from_paths(exe: &Path, local: &Path) -> Result<AppDirs, PlatformError> {
-    let exe_dir = exe
-        .parent()
-        .filter(|dir| !dir.as_os_str().is_empty())
-        .ok_or(PlatformError::NoExeDir)?;
-    Ok(AppDirs {
-        exe_dir: exe_dir.to_path_buf(),
-        user_dir: local.join(APP_DIR_NAME),
-    })
+    AppDirs::of(exe, local).ok_or(PlatformError::NoExeDir)
 }
 
 #[cfg(windows)]
@@ -66,6 +59,7 @@ mod os {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kx_platform::APP_DIR_NAME;
     use std::path::PathBuf;
 
     /// A program path and a per-user folder, built with this system's separator.

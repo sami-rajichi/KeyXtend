@@ -28,9 +28,15 @@ TestCase {
     property Component winC: Component {
         SettingsWindow {}
     }
+    // The bundled fonts, loaded once as the app loads them, so a run alone draws as a whole run does on any system.
+    property var bundled: []
 
     when: windowShown
 
+    function initTestCase() {
+        bundled = Board.loadFonts(host);
+        tryVerify(() => Board.loaded(bundled), 5000, "the bundled fonts load");
+    }
     function init() {
         failOnWarning(/./);
     }

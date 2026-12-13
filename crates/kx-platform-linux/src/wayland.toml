@@ -1,0 +1,26 @@
+# Typing on Wayland (P15, ADR-0075): the RemoteDesktop portal's keyboard session, its restore token's file, and the EIS
+# client's name and limits.
+
+[portal]
+# The RemoteDesktop interface version that keeps restore tokens and connects to EIS: version 2 of
+# org.freedesktop.portal.RemoteDesktop (xdg-desktop-portal 1.17).
+version = 2
+# The longest wait for one portal call, in milliseconds. The user's answer to the system's dialog has no limit: typing
+# starts once they allow it.
+wait_ms = 2000
+
+[token]
+# The restore token's file in the data folder, owner-only and replaced at each start, as each token is single use.
+file = "wayland-token"
+mode = 0o600
+# The most bytes a token holds, and its characters: the portal writes a UUID.
+max_bytes = 128
+chars = "0123456789abcdefABCDEF-"
+
+[eis]
+# The name the compositor shows for our EIS client.
+name = "KeyXtend"
+# The longest wait for the EIS handshake and for each write of keys, in milliseconds.
+wait_ms = 2000
+# The most bytes of a keymap the compositor sends; xkeyboard-config's are under 100 KB.
+max_keymap = 1048576

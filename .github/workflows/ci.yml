@@ -104,9 +104,9 @@ jobs:
       PACKAGES: >-
         -p keyxtend -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel -p kx-mod-clipboard -p kx-mod-keyboard
         -p kx-mod-layouts -p kx-mod-mouse -p kx-mod-power -p kx-mod-predict -p kx-mod-scroll -p kx-mod-selection
-        -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice -p kx-module-api -p kx-platform -p kx-platform-fake -p kx-platform-net
-        -p kx-platform-record -p kx-platform-windows -p kx-settings -p kx-target-window -p kx-test-icons -p kx-test-support
-        -p kx-theme -p kx-ui -p xtask
+        -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice -p kx-module-api -p kx-platform -p kx-platform-fake
+        -p kx-platform-linux -p kx-platform-macos -p kx-platform-net -p kx-platform-record -p kx-platform-windows
+        -p kx-settings -p kx-target-window -p kx-test-icons -p kx-test-support -p kx-theme -p kx-ui -p xtask
       NO_DEFAULT: -p keyxtend-worker
       # The runner has no display, so Qt draws offscreen on the Quick tests' one 1920 × 1080 screen, for them and for
       # the Rust tests that start Qt.
@@ -117,12 +117,9 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install
       - name: The package lists hold every workspace package once
-        run: |
-          listed=$(printf '%s\n' $PACKAGES $NO_DEFAULT | grep -vx -- -p | sort)
-          meta=$(cargo metadata --no-deps --format-version 1 --locked)
-          names='import json, sys; [print(p["name"]) for p in json.load(sys.stdin)["packages"]]'
-          found=$(echo "$meta" | python3 -c "$names" | sort)
-          diff <(echo "$listed") <(echo "$found")
+        uses: ./.github/actions/packages
+        with:
+          lists: ${{ env.PACKAGES }} ${{ env.NO_DEFAULT }}
       - id: qt
         uses: ./.github/actions/qt
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
@@ -140,6 +137,14 @@ jobs:
           LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
       - run: cargo test --locked --no-default-features $NO_DEFAULT
       - run: cargo test -p kx-ui --no-default-features --locked
+      # The Linux tray, look and open ports against stand-in services on a session bus of their own, one at a time.
+      - run: >-
+          dbus-run-session -- cargo test -p kx-platform-linux --lib --locked --
+          --ignored --test-threads=1 listen:: tray:: look:: open::
+      # The XTest typing, the layouts setxkbmap sets and the window guard against a virtual X server of their own.
+      - run: >-
+          xvfb-run -a -s "-listen tcp -screen 0 1280x1024x24" cargo test -p kx-platform-linux --locked
+          --test xtype --test xvfb -- --ignored
       - run: cargo xtask tidy
       # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
       - run: cargo test -p kx-ui --test texts --locked
@@ -152,6 +157,63 @@ jobs:
           log: ${{ env.QML_LOG }}
         env:
           LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
+      # Runs even when the tests fail or hang past the timeout, so the job log shows how far they got.
+      - name: Qt Quick test log
+        if: always()
+        run: if [ -f "$QML_LOG" ]; then cat "$QML_LOG"; fi
+      # Builds the app in release, stages it in Qt's own layout with only the files it loads, then checks each ELF
+      # file's libraries and RUNPATH (P15).
+      - run: cargo xtask stage
+
+  # macOS builds and tests every package with Qt, the app over its macOS adapter included, on an Apple silicon Mac, and
+  # runs the Qt Quick tests offscreen (P15, G15's build half). The worker keeps its default speech engine, whose
+  # processor part needs only CMake and Apple's compiler; the window checks wait for a real Mac.
+  macos:
+    if: github.event_name != 'schedule'
+    name: check (macos-26)
+    runs-on: macos-26
+    env:
+      # Every workspace package, each once; the first step fails when one is missing or extra.
+      PACKAGES: >-
+        -p keyxtend -p keyxtend-worker -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel -p kx-mod-clipboard
+        -p kx-mod-keyboard -p kx-mod-layouts -p kx-mod-mouse -p kx-mod-power -p kx-mod-predict -p kx-mod-scroll
+        -p kx-mod-selection -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice -p kx-module-api -p kx-platform
+        -p kx-platform-fake -p kx-platform-linux -p kx-platform-macos -p kx-platform-net -p kx-platform-record
+        -p kx-platform-windows -p kx-settings -p kx-target-window -p kx-test-icons -p kx-test-support -p kx-theme
+        -p kx-ui -p xtask
+      # Qt draws offscreen on the Quick tests' one 1920 × 1080 screen, for them and for the Rust tests that start Qt,
+      # as on Linux.
+      QT_QPA_PLATFORM: offscreen:configfile=${{ github.workspace }}/crates/kx-ui/qmltest/offscreen.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - name: The package list holds every workspace package once
+        uses: ./.github/actions/packages
+        with:
+          lists: ${{ env.PACKAGES }}
+      - id: qt
+        uses: ./.github/actions/qt
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          # cxx-qt builds against Qt, so a new Qt starts a new cache.
+          key: qt-${{ steps.qt.outputs.version }}
+      - run: cargo clippy --all-targets --locked $PACKAGES -- -D warnings
+      # Only the steps that run Qt's frameworks find them. macOS's own bash drops every DYLD_ variable it is handed
+      # (System Integrity Protection), so each command sets it for cargo itself.
+      - run: DYLD_FRAMEWORK_PATH="$FRAMEWORKS" cargo test --locked $PACKAGES
+        env:
+          FRAMEWORKS: ${{ steps.qt.outputs.libs }}
+      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
+      - run: DYLD_FRAMEWORK_PATH="$FRAMEWORKS" cargo test -p kx-ui --test texts --locked
+        env:
+          FRAMEWORKS: ${{ steps.qt.outputs.libs }}
+      - name: Qt Quick tests
+        timeout-minutes: ${{ fromJSON(env.QUICK_MINUTES) }}
+        uses: ./.github/actions/quick
+        with:
+          log: ${{ env.QML_LOG }}
       # Runs even when the tests fail or hang past the timeout, so the job log shows how far they got.
       - name: Qt Quick test log
         if: always()
