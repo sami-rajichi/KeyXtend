@@ -29,6 +29,21 @@ key = "sources"
 # An XKB source's type, and the mark between its layout and variant, as in ('xkb', 'fr+azerty').
 xkb = "xkb"
 variant_mark = "+"
+# The sources in the order GNOME last used them, the one in front first; the shell writes it at each switch
+# (gnome-shell 46, js/ui/status/keyboard.js, `_updateMruSettings`).
+mru = "mru-sources"
+
+# GNOME's own switch, which Mutter does not undo as it undoes an X11 group lock: one press of `switch-input-source`
+# brings the second most recently used source to the front, and one of `switch-input-source-backward` the least
+# recently used (gnome-shell 46, js/ui/switcherPopup.js, `_initialSelection`). The portal does not serve the
+# keybindings schema, so these are gsettings-desktop-schemas' defaults, <Super>space and <Shift><Super>space, as the
+# keysyms pressed (xkbcommon-keysyms.h): the held ones in order, then the key tapped among them.
+[gnome.forward]
+held = [0xffeb] # Super_L
+key = 0x20 # space
+[gnome.backward]
+held = [0xffe1, 0xffeb] # Shift_L, Super_L
+key = 0x20 # space
 
 [kde]
 # KDE's layouts in kxkbrc, in the user's config folder, while its `Use` key is true.
@@ -56,6 +71,9 @@ fallback = ".config"
 timeout_ms = 500
 # How long the desktop's list of layouts is kept before it is read again, in milliseconds, so a key press reads none.
 list_ms = 2000
+# How long the order our own GNOME switch predicts stands in for the shell's, in milliseconds, until the shell writes
+# its own (it took up to 1.2 s on the test PC), so a second click soon after plans from the new order.
+mru_ms = 3000
 # The most bytes of kxkbrc read.
 max_bytes = 65536
 

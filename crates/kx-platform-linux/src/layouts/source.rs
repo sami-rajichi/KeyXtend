@@ -1,16 +1,20 @@
 //! `LinuxLayouts`: the layout source over the desktop's list, the keyboard's state and xkbcommon's keymaps (P15). The
-//! list is kept for the table's time; the pick goes through `KWin` on KDE, else X11's group lock, never on Wayland.
+//! list is kept for the table's time; the pick goes through `KWin` on KDE, GNOME's own switch binding on GNOME, else
+//! X11's group lock, never on another Wayland desktop.
 
 use super::fresh::lock;
+use super::gnome::Predicted;
 use super::names::{from_gnome, from_kxkbrc, in_front, split};
 use super::ports::{Desk, Front, Keyboard};
 use super::{Name, TABLE, Table, key_chars};
 use crate::Desktop;
+use crate::inject::Route;
 use crate::keycodes::KEYCODES;
 use crate::keymap::{self, Keymap, Rmlvo};
 use kx_module_api::ports::{KeyChars, LangFacts, LayoutId, LayoutSource, Scan, SwitchError};
 use kx_module_api::{Clock, Mono};
 use std::collections::BTreeMap;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -42,11 +46,13 @@ impl Listed {
     }
 }
 
-/// What a source reads through: the desktop, the X server's keyboard, the EIS keyboard on Wayland, and the clock.
+/// What a source reads through: the desktop, the X server's keyboard, the EIS keyboard on Wayland, where GNOME's
+/// switch binding is pressed (`XTest` on X11, EIS on Wayland), and the clock.
 pub(crate) struct Parts {
     pub desk: Arc<dyn Desk>,
     pub keyboard: Arc<dyn Keyboard>,
     pub front: Option<Arc<dyn Front>>,
+    pub keys: Option<Arc<dyn Route>>,
     pub clock: Arc<dyn Clock>,
 }
 
@@ -58,6 +64,10 @@ pub struct LinuxLayouts {
     maps: Mutex<BTreeMap<Rmlvo, Arc<Keymap>>>,
     /// The list read last, and when.
     listed: Mutex<Option<(Mono, Listed)>>,
+    /// The GNOME order our last switch predicts.
+    predicted: Mutex<Option<Predicted>>,
+    /// A refused GNOME switch was logged.
+    told: AtomicBool,
 }
 
 impl LinuxLayouts {
@@ -68,6 +78,8 @@ impl LinuxLayouts {
             parts,
             maps: Mutex::default(),
             listed: Mutex::default(),
+            predicted: Mutex::default(),
+            told: AtomicBool::new(false),
         }
     }
 
@@ -156,6 +168,17 @@ impl LinuxLayouts {
         })
     }
 
+    /// The layout at the X server's group in its names; `None` on Wayland or without them.
+    fn x11_front(&self, t: &Table) -> Option<Name> {
+        if self.parts.front.is_some() {
+            return None;
+        }
+        let keyboard = &self.parts.keyboard;
+        let names = split(&keyboard.names()?, t);
+        let group = usize::try_from(keyboard.group()?).ok()?;
+        names.get(group)?.clone()
+    }
+
     /// Locks the X server to `name`'s group in its names.
     fn lock_group(&self, t: &Table, name: &Name) -> Result<(), SwitchError> {
         let keyboard = &self.parts.keyboard;
@@ -182,15 +205,18 @@ impl LayoutSource for LinuxLayouts {
         self.listed(t).names().iter().map(Name::id).collect()
     }
 
+    /// On X11 the server's group, which GNOME locks at once; on GNOME's Wayland its order, as Mutter's EIS keyboard
+    /// sends no group; else the layout the EIS keyboard types as.
     fn foreground(&self) -> Option<LayoutId> {
-        if let Some(front) = &self.parts.front {
-            return self.eis_front(front.as_ref());
-        }
+        let gnome = || {
+            let gnome = self.desktop == Desktop::Gnome;
+            gnome.then(|| self.gnome_front()).flatten()
+        };
         let t = TABLE.as_ref()?;
-        let keyboard = &self.parts.keyboard;
-        let names = split(&keyboard.names()?, t);
-        let group = usize::try_from(keyboard.group()?).ok()?;
-        names.get(group)?.as_ref().map(Name::id)
+        match &self.parts.front {
+            Some(front) => gnome().or_else(|| self.eis_front(front.as_ref())),
+            None => self.x11_front(t).map(|n| n.id()).or_else(gnome),
+        }
     }
 
     fn keys(&self, layout: LayoutId, scans: &[Scan]) -> Vec<KeyChars> {
@@ -236,7 +262,11 @@ impl LayoutSource for LinuxLayouts {
         if let Some(picked) = self.kde_pick(t, &listed, &name) {
             return picked;
         }
-        // GNOME's Wayland session lets no app switch the layout, and Xwayland's group lock reaches only X11 apps.
+        // Mutter undoes an X11 group lock at once, so GNOME switches only through its own binding.
+        if self.desktop == Desktop::Gnome {
+            return self.gnome_pick(t, &name);
+        }
+        // Another Wayland desktop lets no app switch, and Xwayland's group lock reaches only X11 apps.
         if self.parts.front.is_some() {
             return Err(SwitchError::Refused);
         }
@@ -244,5 +274,6 @@ impl LayoutSource for LinuxLayouts {
     }
 }
 
+mod gnome;
 #[cfg(target_os = "linux")]
 mod linux;

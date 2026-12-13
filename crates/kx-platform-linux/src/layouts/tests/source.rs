@@ -1,5 +1,5 @@
 //! The layout source's routing over fake ports: the desktop's list and its fallback, the list kept for its time, the
-//! pick through `KWin` or X11, Wayland's refusal, and the layout in front.
+//! pick through `KWin`, GNOME's binding or X11, Wayland's refusal, and the layout in front.
 
 use super::super::ports::{Desk, Front, Keyboard};
 use super::super::source::{LinuxLayouts, Parts};
@@ -13,16 +13,19 @@ use kx_platform_fake::FakeClock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use switch::FakeKeys;
 
 /// KDE's kxkbrc listing US English then French.
 const KXKBRC: &str = "[Layout]\nUse=true\nLayoutList=us,fr\n";
 /// The X server's layouts.
 const SERVER: &str = "us,fr";
 
-/// A desktop that lists what the test says, counts its list reads and keeps each pick.
+/// A desktop that lists what the test says, with GNOME's order as the test sets it, counts its list reads and keeps
+/// each pick.
 #[derive(Default)]
 struct FakeDesk {
     gnome: Option<Vec<(String, String)>>,
+    mru: Mutex<Option<Vec<(String, String)>>>,
     kxkbrc: Option<String>,
     pick: Option<bool>,
     reads: AtomicUsize,
@@ -33,6 +36,10 @@ impl Desk for FakeDesk {
     fn gnome_sources(&self, _: &'static Table) -> Option<Vec<(String, String)>> {
         self.reads.fetch_add(1, Ordering::SeqCst);
         self.gnome.clone()
+    }
+
+    fn gnome_mru(&self, _: &'static Table) -> Option<Vec<(String, String)>> {
+        self.mru.lock().unwrap().clone()
     }
 
     fn kxkbrc(&self, _: &'static Table) -> Option<String> {
@@ -115,6 +122,7 @@ fn id(layout: &str) -> LayoutId {
 struct Rig {
     desk: Arc<FakeDesk>,
     xkb: Arc<FakeXkb>,
+    keys: Arc<FakeKeys>,
     clock: FakeClock,
 }
 
@@ -128,19 +136,25 @@ impl Rig {
         Self {
             desk: Arc::new(desk),
             xkb: Arc::new(xkb),
+            keys: Arc::default(),
             clock: FakeClock::new(Mono::default()),
+        }
+    }
+
+    /// The parts of a source, on Wayland when `front` is there.
+    fn parts(&self, front: Option<Arc<dyn Front>>) -> Parts {
+        Parts {
+            desk: self.desk.clone(),
+            keyboard: self.xkb.clone(),
+            front,
+            keys: Some(self.keys.clone()),
+            clock: Arc::new(self.clock.clone()),
         }
     }
 
     /// The source for `desktop`, on Wayland when `front` is there.
     fn source(&self, desktop: Desktop, front: Option<Arc<dyn Front>>) -> LinuxLayouts {
-        let parts = Parts {
-            desk: self.desk.clone(),
-            keyboard: self.xkb.clone(),
-            front,
-            clock: Arc::new(self.clock.clone()),
-        };
-        LinuxLayouts::with(desktop, parts)
+        LinuxLayouts::with(desktop, self.parts(front))
     }
 
     fn picked(&self) -> Vec<u32> {
@@ -194,9 +208,10 @@ fn wayland_refuses_a_pick_kwin_did_not_make() {
     let rig = kde(None);
     let refused = rig.source(Desktop::Kde, front()).request(id("fr"));
     assert_eq!(refused, Err(SwitchError::Refused));
-    let on_gnome = gnome(&["us", "fr"]).source(Desktop::Gnome, front());
-    assert_eq!(on_gnome.request(id("fr")), Err(SwitchError::Refused));
-    assert!(rig.locked().is_empty());
+    let other = Rig::new(FakeDesk::default());
+    let on_other = other.source(Desktop::Other, front()).request(id("fr"));
+    assert_eq!(on_other, Err(SwitchError::Refused));
+    assert!(rig.locked().is_empty() && other.locked().is_empty());
     let yes = kde(Some(true));
     assert_eq!(yes.source(Desktop::Kde, front()).request(id("fr")), Ok(()));
 }
@@ -246,8 +261,10 @@ fn the_layout_in_front_is_the_servers_group_or_the_one_eis_types_like() {
         Some(id("us"))
     );
     let fr: Arc<dyn Front> = Arc::new(FakeFront(Arc::new(letter('f'))));
-    let wayland = rig.source(Desktop::Gnome, Some(fr));
+    let wayland = kde(None).source(Desktop::Kde, Some(fr));
     assert_eq!(wayland.foreground(), Some(id("fr")));
     assert!(wayland.caps_on(), "Caps Lock is the EIS keyboard's");
     assert!(!rig.source(Desktop::Gnome, None).caps_on());
 }
+
+mod switch;

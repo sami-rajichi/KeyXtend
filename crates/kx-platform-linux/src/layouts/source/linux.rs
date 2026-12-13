@@ -12,23 +12,28 @@ use kx_platform::SteadyClock;
 use std::sync::Arc;
 
 impl LinuxLayouts {
-    /// The source for `desktop` on X11, which connects at its first call.
+    /// The source for `desktop` on X11, which connects at its first call and presses GNOME's binding by `XTest`.
     #[must_use]
     pub fn new(desktop: Desktop) -> Self {
+        let xkb = Arc::new(Xkb::default());
         let parts = Parts {
             desk: Arc::new(BusDesk::default()),
-            keyboard: Arc::new(Xkb::default()),
+            keyboard: Arc::clone(&xkb) as _,
             front: None,
+            keys: Some(xkb),
             clock: Arc::new(SteadyClock::new()),
         };
         Self::with(desktop, parts)
     }
 
-    /// The source for `desktop` on Wayland, the layout in front read from `input`'s keyboard.
+    /// The source for `desktop` on Wayland, the layout in front read from `input`'s keyboard and GNOME's binding
+    /// pressed on it.
     #[must_use]
     pub fn wayland(desktop: Desktop, input: &WaylandInput) -> Self {
         let mut source = Self::new(desktop);
-        source.parts.front = Some(input.keyboard());
+        let keyboard = input.keyboard();
+        source.parts.front = Some(Arc::clone(&keyboard) as _);
+        source.parts.keys = Some(keyboard);
         source
     }
 }

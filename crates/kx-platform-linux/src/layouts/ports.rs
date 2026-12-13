@@ -10,6 +10,9 @@ pub(crate) trait Desk: Send + Sync {
     /// GNOME's input sources, each a type and an id; `None` when the portal will not say.
     fn gnome_sources(&self, t: &'static Table) -> Option<Vec<(String, String)>>;
 
+    /// GNOME's sources in the order it last used them, the one in front first; `None` when the portal will not say.
+    fn gnome_mru(&self, t: &'static Table) -> Option<Vec<(String, String)>>;
+
     /// KDE's kxkbrc text; `None` when it cannot be read.
     fn kxkbrc(&self, t: &'static Table) -> Option<String>;
 

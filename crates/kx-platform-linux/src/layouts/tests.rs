@@ -1,6 +1,7 @@
 //! The layouts' table, names, ids, facts and key labels, with no X server or desktop.
 
 mod fresh;
+mod gnome;
 #[cfg(target_os = "linux")]
 mod golden;
 mod ready;

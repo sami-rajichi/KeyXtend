@@ -116,14 +116,20 @@ fn paired(layouts: &str, variants: &str, mark: &str, table: &Table) -> Vec<Optio
 
 /// GNOME's XKB input sources among `sources`, each a type and an id such as `('xkb', 'fr+azerty')`, in order.
 pub(crate) fn from_gnome(sources: &[(String, String)], table: &Table) -> Vec<Name> {
-    let xkb = sources.iter().filter(|(kind, _)| *kind == table.gnome.xkb);
-    let name = |(_, id): &(String, String)| {
-        let (layout, variant) = id
-            .split_once(table.gnome.variant_mark.as_str())
-            .unwrap_or((id, ""));
-        Name::new(layout, variant, &table.name_chars)
-    };
-    xkb.filter_map(name).collect()
+    sources
+        .iter()
+        .filter_map(|s| gnome_name(s, table))
+        .collect()
+}
+
+/// The layout of GNOME input source `source`; `None` for a source that is not XKB's or holds other characters.
+pub(crate) fn gnome_name((kind, id): &(String, String), table: &Table) -> Option<Name> {
+    let g = &table.gnome;
+    if *kind != g.xkb {
+        return None;
+    }
+    let (layout, variant) = id.split_once(g.variant_mark.as_str()).unwrap_or((id, ""));
+    Name::new(layout, variant, &table.name_chars)
 }
 
 /// KDE's layouts in kxkbrc's `text`, each at its place in KDE's list; `None` when its layouts are not in use or it lists

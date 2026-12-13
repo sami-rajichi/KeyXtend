@@ -1,5 +1,6 @@
-//! The desktop's side of the layouts (P15): GNOME's input sources through the XDG settings portal, asked again off the
-//! caller's thread after the first answer, KDE's kxkbrc, and KDE's pick over D-Bus. Each call waits the table's time.
+//! The desktop's side of the layouts (P15): GNOME's input sources and their order through the XDG settings portal,
+//! each asked again off the caller's thread after the first answer, KDE's kxkbrc, and KDE's pick over D-Bus. Each call
+//! waits the table's time.
 
 use super::Table;
 use super::fresh::{Fresh, thread};
@@ -17,6 +18,7 @@ type Sources = Option<Vec<(String, String)>>;
 pub(crate) struct BusDesk {
     bus: Arc<Bus>,
     sources: Fresh<Sources>,
+    mru: Fresh<Sources>,
 }
 
 impl Default for BusDesk {
@@ -24,6 +26,7 @@ impl Default for BusDesk {
         Self {
             bus: Arc::default(),
             sources: Fresh::new(thread),
+            mru: Fresh::new(thread),
         }
     }
 }
@@ -32,7 +35,13 @@ impl Desk for BusDesk {
     /// The portal's last answer; only the first call waits for it.
     fn gnome_sources(&self, t: &'static Table) -> Sources {
         let bus = Arc::clone(&self.bus);
-        self.sources.get(move || sources(&bus, t))
+        self.sources.get(move || sources(&bus, t, &t.gnome.key))
+    }
+
+    /// The portal's last answer; only the first call waits for it.
+    fn gnome_mru(&self, t: &'static Table) -> Sources {
+        let bus = Arc::clone(&self.bus);
+        self.mru.get(move || sources(&bus, t, &t.gnome.mru))
     }
 
     fn kxkbrc(&self, t: &'static Table) -> Option<String> {
@@ -60,11 +69,11 @@ fn joined(bus: &Bus, table: &Table) -> Option<Connection> {
     bus.get(Duration::from_millis(table.limits.timeout_ms))
 }
 
-/// GNOME's input sources through the settings portal.
-fn sources(bus: &Bus, table: &Table) -> Sources {
+/// A list of GNOME's input sources, its schema's `key`, through the settings portal.
+fn sources(bus: &Bus, table: &Table, key: &str) -> Sources {
     let g = &table.gnome;
     let bus = joined(bus, table)?;
-    let args = (g.schema.as_str(), g.key.as_str());
+    let args = (g.schema.as_str(), key);
     let ask = bus.call_method(
         Some(g.bus.as_str()),
         g.path.as_str(),

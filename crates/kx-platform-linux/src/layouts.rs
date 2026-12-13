@@ -1,7 +1,7 @@
 //! The layout source on Linux (P15): the user's layouts from the desktop (GNOME's input sources, KDE's kxkbrc) with
-//! X11's XKB names as the fallback, each one's keys compiled by xkbcommon, the one in front from the XKB state, and the
-//! pick through KDE's D-Bus or X11's group lock. The tables, parsers, labels and the source's routing are tested
-//! everywhere.
+//! X11's XKB names as the fallback, each one's keys compiled by xkbcommon, the one in front from the XKB state or
+//! GNOME's order, and the pick through KDE's D-Bus, GNOME's own switch binding or X11's group lock. The tables,
+//! parsers, labels and the source's routing are tested everywhere.
 #![cfg_attr(
     not(target_os = "linux"),
     allow(
@@ -15,6 +15,7 @@ mod chars;
 #[cfg(target_os = "linux")]
 mod desk;
 mod fresh;
+mod gnome;
 mod names;
 pub(crate) mod ports;
 mod ready;
@@ -65,7 +66,7 @@ pub(crate) struct X11 {
     pub minor: u16,
 }
 
-/// GNOME's input sources through the settings portal.
+/// GNOME's input sources and their order through the settings portal, and its switch bindings.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Gnome {
@@ -77,6 +78,17 @@ pub(crate) struct Gnome {
     pub key: String,
     pub xkb: String,
     pub variant_mark: String,
+    pub mru: String,
+    pub forward: Binding,
+    pub backward: Binding,
+}
+
+/// One of GNOME's switch bindings: the keysyms held in order, and the one tapped among them.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Binding {
+    pub held: Vec<u32>,
+    pub key: u32,
 }
 
 /// KDE's kxkbrc and its layouts on D-Bus.
@@ -105,12 +117,13 @@ pub(crate) struct Config {
     pub fallback: String,
 }
 
-/// The D-Bus wait, how long the list is kept, and the config file's size.
+/// The D-Bus wait, how long the list and a predicted GNOME order are kept, and the config file's size.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Limits {
     pub timeout_ms: u64,
     pub list_ms: u64,
+    pub mru_ms: u64,
     pub max_bytes: u64,
 }
 
