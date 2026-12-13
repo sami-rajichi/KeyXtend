@@ -19,14 +19,20 @@ const TOPOLOGY_LEAF: u32 = 0xB;
 const FEATURE_LEAF: u32 = 7;
 #[cfg(target_arch = "x86_64")]
 const HYBRID_BIT: u32 = 15;
-/// The threads per core assumed on a hybrid processor, whose leaf answers for the core it runs on alone.
+/// The threads per core assumed on a hybrid processor, whose leaf answers for the core it runs on alone. These and
+/// the readings below serve x86-64 alone, and the tests on every system.
+#[cfg(any(target_arch = "x86_64", test))]
 const HYBRID_SMT: usize = 2;
 /// That leaf's level type for the threads that share one core.
+#[cfg(any(target_arch = "x86_64", test))]
 const SMT_LEVEL: u32 = 1;
 /// Where the level type sits in ECX, and its mask.
+#[cfg(any(target_arch = "x86_64", test))]
 const LEVEL_SHIFT: u32 = 8;
+#[cfg(any(target_arch = "x86_64", test))]
 const LEVEL_MASK: u32 = 0xFF;
 /// The mask of EBX's count of logical processors at that level.
+#[cfg(any(target_arch = "x86_64", test))]
 const COUNT_MASK: u32 = 0xFFFF;
 
 /// The processor threads a model runs on: the host's resolved `asked`, capped only at the `threads` setting's top
@@ -62,6 +68,7 @@ fn per_core() -> usize {
 
 /// The threads per core to divide by: the core's own reading, or at least `HYBRID_SMT` on a hybrid processor, where
 /// a reading taken on an efficient core would count every thread as a core.
+#[cfg(any(target_arch = "x86_64", test))]
 fn width(smt: usize, hybrid: bool) -> usize {
     if hybrid { smt.max(HYBRID_SMT) } else { smt }
 }
@@ -73,6 +80,7 @@ fn per_core() -> usize {
 }
 
 /// The threads per core that the topology leaf's first level tells, or 1 when it is no thread level.
+#[cfg(any(target_arch = "x86_64", test))]
 fn smt_width(ebx: u32, ecx: u32) -> usize {
     let count = usize::try_from(ebx & COUNT_MASK).unwrap_or(1);
     let smt = (ecx >> LEVEL_SHIFT) & LEVEL_MASK == SMT_LEVEL;
