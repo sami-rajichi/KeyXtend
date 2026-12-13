@@ -124,10 +124,14 @@ Item {
                         scale: implicitHeight > lang.height ? Math.max(0, lang.height) / implicitHeight : 1
                         transformOrigin: Item.Left
                         spacing: langs.pg.label_px[2]
+                        // One line of its own font's height: a script no installed font holds falls back to a font with
+                        // taller lines (Noto Sans Arabic's on a plain Ubuntu), which must not grow the row (P15).
                         LongLabel {
                             width: parent.width
                             text: lang.modelData.own
                             elide: Text.ElideRight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Math.ceil(ownM.height)
                             horizontalAlignment: langs.ar ? Text.AlignRight : Text.AlignLeft
                             font.family: langs.res.fam.ui
                             font.pixelSize: langs.pg.label_px[0] * langs.wordScale
@@ -189,5 +193,13 @@ Item {
                 }
             }
         }
+    }
+    // A line of a language's own name, unhinted as its label draws it.
+    FontMetrics {
+        id: ownM
+        font.hintingPreference: Font.PreferNoHinting
+        font.family: langs.res.fam.ui
+        font.pixelSize: langs.pg.label_px[0] * langs.wordScale
+        font.weight: langs.pg.label_weight
     }
 }

@@ -15,6 +15,7 @@ Set these in the same shell as `qmltestrunner`, from the repository root:
 | `QT_QPA_FONTDIR` | `C:\Windows\Fonts` | Windows only: its offscreen platform finds the system fonts here. Linux finds them through fontconfig and macOS through Core Text. |
 | `QML_DISABLE_DISK_CACHE` | `1` | Every run reads the QML as it is now. |
 | `QV4_GC_TIMELIMIT` | `0` | Each garbage collection runs whole, as the app pins it; Qt 6.11.2's step-by-step ones can free a new window's children (ADR-0071). |
+| `QSG_RENDER_LOOP` | `basic` | The app's render loop (ADR-0021). In the threaded one a QML Timer runs on the vsync animation clock, which can run ahead of the wall clock, so a tip's wait ends early. |
 | `QT_SCALE_FACTOR` | `1`, then `1.5` | Both display scales the tests must pass at. |
 
 Then run one test with Qt's `bin` folder on `PATH`, for example

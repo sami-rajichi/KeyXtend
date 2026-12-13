@@ -16,6 +16,9 @@ runs:
         QML_DISABLE_DISK_CACHE: "1"
         # Whole garbage collections, as the app pins them; Qt 6.11.2's step-by-step ones free new windows' parts.
         QV4_GC_TIMELIMIT: "0"
+        # The render loop the app pins (harden.rs): in the threaded one a QML Timer runs on the vsync animation clock,
+        # which can run ahead of the wall clock after a burst of frames, so a tip's wait ends early.
+        QSG_RENDER_LOOP: basic
       run: |
         # Qt's test log reaches a file, never a redirected stdout (`-o -,txt` printed nothing on the dev PC).
         qmltestrunner -input crates/kx-ui/qmltest -o "$env:QML_LOG,txt"
