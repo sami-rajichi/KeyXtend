@@ -2,15 +2,17 @@
 
 ## Goal
 - KeyXtend runs on Linux (X11 and Wayland, GNOME and KDE), and only the features the owner tested by hand ship there.
-- macOS builds and passes G15's build half on GitHub; Settings fits any work area. ([FEATURES](../../FEATURES.md) P15, [item](../../items/P15.md))
+- macOS gets its adapter as far as GitHub's Macs can build and test it, for a hands-on check on a real Mac later; Settings fits any work area. ([FEATURES](../../FEATURES.md) P15, [item](../../items/P15.md))
 
 ## Scope
 - In: the cloud suite flake and P14's release ideas (done first).
 - In: Settings fits the work area at every scale, on every system (P15's must-fix).
 - In: `kx-platform-linux` with every port; the app, `kx-ui` with Qt and the Quick tests on Linux; a Linux stage.
-- In: G16 in three virtual PCs (five sessions); Linux budgets against ADR-0070.
+- In: G16 in two virtual PCs (five sessions); Linux budgets against ADR-0070.
 - In: macOS on CI (G15's build half) and a fit report, `docs/research/2026-12-12-macos-fit.md`.
-- Out: Linux packages and the install command (P14), a macOS adapter, Flatpak, other distros.
+- In (owner, 2026-12-12): `kx-platform-macos` with the core ports, built and tested on GitHub's Macs; it ships nothing until a hands-on check on a real Mac.
+- In: the system key's drawings on macOS and Linux (ADR-0078).
+- Out: Linux packages and the install command (P14), macOS signing and notarization (P14), Flatpak, other distros.
 
 ## Design notes
 - **Settings fit:**
@@ -38,6 +40,8 @@
 - **Crates:** x11rb, xkbcommon, zbus, ashpd, reis, oo7, atspi, each through `kx-licence-check` first. HTTPS stays in the worker (invariant 4).
 - **Budgets:** kx-gates gains `g8 linux`: start time, idle private memory (`smaps_rollup`) and idle CPU (`/proc` stat), within ADR-0070's limits.
 - **macOS:** a CI `macos` job on `macos-26` builds and tests every crate it can, `kx-ui` with Qt included; the window half of G15 waits for a real Mac.
+  - `kx-platform-macos` follows the fit report: a non-activating panel above the menu bar on all Spaces, `CGEventPost` typing, `UCKeyTranslate` layouts, the menu-bar icon, a Unix-socket instance, Keychain, `NSWorkspace` session notices.
+  - Its `ships.toml` lists only what GitHub's Macs can test; the rest answer through the shared absent adapters.
 - **ADRs:** 0074 Linux windows go through X11; 0075 Wayland typing through the portal's EIS; 0076 each platform ships only hand-tested modules; 0077 Settings fits the work area.
 
 ## Tasks
@@ -60,7 +64,7 @@
 9. **Layouts.** Test first: xkbcommon labels for `us`, `fr` and `ara` match the golden tables' shared keys. Implement the list and the pick for KDE and GNOME.
 10. **UI ports:** screens, look, tray, instance, memory, key guard, folders. Test first: each port's pure part (portal values, socket messages, `/proc` parse, XDG folders).
 11. **Linux stage:** `cargo xtask stage` on Linux puts the program, the worker, Qt's libraries, the `xcb` plugin and the QML modules in one folder. Test: `ldd` finds every library on Ubuntu 24.04.
-12. **Virtual PCs:** VMware Workstation with Ubuntu 26.04, Kubuntu 26.04 and Ubuntu 24.04, signed in automatically, reached by SSH with a key made for them.
+12. **Virtual PCs:** VirtualBox with Ubuntu 26.04 (GNOME 50, then KDE Plasma 6.6 added) and Ubuntu 24.04 (GNOME 46), installed unattended, signed in automatically, reached by SSH with a key made for them.
 13. **G16 core,** in GNOME 50 Wayland, KDE 6.6 Wayland and X11, and GNOME 46 X11 and Wayland: on top, no focus, typing EN/FR/AR into the text editor and Firefox, 100 % and 200 %.
 14. **Features one by one,** each with its port, tests and hands-on check, then into `ships.toml`:
     - shortcuts and power; the scroll pad; clipboard history; prediction's box watch and the selection chips (AT-SPI);
@@ -69,6 +73,8 @@
 15. **Budgets:** `g8 linux` in each virtual PC; readings recorded in the test report.
 16. **macOS job:** build and test on `macos-26`; pushed only with the owner's yes.
 17. **macOS fit report:** each feature's macOS way, permission, limits and verdict, voice models included.
+17a. **macOS adapter:** test first each port's pure part (key-code tables, flag sets, socket messages); implement over objc2 and Core Graphics. Verify: the `macos` job builds, lints and tests it.
+17b. **System key drawings (ADR-0078):** test first that each host's bottom row picks its drawing or word; add `penguin.svg` and the `cmd` word.
 18. **Records:** the ADRs, `platforms.md`, `docs/security/kx-platform-linux.md`, the README's Linux part, CHANGELOG, WORKLOG and FEATURES.
 19. **Review and finish:** `kx-review`, `kx-security-check`, `kx-module-done`, one pull request after the owner's yes.
 
@@ -100,4 +106,4 @@
 
 ## Done when
 - The [Definition of Done](../../roadmap.md) holds, G16 passes in all five sessions, and the budgets are recorded.
-- CI's Linux job builds the app with Qt, the macOS job is green, and the fit report is written.
+- CI's Linux job builds the app with Qt, the macOS job builds and tests `kx-platform-macos` and the app, and the fit report is written.
