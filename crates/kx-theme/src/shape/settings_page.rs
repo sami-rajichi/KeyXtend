@@ -21,6 +21,8 @@ pub struct SettingsPage {
     pub button_px: [f32; 6],
     /// A row (--slot, --sgap): height, the gap between rows.
     pub slot_px: [f32; 2],
+    /// A row's least height: a page holds fewer rows than `[ui] page_rows` before its rows go under it.
+    pub slot_least_px: f32,
     /// A row's padding at the start and end, and the gap to its control.
     pub row_px: [f32; 3],
     /// A row's label and hint text sizes and the gap between them.
@@ -129,7 +131,8 @@ pub(super) fn named(lists: &[(&'static str, &[f32])]) -> Vec<(&'static str, f32)
 }
 
 impl SettingsPage {
-    /// Refuses, naming the size: a weight outside 100 to 900, a drawn size of 0 or less, a gap below 0, or no line.
+    /// Refuses, naming the size: a weight outside 100 to 900, a drawn size of 0 or less, a gap below 0, no line, or a
+    /// row's least height past its height.
     pub(super) fn check(&self) -> Result<(), String> {
         bad_weight(&[
             ("settings.page.heading_weight", self.heading_weight),
@@ -140,7 +143,14 @@ impl SettingsPage {
             return Err("shape: settings.page.hint_lines 0 must be 1 or more".to_owned());
         }
         bad_share(&[("settings.page.off_hint_share", self.off_hint_share)])?;
-        bad_size(&self.sizes(), &self.gaps())
+        bad_size(&self.sizes(), &self.gaps())?;
+        if self.slot_least_px > self.slot_px[0] {
+            let least = self.slot_least_px;
+            return Err(format!(
+                "shape: settings.page.slot_least_px {least} must not pass slot_px"
+            ));
+        }
+        Ok(())
     }
 
     /// Every drawn size, by name.
@@ -152,6 +162,7 @@ impl SettingsPage {
             ("settings.page.tile_px", &self.tile_px),
             ("settings.page.button_px", &[b[0], b[4], b[5]]),
             ("settings.page.slot_px", &self.slot_px[..1]),
+            ("settings.page.slot_least_px", &[self.slot_least_px]),
             ("settings.page.label_px", &self.label_px[..2]),
             ("settings.page.foot_px", &self.foot_px[..1]),
             ("settings.page.note_px", &self.note_px[..2]),

@@ -244,7 +244,7 @@ const ODD_PAGE: [(&str, &str, &str); 15] = [
 ];
 
 /// Each case's text, changed, is refused with its name.
-fn refused(cases: &[(&str, &str, &str)]) {
+pub(super) fn refused(cases: &[(&str, &str, &str)]) {
     for &(from, to, name) in cases {
         let t = text();
         assert!(t.contains(from), "{from}");

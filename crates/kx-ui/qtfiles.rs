@@ -189,6 +189,7 @@ pub const QML: &[&str] = &[
     "qml/SetRail.qml",
     "qml/SetNames.qml",
     "qml/SetPage.qml",
+    "qml/SetPageHead.qml",
     "qml/SetRow.qml",
     "qml/SetKey.qml",
     "qml/SetSwitch.qml",

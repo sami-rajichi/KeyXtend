@@ -1,7 +1,7 @@
 // The Settings window (P13, design/settings.html Layout A): a normal window in the taskbar, never on top and owned by
 // none, the only one of ours that takes the focus (ADR-0064). Its header, rail and page come from the hub's view; it
-// opens where the hub places it, wholly in a work area, and gives the focus back as it goes; its maker (SettingsHost)
-// makes it at the first ask and keeps it.
+// opens where the hub places it, at the size it fits wholly in a work area (P15), and gives the focus back as it goes;
+// its maker (SettingsHost) makes it at the first ask and keeps it.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -22,6 +22,19 @@ Window {
     // The keyboard window, on whose screen the hub opens it; with none, the main screen.
     property var near: null
 
+    // The slots a page holds, as the hub pages them: `pageRows`, or fewer when fewer fit the page (P15).
+    property int rows: pageRows
+    // The size the hub fits to the work area, in Qt units, the theme's until it answers; and whether the screen or
+    // scale changed during a move, so it fits again as the move ends.
+    property real wide: sh.size_px[0]
+    property real tall: sh.size_px[1]
+    property bool stale: false
+    // The screen it follows, which tests stand in for: a change to the screens, which one it is, its size or the work
+    // area (words, so only a new value counts) fits the window again (edge 2), unless it was placed for that area.
+    property var display: screen
+    readonly property string area: [spots.screens.length, display.name, display.virtualX, display.virtualY, display.width,
+        display.height, display.desktopAvailableWidth, display.desktopAvailableHeight].join(" ")
+    property string placedIn: ""
     // The title, the header's names and the view as the hub last wrote them; the guard spares the window by that title
     // (ADR-0064).
     property string label: ""
@@ -47,9 +60,9 @@ Window {
     // (edges 8 and 9): taking the focus raises it.
     function ask() {
         if (!visible) {
+            place();
             read();
             relook();
-            place();
             settings.open();
             showNormal();
             Qt.callLater(drawIcon);
@@ -58,22 +71,39 @@ Window {
         }
         requestActivate();
     }
-    // Reads the title, the header's names and the view again, and when the next write is due.
+    // Reads the title, the header's names, the slots a page holds and the view again, and when the next write is due.
     function read() {
         label = settings.title();
         headNames = JSON.parse(settings.head());
-        view = JSON.parse(settings.view());
+        if (!fit())
+            view = JSON.parse(settings.view());
         wait();
     }
     // Reads the themes' pictures again, as the window opens and as the system look or the look settings change.
     function relook() {
         looks = JSON.parse(settings.looks()) || ({});
     }
-    // Where the hub opens it for its size beside the shown keyboard, wholly in a work area; centred on its own screen
-    // when the hub knows no screen.
+    // Tells the hub the page's room, once laid out, and a note's band; a new count of slots comes with the view paged
+    // by it in one step, so rows and slots change together. True when it read the view; nothing at teardown.
+    function fit() {
+        if (!settings || page.room <= 0)
+            return false;
+        const held = settings.fit(page.room, page.band);
+        if (held === rows)
+            return false;
+        const v = JSON.parse(settings.view());
+        rows = held;
+        view = v;
+        return true;
+    }
+    // Where the hub opens it beside the shown keyboard, wholly in a work area, and its size there; centred on its own
+    // screen at the theme's size when the hub knows no screen.
     function place() {
+        placedIn = area;
         const over = near ? near.spots.beside(NaN)[0] : "null";
         const at = JSON.parse(settings.place(over, sh.size_px[0], sh.size_px[1]));
+        wide = at ? at.w : sh.size_px[0];
+        tall = at ? at.h : sh.size_px[1];
         if (at) {
             const l = spots.logical(at.x, at.y);
             x = l.x;
@@ -82,6 +112,18 @@ Window {
         }
         x = screen.virtualX + (screen.width - width) / 2;
         y = screen.virtualY + (screen.height - height) / 2;
+    }
+    // A new screen, scale or work area fits the window again (edge 2); during a move, once it ends.
+    function refit() {
+        if (mover.busy)
+            stale = true;
+        else if (visible)
+            place();
+    }
+    // A new area fits it again, but not the one it was placed for, as on its first show.
+    function newArea() {
+        if (area !== placedIn)
+            refit();
     }
     // Close: the waiting writes go and the focus goes back while the window has it, then the wait for the next write
     // and the click-only note end and it hides, kept for the next ask (edge 6).
@@ -133,8 +175,10 @@ Window {
     title: label
     color: "transparent"
     visible: false
-    width: rescale.keep(sh.size_px[0])
-    height: rescale.keep(sh.size_px[1])
+    width: rescale.keep(wide)
+    height: rescale.keep(tall)
+    onAreaChanged: Qt.callLater(newArea)
+    onPageRowsChanged: fit()
     onLkChanged: {
         Qt.callLater(drawIcon);
         if (visible)
@@ -146,9 +190,10 @@ Window {
         shut();
     }
 
-    // Keeps the size above across display scale changes.
+    // Keeps the size above across display scale changes, and fits it again on a new scale.
     Rescale {
         id: rescale
+        onRatioChanged: win.refit()
     }
     Spots {
         id: spots
@@ -228,13 +273,16 @@ Window {
                     lk: win.lk
                     res: win.res
                     view: win.view
-                    rows: win.pageRows
+                    rows: win.rows
                     tips: win.tips
                     looks: win.looks
                     lang: win.lang
                     board: win.near ? win.near.board : null
                     clickOnly: keys.shown
                     onActed: (kind, owner, key, arg) => win.send(kind, owner, key, arg)
+                    // A new band fits once it settles, as the view the fit reads sets the band.
+                    onRoomChanged: win.fit()
+                    onBandChanged: Qt.callLater(win.fit)
                 }
             }
         }
@@ -255,6 +303,10 @@ Window {
         onEnded: wasMove => {
             if (wasMove)
                 win.keep();
+            if (win.stale) {
+                win.stale = false;
+                win.refit();
+            }
         }
     }
 }

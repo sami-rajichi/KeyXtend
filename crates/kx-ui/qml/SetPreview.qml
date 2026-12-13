@@ -33,150 +33,166 @@ Rectangle {
     readonly property var p: lk.palette
     readonly property var icons: lk.icons.bar
     readonly property real wordScale: ar ? lk.look.arabic_scale : 1
+    // The miniature's height, the panel's with it whole, and the share of its size the room keeps, down to none (P15).
+    readonly property real miniH: sh.mini_px[2] + sh.bar_px[0] + sh.mini_px[1] + sh.body_px[0] + sh.mini_px[4]
+    readonly property real need: 2 * sh.panel_px[1] + miniH + sh.panel_px[0] + said.height
+    readonly property real shrink: Math.max(0, Math.min(1, (height - need + miniH) / miniH))
+    // The miniature and its note, for the tests.
+    readonly property alias body: body
 
     radius: lk.look.key_radius_px
     color: p.pop_bg
     border.width: lk.shape.line.px
     border.color: p.pop_line
 
-    // The miniature over the note, in the middle of the panel and never closer to its edges than its padding.
+    // The miniature over the note, in the middle of the panel and never closer to its edges than its padding; a short
+    // panel shrinks the miniature from its top, never the note.
     Column {
+        id: body
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(pv.sh.panel_px[1], (pv.height - height) / 2)
         width: parent.width - 2 * pv.sh.panel_px[2]
         spacing: pv.sh.panel_px[0]
-        Rectangle {
-            id: mini
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(pv.sh.mini_px[0], parent.width)
-            height: pv.sh.mini_px[2] + pv.sh.bar_px[0] + pv.sh.mini_px[1] + pv.sh.body_px[0] + pv.sh.mini_px[4]
-            radius: pv.lk.look.window_radius_px
-            color: pv.plate
-            // The top bar (.mtop): grip, chips, then the parts that show, Minimise and Close.
-            Item {
-                id: top
-                x: pv.sh.mini_px[3]
-                y: pv.sh.mini_px[2]
-                width: parent.width - 2 * x
-                height: pv.sh.bar_px[0]
-                Part {
-                    id: grip
-                    anchors.left: parent.left
-                    icon: pv.icons.grip
-                }
+        Item {
+            width: parent.width
+            height: pv.miniH * pv.shrink
+            visible: pv.shrink > 0
+            Rectangle {
+                id: mini
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(pv.sh.mini_px[0], parent.width)
+                height: pv.miniH
+                transformOrigin: Item.Top
+                scale: pv.shrink
+                radius: pv.lk.look.window_radius_px
+                color: pv.plate
+                // The top bar (.mtop): grip, chips, then the parts that show, Minimise and Close.
                 Item {
-                    anchors.left: grip.right
-                    anchors.right: ends.left
-                    anchors.margins: pv.sh.bar_px[1]
-                    height: parent.height
-                    clip: true
+                    id: top
+                    x: pv.sh.mini_px[3]
+                    y: pv.sh.mini_px[2]
+                    width: parent.width - 2 * x
+                    height: pv.sh.bar_px[0]
+                    Part {
+                        id: grip
+                        anchors.left: parent.left
+                        icon: pv.icons.grip
+                    }
+                    Item {
+                        anchors.left: grip.right
+                        anchors.right: ends.left
+                        anchors.margins: pv.sh.bar_px[1]
+                        height: parent.height
+                        clip: true
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: pv.sh.bar_px[1]
+                            Repeater {
+                                id: words
+                                model: pv.view.words
+                                delegate: Chip {}
+                            }
+                        }
+                    }
                     Row {
+                        id: ends
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: pv.sh.bar_px[1]
+                        Part {
+                            visible: pv.menuShown
+                            icon: pv.lk.icons.words.menu
+                        }
+                        Part {
+                            visible: pv.modeShown
+                            icon: pv.icons[Icons.mode(pv.lk.dark)]
+                        }
+                        Part {
+                            visible: pv.sizesShown
+                            icon: pv.icons.smaller
+                        }
+                        Part {
+                            visible: pv.sizesShown
+                            icon: pv.icons.bigger
+                        }
                         Repeater {
-                            id: words
-                            model: pv.view.words
-                            delegate: Chip {}
+                            id: sizes
+                            model: pv.sizesShown ? pv.letters : []
+                            delegate: Letter {}
+                        }
+                        Part {
+                            icon: pv.icons.minimise
+                        }
+                        Part {
+                            icon: pv.icons.close
                         }
                     }
                 }
+                // The body (.mbody): the main keys, then the side block in its dashed outline while it shows.
                 Row {
-                    id: ends
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: pv.sh.bar_px[1]
-                    Part {
-                        visible: pv.menuShown
-                        icon: pv.lk.icons.words.menu
-                    }
-                    Part {
-                        visible: pv.modeShown
-                        icon: pv.icons[Icons.mode(pv.lk.dark)]
-                    }
-                    Part {
-                        visible: pv.sizesShown
-                        icon: pv.icons.smaller
-                    }
-                    Part {
-                        visible: pv.sizesShown
-                        icon: pv.icons.bigger
-                    }
-                    Repeater {
-                        id: sizes
-                        model: pv.sizesShown ? pv.letters : []
-                        delegate: Letter {}
-                    }
-                    Part {
-                        icon: pv.icons.minimise
-                    }
-                    Part {
-                        icon: pv.icons.close
-                    }
-                }
-            }
-            // The body (.mbody): the main keys, then the side block in its dashed outline while it shows.
-            Row {
-                x: pv.sh.mini_px[3]
-                y: top.y + top.height + pv.sh.mini_px[1]
-                width: parent.width - 2 * x
-                height: pv.sh.body_px[0]
-                spacing: pv.sh.body_px[1]
-                Keys {
-                    width: parent.width - (side.visible ? side.width + parent.spacing : 0)
-                    height: parent.height
-                    grid: pv.sh.keys
-                    fill: pv.p.key
-                }
-                Item {
-                    id: side
-                    visible: pv.sideShown
-                    width: pv.sh.side_px[0]
-                    height: parent.height
+                    x: pv.sh.mini_px[3]
+                    y: top.y + top.height + pv.sh.mini_px[1]
+                    width: parent.width - 2 * x
+                    height: pv.sh.body_px[0]
+                    spacing: pv.sh.body_px[1]
                     Keys {
-                        anchors.fill: parent
-                        anchors.margins: pv.sh.side_px[1]
-                        grid: pv.sh.side_keys
-                        fill: pv.p.key_act
+                        width: parent.width - (side.visible ? side.width + parent.spacing : 0)
+                        height: parent.height
+                        grid: pv.sh.keys
+                        fill: pv.p.key
                     }
-                    Shape {
-                        anchors.fill: parent
-                        anchors.margins: -pv.sh.side_px[4]
-                        ShapePath {
-                            strokeColor: pv.p.ring
-                            strokeWidth: pv.sh.side_px[3]
-                            strokeStyle: ShapePath.DashLine
-                            fillColor: "transparent"
-                            PathRectangle {
-                                width: side.width + 2 * pv.sh.side_px[4]
-                                height: side.height + 2 * pv.sh.side_px[4]
-                                radius: pv.sh.side_px[2]
+                    Item {
+                        id: side
+                        visible: pv.sideShown
+                        width: pv.sh.side_px[0]
+                        height: parent.height
+                        Keys {
+                            anchors.fill: parent
+                            anchors.margins: pv.sh.side_px[1]
+                            grid: pv.sh.side_keys
+                            fill: pv.p.key_act
+                        }
+                        Shape {
+                            anchors.fill: parent
+                            anchors.margins: -pv.sh.side_px[4]
+                            ShapePath {
+                                strokeColor: pv.p.ring
+                                strokeWidth: pv.sh.side_px[3]
+                                strokeStyle: ShapePath.DashLine
+                                fillColor: "transparent"
+                                PathRectangle {
+                                    width: side.width + 2 * pv.sh.side_px[4]
+                                    height: side.height + 2 * pv.sh.side_px[4]
+                                    radius: pv.sh.side_px[2]
+                                }
                             }
                         }
                     }
                 }
-            }
-            // The corner handle (.mcorner), hanging past the plate's corner.
-            Rectangle {
-                x: parent.width + pv.sh.corner_px[1] - width
-                y: parent.height + pv.sh.corner_px[1] - height
-                width: pv.sh.corner_px[0]
-                height: width
-                radius: width / 2
-                color: pv.plate
-                border.width: pv.lk.shape.line.px
-                border.color: pv.p.pop_line
-                Icon {
-                    anchors.centerIn: parent
-                    icon: pv.icons.corner
-                    base: pv.res.icons
-                    ext: pv.res.ext
-                    px: pv.sh.corner_px[2]
-                    tint: pv.p.legend_2_plate
+                // The corner handle (.mcorner), hanging past the plate's corner.
+                Rectangle {
+                    x: parent.width + pv.sh.corner_px[1] - width
+                    y: parent.height + pv.sh.corner_px[1] - height
+                    width: pv.sh.corner_px[0]
+                    height: width
+                    radius: width / 2
+                    color: pv.plate
+                    border.width: pv.lk.shape.line.px
+                    border.color: pv.p.pop_line
+                    Icon {
+                        anchors.centerIn: parent
+                        icon: pv.icons.corner
+                        base: pv.res.icons
+                        ext: pv.res.ext
+                        px: pv.sh.corner_px[2]
+                        tint: pv.p.legend_2_plate
+                    }
                 }
             }
         }
         // The note (.pvn): what always stays, and the room in words, bold at the end; none without prediction.
         Item {
+            id: said
             width: parent.width
             height: Math.max(note.height, room.height)
             LongLabel {

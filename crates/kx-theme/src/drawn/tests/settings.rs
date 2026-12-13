@@ -1,4 +1,4 @@
-//! The Settings window's own pairs (SetHead.qml, SetRail.qml, SetPage.qml, SetRow.qml, SetKey.qml, SetSwitch.qml,
+//! The Settings window's own pairs (SetHead.qml, SetRail.qml, SetPageHead.qml, SetRow.qml, SetKey.qml, SetSwitch.qml,
 //! SetCard.qml, SetItem.qml, SetFeatures.qml, SetBand.qml, SetLangs.qml): each reads in every theme and mode and in high
 //! contrast, each part is checked where its theme draws it, and each part takes its theme's shadows.
 

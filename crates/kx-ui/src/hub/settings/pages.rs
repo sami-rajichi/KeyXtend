@@ -98,7 +98,7 @@ pub(super) fn has_advanced(owners: &[OwnerSection], section: Section) -> bool {
 
 /// How rows fill a page: `per` slots, `[ui] page_rows`, a choice drawn as cards or keys taking `span` more for them,
 /// the cards' `[settings.cards] span` the window draws them with.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Room {
     /// The slots a page holds.
     pub per: usize,
@@ -106,6 +106,10 @@ pub(super) struct Room {
     pub span: usize,
     /// The tiles an Arrange page holds.
     pub tiles: usize,
+    /// The slots a row's note takes, its band's.
+    pub note: usize,
+    /// The languages a Translate into page holds.
+    pub langs: usize,
 }
 
 impl Room {
@@ -113,6 +117,12 @@ impl Room {
     #[must_use]
     pub fn slots(self, row: &Row) -> usize {
         usize::from(headed(row)) + if carded(row) { self.span } else { 0 }
+    }
+
+    /// The slots `row` fills a page with: its own, and its note's when it is `noted`.
+    #[must_use]
+    pub fn filled(self, row: &Row, noted: bool) -> usize {
+        self.slots(row) + if noted { self.note } else { 0 }
     }
 }
 

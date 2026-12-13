@@ -45,7 +45,7 @@ pub use requests::Request;
 #[cfg(feature = "qt")]
 pub(crate) use settings::{APP_ICONS, NO_WAIT};
 pub use settings::{
-    FeatureRefused, SettingsWake, SettingsWaker, Ticks, acts as settings_acts,
+    FeatureRefused, SettingsAt, SettingsWake, SettingsWaker, Ticks, acts as settings_acts,
     lists as settings_lists,
 };
 #[cfg(feature = "qt")]

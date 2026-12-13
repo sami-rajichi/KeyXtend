@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-13 02:45 — P15: the Settings window fits the work area
+Settings took a fixed 880×560 window, so at 1920×1080 and 200 % its footer fell off the screen; now its size is cut to its screen's work area, never under 640×400, and it fits again when the screen, scale or work area changes (ADR-0077). Each page holds the rows that fit at a slot's least height, notes counted, and Keyboard parts, Arrange and Translate fit their room without shrinking any text. A Quick test checks every page and sub-page at 880×476, 880×448 and 640×400 in English, French and Arabic; the page heading moved into its own file.
+
 ## 2026-12-13 01:35 — P15: Linux CI builds the app with Qt
 The Linux job now installs Qt 6.11.2 with its few system packages, then lints and tests the app, `kx-ui` with Qt and the icon test tool, and runs every Qt Quick test offscreen through one shared action. `kx-ui` is also linted and tested without Qt, and Qt's library folder reaches only the steps that start Qt. Windows-only test parts (the device check, the stage agreement) now skip elsewhere, a voice test takes neutral paths, and the font helper tells FreeType from Windows' engine.
 

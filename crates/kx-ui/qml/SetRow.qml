@@ -52,6 +52,11 @@ Item {
     function shown() {
         return r.row || r.held;
     }
+    // The lines of metrics `m` a text gets in the slot beside `taken` of the other text: `hint_lines` at most, one at
+    // least, so a short slot cuts the hint before the words leave the row (P15).
+    function lines(m, taken) {
+        return Math.max(1, Math.min(r.pg.hint_lines, Math.floor((r.slot - r.pg.label_px[2] - taken) / m.height)));
+    }
     // Asks the hub for `kind` on this row with `arg`.
     function act(kind, arg) {
         r.acted(kind, r.row.owner, r.row.key, arg);
@@ -103,7 +108,9 @@ Item {
         width: Math.max(0, ctl.x - x - r.pg.row_px[2])
         spacing: r.pg.label_px[2]
         Line {
+            id: label
             text: r.row ? r.row.label : ""
+            lines: r.lines(labelM, hintM.height)
             size: r.pg.label_px[0]
             weight: r.pg.label_weight
             color: r.ink
@@ -111,6 +118,7 @@ Item {
         // A row not live shows its line in the look's off ink, faded as far as it still reads (.row.off .lb small).
         Line {
             text: r.said
+            lines: r.lines(hintM, label.height)
             size: r.pg.label_px[1]
             weight: r.lk.look.legend_weight
             color: r.hot ? r.lk.sel_ink : r.row && !r.row.live ? r.lk.off_ink : r.p.pop_muted
@@ -152,14 +160,15 @@ Item {
         Accessible.name: text
     }
 
-    // A text of the row: two lines at most, cut with an ellipsis past them.
+    // A text of the row: `lines` lines at most, cut with an ellipsis past them.
     component Line: LongLabel {
         required property real size
         required property int weight
+        property int lines: r.pg.hint_lines
         width: parent.width
         visible: text !== ""
         wrapMode: Text.Wrap
-        maximumLineCount: r.pg.hint_lines
+        maximumLineCount: lines
         elide: Text.ElideRight
         horizontalAlignment: r.ar ? Text.AlignRight : Text.AlignLeft
         font.family: r.res.fam.ui
@@ -263,6 +272,18 @@ Item {
             heard: false
             onClicked: r.press()
         }
+    }
+    // A line of the label and of the hint, which the slot must hold.
+    FontMetrics {
+        id: labelM
+        font.family: r.res.fam.ui
+        font.pixelSize: r.pg.label_px[0] * r.scale
+        font.weight: r.pg.label_weight
+    }
+    FontMetrics {
+        id: hintM
+        font.family: r.res.fam.ui
+        font.pixelSize: r.pg.label_px[1] * r.scale
     }
     // The whole row acts at let-go, wherever the pointer went (ADR-0024).
     Act {

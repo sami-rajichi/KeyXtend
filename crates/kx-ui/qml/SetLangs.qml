@@ -28,8 +28,10 @@ Item {
     readonly property var p: lk.palette
     readonly property real wordScale: ar ? lk.look.arabic_scale : 1
     readonly property SetNames names: SetNames {}
-    // A row's height: the mock-up's, or less when the page's rows need it to share the room under the band.
-    readonly property real rowH: Math.min(l.row_px[0], (height - band.height - per * l.row_px[1]) / Math.max(1, per))
+    // A row's height: the mock-up's, or less when the page's rows share the room under the band, never under a slot's
+    // least, as the hub pages only the languages that fit at it (P15).
+    readonly property real rowH: Math.max(pg.slot_least_px, Math.min(l.row_px[0],
+        (height - band.height - per * l.row_px[1]) / Math.max(1, per)))
     // The band, for the tests.
     readonly property alias band: band
 

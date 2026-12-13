@@ -10,6 +10,7 @@ mod desk;
 mod endings;
 mod features;
 mod fetch;
+mod fit;
 mod helpers;
 mod looks;
 mod off;
