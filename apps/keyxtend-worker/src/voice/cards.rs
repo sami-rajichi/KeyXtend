@@ -11,10 +11,13 @@ use std::thread;
 
 /// Bytes in one MB of the frames' memory figures.
 const MB: u64 = 1 << 20;
-/// The CPUID leaf that tells the processor's topology, level by level.
+/// The CPUID leaf that tells the processor's topology, level by level; x86-64 alone has CPUID.
+#[cfg(target_arch = "x86_64")]
 const TOPOLOGY_LEAF: u32 = 0xB;
 /// The CPUID leaf of extended features, and its EDX bit set on a hybrid processor (Intel's P and E cores).
+#[cfg(target_arch = "x86_64")]
 const FEATURE_LEAF: u32 = 7;
+#[cfg(target_arch = "x86_64")]
 const HYBRID_BIT: u32 = 15;
 /// The threads per core assumed on a hybrid processor, whose leaf answers for the core it runs on alone.
 const HYBRID_SMT: usize = 2;
