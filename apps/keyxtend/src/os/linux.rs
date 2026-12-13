@@ -36,9 +36,19 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 impl Os for LinuxPlatform {
+    /// The folders, and the session when it has a display; a command for the running copy needs only the runtime
+    /// folder, so a missing session stops a copy only in `can_run`.
     fn open() -> Result<Self, BootError> {
-        let session = Session::read()?;
-        Ok(Self::new()?.in_session(session))
+        let platform = Self::new()?;
+        Ok(match Session::read() {
+            Ok(session) => platform.in_session(session),
+            Err(_) => platform,
+        })
+    }
+
+    fn can_run(&self) -> Result<(), BootError> {
+        Session::read()?;
+        Ok(())
     }
 
     fn ships() -> Result<Ships, ShipsError> {
@@ -220,7 +230,7 @@ impl Os for LinuxPlatform {
 }
 
 /// The session's display server, which picks the guard's rules and how keys go (`XTest` on X11, the portal's EIS on
-/// Wayland), and its desktop; `open` always reads one, and without it X11 and no desktop named.
+/// Wayland), and its desktop; a running copy always has one (`can_run`), and without it X11 and no desktop named.
 fn typing(os: &LinuxPlatform) -> (Server, Desktop) {
     os.session()
         .map_or((Server::X11, Desktop::Other), |s| (s.server, s.desktop))

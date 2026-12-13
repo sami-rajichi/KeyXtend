@@ -6,10 +6,10 @@
 
 mod given;
 
-use given::{Given, peek_ui};
+use given::{Given, claimed, peek_ui};
 use keyxtend::args::{self, Flags, Input};
 use keyxtend::boot::{Boot, BootError, Services};
-use keyxtend::copy::{self, Became, Reach, Session, Start};
+use keyxtend::copy::{Became, Session};
 use keyxtend::hidden::{Asked, Deletes, Probed, Run};
 use keyxtend::os::{Os, OsPlatform};
 #[cfg(feature = "gate-voice")]
@@ -28,7 +28,6 @@ use std::env;
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
-use std::thread;
 
 /// The app's version, for the first log line.
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -55,13 +54,9 @@ pub fn main() -> ExitCode {
         Ok(ui) => ui,
         Err(e) => return fail(&e),
     };
-    let (instance, reach) = (platform.instance(), Reach::of(&ui));
-    let started = copy::begin(&*instance, command, flags.named, reach, thread::sleep);
-    let (mut claim, ended) = match started {
-        Start::Run { claim, ended } => (claim, ended),
-        Start::Done => return ExitCode::SUCCESS,
-        Start::Unanswered(e) => return fail(&format!("another copy runs but did not answer: {e}")),
-        Start::Blind => return fail(&copy::BLIND),
+    let (mut claim, ended) = match claimed(&platform, command, &flags, &ui) {
+        Ok(claimed) => claimed,
+        Err(code) => return code,
     };
     let given = Given::prepare(&flags, &probed, &platform, ui);
     let relay = Arc::new(Relay::default());

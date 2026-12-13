@@ -80,6 +80,15 @@ pub trait Os: Platform + Sized + 'static {
         false
     }
 
+    /// Checks that this copy, now the running one, can show its windows; a command handed to a running copy needs
+    /// no such check.
+    ///
+    /// # Errors
+    /// When the system has no session to draw in.
+    fn can_run(&self) -> Result<(), BootError> {
+        Ok(())
+    }
+
     /// The variables Qt needs on this system, as Linux's X11 platform (ADR-0074); read before Qt's harden clears them,
     /// so a caller's own pick stays. None elsewhere.
     #[must_use]

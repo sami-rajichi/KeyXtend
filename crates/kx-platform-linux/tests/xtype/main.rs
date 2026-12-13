@@ -1,5 +1,5 @@
-//! The X11 injector on a live X server: an ASCII letter, an AZERTY letter, and letters outside the keymap,
-//! which borrow a spare keycode for one press, keep their case and give it back. Run under
+//! The X11 injector on a live X server: an ASCII letter, an AZERTY letter, a French dead key, and letters outside the
+//! keymap, which borrow a spare keycode for one press, keep their case and give it back. Run under
 //! `xvfb-run -a cargo test -p kx-platform-linux --test xtype -- --ignored`; the tests take turns on the one keyboard.
 #![cfg(target_os = "linux")]
 #![allow(
@@ -8,6 +8,7 @@
     reason = "these fixtures run only in tests, where a failed setup should fail the test"
 )]
 
+mod dead;
 mod rig;
 
 use kx_module_api::Redacted;
