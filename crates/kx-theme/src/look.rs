@@ -202,7 +202,8 @@ pub struct Look {
     pub mark_fonts: Vec<String>,
     /// The first Latin font's ascent, descent and cap height as shares of its size: where legends sit on a cap.
     pub font_metrics: [f32; 3],
-    /// The fonts and metrics other systems draw this look with, by `HostOs` name; the ones above are Windows'.
+    /// The fonts, metrics and key word size other systems draw this look with, by `HostOs` name; the ones above are
+    /// Windows'.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub hosts: BTreeMap<String, HostFonts>,
     /// Glow around a lit LED.

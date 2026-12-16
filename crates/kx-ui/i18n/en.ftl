@@ -47,6 +47,7 @@ key =
 ## The short word on a key, or under its icon at large sizes, as real keyboards print it; a system's own ends in its name.
 label =
     .esc = Esc
+    .esc-macos = esc
     .bksp = Back
     .tab = Tab
     .del = Del
@@ -64,6 +65,7 @@ label =
     .alt = Alt
     .alt-macos = option
     .altgr = AltGr
+    .altgr-macos = AltGr
     .left = Left
     .down = Down
     .right = Right

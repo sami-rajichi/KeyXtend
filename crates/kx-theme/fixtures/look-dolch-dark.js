@@ -2254,5 +2254,6 @@ var lk = {
   "margin": 50.0,
   "badge_margin": 13.0
 };
-Object.assign(lk.look, (lk.look.hosts || {})[{ windows: "windows", osx: "macos" }[Qt.platform.os] || "linux"]);
+var host = { windows: "windows", osx: "macos" }[Qt.platform.os] || "linux";
+Object.assign(lk.look, (lk.look.hosts || {})[host]);
 delete lk.look.hosts;

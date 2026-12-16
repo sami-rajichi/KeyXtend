@@ -31,15 +31,14 @@ fn native_takes_each_systems_own_ui_font_and_its_metrics() {
     assert_eq!(linux.font_metrics, [0.94, 0.26, 0.693], "Ubuntu Sans");
     let mac = native(HostOs::MacOs);
     assert_eq!(mac.latin_fonts, [".AppleSystemUIFont"]);
-    assert_eq!(
-        mac.arabic_fonts,
-        ["SF Arabic", "Geeza Pro", "Noto Sans Arabic"]
-    );
+    assert_eq!(mac.arabic_fonts, arabic, "bundled, Plex first, as on Linux");
     assert_eq!(mac.font_metrics, [0.967, 0.211, 0.705], "SF Pro");
     assert_eq!(mac.mark_fonts, ["Noto Sans Arabic"], "a bundled mark font");
+    assert_eq!(mac.mod_legend_px, 9.0, "SF Pro's key words print smaller");
     for host in [HostOs::Windows, HostOs::Linux] {
         let look = native(host);
         assert_eq!(look.mark_fonts, look.arabic_fonts, "{host:?}");
+        assert_eq!(look.mod_legend_px, 11.0, "{host:?}: the look's own");
     }
     for host in HostOs::ALL {
         let look = native(host);
@@ -69,6 +68,11 @@ fn a_host_that_is_no_system_and_odd_host_metrics_are_refused() {
     let odd = text().replacen(linux, "font_metrics = [0.6, 0.26, 0.693]", 1);
     let e = parse(&odd).expect_err("a cap above the ascent");
     let named = ["native", "linux", "font_metrics"];
+    assert!(named.iter().all(|n| e.contains(n)), "{e}");
+    let mac = "mod_legend_px = 9.0";
+    assert!(text().contains(mac), "macOS's key words");
+    let e = parse(&text().replacen(mac, "mod_legend_px = 0.0", 1)).expect_err("no size");
+    let named = ["native", "macos", "mod_legend_px"];
     assert!(named.iter().all(|n| e.contains(n)), "{e}");
 }
 

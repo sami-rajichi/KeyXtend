@@ -47,6 +47,7 @@ key =
 ## Le mot court sur la touche, ou sous son icône en grande taille, comme sur les claviers français ; celui d’un système finit par son nom.
 label =
     .esc = Échap
+    .esc-macos = esc
     .bksp = Retour arrière
     .tab = Tab
     .del = Suppr
@@ -64,6 +65,7 @@ label =
     .alt = Alt
     .alt-macos = alt
     .altgr = Alt Gr
+    .altgr-macos = AltGr
     .left = Gauche
     .down = Bas
     .right = Droite

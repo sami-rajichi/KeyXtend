@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-16 23:58 — P15: every screen fits in Apple's font
+Apple's UI font sets wider than Segoe UI, and 54 Quick tests failed on GitHub's Mac. Arabic on macOS now takes the bundled Plex font and key words print smaller there (ADR-0082). A clip's chip and a service's marks move beside the title when their line would not fit, and notes and hints take the lines their place holds before a word is cut, on every system.
+
 ## 2026-12-16 23:55 — P15: the macOS adapter, and what it shares with Linux
 `kx-platform-macos` now types and sends Apple's own shortcuts with Core Graphics, reads and switches the input sources, keeps our panels in the level Apple gives assistive tools, and gives the screens, the menu-bar icon, the look, links and Finder. Its tables and plans are pure and tested on every system, and a small workflow builds it on GitHub's Mac in minutes. The one running copy and the calendar moved to `kx-platform-unix`, which both systems use (ADR-0081). Nothing ships on macOS before a check on a real Mac.
 

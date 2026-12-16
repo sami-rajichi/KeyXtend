@@ -115,11 +115,30 @@ Item {
         // Each model row shows its line whole, beside its marks or under them with no mark on it, on the pages with a
         // model Not for this PC, and the page keeps a list's height.
         function test_a_memory_line_shows_whole_in_every_look(d) {
-            const box = make(d.name, d.t, d.lk);
+            lines(make(d.name, d.t, d.lk));
+        }
+
+        function test_a_free_line_shows_whole_beside_or_under_wide_marks_data() {
+            return ["en", "fr", "ar"].map(t => ({ tag: t, t }));
+        }
+        // Each service shows its line whole beside its marks, or under them where a wider font leaves no room beside
+        // them (P15): here every service with a warning takes the widest marks.
+        function test_a_free_line_shows_whole_beside_or_under_wide_marks(d) {
+            const v = Kit.view(d.t, "cloudLong-1");
+            const warned = v.panel.sheet.rows.filter(r => r.marks.some(m => m.id === "warn"));
+            const len = r => r.marks.map(m => m.text).join("").length;
+            const widest = warned.reduce((a, r) => len(r) > len(a) ? r : a).marks;
+            warned.forEach(r => r.marks = widest);
+            lines(show(v, d.t));
+        }
+
+        // Checks that `box`'s page keeps its height, cuts no text, and shows each row's line whole beside its marks or
+        // under them with no mark on it.
+        function lines(box) {
             keeps(box);
             uncut(box);
             const rows = Board.all(box.contentItem, o => o.visible && o.lineText !== undefined && o.filled);
-            verify(rows.length > 0, "model rows show");
+            verify(rows.length > 0, "rows show");
             for (const r of rows) {
                 const line = rect(box, r.lineText), row = rect(box, r);
                 for (const m of Board.all(r, o => o.visible && o.markId !== undefined)) {

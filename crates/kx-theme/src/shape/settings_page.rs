@@ -29,7 +29,7 @@ pub struct SettingsPage {
     pub label_px: [f32; 3],
     /// A row's label weight, and a crumb's.
     pub label_weight: u16,
-    /// The lines a label, a hint or a note takes at most.
+    /// The lines a hint or a note takes at most; a row's label and hint take what its slot holds.
     pub hint_lines: u8,
     /// The footer (.pf): height, the room over it, the gap between its parts.
     pub foot_px: [f32; 3],

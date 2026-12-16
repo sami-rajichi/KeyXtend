@@ -14,6 +14,7 @@ import "../../kx-theme/fixtures/look-et66-light.js" as E
 import "../../kx-theme/fixtures/look-dolch-light.js" as D
 import "pointer.js" as Pointer
 import "fonts.js" as Fonts
+import "fixtures/assets.js" as Assets
 import "../qml/icons.js" as Icons
 
 Item {
@@ -65,46 +66,49 @@ Item {
         function test_every_label_fits_its_face_in_each_language_and_size_data() {
             return [N, E, D].map(t => ({ tag: t.lk.look.id, lk: t.lk }));
         }
+        // The board this system shows, in its own words; macOS's own words that do not fit are expected failures.
         function test_every_label_fits_its_face_in_each_language_and_size(row) {
             Fonts.need([row.lk.look.latin_fonts[0]], skip);
             // Every step from the smallest size to the largest, and each preset, which may sit off the steps.
             const steps = Math.round((Face.sizeMax - Face.sizeMin) / Face.sizeStep);
             const grid = Array.from({ length: steps + 1 }, (_, i) => Face.sizeMin + i * Face.sizeStep);
             const sizes = [...new Set(grid.concat(Face.board.presets))];
+            let off = [];
             for (const t of [En, Fr, Ar])
-                for (const page of [null, "layer-3"]) {
-                    const off = labelsFit(row.lk, t, sizes, page).misfits;
-                    verify(off.length === 0, off.map(m => m.text).join("; "));
-                }
+                for (const page of [null, "layer-3"])
+                    off = off.concat(labelsFit(row.lk, t, sizes, page, N.host).misfits);
+            report(row.tag, off);
         }
         // Each system's bottom row in each theme (ADR-0078): its system key draws the look's icon for it, or its word,
-        // and every label fits at the smallest size in each language. macOS's own words that do not are expected
-        // failures, reported and kept as written (docs/items/P15.md), so the log names them on every run.
+        // and every label fits at the smallest size in each language. A look in system fonts (Native, ADR-0079) draws
+        // another system's in that system's own fonts, so its row is checked there alone.
         function test_each_systems_bottom_row_fits_at_the_smallest_size_data() {
             const looks = test_every_label_fits_its_face_in_each_language_and_size_data();
-            const on = r => Object.keys(Hosts.icons).map(h => Object.assign({}, r, { tag: r.tag + " " + h, host: h }));
+            const own = r => Assets.system.indexOf(r.lk.look.latin_fonts[0]) >= 0;
+            const on = r => Object.keys(Hosts.icons).filter(h => !own(r) || h === N.host)
+                .map(h => Object.assign({}, r, { tag: r.tag + " " + h, host: h }));
             return looks.reduce((rows, r) => rows.concat(on(r)), []);
         }
         function test_each_systems_bottom_row_fits_at_the_smallest_size(row) {
             Fonts.need([row.lk.look.latin_fonts[0]], skip);
-            const icon = Hosts.icons[row.host];
-            const keys = Face.board.keys.map(k => k.id === Hosts.system ? Object.assign({}, k, { icon: icon }) : k);
-            const board = Object.assign({}, Face.board, { keys: keys });
-            const file = Icons.of(row.lk.icons, icon);
+            const file = Icons.of(row.lk.icons, Hosts.icons[row.host]);
             let off = [];
             for (const t of [En, Fr, Ar]) {
-                const texts = Hosts.texts[t.lang.tag][row.host];
-                const fit = labelsFit(row.lk, t, [Face.sizeMin], null, { board: board, texts: texts });
+                const fit = labelsFit(row.lk, t, [Face.sizeMin], null, row.host);
                 const key = all(fit.win.contentItem, o => o.kv !== undefined && o.kv.id === Hosts.system)[0];
-                const word = file ? "" : texts[key.kv.label];
+                const word = file ? "" : Hosts.texts[t.lang.tag][row.host][key.kv.label];
                 compare([key.icon, key.label], [file, word], t.lang.tag + " " + row.host + ": the drawing or the word");
-                const mac = Hosts.texts[t.lang.tag].macos;
-                off = off.concat(fit.misfits.map(m => Object.assign(m, { mac: row.host === "macos" && m.kv.label in mac })));
+                off = off.concat(fit.misfits);
             }
-            const [mac, other] = [off.filter(m => m.mac), off.filter(m => !m.mac)];
+            report(row.tag, off);
+        }
+        // Fails on any misfit but macOS's own words, which are expected failures, reported and kept as written
+        // (docs/items/P15.md), so the log names them on every run.
+        function report(tag, misfits) {
+            const [mac, other] = [misfits.filter(m => m.mac), misfits.filter(m => !m.mac)];
             verify(other.length === 0, other.map(m => m.text).join("; "));
             if (mac.length > 0)
-                expectFail(row.tag, "reported, kept as written: " + mac.map(m => m.text).join("; "));
+                expectFail(tag, "reported, kept as written: " + mac.map(m => m.text).join("; "));
             verify(mac.length === 0, "macOS's own words fit");
         }
         // The drawn check places each legend by its theme's font metrics (kx-theme look.rs), so they are the font's own.
@@ -136,14 +140,16 @@ Item {
         }
         // Each label in look `lk` and texts `t`, at every size in `sizes`, is set in the theme's font; one hidden window
         // takes each size in turn, and the keyboard moves the same keys. With `page`, it shows that page of the shortcuts
-        // layer; with `hostRow`, that system's board and texts. Returns the window and each label that does not fit.
-        function labelsFit(lk, t, sizes, page, hostRow) {
-            const board = hostRow ? hostRow.board : page ? Face.layers[page] : Face.board;
+        // layer, else system `host`'s board; either way in `host`'s own words. Returns the window and each label that does
+        // not fit, marked when it is one of macOS's own words.
+        function labelsFit(lk, t, sizes, page, host) {
+            const own = Hosts.texts[t.lang.tag][host];
+            const icon = k => k.id === Hosts.system ? Object.assign({}, k, { icon: Hosts.icons[host] }) : k;
+            const board = page ? Face.layers[page] : Object.assign({}, Face.board, { keys: Face.board.keys.map(icon) });
             const kb = page ? { board: board, state: Face.states[page] } : { board: board };
-            const texts = hostRow ? Object.assign({}, t.texts, hostRow.texts) : t.texts;
-            const win = make({ settings: t.settings, lang: t.lang, texts: texts, look: lk }, kb);
+            const win = make({ settings: t.settings, lang: t.lang, texts: Object.assign({}, t.texts, own), look: lk }, kb);
             const font = lk.look.latin_fonts[0];
-            const where = font + " " + t.lang.tag + " " + (page || (hostRow ? "host" : "")) + " ";
+            const where = font + " " + t.lang.tag + " " + host + " " + (page ? page + " " : "");
             const keys = all(win.contentItem, o => o.kv !== undefined && o.later !== undefined && o.label.length > 0);
             verify(keys.length > 0, where + "labels");
             verify(!page || keys.some(k => k.kv.side), where + "the layer's F keys among them");
@@ -154,8 +160,9 @@ Item {
                 win.board = scaled(size, board);
                 keys.forEach((k, i) => {
                     const why = misfit(k, labels[i], lk, size, t !== Fr);
+                    const text = where + size.toFixed(2) + ": " + k.label + " " + why;
                     if (why)
-                        misfits.push({ kv: k.kv, text: where + size.toFixed(2) + ": " + k.label + " " + why });
+                        misfits.push({ mac: host === "macos" && k.kv.label in own, text: text });
                 });
             }
             return { win: win, misfits: misfits };

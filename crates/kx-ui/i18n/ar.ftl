@@ -49,6 +49,7 @@ key =
 ## والكلمة الخاصة بنظام ما ينتهي اسمها باسم ذلك النظام.
 label =
     .esc = Esc
+    .esc-macos = esc
     .bksp = Back
     .tab = Tab
     .del = Del
@@ -66,6 +67,7 @@ label =
     .alt = Alt
     .alt-macos = option
     .altgr = AltGr
+    .altgr-macos = AltGr
     .left = يسار
     .down = أسفل
     .right = يمين

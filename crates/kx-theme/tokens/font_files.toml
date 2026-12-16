@@ -14,5 +14,5 @@
 # desktops' and macOS' (native.toml's rows). A theme on one system names its own row's families or bundled ones.
 [system]
 windows = ["Segoe UI Variable Text", "Segoe UI"]
-macos = [".AppleSystemUIFont", "SF Arabic", "Geeza Pro"]
+macos = [".AppleSystemUIFont"]
 linux = ["Ubuntu Sans", "Adwaita Sans", "Noto Sans", "Cantarell"]

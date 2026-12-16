@@ -53,9 +53,9 @@ Item {
         return r.row || r.held;
     }
     // The lines of metrics `m` a text gets in the slot beside `taken` of the other text, each line whole pixels as Text
-    // lays it out: `hint_lines` at most, one at least, so a short slot cuts the hint before the words leave the row (P15).
+    // lays it out: one at least, so a short slot cuts the hint before the words leave the row (P15).
     function lines(m, taken) {
-        return Math.max(1, Math.min(r.pg.hint_lines, Math.floor((r.slot - r.pg.label_px[2] - taken) / Math.ceil(m.height))));
+        return Math.max(1, Math.floor((r.slot - r.pg.label_px[2] - taken) / Math.ceil(m.height)));
     }
     // Asks the hub for `kind` on this row with `arg`.
     function act(kind, arg) {
@@ -164,7 +164,7 @@ Item {
     component Line: LongLabel {
         required property real size
         required property int weight
-        property int lines: r.pg.hint_lines
+        required property int lines
         width: parent.width
         visible: text !== ""
         wrapMode: Text.Wrap

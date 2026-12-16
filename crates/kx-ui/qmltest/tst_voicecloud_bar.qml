@@ -213,7 +213,8 @@ Item {
         }
 
         // The no-local note, Arabic's longest at 82 characters, has no acts row: it reads whole in the row, clear of Use
-        // the local model, dimmed, the gear and Close, in each language.
+        // the local model, dimmed, the gear and Close, in each language, as it does in a wider font (P15), here a quarter
+        // longer.
         function test_the_no_local_note_reads_whole_beside_its_buttons_data() {
             return langs_data();
         }
@@ -223,16 +224,26 @@ Item {
             const all = buttons(bar);
             compare(all.map(b => b.Accessible.id), ["voice.local", "voice.gear", "voice.close"]);
             verify(!all[0].enabled, "dimmed, as no local model is ready");
+            whole(bar);
+            const wider = JSON.parse(JSON.stringify(bar.view)), said = wider.bar.hint;
+            said.text += " " + said.text.slice(0, said.text.length / 4);
+            bar.voice.page = wider;
+            verify(waitForPolish(bar), "laid out");
+            whole(bar);
+            bar.visible = false;
+        }
+        // Checks that bar `bar`'s note reads whole in its row, clear of its buttons, in the room the panel keeps for it.
+        function whole(bar) {
             const line = noteLine(bar);
             verify(!line.truncated, "the note reads whole");
+            verify(bar.height <= bar.room.h, "in the panel's room");
             const at = line.mapToItem(bar.body, 0, 0);
             verify(at.x >= 0 && at.x + line.width <= bar.body.width + 0.5, "inside the bar's width");
             verify(at.y >= 0 && at.y + line.height <= bar.row + 0.5, "inside the row");
-            for (const b of all) {
+            for (const b of buttons(bar)) {
                 const [x, w] = [b.mapToItem(bar.body, 0, 0).x, b.width];
                 verify(x >= at.x + line.width - 0.5 || x + w <= at.x + 0.5, b.Accessible.id + " clear of the line");
             }
-            bar.visible = false;
         }
 
         // The note's line in bar `bar`, shown once.

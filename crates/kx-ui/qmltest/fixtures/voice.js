@@ -4074,7 +4074,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -4126,7 +4126,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -4178,7 +4178,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -4230,7 +4230,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -4282,7 +4282,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -4334,7 +4334,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -4513,7 +4513,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -4665,14 +4665,14 @@ var views = {
           }
         ],
         "elapsedMs": 1200,
-        "hint": "Rien entendu pour l’instant",
+        "hint": "Encore rien entendu",
         "lang": {
           "arabic": false,
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
+        "said": "Encore rien entendu",
         "state": "listening",
         "warn": null,
         "waveMs": 300,
@@ -5088,7 +5088,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…, Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage dans le menu de votre profil : Terms and privacy → Data use → Improve the models for everyone",
         "state": "listening",
         "warn": "Entraîne ses modèles sur votre voix par défaut. Pour arrêter cela, désactivez ce réglage dans le menu de votre profil : Terms and privacy → Data use → Improve the models for everyone",
@@ -5235,7 +5235,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -5281,14 +5281,14 @@ var views = {
           }
         ],
         "elapsedMs": 1200,
-        "hint": "Rien entendu pour l’instant",
+        "hint": "Encore rien entendu",
         "lang": {
           "arabic": false,
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
+        "said": "Encore rien entendu",
         "state": "listening",
         "warn": null,
         "waveMs": 300,
@@ -5339,7 +5339,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -5522,7 +5522,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
         "said": "Écoute…",
         "state": "listening",
         "warn": null,
@@ -5653,14 +5653,14 @@ var views = {
           }
         ],
         "elapsedMs": 1200,
-        "hint": "Rien entendu pour l’instant",
+        "hint": "Encore rien entendu",
         "lang": {
           "arabic": false,
           "name": "Français",
           "rtl": false
         },
-        "quiet": "Rien entendu pour l’instant",
-        "said": "Rien entendu pour l’instant",
+        "quiet": "Encore rien entendu",
+        "said": "Encore rien entendu",
         "state": "listening",
         "warn": null,
         "waveMs": 300,

@@ -53,9 +53,14 @@ arabic_fonts = ["IBM Plex Sans Arabic", "Noto Sans Arabic"]
 latin_fonts = [".AppleSystemUIFont"]
 # SF Pro's ascent, descent and cap height over its 2048 units, as capsize's systemFonts.json lists -apple-system.
 font_metrics = [0.967, 0.211, 0.705]
-arabic_fonts = ["SF Arabic", "Geeza Pro", "Noto Sans Arabic"]
+# Qt finds no SF Arabic on macOS 26 (GitHub's Macs), and Geeza Pro's tall lines overflow the pages, so Arabic takes the
+# bundled IBM Plex Sans Arabic, as on Linux.
+arabic_fonts = ["IBM Plex Sans Arabic", "Noto Sans Arabic"]
 # Its marks take the bundled Noto Sans Arabic, which the asset tests check draws the dotted circle and each mark.
 mark_fonts = ["Noto Sans Arabic"]
+# SF Pro sets key words 10 to 17 % wider than Segoe UI at these sizes (GitHub's Macs), so they print smaller, as
+# Apple's own keyboards print theirs: "AltGr" then keeps one size from the smallest board up (tst_fit).
+mod_legend_px = 9.0
 
 [theme.light]
 # The mock-up's 88% #F3F3F3 frosted plate as it shows over its wallpaper.

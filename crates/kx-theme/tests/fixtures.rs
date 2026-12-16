@@ -25,13 +25,15 @@ const HEAD: &str = ".pragma library\n// Written by kx-theme's fixtures test from
 /// Qt's name for macOS in `Qt.platform.os`; it names Windows as `HostOs` does.
 const QT_MACOS: &str = "osx";
 
-/// What ends each fixture: the look takes the fonts of the system the test runs on, as `Themes::on` does in the app;
-/// any other system draws as Linux, as `HostOs::from_target` reads it.
+/// What ends each fixture: the look takes the fonts of the system the test runs on, as `Themes::on` does in the app,
+/// and `host` names it beside the look; any other system draws as Linux, as `HostOs::from_target` reads it.
 fn tail() -> String {
     let [win, mac, linux] = [HostOs::Windows, HostOs::MacOs, HostOs::Linux].map(HostOs::name);
     let hosts = format!("{{ {win}: \"{win}\", {QT_MACOS}: \"{mac}\" }}");
-    let pick = format!("(lk.look.hosts || {{}})[{hosts}[Qt.platform.os] || \"{linux}\"]");
-    format!(";\nObject.assign(lk.look, {pick});\ndelete lk.look.hosts;\n")
+    let host = format!("var host = {hosts}[Qt.platform.os] || \"{linux}\"");
+    format!(
+        ";\n{host};\nObject.assign(lk.look, (lk.look.hosts || {{}})[host]);\ndelete lk.look.hosts;\n"
+    )
 }
 
 /// Theme `id` in `mode`, keeping its own colours, with full motion.

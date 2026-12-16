@@ -18,6 +18,9 @@ pub struct HostFonts {
     pub mark_fonts: Vec<String>,
     /// The first Latin font's ascent, descent and cap height as shares of its size.
     pub font_metrics: [f32; 3],
+    /// The legend size on modifiers, where this system's font sets wider than the look's own; else the look's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mod_legend_px: Option<f32>,
 }
 
 impl Look {
@@ -28,6 +31,7 @@ impl Look {
             self.arabic_fonts = f.arabic_fonts;
             self.mark_fonts = f.mark_fonts;
             self.font_metrics = f.font_metrics;
+            self.mod_legend_px = f.mod_legend_px.unwrap_or(self.mod_legend_px);
         }
         self.hosts.clear();
     }
@@ -47,7 +51,7 @@ impl Look {
         }
     }
 
-    /// Refuses a system that `HostOs` does not name, or a system's odd font metrics.
+    /// Refuses a system that `HostOs` does not name, a system's odd font metrics, or a legend size that is not above 0.
     pub(crate) fn check_hosts(&self) -> Result<(), String> {
         for (name, f) in &self.hosts {
             if !HostOs::ALL.iter().any(|h| h.name() == name) {
@@ -55,6 +59,9 @@ impl Look {
                 return Err(format!("hosts.{name} is none of the systems {known:?}"));
             }
             check_metrics(f.font_metrics).map_err(|e| format!("hosts.{name}: {e}"))?;
+            if let Some(px) = f.mod_legend_px.filter(|px| !px.is_finite() || *px <= 0.0) {
+                return Err(format!("hosts.{name}: mod_legend_px {px} must be above 0"));
+            }
         }
         Ok(())
     }

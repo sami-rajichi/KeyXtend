@@ -37,6 +37,9 @@ Rectangle {
     readonly property real miniH: sh.mini_px[2] + sh.bar_px[0] + sh.mini_px[1] + sh.body_px[0] + sh.mini_px[4]
     readonly property real need: 2 * sh.panel_px[1] + miniH + sh.panel_px[0] + said.height
     readonly property real shrink: Math.max(0, Math.min(1, (height - need + miniH) / miniH))
+    // The note's lines: a hint's at most where a wider font needs them and the panel holds them, one at least (P15).
+    readonly property int lines: Math.max(1, Math.min(lk.shape.settings.page.hint_lines,
+        Math.floor((height - 2 * sh.panel_px[1]) / Math.ceil(noteM.height))))
     // The miniature and its note, for the tests.
     readonly property alias body: body
 
@@ -198,8 +201,11 @@ Rectangle {
             LongLabel {
                 id: note
                 x: pv.ar ? parent.width - width : 0
-                width: Math.min(implicitWidth, parent.width - (room.visible ? room.implicitWidth + pv.sh.note_px[1] : 0))
+                width: parent.width - (room.visible ? room.implicitWidth + pv.sh.note_px[1] : 0)
                 text: pv.view.note
+                horizontalAlignment: pv.ar ? Text.AlignRight : Text.AlignLeft
+                wrapMode: Text.Wrap
+                maximumLineCount: pv.lines
                 elide: Text.ElideRight
                 font.family: pv.res.fam.ui
                 font.pixelSize: pv.sh.note_px[0] * pv.wordScale
@@ -216,6 +222,12 @@ Rectangle {
                 color: pv.p.pop_ink
             }
         }
+    }
+
+    // A line of the note, as its label draws it.
+    FontMetrics {
+        id: noteM
+        font: note.font
     }
 
     // A top-bar button (.tb): its icon in the plate's second legend.

@@ -39,11 +39,15 @@ Item {
         function one(item, id) {
             return Kit.only(Board.all(item, o => o.visible && o.Accessible.id === id));
         }
-        // The panel showing view `name` in language `tag` (English by default) and `look` (Native by default), laid out.
-        function open(name, tag, look) {
+        // The panel showing view `name` in language `tag` (English by default) and `look` (Native by default), as `edit`
+        // changes it if given, laid out.
+        function open(name, tag, look, edit) {
             const ui = langs[tag || "en"];
             const lk = (look || NL).lk;
-            const props = { ui: createTemporaryObject(uiC, root), lk: lk, res: Board.resOf(lk, ui), s: 1, view: Kit.view(tag || "en", name), rows: En.settings.pageRows, rtl: ui.lang.rtl };
+            const v = Kit.view(tag || "en", name);
+            if (edit)
+                edit(v);
+            const props = { ui: createTemporaryObject(uiC, root), lk: lk, res: Board.resOf(lk, ui), s: 1, view: v, rows: En.settings.pageRows, rtl: ui.lang.rtl };
             const box = createTemporaryObject(boxC, root, props);
             Pointer.through([box]);
             box.open();
@@ -244,6 +248,22 @@ Item {
                 for (const tag of ["en", "fr", "ar"]) {
                     for (const name of ["list", "confirm", "pinned", "empty", "text"])
                         fits(open(name, tag, look), look.lk.look.id + " " + tag + " " + name);
+                }
+            }
+        }
+        // A meta line grown past its room beside the expires chip, as a wider font sets it (P15), here by its dots, reads
+        // whole under the chip, both in the row.
+        function test_a_long_meta_line_runs_under_the_expires_chip() {
+            for (const tag of ["en", "fr", "ar"]) {
+                for (let n = 0, up = false; !up; n++) {
+                    const grow = r => r.meta += " ·".repeat(n);
+                    const box = open("list", tag, NL, v => v.rows.filter(r => r.expires).forEach(grow));
+                    const row = Kit.only(Board.all(box.contentItem, o => o.metaText !== undefined && o.filled && o.entry.expires));
+                    const [chip, line] = [row.trail, row.metaText].map(o => ({ y: o.mapToItem(row, 0, 0).y, h: o.height }));
+                    up = row.lifted;
+                    verify(!up || (chip.y >= 0 && chip.y + chip.h <= line.y + 0.5), tag + ": the chip over the line");
+                    verify(line.y + line.h <= row.height + 0.5, tag + ": the line in the row");
+                    fits(box, tag);
                 }
             }
         }

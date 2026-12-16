@@ -51,7 +51,7 @@ row_px = [16.0, 12.0, 14.0]
 # A row's label and hint (.lb b, .lb small): sizes and the gap between them; the label's weight, a crumb's too.
 label_px = [13.5, 11.5, 3.0]
 label_weight = 500
-# A hint keeps two lines at most (.lb small).
+# The lines a hint keeps at most (.lb small); a row's texts take what its slot holds.
 hint_lines = 2
 # The footer (.pf): height, the room over it (padding-top) and the gap between its parts.
 foot_px = [48.0, 8.0, 8.0]

@@ -170,8 +170,7 @@ var lk = {
           ".AppleSystemUIFont"
         ],
         "arabic_fonts": [
-          "SF Arabic",
-          "Geeza Pro",
+          "IBM Plex Sans Arabic",
           "Noto Sans Arabic"
         ],
         "mark_fonts": [
@@ -181,7 +180,8 @@ var lk = {
           0.967,
           0.211,
           0.705
-        ]
+        ],
+        "mod_legend_px": 9.0
       }
     },
     "led_glow_px": 5.0,
@@ -2257,5 +2257,6 @@ var lk = {
   "margin": 44.0,
   "badge_margin": 13.0
 };
-Object.assign(lk.look, (lk.look.hosts || {})[{ windows: "windows", osx: "macos" }[Qt.platform.os] || "linux"]);
+var host = { windows: "windows", osx: "macos" }[Qt.platform.os] || "linux";
+Object.assign(lk.look, (lk.look.hosts || {})[host]);
 delete lk.look.hosts;
