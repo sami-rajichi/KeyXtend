@@ -1,0 +1,29 @@
+#!/bin/bash
+# The live test on a Mac (P15): starts a plain target app and the real keyboard, clicks the keys in English, French and
+# Arabic, and checks what arrived. Usage: run.sh <folder of the built app> <folder for its logs and pictures>
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+app=$(cd "$1" && pwd)
+mkdir -p "$2" && out=$(cd "$2" && pwd)
+cd "$out" || exit 1
+for tool in target drive sources; do
+    swiftc -O "$here/$tool.swift" -o "$out/$tool" || exit 1
+done
+"$out/sources" com.apple.keylayout.ABC com.apple.keylayout.French com.apple.keylayout.Arabic
+"$out/target" "$out/target.log" &
+target=$!
+sleep 3
+# macOS drops DYLD_ variables it hands its own programs, so the keyboard gets Qt's folder straight from this shell.
+DYLD_FRAMEWORK_PATH="$FRAMEWORKS" "$app/keyxtend" > "$out/keyxtend.txt" 2>&1 &
+keyboard=$!
+trap 'kill $keyboard $target 2>/dev/null' EXIT
+sleep 12
+screencapture -x "$out/start.png"
+kill -0 $keyboard || { echo "the keyboard stopped"; cat "$out/keyxtend.txt"; exit 1; }
+"$out/drive" $keyboard $target "$out/target.log" windows names pass sweep sweep:Shift press:Shortcuts "$here/en.txt" \
+    press:Language sweep press:Langue sweep
+code=$?
+screencapture -x "$out/end.png"
+echo "-- what the keyboard said"; tail -40 "$out/keyxtend.txt"
+echo "-- the target's last lines"; tail -20 "$out/target.log"
+exit $code

@@ -4,6 +4,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "floats.js" as Floats
+import "units.js" as Units
 
 Window {
     id: over
@@ -113,7 +114,7 @@ Window {
     function area(r) {
         const c = spots.logical(r.x, r.y);
         const sc = spots.screenOf(r.x, r.y, true);
-        const d = sc ? sc.devicePixelRatio : 1;
+        const d = sc ? Units.scale(sc.devicePixelRatio) : 1;
         return Qt.rect(c.x, c.y, r.w / d, r.h / d);
     }
     // Whether Qt point `p` is over one of our shown windows, each cut to its `boxes` where it has them, as the keyboard.

@@ -18,6 +18,8 @@ The macOS adapter (P15), over Apple's own frameworks through the `objc2` binding
 | `look::MacLook` | `SystemLook` | Dark mode, the accent, reduced motion and the display language, heard again at each change. |
 | `open::{MacWebLink, MacReveal}` | `WebLink`, `Reveal` | Links in the user's browser and folders in Finder, through the workspace. |
 
+The one running copy and the calendar are `kx-platform-unix`'s, shared with Linux.
+
 Every other port answers through `kx_platform::absent`, which the app's `os/macos.rs` names one line each.
 
 ## Rules

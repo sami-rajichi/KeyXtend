@@ -1,6 +1,7 @@
 // Where things go for the keyboard window: Qt units and physical pixels on the screen that holds them, and a pop-up's
 // spot above the keyboard.
 import QtQuick
+import "units.js" as Units
 
 QtObject {
     // The keyboard window, whose place, plate size and Ui object the spots read.
@@ -34,7 +35,7 @@ QtObject {
         const sc = screenOf(px, py, true);
         if (!sc)
             return { x: px, y: py };
-        const d = sc.devicePixelRatio;
+        const d = Units.scale(sc.devicePixelRatio);
         return { x: sc.virtualX + (px - sc.virtualX) / d, y: sc.virtualY + (py - sc.virtualY) / d };
     }
     // Physical pixels for Qt point (lx, ly), and that screen's scale.
@@ -42,13 +43,13 @@ QtObject {
         const sc = screenOf(lx, ly, false);
         if (!sc)
             return { x: lx, y: ly, dpr: 1 };
-        const d = sc.devicePixelRatio;
+        const d = Units.scale(sc.devicePixelRatio);
         return { x: sc.virtualX + (lx - sc.virtualX) * d, y: sc.virtualY + (ly - sc.virtualY) * d, dpr: d };
     }
     // The screen holding point (x, y), in physical pixels or Qt units; null when none does.
     function screenOf(x, y, phys) {
         const holds = sc => {
-            const d = phys ? sc.devicePixelRatio : 1;
+            const d = phys ? Units.scale(sc.devicePixelRatio) : 1;
             const inX = x >= sc.virtualX && x < sc.virtualX + sc.width * d;
             return inX && y >= sc.virtualY && y < sc.virtualY + sc.height * d;
         };

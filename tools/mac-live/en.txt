@@ -1,0 +1,15 @@
+# English: the editing keys and the editing buttons of the Shortcuts panel. name | keys | what the target must see
+backspace | q ; w ; Backspace | text="q"
+delete | q ; w ; Left arrow ; Delete | text="q"
+space enter tab | q ; Space ; w ; Enter ; e ; Tab | text="q w\ne\t"
+arrows | q ; w ; Left arrow ; e ; Right arrow ; r | text="qewr"
+caps lock | Caps Lock ; q ; w ; Caps Lock ; e | text="QWe"
+shifted digits | Shift ; 2 ; Shift ; 7 ; Shift ; / | text="@&?"
+select all then type | q ; w ; Select all ; e | text="e"
+copy paste | q ; w ; Select all ; Copy ; Right arrow ; Paste | text="qwqw"
+cut paste | q ; w ; Select all ; Cut ; e ; Paste | text="eqw"
+delete all | q ; w ; e ; Delete all | text=""
+undo | q ; w ; Undo | text=""
+save | Save | events=menu Save
+print | Print | events=menu Print
+find | Find | events=menu Find

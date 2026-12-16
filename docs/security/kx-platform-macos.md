@@ -1,36 +1,45 @@
 # Security note: kx-platform-macos
 
 - **Owner:** product owner
-- **Last review:** 2026-12-13 (P15 foundation, from the code; then its review fixes: `DirsError`, the core check and the owner-only data folder)
+- **Last review:** 2026-12-17 (P15, the macOS adapter, from the code; a friend's Mac check after P14 is still to come)
 - **Status:** Draft
-- **Scope:** `crates/kx-platform-macos`: the macOS adapter's clock, folders and `ships.toml`. Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
+- **Scope:** `crates/kx-platform-macos`: the macOS adapter's clock, folders and `ships.toml`, typing, the input sources, the shortcuts, the window level, the screens, the menu-bar icon, the look, and links and folders. The one running copy and the calendar are in `kx-platform-unix.md`; every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
 ## Capabilities
 | Capability | Why needed | What breaks without it |
 |---|---|---|
 | None | The adapter grants no capability; the kernel checks each module's own. | N/A |
+| macOS's Accessibility permission (the user's own choice, asked at start) | Core Graphics posts key events only for a program the user allows | Nothing types: each key answers `Refused` with nothing sent |
 
 ## Data handled
 | Data | Class (Secret/Sensitive/Public) | Stored where | Encrypted | Retention |
 |---|---|---|---|---|
 | The program's path and the per-user folder (`Library/Application Support` in `HOME`) | Sensitive (paths hold the account name) | Memory, in `AppDirs`; `DirsError` names no path | N/A | The session |
 | The modules macOS offers (`ships.toml`) | Public | Compiled into the program | No | Built in |
+| Typed text and its plan (`MacInjector`) | Secret (what the user types) | Memory, for one call, as `Redacted` in the plan; the system copies it into its event | N/A | One call |
+| The input sources: ids, names, languages and key characters (`Layouts`) | Public | Memory, kept until a source changes | N/A | The run |
+| The bundle name, window number and process id of the app in front (`front`) | Sensitive (which apps run) | Memory; the last process id is kept to give the front back | N/A | One call; the run. Never logged, never a title |
+| The screens, the pointer's place and the system look | Public | Memory, for one call | N/A | One call |
+| A link or a folder to open (`MacWebLink`, `MacReveal`) | Sensitive (a path holds the account name) | Memory, for one call; handed to the system's workspace alone | N/A | One call |
 
 ## Inputs from outside (files, IPC, OS callbacks, clipboard, network)
 | Input | Validation | Size/time limit | Fuzzed |
 |---|---|---|---|
 | `HOME` from the environment | Only an absolute path is used; anything else fails to start | One read at start | No: pure rule, unit-tested |
 | The running program's path | Must name a folder | One read at start | No |
-| `ships.toml` | Compiled in; the shared parser refuses an unknown or repeated module id, any other key and a table without the core (the layouts and the keyboard) | Built in | No: unit-tested |
-| A later copy's `--show` or `--quit` | The absent instance reaches no running copy, so a named command is refused with an error before anything starts | None | No: unit-tested (`copy::tests::blind`) |
+| `ships.toml` and the other tables | Compiled in; the shared parser refuses an unknown or repeated module id, any other key and a table without the core | Built in | No: unit-tested |
+| The input sources and their key data (Text Input Sources, `UCKeyTranslate`) | Read on the main thread; a source with no key data is left out, and each key gives at most the buffer's length | A caller on another thread waits `wait_ms` from `mainloop.toml` | No: unit-tested over tables |
+| The window list (`CGWindowListCopyWindowInfo`) | Only the layer, the owner and the number are read; a missing value skips the window | One list per call | No |
+| Clicks on the menu-bar icon, and the system's notices | Only our own class's methods answer; a notice's contents are not read | One call at a time on the main thread | No |
+| A link to open | `Link` is checked by the shared rule (https, the allowed sites); one the system cannot read is refused | One call | No: shared rule unit-tested |
 
 ## Threats (STRIDE-lite)
-- **Spoofing:** none; the adapter talks to no other process.
-- **Tampering:** a changed environment variable moves the per-user folder; it is the user's own account, as on Windows' known folder.
-- **Logging / repudiation:** the adapter logs nothing.
-- **Information disclosure:** paths stay in memory and never reach an error message or log. The app makes its data folder owner-only as it creates it (`kx_platform::owned`).
-- **Denial of service:** a missing home folder stops the start with an error, never a panic.
-- **Elevation:** no `unsafe`, no OS calls beyond the standard library, no new privileges.
+- **Spoofing:** the adapter talks to no other process but the system's own services; `kx-platform-unix.md` covers a later copy's commands.
+- **Tampering:** a changed environment variable moves the per-user folder; it is the user's own account. A program the user allowed in Accessibility can also post keys and read windows, as macOS intends.
+- **Logging / repudiation:** one fixed text says the permission is missing; no text, key, app name, window or path is logged.
+- **Information disclosure:** paths and typed text stay in memory; the app makes its data folder owner-only as it creates it (`kx_platform::owned`).
+- **Denial of service:** a busy main thread costs a caller `wait_ms`; a missing home folder stops the start with an error, never a panic.
+- **Elevation:** no new privileges beyond the Accessibility permission. Each `unsafe` block has its `SAFETY` note and sits in the file that calls that system framework: `caps`, `front`, `guard`, `inject/mac`, `layouts/tis`, `look` and `tray`.
 
 ## Findings
 ### Must fix (blocks Definition of Done)
@@ -38,5 +47,5 @@ None.
 ### Should fix (tracked issue)
 None.
 ### Accepted (with reason)
-- Every other port is absent, so only the core modules run; each real port gets its own row here with its hands-on check.
-- One copy per session is not checked yet (`NoInstance`): every start runs, so two copies can run at once. A later copy's `--show` or `--quit` cannot reach a running one, so it stops with the error "this system cannot reach a running copy yet, so only a start with no argument works" (`copy::BLIND`), never a false success (`copy::begin`).
+- The guard calls one method Apple does not document, `_setPreventsActivation:`, so a click never brings our app forward; it is asked for first, and left out where a macOS lacks it.
+- The data folder's key guard, memory and disk-room ports are absent, so no sealed store opens on macOS yet; only the layouts and the keyboard ship.

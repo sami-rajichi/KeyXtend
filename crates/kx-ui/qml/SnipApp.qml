@@ -5,6 +5,7 @@
 // windows over the frozen screens once those are up, which then go under every other window of ours.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "units.js" as Units
 
 QtObject {
     id: snips
@@ -84,7 +85,7 @@ QtObject {
     function box(r) {
         const at = spots.logical(r.x, r.y);
         const sc = spots.screenOf(r.x, r.y, true);
-        const d = sc ? sc.devicePixelRatio : 1;
+        const d = sc ? Units.scale(sc.devicePixelRatio) : 1;
         return Qt.rect(at.x, at.y, r.w / d, r.h / d);
     }
     // Reads the view; a snip that starts gets the theme's sizes first, and an editor that opens gets them at the scale
