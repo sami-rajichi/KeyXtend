@@ -1,0 +1,5 @@
+# The macOS layouts (P15), read from the input sources on the main thread.
+
+# How old the list and the layout in front may be, in milliseconds, before a use asks for a fresh read; the read comes
+# after that use, and a switch reads at once.
+fresh_ms = 250

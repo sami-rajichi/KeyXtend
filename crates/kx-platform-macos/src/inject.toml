@@ -1,0 +1,4 @@
+# Typing on macOS (P15): how text goes as events.
+
+# The most UTF-16 units one key event carries; CGEventKeyboardSetUnicodeString drops what comes after about 20.
+units = 20

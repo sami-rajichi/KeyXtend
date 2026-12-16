@@ -21,6 +21,10 @@ mod icons;
 // The Linux adapter serves its shortcut table on Linux only.
 #[cfg(target_os = "linux")]
 mod linux_shortcuts;
+// The macOS adapter serves its shortcut table on macOS only.
+#[cfg(target_os = "macos")]
+mod mac_shortcuts;
+mod names;
 mod pages;
 mod paint;
 mod pool;

@@ -1,0 +1,6 @@
+# The menu-bar icon on macOS (P15).
+
+# The icon's side in points, as Apple's menu-bar icons are drawn, and the pixels a point takes on a Retina screen, so it
+# stays sharp there.
+side_pt = 18
+scale = 2

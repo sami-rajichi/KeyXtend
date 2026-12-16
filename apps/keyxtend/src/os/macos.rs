@@ -1,5 +1,5 @@
-//! `Os` on macOS: the clock and the folders are the macOS adapter's, and each other provider is named absent until a
-//! hands-on check on a real Mac; filling one replaces its line.
+//! `Os` on macOS: the macOS adapter's ports where it has them; each other provider is named absent until its hands-on
+//! check on a real Mac, and filling one replaces its line.
 
 use super::{NoKit, Os};
 use crate::boot::BootError;
@@ -18,6 +18,14 @@ use kx_platform::ui::{
     Tray, WindowGuard,
 };
 use kx_platform_macos::MacPlatform;
+use kx_platform_macos::guard::MacGuard;
+use kx_platform_macos::inject::MacInjector;
+use kx_platform_macos::layouts;
+use kx_platform_macos::look::MacLook;
+use kx_platform_macos::open::{MacReveal, MacWebLink};
+use kx_platform_macos::screens::MacScreens;
+use kx_platform_macos::shortcuts::MacShortcuts;
+use kx_platform_macos::tray::MacTray;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -35,11 +43,11 @@ impl Os for MacPlatform {
     }
 
     fn injector(&self) -> Arc<dyn InputInjector> {
-        Arc::new(absent::NoInjector)
+        Arc::new(MacInjector::new())
     }
 
     fn layouts(&self) -> Arc<dyn LayoutSource> {
-        Arc::new(absent::NoLayouts)
+        layouts::source()
     }
 
     fn pointer_hook(&self) -> Arc<dyn PointerHook> {
@@ -56,7 +64,7 @@ impl Os for MacPlatform {
     }
 
     fn shortcuts(&self) -> Arc<dyn Shortcuts> {
-        Arc::new(absent::NoShortcuts)
+        Arc::new(MacShortcuts::new())
     }
 
     fn power_dialog(&self) -> Arc<dyn PowerDialog> {
@@ -100,7 +108,7 @@ impl Os for MacPlatform {
     }
 
     fn web_link(&self) -> Arc<dyn WebLink> {
-        Arc::new(absent::NoWebLink)
+        Arc::new(MacWebLink)
     }
 
     fn folder_reveal(&self) -> Arc<dyn FolderReveal> {
@@ -132,15 +140,15 @@ impl Os for MacPlatform {
     }
 
     fn guard(&self) -> Arc<dyn WindowGuard> {
-        Arc::new(absent::NoWindowGuard)
+        Arc::new(MacGuard::new())
     }
 
     fn screens(&self) -> Arc<dyn Screens> {
-        Arc::new(absent::NoScreens)
+        Arc::new(MacScreens)
     }
 
     fn look(&self) -> Arc<dyn SystemLook> {
-        Arc::new(absent::NoLook)
+        Arc::new(MacLook::new())
     }
 
     fn backdrop(&self) -> Arc<dyn Backdrop> {
@@ -148,7 +156,7 @@ impl Os for MacPlatform {
     }
 
     fn tray(&self) -> Arc<dyn Tray> {
-        Arc::new(absent::NoTray)
+        Arc::new(MacTray)
     }
 
     fn memory(&self) -> Arc<dyn Memory> {
@@ -160,7 +168,7 @@ impl Os for MacPlatform {
     }
 
     fn reveal(&self) -> Arc<dyn Reveal> {
-        Arc::new(absent::NoReveal)
+        Arc::new(MacReveal)
     }
 
     fn esc(&self) -> Arc<dyn EscWatch> {

@@ -1,0 +1,87 @@
+# Each shortcut id with its steps on macOS, sent in order: a step names keys from `keys` below, the last tapped and the
+# others held. `call` uses no keys: macOS opens the place `places` names for it.
+shortcuts = [
+    { id = "copy", steps = [["win", "c"]] },
+    { id = "paste", steps = [["win", "v"]] },
+    { id = "cut", steps = [["win", "x"]] },
+    # Terminal and iTerm take the same copy and paste, as Control+C alone stops a program there.
+    { id = "copy-term", steps = [["win", "c"]] },
+    { id = "paste-term", steps = [["win", "v"]] },
+    { id = "select-all", steps = [["win", "a"]] },
+    { id = "undo", steps = [["win", "z"]] },
+    { id = "redo", steps = [["shift", "win", "z"]] },
+    { id = "copy-all", steps = [["win", "a"], ["win", "c"]] },
+    { id = "cut-all", steps = [["win", "a"], ["win", "x"]] },
+    { id = "delete-all", steps = [["win", "a"], ["backspace"]] },
+    { id = "find", steps = [["win", "f"]] },
+    { id = "save", steps = [["win", "s"]] },
+    { id = "print", steps = [["win", "p"]] },
+    # The Character Viewer.
+    { id = "emoji", steps = [["ctrl", "win", "space"]] },
+    { id = "switch-app", steps = [["win", "tab"]] },
+    { id = "show-desktop", steps = [["f11"]] },
+    { id = "file-explorer", call = "files" },
+    { id = "lock-pc", steps = [["ctrl", "win", "q"]] },
+    { id = "task-manager", call = "monitor" },
+    { id = "close-window", steps = [["win", "w"]] },
+    { id = "new-tab", steps = [["win", "t"]] },
+    { id = "close-tab", steps = [["win", "w"]] },
+    { id = "reopen-tab", steps = [["shift", "win", "t"]] },
+    { id = "refresh", steps = [["win", "r"]] },
+    { id = "zoom-in", steps = [["win", "numplus"]] },
+    { id = "zoom-out", steps = [["win", "numminus"]] },
+    { id = "f1", steps = [["f1"]] },
+    { id = "f2", steps = [["f2"]] },
+    { id = "f3", steps = [["f3"]] },
+    { id = "f4", steps = [["f4"]] },
+    { id = "f5", steps = [["f5"]] },
+    { id = "f6", steps = [["f6"]] },
+    { id = "f7", steps = [["f7"]] },
+    { id = "f8", steps = [["f8"]] },
+    { id = "f9", steps = [["f9"]] },
+    { id = "f10", steps = [["f10"]] },
+    { id = "f11", steps = [["f11"]] },
+    { id = "f12", steps = [["f12"]] },
+]
+
+# Where a call goes: the user's home folder, by its variable, and Activity Monitor.
+[places]
+home = "HOME"
+monitor = "/System/Applications/Utilities/Activity Monitor.app"
+
+# Each key name: a letter by its character, which macOS matches in the layout in use, or a key by its virtual code
+# (Carbon's HIToolbox/Events.h). The neutral names are the board's: "win" is Command and "alt" is Option.
+[keys]
+win = 0x37
+alt = 0x3A
+ctrl = 0x3B
+shift = 0x38
+space = 0x31
+tab = 0x30
+backspace = 0x33
+numplus = 0x45
+numminus = 0x4E
+f1 = 0x7A
+f2 = 0x78
+f3 = 0x63
+f4 = 0x76
+f5 = 0x60
+f6 = 0x61
+f7 = 0x62
+f8 = 0x64
+f9 = 0x65
+f10 = 0x6D
+f11 = 0x67
+f12 = 0x6F
+a = "a"
+c = "c"
+f = "f"
+p = "p"
+q = "q"
+r = "r"
+s = "s"
+t = "t"
+v = "v"
+w = "w"
+x = "x"
+z = "z"

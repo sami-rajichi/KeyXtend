@@ -1,0 +1,4 @@
+# Work on the main thread (P15): AppKit and the input sources answer only there.
+
+# The longest another thread waits for an answer, in milliseconds, so a busy main thread never holds the keyboard long.
+wait_ms = 500

@@ -188,10 +188,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # A one-off probe (P15): whether this Mac lets a test post keys, read the screen and reach a target window.
-      - name: Event access probe
-        continue-on-error: true
-        run: bash .github/mac-probe.sh
       - run: rustup toolchain install
       - name: The package list holds every workspace package once
         uses: ./.github/actions/packages

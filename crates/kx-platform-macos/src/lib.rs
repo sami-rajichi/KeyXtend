@@ -1,11 +1,38 @@
-//! The macOS adapter (P15): its tables alone for now. `dirs.toml` names the user's Application Support folder and
-//! `ships.toml` the modules macOS offers; the clock and folders are `kx_platform::PlainPlatform`, and every other port
-//! answers through `kx_platform::absent` until a hands-on check on a real Mac.
+//! The macOS adapter (P15): the clock, the folders and the ports macOS has so far (see the README). Every other port
+//! answers through `kx_platform::absent`, and nothing ships until a hands-on check on a real Mac (ADR-0076).
 
-#![forbid(unsafe_code)]
+// Backstop to the workspace lint: each unsafe block still needs its own scoped allow.
+#![deny(unsafe_code)]
+#![cfg_attr(
+    not(target_os = "macos"),
+    allow(
+        dead_code,
+        reason = "Only macOS runs the tables and plans; tests cover them everywhere."
+    )
+)]
 
+#[cfg(target_os = "macos")]
+mod caps;
 mod dirs;
+#[cfg(target_os = "macos")]
+mod front;
+#[cfg(target_os = "macos")]
+pub mod guard;
+pub mod inject;
+mod keycodes;
+mod keymap;
+pub mod layouts;
+#[cfg(target_os = "macos")]
+pub mod look;
+#[cfg(target_os = "macos")]
+mod mainloop;
+#[cfg(target_os = "macos")]
+pub mod open;
+pub mod screens;
 mod ships;
+pub mod shortcuts;
+#[cfg(target_os = "macos")]
+pub mod tray;
 
 pub use dirs::open;
 pub use ships::ships;

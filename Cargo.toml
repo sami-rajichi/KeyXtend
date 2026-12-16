@@ -83,6 +83,15 @@ oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "n
 # The Linux window guard and screens over X11 (P15, ADR-0074): the pure-Rust connection, no libxcb; each crate turns on
 # the extensions it needs.
 x11rb = { version = "0.14.0", default-features = false }
+# The macOS adapter (P15), on macOS alone: Apple's own frameworks through the objc2 family, which Core Audio already
+# brings; each crate turns on the headers it needs.
+block2 = "0.6.2"
+dispatch2 = { version = "0.3.1", default-features = false, features = ["std", "block2"] }
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false }
+objc2-core-foundation = { version = "0.3.2", default-features = false }
+objc2-core-graphics = { version = "0.3.2", default-features = false }
+objc2-foundation = { version = "0.3.2", default-features = false }
 # The Linux layouts and typing (P15): each layout's keys compiled from its XKB names by the system's libxkbcommon.
 xkbcommon = { version = "0.9.0", default-features = false }
 # D-Bus for the Linux layouts' list and switch and the file manager (P15), on zbus's own runtime, as oo7 runs it.
