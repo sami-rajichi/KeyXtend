@@ -1,10 +1,11 @@
-//! The running copy's socket: a thread accepts each later copy, hears only this user's (`SO_PEERCRED`), reads one word
+//! The running copy's socket: a thread accepts each later copy, hears only this user's, reads one word
 //! within the table's wait and hands its command to the listener. Shutting the socket down wakes the thread to end.
 
 use super::ids::{self, Uid};
+use super::peer::sender;
 use super::{Slot, Table, decode, heard, limit};
 use kx_platform::ui::Command;
-use rustix::net::{RecvFlags, Shutdown, recv, shutdown, sockopt::socket_peercred};
+use rustix::net::{RecvFlags, Shutdown, recv, shutdown};
 use std::fs::{self, Permissions};
 use std::io::{self, ErrorKind};
 use std::os::unix::fs::PermissionsExt;
@@ -105,8 +106,7 @@ fn serve(socket: &UnixListener, table: &Table, slot: &Slot, me: Uid, stop: &Atom
 
 /// The command a later copy sent on `stream`: only from user `me`, one word within the table's wait.
 fn take(stream: &UnixStream, table: &Table, me: Uid) -> Option<Command> {
-    let peer = socket_peercred(stream).ok()?;
-    if peer.uid != me {
+    if sender(stream)? != me {
         tracing::warn!("a command from another user was refused");
         return None;
     }

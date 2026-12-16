@@ -1,8 +1,9 @@
-//! The Linux side of the one running copy: the lock that makes a copy the running one, its claim, and a later copy's
+//! The system side of the one running copy: the lock that makes a copy the running one, its claim, and a later copy's
 //! command over the socket. The lock is `flock`, so the kernel lets go of it when a copy crashes.
 
 use super::listen::Listener;
-use super::{Paths, RuntimeError, Slot, Table, end, folder, ids, lock, reach_error, table};
+use super::{Paths, RuntimeError, Slot, Table, end, ids, lock, reach_error, table};
+use crate::folder;
 use kx_platform::owned;
 use kx_platform::ui::{Claim, Command, Instance, Running, UiError};
 use std::ffi::OsString;
@@ -15,19 +16,19 @@ use std::time::Duration;
 
 /// One running copy per user, named after the app; this user's runtime folder stands for the session.
 #[derive(Debug)]
-pub struct LinuxInstance {
+pub struct UnixInstance {
     paths: Paths,
     table: &'static Table,
 }
 
-impl LinuxInstance {
+impl UnixInstance {
     /// The instance of app `app`, in the runtime folder the environment names.
     ///
     /// # Errors
     /// `NoRuntimeDir` without an absolute runtime folder, `Table` when the compiled-in table does not parse.
     pub fn new(app: &str) -> Result<Self, RuntimeError> {
         let table = table().ok_or(RuntimeError::Table)?;
-        Self::within(table, std::env::var_os(&table.runtime), app)
+        Self::within(table, table.runtime().and_then(std::env::var_os), app)
     }
 
     /// The instance of app `app` inside the runtime folder `runtime`, by `table`.
@@ -41,7 +42,7 @@ impl LinuxInstance {
     }
 }
 
-impl LinuxInstance {
+impl UnixInstance {
     /// The app's folder, made if missing, checked through its handle.
     fn folder(&self, making: bool) -> io::Result<OwnedFd> {
         let (root, app) = (&self.paths.root, &self.paths.app);
@@ -54,7 +55,7 @@ impl LinuxInstance {
     }
 }
 
-impl Instance for LinuxInstance {
+impl Instance for UnixInstance {
     fn claim(&self) -> Result<Box<dyn Claim>, Running> {
         let held = self.folder(true).and_then(|dir| {
             let file = hold(&dir, self.table)?;
@@ -71,7 +72,7 @@ impl Instance for LinuxInstance {
                 let _ = folder::remove(&held.dir, stale);
             }
         }
-        Ok(Box::new(LinuxClaim {
+        Ok(Box::new(UnixClaim {
             paths: self.paths.clone(),
             table: self.table,
             lock,
@@ -93,7 +94,7 @@ impl Instance for LinuxInstance {
 
     fn end_stuck(&self, wait: Duration) -> Result<(), UiError> {
         let dir = self.folder(false).map_err(|_| UiError::NoWindow)?;
-        end::end_stuck(&dir, &self.paths, self.table, wait)
+        end::end_stuck(&dir, self.table, wait)
     }
 }
 
@@ -121,7 +122,7 @@ struct Held {
 
 /// The running copy's claim: the lock, or why it could not be checked, the socket once it listens, and the ending mark
 /// once deaf.
-struct LinuxClaim {
+struct UnixClaim {
     paths: Paths,
     table: &'static Table,
     lock: Result<Held, i32>,
@@ -130,7 +131,7 @@ struct LinuxClaim {
     marked: bool,
 }
 
-impl Claim for LinuxClaim {
+impl Claim for UnixClaim {
     /// The first call opens the socket, heard on its own thread, where `on` runs; a later call replaces `on`. Without
     /// the lock it refuses, so it never takes another copy's socket.
     fn listen(&mut self, on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError> {
@@ -182,7 +183,7 @@ fn mark(held: &Held, table: &Table) -> io::Result<()> {
     writeln!(file, "{}", ids::pid())
 }
 
-impl Drop for LinuxClaim {
+impl Drop for UnixClaim {
     fn drop(&mut self) {
         if let Some(listener) = self.listener.take() {
             listener.stop();

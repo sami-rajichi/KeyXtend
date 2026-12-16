@@ -1,6 +1,6 @@
-//! The app's folder in the runtime folder: the runtime folder must be ours and closed to others' writes, the app's
-//! folder ours alone. On Linux both are checked through handles, and each file in it opens relative to that handle,
-//! never through a link.
+//! Folders this user alone may write in: the app's folder in the runtime folder must be ours alone, and the folder above
+//! it ours and closed to others' writes. Both are checked through handles, and each file in one opens relative to that
+//! handle, never through a link.
 
 /// The permission bits of a file mode, as POSIX lays them out.
 const PERM_BITS: u32 = 0o777;
@@ -8,29 +8,31 @@ const PERM_BITS: u32 = 0o777;
 const OTHERS_WRITE: u32 = 0o022;
 
 /// True when an entry with `mode`, owned by `owner`, is a real folder of user `me` with no permission beyond `want`.
-pub(super) fn private(is_dir: bool, mode: u32, owner: u32, me: u32, want: u32) -> bool {
+fn private(is_dir: bool, mode: u32, owner: u32, me: u32, want: u32) -> bool {
     is_dir && owner == me && mode & PERM_BITS & !want == 0
 }
 
 /// True when an entry with `mode`, owned by `owner`, is a folder of user `me` that no one else may write in.
-pub(crate) fn guarded(is_dir: bool, mode: u32, owner: u32, me: u32) -> bool {
+#[must_use]
+pub fn guarded(is_dir: bool, mode: u32, owner: u32, me: u32) -> bool {
     is_dir && owner == me && mode & OTHERS_WRITE == 0
 }
 
-#[cfg(target_os = "linux")]
-pub(super) use linux::{check, make};
-#[cfg(target_os = "linux")]
-pub(crate) use linux::{create, read, remove};
+#[cfg(unix)]
+pub(crate) use unix::{check, make};
+#[cfg(unix)]
+pub use unix::{create, read, remove};
 
-#[cfg(target_os = "linux")]
-mod linux {
+#[cfg(unix)]
+mod unix {
     use super::{guarded, private};
-    use rustix::fs::{self as rfs, AtFlags, FileType, Mode, OFlags, Stat, fstat, mkdirat, openat};
+    use rustix::fs::{self as rfs, AtFlags, Mode, OFlags, RawMode, mkdirat, openat};
     use rustix::io::Errno;
     use rustix::process::geteuid;
     use std::fs::File;
     use std::io;
     use std::os::fd::{AsFd, OwnedFd};
+    use std::os::unix::fs::MetadataExt;
     use std::path::Path;
 
     /// How a folder is opened: to read, as a folder, closed in a started program.
@@ -55,46 +57,55 @@ mod linux {
 
     /// The steps of `make` and `check`.
     fn opened(root: &Path, app: &str, mode: u32, making: bool) -> io::Result<OwnedFd> {
-        let me = geteuid().as_raw();
-        let parent = rfs::open(root, DIR, Mode::empty())?;
-        let st = fstat(&parent)?;
-        if !guarded(is_dir(&st), st.st_mode, st.st_uid, me) {
-            return Err(Errno::ACCESS.into());
-        }
+        let parent = trusted(rfs::open(root, DIR, Mode::empty())?, guarded)?;
         if making {
-            match mkdirat(&parent, app, Mode::from_raw_mode(mode)) {
+            match mkdirat(&parent, app, bits(mode)) {
                 Ok(()) | Err(Errno::EXIST) => {}
                 Err(e) => return Err(e.into()),
             }
         }
         let dir = openat(&parent, app, DIR | OFlags::NOFOLLOW, Mode::empty())?;
-        let st = fstat(&dir)?;
-        if private(is_dir(&st), st.st_mode, st.st_uid, me, mode) {
-            Ok(dir)
+        trusted(dir, |is_dir, got, owner, me| {
+            private(is_dir, got, owner, me, mode)
+        })
+    }
+
+    /// `entry` when `rule` takes its kind, mode and owner for this user, else `EACCES`.
+    fn trusted(entry: OwnedFd, rule: impl Fn(bool, u32, u32, u32) -> bool) -> io::Result<OwnedFd> {
+        let entry = File::from(entry);
+        let is = entry.metadata()?;
+        if rule(is.is_dir(), is.mode(), is.uid(), geteuid().as_raw()) {
+            Ok(entry.into())
         } else {
             Err(Errno::ACCESS.into())
         }
     }
 
-    /// True when `st` is a folder's.
-    fn is_dir(st: &Stat) -> bool {
-        FileType::from_raw_mode(st.st_mode).is_dir()
+    /// Mode `mode` as the system takes it, whose number is 16 bits wide on macOS.
+    fn bits(mode: u32) -> Mode {
+        #[allow(
+            clippy::cast_possible_truncation,
+            reason = "The bits past the permissions are not asked for."
+        )]
+        let raw = mode as RawMode;
+        Mode::from_raw_mode(raw)
     }
 
     /// Opens file `name` in folder `dir` to read and write, made with `mode` when missing and emptied when `empty`.
-    pub(crate) fn create(dir: impl AsFd, name: &str, mode: u32, empty: bool) -> io::Result<File> {
+    ///
+    /// # Errors
+    /// The OS's error, `ELOOP` for a link.
+    pub fn create(dir: impl AsFd, name: &str, mode: u32, empty: bool) -> io::Result<File> {
         let mut flags = FILE | OFlags::RDWR | OFlags::CREATE;
         flags.set(OFlags::TRUNC, empty);
-        Ok(File::from(openat(
-            dir,
-            name,
-            flags,
-            Mode::from_raw_mode(mode),
-        )?))
+        Ok(File::from(openat(dir, name, flags, bits(mode))?))
     }
 
     /// Opens file `name` in folder `dir` to read.
-    pub(crate) fn read(dir: impl AsFd, name: &str) -> io::Result<File> {
+    ///
+    /// # Errors
+    /// The OS's error, `ELOOP` for a link.
+    pub fn read(dir: impl AsFd, name: &str) -> io::Result<File> {
         Ok(File::from(openat(
             dir,
             name,
@@ -104,7 +115,10 @@ mod linux {
     }
 
     /// Removes entry `name` from folder `dir`; a link goes, never what it names.
-    pub(crate) fn remove(dir: impl AsFd, name: &str) -> io::Result<()> {
+    ///
+    /// # Errors
+    /// The OS's error, as for one that is not there.
+    pub fn remove(dir: impl AsFd, name: &str) -> io::Result<()> {
         rfs::unlinkat(dir, name, AtFlags::empty()).map_err(io::Error::from)
     }
 }

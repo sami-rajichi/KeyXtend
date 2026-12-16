@@ -1,7 +1,7 @@
 //! `Os` on macOS: the macOS adapter's ports where it has them; each other provider is named absent until its hands-on
 //! check on a real Mac, and filling one replaces its line.
 
-use super::{NoKit, Os};
+use super::{NoKit, Os, unix};
 use crate::boot::BootError;
 use crate::snip::Kit;
 use kx_crypto::{DiskRoom, KeyGuard, NoDiskRoom, NoKeyGuard};
@@ -26,6 +26,7 @@ use kx_platform_macos::open::{MacReveal, MacWebLink};
 use kx_platform_macos::screens::MacScreens;
 use kx_platform_macos::shortcuts::MacShortcuts;
 use kx_platform_macos::tray::MacTray;
+use kx_platform_unix::calendar::UnixCalendar;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -92,7 +93,7 @@ impl Os for MacPlatform {
     }
 
     fn calendar(&self) -> Arc<dyn Calendar> {
-        Arc::new(absent::NoCalendar)
+        Arc::new(UnixCalendar)
     }
 
     fn boxes(&self) -> Arc<dyn Boxes> {
@@ -180,7 +181,7 @@ impl Os for MacPlatform {
     }
 
     fn instance(&self) -> Arc<dyn Instance> {
-        Arc::new(absent::NoInstance)
+        unix::instance()
     }
 
     fn hidden(&self) -> Arc<dyn Hidden> {

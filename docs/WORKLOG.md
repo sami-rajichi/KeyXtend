@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-16 23:55 — P15: the macOS adapter, and what it shares with Linux
+`kx-platform-macos` now types and sends Apple's own shortcuts with Core Graphics, reads and switches the input sources, keeps our panels in the level Apple gives assistive tools, and gives the screens, the menu-bar icon, the look, links and Finder. Its tables and plans are pure and tested on every system, and a small workflow builds it on GitHub's Mac in minutes. The one running copy and the calendar moved to `kx-platform-unix`, which both systems use (ADR-0081). Nothing ships on macOS before a check on a real Mac.
+
 ## 2026-12-16 23:05 — P15: five GNOME bugs the virtual PC showed
 A window that floats over the user's app is now unmanaged on X11 and XWayland (ADR-0080): GNOME opened each new app behind the one in front while ours stayed on top, and pushed the keyboard's shadow back inside the screen as a grey band. Super tapped alone waits for the click on it to end, as GNOME and KDE ignore it while a button is down, so Activities opens. Emoji sends whichever of IBus's two chords the layout in use types, lending one a spare keycode on X11 in Arabic. The Task Manager button starts GNOME's System Monitor through the user's systemd, as GNOME has no shortcut for it and we start no process.
 

@@ -41,7 +41,7 @@
       "tool_dir": "tools",
       "build_tool": "xtask",
       "module_prefix": "kx-mod-",
-      "platform_prefix": "kx-platform-",
+      "platform_prefix": "kx-platform-", "platform_shared": ["kx-platform-shared"],
       "module_allowed": ["kx-module-api"],
       "app": "keyxtend",
       "banned_network": ["reqwest", "hyper", "ureq", "rustls", "native-tls"],

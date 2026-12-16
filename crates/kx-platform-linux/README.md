@@ -13,9 +13,7 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `qt` | the app's `qt_vars` step | Qt's platform is `xcb` (`qt.toml`), unless the caller set one; the app sets it through kx-ui before it starts any other thread. |
 | `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them. |
 | `x11::X11Screens` | `kx_platform::ui::Screens` | Each RandR monitor cut to the work area (Mutter's per-monitor one where published), with the `Xft.dpi` scale. |
-| `calendar::LinuxCalendar` | `kx_module_api::ports::Calendar` | The local time and the zone's offset through `localtime_r`. |
 | `disk::LinuxDiskRoom` | `kx_crypto::DiskRoom` | A folder's free bytes through `statvfs`, and its mount point. |
-| `instance::LinuxInstance` | `kx_platform::ui::Instance` | One running copy: a lock file and a socket in the user's runtime folder. |
 | `keyguard::LinuxKeyGuard` | `kx_crypto::KeyGuard` | Data keys sealed under a wrap key kept in the Secret Service. |
 | `memory::LinuxMemory` | `kx_platform::ui::Memory` | glibc's heap trim after a look change. |
 | `layouts::LinuxLayouts` | `kx_module_api::ports::LayoutSource` | The layouts from GNOME's input sources (settings portal), KDE's `kxkbrc` or X11's XKB names; their keys compiled by xkbcommon. On X11 the one in front comes from the XKB group, and the language key asks KWin over D-Bus on KDE, else locks the XKB group. On Wayland (`wayland`) the one in front is the listed layout that types as the EIS keyboard's group, and only KDE switches. |
@@ -26,6 +24,8 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `tray::LinuxTray` | `kx_platform::ui::Tray` | A StatusNotifierItem (`tray.toml`) with the app's own picture; a click on it opens our QML menu (ADR-0019). With no watcher yet the item waits, and registers whenever one starts or restarts. |
 | `look::LinuxLook` | `kx_platform::ui::SystemLook` | Dark or light, the accent and reduced motion from the settings portal's `org.freedesktop.appearance` keys (`look.toml`), followed on the `kx-look` thread; the display language from the locale variables. |
 | `open::{LinuxWebLink, LinuxReveal, LinuxFolderReveal}` | `kx_module_api::ports::WebLink`, `kx_platform::ui::Reveal`, `kx_module_api::ports::FolderReveal` | Links and folders through the OpenURI portal (`open.toml`), never `xdg-open`; a folder goes as an `O_PATH` handle, so the file manager opens the folder itself. Folder reveal follows `kx_platform::folder`'s rule, shared with Windows, and refuses network, FUSE and removable disks. |
+
+The one running copy and the calendar are `kx-platform-unix`'s, shared with macOS.
 
 Every other port answers through `kx_platform::absent`, which the app's `os` names one line each.
 

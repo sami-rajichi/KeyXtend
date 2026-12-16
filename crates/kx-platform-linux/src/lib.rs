@@ -6,11 +6,9 @@
 
 #[cfg(target_os = "linux")]
 mod bus;
-pub mod calendar;
 pub mod dirs;
 pub mod disk;
 pub mod inject;
-pub mod instance;
 mod keycodes;
 pub mod keyguard;
 mod keymap;

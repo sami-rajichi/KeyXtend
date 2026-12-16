@@ -1,6 +1,6 @@
 //! The one running copy over real sockets, in a runtime folder of the test's own.
 
-use super::super::LinuxInstance;
+use super::super::UnixInstance;
 use super::*;
 use kx_platform::ui::{Instance, Running};
 use kx_test_support::tempdir::TempDir;
@@ -24,12 +24,12 @@ const WAIT: Duration = Duration::from_secs(10);
 const CHILD: &str = "KX_INSTANCE_CHILD";
 
 /// An instance in `root` by `table`.
-fn instance_by(root: &TempDir, table: &'static Table) -> LinuxInstance {
-    LinuxInstance::within(table, Some(root.path().into()), APP).unwrap()
+fn instance_by(root: &TempDir, table: &'static Table) -> UnixInstance {
+    UnixInstance::within(table, Some(root.path().into()), APP).unwrap()
 }
 
 /// An instance in `root` by the shipped table.
-fn instance(root: &TempDir) -> LinuxInstance {
+fn instance(root: &TempDir) -> UnixInstance {
     instance_by(root, shipped())
 }
 
@@ -219,7 +219,7 @@ fn a_folder_open_to_others_runs_unchecked_and_hears_no_one() {
 /// This test program, started again to run `child_waits_on_stdin` alone, waiting on a pipe.
 fn waiting_child() -> Child {
     let me = std::env::current_exe().unwrap();
-    let name = "instance::tests::linux::child_waits_on_stdin";
+    let name = "instance::tests::unix::child_waits_on_stdin";
     std::process::Command::new(me)
         .args(["--exact", name, "--ignored", "--nocapture"])
         .env(CHILD, "1")

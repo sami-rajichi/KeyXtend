@@ -1682,6 +1682,7 @@ dependencies = [
  "kx-platform-fake",
  "kx-platform-linux",
  "kx-platform-macos",
+ "kx-platform-unix",
  "kx-platform-windows",
  "kx-settings",
  "kx-test-support",
@@ -2000,6 +2001,7 @@ dependencies = [
  "kx-module-api",
  "kx-platform",
  "kx-platform-fake",
+ "kx-platform-unix",
  "kx-test-support",
  "libc",
  "oo7",
@@ -2055,6 +2057,22 @@ dependencies = [
  "thiserror 2.0.21",
  "toml 1.1.6+spec-1.1.0",
  "windows",
+]
+
+[[package]]
+name = "kx-platform-unix"
+version = "0.0.0"
+dependencies = [
+ "kx-module-api",
+ "kx-platform",
+ "kx-test-support",
+ "libc",
+ "proptest",
+ "rustix",
+ "serde",
+ "thiserror 2.0.21",
+ "toml 1.1.6+spec-1.1.0",
+ "tracing",
 ]
 
 [[package]]

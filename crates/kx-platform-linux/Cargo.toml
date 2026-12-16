@@ -23,7 +23,7 @@ toml.workspace = true
 # The one-copy socket and the key guard log why they failed, never what they read.
 tracing.workspace = true
 
-# The OS calls, on Linux alone: the C library's local time and heap trim, safe system calls, and the Secret Service.
+# The OS calls, on Linux alone: the C library's heap trim, safe system calls, and the Secret Service.
 [target.'cfg(target_os = "linux")'.dependencies]
 # Typing on Wayland (ADR-0075): the RemoteDesktop portal's keyboard session, and the EIS client that sends its keys.
 ashpd.workspace = true
@@ -31,6 +31,8 @@ ashpd.workspace = true
 async-io.workspace = true
 # The `Stream` trait the tray and the look watch poll zbus's message streams through.
 futures-core.workspace = true
+# The owner-only folder rules the portal token's file follows, shared with macOS.
+kx-platform-unix = { path = "../kx-platform-unix" }
 libc.workspace = true
 oo7.workspace = true
 reis.workspace = true

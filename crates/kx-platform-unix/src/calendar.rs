@@ -1,18 +1,11 @@
-//! The local calendar on Linux (P15): the system clock's moment and the time zone's offset at a moment, summer time
-//! included, through the C library's `localtime_r`. The sums are pure and tested everywhere; only `LinuxCalendar` calls
-//! the C library, which reads the zone once, at its first use.
-#![cfg_attr(
-    not(target_os = "linux"),
-    allow(
-        dead_code,
-        reason = "Only the Linux calendar runs these sums; tests cover them everywhere."
-    )
-)]
+//! The local calendar (P15): the system clock's moment and the time zone's offset at a moment, summer time included,
+//! through the C library's `localtime_r`. The sums are pure and tested everywhere; only `UnixCalendar` calls the C
+//! library, which reads the zone once, at its first use.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[cfg(target_os = "linux")]
-pub use linux::LinuxCalendar;
+#[cfg(unix)]
+pub use unix::UnixCalendar;
 
 /// Milliseconds in one second.
 const MS_PER_S: i64 = 1000;
@@ -36,8 +29,8 @@ fn offset_min(gmtoff_s: i64) -> i16 {
     i16::try_from(min).unwrap_or_default()
 }
 
-#[cfg(target_os = "linux")]
-mod linux {
+#[cfg(unix)]
+mod unix {
     use super::{offset_min, second_of, unix_ms};
     use kx_module_api::ports::{Calendar, Date, LocalTime};
     use std::mem::MaybeUninit;
@@ -52,11 +45,11 @@ mod linux {
         offset_min: 0,
     };
 
-    /// The Linux calendar: the system clock, in the time zone the system or `TZ` sets.
+    /// The Unix calendar: the system clock, in the time zone the system or `TZ` sets.
     #[derive(Clone, Copy, Debug, Default)]
-    pub struct LinuxCalendar;
+    pub struct UnixCalendar;
 
-    impl Calendar for LinuxCalendar {
+    impl Calendar for UnixCalendar {
         fn now(&self) -> LocalTime {
             self.local(unix_ms(SystemTime::now())).unwrap_or(LOST)
         }
@@ -114,16 +107,16 @@ mod tests {
         assert_eq!(offset_min(i64::MAX), 0, "never overflows");
     }
 
-    #[cfg(target_os = "linux")]
-    mod linux {
-        use super::super::LinuxCalendar;
+    #[cfg(unix)]
+    mod unix {
+        use super::super::UnixCalendar;
         use kx_module_api::ports::Calendar;
 
         #[test]
         fn now_is_after_2026_and_its_offset_is_the_one_in_force_then() {
-            let now = LinuxCalendar.now();
+            let now = UnixCalendar.now();
             assert!(now.date.year() >= 2026, "{now:?}");
-            assert_eq!(LinuxCalendar.local(now.unix_ms), Some(now));
+            assert_eq!(UnixCalendar.local(now.unix_ms), Some(now));
         }
 
         /// The offset `date` shows now, such as `+0100`, in minutes east of UTC.
@@ -141,7 +134,7 @@ mod tests {
 
         #[test]
         fn the_offset_now_is_the_one_date_shows() {
-            assert_eq!(LinuxCalendar.now().offset_min, date_offset());
+            assert_eq!(UnixCalendar.now().offset_min, date_offset());
         }
     }
 }

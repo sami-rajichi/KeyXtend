@@ -67,6 +67,10 @@ cxx-qt-lib.workspace = true
 [target.'cfg(windows)'.dependencies]
 kx-platform-windows = { path = "../../crates/kx-platform-windows" }
 
+# The one running copy and the local calendar, which Linux and macOS share.
+[target.'cfg(unix)'.dependencies]
+kx-platform-unix = { path = "../../crates/kx-platform-unix" }
+
 [target.'cfg(target_os = "linux")'.dependencies]
 kx-platform-linux = { path = "../../crates/kx-platform-linux" }
 

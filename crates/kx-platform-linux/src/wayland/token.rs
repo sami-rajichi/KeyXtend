@@ -27,9 +27,9 @@ pub(super) use linux::{keep, load};
 #[cfg(target_os = "linux")]
 mod linux {
     use super::{parse, private};
-    use crate::instance::folder::{self, guarded};
     use crate::wayland::Token;
     use kx_module_api::Redacted;
+    use kx_platform_unix::folder::{self, guarded};
     use rustix::fs::{self as rfs, FileType, Mode, OFlags, Stat, fchmod, fstat};
     use rustix::io::Errno;
     use rustix::process::geteuid;

@@ -153,5 +153,5 @@ proptest::proptest! {
     }
 }
 
-#[cfg(target_os = "linux")]
-mod linux;
+#[cfg(unix)]
+mod unix;

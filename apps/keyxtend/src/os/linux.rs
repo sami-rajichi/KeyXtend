@@ -1,7 +1,7 @@
 //! `Os` on Linux: the session read at start, Qt through X11, and the Linux adapter's ports where it has them; each
 //! other provider is named absent until its hands-on check here, and filling one replaces its line.
 
-use super::{NoKit, Os};
+use super::{NoKit, Os, unix};
 use crate::boot::BootError;
 use crate::snip::Kit;
 use kx_crypto::{DiskRoom, KeyGuard};
@@ -11,18 +11,16 @@ use kx_module_api::ports::{
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
 use kx_platform::Platform;
+use kx_platform::absent;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
     Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, Speaker,
     SystemLook, Tray, WindowGuard,
 };
-use kx_platform::{APP_DIR_NAME, absent};
 use kx_platform_linux::LinuxPlatform;
-use kx_platform_linux::calendar::LinuxCalendar;
 use kx_platform_linux::disk::LinuxDiskRoom;
 use kx_platform_linux::inject::{EisInjector, X11Injector};
-use kx_platform_linux::instance::LinuxInstance;
 use kx_platform_linux::keyguard::LinuxKeyGuard;
 use kx_platform_linux::layouts::LinuxLayouts;
 use kx_platform_linux::look::LinuxLook;
@@ -32,6 +30,7 @@ use kx_platform_linux::shortcuts::LinuxShortcuts;
 use kx_platform_linux::tray::LinuxTray;
 use kx_platform_linux::x11::{X11Guard, X11Screens};
 use kx_platform_linux::{Desktop, Server, Session};
+use kx_platform_unix::calendar::UnixCalendar;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -124,7 +123,7 @@ impl Os for LinuxPlatform {
     }
 
     fn calendar(&self) -> Arc<dyn Calendar> {
-        Arc::new(LinuxCalendar)
+        Arc::new(UnixCalendar)
     }
 
     fn boxes(&self) -> Arc<dyn Boxes> {
@@ -212,16 +211,8 @@ impl Os for LinuxPlatform {
         Arc::new(absent::NoApps)
     }
 
-    /// The lock and socket in the runtime folder; without one, a plain line on standard error, as the log is not open
-    /// yet, and the copy runs unchecked.
     fn instance(&self) -> Arc<dyn Instance> {
-        match LinuxInstance::new(APP_DIR_NAME) {
-            Ok(instance) => Arc::new(instance),
-            Err(e) => {
-                eprintln!("KeyXtend: {e}");
-                Arc::new(absent::NoInstance)
-            }
-        }
+        unix::instance()
     }
 
     fn hidden(&self) -> Arc<dyn Hidden> {

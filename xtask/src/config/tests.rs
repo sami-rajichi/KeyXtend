@@ -193,7 +193,7 @@ fn tidy_config_rejects_unknown_field() {
         "max_file_lines": 400, "warn_file_lines": 300,
         "extensions": [], "scan_dirs": [], "skip_dirs": [],
         "app_dir": "apps", "tool_dir": "tools", "build_tool": "xtask",
-        "module_prefix": "kx-mod-", "platform_prefix": "kx-platform-",
+        "module_prefix": "kx-mod-", "platform_prefix": "kx-platform-", "platform_shared": ["kx-platform-shared"],
         "module_allowed": [], "app": "keyxtend",
         "banned_network": [], "banned_media": [], "banned_features": {},
         "build_only_features": {}, "unsafe_attr": "x",

@@ -86,6 +86,7 @@ pub(crate) fn tidy_config() -> TidyConfig {
         build_tool: "xtask".to_string(),
         module_prefix: "kx-mod-".to_string(),
         platform_prefix: "kx-platform-".to_string(),
+        platform_shared: vec!["kx-platform-shared".to_string()],
         module_allowed: vec!["kx-module-api".to_string()],
         app: "keyxtend".to_string(),
         banned_network: vec!["reqwest".to_string()],

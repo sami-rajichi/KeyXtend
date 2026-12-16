@@ -1,30 +1,25 @@
-//! One running copy per user on Linux (P15): a lock file and a Unix socket in the app's folder inside the user's
-//! runtime folder. The table, the socket's commands, the folder rule and the hand-over are pure and tested everywhere;
-//! the OS calls are Linux-only.
-#![cfg_attr(
-    not(target_os = "linux"),
-    allow(
-        dead_code,
-        reason = "The table, commands and rules serve only the Linux calls; tests cover them everywhere."
-    )
-)]
+//! One running copy per user on Linux and macOS (P15): a lock file and a Unix socket in the app's folder inside the
+//! user's runtime folder. The table, the socket's commands and the hand-over are pure and tested everywhere; the calls
+//! each system has its own way for are in `peer`.
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 mod end;
-// Wayland's restore token is kept by the same rules, in the data folder.
-pub(crate) mod folder;
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 mod ids;
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 mod listen;
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
+mod peer;
+#[cfg(unix)]
 mod unix;
 
-#[cfg(target_os = "linux")]
-pub use unix::LinuxInstance;
+#[cfg(unix)]
+pub use unix::UnixInstance;
 
+use kx_module_api::HostOs;
 use kx_platform::ui::{Command, UiError};
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::ErrorKind;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -46,13 +41,20 @@ static SHIPPED: LazyLock<Option<Table>> = LazyLock::new(|| toml::from_str(TABLE)
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Table {
-    runtime: String,
+    runtime: BTreeMap<String, String>,
     file_mode: u32,
     lock: String,
     socket: String,
     ending: String,
     read_ms: u64,
-    proc: String,
+    proc: Proc,
+}
+
+/// Where Linux shows a process's program.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Proc {
+    root: PathBuf,
     me: String,
     exe: String,
 }
@@ -79,7 +81,6 @@ pub(crate) struct Paths {
     root: PathBuf,
     app: String,
     socket: PathBuf,
-    proc: PathBuf,
 }
 
 impl Paths {
@@ -89,7 +90,6 @@ impl Paths {
         let root = root.ok_or(RuntimeError::NoRuntimeDir)?;
         Ok(Self {
             socket: root.join(app).join(&table.socket),
-            proc: PathBuf::from(&table.proc),
             app: app.to_owned(),
             root,
         })
@@ -97,6 +97,13 @@ impl Paths {
 }
 
 impl Table {
+    /// The variable that names this system's runtime folder.
+    fn runtime(&self) -> Option<&str> {
+        self.runtime
+            .get(HostOs::current().name())
+            .map(String::as_str)
+    }
+
     /// How long the running copy waits for a connected copy's command.
     fn read(&self) -> Duration {
         Duration::from_millis(self.read_ms)

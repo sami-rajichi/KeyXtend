@@ -34,6 +34,8 @@ pub(crate) struct TidyConfig {
     pub module_prefix: String,
     /// Crate-name prefix for platform adapters.
     pub platform_prefix: String,
+    /// Platform crates other platform adapters may depend on.
+    pub platform_shared: Vec<String>,
     /// The only workspace crates a module may depend on.
     pub module_allowed: Vec<String>,
     /// The uiAccess app that the network and media bans protect.

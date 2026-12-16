@@ -122,14 +122,18 @@ crates/
                          front window, noted by the tray's front-window hook and the layout reader, and the open apps
                          with their windows' icons (`WinApps`; P13, ADR-0064); a stuck copy's end, aimed by the pure
                          `instance::aim` (P13, ADR-0067)
-  kx-platform-macos/    macOS adapter (P15): clock, Application Support folder, `ships.toml` with the core modules;
-                         plain Rust, built on macOS only by the app
+  kx-platform-macos/    macOS adapter (P15) over the `objc2` bindings: clock, Application Support folder, `ships.toml`
+                         with the core modules; typing and shortcuts posted with Core Graphics over each input source's
+                         characters (TIS, `UCKeyTranslate`), our panels in the assistive-tools level, screens in points
+                         (the core's pixels there), the menu-bar icon, look, links and Finder; AppKit and TIS are asked
+                         on the main thread (`mainloop`); key codes, keymaps and plans are pure and tested everywhere
   kx-platform-linux/    Linux adapter (P15): clock, XDG data home, `ships.toml` with the core modules; the session
                          and Qt's `xcb` pin, the X11 window guard and screens (ADR-0074), our no-focus windows unmanaged
                          (ADR-0080); typing, shortcuts and layouts over one xkbcommon keymap, sent by XTest on X11
                          or the portal's EIS on Wayland (ADR-0075); the tray (StatusNotifierItem), look, links and
-                         folders over D-Bus portals; one running copy on a Unix socket, the key guard (Secret
-                         Service), memory, calendar, disk room
+                         folders over D-Bus portals; the key guard (Secret Service), memory, disk room
+  kx-platform-unix/     what the Linux and macOS adapters share (P15): one running copy on a lock file and a Unix
+                         socket, owner-only folders opened without links, the local calendar
   kx-platform-fake/     deterministic fake for tests (records injected input, fake clock, golden layout tables, a
                          layouts service, the UI ports and the speaker); `FakePointerHook` runs an engine on the test's
                          thread, and its `let_go` and `give_up` act as the real host does; `FakeScrollTarget` answers
@@ -281,7 +285,7 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 ## Invariants (enforced by `cargo xtask tidy` in CI)
 
 1. `kx-mod-*` crates depend only on `kx-module-api` and pure utility crates. They never depend on each other, on `kx-kernel`, or on any `kx-platform-*`.
-2. Only `apps/*` choose platform adapters and modules. The never-shipped test tools in `tools/` may use both, and `xtask` (`build_tool`) may use a module: `cargo xtask words` writes the packs with kx-mod-predict's writer (tidy D2).
+2. Only `apps/*` choose platform adapters and modules; an adapter may build on `kx-platform-unix`, which Linux and macOS share (`platform_shared`, ADR-0081). The never-shipped test tools in `tools/` may use both, and `xtask` (`build_tool`) may use a module: `cargo xtask words` writes the packs with kx-mod-predict's writer (tidy D2).
 3. Only `kx-platform-*` crates may contain `unsafe`. Every other crate has `#![forbid(unsafe_code)]`. Every `unsafe` block has a `// SAFETY:` comment.
    - Two narrow exceptions: the cxx-qt bridge blocks in `kx-ui/src/bridges/` (ADR-0013), and the never-shipped test tools in `tools/` (ADR-0014).
    - These use `#![deny(unsafe_code)]` with a scoped allow instead of `forbid`. Tidy enforces this for `tools/` and for `kx-ui`, where rule F3 refuses `unsafe` outside `src/bridges/` and any block without a `// SAFETY:` comment.

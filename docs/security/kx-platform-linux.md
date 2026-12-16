@@ -3,7 +3,7 @@
 - **Owner:** product owner
 - **Last review:** 2026-12-16 (P15, the GNOME fixes, from the code)
 - **Status:** Draft
-- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, one running copy, memory, calendar, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, and links and folders through the OpenURI portal (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
+- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, and links and folders through the OpenURI portal (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
 ## Capabilities
 | Capability | Why needed | What breaks without it |
@@ -17,8 +17,7 @@
 | The modules Linux offers (`ships.toml`) | Public | Compiled into the program | No | Built in |
 | The wrap key that seals each sealed store's data key (`LinuxKeyGuard`) | Secret | One item in the user's login keyring through the Secret Service; its label, attributes and collection alias are in `keyguard.toml`. In memory only as `Zeroizing` while a key is wrapped or unwrapped | By the keyring | Until the user deletes the item; the store's key file then stays unreadable (`Refused`), never replaced |
 | A wrapped data key | Secret, sealed | Each store's `sealed.key`, as on Windows | XChaCha20-Poly1305 under the wrap key, bound to `aad` | As the store |
-| The one-copy lock, socket and ending mark (`LinuxInstance`) | Public (a process id) | `$XDG_RUNTIME_DIR/KeyXtend/`, a folder of mode 0700; each file 0600 | No | The run; the next copy that takes the lock removes a crashed copy's socket and mark |
-| The local time offset, a folder's mount point and free bytes | Sensitive (a mount point can hold the account name) | Memory, for one call | N/A | One call |
+| A folder's mount point and free bytes | Sensitive (a mount point can hold the account name) | Memory, for one call | N/A | One call |
 | The session kind and desktop (`Session`) | Public | Memory, on `LinuxPlatform` | N/A | The run |
 | Other windows' ids, process ids, machine names, types and states; the active window | Sensitive (which apps run) | Memory: the guard keeps only its own windows and the last typable one's id | N/A | The run; never logged, never a title |
 | Monitor rects, work area and `Xft.dpi` | Public | Memory, for one call | N/A | One call |
@@ -36,8 +35,6 @@
 | `XDG_DATA_HOME` and `HOME` from the environment | Only an absolute path is used; anything else falls back or fails to start | One read at start | No: pure rule, unit-tested |
 | The running program's path | Must name a folder | One read at start | No |
 | `ships.toml` | Compiled in; the shared parser refuses an unknown or repeated module id and any other key | Built in | No: unit-tested |
-| A later copy's command on `commands.sock` | The peer's user id (`SO_PEERCRED`) must be ours, else it is refused and logged without values; one whole word from `instance.toml`, anything else ignored | One byte past the longest word, in one read that `read_ms` bounds in all, however slowly it comes | No: proptest over the decoder |
-| `XDG_RUNTIME_DIR` | Only an absolute path, else a plain error and an unchecked run. It must be ours with no group or other write bit, and the app's folder a real folder of ours with no group or other bits, both checked through handles; the lock and ending mark are opened relative to that handle, never through a link. Else the copy runs unchecked and hears no one | One read at start | No: unit-tested rule |
 | The ending mark (`ending.pid`) | Digits alone; that process is ended only when it is not this one and runs our own program as our user, checked after a pidfd holds it | 11 bytes | No: unit-tested parse |
 | `/proc/self/mountinfo` | Kernel text; a line that does not read gives no name | Small, kernel-made | No: fixtures and proptest |
 | `XDG_SESSION_TYPE`, `WAYLAND_DISPLAY`, `DISPLAY`, `XDG_CURRENT_DESKTOP` (names in `session.toml`) | Compared only; no display gives a plain error and the app ends | One read at start | No: table-driven tests |
@@ -66,12 +63,11 @@
 - **Denial of service:** a missing home folder stops the start with an error, never a panic.
 - **Elevation:** no new privileges; the `unsafe` blocks are listed per port below.
 
-### The one copy, memory, calendar, disk room and key guard (P15)
-- **Spoofing:** another user cannot reach the socket in the 0700 folder, and `SO_PEERCRED` refuses one that could. A process of the same user can send Show or Quit, as any program in the session can post the command on Windows.
-- **Tampering:** a same-user process can write a false ending mark; the end only hits a process that runs our own program as us and is not this one, as Windows' ending window allows.
+### Memory, the disk room and the key guard (P15)
+The one running copy and the calendar are in `kx-platform-unix.md`, as macOS shares them.
 - **Information disclosure:** nothing secret is logged; the guard logs only its fault's kind. While the keyring is unlocked, any unsandboxed program of the same user can read the wrap key, as any of them can unwrap DPAPI data on Windows.
-- **Denial of service:** a copy that connects and stays silent or sends slowly costs `read_ms` once per connection. No Secret Service, no login collection, a locked one or one slower than `wait_ms` gives `Unavailable` for the run, never a prompt, so each sealed store keeps memory alone with its notice.
-- **Elevation:** three `unsafe` blocks, each with its `SAFETY` note: two in `calendar.rs` (`localtime_r` and reading the time it filled) and `malloc_trim` in `memory.rs`; every other system call goes through `rustix`'s safe calls.
+- **Denial of service:** no Secret Service, no login collection, a locked one or one slower than `wait_ms` gives `Unavailable` for the run, never a prompt, so each sealed store keeps memory alone with its notice.
+- **Elevation:** one `unsafe` block, with its `SAFETY` note: `malloc_trim` in `memory.rs`; every other system call goes through `rustix`'s safe calls.
 
 ### The session, Qt's platform, the window guard and the screens (X11, P15)
 - **Spoofing:** X11 lets any client of the display read every key press and the screen, and send fake input, so any X11 program on the same display can read what KeyXtend types there. Wayland apps are kept apart; X11 cannot be.
@@ -109,7 +105,6 @@ None.
 None.
 ### Accepted (with reason)
 - Every other port is absent, so only the core modules run; each real port gets its own row here with its hands-on check.
-- The runtime folder is per user, not per session, so a second graphical session of the same user reaches the first one's copy.
 - If the keyring locks between the guard's check and its new item, the service may show its own prompt, which `oo7` follows; the guard asks for none.
 - The keyring item's label is English in every language, as the keyring shows it to the user.
 - X11 has no input isolation, so typed keys are readable by any client of the display; it is the system's limit, not ours to close.
