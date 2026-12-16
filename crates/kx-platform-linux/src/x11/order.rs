@@ -16,6 +16,18 @@ pub(crate) struct Seen {
     pub top: bool,
 }
 
+/// Every top-level window, bottom to top: the `managed` ones as listed, then each of the `free` ones, which no window
+/// manager lists and X keeps over them, not listed yet.
+pub(crate) fn all(managed: Vec<u32>, free: &[u32]) -> Vec<u32> {
+    let mut all = managed;
+    for &w in free {
+        if !all.contains(&w) {
+            all.push(w);
+        }
+    }
+    all
+}
+
 /// Which of `seen` a guard run leaves alone: a spared one, the window that owns it, as its shadow, and the windows
 /// it owns, as its tip; as the Windows guard spares them.
 pub(crate) fn spared(seen: &[Seen]) -> Vec<bool> {

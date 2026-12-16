@@ -1,9 +1,12 @@
 # Each shortcut id with its steps, sent in order: a step names keys from `keynames.toml`, the last tapped and the others
-# held, on the desktops `on` names (all when absent). `call = "files"` asks the file manager over D-Bus instead.
+# held. `on` names its desktops (all when absent). `any` lists chords that ask the same: the first the layout types is sent.
+# `call` uses no keys: `files` asks the file manager over D-Bus, `monitor` starts the system monitor.
 #
 # The clipboard-history chord by the same names, the key last: KDE's Klipper opens on Meta+V. GNOME has none, and its
 # Super+V shows the notifications, so the keyboard leaves that chord alone there.
 history = { keys = ["win", "v"], on = ["kde"] }
+# How long joining the session bus, and each call on it, may take.
+bus_timeout_ms = 500
 shortcuts = [
     { id = "copy", steps = [["ctrl", "c"]] },
     { id = "paste", steps = [["ctrl", "v"]] },
@@ -21,17 +24,20 @@ shortcuts = [
     { id = "find", steps = [["ctrl", "f"]] },
     { id = "save", steps = [["ctrl", "s"]] },
     { id = "print", steps = [["ctrl", "p"]] },
-    # IBus's emoji picker on GNOME, the Emoji Selector on KDE.
-    { id = "emoji", steps = [["win", "period"]] },
+    # IBus's emoji picker on GNOME takes either chord, by its character in the layout in use; KDE's Emoji Selector the
+    # first. French types no bare ".", and Arabic neither, which X11 then lends a keycode (`any`).
+    { id = "emoji", any = [["win", "period"], ["win", "semicolon"]], on = ["gnome"] },
+    { id = "emoji", any = [["win", "period"]], on = ["kde", "other"] },
     # Both switch straight to the last app once Alt goes up.
     { id = "switch-app", steps = [["alt", "tab"]] },
     # KWin's Peek at Desktop; GNOME binds no key to it.
     { id = "show-desktop", steps = [["win", "d"]], on = ["kde"] },
-    { id = "file-explorer", steps = [], call = "files" },
+    { id = "file-explorer", call = "files" },
     # GNOME's and KDE's screen lock.
     { id = "lock-pc", steps = [["win", "l"]], on = ["gnome", "kde"] },
-    # Plasma 6's System Monitor; GNOME binds no key to one.
+    # Plasma 6's System Monitor; GNOME binds no key to one, so its program is started.
     { id = "task-manager", steps = [["win", "esc"]], on = ["kde"] },
+    { id = "task-manager", call = "monitor", on = ["gnome"] },
     { id = "close-window", steps = [["alt", "f4"]] },
     { id = "new-tab", steps = [["ctrl", "t"]] },
     { id = "close-tab", steps = [["ctrl", "w"]] },
@@ -57,12 +63,27 @@ shortcuts = [
 # The file manager's D-Bus interface (freedesktop.org's FileManager1, which Nautilus, Dolphin and others own): it shows
 # the home folder as a `file` URI, each byte outside the letters, digits and `keep` written as %XX.
 [files]
+home = "HOME"
+scheme = "file://"
+keep = "-._~/"
+[files.ask]
 bus = "org.freedesktop.FileManager1"
 path = "/org/freedesktop/FileManager1"
 interface = "org.freedesktop.FileManager1"
 method = "ShowFolders"
-home = "HOME"
-scheme = "file://"
-keep = "-._~/"
-# How long joining the session bus may take.
-timeout_ms = 500
+
+# GNOME's system monitors, the first installed one started: System Monitor, and Resources, which newer releases have. The
+# user's systemd starts it, as GNOME has it start apps, so we start no process; the unit takes a number at `{}` and is
+# forgotten once the program ends.
+[monitor]
+programs = ["/usr/bin/gnome-system-monitor", "/usr/bin/resources"]
+unit = "app-keyxtend-monitor@{}.service"
+mode = "fail"
+exec = "ExecStart"
+collect = "CollectMode"
+collected = "inactive-or-failed"
+[monitor.ask]
+bus = "org.freedesktop.systemd1"
+path = "/org/freedesktop/systemd1"
+interface = "org.freedesktop.systemd1.Manager"
+method = "StartTransientUnit"

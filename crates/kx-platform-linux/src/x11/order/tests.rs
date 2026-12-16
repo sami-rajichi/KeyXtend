@@ -12,6 +12,13 @@ fn win(id: u32, owner: Option<u32>) -> Seen {
 }
 
 #[test]
+fn windows_no_manager_lists_lie_over_the_listed_ones_and_none_counts_twice() {
+    assert_eq!(all(vec![1, 2], &[7, 2, 8]), [1, 2, 7, 8]);
+    assert_eq!(all(vec![1, 2], &[]), [1, 2]);
+    assert_eq!(all(Vec::new(), &[7]), [7]);
+}
+
+#[test]
 fn a_spared_window_its_shadow_and_its_tip_are_left_alone() {
     // Bottom to top: the keyboard's shadow and the keyboard, Settings' shadow, Settings and its tip.
     let (kb_shadow, kb, set_shadow, settings, tip) = (1, 2, 3, 4, 5);

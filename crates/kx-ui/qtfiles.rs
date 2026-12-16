@@ -8,6 +8,7 @@ pub const QML: &[&str] = &[
     "qml/KbWindow.qml",
     "qml/KbRes.qml",
     "qml/icons.js",
+    "qml/floats.js",
     "qml/Spots.qml",
     "qml/Rescale.qml",
     "qml/Placing.qml",

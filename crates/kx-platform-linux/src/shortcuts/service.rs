@@ -1,10 +1,11 @@
 //! The shortcuts service on Linux (P15): the table's keys pressed in the layout in use through the session's route, X11's
-//! `XTest` or Wayland's EIS keyboard, KDE's history chord, and the file manager's home folder over D-Bus on both. No id
-//! or key reaches a log.
+//! `XTest` or Wayland's EIS keyboard, KDE's history chord, and the calls the desktop does without keys. No id or key
+//! reaches a log.
 
-use super::{Call, Desk, Here, Plan, TABLE, Table, file_uri, is_history, plan};
+use super::calls::{Calls, able};
+use super::plan::{Here, Plan, is_history, plan};
+use super::{Desk, TABLE};
 use crate::Desktop;
-use crate::bus::Bus;
 use crate::inject::Route;
 use crate::keycodes::KEYCODES;
 use crate::layouts::xkb::Xkb;
@@ -13,14 +14,12 @@ use kx_module_api::ports::{
     InjectError, KeyName, Scan, ShortcutError, ShortcutId, ShortcutInfo, Shortcuts,
 };
 use std::sync::Arc;
-use std::time::Duration;
-use zbus::message::{Flags, Message};
 
 /// The shortcuts service: the compiled-in table for this desktop, sent to the app in front.
 pub struct LinuxShortcuts {
     desk: Desk,
     route: Arc<dyn Route>,
-    bus: Bus,
+    calls: Calls,
 }
 
 impl LinuxShortcuts {
@@ -41,30 +40,8 @@ impl LinuxShortcuts {
         Self {
             desk: desktop.into(),
             route,
-            bus: Bus::default(),
+            calls: Calls::default(),
         }
-    }
-
-    /// Has the desktop do `call`.
-    fn run(&self, t: &Table, call: Call) -> Result<(), ShortcutError> {
-        match call {
-            Call::Files => self.files(t).ok_or(ShortcutError::Failed),
-        }
-    }
-
-    /// Asks the file manager to show the home folder; it answers nothing, so a slow start never blocks the keyboard.
-    fn files(&self, t: &Table) -> Option<()> {
-        let f = &t.files;
-        let home = std::env::var_os(&f.home)?;
-        let uri = file_uri(f, home.as_encoded_bytes())?;
-        let bus = self.bus.get(Duration::from_millis(f.timeout_ms))?;
-        let ask = Message::method_call(f.path.as_str(), f.method.as_str())
-            .destination(f.bus.as_str())
-            .interface(f.interface.as_str())
-            .with_flags(Flags::NO_REPLY_EXPECTED)
-            .build(&(vec![uri], ""))
-            .ok()?;
-        zbus::block_on(bus.send(&ask)).ok()
     }
 }
 
@@ -72,7 +49,7 @@ impl Shortcuts for LinuxShortcuts {
     fn known(&self) -> Vec<ShortcutInfo> {
         TABLE
             .as_ref()
-            .map(|t| t.known(self.desk))
+            .map(|t| t.known(self.desk, |call| able(t, call)))
             .unwrap_or_default()
     }
 
@@ -85,13 +62,14 @@ impl Shortcuts for LinuxShortcuts {
             desk: self.desk,
             map: &map,
             layout: now.group,
+            spare: self.route.spare(),
         };
         match plan(t, here, id, &latched)? {
             Plan::Keys(ops) => self.route.send(&ops).map_err(|e| match e {
                 InjectError::Refused { sent, total } => ShortcutError::Refused { sent, total },
                 InjectError::Unmappable => ShortcutError::Failed,
             }),
-            Plan::Call(call) => self.run(t, call),
+            Plan::Call(call) => self.calls.run(t, call).ok_or(ShortcutError::Failed),
         }
     }
 
@@ -106,6 +84,7 @@ impl Shortcuts for LinuxShortcuts {
             desk: self.desk,
             map: &map,
             layout: now.group,
+            spare: None,
         };
         is_history(t, here, codes, held, key)
     }

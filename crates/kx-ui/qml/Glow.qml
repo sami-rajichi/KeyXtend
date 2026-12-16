@@ -1,6 +1,7 @@
 // A click-through window that draws another window's outer shadow; the window it owns stays just above it.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: glow
@@ -33,7 +34,7 @@ Window {
     readonly property int left: Math.floor(box.x - m)
     readonly property int top: Math.floor(box.y - m)
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Floats.free
     // Every shadow's one title, by which a capture's shields keep it out with the window it shadows.
     title: res ? res.tr("window.shadow") : ""
     color: "transparent"

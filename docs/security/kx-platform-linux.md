@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-13 (P15 foundation, from the code)
+- **Last review:** 2026-12-16 (P15, the GNOME fixes, from the code)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, one running copy, memory, calendar, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, and links and folders through the OpenURI portal (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -77,6 +77,7 @@
 - **Spoofing:** X11 lets any client of the display read every key press and the screen, and send fake input, so any X11 program on the same display can read what KeyXtend types there. Wayland apps are kept apart; X11 cannot be.
 - **Tampering:** any client can restack our windows or change their properties; the guard writes back what is missing and lifts them again, bounded by `LiftCap`.
 - **Information disclosure:** the guard reads other windows' ids, process ids, types and states, never their titles or contents; logs never hold typed text, a title or a window id.
+- **Tampering, unmanaged windows (ADR-0080):** X11 keeps them over every managed window, so one that stayed shown would cover a system dialog; each hides with its feature and a press outside the keyboard still reaches the app under it.
 - **Denial of service:** a client that keeps covering our windows costs at most `LiftCap`'s raises before a pause, and a full-screen window or a notice, which lie above our layer, is never fought; a missing window manager falls back to direct stacking and the whole monitor.
 - **Elevation:** no `unsafe` code; the app sets Qt's platform through kx-ui's one environment setter before it starts any other thread, and the guard's watch and pause threads (`kx-x11-guard`, `kx-x11-resume`) start later.
 
@@ -84,8 +85,8 @@
 - **Spoofing:** XTest lets any client of the display send fake keys, so the keys KeyXtend sends look like any other program's; X11 has no way to mark them as ours.
 - **Tampering:** a character outside the keymap borrows the highest empty keycode for one press, and a same-display client could change it in that time. Every plan ends by giving the keycode back, and a cut plan runs its undo, which lets go of held keys and gives the keycode back.
 - **Information disclosure:** any X11 client can read the keys we send and the borrowed keysym, as it can read the physical keyboard. The adapter never logs a key, a character, an id or the home path.
-- **Denial of service:** each D-Bus call waits `timeout_ms` at most, and the file manager's call asks for no answer, so a slow start never blocks the keyboard; a missing portal, KWin or file manager reads as nothing there.
-- **Elevation:** no `unsafe` code; xkbcommon's FFI sits inside the `xkbcommon` crate.
+- **Denial of service:** each D-Bus call waits its table's bound (`bus_timeout_ms` for shortcuts), and the file manager's call asks for no answer, so a slow start never blocks the keyboard; a missing portal, KWin or file manager reads as nothing there. Super tapped alone waits on a thread of its own for the click to end, `limit_ms` at most, then is dropped.
+- **Elevation:** no `unsafe` code; xkbcommon's FFI sits inside the `xkbcommon` crate. The system monitor is one of `shortcuts.toml`'s absolute paths, with no argument and no text of the user's, started by the user's own systemd, so it runs with the session's rights and environment and none of ours.
 
 ### Typing, layouts and shortcuts (Wayland, P15)
 - **Spoofing:** the system asks the user in its own dialog before any key goes out, and only the compositor sees our EIS keys, from a device of their own. The restore token lets a later start skip that dialog, so it is kept owner-only and never logged.
@@ -116,8 +117,7 @@ None.
 - On X11 the scroll layer, the page marks, the low layer and the shield refuse with `NOT_BUILT`, as those modules do not ship on Linux.
 - On Wayland the guard gives no focus back, as X11 cannot see which native window had it (ADR-0074).
 - XTest lets any X11 client inject input; KeyXtend's keys cannot be told from another program's (the system's limit).
-- On GNOME the language key locks the XKB group, as GNOME has no public call to pick an input source; GNOME's own indicator may not follow, and GNOME may set its own source again.
-- On GNOME's Wayland session the language key refuses: GNOME offers no app a way to pick an input source, and Xwayland's group lock reaches only X11 apps.
+- On GNOME the language key presses GNOME's own layout shortcut, as GNOME has no public call to pick an input source; a user who unset that shortcut keeps GNOME's indicator only.
 - On Wayland no app may name another client's window, so `target_app` and `front_window` are none; per-app settings do not match there, and a multi-part fill stops at its first Tab, as it cannot check the app stayed the same.
 - A folder reached through a link anywhere on its path (for example `/home` on Fedora Silverblue) is refused by Folder reveal, as on Windows (ADR-0046). Disks are told apart by their file system, so a FAT or exFAT data disk inside the PC is refused as a stick would be, and FUSE refuses `ntfs-3g` disks too; `openat2` needs Linux 5.6, and an older kernel finds the folder missing.
 - The tray needs a StatusNotifierWatcher; on plain GNOME without the AppIndicator extension there is none, and the item waits unseen until one starts.

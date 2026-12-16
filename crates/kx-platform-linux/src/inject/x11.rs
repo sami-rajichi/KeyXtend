@@ -1,7 +1,7 @@
 //! The X11 side of typing (P15): `XTest` presses and core keymap changes on the injector's own connection, the board read
 //! once per call, and the app and window in front by EWMH. Typed text never reaches a log.
 
-use super::{Op, Route, TABLE, none_sent, press_on, spare, type_on, undo};
+use super::{Op, Route, TABLE, alone, none_sent, press_on, spare, type_on, undo};
 use crate::keymap::{Keymap, Now};
 use crate::layouts::ports::Keyboard as _;
 use crate::layouts::xkb::Xkb;
@@ -35,7 +35,7 @@ type Sent<'a> = Result<VoidCookie<'a, RustConnection>, ConnectionError>;
 /// The injector on X11: `XTest`, with a spare keycode borrowed for a character outside the keymap.
 #[derive(Default)]
 pub struct X11Injector {
-    keyboard: Xkb,
+    keyboard: Arc<Xkb>,
 }
 
 impl X11Injector {
@@ -142,15 +142,15 @@ fn front(x: &X) -> Option<u32> {
 
 impl InputInjector for X11Injector {
     fn tap(&self, key: Scan) -> Result<(), InjectError> {
-        self.chord(&[], key)
+        alone::tap(&self.keyboard, || self.keyboard.x().ok(), key)
     }
 
     fn chord(&self, held: &[Scan], key: Scan) -> Result<(), InjectError> {
-        press_on(&self.keyboard, held, key)
+        press_on(&*self.keyboard, held, key)
     }
 
     fn text(&self, typed: &Redacted<String>, route: TextRoute) -> Result<(), InjectError> {
-        type_on(&self.keyboard, typed.expose(), route)
+        type_on(&*self.keyboard, typed.expose(), route)
     }
 
     fn target_app(&self) -> Option<String> {

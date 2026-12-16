@@ -10,6 +10,7 @@
     )
 )]
 
+mod alone;
 #[cfg(target_os = "linux")]
 mod eis;
 mod text;
@@ -42,6 +43,7 @@ pub(crate) static TABLE: LazyLock<Option<Table>> = LazyLock::new(|| toml::from_s
 pub(crate) struct Table {
     pub borrow: Borrow,
     pub proc: Proc,
+    pub alone: alone::Alone,
 }
 
 /// How long a borrowed keycode keeps its character.

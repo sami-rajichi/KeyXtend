@@ -1,5 +1,6 @@
 // Covers one screen while the keyboard moves or resizes, so the second click never reaches another app.
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: c
@@ -12,7 +13,7 @@ Window {
     // The second click.
     signal picked
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: c.name
     color: "transparent"
     visible: false

@@ -3,6 +3,7 @@
 // takes a click or the focus (ADR-0013) and keeps one size, as a resize stalls Qt's frames, so a read only moves it.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: over
@@ -50,7 +51,7 @@ Window {
     // with its shadow's room.
     readonly property rect frame: place(ring.busy ? ringBox() : null, at ? badgeBox() : null)
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Floats.free
     transientParent: null
     title: res.tr("window.pointer")
     color: "transparent"

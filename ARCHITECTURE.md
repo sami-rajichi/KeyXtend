@@ -125,10 +125,11 @@ crates/
   kx-platform-macos/    macOS adapter (P15): clock, Application Support folder, `ships.toml` with the core modules;
                          plain Rust, built on macOS only by the app
   kx-platform-linux/    Linux adapter (P15): clock, XDG data home, `ships.toml` with the core modules; the session
-                         and Qt's `xcb` pin, the X11 window guard and screens (ADR-0074); typing, shortcuts and
-                         layouts over one xkbcommon keymap, sent by XTest on X11 or the portal's EIS on Wayland
-                         (ADR-0075); the tray (StatusNotifierItem), look, links and folders over D-Bus portals; one
-                         running copy on a Unix socket, the key guard (Secret Service), memory, calendar, disk room
+                         and Qt's `xcb` pin, the X11 window guard and screens (ADR-0074), our no-focus windows unmanaged
+                         (ADR-0080); typing, shortcuts and layouts over one xkbcommon keymap, sent by XTest on X11
+                         or the portal's EIS on Wayland (ADR-0075); the tray (StatusNotifierItem), look, links and
+                         folders over D-Bus portals; one running copy on a Unix socket, the key guard (Secret
+                         Service), memory, calendar, disk room
   kx-platform-fake/     deterministic fake for tests (records injected input, fake clock, golden layout tables, a
                          layouts service, the UI ports and the speaker); `FakePointerHook` runs an engine on the test's
                          thread, and its `let_go` and `give_up` act as the real host does; `FakeScrollTarget` answers

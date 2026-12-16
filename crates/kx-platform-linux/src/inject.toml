@@ -9,3 +9,11 @@ settle_ms = 25
 # A process's program: `/proc/<id>/exe`, a link to the program's file.
 root = "/proc"
 exe = "exe"
+
+[alone]
+# Left and right Super by scan code: GNOME opens Activities and KDE its launcher on one tapped alone, but both ignore it
+# while a mouse button is down (Mutter `overlay-key`, KWin modifier-only shortcuts), so it waits for the click to end.
+keys = [0xE05B, 0xE05C]
+# How often the button is asked about, and how long a held click may last before the key is dropped, in milliseconds.
+poll_ms = 10
+limit_ms = 10000

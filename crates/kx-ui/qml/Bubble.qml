@@ -1,5 +1,6 @@
 // The minimised keyboard: a round button that brings it back (mock-up .kb-bubble); it never takes focus.
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: bub
@@ -19,7 +20,7 @@ Window {
     readonly property var px: lk.shape.extra.bubble_px
     readonly property string name: res.bar("bubble")
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: res.tr("window.bubble")
     color: "transparent"
     visible: false

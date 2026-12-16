@@ -10,19 +10,19 @@
 )]
 
 #[cfg(target_os = "linux")]
+mod calls;
+mod plan;
+#[cfg(target_os = "linux")]
 mod service;
 
 #[cfg(target_os = "linux")]
 pub use service::LinuxShortcuts;
 
 use crate::Desktop;
-use crate::inject::{Op, taps};
-use crate::keycodes::Keycodes;
-use crate::keymap::Keymap;
-use kx_module_api::ports::{KeyName, Scan, ShortcutError, ShortcutId, ShortcutInfo, Step};
+use kx_module_api::ports::{KeyName, ShortcutId, ShortcutInfo, Step};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write as _;
+use std::path::PathBuf;
 use std::sync::LazyLock;
 
 /// Each shortcut id with its steps, compiled in so it is never read from disk.
@@ -43,6 +43,11 @@ pub(crate) enum Desk {
     Other,
 }
 
+impl Desk {
+    /// Every desktop.
+    const ALL: [Self; 3] = [Self::Gnome, Self::Kde, Self::Other];
+}
+
 impl From<Desktop> for Desk {
     fn from(d: Desktop) -> Self {
         match d {
@@ -59,20 +64,41 @@ impl From<Desktop> for Desk {
 pub(crate) enum Call {
     /// Shows the home folder in the file manager.
     Files,
+    /// Starts the system monitor.
+    Monitor,
 }
 
-/// The file manager's D-Bus names and how the home folder's URI is written.
+/// A D-Bus method, by the names it is reached at.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct Files {
+pub(crate) struct Ask {
     pub bus: String,
     pub path: String,
     pub interface: String,
     pub method: String,
+}
+
+/// How the file manager is asked, and how the home folder's URI is written.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Files {
+    pub ask: Ask,
     pub home: String,
     pub scheme: String,
     pub keep: String,
-    pub timeout_ms: u64,
+}
+
+/// The programs that show what runs, the first installed one started, and how systemd is asked to.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Monitor {
+    pub programs: Vec<PathBuf>,
+    pub ask: Ask,
+    pub unit: String,
+    pub mode: String,
+    pub exec: String,
+    pub collect: String,
+    pub collected: String,
 }
 
 /// The clipboard-history chord, the key last, and the desktops that have it.
@@ -88,7 +114,11 @@ struct History {
 #[serde(deny_unknown_fields)]
 struct Entry {
     id: ShortcutId,
+    #[serde(default)]
     steps: Vec<Vec<KeyName>>,
+    /// Chords that ask the same of the desktop, which matches them by character; the first the layout types is sent.
+    #[serde(default)]
+    any: Vec<Vec<KeyName>>,
     call: Option<Call>,
     on: Option<Vec<Desk>>,
 }
@@ -108,7 +138,8 @@ impl Entry {
                 key: key.clone(),
             })
         };
-        let steps = self.steps.iter().filter_map(step).collect();
+        let shown = self.steps.iter().chain(self.any.first());
+        let steps = shown.filter_map(step).collect();
         ShortcutInfo {
             id: self.id.clone(),
             steps,
@@ -121,45 +152,58 @@ impl Entry {
 #[serde(deny_unknown_fields)]
 struct Raw {
     history: Option<History>,
+    bus_timeout_ms: u64,
     shortcuts: Vec<Entry>,
     files: Files,
+    monitor: Monitor,
 }
 
-/// The parsed tables: each shortcut in table order, the history chord, the file manager, and each key name's keysym.
+/// The parsed tables: each shortcut in table order, the history chord, the file manager, the system monitor, and each
+/// key name's keysym.
 #[derive(Debug)]
 pub(crate) struct Table {
     entries: Vec<Entry>,
     history: Option<History>,
+    pub bus_timeout_ms: u64,
     pub files: Files,
+    pub monitor: Monitor,
     syms: BTreeMap<KeyName, u32>,
 }
 
 impl Table {
-    /// Reads `shortcuts` against the key names `names`; `None` when either does not parse, an id is listed twice, a
-    /// step is empty, a key name has no keysym, or a shortcut has neither keys nor a call.
+    /// Reads `shortcuts` against the key names `names`; `None` when either does not parse, a desktop has an id
+    /// twice, a step is empty, a key name has no keysym, or a shortcut has neither keys nor a call.
     pub(crate) fn parse(shortcuts: &str, names: &str) -> Option<Self> {
         let syms: BTreeMap<KeyName, u32> = toml::from_str(names).ok()?;
         let raw: Raw = toml::from_str(shortcuts).ok()?;
-        let ids: BTreeSet<&ShortcutId> = raw.shortcuts.iter().map(|e| &e.id).collect();
+        let once = |desk: Desk| {
+            let mut ids = BTreeSet::new();
+            let mut on = raw.shortcuts.iter().filter(|e| e.on(desk));
+            on.all(|e| ids.insert(&e.id))
+        };
         let keyed =
             |keys: &Vec<KeyName>| !keys.is_empty() && keys.iter().all(|k| syms.contains_key(k));
-        let sound =
-            |e: &Entry| e.steps.iter().all(keyed) && (e.call.is_some() || !e.steps.is_empty());
+        let sound = |e: &Entry| {
+            let mut keys = e.steps.iter().chain(&e.any).peekable();
+            (e.call.is_some() || keys.peek().is_some()) && keys.all(keyed)
+        };
         let history = raw.history.as_ref().is_none_or(|h| keyed(&h.keys));
-        let ok = ids.len() == raw.shortcuts.len() && raw.shortcuts.iter().all(sound) && history;
+        let ok = Desk::ALL.into_iter().all(once) && raw.shortcuts.iter().all(sound) && history;
         ok.then_some(Self {
             entries: raw.shortcuts,
             history: raw.history,
+            bus_timeout_ms: raw.bus_timeout_ms,
             files: raw.files,
+            monitor: raw.monitor,
             syms,
         })
     }
 
-    /// Every shortcut `desk` has, with its steps, in table order.
-    pub(crate) fn known(&self, desk: Desk) -> Vec<ShortcutInfo> {
+    /// Every shortcut `desk` has, with its steps, in table order, but a call `able` says it cannot do here.
+    pub(crate) fn known(&self, desk: Desk, able: impl Fn(Call) -> bool) -> Vec<ShortcutInfo> {
         self.entries
             .iter()
-            .filter(|e| e.on(desk))
+            .filter(|e| e.on(desk) && e.call.is_none_or(&able))
             .map(Entry::info)
             .collect()
     }
@@ -175,96 +219,15 @@ impl Table {
         self.entries.iter().find(|e| e.id == *id && e.on(desk))
     }
 
+    /// Key name `name`'s keysym.
+    fn sym(&self, name: &KeyName) -> Option<u32> {
+        self.syms.get(name).copied()
+    }
+
     /// The keycode that types key name `name`'s keysym at `here`, else in another layout of its keymap.
-    fn code(&self, here: Here<'_>, name: &KeyName) -> Option<u8> {
-        here.map.shortcut_key(*self.syms.get(name)?, here.layout)
+    fn code(&self, here: plan::Here<'_>, name: &KeyName) -> Option<u8> {
+        here.map.shortcut_key(self.sym(name)?, here.layout)
     }
-}
-
-/// Where a shortcut's keys are read: the desktop, the server's keymap and the layout in use.
-#[derive(Copy, Clone)]
-pub(crate) struct Here<'a> {
-    pub desk: Desk,
-    pub map: &'a Keymap,
-    pub layout: u32,
-}
-
-/// What a send does: presses, or a desktop call.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Plan {
-    /// Every step's presses, in order, with the latched keys around each.
-    Keys(Vec<Op>),
-    /// The call.
-    Call(Call),
-}
-
-/// Plans `id` at `here` with the keycodes of the `latched` keys held around each step.
-///
-/// # Errors
-/// `Unknown` for an id the desktop lacks, `Refused` with nothing sent when a key has no keycode here.
-pub(crate) fn plan(
-    t: &Table,
-    here: Here<'_>,
-    id: &ShortcutId,
-    latched: &[u8],
-) -> Result<Plan, ShortcutError> {
-    let entry = t.find(here.desk, id).ok_or(ShortcutError::Unknown)?;
-    if let Some(call) = entry.call {
-        return Ok(Plan::Call(call));
-    }
-    let total = entry
-        .steps
-        .iter()
-        .map(|s| 2 * (s.len() + latched.len()))
-        .sum();
-    let mut ops = Vec::new();
-    for keys in &entry.steps {
-        let codes: Option<Vec<u8>> = keys.iter().map(|k| t.code(here, k)).collect();
-        let codes = codes.ok_or(ShortcutError::Refused { sent: 0, total })?;
-        let (&key, held) = codes.split_last().ok_or(ShortcutError::Unknown)?;
-        let mut all: Vec<u8> = Vec::new();
-        for &c in latched.iter().chain(held) {
-            if c != key && !all.contains(&c) {
-                all.push(c);
-            }
-        }
-        ops.extend(taps(&all, key));
-    }
-    Ok(Plan::Keys(ops))
-}
-
-/// True when `key` with exactly the `held` scans, in any order, is the desktop's history chord, read at `here`.
-pub(crate) fn is_history(
-    t: &Table,
-    here: Here<'_>,
-    codes: &Keycodes,
-    held: &[Scan],
-    key: Scan,
-) -> bool {
-    let names = t.history_keys(here.desk).unwrap_or_default();
-    let Some((last, mods)) = names.split_last() else {
-        return false;
-    };
-    let at = |n: &KeyName| t.code(here, n).and_then(|c| codes.scan(c)).map(Scan::code);
-    let want: BTreeSet<Option<u16>> = mods.iter().map(at).collect();
-    let have: BTreeSet<Option<u16>> = held.iter().map(|s| Some(s.code())).collect();
-    at(last) == Some(key.code()) && want == have
-}
-
-/// The `file` URI of the absolute folder `path`, each byte outside the letters, digits and `files.keep` as %XX.
-pub(crate) fn file_uri(files: &Files, path: &[u8]) -> Option<String> {
-    if !path.starts_with(b"/") {
-        return None;
-    }
-    let mut uri = files.scheme.clone();
-    for &b in path {
-        if b.is_ascii_alphanumeric() || files.keep.as_bytes().contains(&b) {
-            uri.push(char::from(b));
-        } else {
-            let _ = write!(uri, "%{b:02X}");
-        }
-    }
-    Some(uri)
 }
 
 #[cfg(test)]

@@ -164,6 +164,32 @@ impl X {
         Ok(self.reply(self.conn.query_tree(self.root))?.children)
     }
 
+    /// The shown top-level windows that no window manager manages, bottom to top, asked about all at once; one gone
+    /// meanwhile is left out.
+    ///
+    /// # Errors
+    /// `Refused` when the server will not list the windows.
+    pub(crate) fn free(&self) -> Result<Vec<Window>, UiError> {
+        let all = self.reply(self.conn.query_tree(self.root))?.children;
+        let ask = |&w: &Window| Some((w, self.conn.get_window_attributes(w).ok()?));
+        let asked: Vec<_> = all.iter().filter_map(ask).collect();
+        let free = asked.into_iter().filter_map(|(w, c)| {
+            let a = self.reply(Ok(c)).ok()?;
+            (a.override_redirect && a.map_state == MapState::VIEWABLE).then_some(w)
+        });
+        Ok(free.collect())
+    }
+
+    /// True when no window manager manages `win`, as X11 marks it (override-redirect).
+    ///
+    /// # Errors
+    /// `Refused` when the window is gone or the server will not say.
+    pub(crate) fn unmanaged(&self, win: Window) -> Result<bool, UiError> {
+        Ok(self
+            .reply(self.conn.get_window_attributes(win))?
+            .override_redirect)
+    }
+
     /// True when `win` is one of this process's windows: its `_NET_WM_PID` is ours on this machine, as EWMH asks.
     pub(crate) fn ours(&self, win: Window) -> bool {
         let pid = self.longs(win, self.atoms.pid);

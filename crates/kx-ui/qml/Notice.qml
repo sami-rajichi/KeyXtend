@@ -4,6 +4,7 @@
 // focus.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: note
@@ -54,7 +55,7 @@ Window {
         return shown.reduce((w, b, i) => (i > 0 ? w + gap : w) + b.width, 0);
     }
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: res.tr("window.notice")
     color: "transparent"
     visible: false

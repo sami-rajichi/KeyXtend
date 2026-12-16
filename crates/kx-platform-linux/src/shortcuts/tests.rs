@@ -1,10 +1,14 @@
 //! The Linux shortcut tables, each desktop's list, the plans over small keymaps, the history chord and the home URI.
 
+mod emoji;
+
+use super::plan::{Here, Plan, file_uri, is_history, plan};
 use super::*;
+use crate::inject::taps;
 use crate::keycodes::KEYCODES;
 use crate::keymap::tests::{Kind, bare, group, keymap, sym};
 use crate::keymap::{Group, Keymap, Sym};
-use kx_module_api::ports::{COPY_ID, COPY_TERM_ID, CUT_ID, PASTE_ID, PASTE_TERM_ID};
+use kx_module_api::ports::{COPY_ID, COPY_TERM_ID, CUT_ID, PASTE_ID, PASTE_TERM_ID, ShortcutError};
 
 /// The X11 keycodes of left Ctrl, left Shift, left Alt, Super, C, V and A.
 const CTRL: u8 = 37;
@@ -25,7 +29,7 @@ fn id(s: &str) -> ShortcutId {
 
 fn ids(desk: Desk) -> Vec<String> {
     table()
-        .known(desk)
+        .known(desk, |_| true)
         .into_iter()
         .map(|s| s.id.as_str().to_owned())
         .collect()
@@ -51,7 +55,12 @@ fn us_ara() -> Keymap {
 }
 
 fn here(desk: Desk, map: &Keymap, layout: u32) -> Here<'_> {
-    Here { desk, map, layout }
+    Here {
+        desk,
+        map,
+        layout,
+        spare: None,
+    }
 }
 
 #[test]
@@ -62,9 +71,15 @@ fn the_tables_parse_and_each_desktop_has_its_own_list() {
     assert!(
         !gnome.contains(&"show-desktop".to_owned()) && kde.contains(&"show-desktop".to_owned())
     );
-    assert!(
-        !gnome.contains(&"task-manager".to_owned()) && kde.contains(&"task-manager".to_owned())
-    );
+    for (desk, able, has) in [
+        (Desk::Gnome, true, true),
+        (Desk::Gnome, false, false),
+        (Desk::Kde, false, true),
+    ] {
+        let known = table().known(desk, |_| able);
+        let listed = known.iter().any(|s| s.id == id("task-manager"));
+        assert_eq!(listed, has, "{desk:?}, its program installed: {able}");
+    }
     assert!(!ids(Desk::Other).contains(&"lock-pc".to_owned()));
     for must in [COPY_ID, PASTE_ID, CUT_ID, COPY_TERM_ID, PASTE_TERM_ID] {
         assert!(gnome.contains(&must.to_owned()), "{must}");
@@ -74,8 +89,8 @@ fn the_tables_parse_and_each_desktop_has_its_own_list() {
 #[test]
 fn a_table_with_a_twice_listed_id_an_empty_step_or_an_unknown_name_is_refused() {
     let names = "ctrl = 0xffe3\nc = 0x63\n";
-    let files = "[files]\nbus = \"b\"\npath = \"/p\"\ninterface = \"i\"\nmethod = \"m\"\nhome = \"H\"\nscheme = \"s\"\nkeep = \"/\"\ntimeout_ms = 1\n";
-    let with = |list: &str| format!("shortcuts = [{list}]\n{files}");
+    let (_, calls) = SHORTCUTS.split_once("[files]").unwrap();
+    let with = |list: &str| format!("bus_timeout_ms = 1\nshortcuts = [{list}]\n[files]{calls}");
     assert!(
         Table::parse(
             &with("{ id = \"copy\", steps = [[\"ctrl\", \"c\"]] }"),
@@ -85,6 +100,11 @@ fn a_table_with_a_twice_listed_id_an_empty_step_or_an_unknown_name_is_refused() 
     );
     let twice = "{ id = \"copy\", steps = [[\"c\"]] }, { id = \"copy\", steps = [[\"c\"]] }";
     assert!(Table::parse(&with(twice), names).is_none());
+    let apart = "{ id = \"copy\", steps = [[\"c\"]], on = [\"kde\"] }, { id = \"copy\", any = [[\"c\"]], on = [\"gnome\"] }";
+    assert!(
+        Table::parse(&with(apart), names).is_some(),
+        "one id, two desktops"
+    );
     assert!(Table::parse(&with("{ id = \"copy\", steps = [[]] }"), names).is_none());
     assert!(
         Table::parse(&with("{ id = \"copy\", steps = [] }"), names).is_none(),
@@ -103,7 +123,7 @@ fn a_table_with_a_twice_listed_id_an_empty_step_or_an_unknown_name_is_refused() 
 fn the_file_manager_shortcut_is_a_call_with_no_keys_to_show() {
     let map = us_ara();
     let files = table()
-        .known(Desk::Gnome)
+        .known(Desk::Gnome, |_| true)
         .into_iter()
         .find(|s| s.id == id("file-explorer"))
         .unwrap();

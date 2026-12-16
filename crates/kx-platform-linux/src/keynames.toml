@@ -9,6 +9,7 @@ esc = 0xff1b # Escape
 del = 0xffff # Delete
 insert = 0xff63 # Insert
 period = 0x2e # period
+semicolon = 0x3b # semicolon
 numplus = 0xffab # KP_Add
 numminus = 0xffad # KP_Subtract
 a = 0x61

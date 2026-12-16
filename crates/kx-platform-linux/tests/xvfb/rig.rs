@@ -95,8 +95,19 @@ impl Display {
 
     /// As `window`, made on the machine named `machine`.
     pub fn window_on(&self, title: &str, pid: u32, machine: &[u8]) -> Window {
+        self.made(title, pid, machine, &CreateWindowAux::new())
+    }
+
+    /// As `window`, left alone by any window manager, as Qt makes our windows that float over apps (ADR-0080).
+    pub fn free_window(&self, title: &str, pid: u32) -> Window {
+        let free = CreateWindowAux::new().override_redirect(1);
+        self.made(title, pid, &host(), &free)
+    }
+
+    /// A shown window made with `aux`.
+    fn made(&self, title: &str, pid: u32, machine: &[u8], aux: &CreateWindowAux) -> Window {
         let win = self.conn.generate_id().unwrap();
-        let (aux, class) = (CreateWindowAux::new(), WindowClass::INPUT_OUTPUT);
+        let class = WindowClass::INPUT_OUTPUT;
         let made = self.conn.create_window(
             0,
             win,
@@ -108,7 +119,7 @@ impl Display {
             0,
             class,
             COPY_FROM_PARENT,
-            &aux,
+            aux,
         );
         made.unwrap().check().unwrap();
         let utf8 = self.atom("UTF8_STRING");

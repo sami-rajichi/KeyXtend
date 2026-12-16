@@ -2,6 +2,7 @@
 // made and, to move, fades out, moves while unseen and fades back in, as a resize stalls Qt's frames. It never takes a
 // click or the focus (ADR-0013), and no window owns it, so it can lie under the keyboard.
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: edge
@@ -20,7 +21,7 @@ Window {
     readonly property alias moving: swap.running
     readonly property var move: lk.motion.moves.outline
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Floats.free
     transientParent: null
     color: "transparent"
     visible: !hush

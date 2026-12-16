@@ -3,6 +3,7 @@
 // click on the icon, a press on our windows or a new front window.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: menu
@@ -31,7 +32,7 @@ Window {
     readonly property var sh: lk.shape.menu
     readonly property var p: lk.palette
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: res.tray("window.menu")
     color: "transparent"
     visible: false

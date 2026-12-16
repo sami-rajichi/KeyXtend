@@ -98,3 +98,29 @@ fn with_a_window_manager_the_guard_asks_it_as_a_pager_does() {
     d.drop_prop(check);
     d.gone(&[kb]);
 }
+
+#[test]
+#[ignore = "needs an X server: run under xvfb-run -a with --ignored"]
+fn a_window_no_manager_manages_is_found_and_raised_without_asking_one() {
+    let (d, _turn) = Display::open();
+    let (shadow, kb) = (
+        d.free_window("kx-shadow", me()),
+        d.free_window("kx-keyboard", me()),
+    );
+    let menu = d.free_window("another app's menu", other());
+    let settings = d.window("Settings", me());
+    let (check, list) = (
+        d.atom("_NET_SUPPORTING_WM_CHECK"),
+        d.atom("_NET_CLIENT_LIST_STACKING"),
+    );
+    d.put(d.root, check, AtomEnum::WINDOW, &[settings]);
+    d.put(d.root, list, AtomEnum::WINDOW, &[settings]);
+    d.hear(EventMask::SUBSTRUCTURE_REDIRECT);
+    assert_eq!(guard().guard_own(&["Settings"], None), Ok(2));
+    assert_eq!(d.messages(), [], "the window manager hears nothing of them");
+    let stack = d.stack();
+    assert_eq!(stack[stack.len() - 2..], [shadow, kb], "over {menu}");
+    d.drop_prop(list);
+    d.drop_prop(check);
+    d.gone(&[shadow, kb, menu, settings]);
+}

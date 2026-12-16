@@ -2,6 +2,7 @@
 // click-through shadow; it never takes focus (ADR-0013). Bound: delegates take data only from modelData and index.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: win
@@ -84,7 +85,7 @@ Window {
         { x: board.plate.w - overhang, y: board.plate.h - overhang, w: corner, h: corner }
     ] : []
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: res.tr("window.keyboard")
     visible: false
     color: "transparent"
