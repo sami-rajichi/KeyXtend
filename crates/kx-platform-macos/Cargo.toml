@@ -25,7 +25,7 @@ tracing.workspace = true
 block2.workspace = true
 dispatch2.workspace = true
 objc2.workspace = true
-objc2-app-kit = { workspace = true, features = ["std", "block2", "libc", "objc2-core-foundation", "objc2-core-graphics", "NSAppearance", "NSApplication", "NSBitmapImageRep", "NSButton", "NSCell", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSPanel", "NSResponder", "NSRunningApplication", "NSScreen", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace"] }
+objc2-app-kit = { workspace = true, features = ["std", "block2", "libc", "objc2-core-foundation", "objc2-core-graphics", "NSAccessibility", "NSAppearance", "NSApplication", "NSBitmapImageRep", "NSButton", "NSCell", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSPanel", "NSResponder", "NSRunningApplication", "NSScreen", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace"] }
 objc2-core-foundation = { workspace = true, features = ["std", "CFArray", "CFBase", "CFData", "CFDictionary", "CFNumber", "CFString", "CFCGTypes"] }
 objc2-core-graphics = { workspace = true, features = ["std", "CGDirectDisplay", "CGError", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGWindow", "CGWindowLevel", "bitflags", "libc"] }
 objc2-foundation = { workspace = true, features = ["std", "block2", "objc2-core-foundation", "NSArray", "NSBundle", "NSDictionary", "NSDistributedNotificationCenter", "NSGeometry", "NSLocale", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSString", "NSThread", "NSURL", "NSUserDefaults"] }
