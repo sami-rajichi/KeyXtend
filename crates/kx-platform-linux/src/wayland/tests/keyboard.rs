@@ -1,11 +1,14 @@
 //! The EIS keyboard as a route over the wire fake: it sends only while the compositor lets it, and a write the
-//! compositor does not take shuts the link and ends typing.
+//! compositor does not take shuts the link and ends typing; and the layout and Caps Lock a compositor never says.
 
 use super::FakeWire;
 use crate::inject::{Op, Route, none_sent, taps};
-use crate::keymap::tests::{Kind, MASKS, group, keymap, sym};
+use crate::keymap::tests::{Kind, MASKS, bare, group, keymap, sym};
+use crate::keymap::{self, Keymap, LOCK, Now};
+use crate::wayland::InFront;
 use crate::wayland::device::Held;
-use crate::wayland::keyboard::{Keyboard, Live};
+use crate::wayland::keyboard::{Keyboard, Light, Live};
+use crate::wayland::known::Known;
 use std::sync::Arc;
 
 /// The device the keyboard types through, and another the compositor names.
@@ -17,15 +20,25 @@ const SENT: [&str; 7] = [
     "start", "down 42", "down 30", "up 30", "up 42", "stop", "flush",
 ];
 
+/// Caps Lock (X11 66).
+const CAPS: u8 = 66;
+
 fn plan() -> Vec<Op> {
     taps(&[50], 38)
 }
 
-/// A keyboard on device `ONE`, paused as a new device is, over `wire`.
+/// A keyboard on device `ONE`, paused as a new device is, over `wire`, on a PC with no Caps Lock light.
 fn keyboard(wire: FakeWire) -> Keyboard<FakeWire> {
+    lit(wire, || None)
+}
+
+/// The same on a PC whose Caps Lock light is `light`.
+fn lit(wire: FakeWire, light: Light) -> Keyboard<FakeWire> {
     let a = group(Kind::Alpha, &[sym('a'), sym('A')]);
-    let held = Held::new(Arc::new(keymap(vec![(38, vec![a])])));
-    let board = Keyboard::default();
+    let caps = bare(keymap::TABLE.as_ref().unwrap().keys.caps);
+    let keys = vec![(38, vec![a]), (CAPS, vec![group(Kind::One, &[caps])])];
+    let held = Held::new(Arc::new(keymap(keys)));
+    let board = Keyboard::new(light);
     board.set(Live {
         id: ONE,
         held,
@@ -88,4 +101,58 @@ fn only_the_device_in_use_going_ends_typing_and_its_modifiers_show_caps_lock() {
     let board = keyboard(FakeWire::default());
     board.gone(&ONE);
     assert!(board.read().is_none());
+}
+
+#[test]
+fn caps_lock_the_compositor_never_says_is_the_light_s_until_it_says() {
+    let board = lit(FakeWire::default(), || Some(true));
+    assert!(board.caps_on());
+    board.update(&ONE, |h| h.modifiers(0, 0, 0, 0));
+    assert!(!board.caps_on(), "the compositor's word wins");
+    assert!(!lit(FakeWire::default(), || Some(false)).caps_on());
+}
+
+#[test]
+fn with_no_light_our_own_presses_tell_caps_lock() {
+    let board = keyboard(FakeWire::default());
+    let _ = board.send(&taps(&[], CAPS));
+    assert!(!board.caps_on(), "a refused press changed nothing");
+    board.update(&ONE, |h| h.resumed = true);
+    board.send(&taps(&[], CAPS)).unwrap();
+    assert!(board.caps_on());
+    board.send(&plan()).unwrap();
+    assert!(board.caps_on(), "another key leaves it");
+    board.send(&taps(&[], CAPS)).unwrap();
+    assert!(!board.caps_on());
+}
+
+/// The layout in front, known at this group or not at all.
+struct At(Option<u32>);
+
+impl InFront for At {
+    fn group_in(&self, _: &Keymap) -> Option<u32> {
+        self.0
+    }
+}
+
+#[test]
+fn the_layout_in_front_stands_in_until_the_compositor_says_one() {
+    let keyboard = Arc::new(lit(FakeWire::default(), || Some(true)));
+    let on = |at| Known {
+        keyboard: Arc::clone(&keyboard),
+        front: Arc::new(At(at)),
+    };
+    let now = |at| on(at).read().unwrap().1;
+    assert_eq!(
+        now(Some(2)),
+        Now {
+            group: 2,
+            mix: LOCK
+        }
+    );
+    assert_eq!(now(None).group, 0, "nothing knows it");
+    keyboard.update(&ONE, |h| h.modifiers(0, 0, 0, 1));
+    assert_eq!(now(Some(2)), Now { group: 1, mix: 0 });
+    keyboard.clear();
+    assert!(on(Some(2)).read().is_none());
 }

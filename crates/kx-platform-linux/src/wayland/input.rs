@@ -1,10 +1,14 @@
 //! The Wayland keyboard session's handle (P15, ADR-0075): its `kx-wayland` thread asks the portal at start, keeps the
-//! new restore token, then follows the EIS keyboard for the run; the injector, the shortcuts and the layouts share it.
+//! new restore token, then follows the EIS keyboard for the run; the injector and the shortcuts type through it in the
+//! layout its one layout source names.
 //! A refusal or a missing portal leaves typing off and is logged once; the last handle going ends the thread.
 
+use super::known::Known;
 use super::portal::{Granted, ask};
 use super::wait::unless_closed;
-use super::{EisKeyboard, Fault, TABLE, Table, eis, token};
+use super::{EisKeyboard, EisRoute, Fault, TABLE, Table, eis, token};
+use crate::Desktop;
+use crate::layouts::LinuxLayouts;
 use std::fmt;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
@@ -17,30 +21,40 @@ const THREAD: &str = "kx-wayland";
 /// The Wayland keyboard session, shared by every port that types or reads the layout in front.
 #[derive(Clone)]
 pub struct WaylandInput {
-    keyboard: Arc<EisKeyboard>,
+    layouts: Arc<LinuxLayouts>,
+    route: Arc<EisRoute>,
     /// Our end of a pair the thread watches: the last handle dropping it closes it, which ends the thread.
     _end: Option<Arc<UnixStream>>,
 }
 
 impl WaylandInput {
-    /// Starts asking for the keyboard on its own thread, with the restore token kept in data folder `data`; nothing
-    /// types until the portal and the compositor give a keyboard.
+    /// Starts asking for the keyboard on its own thread for `desktop`, with the restore token kept in data folder
+    /// `data`; nothing types until the portal and the compositor give a keyboard.
     #[must_use]
-    pub fn start(data: PathBuf) -> Self {
+    pub fn start(desktop: Desktop, data: PathBuf) -> Self {
         let keyboard = Arc::new(EisKeyboard::default());
         let end = spawn(data, &keyboard).map(Arc::new);
         if end.is_none() {
             tracing::warn!(fault = ?Fault::Other, "typing on Wayland is off");
         }
+        let layouts = Arc::new(LinuxLayouts::wayland(desktop, &keyboard));
+        let front = Arc::clone(&layouts) as _;
         Self {
-            keyboard,
+            layouts,
+            route: Arc::new(Known { keyboard, front }),
             _end: end,
         }
     }
 
-    /// The keyboard device the ports type through.
-    pub(crate) fn keyboard(&self) -> Arc<EisKeyboard> {
-        Arc::clone(&self.keyboard)
+    /// The layout source, whose own switches the typing follows at once.
+    #[must_use]
+    pub fn layouts(&self) -> Arc<LinuxLayouts> {
+        Arc::clone(&self.layouts)
+    }
+
+    /// The keyboard the ports type through, in the layout in front.
+    pub(crate) fn route(&self) -> Arc<EisRoute> {
+        Arc::clone(&self.route)
     }
 }
 

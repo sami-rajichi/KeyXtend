@@ -4,6 +4,12 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-17 00:50 — P15: windows land right on a Mac, and a live test there
+macOS places windows in points, so the keyboard, its pop-ups, outlines and overlay no longer multiply by the screen's scale there (`units.js`); Windows and Linux are unchanged. `tools/mac-live` starts the real keyboard beside a plain app on GitHub's Mac, clicks its keys in English, French and Arabic by the names a screen reader hears, and checks what arrived and that the app kept the focus.
+
+## 2026-12-17 00:30 — P15: typing on GNOME's and KDE's Wayland
+GNOME before 49 and KDE never say over EIS which layout is in use, so on Wayland each key was planned in the first layout: Arabic letters were refused, and a French shortcut pressed the wrong key. Letters and shortcuts now share one route that takes the layout from GNOME's own order or KWin's answer until the compositor says one. Caps Lock, never said either, is read from the keyboards' lights, or from our own presses where there is none.
+
 ## 2026-12-16 23:58 — P15: every screen fits in Apple's font
 Apple's UI font sets wider than Segoe UI, and 54 Quick tests failed on GitHub's Mac. Arabic on macOS now takes the bundled Plex font and key words print smaller there (ADR-0082). A clip's chip and a service's marks move beside the title when their line would not fit, and notes and hints take the lines their place holds before a word is cut, on every system.
 

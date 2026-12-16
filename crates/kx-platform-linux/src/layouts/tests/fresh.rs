@@ -66,3 +66,12 @@ fn a_read_that_cannot_start_is_tried_again_next_time() {
     assert_eq!(f.get(|| 3), 1);
     assert_eq!(ASKED.with(Cell::get), 2);
 }
+
+#[test]
+fn our_own_change_is_the_last_answer_at_once() {
+    let f = fresh(now);
+    f.set(1);
+    assert_eq!(f.get(|| 2), 1);
+    f.set(3);
+    assert_eq!(f.get(|| 4), 3);
+}

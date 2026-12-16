@@ -5,9 +5,8 @@ use super::super::ports::Front;
 use super::super::xkb::Xkb;
 use super::{LinuxLayouts, Parts};
 use crate::Desktop;
-use crate::inject::Route;
-use crate::keymap::{Keymap, Now};
-use crate::wayland::{EisKeyboard, WaylandInput};
+use crate::keymap::Keymap;
+use crate::wayland::EisKeyboard;
 use kx_platform::SteadyClock;
 use std::sync::Arc;
 
@@ -26,22 +25,21 @@ impl LinuxLayouts {
         Self::with(desktop, parts)
     }
 
-    /// The source for `desktop` on Wayland, the layout in front read from `input`'s keyboard and GNOME's binding
-    /// pressed on it.
-    #[must_use]
-    pub fn wayland(desktop: Desktop, input: &WaylandInput) -> Self {
+    /// The source for `desktop` on Wayland, GNOME's binding pressed on `keyboard`, which names the layout in front on a
+    /// desktop that will not.
+    pub(crate) fn wayland(desktop: Desktop, keyboard: &Arc<EisKeyboard>) -> Self {
         let mut source = Self::new(desktop);
-        let keyboard = input.keyboard();
-        source.parts.front = Some(Arc::clone(&keyboard) as _);
-        source.parts.keys = Some(keyboard);
+        source.parts.front = Some(Arc::clone(keyboard) as _);
+        source.parts.keys = Some(Arc::clone(keyboard) as _);
         source
     }
 }
 
 /// The EIS keyboard as the layouts read it.
 impl Front for EisKeyboard {
-    fn read(&self) -> Option<(Arc<Keymap>, Now)> {
-        Route::read(self)
+    fn read(&self) -> Option<(Arc<Keymap>, u32)> {
+        let seen = self.seen()?;
+        Some((seen.map, seen.group?))
     }
 
     fn caps_on(&self) -> bool {

@@ -1,12 +1,14 @@
 //! The keyboard device the EIS thread follows, shared with the senders (P15, ADR-0075): empty until the compositor gives
-//! a keyboard, and again once it goes or a write fails, which also shuts the link. Pure over its wire, so tested
-//! everywhere; keys go out on the sender's own thread, under this lock.
+//! a keyboard, and again once it goes or a write fails, which also shuts the link. Caps Lock comes from the compositor,
+//! else the keyboards' lights, else our own presses. Keys go out on the sender's own thread, under this lock.
 
 use super::device::{Held, Wire, emit, keys};
+use super::lights;
 use crate::inject::{Op, Route, none_sent};
 use crate::keycodes::KEYCODES;
-use crate::keymap::{Keymap, LOCK, Now};
+use crate::keymap::{self, Keymap, LOCK, Now};
 use kx_module_api::ports::InjectError;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 /// One keyboard device: the compositor's name for it, its state, and the wire its keys go on.
@@ -16,19 +18,43 @@ pub(super) struct Live<W: Wire> {
     pub wire: W,
 }
 
+/// Says whether Caps Lock's light is on; `None` without one.
+pub(super) type Light = fn() -> Option<bool>;
+
+/// What the keyboard knows now: its keymap, the group once the compositor said it, and the modifier mix.
+pub(crate) struct Seen {
+    pub map: Arc<Keymap>,
+    pub group: Option<u32>,
+    pub mix: u8,
+}
+
 /// The keyboard device, while the compositor gives one.
-pub(crate) struct Keyboard<W: Wire>(Mutex<Option<Live<W>>>);
+pub(crate) struct Keyboard<W: Wire> {
+    live: Mutex<Option<Live<W>>>,
+    light: Light,
+    /// Caps Lock as our own presses left it, for a PC with no such light.
+    caps: AtomicBool,
+}
 
 impl<W: Wire> Default for Keyboard<W> {
     fn default() -> Self {
-        Self(Mutex::new(None))
+        Self::new(lights::caps)
     }
 }
 
 impl<W: Wire> Keyboard<W> {
+    /// No device yet, Caps Lock read from `light` until the compositor says it.
+    pub(super) fn new(light: Light) -> Self {
+        Self {
+            live: Mutex::new(None),
+            light,
+            caps: AtomicBool::new(false),
+        }
+    }
+
     /// The device in use, locked; a lock a panic left behind still holds plain data, so it is taken as it is.
     fn kept(&self) -> MutexGuard<'_, Option<Live<W>>> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.live.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Types through `live` from now on.
@@ -56,26 +82,54 @@ impl<W: Wire> Keyboard<W> {
         }
     }
 
-    /// True while Caps Lock is on, by the compositor's modifiers.
+    /// True while Caps Lock is on.
     pub(crate) fn caps_on(&self) -> bool {
-        self.state().is_some_and(|(_, now)| now.mix & LOCK != 0)
+        self.seen().is_some_and(|s| s.mix & LOCK != 0)
     }
 
     /// The keymap and the state now, while there is a device.
-    fn state(&self) -> Option<(Arc<Keymap>, Now)> {
+    pub(crate) fn seen(&self) -> Option<Seen> {
         let kept = self.kept();
-        kept.as_ref()
-            .map(|l| (Arc::clone(&l.held.map), l.held.now()))
+        let held = &kept.as_ref()?.held;
+        let (map, said) = (Arc::clone(&held.map), held.said);
+        drop(kept);
+        let mix = said.map_or_else(|| self.unsaid(), |now| now.mix);
+        let group = said.map(|now| now.group);
+        Some(Seen { map, group, mix })
+    }
+
+    /// The modifier mix while the compositor says none: Caps Lock alone, by its light, else by our own presses.
+    fn unsaid(&self) -> u8 {
+        let on = (self.light)().unwrap_or_else(|| self.caps.load(Ordering::Relaxed));
+        if on { LOCK } else { 0 }
+    }
+
+    /// Turns our own note of Caps Lock over for each press of its key in `plan` on `map`.
+    fn note_caps(&self, plan: &[Op], map: &Keymap) {
+        let key = keymap::TABLE.as_ref().map(|t| t.keys.caps);
+        let key = key.and_then(|sym| map.base_key(sym, 0));
+        let pressed = |op: &&Op| key.is_some_and(|k| **op == Op::Down(k));
+        let odd = plan.iter().filter(pressed).count() % 2 == 1;
+        self.caps.fetch_xor(odd, Ordering::Relaxed);
     }
 }
 
-/// The compositor's keyboard as a route: its keymap and state, no keycode to borrow, and EIS.
+/// The compositor's keyboard as a route: its keymap and state, the first group until one is said, no keycode to borrow,
+/// and EIS.
 impl<W: Wire + Send> Route for Keyboard<W>
 where
     W::Id: Send,
 {
     fn read(&self) -> Option<(Arc<Keymap>, Now)> {
-        self.state()
+        let seen = self.seen()?;
+        let group = seen.group.unwrap_or_default();
+        Some((
+            seen.map,
+            Now {
+                group,
+                mix: seen.mix,
+            },
+        ))
     }
 
     fn spare(&self) -> Option<u8> {
@@ -89,6 +143,7 @@ where
         let mut kept = self.kept();
         let live = kept.as_mut().filter(|l| l.held.resumed).ok_or(refused)?;
         if emit(&keys, &mut live.wire) {
+            self.note_caps(plan, &live.held.map);
             return Ok(());
         }
         // Keys the compositor did not take may leave Ctrl or Shift down; the shut link lets them go.

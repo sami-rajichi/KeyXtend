@@ -63,16 +63,16 @@ impl Os for LinuxPlatform {
     }
 
     fn injector(&self) -> Arc<dyn InputInjector> {
-        match typing(self).0 {
-            Server::X11 => Arc::new(X11Injector::new()),
-            Server::Wayland => Arc::new(EisInjector::new(self.wayland())),
+        match typing(self) {
+            (Server::X11, _) => Arc::new(X11Injector::new()),
+            (Server::Wayland, desktop) => Arc::new(EisInjector::new(self.wayland(desktop))),
         }
     }
 
     fn layouts(&self) -> Arc<dyn LayoutSource> {
         match typing(self) {
             (Server::X11, desktop) => Arc::new(LinuxLayouts::new(desktop)),
-            (Server::Wayland, desktop) => Arc::new(LinuxLayouts::wayland(desktop, self.wayland())),
+            (Server::Wayland, desktop) => self.wayland(desktop).layouts(),
         }
     }
 
@@ -93,7 +93,7 @@ impl Os for LinuxPlatform {
         match typing(self) {
             (Server::X11, desktop) => Arc::new(LinuxShortcuts::new(desktop)),
             (Server::Wayland, desktop) => {
-                Arc::new(LinuxShortcuts::wayland(desktop, self.wayland()))
+                Arc::new(LinuxShortcuts::wayland(desktop, self.wayland(desktop)))
             }
         }
     }

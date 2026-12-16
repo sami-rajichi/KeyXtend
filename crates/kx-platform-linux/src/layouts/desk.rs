@@ -1,15 +1,17 @@
-//! The desktop's side of the layouts (P15): GNOME's input sources and their order through the XDG settings portal,
-//! each asked again off the caller's thread after the first answer, KDE's kxkbrc, and KDE's pick over D-Bus. Each call
-//! waits the table's time.
+//! The desktop's side of the layouts (P15): GNOME's input sources and their order through the XDG settings portal, KDE's
+//! kxkbrc, and `KWin`'s layout in front and pick over D-Bus. An answer is asked again off the caller's thread after the
+//! first one, and each call waits the table's time.
 
 use super::Table;
 use super::fresh::{Fresh, thread};
 use super::ports::Desk;
 use crate::bus::Bus;
+use serde::Serialize;
 use std::io::Read;
 use std::sync::Arc;
 use std::time::Duration;
-use zbus::{Connection, OwnedVariant};
+use zbus::zvariant::DynamicType;
+use zbus::{Connection, Message, OwnedVariant};
 
 /// GNOME's input sources as the portal said them, each a type and an id; `None` when it would not say.
 type Sources = Option<Vec<(String, String)>>;
@@ -19,6 +21,7 @@ pub(crate) struct BusDesk {
     bus: Arc<Bus>,
     sources: Fresh<Sources>,
     mru: Fresh<Sources>,
+    front: Fresh<Option<u32>>,
 }
 
 impl Default for BusDesk {
@@ -27,6 +30,7 @@ impl Default for BusDesk {
             bus: Arc::default(),
             sources: Fresh::new(thread),
             mru: Fresh::new(thread),
+            front: Fresh::new(thread),
         }
     }
 }
@@ -48,25 +52,45 @@ impl Desk for BusDesk {
         kxkbrc(t)
     }
 
+    /// `KWin`'s last answer, or our last pick; only the first call waits for it.
+    fn kde_front(&self, t: &'static Table) -> Option<u32> {
+        let bus = Arc::clone(&self.bus);
+        let ask = move || kwin(&bus, t, &t.kde.get, &())?.body().deserialize().ok();
+        self.front.get(ask)
+    }
+
     fn kde_pick(&self, t: &'static Table, index: u32) -> Option<bool> {
-        let k = &t.kde;
-        let bus = joined(&self.bus, t)?;
-        let args = (index,);
-        let ask = bus.call_method(
-            Some(k.bus.as_str()),
-            k.path.as_str(),
-            Some(k.interface.as_str()),
-            k.set.as_str(),
-            &args,
-        );
-        let reply = zbus::block_on(ask).ok()?;
-        reply.body().deserialize::<bool>().ok()
+        let reply = kwin(&self.bus, t, &t.kde.set, &(index,))?;
+        let picked: bool = reply.body().deserialize().ok()?;
+        if picked {
+            self.front.set(Some(index));
+        }
+        Some(picked)
     }
 }
 
 /// The session bus, its calls waiting at most the table's time; `None` without one.
 fn joined(bus: &Bus, table: &Table) -> Option<Connection> {
     bus.get(Duration::from_millis(table.limits.timeout_ms))
+}
+
+/// `KWin`'s answer to `method` of its layouts with `args`; `None` when it could not be asked.
+fn kwin(
+    bus: &Bus,
+    table: &Table,
+    method: &str,
+    args: &(impl Serialize + DynamicType),
+) -> Option<Message> {
+    let k = &table.kde;
+    let bus = joined(bus, table)?;
+    let ask = bus.call_method(
+        Some(k.bus.as_str()),
+        k.path.as_str(),
+        Some(k.interface.as_str()),
+        method,
+        args,
+    );
+    zbus::block_on(ask).ok()
 }
 
 /// A list of GNOME's input sources, its schema's `key`, through the settings portal.

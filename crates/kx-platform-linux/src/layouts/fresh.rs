@@ -35,6 +35,11 @@ impl<T: Clone + Send + 'static> Fresh<T> {
         }
     }
 
+    /// Takes `said` as the last answer, as after our own change.
+    pub(crate) fn set(&self, said: T) {
+        lock(&self.kept).said = Some(said);
+    }
+
     /// The last answer: `read` runs here the first time; later it runs through the spawner, one at a time, while the
     /// caller takes the answer before it.
     pub(crate) fn get(&self, read: impl FnOnce() -> T + Send + 'static) -> T {

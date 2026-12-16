@@ -16,6 +16,8 @@ mod eis;
 #[cfg(target_os = "linux")]
 mod input;
 mod keyboard;
+mod known;
+mod lights;
 #[cfg(target_os = "linux")]
 mod portal;
 mod token;
@@ -24,12 +26,18 @@ mod wait;
 
 #[cfg(target_os = "linux")]
 pub use input::WaylandInput;
+pub(crate) use known::InFront;
 
 /// The session's EIS keyboard, which every port that types shares.
 #[cfg(target_os = "linux")]
 pub(crate) type EisKeyboard = keyboard::Keyboard<eis::EisWire>;
 
+/// That keyboard in the layout in front.
+#[cfg(target_os = "linux")]
+pub(crate) type EisRoute = known::Known<eis::EisWire>;
+
 use serde::Deserialize;
+use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::time::Duration;
 
@@ -46,6 +54,7 @@ pub(crate) struct Table {
     pub portal: Portal,
     pub token: Token,
     pub eis: Eis,
+    pub lights: Lights,
 }
 
 /// The portal's version and each call's wait.
@@ -73,6 +82,17 @@ pub(crate) struct Eis {
     pub name: String,
     pub wait_ms: u64,
     pub max_keymap: usize,
+}
+
+/// The keyboards' lights as the kernel shows them: their folder, how a Caps Lock light's name ends, its level's file and
+/// the level that is off.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Lights {
+    pub root: PathBuf,
+    pub caps: String,
+    pub file: String,
+    pub off: String,
 }
 
 impl Portal {

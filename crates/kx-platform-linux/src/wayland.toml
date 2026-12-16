@@ -24,3 +24,11 @@ name = "KeyXtend"
 wait_ms = 2000
 # The most bytes of a keymap the compositor sends; xkeyboard-config's are under 100 KB.
 max_keymap = 1048576
+
+[lights]
+# The kernel's lights, readable by any user, each a folder such as input2::capslock whose level is 0 when off (Linux's
+# Documentation/leds/leds-class.rst).
+root = "/sys/class/leds"
+caps = "capslock"
+file = "brightness"
+off = "0"

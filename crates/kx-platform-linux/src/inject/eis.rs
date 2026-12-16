@@ -1,8 +1,8 @@
 //! The Wayland side of typing (P15, ADR-0075): the same press plans, sent as evdev codes on the portal's EIS keyboard in
-//! the compositor's own keymap. A character that keymap cannot type is refused, as no client may rebind a key.
+//! the compositor's own keymap and the layout in front. A character that keymap cannot type is refused, as no client may rebind a key.
 
 use super::{alone, press_on, type_on};
-use crate::wayland::{EisKeyboard, WaylandInput};
+use crate::wayland::{EisRoute, WaylandInput};
 use crate::x11::Link;
 use kx_module_api::Redacted;
 use kx_module_api::ports::{InjectError, InputInjector, Scan, TextRoute};
@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 /// The injector on Wayland: the session's EIS keyboard, which types nothing until the user allows it.
 pub struct EisInjector {
-    keyboard: Arc<EisKeyboard>,
+    route: Arc<EisRoute>,
     /// `XWayland`, which knows when the click on our window ends.
     pointer: Link,
 }
@@ -20,7 +20,7 @@ impl EisInjector {
     #[must_use]
     pub fn new(input: &WaylandInput) -> Self {
         Self {
-            keyboard: input.keyboard(),
+            route: input.route(),
             pointer: Link::default(),
         }
     }
@@ -28,15 +28,15 @@ impl EisInjector {
 
 impl InputInjector for EisInjector {
     fn tap(&self, key: Scan) -> Result<(), InjectError> {
-        alone::tap(&self.keyboard, || self.pointer.get().ok(), key)
+        alone::tap(&self.route, || self.pointer.get().ok(), key)
     }
 
     fn chord(&self, held: &[Scan], key: Scan) -> Result<(), InjectError> {
-        press_on(&*self.keyboard, held, key)
+        press_on(&*self.route, held, key)
     }
 
     fn text(&self, typed: &Redacted<String>, route: TextRoute) -> Result<(), InjectError> {
-        type_on(&*self.keyboard, typed.expose(), route)
+        type_on(&*self.route, typed.expose(), route)
     }
 
     /// Wayland names no other client's app, so the `key_apps` setting has none to match.

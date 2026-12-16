@@ -32,7 +32,7 @@ impl LinuxShortcuts {
     /// The service for `desktop`'s shortcuts on Wayland, pressed on `input`'s keyboard.
     #[must_use]
     pub fn wayland(desktop: Desktop, input: &WaylandInput) -> Self {
-        Self::on(desktop, input.keyboard())
+        Self::on(desktop, input.route())
     }
 
     /// The service over `route`.

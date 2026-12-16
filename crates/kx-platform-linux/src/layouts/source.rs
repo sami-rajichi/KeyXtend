@@ -11,6 +11,7 @@ use crate::Desktop;
 use crate::inject::Route;
 use crate::keycodes::KEYCODES;
 use crate::keymap::{self, Keymap, Rmlvo};
+use crate::wayland::InFront;
 use kx_module_api::ports::{KeyChars, LangFacts, LayoutId, LayoutSource, Scan, SwitchError};
 use kx_module_api::{Clock, Mono};
 use std::collections::BTreeMap;
@@ -86,13 +87,13 @@ impl LinuxLayouts {
     /// The listed layout the EIS keyboard's group types as, compared by keys, as Wayland names no layout.
     fn eis_front(&self, front: &dyn Front) -> Option<LayoutId> {
         let t = TABLE.as_ref()?;
-        let (map, now) = front.read()?;
+        let (map, group) = front.read()?;
         let names = self.listed(t).names();
         let same = |n: &Name| {
             self.keymap(n)
-                .is_some_and(|alone| map.types_like(now.group, &alone, 0))
+                .is_some_and(|alone| map.types_like(group, &alone, 0))
         };
-        in_front(&names, now.group, same).map(Name::id)
+        in_front(&names, group, same).map(Name::id)
     }
 
     /// The user's layouts, read again once the table's time has passed since the last read.
@@ -149,25 +150,6 @@ impl LinuxLayouts {
         Some(map)
     }
 
-    /// Asks `KWin` for `name` at its place in KDE's list; `None` when the list is not KDE's or `KWin` was not reached.
-    fn kde_pick(
-        &self,
-        t: &'static Table,
-        listed: &Listed,
-        name: &Name,
-    ) -> Option<Result<(), SwitchError>> {
-        let Listed::Kde(list) = listed else {
-            return None;
-        };
-        let at = list.iter().position(|n| n.as_ref() == Some(name))?;
-        let picked = self.parts.desk.kde_pick(t, u32::try_from(at).ok()?)?;
-        Some(if picked {
-            Ok(())
-        } else {
-            Err(SwitchError::Refused)
-        })
-    }
-
     /// The layout at the X server's group in its names; `None` on Wayland or without them.
     fn x11_front(&self, t: &Table) -> Option<Name> {
         if self.parts.front.is_some() {
@@ -197,6 +179,19 @@ impl LinuxLayouts {
     }
 }
 
+impl InFront for LinuxLayouts {
+    fn group_in(&self, map: &Keymap) -> Option<u32> {
+        let front = self.foreground()?;
+        let names = self.listed(TABLE.as_ref()?).names();
+        let at = names.iter().position(|n| n.id() == front)?;
+        let alone = self.keymap(names.get(at)?)?;
+        let same = |&group: &u32| map.types_like(group, &alone, 0);
+        // Its own place first, as two layouts may type alike.
+        let own = u32::try_from(at).ok().filter(|g| map.layouts().contains(g));
+        own.into_iter().chain(map.layouts()).find(same)
+    }
+}
+
 impl LayoutSource for LinuxLayouts {
     fn installed(&self) -> Vec<LayoutId> {
         let Some(t) = TABLE.as_ref() else {
@@ -205,17 +200,18 @@ impl LayoutSource for LinuxLayouts {
         self.listed(t).names().iter().map(Name::id).collect()
     }
 
-    /// On X11 the server's group, which GNOME locks at once; on GNOME's Wayland its order, as Mutter's EIS keyboard
-    /// sends no group; else the layout the EIS keyboard types as.
+    /// On X11 the server's group, which GNOME locks at once; on Wayland the desktop's own word, as GNOME before 49 and
+    /// KDE say no group over EIS; else the layout the EIS keyboard types as.
     fn foreground(&self) -> Option<LayoutId> {
-        let gnome = || {
-            let gnome = self.desktop == Desktop::Gnome;
-            gnome.then(|| self.gnome_front()).flatten()
-        };
         let t = TABLE.as_ref()?;
+        let own = || match self.desktop {
+            Desktop::Gnome => self.gnome_front(),
+            Desktop::Kde => self.kde_front(t),
+            Desktop::Other => None,
+        };
         match &self.parts.front {
-            Some(front) => gnome().or_else(|| self.eis_front(front.as_ref())),
-            None => self.x11_front(t).map(|n| n.id()).or_else(gnome),
+            Some(front) => own().or_else(|| self.eis_front(front.as_ref())),
+            None => self.x11_front(t).map(|n| n.id()).or_else(own),
         }
     }
 
@@ -275,5 +271,6 @@ impl LayoutSource for LinuxLayouts {
 }
 
 mod gnome;
+mod kde;
 #[cfg(target_os = "linux")]
 mod linux;

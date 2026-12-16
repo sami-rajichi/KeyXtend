@@ -2,7 +2,7 @@
 //! X11's group lock, our prediction for a quick second click, the group in front on X11, and a refusal for the rest.
 
 use super::super::gnome::{backward, board, forward, xkb};
-use super::{FakeDesk, FakeFront, FakeXkb, Front, LinuxLayouts, Rig, SERVER, TABLE, id, letter};
+use super::{FakeDesk, FakeXkb, Front, LinuxLayouts, Rig, SERVER, TABLE, id};
 use crate::Desktop;
 use crate::inject::{Op, Route};
 use crate::keymap::{Keymap, Now};
@@ -51,7 +51,7 @@ fn rig(sources: &[&str], mru: &[&str]) -> Rig {
 
 /// An EIS keyboard, as on Wayland.
 fn eis() -> Arc<dyn Front> {
-    Arc::new(FakeFront(Arc::new(letter('u'))))
+    super::eis('u')
 }
 
 impl Rig {

@@ -54,11 +54,13 @@ yes = "true"
 layouts = "LayoutList"
 variants = "VariantList"
 split = ","
-# KWin's layouts on D-Bus: setLayout(u index) answers true once it switched (kwin's keyboard_layout.h).
+# KWin's layouts on D-Bus: setLayout(u index) answers true once it switched, and getLayout() the index in front (kwin's
+# keyboard_layout.h).
 bus = "org.kde.keyboard"
 path = "/Layouts"
 interface = "org.kde.KeyboardLayouts"
 set = "setLayout"
+get = "getLayout"
 
 [config]
 # The user's config folder: XDG_CONFIG_HOME when it is absolute, else `.config` in HOME (XDG base directory spec).

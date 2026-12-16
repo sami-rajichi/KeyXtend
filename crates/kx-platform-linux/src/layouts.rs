@@ -106,6 +106,7 @@ pub(crate) struct Kde {
     pub path: String,
     pub interface: String,
     pub set: String,
+    pub get: String,
 }
 
 /// The user's config folder.

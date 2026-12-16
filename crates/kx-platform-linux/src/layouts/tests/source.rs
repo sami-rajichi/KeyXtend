@@ -6,7 +6,7 @@ use super::super::source::{LinuxLayouts, Parts};
 use super::super::{Name, TABLE, Table};
 use crate::Desktop;
 use crate::keymap::tests::{Kind, group, keymap, sym};
-use crate::keymap::{Keymap, Now, Rmlvo};
+use crate::keymap::{Keymap, Rmlvo};
 use kx_module_api::Mono;
 use kx_module_api::ports::{LayoutId, LayoutSource, SwitchError};
 use kx_platform_fake::FakeClock;
@@ -27,6 +27,7 @@ struct FakeDesk {
     gnome: Option<Vec<(String, String)>>,
     mru: Mutex<Option<Vec<(String, String)>>>,
     kxkbrc: Option<String>,
+    front: Option<u32>,
     pick: Option<bool>,
     reads: AtomicUsize,
     picked: Mutex<Vec<u32>>,
@@ -45,6 +46,10 @@ impl Desk for FakeDesk {
     fn kxkbrc(&self, _: &'static Table) -> Option<String> {
         self.reads.fetch_add(1, Ordering::SeqCst);
         self.kxkbrc.clone()
+    }
+
+    fn kde_front(&self, _: &'static Table) -> Option<u32> {
+        self.front
     }
 
     fn kde_pick(&self, _: &'static Table, index: u32) -> Option<bool> {
@@ -93,17 +98,22 @@ impl Keyboard for FakeXkb {
     }
 }
 
-/// An EIS keyboard typing as `map` in group 0, with Caps Lock on.
-struct FakeFront(Arc<Keymap>);
+/// An EIS keyboard typing as `map` in group 0, once said when it is there, with Caps Lock on.
+struct FakeFront(Option<Arc<Keymap>>);
 
 impl Front for FakeFront {
-    fn read(&self) -> Option<(Arc<Keymap>, Now)> {
-        Some((Arc::clone(&self.0), Now { group: 0, mix: 0 }))
+    fn read(&self) -> Option<(Arc<Keymap>, u32)> {
+        Some((self.0.clone()?, 0))
     }
 
     fn caps_on(&self) -> bool {
         true
     }
+}
+
+/// An EIS keyboard whose key 24 types `c`, as it says itself.
+fn eis(c: char) -> Arc<dyn Front> {
+    Arc::new(FakeFront(Some(Arc::new(letter(c)))))
 }
 
 /// A keymap whose key 24 types `c`.
@@ -204,7 +214,7 @@ fn kde_without_kwin_falls_through_to_x11s_group_lock() {
 
 #[test]
 fn wayland_refuses_a_pick_kwin_did_not_make() {
-    let front = || -> Option<Arc<dyn Front>> { Some(Arc::new(FakeFront(Arc::new(letter('u'))))) };
+    let front = || -> Option<Arc<dyn Front>> { Some(eis('u')) };
     let rig = kde(None);
     let refused = rig.source(Desktop::Kde, front()).request(id("fr"));
     assert_eq!(refused, Err(SwitchError::Refused));
@@ -260,11 +270,11 @@ fn the_layout_in_front_is_the_servers_group_or_the_one_eis_types_like() {
         rig.source(Desktop::Gnome, None).foreground(),
         Some(id("us"))
     );
-    let fr: Arc<dyn Front> = Arc::new(FakeFront(Arc::new(letter('f'))));
-    let wayland = kde(None).source(Desktop::Kde, Some(fr));
+    let wayland = kde(None).source(Desktop::Kde, Some(eis('f')));
     assert_eq!(wayland.foreground(), Some(id("fr")));
     assert!(wayland.caps_on(), "Caps Lock is the EIS keyboard's");
     assert!(!rig.source(Desktop::Gnome, None).caps_on());
 }
 
+mod known;
 mod switch;

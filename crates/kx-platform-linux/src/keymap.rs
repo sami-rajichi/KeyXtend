@@ -19,6 +19,7 @@ use kx_module_api::REDACTED_MARKER;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fmt;
+use std::ops::Range;
 use std::sync::LazyLock;
 
 /// The table's text.
@@ -42,7 +43,7 @@ pub(crate) const MIXES: usize = 8;
 pub(crate) struct Table {
     /// xkbcommon's names of the three modifiers.
     pub mods: Mods,
-    /// The keysyms of the keys that hold Shift and the third level.
+    /// The keysyms of the keys that hold Shift and the third level, and of Caps Lock.
     pub keys: ModKeys,
     /// The names compiled when X11 names none.
     pub defaults: Defaults,
@@ -59,12 +60,13 @@ pub(crate) struct Mods {
     pub level3: String,
 }
 
-/// The keysyms of the Shift and third-level keys; the typing presses the first one a keymap has.
+/// The keysyms of the Shift and third-level keys, the typing pressing the first one a keymap has, and Caps Lock's.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ModKeys {
     pub shift: Vec<u32>,
     pub level3: Vec<u32>,
+    pub caps: u32,
 }
 
 impl ModKeys {
@@ -224,11 +226,16 @@ impl Keymap {
         self.keys.keys().copied().find(base)
     }
 
+    /// The keymap's layouts, by number.
+    pub(crate) fn layouts(&self) -> Range<u32> {
+        let most = self.keys.values().map(|k| k.groups.len()).max();
+        0..u32::try_from(most.unwrap_or_default()).unwrap_or_default()
+    }
+
     /// The first key whose base level is keysym `sym` in `layout`, else in the keymap's other layouts in order, as apps
     /// read a shortcut's letter on a layout without it, such as Arabic.
     pub(crate) fn shortcut_key(&self, sym: u32, layout: u32) -> Option<u8> {
-        let most = self.keys.values().map(|k| k.groups.len()).max()?;
-        let others = (0..u32::try_from(most).ok()?).filter(|&l| l != layout);
+        let others = self.layouts().filter(|&l| l != layout);
         std::iter::once(layout)
             .chain(others)
             .find_map(|l| self.base_key(sym, l))

@@ -7,10 +7,11 @@ shift = "Shift"
 lock = "Lock"
 level3 = "Mod5"
 
-# The keysyms of the keys that hold Shift and the third level, as xkeyboard-config binds them (xkbcommon-keysyms.h).
+# The keysyms of the keys that hold Shift and the third level, and of Caps Lock, as xkeyboard-config binds them (xkbcommon-keysyms.h).
 [keys]
 shift = [0xffe1, 0xffe2] # Shift_L, Shift_R
 level3 = [0xfe03] # ISO_Level3_Shift
+caps = 0xffe5 # Caps_Lock
 
 # The names compiled when X11 names none: xkeyboard-config's own defaults.
 [defaults]

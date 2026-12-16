@@ -43,37 +43,27 @@ pub(crate) fn emit(keys: &[(u32, bool)], wire: &mut impl Wire) -> bool {
     wire.flush()
 }
 
-/// The keyboard device as EIS tells it: its keymap, the group and modifiers in effect, and whether it may send now.
+/// The keyboard device as EIS tells it: its keymap, the group and modifiers once said, and whether it may send now.
 pub(crate) struct Held {
     pub map: Arc<Keymap>,
-    group: u32,
-    mods: u32,
+    pub said: Option<Now>,
     pub resumed: bool,
 }
 
 impl Held {
-    /// A new device over `map`: paused, with no modifier and its first group until the compositor says otherwise.
+    /// A new device over `map`: paused, with nothing said yet.
     pub(crate) fn new(map: Arc<Keymap>) -> Self {
         Self {
             map,
-            group: 0,
-            mods: 0,
+            said: None,
             resumed: false,
         }
     }
 
     /// The modifier state and effective group the compositor sent.
     pub(crate) fn modifiers(&mut self, depressed: u32, latched: u32, locked: u32, group: u32) {
-        self.mods = depressed | latched | locked;
-        self.group = group;
-    }
-
-    /// The group and the modifier mix now.
-    pub(crate) fn now(&self) -> Now {
-        Now {
-            group: self.group,
-            mix: self.map.mix(self.mods),
-        }
+        let mix = self.map.mix(depressed | latched | locked);
+        self.said = Some(Now { group, mix });
     }
 }
 

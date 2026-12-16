@@ -5,7 +5,7 @@ use kx_module_api::Clock;
 use kx_platform::{AppDirs, DirsError, PlainPlatform, Platform};
 use std::sync::Arc;
 #[cfg(target_os = "linux")]
-use {crate::wayland::WaylandInput, std::sync::OnceLock};
+use {crate::Desktop, crate::wayland::WaylandInput, std::sync::OnceLock};
 
 /// The Linux `Platform`: the shared clock and folders, and the session once read.
 #[derive(Debug)]
@@ -57,12 +57,14 @@ impl LinuxPlatform {
         self.session
     }
 
-    /// Wayland's keyboard session, asked for at the first call with the restore token in the data folder (ADR-0075).
+    /// Wayland's keyboard session on `desktop`, asked for at the first call with the restore token in the data folder
+    /// (ADR-0075).
     #[cfg(target_os = "linux")]
     #[must_use]
-    pub fn wayland(&self) -> &WaylandInput {
+    pub fn wayland(&self, desktop: Desktop) -> &WaylandInput {
         let data = || self.base.dirs().data_dir().path().to_path_buf();
-        self.wayland.get_or_init(|| WaylandInput::start(data()))
+        self.wayland
+            .get_or_init(|| WaylandInput::start(desktop, data()))
     }
 }
 

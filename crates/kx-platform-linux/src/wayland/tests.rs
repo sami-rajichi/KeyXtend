@@ -2,6 +2,7 @@
 //! device's state; `keyboard` drives the keyboard as a route over the same fake.
 
 mod keyboard;
+mod lights;
 #[cfg(target_os = "linux")]
 mod linux;
 
@@ -145,27 +146,27 @@ fn a_wire_the_compositor_does_not_drain_in_time_says_so() {
 }
 
 #[test]
-fn a_device_starts_paused_in_its_first_group_and_follows_the_modifiers() {
+fn a_device_starts_paused_with_nothing_said_and_follows_the_modifiers() {
     let a = group(Kind::Alpha, &[sym('a'), sym('A')]);
     let mut held = Held::new(Arc::new(keymap(vec![(38, vec![a])])));
     assert!(!held.resumed);
-    assert_eq!(held.now(), Now { group: 0, mix: 0 });
+    assert_eq!(held.said, None);
     let [shift, level3, caps] = MASKS.map(u32::from);
     held.modifiers(shift, 0, caps, 1);
     assert_eq!(
-        held.now(),
-        Now {
+        held.said,
+        Some(Now {
             group: 1,
             mix: SHIFT | LOCK
-        }
+        })
     );
     held.modifiers(0, level3, 0, 0);
     assert_eq!(
-        held.now(),
-        Now {
+        held.said,
+        Some(Now {
             group: 0,
             mix: LEVEL3
-        },
+        }),
         "a latched AltGr"
     );
 }
