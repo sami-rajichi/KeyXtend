@@ -53,6 +53,10 @@ pub(crate) struct Table {
 /// Where Linux shows a process's program.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[cfg_attr(
+    not(target_os = "linux"),
+    allow(dead_code, reason = "Only Linux shows a process as files.")
+)]
 struct Proc {
     root: PathBuf,
     me: String,
