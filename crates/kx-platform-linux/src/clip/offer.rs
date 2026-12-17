@@ -5,6 +5,7 @@ use super::Table;
 use crate::uri;
 use kx_module_api::Zeroizing;
 use kx_module_api::ports::{ClipPart, ImageCodec};
+use kx_platform::clip::Write;
 use std::path::PathBuf;
 
 /// A line's end in a `text/uri-list` (RFC 2483).
@@ -14,17 +15,6 @@ const COMMENT: char = '#';
 
 /// One target and its bytes, wiped when dropped.
 pub(super) type Offered = (String, Zeroizing<Vec<u8>>);
-
-/// Which write sets the clipboard, so it carries that write's marks.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(super) enum Write {
-    /// `write`: the token and the hint that keeps it out of histories.
-    Hidden,
-    /// `write_lent`: those and our lent mark.
-    Lent,
-    /// `write_kept`: neither, so histories keep it.
-    Kept,
-}
 
 /// The marks of a `write` with this run's `token`, then every target of `parts`; `None` when no target can hold them.
 pub(super) fn offer(

@@ -1,9 +1,10 @@
 //! What our writes offer, and a file list's text.
 
-use super::super::offer::{Write, offer, paths};
+use super::super::offer::{offer, paths};
 use super::table;
 use kx_module_api::Redacted;
 use kx_module_api::ports::{ClipPart, ImageCodec};
+use kx_platform::clip::Write;
 use std::path::{Path, PathBuf};
 
 const TOKEN: &[u8] = b"0123456789abcdef";

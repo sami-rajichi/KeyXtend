@@ -2,12 +2,12 @@
 //! which lives as long as the writer, as X11 keeps no copy of its own.
 
 use super::link::{Loop, open, window};
-use super::offer::{Write, offer};
+use super::offer::offer;
 use super::serve::Copy;
 use super::{TABLE, Table};
 use crate::x11::lock;
 use kx_module_api::ports::{ClipError, ClipPart, ClipWait, ClipboardWriter};
-use kx_platform::clip::fresh;
+use kx_platform::clip::{Write, fresh};
 use std::sync::{Arc, LazyLock, Mutex};
 use x11rb::protocol::xproto::EventMask;
 

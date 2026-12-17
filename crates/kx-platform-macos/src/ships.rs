@@ -26,7 +26,15 @@ mod tests {
             .filter(|&&id| ships.offers(id))
             .map(|id| id.as_str())
             .collect();
-        let want = ["layouts", "keyboard", "power", "predict", "vault"];
+        let want = [
+            "layouts",
+            "keyboard",
+            "scroll",
+            "power",
+            "clipboard",
+            "predict",
+            "vault",
+        ];
         assert!(offered.iter().all(|id| want.contains(id)), "{offered:?}");
         assert_eq!(offered.len(), want.len());
     }

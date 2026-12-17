@@ -19,6 +19,8 @@ The macOS adapter (P15), over Apple's own frameworks through the `objc2` binding
 | `power::MacPower` | `PowerDialog` | macOS' own Shut Down dialog, asked of its login window by an Apple event (`power.toml`) and answered only by the user. |
 | `keyguard::MacKeyGuard` | `kx_crypto::KeyGuard` | One item of the login keychain holds the wrap key (ADR-0087, `keyguard.toml`); it never asks the user anything. |
 | `field::MacFieldWatch` | `FieldWatch` | The focused box and a few words before its caret, through the accessibility elements in `ax` (ADR-0088, `ax.toml`). |
+| `scroll::MacScroll` | `ScrollTarget` | The pointer goes to the window last pointed at, turns the wheel and comes back (ADR-0091, `scroll.toml`). |
+| `clip::{MacClipboard, MacClipboardWriter}` | `Clipboard`, `ClipboardWriter` | Copies heard through the pasteboard's change count, and written beside nspasteboard.org's marks (ADR-0090, `clip.toml`). |
 | `places::MacPlaces` | `Places` | Quick-fill's backup places: the home folder, the disks in `/Volumes`, and the cloud apps' folders, one per account (`places.toml`). |
 | `volumes::MacDiskRoom` | `kx_crypto::DiskRoom` | The free bytes and the mount point of a folder's disk. |
 | `open::{MacWebLink, MacReveal}` | `WebLink`, `Reveal` | Links in the user's browser and folders in Finder, through the workspace. |
@@ -32,5 +34,5 @@ Every other port answers through `kx_platform::absent`, which the app's `os/maco
 - **Tables and plans are pure.** Key codes, keymaps, typing plans, shortcuts and screen sums build and are tested on every system; only the files that call Apple's frameworks are macOS-only.
 - **AppKit and the input sources answer on the main thread alone.** `mainloop` runs a call there at once, or queues it and waits a bounded time.
 - **Points are the core's pixels.** Every screen counts as 100 %, as macOS places windows in points whatever the screen's scale.
-- **No app is asked from the main thread.** A focus notice only wakes `ax`'s listener, which looks from its own thread within the read limit.
+- **No app is asked from the main thread.** A focus notice only wakes `ax`'s listener, which looks from its own thread within the read limit; a copy is read on our own threads too, one at a time.
 - A module joins `ships.toml` once every port it needs is real, so the hands-on check can try it.

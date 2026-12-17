@@ -21,6 +21,7 @@ use kx_platform::ui::{
     Tray, WindowGuard,
 };
 use kx_platform_macos::MacPlatform;
+use kx_platform_macos::clip::{MacClipboard, MacClipboardWriter};
 use kx_platform_macos::field::MacFieldWatch;
 use kx_platform_macos::guard::MacGuard;
 use kx_platform_macos::inject::MacInjector;
@@ -31,6 +32,7 @@ use kx_platform_macos::open::{MacReveal, MacWebLink};
 use kx_platform_macos::places::{MacHost, MacPlaces};
 use kx_platform_macos::power::MacPower;
 use kx_platform_macos::screens::MacScreens;
+use kx_platform_macos::scroll::MacScroll;
 use kx_platform_macos::shortcuts::MacShortcuts;
 use kx_platform_macos::tray::MacTray;
 use kx_platform_macos::volumes::MacDiskRoom;
@@ -71,7 +73,7 @@ impl Os for MacPlatform {
     }
 
     fn scroll_target(&self) -> Arc<dyn ScrollTarget> {
-        Arc::new(absent::NoScroll)
+        Arc::new(MacScroll)
     }
 
     fn shortcuts(&self) -> Arc<dyn Shortcuts> {
@@ -91,11 +93,11 @@ impl Os for MacPlatform {
     }
 
     fn clipboard(&self) -> Arc<dyn Clipboard> {
-        Arc::new(absent::NoClipboard)
+        Arc::new(MacClipboard::new())
     }
 
     fn clipboard_writer(&self) -> Arc<dyn ClipboardWriter> {
-        Arc::new(absent::NoClipboardWriter)
+        Arc::new(MacClipboardWriter::new())
     }
 
     fn pictures(&self) -> Arc<dyn Pictures> {

@@ -5,11 +5,12 @@ use std::cell::RefCell;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use kx_module_api::Redacted;
 use kx_module_api::ports::FileFact;
 use kx_test_support::paths::native;
 use kx_test_support::tempdir::TempDir;
 
-use super::{Found, facts_by, seen, told};
+use super::{Found, facts_by, facts_near, seen, told};
 
 /// `windows` paths in this system's form (ADR-0062).
 fn natives(windows: &[&str]) -> Vec<String> {
@@ -90,6 +91,17 @@ fn a_link_reads_unchecked_a_file_its_size_and_a_missing_path_gone() {
         told(Err(ErrorKind::PermissionDenied.into())),
         FileFact::Size(0)
     );
+}
+
+#[test]
+fn a_path_on_a_disk_that_is_away_stays_unchecked_and_the_order_holds() {
+    let dir = TempDir::new("clip-near").unwrap();
+    let root = dir.path().ancestors().last().unwrap().to_path_buf();
+    let far = dir.path().join("a.txt");
+    let paths = Redacted::new(vec![far.clone(), root.clone(), far.clone(), root]);
+    let facts = facts_near(&paths, |p| p == far);
+    let (off, here) = (FileFact::Unchecked, FileFact::Size(0));
+    assert_eq!(facts, [off, here, off, here]);
 }
 
 #[test]

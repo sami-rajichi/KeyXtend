@@ -1,10 +1,10 @@
 //! What the watch, the reads and the writer share on X11: the table's atoms, hidden windows, the selection's owner, and
 //! a thread on one connection that ends when its handle drops.
 
-use super::targets::Formats;
 use super::{TABLE, Table};
 use crate::x11::X;
 use kx_module_api::ports::{ClipError, ClipRun};
+use kx_platform::clip::Formats;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
@@ -46,7 +46,7 @@ impl Ids {
             hint: atom(&t.marks.hint)?,
             own: atom(&t.marks.own)?,
             lent: atom(&t.marks.lent)?,
-            formats: Formats::of(t, atom)?,
+            formats: t.targets.formats(atom)?,
         })
     }
 }

@@ -79,6 +79,20 @@ pad.isAutomaticSpellingCorrectionEnabled = false
 pad.isContinuousSpellCheckingEnabled = false
 pad.autoresizingMask = [.width, .height]
 window.contentView!.addSubview(pad)
+// Beside it a long page, whose place is noted each time it scrolls.
+let page = NSWindow(contentRect: NSRect(x: 720, y: 420, width: 300, height: 260), styleMask: [.titled],
+                    backing: .buffered, defer: false)
+page.title = "kx-page"
+let roll = NSTextView.scrollableTextView()
+roll.frame = page.contentView!.bounds
+(roll.documentView as! NSTextView).string = (1...400).map { "Line \($0)" }.joined(separator: "\n")
+page.contentView!.addSubview(roll)
+roll.contentView.postsBoundsChangedNotifications = true
+let scrolled = NSView.boundsDidChangeNotification
+NotificationCenter.default.addObserver(forName: scrolled, object: roll.contentView, queue: nil) { _ in
+    note("scroll \(Int(roll.contentView.bounds.minY))")
+}
+page.orderFront(nil)
 window.makeKeyAndOrderFront(nil)
 window.makeFirstResponder(pad)
 app.activate(ignoringOtherApps: true)

@@ -3,6 +3,7 @@
 //! `NSPanel`; Settings is a plain window, so it is left alone.
 
 use crate::front;
+use crate::scroll::path;
 use kx_module_api::ports::Rect;
 use kx_platform::ui::{FocusToken, UiError, Watched, WindowGuard};
 use objc2::rc::Retained;
@@ -61,6 +62,12 @@ fn shown(title: &str) -> Result<Vec<Retained<NSWindow>>, UiError> {
         return Err(UiError::NoWindow);
     }
     Ok(ours)
+}
+
+/// The window server's numbers of our shown windows titled `title`.
+fn numbers(title: &str) -> Result<impl Iterator<Item = u32>, UiError> {
+    let ours = shown(title)?.into_iter();
+    Ok(ours.filter_map(|w| u32::try_from(w.windowNumber()).ok()))
 }
 
 /// Guards `window` when it is one of our panels; false for a plain window.
@@ -135,12 +142,15 @@ impl WindowGuard for MacGuard {
         Ok(())
     }
 
-    /// The scroll pad, which reads the kept point, does not ship on macOS yet.
+    /// The pointer's last place over any other app is kept, as macOS tells each move there while we ask.
     fn watch_entries(&self, title: &str) -> Result<Watched, UiError> {
-        shown(title).map(|_| Watched::Held)
+        numbers(title)?.for_each(path::watch);
+        Ok(Watched::Held)
     }
 
-    fn unwatch_entries(&self, _: &str) {}
+    fn unwatch_entries(&self, _: &str) {
+        path::unwatch();
+    }
 
     fn lay_under(&self, title: &str, under: &str) -> Result<(), UiError> {
         let over = shown(under)?.first().map_or(0, |w| w.windowNumber());
@@ -159,7 +169,8 @@ impl WindowGuard for MacGuard {
     }
 
     fn mark_pages(&self, title: &str) -> Result<(), UiError> {
-        shown(title).map(drop)
+        numbers(title)?.for_each(path::mark);
+        Ok(())
     }
 
     /// Since macOS 15 other apps' captures may still see the window; our own leave it out by its sharing type.

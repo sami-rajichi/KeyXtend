@@ -2,12 +2,16 @@
 //! our own hidden copies are told from marked ones, and what is at copied paths.
 
 mod facts;
+mod formats;
 mod gather;
 mod token;
+mod told;
 
-pub use facts::facts;
+pub use facts::{facts, facts_near};
+pub use formats::{Formats, Names};
 pub use gather::{Found, gather};
 pub use token::fresh;
+pub use told::{Write, capped, most_bytes, text, told};
 
 use kx_module_api::ports::ImageCodec;
 

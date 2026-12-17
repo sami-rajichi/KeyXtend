@@ -4,7 +4,7 @@
 
 use super::last::Last;
 use super::link::{Ids, Loop, Stop, open, owner, window};
-use super::read::{Reader, text};
+use super::read::Reader;
 use super::writer::token;
 use super::{Table, app};
 use crate::mounts::Mounts;
@@ -14,7 +14,7 @@ use kx_module_api::ports::{
     ClipConfig, ClipError, ClipNote, ClipRun, ClipWait, Clipboard, FileFact,
 };
 use kx_module_api::{Redacted, Secret, Zeroizing};
-use kx_platform::clip::{Found, Kept, facts, gather, kept};
+use kx_platform::clip::{Kept, capped, facts_near, gather, kept, most_bytes, told};
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -30,8 +30,6 @@ use x11rb::protocol::xproto::{EventMask, Window};
 const THREAD: &str = "kx-clip-watch";
 /// The XFIXES version that tells selection changes.
 const XFIXES: (u32, u32) = (1, 0);
-/// The most bytes one character takes in UTF-8.
-const PER_CHAR: u64 = 4;
 
 /// Where a watch tells its notes.
 type Tell = Box<dyn Fn(ClipNote) + Send>;
@@ -85,22 +83,7 @@ impl Clipboard for LinuxClipboard {
     fn files(&self, paths: &Redacted<Vec<PathBuf>>) -> Vec<FileFact> {
         // Without the list nothing says which paths are safe to touch, so none is.
         let mounts = Mounts::now();
-        let away = |p: &PathBuf| mounts.as_ref().is_none_or(|m| m.away(p));
-        let near: Vec<PathBuf> = paths
-            .expose()
-            .iter()
-            .filter(|p| !away(p))
-            .cloned()
-            .collect();
-        let mut looked = facts(&Redacted::new(near)).into_iter();
-        let fact = |p: &PathBuf| {
-            if away(p) {
-                FileFact::Unchecked
-            } else {
-                looked.next().unwrap_or(FileFact::Unchecked)
-            }
-        };
-        paths.expose().iter().map(fact).collect()
+        facts_near(paths, |p| mounts.as_ref().is_none_or(|m| m.away(p)))
     }
 
     fn text(&self, _: ClipWait, max_chars: usize) -> Result<Option<Secret>, ClipError> {
@@ -119,7 +102,7 @@ fn read_text(max_chars: usize, unmarked: bool) -> Result<Option<Secret>, ClipErr
         return Ok(None);
     }
     let later = RefCell::default();
-    let cap = u64::try_from(max_chars).map_or(u64::MAX, |n| n.saturating_mul(PER_CHAR));
+    let cap = most_bytes(max_chars);
     let reader = Reader::new(&x, &ids, t, &later, cap)?;
     let held = reader.targets().ok_or(ClipError::Busy)?;
     let private = || {
@@ -141,13 +124,7 @@ fn read_text(max_chars: usize, unmarked: bool) -> Result<Option<Secret>, ClipErr
         return Err(ClipError::TooLong);
     }
     let bytes = Zeroizing::new(taken.ok_or(ClipError::Io)?);
-    let Some(text) = text(&bytes).map(Zeroizing::new) else {
-        return Ok(None);
-    };
-    if text.chars().count() > max_chars {
-        return Err(ClipError::TooLong);
-    }
-    Ok(Some(Redacted::new(text)))
+    capped(&bytes, max_chars)
 }
 
 /// A running watch's thread.
@@ -229,12 +206,6 @@ impl Watch {
         }
         let wants = self.ids.formats.pick(&held);
         let found = gather(&wants, cap, |id| r.size(id), |want| r.part(want));
-        match (found, r.over()) {
-            (Err(bytes), _) | (Ok(_), Some(bytes)) => ClipNote::TooBig { app: app(), bytes },
-            (Ok(Found { parts, blanked }), None) if parts.is_empty() && blanked => {
-                ClipNote::Cleared { app: app() }
-            }
-            (Ok(Found { parts, .. }), None) => ClipNote::Copied { parts, app: app() },
-        }
+        told(r.over().map_or(found, Err), app())
     }
 }

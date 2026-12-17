@@ -20,7 +20,6 @@ mod read;
 mod send;
 #[cfg(target_os = "linux")]
 mod serve;
-mod targets;
 #[cfg(target_os = "linux")]
 mod watch;
 #[cfg(target_os = "linux")]
@@ -31,6 +30,7 @@ pub use watch::LinuxClipboard;
 #[cfg(target_os = "linux")]
 pub use writer::LinuxClipboardWriter;
 
+use kx_platform::clip::{Formats, Names};
 use serde::Deserialize;
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -101,6 +101,20 @@ struct Limits {
 #[serde(deny_unknown_fields)]
 struct App {
     name_chars: usize,
+}
+
+impl Targets {
+    /// What a copy is read from, each target by its `atom`; `None` when one has none.
+    fn formats(&self, atom: impl Fn(&str) -> Option<u32>) -> Option<Formats> {
+        let names = Names {
+            files: &self.files,
+            html: &self.html,
+            rtf: &self.rtf,
+            text: &self.text,
+            png: &self.png,
+        };
+        Formats::of(&names, atom)
+    }
 }
 
 impl Limits {

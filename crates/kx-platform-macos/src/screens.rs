@@ -17,7 +17,7 @@ struct Frame {
 }
 
 /// A coordinate in whole points.
-fn whole(v: f64) -> i32 {
+pub(crate) fn whole(v: f64) -> i32 {
     #[allow(
         clippy::cast_possible_truncation,
         reason = "`as` saturates, and gives 0 for NaN."

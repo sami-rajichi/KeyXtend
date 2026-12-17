@@ -14,6 +14,7 @@
 mod ax;
 #[cfg(target_os = "macos")]
 mod caps;
+pub mod clip;
 mod dirs;
 #[cfg(target_os = "macos")]
 pub mod field;
@@ -35,12 +36,15 @@ pub mod open;
 pub mod places;
 pub mod power;
 pub mod screens;
+pub mod scroll;
 mod ships;
 pub mod shortcuts;
 #[cfg(target_os = "macos")]
 pub mod tray;
 #[cfg(target_os = "macos")]
 pub mod volumes;
+#[cfg(target_os = "macos")]
+mod windows;
 
 pub use dirs::open;
 pub use ships::ships;

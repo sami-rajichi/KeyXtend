@@ -2,12 +2,16 @@
 //! and whether another machine serves it.
 
 use kx_crypto::DiskRoom;
-use rustix::fs::{StatFs, fstatfs, statfs};
+use rustix::fs::{StatFs, statfs};
 use std::ffi::{OsStr, c_int};
 use std::io;
-use std::os::fd::AsFd;
+use std::mem::MaybeUninit;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
+use std::ptr::null_mut;
+
+/// Room for disks that come between two asks.
+const SPARE: usize = 8;
 
 /// The disk that holds a folder, as `statfs` tells it. It has no `Debug`, as a folder may name the user.
 pub(crate) struct Volume(StatFs);
@@ -16,11 +20,6 @@ impl Volume {
     /// The disk that holds `path`.
     pub(crate) fn of(path: &Path) -> io::Result<Self> {
         Ok(Self(statfs(path)?))
-    }
-
-    /// The disk that holds the open `file`.
-    pub(crate) fn held(file: impl AsFd) -> io::Result<Self> {
-        Ok(Self(fstatfs(file)?))
     }
 
     /// Whether mount flag `flag` is set.
@@ -56,6 +55,46 @@ impl Volume {
     }
 }
 
+/// Every disk in use, from the system's own list, which touches none of them, so a lost network disk cannot hold us.
+pub(crate) struct Disks(Vec<Volume>);
+
+impl Disks {
+    /// The disks now; `None` when the system does not list them.
+    pub(crate) fn now() -> Option<Self> {
+        let room = list(&mut [])?.checked_add(SPARE)?;
+        let mut all = Vec::with_capacity(room);
+        let got = list(all.spare_capacity_mut())?;
+        #[allow(unsafe_code, reason = "The system filled the first `got` records.")]
+        // SAFETY: `list` gives no more than the room it had, and the system wrote each record whole.
+        unsafe {
+            all.set_len(got);
+        }
+        Some(Self(all.into_iter().map(Volume).collect()))
+    }
+
+    /// Whether another machine serves the disk that holds absolute path `path`; one on no known disk counts as away.
+    pub(crate) fn away(&self, path: &Path) -> bool {
+        let over = self.0.iter().filter(|d| path.starts_with(d.point()));
+        let nearest = over.max_by_key(|d| d.point().as_os_str().len());
+        nearest.is_none_or(Volume::away)
+    }
+}
+
+/// Lists the disks into `room`, as many as fit, and gives how many; without room, how many there are.
+fn list(room: &mut [MaybeUninit<StatFs>]) -> Option<usize> {
+    let bytes = c_int::try_from(size_of_val(room)).ok()?;
+    let into = if room.is_empty() {
+        null_mut()
+    } else {
+        room.as_mut_ptr().cast()
+    };
+    #[allow(unsafe_code, reason = "The list has no safe call.")]
+    // SAFETY: `into` is null, or room for `bytes` bytes of records of the system's own shape.
+    let got = unsafe { libc::getfsstat(into, bytes, libc::MNT_NOWAIT) };
+    let got = usize::try_from(got).ok()?;
+    (room.is_empty() || got <= room.len()).then_some(got)
+}
+
 /// The macOS disk room: the bytes an ordinary user may use, and the mount point that holds a folder.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct MacDiskRoom;
@@ -89,6 +128,14 @@ mod tests {
         let dir = TempDir::new("disk-name").unwrap();
         let drive = MacDiskRoom.drive(dir.path()).unwrap();
         assert!(Path::new(&drive).is_absolute(), "{drive}");
+    }
+
+    #[test]
+    fn the_list_of_disks_holds_this_mac_s_own_and_none_is_away() {
+        let dir = TempDir::new("disk-list").unwrap();
+        let disks = Disks::now().unwrap();
+        assert!(!disks.away(dir.path()) && !disks.away(Path::new("/")));
+        assert!(disks.away(Path::new("no/disk")), "a path on no disk");
     }
 
     #[test]

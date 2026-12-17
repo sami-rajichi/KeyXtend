@@ -6,13 +6,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 app=$(cd "$1" && pwd)
 mkdir -p "$2" && out=$(cd "$2" && pwd)
 cd "$out" || exit 1
-for tool in target drive sources; do
+for tool in target drive sources wheel; do
     swiftc -O "$here/$tool.swift" -o "$out/$tool" || exit 1
 done
 "$out/sources" com.apple.keylayout.ABC com.apple.keylayout.French com.apple.keylayout.Arabic
 "$out/target" "$out/target.log" &
 target=$!
 sleep 3
+"$out/wheel" $target "$out/target.log"
 # macOS drops DYLD_ variables it hands its own programs, so the keyboard gets Qt's folder straight from this shell.
 DYLD_FRAMEWORK_PATH="$FRAMEWORKS" "$app/keyxtend" > "$out/keyxtend.txt" 2>&1 &
 keyboard=$!
@@ -25,5 +26,7 @@ kill -0 $keyboard || { echo "the keyboard stopped"; cat "$out/keyxtend.txt"; exi
 code=$?
 screencapture -x "$out/end.png"
 echo "-- what the keyboard said"; tail -40 "$out/keyxtend.txt"
+tail -60 "$HOME/Library/Application Support/KeyXtend/logs/keyxtend.log" | cut -c1-240
+echo "-- before each lost focus"; grep -B6 "^app off\|^focus off" "$out/target.log"
 echo "-- the target's last lines"; tail -20 "$out/target.log"
 exit $code

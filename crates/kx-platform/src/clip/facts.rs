@@ -27,6 +27,19 @@ pub fn facts(paths: &Redacted<Vec<PathBuf>>) -> Vec<FileFact> {
     facts_by(paths.expose(), reachable, seen)
 }
 
+/// `facts`, but a path `away` takes, as it lies on a disk another machine or a program serves, is never touched and so
+/// unchecked.
+#[must_use]
+pub fn facts_near(paths: &Redacted<Vec<PathBuf>>, away: impl Fn(&Path) -> bool) -> Vec<FileFact> {
+    let far: Vec<bool> = paths.expose().iter().map(|p| away(p)).collect();
+    let near = paths.expose().iter().zip(&far).filter(|(_, far)| !**far);
+    let near = near.map(|(path, _)| path.clone()).collect();
+    let mut looked = facts(&Redacted::new(near)).into_iter();
+    let fact = |far| if far { None } else { looked.next() };
+    let all = far.into_iter().map(fact);
+    all.map(|f| f.unwrap_or(FileFact::Unchecked)).collect()
+}
+
 /// `facts` over the filesystem calls `reach`, which asks a root, and `look`, which asks a path and follows no link.
 fn facts_by(
     paths: &[PathBuf],

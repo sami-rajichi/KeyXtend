@@ -2,24 +2,17 @@
 //! Recording permission is asked. The last app that is not ours is kept, so the focus can go back to it.
 
 use crate::ax;
+use crate::windows::{self, ours};
 use block2::RcBlock;
+use kx_module_api::ports::AppRef;
 use objc2::rc::Retained;
 use objc2_app_kit::{
     NSRunningApplication, NSWorkspace, NSWorkspaceDidActivateApplicationNotification,
 };
-use objc2_core_foundation::{CFArray, CFDictionary, CFNumber, CFRetained, CFString, CFType};
-use objc2_core_graphics::{
-    CGWindowListCopyWindowInfo, CGWindowListOption, kCGNullWindowID, kCGWindowLayer,
-    kCGWindowNumber, kCGWindowOwnerPID,
-};
-use objc2_foundation::NSNotification;
-use std::process;
+use objc2_foundation::{NSNotification, NSString};
 use std::ptr::NonNull;
 use std::sync::Once;
 use std::sync::atomic::{AtomicI32, Ordering};
-
-/// One window as Core Graphics describes it.
-type Window = CFDictionary<CFString, CFType>;
 
 /// The process of the last app in front that is not ours; 0 before one was seen.
 static LAST: AtomicI32 = AtomicI32::new(0);
@@ -31,11 +24,6 @@ const APP_LAYER: i64 = 0;
 fn app() -> Option<Retained<NSRunningApplication>> {
     let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
     (!ours(app.processIdentifier())).then_some(app)
-}
-
-/// True for this process.
-fn ours(pid: i32) -> bool {
-    u32::try_from(pid) == Ok(process::id())
 }
 
 /// The bundle name of the app in front, such as `TextEdit.app`, else its program's name.
@@ -56,28 +44,31 @@ pub(crate) fn bundle(pid: i32) -> Option<String> {
     Some(app.bundleIdentifier()?.to_string())
 }
 
-/// The number of the app window in front that is not ours.
-pub(crate) fn window() -> Option<u64> {
-    let seen = CGWindowListOption::OptionOnScreenOnly | CGWindowListOption::ExcludeDesktopElements;
-    let list = CGWindowListCopyWindowInfo(seen, kCGNullWindowID)?;
-    #[allow(
-        unsafe_code,
-        reason = "The list's element type, which its header names."
-    )]
-    // SAFETY: `CGWindow.h` says the array holds one dictionary per window, each with string keys.
-    let list = unsafe { CFRetained::cast_unchecked::<CFArray<Window>>(list) };
-    list.iter().find_map(|w| number_of_app(&w))
+/// The app in front as a copy's app, unless it is ours.
+pub(crate) fn app_ref() -> Option<AppRef> {
+    named(&app()?)
 }
 
-/// The number of `w` when it is another app's ordinary window.
-fn number_of_app(w: &Window) -> Option<u64> {
-    #[allow(unsafe_code, reason = "The keys are Core Graphics' own constants.")]
-    // SAFETY: the constants are set before any code runs and never change.
-    let (layer, owner, number) = unsafe { (kCGWindowLayer, kCGWindowOwnerPID, kCGWindowNumber) };
-    let read = |key: &CFString| w.get(key)?.downcast::<CFNumber>().ok()?.as_i64();
-    let pid = i32::try_from(read(owner)?).ok()?;
-    let app = !ours(pid) && read(layer) == Some(APP_LAYER);
-    u64::try_from(read(number)?).ok().filter(|_| app)
+/// The running app whose bundle id is `id`.
+pub(crate) fn running(id: &str) -> Option<AppRef> {
+    let id = NSString::from_str(id);
+    let apps = NSRunningApplication::runningApplicationsWithBundleIdentifier(&id);
+    named(&apps.firstObject()?)
+}
+
+/// The bundle id and the shown name of `app`.
+fn named(app: &NSRunningApplication) -> Option<AppRef> {
+    Some(AppRef {
+        id: app.bundleIdentifier()?.to_string(),
+        name: app.localizedName()?.to_string(),
+    })
+}
+
+/// The number of the app window in front that is not ours.
+pub(crate) fn window() -> Option<u64> {
+    let all = windows::shown();
+    let front = all.iter().find(|w| !w.ours() && w.layer == APP_LAYER)?;
+    Some(front.id.into())
 }
 
 /// Keeps the last app in front from now on, one watch for the whole run.

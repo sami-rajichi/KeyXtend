@@ -7,7 +7,7 @@ use super::offer::paths;
 use crate::x11::{X, next_event};
 use kx_module_api::Redacted;
 use kx_module_api::ports::{ClipError, ClipPart};
-use kx_platform::clip::{Kind, Want, carries};
+use kx_platform::clip::{Kind, Want, carries, text};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 use std::time::Instant;
@@ -225,10 +225,4 @@ impl<'a> Reader<'a> {
             }
         })
     }
-}
-
-/// The text in `bytes` before a closing NUL, which some apps add; `None` when nothing is left.
-pub(super) fn text(bytes: &[u8]) -> Option<String> {
-    let end = bytes.iter().rposition(|&b| b != 0)? + 1;
-    Some(String::from_utf8_lossy(&bytes[..end]).into_owned())
 }
