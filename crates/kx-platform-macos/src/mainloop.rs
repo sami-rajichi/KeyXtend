@@ -1,4 +1,4 @@
-//! Work on macOS' main thread (P15), where AppKit and the input sources answer: at once when already there, else queued
+//! Work on macOS' main thread (P15), where `AppKit` and the input sources answer: at once when already there, else queued
 //! on its loop, waiting a bounded time for an answer.
 
 use dispatch2::DispatchQueue;

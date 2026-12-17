@@ -1,5 +1,5 @@
 //! Caps Lock (P15): a lock the keyboard driver holds, which no posted key changes, so it is read and turned through
-//! IOKit's HID system, as no permission guards it.
+//! `IOKit`'s HID system, as no permission guards it.
 #![allow(
     unsafe_code,
     reason = "IOKit has no safe binding here; each call says why it is sound."
@@ -74,11 +74,4 @@ pub(crate) fn toggle() -> Option<()> {
     // SAFETY: the connection is open; the lock and its state are plain values.
     let set = unsafe { IOHIDSetModifierLockState(hid.0, CAPS, on) };
     (set == DONE).then_some(())
-}
-
-/// True while Caps Lock is on.
-pub(crate) fn on() -> bool {
-    Connection::open()
-        .and_then(|hid| hid.on())
-        .unwrap_or_default()
 }
