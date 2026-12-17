@@ -4,10 +4,14 @@
 // Backstop to the workspace lint: each unsafe block still needs its own scoped allow.
 #![deny(unsafe_code)]
 
-#[cfg(target_os = "linux")]
+mod a11y;
 mod bus;
+pub mod clip;
 pub mod dirs;
+#[cfg(target_os = "linux")]
 pub mod disk;
+#[cfg(target_os = "linux")]
+pub mod field;
 pub mod inject;
 mod keycodes;
 pub mod keyguard;
@@ -17,15 +21,20 @@ pub mod layouts;
 mod listen;
 pub mod look;
 pub mod memory;
+mod mounts;
 pub mod open;
+pub mod places;
 mod platform;
+pub mod power;
 pub mod qt;
+pub mod scroll;
 pub mod session;
 mod ships;
 pub mod shortcuts;
 #[cfg(test)]
 mod testbus;
 pub mod tray;
+mod uri;
 pub mod wayland;
 pub mod x11;
 

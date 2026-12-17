@@ -1,6 +1,6 @@
-//! Typing on Wayland (P15, ADR-0075): one `RemoteDesktop` portal session asks once for the keyboard, keeps a restore
-//! token so the system's dialog shows only the first time, and hands over an EIS socket; keys then go as evdev codes in
-//! the compositor's own keymap. The table, the token rules, the key sender and the keyboard are pure and tested
+//! Typing and scrolling on Wayland (P15, ADR-0075, ADR-0083): one `RemoteDesktop` portal session asks once for the
+//! keyboard and the pointer, keeps a restore token so the system's dialog shows only the first time, and hands over an
+//! EIS socket; keys then go as evdev codes in the compositor's own keymap. The table, the token rules, the key sender and the keyboard are pure and tested
 //! everywhere; the portal and EIS calls run on Linux alone, on the `kx-wayland` thread.
 #![cfg_attr(
     not(target_os = "linux"),
@@ -18,11 +18,14 @@ mod input;
 mod keyboard;
 mod known;
 mod lights;
+mod pointer;
 #[cfg(target_os = "linux")]
 mod portal;
 mod token;
 #[cfg(target_os = "linux")]
 mod wait;
+#[cfg(target_os = "linux")]
+mod wire;
 
 #[cfg(target_os = "linux")]
 pub use input::WaylandInput;
@@ -30,14 +33,47 @@ pub(crate) use known::InFront;
 
 /// The session's EIS keyboard, which every port that types shares.
 #[cfg(target_os = "linux")]
-pub(crate) type EisKeyboard = keyboard::Keyboard<eis::EisWire>;
+pub(crate) type EisKeyboard = keyboard::Keyboard<EisKeys>;
+
+/// The keyboard's wire.
+#[cfg(target_os = "linux")]
+type EisKeys = wire::EisWire<reis::ei::Keyboard>;
 
 /// That keyboard in the layout in front.
 #[cfg(target_os = "linux")]
-pub(crate) type EisRoute = known::Known<eis::EisWire>;
+pub(crate) type EisRoute = known::Known<EisKeys>;
+
+/// The session's EIS pointer, which the scroll target turns the wheel with.
+#[cfg(target_os = "linux")]
+pub(crate) type EisPointer = pointer::Pointer<wire::EisWire<wire::Mouse>>;
+
+/// The devices the EIS thread follows.
+#[cfg(target_os = "linux")]
+#[derive(Clone, Default)]
+struct EisDevices {
+    keyboard: Arc<EisKeyboard>,
+    pointer: Arc<EisPointer>,
+}
+
+#[cfg(target_os = "linux")]
+impl EisDevices {
+    /// Device `id` may send from now on, or not.
+    fn resume(&self, id: &reis::event::Device, on: bool) {
+        self.keyboard.update(id, |held| held.resumed = on);
+        self.pointer.resume(id, on);
+    }
+
+    /// Stops both, as the link ended.
+    fn clear(&self) {
+        self.keyboard.clear();
+        self.pointer.clear();
+    }
+}
 
 use serde::Deserialize;
 use std::path::PathBuf;
+#[cfg(target_os = "linux")]
+use std::sync::Arc;
 use std::sync::LazyLock;
 use std::time::Duration;
 

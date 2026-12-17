@@ -1,24 +1,26 @@
-//! One session-bus connection, joined at the first call that needs it; the layouts and the shortcuts each hold one.
+//! The session bus: a call as the tables name it, and on Linux the connection it goes over.
+#![cfg_attr(
+    not(target_os = "linux"),
+    allow(
+        dead_code,
+        reason = "Only Linux makes a call; tests read the tables everywhere."
+    )
+)]
 
-use crate::x11::lock;
-use std::sync::Mutex;
-use std::time::Duration;
-use zbus::Connection;
-use zbus::connection::Builder;
+#[cfg(target_os = "linux")]
+mod session;
 
-/// The session bus, joined once.
-#[derive(Default)]
-pub(crate) struct Bus(Mutex<Option<Connection>>);
+#[cfg(target_os = "linux")]
+pub(crate) use session::Bus;
 
-impl Bus {
-    /// The session bus, joined now when it is not yet, each method call waiting at most `wait`; `None` without one.
-    pub(crate) fn get(&self, wait: Duration) -> Option<Connection> {
-        let mut kept = lock(&self.0);
-        if let Some(bus) = kept.as_ref() {
-            return Some(bus.clone());
-        }
-        let made = zbus::block_on(Builder::session().method_timeout(wait).build()).ok()?;
-        *kept = Some(made.clone());
-        Some(made)
-    }
+use serde::Deserialize;
+
+/// A D-Bus method, by the names it is reached at.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Ask {
+    pub bus: String,
+    pub path: String,
+    pub interface: String,
+    pub method: String,
 }

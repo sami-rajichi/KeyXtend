@@ -89,13 +89,13 @@ fn a_network_importer_is_a_listed_library_or_plugin_by_file_name() {
 }
 
 #[test]
-fn a_mirrored_layout_is_relative_and_ships_no_worker_or_packs() {
+fn a_mirrored_layout_is_relative_and_ships_no_engine() {
     let bad = |o: &mut OsStage| o.layout.as_mut().unwrap().lib = "../lib".to_string();
     assert_eq!(invalid(bad), Err(ConfigError::NotRelative("layout")));
     let worker = ConfigError::Excludes("worker", "layout");
-    assert_eq!(invalid(|o| o.worker = true), Err(worker));
-    let words = Err(ConfigError::Excludes("words", "layout"));
-    assert_eq!(invalid(|o| o.words = true), words);
+    assert_eq!(invalid(|o| o.worker = WorkerPart::Engine), Err(worker));
+    assert_eq!(invalid(|o| o.worker = WorkerPart::Plain), Ok(()));
+    assert_eq!(invalid(|o| o.words = true), Ok(()));
     assert_eq!(worker.to_string(), "worker must be off when layout is set");
 }
 

@@ -323,9 +323,9 @@ network = { lib = "Qt6Network.dll", by = ["Qt6Qml.dll", "Qt6Quick.dll"] }
 api_sets = ["api-ms-", "ext-ms-"]
 # Windows' system folder, under the folder `devtools.shell_root_env` names; an import found there resolves.
 system_dir = "System32"
-# The worker with its speech engine and voice files, and the word packs, ship beside the app for the modules here; the
-# app's agree test holds both to kx-platform-windows' `ships.toml`.
-worker = true
+# The worker with its speech engine and voice files ("engine"), and the word packs, ship beside the app for the modules
+# here; the app's agree test holds both to kx-platform-windows' `ships.toml`.
+worker = "engine"
 words = true
 
 [workspace.metadata.stage.linux]
@@ -389,10 +389,10 @@ system = [
     "libxcb-xfixes.so.0", # libxcb-xfixes0
     "libxcb-xkb.so.1", # libxcb-xkb1
 ]
-# Linux ships only the layouts and the keyboard (kx-platform-linux's `ships.toml`, ADR-0076): no module that starts the
-# worker or reads the word packs, so neither ships; the app's agree test holds both to each system's ships table.
-worker = false
-words = false
+# The worker without its speech engine ("plain"), as no voice module ships here yet (kx-platform-linux's `ships.toml`,
+# ADR-0076), and the word packs; the app's agree test holds both to each system's ships table.
+worker = "plain"
+words = true
 
 [workspace.metadata.sounds]
 # The sound recipes, variant jitter and resampler that `cargo xtask sounds` reads, under the workspace root.

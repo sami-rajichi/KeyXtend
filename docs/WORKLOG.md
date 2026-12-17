@@ -4,6 +4,24 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-17 02:45 — P15: Quick-fill and its backup places on Linux
+The rules of the backup box's places (cloud folders, the folder list, finds, capped reads, writes in one step) moved from the Windows adapter to `kx_platform::places`, tested on every system; Windows keeps its drives, hidden entries and error codes. Linux lists the home folder, sticks and disks from the kernel's mounts and the cloud apps' own folders, so Quick-fill now ships there. A read refuses a pipe, and on Linux the folder is flushed after the rename, so a stick pulled out at once holds the new box.
+
+## 2026-12-17 02:30 — P15: word suggestions on Linux
+The bar suggests words on Linux from the box in use, read over the accessibility bus on X11 and Wayland alike (ADR-0086), under the same run as Windows. Password boxes, terminals and boxes of unknown kind are never read, and it turns on the session's accessibility switch, as Firefox and Qt tell nothing without it. The word packs are mapped by one Unix adapter and ship in `bin/words`. Reading the list of mounted disks is now one module for the disk room and the clipboard.
+
+## 2026-12-17 01:51 — P15: the worker starts on Linux and macOS
+`keyxtend-worker` starts through `posix_spawn` with two pipes, a short list of variables and every other file closed (ADR-0085). On Linux it can gain no right and its memory is capped before its first ask; macOS has neither limit. Linux's package now holds the worker without the speech engine, for copied pictures and, later, vault backups. Live tests start real processes and list what they inherited.
+
+## 2026-12-17 01:46 — P15: clipboard history on Linux
+The history watches, reads and writes X11's `CLIPBOARD` selection on X11 and Wayland, as GNOME keeps both in step (ADR-0084). Large copies go in pieces, a copy with the password managers' hint is never read, and files on network disks are never looked at. The rules both systems share moved to `kx_platform::clip`. KDE on Wayland may miss copies until a data-control client is approved, and a PC that logs in by itself has no unlocked key store, so the history says it keeps nothing there.
+
+## 2026-12-17 01:41 — P15: the scroll pad on Linux
+The pad scrolls the window the user pointed at by a trip of the pointer, there and back in one write: `XTest` on X11, the portal's EIS pointer on Wayland (ADR-0083). The system's one dialog now asks for the pointer beside the keyboard, so a token kept before asks once more. GNOME keeps an unseen window over the whole screen, which drew an outline round it; a window that draws nothing now counts as none.
+
+## 2026-12-17 01:20 — P15: the Power key on Linux
+The Power key opens GNOME's or KDE's own power dialog, asked for over D-Bus, and only the user answers it; another desktop has none, so the key says it did not open. GNOME's session manager has no starter file, so whether it runs is asked before anything is started. The tests talk to a stand-in on a private bus, never to a real dialog, and the owner's hands-on on Linux confirms it before the merge.
+
 ## 2026-12-17 00:50 — P15: windows land right on a Mac, and a live test there
 macOS places windows in points, so the keyboard, its pop-ups, outlines and overlay no longer multiply by the screen's scale there (`units.js`); Windows and Linux are unchanged. `tools/mac-live` starts the real keyboard beside a plain app on GitHub's Mac, clicks its keys in English, French and Arabic by the names a screen reader hears, and checks what arrived and that the app kept the focus.
 

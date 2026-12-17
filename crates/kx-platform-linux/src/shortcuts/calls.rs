@@ -1,14 +1,14 @@
 //! The shortcuts the desktop does without keys, over D-Bus: the file manager shows the home folder, and the user's
 //! systemd starts the system monitor. We start no process, and the program gets the session's environment, not ours.
 
-use super::{Ask, Call, Files, Monitor, Table, plan::file_uri};
+use super::{Call, Files, Monitor, Table};
 use crate::bus::Bus;
+use crate::uri;
 use std::path::{Path, PathBuf};
 use std::process;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 use zbus::Variant;
-use zbus::message::{Flags, Message};
 
 /// Where a unit name of the table takes its number.
 const SLOT: &str = "{}";
@@ -48,20 +48,8 @@ fn program(m: &Monitor) -> Option<&Path> {
 /// Asks the file manager to show the home folder; it answers nothing, so a slow start never blocks the keyboard.
 fn files(bus: &zbus::Connection, f: &Files) -> Option<()> {
     let home = std::env::var_os(&f.home)?;
-    let uri = file_uri(f, home.as_encoded_bytes())?;
-    let Ask {
-        bus: to,
-        path,
-        interface,
-        method,
-    } = &f.ask;
-    let ask = Message::method_call(path.as_str(), method.as_str())
-        .destination(to.as_str())
-        .interface(interface.as_str())
-        .with_flags(Flags::NO_REPLY_EXPECTED)
-        .build(&(vec![uri], ""))
-        .ok()?;
-    zbus::block_on(bus.send(&ask)).ok()
+    let uri = uri::of_path(home.as_encoded_bytes())?;
+    f.ask.tell(bus, &(vec![uri], ""))
 }
 
 /// Has systemd start `program` with no arguments, as a unit of its own that is forgotten once it ends.

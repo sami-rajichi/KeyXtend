@@ -195,7 +195,7 @@ fn windows_json() -> serde_json::Value {
         "network": { "lib": "Qt6Network.dll", "by": ["Qt6Qml.dll", "Qt6Quick.dll"] },
         "api_sets": ["api-ms-", "ext-ms-"],
         "system_dir": "System32",
-        "worker": true,
+        "worker": "engine",
         "words": true
     })
 }
@@ -211,7 +211,7 @@ fn linux_json() -> serde_json::Value {
         "qml": ["QtQuick/qmldir", "QtQuick/libqtquick2plugin.so"],
         "network": { "lib": "libQt6Network.so.6", "by": ["libQt6Qml.so.6", "libqtquick2plugin.so"] },
         "system": ["libc.so.6", "libstdc++.so.6"],
-        "worker": false,
+        "worker": "none",
         "words": false
     })
 }

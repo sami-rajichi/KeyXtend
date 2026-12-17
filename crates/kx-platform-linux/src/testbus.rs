@@ -1,6 +1,6 @@
 //! A stand-in service on the test's own session bus, for the live bus tests. They share one bus and its well-known
 //! names, so run them one at a time, as CI does: `dbus-run-session -- cargo test -p kx-platform-linux --lib --
-//! --ignored --test-threads=1 listen:: tray:: look:: open::`.
+//! --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field::`.
 #![cfg(target_os = "linux")]
 
 use crate::listen::next;

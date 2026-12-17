@@ -50,7 +50,7 @@ pub(super) fn walk(
         is_api_set(lib, &os.api_sets)
             || os.system.iter().any(|s| format.same(s, lib))
             || in_system(lib)
-            || (os.worker && format.same(&config.engine.driver.lib, lib))
+            || (os.worker.speaks() && format.same(&config.engine.driver.lib, lib))
     };
     let resolves = |lib: &str| paths::is_plain_name(lib) && found(lib);
     let guarded = |file: &Path| {
@@ -62,7 +62,7 @@ pub(super) fn walk(
     let staged = by_key(files.iter().filter(|f| format.is_lib(f)), format);
     let find = |dirs: &[PathBuf], lib: &str| locate(&staged, format, dirs, lib);
     let mut reached = closure(roots(files, config, os), find, guarded, resolves)?;
-    if os.worker {
+    if os.worker.speaks() {
         let loaded = config.engine.loaded.iter();
         reached.extend(loaded.map(|l| format.path_key(Path::new(l))));
     }
@@ -91,11 +91,12 @@ fn in_lib_dir(file: &Path, os: &OsStage) -> bool {
 fn roots(files: &[PathBuf], config: &StageConfig, os: &OsStage) -> Vec<PathBuf> {
     let plugin = |f: &&PathBuf| os.format.is_lib(f) && !in_lib_dir(f, os);
     let plugins = files.iter().filter(plugin).cloned();
-    let worker = std::iter::once(config.worker_program());
+    let worker = os.worker.ships().then(|| config.worker_program());
+    let engine = config.engine.loaded.iter().filter(|_| os.worker.speaks());
     let starts: BTreeSet<String> = worker
-        .chain(config.engine.loaded.iter().cloned())
-        .filter(|_| os.worker)
-        .map(|s| os.format.path_key(Path::new(&s)))
+        .into_iter()
+        .chain(engine.cloned())
+        .map(|s| os.format.path_key(&os.bin().join(s)))
         .collect();
     let started = files
         .iter()

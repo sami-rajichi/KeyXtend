@@ -1,9 +1,9 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, typing on GNOME's Wayland, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch and the backup's places, from the code)
 - **Status:** Draft
-- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, and links and folders through the OpenURI portal (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
+- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch and the backup's places (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
 ## Capabilities
 | Capability | Why needed | What breaks without it |
@@ -28,6 +28,13 @@
 | The tray's picture and tooltip (`LinuxTray`) | Public | Memory, on the `kx-tray` thread; served to any client of the session bus as the StatusNotifierItem's properties | N/A | While the icon lives |
 | The system look: dark or light, the accent colour, reduced motion and the locale variables (`LinuxLook`) | Public | Memory, for one read or on the `kx-look` thread | N/A | One read; the watch's life |
 | A link to open, or a folder's path held as an `O_PATH` handle (`LinuxWebLink`, `LinuxReveal`, `LinuxFolderReveal`) | Sensitive (a path holds the account name) | Memory, for one call; sent only to the session bus's OpenURI portal, the folder as a handle, never as text | N/A | One call |
+| Where the pointer came onto the keyboard, and the window it left (`LinuxScroll`, `Entries`) | Public | Memory: the last entry alone | N/A | Until the next entry or the watch ends |
+| The clipboard's contents, read or written (`LinuxClipboard`, `LinuxClipboardWriter`) | Secret (anything the user copies) | Memory only, as `Redacted`; what the history keeps is the module's. X11 keeps no copy, so a write of ours stays in memory to answer for it | N/A | One read; a write until another copy or the end of the run |
+| The copying app's program name, on X11 | Sensitive (which apps run) | Memory, handed to the module with the copy; never logged | N/A | One copy |
+| The few words before the caret of the box in use (`LinuxFieldWatch`) | Secret (what the user types) | Memory, as `Redacted`, for one read; never logged | N/A | One read; what the module learns from it is its own |
+| A place's path and a disk's name (`LinuxPlaces`) | Sensitive (they hold the account name) | Memory only, in `Redacted`; `Drive` has no `Debug`. Never logged | N/A | One call |
+| A backup box's sealed bytes | Sensitive: already locked | Memory for one read or write; the box's file in the place the user picked | `age`, by the worker | Until the user deletes it |
+| The focused element's app name on the bus and its path, and each app's process id | Sensitive (which apps run) | Memory: the last element and the last app alone; the module gets a hash of them | N/A | Until the next focus change |
 
 ## Inputs from outside (files, IPC, OS callbacks, clipboard, network)
 | Input | Validation | Size/time limit | Fuzzed |
@@ -53,8 +60,16 @@
 | The settings portal's `ReadAll` and `SettingChanged` (`zbus`) | Only the `org.freedesktop.appearance` keys in `look.toml` are read; a value of another type, or an accent outside 0 to 1, reads as unset | `read` runs on its own thread and the caller waits `wait_ms` at most, as does the watch's start; no look is told before a `ReadAll` answered; each signal is one small value | No: unit-tested mapping |
 | `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG` (names in `look.toml`) | The first name, cut at `.` or `@`, with `_` turned into `-`; only ASCII letters, digits and `-` are kept, and `C` and `POSIX` are skipped | One read per look | No: unit-tested rule |
 | The OpenURI portal's answer (`zbus`) | A missing portal or method reads as unavailable, any other D-Bus error as refused; the portal's own dialog is the system's | Each call waits `wait_ms` | No: unit-tested mapping |
+| The bus's word on the power dialog's program (`LinuxPower`, `zbus`) | A name that neither runs nor can start reads as unavailable, any other error as failed; the dialog itself answers nothing | Joining the bus and starting the program wait `wait_ms`; the ask asks for no answer | No: unit-tested mapping; live stand-in tests |
 | A folder to show (`LinuxReveal`, `LinuxFolderReveal`) | Absolute only; Reveal opens it through links. Folder reveal checks each part from the root is a real folder (`kx_platform::folder`), opens it with `openat2` and `RESOLVE_NO_SYMLINKS`, so no part can have turned into a link since, and refuses it when `fstatfs` names a disk `open.toml` lists (network, FUSE, FAT, exFAT, optical). Both hand the portal an `O_PATH` handle without `O_NOFOLLOW` | One open per call | No: shared rule unit-tested; symlink, flag and fake-portal tests |
 | EIS events (`reis`): seats, devices, the keyboard's XKB keymap and its modifiers and group | Typed by reis; only an XKB keymap of at most `max_keymap` bytes is read, from offset 0 without mapping it, and compiled by xkbcommon with no environment names and no include paths, so it can name no file; a keymap that does not compile gives no keyboard | The handshake and each write wait `wait_ms`; a write that cannot finish shuts the socket and drops the keyboard; the thread watches its end beside the socket | No: unit-tested keymap and state rules |
+| X11's motion and crossing events on the keyboard, and the pointer's place (`LinuxScroll`) | Typed by `x11rb`; a place comes from X11 alone and is pushed outside our keyboard, and a target of ours is refused | One note kept; a turn is at most `most` notches (`scroll.toml`) | No: pure rules unit-tested; Xvfb tests |
+| Copies from any app (`LinuxClipboard`): the targets, the sizes and the bytes | A copy with the password managers' hint, or whose hint cannot be read, is left alone; each size is asked first, and pictures and rich text go raw to the module, which decodes pictures in the worker | The history's own cap on all parts together, counted again as pieces arrive; `reply_ms` per answer or piece (`clip.toml`) | No: unit-tested rules; Xvfb tests with an app that never answers, one past the cap and a marked copy |
+| Copied file lists (`text/uri-list`) | Only `file` URIs of this computer with sound `%XX` and no NUL give a path | As the copy | No: proptest, both ways (`uri.rs`) |
+| Copied paths to look at, and `/proc/self/mountinfo` | A path whose deepest mount is a network or FUSE disk is never touched; without the kernel's list none is | One read of the list per look | No: unit-tested over fixtures |
+| Focus events and answers from any app on the accessibility bus (`LinuxFieldWatch`, `zbus`) | D-Bus types checked by zbus; an element that does not tell its role and states is of unknown kind, and only a text box that says it has the focus is read. A password role, letters shown as marks in a box of one line, or a terminal is never read further | A read asks at most `read_chars` characters and every step ends by the shared run's own limit; joining waits `join_ms` (`a11y.toml`) | No: unit-tested rules; live tests with a stand-in app |
+| The kernel's list of mounts and `HOME`, for the backup's places (`LinuxPlaces`) | Kernel text as for the disk room; `HOME` only when absolute. An entry that hides, a link or a pipe is never listed or opened, and the data folder, above or below it, is refused | `max_listed`, `max_subfolders` and the read's own cap (`kx-platform`'s `places.toml`) | No: shared rules unit-tested on every system |
+| Other apps' asks for our copy (`SelectionRequest`) | Only the targets we offer answer, to the window that asked; anything else is refused | `piece` bytes per answer, `sends` large transfers at once, the oldest dropped | No: unit-tested transfer rule; Xvfb tests |
 
 ## Threats (STRIDE-lite)
 - **Spoofing:** the clock, folders and ships table talk to no other process; the ports below say what each one reaches.
@@ -92,12 +107,30 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Denial of service:** each portal call and step that answers at once, the handshake and each write wait their bounds from `wayland.toml`. A write the compositor does not take in time shuts the EIS socket, so the compositor removes our device and lets go of any key it held, such as Ctrl or Shift; typing answers `Refused` until the next start. A refusal, a missing portal or a late step leaves typing off for the run, logged once, and the `kx-wayland` thread ends when the last handle goes.
 - **Elevation:** no `unsafe` code; the EIS client is pure Rust and the socket's system calls go through `rustix`.
 
-### The tray, the system look, links and folders (P15)
+### The tray, the system look, links, folders and the power dialog (P15)
 - **Spoofing:** any client of the session bus can call our item's `Activate` or `ContextMenu`, as any program can post a click to the tray on Windows; the worst is our own menu opening. A fake watcher or portal on the same bus is the same user's own program.
-- **Tampering:** links and folders never pass through a shell or `xdg-open`; the link is checked again by `Link::new`, and a folder goes as a handle, so a renamed path cannot point the portal elsewhere.
+- **Tampering:** links and folders never pass through a shell or `xdg-open`; the link is checked again by `Link::new`, and a folder goes as a handle, so a renamed path cannot point the portal elsewhere. The power dialog is the desktop's own and the user's click decides: the one call per desktop in `power.toml` never shuts down, restarts or logs out by itself, though GNOME's dialog powers off after 60 seconds unless cancelled.
 - **Information disclosure:** the tray serves only its picture, the app's id and its tooltip; the adapter logs only fault kinds, never a link, a path or a look value.
 - **Denial of service:** each start and each portal call waits its bound from its table; a missing portal answers unavailable and the app runs with its look's defaults or without the open; with no watcher the item waits for one, costing one idle thread.
 - **Elevation:** no `unsafe` code; the folder opens go through `rustix`'s safe calls.
+
+### The scroll target and the clipboard (P15)
+- **Spoofing:** the scroll moves the real pointer, so an app cannot tell our wheel from the user's; it never presses anything but the wheel, and not while a button is down. Any X11 client can claim the clipboard, as any program can on Windows.
+- **Tampering:** this run's random token tells our own copies from others'. Another program could read it and mark its own copy with it, which only leaves that copy out of the history.
+- **Information disclosure:** any program of the session can read the clipboard, as on Windows. Passwords we lend carry the password managers' hint, so KDE's Klipper and other histories leave them out; no log holds a copy, a target's bytes, a path or an app's name.
+- **Denial of service:** an app that never answers costs `reply_ms` per ask on the watch's own thread and is told as busy, never a frozen keyboard. Both threads end with their handles, waiting a bounded time.
+- **Elevation:** no `unsafe` code; the portal's one dialog now asks for the pointer beside the keyboard (ADR-0083).
+
+### The focused box (P15, ADR-0086)
+- **Spoofing:** any program of the session can claim an element has the focus. The worst is a wrong suggestion, as suggestions only offer words and the user's click types one.
+- **Information disclosure:** AT-SPI lets any unsandboxed program of the user read other apps' text once the session's switch is on. KeyXtend turns it on with word suggestions and leaves it on, as another assistive program may use it. A box is asked for its kind before its text, and the text is never logged.
+- **Denial of service:** an app that does not answer costs one bounded read on the watch's own thread; the keyboard never waits for it.
+- **Elevation:** no `unsafe` code.
+
+### The backup's places (P15, ADR-0038 decision 7)
+- **Tampering:** the box is written by `kx_platform::places`' shared rules: a temp file of its own, flushed, then a rename over the box, and the folder flushed too, so a stick pulled out right after holds a whole box.
+- **Denial of service:** a share that does not answer can slow the folder list alone, on the module's own thread; it is never suggested or searched.
+- **Elevation:** no `unsafe` code.
 
 ## Findings
 ### Must fix (blocks Definition of Done)
@@ -110,8 +143,10 @@ None.
 - The keyring item's label is English in every language, as the keyring shows it to the user.
 - X11 has no input isolation, so typed keys are readable by any client of the display; it is the system's limit, not ours to close.
 - A caller's own `QT_QPA_PLATFORM` (for example `wayland`) wins over `xcb`, so our windows may not stay on top; it is logged without its value.
-- On X11 the scroll layer, the page marks, the low layer and the shield refuse with `NOT_BUILT`, as those modules do not ship on Linux.
+- On X11 the low layer and the shield refuse with `NOT_BUILT`, as their module does not ship on Linux.
+- KDE on Wayland shares a copy with X11 only while an X11 window is active, so the history may miss copies there (ADR-0084).
 - On Wayland the guard gives no focus back, as X11 cannot see which native window had it (ADR-0074).
+- An app that hides its text without a password role, and shows marks we do not know (`a11y.toml`), would read as plain text: the marks, never the letters.
 - XTest lets any X11 client inject input; KeyXtend's keys cannot be told from another program's (the system's limit).
 - On GNOME the language key presses GNOME's own layout shortcut, as GNOME has no public call to pick an input source; a user who unset that shortcut keeps GNOME's indicator only.
 - On Wayland no app may name another client's window, so `target_app` and `front_window` are none; per-app settings do not match there, and a multi-part fill stops at its first Tab, as it cannot check the app stayed the same.

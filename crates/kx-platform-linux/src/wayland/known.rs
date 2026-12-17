@@ -1,7 +1,7 @@
 //! The EIS keyboard as every port types on it (P15, ADR-0075): until the compositor says which layout is in use, which
 //! GNOME before 49 and KDE never do, the layout source names it, so a key is never planned in another layout.
 
-use super::device::Wire;
+use super::device::Keys;
 use super::keyboard::Keyboard;
 use crate::inject::{Op, Route};
 use crate::keymap::{Keymap, Now};
@@ -15,12 +15,12 @@ pub(crate) trait InFront: Send + Sync {
 }
 
 /// The keyboard with the layout in front known from the start.
-pub(crate) struct Known<W: Wire> {
+pub(crate) struct Known<W: Keys> {
     pub keyboard: Arc<Keyboard<W>>,
     pub front: Arc<dyn InFront>,
 }
 
-impl<W: Wire + Send> Route for Known<W>
+impl<W: Keys + Send> Route for Known<W>
 where
     W::Id: Send,
 {

@@ -6,20 +6,32 @@ use crate::keycodes::Keycodes;
 use crate::keymap::{Keymap, Now};
 use std::sync::Arc;
 
-/// What carries keys to the compositor: one EIS keyboard device.
+/// What carries input to the compositor: one EIS device.
 pub(crate) trait Wire {
     /// The device, as the compositor's events name it.
     type Id: PartialEq;
     /// Starts one emulation sequence.
     fn start(&mut self);
-    /// Key `code`, an evdev code, goes down or up, in a frame of its own.
-    fn key(&mut self, code: u32, down: bool);
     /// Ends the sequence.
     fn stop(&mut self);
     /// Sends what was written; false when the compositor did not take it in time.
     fn flush(&mut self) -> bool;
     /// Shuts the link, so the compositor removes the device and lets go of every key it holds.
     fn close(&mut self);
+}
+
+/// A keyboard device's wire.
+pub(crate) trait Keys: Wire {
+    /// Key `code`, an evdev code, goes down or up, in a frame of its own.
+    fn key(&mut self, code: u32, down: bool);
+}
+
+/// A pointer device's wire.
+pub(crate) trait Wheel: Wire {
+    /// The pointer moves by `away`, in the compositor's pixels, in a frame of its own.
+    fn go(&mut self, away: [f64; 2]);
+    /// The wheel turns one notch by `step`, in a frame of its own.
+    fn notch(&mut self, step: [i32; 2]);
 }
 
 /// Each step of `plan` as an evdev code going down or up; `None` when a step binds a keycode, which Wayland allows no
@@ -34,7 +46,7 @@ pub(crate) fn keys(plan: &[Op], codes: &Keycodes) -> Option<Vec<(u32, bool)>> {
 }
 
 /// Sends `keys` on `wire` in one sequence; false when the compositor did not take them.
-pub(crate) fn emit(keys: &[(u32, bool)], wire: &mut impl Wire) -> bool {
+pub(crate) fn emit(keys: &[(u32, bool)], wire: &mut impl Keys) -> bool {
     wire.start();
     for &(code, down) in keys {
         wire.key(code, down);

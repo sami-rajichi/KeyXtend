@@ -1,5 +1,6 @@
 //! `LinuxPlatform`: the clock and the folders the kernel gets on Linux.
 
+use crate::scroll::Entries;
 use crate::{Session, dirs};
 use kx_module_api::Clock;
 use kx_platform::{AppDirs, DirsError, PlainPlatform, Platform};
@@ -12,9 +13,11 @@ use {crate::Desktop, crate::wayland::WaylandInput, std::sync::OnceLock};
 pub struct LinuxPlatform {
     base: PlainPlatform,
     session: Option<Session>,
-    /// Wayland's one keyboard session, which every port that types shares.
+    /// Wayland's one input session, which every port that types or scrolls shares.
     #[cfg(target_os = "linux")]
     wayland: OnceLock<WaylandInput>,
+    /// What the window guard notes for the scroll target.
+    entries: Arc<Entries>,
 }
 
 impl LinuxPlatform {
@@ -39,6 +42,7 @@ impl LinuxPlatform {
             session: None,
             #[cfg(target_os = "linux")]
             wayland: OnceLock::new(),
+            entries: Arc::default(),
         }
     }
 
@@ -57,7 +61,13 @@ impl LinuxPlatform {
         self.session
     }
 
-    /// Wayland's keyboard session on `desktop`, asked for at the first call with the restore token in the data folder
+    /// What the window guard and the scroll target share.
+    #[must_use]
+    pub fn entries(&self) -> Arc<Entries> {
+        Arc::clone(&self.entries)
+    }
+
+    /// Wayland's input session on `desktop`, asked for at the first call with the restore token in the data folder
     /// (ADR-0075).
     #[cfg(target_os = "linux")]
     #[must_use]

@@ -90,6 +90,30 @@ impl Format {
     }
 }
 
+/// What of the worker ships beside a system's program.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum WorkerPart {
+    /// Nothing, as no module there asks it anything.
+    None,
+    /// The worker built without its default features, so without the speech engine.
+    Plain,
+    /// The worker with its stage features, the speech engine and the voice files.
+    Engine,
+}
+
+impl WorkerPart {
+    /// True when the worker program ships.
+    pub(crate) fn ships(self) -> bool {
+        self != Self::None
+    }
+
+    /// True when the speech engine and the voice files ship with it.
+    pub(crate) fn speaks(self) -> bool {
+        self == Self::Engine
+    }
+}
+
 /// Qt's own layout, mirrored in the stage: folders under the stage, as Qt's are under its prefix.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -140,8 +164,8 @@ pub(crate) struct OsStage {
     /// Libraries every target system has, by name.
     #[serde(default)]
     pub system: Vec<String>,
-    /// The worker, its speech engine and the voice files ship beside the program.
-    pub worker: bool,
+    /// What of the worker ships beside the program.
+    pub worker: WorkerPart,
     /// The word packs ship beside the program.
     pub words: bool,
 }
@@ -220,19 +244,18 @@ impl OsStage {
         }
     }
 
-    /// The layout's folders must be relative, and the worker and packs, which sit beside a program at the stage's
-    /// root, never ship with one.
+    /// The layout's folders must be relative, and the speech engine, which sits beside a program at the stage's root,
+    /// never ships with one.
     fn check_layout(&self) -> Result<(), ConfigError> {
         let Some(layout) = &self.layout else {
             return Ok(());
         };
         let dirs = [&layout.bin, &layout.lib, &layout.plugins].map(|d| ("layout", d));
         first_failing(&dirs, paths::is_relative_plain, ConfigError::NotRelative)?;
-        match (self.worker, self.words) {
-            (true, _) => Err(ConfigError::Excludes("worker", "layout")),
-            (_, true) => Err(ConfigError::Excludes("words", "layout")),
-            _ => Ok(()),
+        if self.worker.speaks() {
+            return Err(ConfigError::Excludes("worker", "layout"));
         }
+        Ok(())
     }
 
     /// The programs' folder in the stage.

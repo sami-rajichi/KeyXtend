@@ -90,7 +90,9 @@ pub(crate) fn check_links(
     }
     refuse_gate_exe(&stage.join(&program), &program, &config.gate_flags())?;
     walk::walk(stage, &files, config, read, in_system)?;
-    refuse_unplanned(&files, &planned(config)?, os.words)?;
+    let bin = os.bin();
+    let packs = os.words.then_some(bin.as_path());
+    refuse_unplanned(&files, &planned(config)?, packs)?;
     let summary = measure(stage, &files, level, config)?;
     if summary.size.mb() > config.max_mb {
         let (mb, max) = (summary.size.mb(), config.max_mb);
@@ -112,7 +114,9 @@ fn measure(
         ..Summary::default()
     };
     let parts: BTreeSet<String> = config.engine.parts().map(|p| key(p)).collect();
-    let total = |n: usize| u64::try_from(n).unwrap_or(u64::MAX);
+    let (bin, total) = (config.os()?.bin(), |n: usize| {
+        u64::try_from(n).unwrap_or(u64::MAX)
+    });
     for file in files {
         let path = stage.join(file);
         let read = std::fs::read(&path)
@@ -123,20 +127,22 @@ fn measure(
             deflated: total(deflated),
         };
         summary.size.add(one);
-        if let Some(share) = share(&mut summary, file, &parts) {
+        if let Some(share) = share(&mut summary, file, &bin, &parts) {
             share.add(one);
         }
     }
     Ok(summary)
 }
 
-/// The share of `summary` the stage-relative `file` counts in, if any; `parts` are the engine's, by key.
+/// The share of `summary` the stage-relative `file` counts in, if any; the packs lie in the programs' folder `bin`, and
+/// `parts` are the engine's, by key.
 fn share<'a>(
     summary: &'a mut Summary,
     file: &Path,
+    bin: &Path,
     parts: &BTreeSet<String>,
 ) -> Option<&'a mut Size> {
-    if words::inside(file) {
+    if words::inside(file, bin) {
         Some(&mut summary.packs)
     } else if voice::inside(file) {
         Some(&mut summary.voice)
@@ -182,10 +188,15 @@ pub(super) fn refuse_gate(bytes: &[u8], flags: &[&str], exe: &Path) -> Result<()
 }
 
 /// Fails on the first file that is not one of the `planned` paths, in any letter case, so no unlisted file is signed;
-/// where the packs ship (`words`), the words check looks after their folder.
-fn refuse_unplanned(files: &[PathBuf], planned: &[PathBuf], words: bool) -> Result<(), DevError> {
+/// where the packs ship, in the programs' folder `packs`, the words check looks after their folder.
+fn refuse_unplanned(
+    files: &[PathBuf],
+    planned: &[PathBuf],
+    packs: Option<&Path>,
+) -> Result<(), DevError> {
     let listed: BTreeSet<String> = planned.iter().map(|p| path_key(p)).collect();
-    let mut outside = files.iter().filter(|f| !(words && words::inside(f)));
+    let packed = |f: &PathBuf| packs.is_some_and(|bin| words::inside(f, bin));
+    let mut outside = files.iter().filter(|f| !packed(f));
     let extra = outside.find(|f| !listed.contains(&path_key(f)));
     extra.map_or(
         Ok(()),

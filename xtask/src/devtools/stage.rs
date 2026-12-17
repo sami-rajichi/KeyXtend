@@ -56,7 +56,7 @@ pub(crate) fn plan(
     release: &Path,
 ) -> Result<Vec<Copy>, DevError> {
     let os = config.os()?;
-    let worker = os.worker.then(|| config.worker_program());
+    let worker = os.worker.ships().then(|| config.worker_program());
     let built = std::iter::once(config.program()).chain(worker);
     let built = built.map(|exe| Copy {
         from: release.join(&exe),
@@ -70,7 +70,7 @@ pub(crate) fn plan(
 pub(crate) fn planned(config: &StageConfig) -> Result<Vec<PathBuf>, DevError> {
     let (unread, none) = (QtDirs::default(), Path::new(""));
     let mut files = plan(config, &unread, none)?;
-    if config.os()?.worker {
+    if config.os()?.worker.speaks() {
         files.extend(engine::plan(&config.engine, none));
         files.extend(voice::plan(&config.voice, none));
     }
@@ -132,14 +132,16 @@ pub(crate) fn verify(
     let in_system = |lib: &str| system.as_ref().is_some_and(|s| s.join(lib).is_file());
     let read = |path: &Path| os.format.read(path);
     let summary = check::check_links(folder, config, level()?, read, in_system)?;
-    if os.worker {
-        worker::check(folder, config, &setup.config)?;
+    if os.worker.ships() {
+        worker::check(&folder.join(os.bin()), config, &setup.config)?;
+    }
+    if os.worker.speaks() {
         engine::check(folder, &config.engine)?;
         voice::check(folder, &config.voice)?;
     }
     paths::fits(summary.size.bytes, setup.config.install_max_mb)?;
     if os.words {
-        words::check(folder, &Words::load(&setup.root)?.credits)?;
+        words::check(&folder.join(os.bin()), &Words::load(&setup.root)?.credits)?;
     }
     Ok(summary)
 }
@@ -192,15 +194,17 @@ pub(crate) fn run() -> Result<(), DevError> {
     let qt = qt::find(&config, env)?;
     qt::mirrored(&qt, os, &config.qml_dir)?;
     let words = if os.words {
-        words::plan(&Words::load(&setup.root)?)?
+        words::plan(&Words::load(&setup.root)?, &os.bin())?
     } else {
         Vec::new()
     };
     build(&config.app, &[])?;
     let release = workspace::target_dir(&json)?.join(RELEASE_DIR);
     let mut files = plan(&config, &qt, &release)?;
-    if os.worker {
-        build(&config.worker, &worker::build_args(&config))?;
+    if os.worker.ships() {
+        build(&config.worker, &worker::build_args(&config, os.worker))?;
+    }
+    if os.worker.speaks() {
         files.extend(engine::plan(&config.engine, &release));
         files.extend(voice::plan(&config.voice, &setup.root));
     }
@@ -226,7 +230,7 @@ fn report(setup: &DevSetup, stage: &Path, os: &OsStage, max: u64, summary: &chec
     if os.words {
         share("Word packs", summary.packs);
     }
-    if os.worker {
+    if os.worker.speaks() {
         share("Speech engine", summary.engine);
         share("Voice files", summary.voice);
     }

@@ -1,0 +1,85 @@
+//! The pointer device the EIS thread follows, shared with the scroll target (P15, ADR-0083): empty until the compositor
+//! gives a pointer, and again once it goes or a write fails. It only goes to a place, turns the wheel and comes back.
+
+use super::device::Wheel;
+use crate::scroll;
+use kx_module_api::ports::Dir;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+/// One pointer device: the compositor's name for it, whether it may send now, and its wire.
+pub(super) struct Live<W: Wheel> {
+    pub id: W::Id,
+    pub resumed: bool,
+    pub wire: W,
+}
+
+/// The pointer device, while the compositor gives one.
+pub(crate) struct Pointer<W: Wheel>(Mutex<Option<Live<W>>>);
+
+impl<W: Wheel> Default for Pointer<W> {
+    fn default() -> Self {
+        Self(Mutex::new(None))
+    }
+}
+
+impl<W: Wheel> Pointer<W> {
+    /// The device in use, locked; a lock a panic left behind still holds plain data, so it is taken as it is.
+    fn kept(&self) -> MutexGuard<'_, Option<Live<W>>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Points through `live` from now on.
+    pub(super) fn set(&self, live: Live<W>) {
+        *self.kept() = Some(live);
+    }
+
+    /// Stops pointing.
+    pub(super) fn clear(&self) {
+        *self.kept() = None;
+    }
+
+    /// Stops pointing when device `id` is the one in use.
+    pub(super) fn gone(&self, id: &W::Id) {
+        let mut kept = self.kept();
+        if kept.as_ref().is_some_and(|l| l.id == *id) {
+            *kept = None;
+        }
+    }
+
+    /// Device `id` may send from now on, or not.
+    pub(super) fn resume(&self, id: &W::Id, on: bool) {
+        if let Some(live) = self.kept().as_mut().filter(|l| l.id == *id) {
+            live.resumed = on;
+        }
+    }
+
+    /// Moves the pointer `away`, in the compositor's pixels, turns the wheel `notches` towards `dir` and moves it back,
+    /// in one write; false with no device, or when the compositor did not take it, which shuts the link.
+    pub(crate) fn turn(&self, away: [f64; 2], dir: Dir, notches: u32) -> bool {
+        let mut kept = self.kept();
+        let (Some(live), Some(t)) = (kept.as_mut().filter(|l| l.resumed), scroll::TABLE.as_ref())
+        else {
+            return false;
+        };
+        let wire = &mut live.wire;
+        let moves = away.iter().any(|d| d.abs() > 0.0);
+        wire.start();
+        if moves {
+            wire.go(away);
+        }
+        for _ in 0..notches {
+            wire.notch(t.eis.step(dir));
+        }
+        if moves {
+            wire.go(away.map(|d| -d));
+        }
+        wire.stop();
+        if wire.flush() {
+            return true;
+        }
+        wire.close();
+        *kept = None;
+        tracing::warn!("the compositor took no pointer in time, so Wayland's link was shut");
+        false
+    }
+}

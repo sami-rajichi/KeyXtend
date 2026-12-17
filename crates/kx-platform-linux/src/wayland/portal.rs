@@ -1,4 +1,4 @@
-//! The `RemoteDesktop` portal's keyboard session (P15, ADR-0075): asked once at start with the last restore token and
+//! The `RemoteDesktop` portal's session (P15, ADR-0075, ADR-0083): the keyboard and the pointer asked once at start with the last restore token and
 //! `persist_mode` 2, so the system's dialog shows only the first time, then `ConnectToEIS` hands over the socket. Each
 //! call and each step that answers at once waits the table's time at most; the user's answer to the dialog has no limit.
 
@@ -22,7 +22,7 @@ pub(super) struct Granted {
     pub token: Option<Redacted<String>>,
 }
 
-/// Asks for the keyboard alone with `token` from the last run, kept until the user revokes it (`ExplicitlyRevoked`).
+/// Asks for the keyboard and the pointer with `token` from the last run, kept until the user revokes it (`ExplicitlyRevoked`).
 ///
 /// # Errors
 /// The `Fault` that leaves typing off: no portal, an old one, a late step, a refusal, or another failure.
@@ -38,7 +38,7 @@ pub(super) async fn ask(t: &Portal, token: Option<&Redacted<String>>) -> Result<
     if remote.version() < t.version {
         return Err(Fault::Old);
     }
-    let session = keyboard(&remote, t, token).await?;
+    let session = devices(&remote, t, token).await?;
     // The user's answer to the system's dialog takes as long as it takes.
     let start = remote.start(&session, None, StartOptions::default()).await;
     let started = start.and_then(|r| r.response()).map_err(|e| fault(&e))?;
@@ -55,9 +55,9 @@ pub(super) async fn ask(t: &Portal, token: Option<&Redacted<String>>) -> Result<
     })
 }
 
-/// A session for the keyboard alone with `token`; each step answers at once, so `Late` when one takes longer than the
+/// A session for the keyboard and the pointer with `token`; each step answers at once, so `Late` when one takes longer than the
 /// table's wait.
-async fn keyboard(
+async fn devices(
     remote: &RemoteDesktop,
     t: &Portal,
     token: Option<&Redacted<String>>,
@@ -68,11 +68,11 @@ async fn keyboard(
     )
     .await;
     let session = made.ok_or(Fault::Late)?.map_err(|e| fault(&e))?;
-    let devices = SelectDevicesOptions::default()
-        .set_devices(DeviceType::KEYBOARD)
+    let wanted = SelectDevicesOptions::default()
+        .set_devices(DeviceType::KEYBOARD | DeviceType::POINTER)
         .set_persist_mode(PersistMode::ExplicitlyRevoked)
         .set_restore_token(token.map(|w| w.expose().as_str()));
-    let chosen = within(t.wait(), remote.select_devices(&session, devices)).await;
+    let chosen = within(t.wait(), remote.select_devices(&session, wanted)).await;
     let chosen = chosen.ok_or(Fault::Late)?;
     chosen.and_then(|r| r.response()).map_err(|e| fault(&e))?;
     Ok(session)

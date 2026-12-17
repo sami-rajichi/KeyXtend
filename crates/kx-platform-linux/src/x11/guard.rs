@@ -1,11 +1,12 @@
 //! The X11 window guard for every Qt window under the `xcb` platform, natively or through Xwayland. It keeps Qt's
 //! utility type and changes only states, hints and protocols, for the reasons ADR-0074 gives.
 
-use super::conn::{Link, lock};
+use super::conn::{Link, X, lock};
 use super::front;
 use super::ops::{self, marks, route, shown, titled};
 use super::order::{Seen, each, raise_order, spared};
 use super::watch::{self, Held};
+use crate::scroll::Entries;
 use crate::session::Server;
 use kx_module_api::Clock;
 use kx_module_api::ports::Rect;
@@ -14,12 +15,16 @@ use kx_platform::ui::{FocusToken, UiError, Watched, WindowGuard};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use x11rb::protocol::xproto::{StackMode, Window};
+use x11rb::protocol::xproto::{
+    ChangeWindowAttributesAux, ConnectionExt as _, EventMask, StackMode, Window,
+};
 
 /// The X11 window guard: one connection for the UI thread's calls, and a watch on its own connection.
 pub struct X11Guard {
     link: Link,
     held: Arc<Mutex<Held>>,
+    /// Where the pointer came onto the keyboard, and our windows that page, for the scroll target.
+    entries: Arc<Entries>,
     clock: Arc<dyn Clock>,
     /// True while the watch runs.
     watching: Arc<AtomicBool>,
@@ -28,12 +33,14 @@ pub struct X11Guard {
 }
 
 impl X11Guard {
-    /// A guard for a session on `server` that connects at its first call and times its lift-backs on `clock`.
+    /// A guard for a session on `server` that connects at its first call, times its lift-backs on `clock` and notes what
+    /// the scroll target needs in `entries`.
     #[must_use]
-    pub fn new(clock: Arc<dyn Clock>, server: Server) -> Self {
+    pub fn new(clock: Arc<dyn Clock>, server: Server, entries: Arc<Entries>) -> Self {
         Self {
             link: Link::default(),
             held: Arc::default(),
+            entries,
             clock,
             watching: Arc::default(),
             sees_all: server == Server::X11,
@@ -46,7 +53,7 @@ impl X11Guard {
             return;
         }
         let running = Arc::clone(&self.watching);
-        if let Err(e) = watch::start(&self.held, Arc::clone(&self.clock), running) {
+        if let Err(e) = watch::start(&self.held, &self.entries, Arc::clone(&self.clock), running) {
             self.watching.store(false, Ordering::Release);
             tracing::warn!(error = %e, "the guard's watch did not start, so a window that covers ours stays");
         }
@@ -92,11 +99,24 @@ impl WindowGuard for X11Guard {
         ops::raise(&x, &titled(&x, title)?, route(&x))
     }
 
-    fn watch_entries(&self, _: &str) -> Result<Watched, UiError> {
-        Err(UiError::Refused(NOT_BUILT))
+    fn watch_entries(&self, title: &str) -> Result<Watched, UiError> {
+        let x = self.link.get()?;
+        let win = *titled(&x, title)?.last().ok_or(UiError::NoWindow)?;
+        let Some(ear) = lock(&self.held).ear.clone() else {
+            return Ok(Watched::Unguarded);
+        };
+        hear(&ear, win, EventMask::ENTER_WINDOW)?;
+        self.entries.watch(win);
+        Ok(Watched::Held)
     }
 
-    fn unwatch_entries(&self, _: &str) {}
+    fn unwatch_entries(&self, _: &str) {
+        let (watched, ear) = (self.entries.unwatch(), lock(&self.held).ear.clone());
+        if let Some((win, ear)) = watched.zip(ear) {
+            // A window gone meanwhile has nothing left to hear.
+            let _ = hear(&ear, win, EventMask::NO_EVENT);
+        }
+    }
 
     fn lay_under(&self, title: &str, under: &str) -> Result<(), UiError> {
         let x = self.link.get()?;
@@ -110,8 +130,12 @@ impl WindowGuard for X11Guard {
         Err(UiError::Refused(NOT_BUILT))
     }
 
-    fn mark_pages(&self, _: &str) -> Result<(), UiError> {
-        Err(UiError::Refused(NOT_BUILT))
+    fn mark_pages(&self, title: &str) -> Result<(), UiError> {
+        let x = self.link.get()?;
+        for win in titled(&x, title)? {
+            self.entries.mark(win);
+        }
+        Ok(())
     }
 
     fn shield(&self, _: &str, on: bool) -> Result<(), UiError> {
@@ -143,4 +167,10 @@ impl WindowGuard for X11Guard {
     fn cap_lifts(&self, max: u32, window: Duration) {
         lock(&self.held).cap.set(max, window);
     }
+}
+
+/// Has the watch's connection `ear` hear `events` of `win`, as each X11 client picks its own.
+fn hear(ear: &X, win: Window, events: EventMask) -> Result<(), UiError> {
+    let mask = ChangeWindowAttributesAux::new().event_mask(events);
+    ear.done(ear.conn.change_window_attributes(win, &mask))
 }

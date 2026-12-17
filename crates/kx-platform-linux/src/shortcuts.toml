@@ -61,11 +61,9 @@ shortcuts = [
 ]
 
 # The file manager's D-Bus interface (freedesktop.org's FileManager1, which Nautilus, Dolphin and others own): it shows
-# the home folder as a `file` URI, each byte outside the letters, digits and `keep` written as %XX.
+# the home folder by its `file` URI.
 [files]
 home = "HOME"
-scheme = "file://"
-keep = "-._~/"
 [files.ask]
 bus = "org.freedesktop.FileManager1"
 path = "/org/freedesktop/FileManager1"

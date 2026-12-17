@@ -5,6 +5,7 @@
 use std::path::Path;
 
 use super::check::refuse_gate;
+use super::os::WorkerPart;
 use super::{StageConfig, StageError};
 use crate::devtools::DevError;
 use crate::devtools::check::manifest_value;
@@ -16,15 +17,20 @@ const TAG_OPEN: char = '<';
 const WIDE: usize = size_of::<u16>();
 /// Cargo's flag that turns on a package's features, and what it joins them with.
 const FEATURES: [&str; 2] = ["--features", ","];
+/// Cargo's flag that leaves a package's default features out.
+const PLAIN: &str = "--no-default-features";
 
-/// Cargo's arguments, after the package, that build the worker with its stage features.
-pub(crate) fn build_args(config: &StageConfig) -> Vec<String> {
+/// Cargo's arguments, after the package, that build the worker as `part` ships it: with its stage features, or plain.
+pub(crate) fn build_args(config: &StageConfig, part: WorkerPart) -> Vec<String> {
+    if !part.speaks() {
+        return vec![PLAIN.to_string()];
+    }
     let [flag, join] = FEATURES;
     vec![flag.to_string(), config.worker_features.join(join)]
 }
 
-/// Refuses `stage` when the worker program is missing, holds its gate flag, or when any element of its manifest, in
-/// UTF-8 or UTF-16LE, asks for uiAccess as `devtools` names it, in any letter case.
+/// Refuses the programs' folder `stage` when the worker program is missing, holds its gate flag, or when any element of
+/// its manifest, in UTF-8 or UTF-16LE, asks for uiAccess as `devtools` names it, in any letter case.
 pub(crate) fn check(
     stage: &Path,
     config: &StageConfig,
@@ -158,7 +164,9 @@ mod tests {
 
     #[test]
     fn the_worker_builds_with_its_features_and_never_the_gate() {
-        assert_eq!(build_args(&stage_config()), ["--features", "card"]);
+        let args = |part| build_args(&stage_config(), part);
+        assert_eq!(args(WorkerPart::Engine), ["--features", "card"]);
+        assert_eq!(args(WorkerPart::Plain), ["--no-default-features"]);
         let mut gated = stage_config();
         gated
             .worker_features

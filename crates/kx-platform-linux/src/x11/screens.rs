@@ -40,7 +40,7 @@ impl Screens for X11Screens {
 }
 
 /// Every screen on `x`'s display.
-fn areas(x: &X) -> Vec<Screen> {
+pub(crate) fn areas(x: &X) -> Vec<Screen> {
     let desktop = x
         .longs(x.root, x.atoms.desktop)
         .ok()

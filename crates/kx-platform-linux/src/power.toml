@@ -1,0 +1,19 @@
+# The power dialog on Linux (P15): each desktop's own, which only the user answers. Neither call shuts anything down.
+
+# How long joining the session bus, and starting KDE's prompt, may take, in milliseconds.
+wait_ms = 5000
+
+# GNOME: its session manager opens the Shell's "Power Off" dialog (gnome-session's org.gnome.SessionManager.xml). It
+# answers only once the dialog closes, so we ask for no answer; GNOME's dialog powers off by itself after 60 seconds.
+[gnome]
+bus = "org.gnome.SessionManager"
+path = "/org/gnome/SessionManager"
+interface = "org.gnome.SessionManager"
+method = "Shutdown"
+
+# KDE: Plasma's logout screen with every choice (plasma-workspace's org.kde.LogoutPrompt.xml), which the bus starts.
+[kde]
+bus = "org.kde.LogoutPrompt"
+path = "/LogoutPrompt"
+interface = "org.kde.LogoutPrompt"
+method = "promptAll"

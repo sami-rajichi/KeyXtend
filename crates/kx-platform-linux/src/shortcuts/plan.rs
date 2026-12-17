@@ -1,13 +1,12 @@
-//! What a shortcut does at a keymap (P15): the presses of its keys, or a desktop call; which chord is KDE's history
-//! chord; and the home folder's URI. Pure, so tested everywhere.
+//! What a shortcut does at a keymap (P15): the presses of its keys, or a desktop call; and which chord is KDE's
+//! history chord. Pure, so tested everywhere.
 
-use super::{Call, Desk, Files, Table};
+use super::{Call, Desk, Table};
 use crate::inject::{Op, taps};
 use crate::keycodes::Keycodes;
 use crate::keymap::Keymap;
 use kx_module_api::ports::{KeyName, Scan, ShortcutError, ShortcutId};
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 
 /// Where a shortcut's keys are read: the desktop, the server's keymap, the layout in use, and a keycode with no keysym
 /// that may be borrowed, which Wayland never has.
@@ -116,20 +115,4 @@ pub(crate) fn is_history(
     let want: BTreeSet<Option<u16>> = mods.iter().map(at).collect();
     let have: BTreeSet<Option<u16>> = held.iter().map(|s| Some(s.code())).collect();
     at(last) == Some(key.code()) && want == have
-}
-
-/// The `file` URI of the absolute folder `path`, each byte outside the letters, digits and `files.keep` as %XX.
-pub(crate) fn file_uri(files: &Files, path: &[u8]) -> Option<String> {
-    if !path.starts_with(b"/") {
-        return None;
-    }
-    let mut uri = files.scheme.clone();
-    for &b in path {
-        if b.is_ascii_alphanumeric() || files.keep.as_bytes().contains(&b) {
-            uri.push(char::from(b));
-        } else {
-            let _ = write!(uri, "%{b:02X}");
-        }
-    }
-    Some(uri)
 }

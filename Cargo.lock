@@ -1966,6 +1966,7 @@ dependencies = [
 name = "kx-platform"
 version = "0.0.0"
 dependencies = [
+ "getrandom 0.4.3",
  "kx-ipc",
  "kx-module-api",
  "kx-platform-fake",

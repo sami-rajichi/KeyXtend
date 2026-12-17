@@ -2,7 +2,7 @@
 
 mod emoji;
 
-use super::plan::{Here, Plan, file_uri, is_history, plan};
+use super::plan::{Here, Plan, is_history, plan};
 use super::*;
 use crate::inject::taps;
 use crate::keycodes::KEYCODES;
@@ -216,12 +216,4 @@ fn kde_alone_has_the_history_chord_read_in_any_order() {
     );
     assert_eq!(table().history_keys(Desk::Gnome), None);
     assert!(table().history_keys(Desk::Kde).is_some());
-}
-
-#[test]
-fn the_home_folder_goes_as_a_file_uri_with_odd_bytes_escaped() {
-    let files = &table().files;
-    let uri = file_uri(files, "/home/user one/مجلد".as_bytes()).unwrap();
-    assert_eq!(uri, "file:///home/user%20one/%D9%85%D8%AC%D9%84%D8%AF");
-    assert_eq!(file_uri(files, b"home/x"), None, "not absolute");
 }

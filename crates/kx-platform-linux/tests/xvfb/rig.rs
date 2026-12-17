@@ -1,7 +1,12 @@
 //! The tests' own X11 client: windows like Qt's, properties, the stack, and waiting for an event with a deadline.
 
+mod app;
+
+pub use app::App;
+
 use kx_platform::SteadyClock;
 use kx_platform_linux::Server;
+use kx_platform_linux::scroll::Entries;
 use kx_platform_linux::x11::X11Guard;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
@@ -102,6 +107,18 @@ impl Display {
     pub fn free_window(&self, title: &str, pid: u32) -> Window {
         let free = CreateWindowAux::new().override_redirect(1);
         self.made(title, pid, &host(), &free)
+    }
+
+    /// A shown window that takes clicks and draws nothing, as GNOME keeps one under every app.
+    pub fn unseen_window(&self) -> Window {
+        let win = self.conn.generate_id().unwrap();
+        let (class, aux) = (WindowClass::INPUT_ONLY, CreateWindowAux::new());
+        let made = self
+            .conn
+            .create_window(0, win, self.root, 0, 0, 100, 50, 0, class, 0, &aux);
+        made.unwrap().check().unwrap();
+        self.conn.map_window(win).unwrap().check().unwrap();
+        win
     }
 
     /// A shown window made with `aux`.
@@ -219,5 +236,21 @@ pub fn guard() -> X11Guard {
 
 /// A guard on the steady clock, in a session on `server`.
 pub fn guard_on(server: Server) -> X11Guard {
-    X11Guard::new(Arc::new(SteadyClock::new()), server)
+    X11Guard::new(Arc::new(SteadyClock::new()), server, Arc::default())
+}
+
+/// A guard in an X11 session, and what it notes for the scroll target.
+pub struct Guarded {
+    pub guard: X11Guard,
+    pub entries: Arc<Entries>,
+}
+
+/// A guard whose notes the test hands to a scroll target.
+pub fn guarded() -> Guarded {
+    let entries = Arc::new(Entries::default());
+    let clock = Arc::new(SteadyClock::new());
+    Guarded {
+        guard: X11Guard::new(clock, Server::X11, Arc::clone(&entries)),
+        entries,
+    }
 }

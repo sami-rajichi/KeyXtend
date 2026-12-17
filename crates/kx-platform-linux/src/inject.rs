@@ -29,6 +29,8 @@ use kx_module_api::REDACTED_MARKER;
 use kx_module_api::ports::{InjectError, Scan, TextRoute};
 use serde::Deserialize;
 use std::fmt;
+#[cfg(target_os = "linux")]
+use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
 
 /// The table's text.
@@ -59,6 +61,15 @@ pub(crate) struct Borrow {
 pub(crate) struct Proc {
     pub root: String,
     pub exe: String,
+}
+
+/// The file name of the program process `pid` runs; `None` for one that ended or is another user's.
+#[cfg(target_os = "linux")]
+pub(crate) fn program_of(pid: u32) -> Option<String> {
+    let t = &TABLE.as_ref()?.proc;
+    let link = PathBuf::from(&t.root).join(pid.to_string()).join(&t.exe);
+    let exe = std::fs::read_link(link).ok()?;
+    Some(exe.file_name()?.to_string_lossy().into_owned())
 }
 
 /// One step of a plan, as the X server takes it.

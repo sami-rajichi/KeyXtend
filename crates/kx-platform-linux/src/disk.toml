@@ -1,8 +1,0 @@
-# The shelf's drive on Linux (P15): the mount table its name comes from.
-
-# This process's view of the mounts, one line each, oldest first.
-mounts = "/proc/self/mountinfo"
-# The field that holds the mount point, counting from 0.
-point_field = 4
-# What starts an escaped byte in a field: three octal digits follow, as in `\040` for a space.
-escape = "\\"

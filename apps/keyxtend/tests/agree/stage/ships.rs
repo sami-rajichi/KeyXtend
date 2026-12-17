@@ -30,14 +30,10 @@ const SHIPS: [(&str, &str); 2] = [
     ),
 ];
 
-/// The ports the app serves in the worker (`boot::Services`): pictures, backup boxes and speech.
-const WORKER_PORTS: [ServiceId; 5] = [
-    PicturesKey::ID,
-    BoxesKey::ID,
-    SpeechKey::ID,
-    CloudSpeechKey::ID,
-    ModelFilesKey::ID,
-];
+/// The ports the app serves in the worker (`boot::Services`) with no speech engine: pictures and backup boxes.
+const PLAIN_PORTS: [ServiceId; 2] = [PicturesKey::ID, BoxesKey::ID];
+/// The worker's ports that need its speech engine or come with it.
+const SPEECH_PORTS: [ServiceId; 3] = [SpeechKey::ID, CloudSpeechKey::ID, ModelFilesKey::ID];
 
 /// True if a module this build picks from `ships` requires one of `wanted`.
 fn uses(ships: &Ships, wanted: &[ServiceId]) -> bool {
@@ -54,8 +50,14 @@ fn each_stage_table_ships_the_worker_and_the_packs_where_its_system_offers_their
     let stage = stage();
     for (system, table) in SHIPS {
         let (ships, os) = (Ships::parse(table).unwrap(), &stage[system]);
-        let worker = uses(&ships, &WORKER_PORTS);
-        assert_eq!(os["worker"].as_bool(), Some(worker), "{system} worker");
+        let worker = if uses(&ships, &SPEECH_PORTS) {
+            "engine"
+        } else if uses(&ships, &PLAIN_PORTS) {
+            "plain"
+        } else {
+            "none"
+        };
+        assert_eq!(os["worker"].as_str(), Some(worker), "{system} worker");
         let words = uses(&ships, &[WordPacksKey::ID]);
         assert_eq!(os["words"].as_bool(), Some(words), "{system} words");
     }

@@ -1,0 +1,197 @@
+//! The watch over a stand-in app on a private bus, which stands for the session's bus and the accessibility bus both.
+
+use super::*;
+use crate::testbus::{Fake, member, reply, serve};
+use kx_module_api::Redacted;
+use std::collections::HashMap;
+use std::sync::mpsc;
+use zbus::{Connection, Message, Variant};
+
+/// A wait long enough for any test machine.
+const LONG: Duration = Duration::from_secs(10);
+/// The names the stand-in takes: the launcher of the accessibility bus, and its registry.
+const LAUNCHER: &str = "org.a11y.Bus";
+const REGISTRY: &str = "org.a11y.atspi.Registry";
+/// The process the watch takes itself for, which the stand-in, in this very process, is not.
+const OTHER: u32 = 0;
+/// Roles and states as AT-SPI numbers them.
+const ENTRY: u32 = 79;
+const PASSWORD: u32 = 40;
+const EDITABLE: u32 = 1 << 7;
+const FOCUSED: u32 = 1 << 12;
+/// An app's element.
+const BOX: &str = "/org/a11y/atspi/accessible/7";
+
+/// The stand-in app's one box.
+#[derive(Clone)]
+struct Held {
+    role: u32,
+    text: String,
+    caret: i32,
+    selected: Option<(i32, i32)>,
+}
+
+/// The stand-in: its connection, its box, and how often its text was read.
+struct App {
+    bus: Fake,
+    held: Arc<Mutex<Held>>,
+    reads: Arc<Mutex<usize>>,
+}
+
+impl App {
+    /// An app whose box holds `text` with the caret at its end.
+    fn new(role: u32, text: &str) -> Self {
+        let caret = i32::try_from(text.chars().count()).unwrap();
+        let held = Held {
+            role,
+            text: text.to_owned(),
+            caret,
+            selected: None,
+        };
+        let held = Arc::new(Mutex::new(held));
+        let reads = Arc::new(Mutex::new(0));
+        let (its, count) = (Arc::clone(&held), Arc::clone(&reads));
+        let bus = serve(LAUNCHER, move |conn, call| {
+            let held = lock(&its).clone();
+            answer(conn, call, &held, &count);
+        });
+        zbus::block_on(bus.0.request_name(REGISTRY)).unwrap();
+        Self { bus, held, reads }
+    }
+
+    /// Says that its box took the focus, as GTK says it.
+    fn focuses(&self) {
+        let none: HashMap<String, Variant<'_>> = HashMap::new();
+        let body = ("focused", 1, 0, Variant::from(0), none);
+        self.emit("org.a11y.atspi.Event.Object", "StateChanged", &body);
+    }
+
+    /// Says that its window was left.
+    fn leaves(&self) {
+        let none: HashMap<String, Variant<'_>> = HashMap::new();
+        let body = ("", 0, 0, Variant::from(0), none);
+        self.emit("org.a11y.atspi.Event.Window", "Deactivate", &body);
+    }
+
+    fn emit<B: serde::Serialize + zbus::DynamicType>(&self, of: &str, member: &str, body: &B) {
+        let sent = self.bus.0.emit_signal(None::<&str>, BOX, of, member, body);
+        zbus::block_on(sent).unwrap();
+    }
+}
+
+/// Answers one call as the launcher, the registry and the box.
+fn answer(conn: &Connection, call: &Message, held: &Held, reads: &Mutex<usize>) {
+    match member(call).as_str() {
+        "GetAddress" => {
+            let here = std::env::var("DBUS_SESSION_BUS_ADDRESS").unwrap();
+            reply(conn, call, &(here,));
+        }
+        "GetRole" => reply(conn, call, &(held.role,)),
+        "GetState" => reply(conn, call, &(vec![EDITABLE | FOCUSED, 0],)),
+        "Get" => reply(conn, call, &(Variant::from(held.caret),)),
+        "GetNSelections" => reply(conn, call, &(i32::from(held.selected.is_some()),)),
+        "GetSelection" => reply(conn, call, &held.selected.unwrap_or((-1, -1))),
+        "GetText" => {
+            *lock(reads) += 1;
+            let body = call.body();
+            let (from, to): (i32, i32) = body.deserialize().unwrap();
+            let [from, to] = [from, to].map(|n| usize::try_from(n).unwrap());
+            let text: String = held.text.chars().skip(from).take(to - from).collect();
+            reply(conn, call, &(text,));
+        }
+        _ => reply(conn, call, &()),
+    }
+}
+
+/// A watch that takes itself for process `me`, and what it tells.
+fn watch(me: u32) -> (Box<dyn FieldRun>, Receiver<FieldChange>) {
+    let (tell, told) = mpsc::channel();
+    let cfg = FieldConfig {
+        read_ms: 5000,
+        read_chars: 17,
+    };
+    let tell = Box::new(move |change| {
+        let _ = tell.send(change);
+    });
+    let work = move |inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg| work(me, inbox, shared, cfg);
+    let mut run = spawn(cfg, tell, work).unwrap();
+    // A look is answered only once the watch hears the bus.
+    run.look().unwrap();
+    (run, told)
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn the_words_before_the_caret_are_read_and_checked() {
+    let app = App::new(ENTRY, "some words nobody needs, then hello wide wor");
+    let (mut run, told) = watch(OTHER);
+    app.focuses();
+    let change = told.recv_timeout(LONG).unwrap();
+    assert!(change.kind == FieldKind::Text && change.box_id != 0);
+    let words = run.before_cursor(2).unwrap().text.unwrap();
+    assert_eq!(words.expose(), "wide wor");
+    let all = run.before_cursor(9).unwrap().text.unwrap();
+    assert_eq!(
+        all.expose(),
+        "hello wide wor",
+        "the word the cap cut is gone"
+    );
+    let ends = |run: &mut dyn FieldRun, text: &str| run.ends_with(&Redacted::new(text.to_owned()));
+    assert_eq!(ends(&mut *run, "wor").ends, Some(true));
+    assert_eq!(ends(&mut *run, "word").ends, Some(false));
+    lock(&app.held).selected = Some((36, 30));
+    let held = ends(&mut *run, "hello ");
+    assert!(held.selected && held.ends == Some(false));
+    let before = run.before_cursor(1).unwrap().text.unwrap();
+    assert_eq!(before.expose(), "then ", "what stands before the selection");
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_password_box_and_one_that_shows_marks_are_never_read() {
+    let app = App::new(PASSWORD, "secret words");
+    let (mut run, told) = watch(OTHER);
+    app.focuses();
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Password);
+    assert_eq!(run.before_cursor(3).unwrap().text, None);
+    assert_eq!(*lock(&app.reads), 0, "its text was never asked for");
+    let hold = |text: &str, caret| {
+        *lock(&app.held) = Held {
+            role: ENTRY,
+            text: text.to_owned(),
+            caret,
+            selected: None,
+        };
+    };
+    hold("••••••", 6);
+    app.focuses();
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Password);
+    // An empty box looks like any other until its first letter shows as a mark.
+    hold("", 0);
+    app.focuses();
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Text);
+    hold("•", 1);
+    let read = run.before_cursor(3).unwrap();
+    assert_eq!((read.kind, read.text), (FieldKind::Password, None));
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_window_that_was_left_leaves_no_box_and_our_own_keeps_the_last() {
+    let app = App::new(ENTRY, "hello");
+    let (mut run, told) = watch(OTHER);
+    app.focuses();
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Text);
+    app.leaves();
+    let left = told.recv_timeout(LONG).unwrap();
+    assert_eq!((left.kind, left.box_id), (FieldKind::Unknown, 0));
+    assert_eq!(run.before_cursor(1).unwrap().text, None);
+    let (mut mine, quiet) = watch(process::id());
+    app.focuses();
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Text);
+    let until = Instant::now() + LONG;
+    while mine.look() != Ok(None) {
+        assert!(Instant::now() < until, "our own box was never heard");
+    }
+    assert!(quiet.try_recv().is_err(), "nothing told of our own");
+}

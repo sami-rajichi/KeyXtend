@@ -19,13 +19,24 @@ mod tests {
     use kx_platform::ships::MODULES;
 
     #[test]
-    fn linux_offers_only_the_core_for_now() {
+    fn linux_offers_the_core_and_what_was_checked_there() {
         let ships = ships().unwrap();
         let offered: Vec<&str> = MODULES
             .iter()
             .filter(|&&id| ships.offers(id))
             .map(|id| id.as_str())
             .collect();
-        assert_eq!(offered, ["layouts", "keyboard"]);
+        assert_eq!(
+            offered,
+            [
+                "layouts",
+                "keyboard",
+                "scroll",
+                "power",
+                "predict",
+                "clipboard",
+                "vault"
+            ]
+        );
     }
 }

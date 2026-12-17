@@ -1,12 +1,13 @@
 //! The Wayland route's pure parts: the table, the token's rules, a plan's keys on an EIS wire fake, and the keyboard
-//! device's state; `keyboard` drives the keyboard as a route over the same fake.
+//! device's state; `keyboard` and `pointer` drive each device over the same fake.
 
 mod keyboard;
 mod lights;
 #[cfg(target_os = "linux")]
 mod linux;
+mod pointer;
 
-use super::device::{Held, Wire, emit, keymap_len, keymap_text, keys};
+use super::device::{Held, Keys, Wheel, Wire, emit, keymap_len, keymap_text, keys};
 use super::token::{parse, private};
 use super::{TABLE, Table};
 use crate::inject::{Op, taps};
@@ -54,11 +55,6 @@ impl Wire for FakeWire {
         self.note("start");
     }
 
-    fn key(&mut self, code: u32, down: bool) {
-        let way = if down { "down" } else { "up" };
-        self.note(format!("{way} {code}"));
-    }
-
     fn stop(&mut self) {
         self.note("stop");
     }
@@ -70,6 +66,23 @@ impl Wire for FakeWire {
 
     fn close(&mut self) {
         self.note("close");
+    }
+}
+
+impl Keys for FakeWire {
+    fn key(&mut self, code: u32, down: bool) {
+        let way = if down { "down" } else { "up" };
+        self.note(format!("{way} {code}"));
+    }
+}
+
+impl Wheel for FakeWire {
+    fn go(&mut self, [x, y]: [f64; 2]) {
+        self.note(format!("go {x} {y}"));
+    }
+
+    fn notch(&mut self, [x, y]: [i32; 2]) {
+        self.note(format!("notch {x} {y}"));
     }
 }
 

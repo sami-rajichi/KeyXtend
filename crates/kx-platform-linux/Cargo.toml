@@ -39,8 +39,8 @@ reis.workspace = true
 # The kernel's node name, as Qt writes it in WM_CLIENT_MACHINE, needs `system`; EIS frames' monotonic time, `time`.
 rustix = { workspace = true, features = ["system", "time"] }
 # The window guard and the screens: monitors (RandR) and click-through (Shape) over X11; typing (XTest) and the layout
-# in front (XKB).
-x11rb = { workspace = true, features = ["randr", "shape", "xkb", "xtest"] }
+# in front (XKB); the clipboard's changes (XFIXES) and the app behind a copy (X-Resource).
+x11rb = { workspace = true, features = ["randr", "res", "shape", "xfixes", "xkb", "xtest"] }
 # The layouts' keys, compiled from their XKB names by the system's libxkbcommon.
 xkbcommon.workspace = true
 # The layouts' list and switch over D-Bus (GNOME's settings portal, KDE's layouts) and the file manager; the tray's

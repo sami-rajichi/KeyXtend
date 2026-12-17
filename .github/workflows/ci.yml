@@ -138,10 +138,10 @@ jobs:
           LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
       - run: cargo test --locked --no-default-features $NO_DEFAULT
       - run: cargo test -p kx-ui --no-default-features --locked
-      # The Linux tray, look and open ports against stand-in services on a session bus of their own, one at a time.
+      # The Linux tray, look, open, power and box-watch ports against stand-in services on a session bus of their own, one at a time.
       - run: >-
           dbus-run-session -- cargo test -p kx-platform-linux --lib --locked --
-          --ignored --test-threads=1 listen:: tray:: look:: open::
+          --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field::
       # The XTest typing, the layouts setxkbmap sets and the window guard against a virtual X server of their own.
       - run: >-
           xvfb-run -a -s "-listen tcp -screen 0 1280x1024x24" cargo test -p kx-platform-linux --locked

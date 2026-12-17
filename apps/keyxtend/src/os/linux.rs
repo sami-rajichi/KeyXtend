@@ -12,6 +12,8 @@ use kx_module_api::ports::{
 };
 use kx_platform::Platform;
 use kx_platform::absent;
+use kx_platform::boxes::WorkerBoxes;
+use kx_platform::pictures::WorkerPictures;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
@@ -19,18 +21,25 @@ use kx_platform::ui::{
     SystemLook, Tray, WindowGuard,
 };
 use kx_platform_linux::LinuxPlatform;
+use kx_platform_linux::clip::{LinuxClipboard, LinuxClipboardWriter};
 use kx_platform_linux::disk::LinuxDiskRoom;
+use kx_platform_linux::field::LinuxFieldWatch;
 use kx_platform_linux::inject::{EisInjector, X11Injector};
 use kx_platform_linux::keyguard::LinuxKeyGuard;
 use kx_platform_linux::layouts::LinuxLayouts;
 use kx_platform_linux::look::LinuxLook;
 use kx_platform_linux::memory::LinuxMemory;
 use kx_platform_linux::open::{LinuxFolderReveal, LinuxReveal, LinuxWebLink};
+use kx_platform_linux::places::{LinuxHost, LinuxPlaces};
+use kx_platform_linux::power::LinuxPower;
+use kx_platform_linux::scroll::LinuxScroll;
 use kx_platform_linux::shortcuts::LinuxShortcuts;
 use kx_platform_linux::tray::LinuxTray;
 use kx_platform_linux::x11::{X11Guard, X11Screens};
 use kx_platform_linux::{Desktop, Server, Session};
 use kx_platform_unix::calendar::UnixCalendar;
+use kx_platform_unix::packs::{UnixPackDisk, UnixWordPacks};
+use kx_platform_unix::worker::UnixSpawner;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -86,7 +95,13 @@ impl Os for LinuxPlatform {
     }
 
     fn scroll_target(&self) -> Arc<dyn ScrollTarget> {
-        Arc::new(absent::NoScroll)
+        let entries = self.entries();
+        match typing(self) {
+            (Server::X11, _) => Arc::new(LinuxScroll::x11(entries)),
+            (Server::Wayland, desktop) => {
+                Arc::new(LinuxScroll::wayland(entries, self.wayland(desktop)))
+            }
+        }
     }
 
     fn shortcuts(&self) -> Arc<dyn Shortcuts> {
@@ -99,27 +114,27 @@ impl Os for LinuxPlatform {
     }
 
     fn power_dialog(&self) -> Arc<dyn PowerDialog> {
-        Arc::new(absent::NoPower)
+        Arc::new(LinuxPower::new(typing(self).1))
     }
 
     fn field_watch(&self) -> Arc<dyn FieldWatch> {
-        Arc::new(absent::NoFieldWatch)
+        Arc::new(LinuxFieldWatch)
     }
 
-    fn word_packs(&self, _: Vec<PathBuf>) -> Arc<dyn WordPacks> {
-        Arc::new(absent::NoPacks)
+    fn word_packs(&self, dirs: Vec<PathBuf>) -> Arc<dyn WordPacks> {
+        Arc::new(UnixWordPacks::new(UnixPackDisk, dirs))
     }
 
     fn clipboard(&self) -> Arc<dyn Clipboard> {
-        Arc::new(absent::NoClipboard)
+        Arc::new(LinuxClipboard::new(typing(self).0))
     }
 
     fn clipboard_writer(&self) -> Arc<dyn ClipboardWriter> {
-        Arc::new(absent::NoClipboardWriter)
+        Arc::new(LinuxClipboardWriter::default())
     }
 
     fn pictures(&self) -> Arc<dyn Pictures> {
-        Arc::new(absent::NoPictures)
+        Arc::new(WorkerPictures::new(worker(self), self.clock()))
     }
 
     fn calendar(&self) -> Arc<dyn Calendar> {
@@ -127,11 +142,14 @@ impl Os for LinuxPlatform {
     }
 
     fn boxes(&self) -> Arc<dyn Boxes> {
-        Arc::new(absent::NoBoxes)
+        Arc::new(WorkerBoxes::new(worker(self), self.clock()))
     }
 
     fn places(&self) -> Arc<dyn Places> {
-        Arc::new(absent::NoPlaces)
+        Arc::new(LinuxPlaces::new(
+            LinuxHost,
+            self.dirs().data_dir().path().to_path_buf(),
+        ))
     }
 
     fn selection_watch(&self) -> Arc<dyn SelectionWatch> {
@@ -172,7 +190,7 @@ impl Os for LinuxPlatform {
     }
 
     fn guard(&self) -> Arc<dyn WindowGuard> {
-        Arc::new(X11Guard::new(self.clock(), typing(self).0))
+        Arc::new(X11Guard::new(self.clock(), typing(self).0, self.entries()))
     }
 
     fn screens(&self) -> Arc<dyn Screens> {
@@ -218,6 +236,11 @@ impl Os for LinuxPlatform {
     fn hidden(&self) -> Arc<dyn Hidden> {
         Arc::new(absent::NoHidden)
     }
+}
+
+/// The worker program beside ours, started with reduced rights.
+fn worker(os: &LinuxPlatform) -> UnixSpawner {
+    UnixSpawner::beside(&os.dirs().exe_dir)
 }
 
 /// The session's display server, which picks the guard's rules and how keys go (`XTest` on X11, the portal's EIS on

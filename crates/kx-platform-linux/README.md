@@ -11,7 +11,7 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `ships` | `kx_platform::ships::Ships` | The modules Linux offers, read from `src/ships.toml`. |
 | `session` | `Session` | X11 or Wayland and the desktop, read once from the variables `session.toml` names; no X11 display is a plain error. |
 | `qt` | the app's `qt_vars` step | Qt's platform is `xcb` (`qt.toml`), unless the caller set one; the app sets it through kx-ui before it starts any other thread. |
-| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them. |
+| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them; notes where the pointer comes onto the keyboard, for the scroll target. |
 | `x11::X11Screens` | `kx_platform::ui::Screens` | Each RandR monitor cut to the work area (Mutter's per-monitor one where published), with the `Xft.dpi` scale. |
 | `disk::LinuxDiskRoom` | `kx_crypto::DiskRoom` | A folder's free bytes through `statvfs`, and its mount point. |
 | `keyguard::LinuxKeyGuard` | `kx_crypto::KeyGuard` | Data keys sealed under a wrap key kept in the Secret Service. |
@@ -20,20 +20,27 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `inject::X11Injector` | `kx_module_api::ports::InputInjector` | Keys and text through XTest in the server's keymap; a character outside it borrows a spare keycode for one press and gives it back. X11 sessions. |
 | `inject::EisInjector` | `kx_module_api::ports::InputInjector` | The same press plans as evdev codes on the portal's EIS keyboard, in the compositor's keymap; a character outside it is refused (`Unmappable`). Wayland sessions. |
 | `shortcuts::LinuxShortcuts` | `kx_module_api::ports::Shortcuts` | Each desktop's shortcuts from `shortcuts.toml`, pressed by the keys of the layout in front through XTest (`new`) or EIS (`wayland`); the file manager through its D-Bus `ShowFolders`. |
-| `wayland::WaylandInput` | shared by the three above on Wayland | One RemoteDesktop portal session for the keyboard alone (`wayland.toml`), asked at start on the `kx-wayland` thread with the restore token kept owner-only in the data folder, then the EIS keyboard (`reis`) followed until the last handle goes (ADR-0075). GNOME before 49 and KDE never say the layout or Caps Lock over EIS, so the layout source names the one and the keyboards' lights (`wayland.toml`'s `[lights]`) the other. A write the compositor does not take shuts the link, which lets go of any key held. |
+| `wayland::WaylandInput` | shared by the three above on Wayland | One RemoteDesktop portal session for the keyboard and the scroll's pointer (`wayland.toml`), asked at start on the `kx-wayland` thread with the restore token kept owner-only in the data folder, then the EIS keyboard (`reis`) followed until the last handle goes (ADR-0075). GNOME before 49 and KDE never say the layout or Caps Lock over EIS, so the layout source names the one and the keyboards' lights (`wayland.toml`'s `[lights]`) the other. A write the compositor does not take shuts the link, which lets go of any key held. |
 | `tray::LinuxTray` | `kx_platform::ui::Tray` | A StatusNotifierItem (`tray.toml`) with the app's own picture; a click on it opens our QML menu (ADR-0019). With no watcher yet the item waits, and registers whenever one starts or restarts. |
 | `look::LinuxLook` | `kx_platform::ui::SystemLook` | Dark or light, the accent and reduced motion from the settings portal's `org.freedesktop.appearance` keys (`look.toml`), followed on the `kx-look` thread; the display language from the locale variables. |
 | `open::{LinuxWebLink, LinuxReveal, LinuxFolderReveal}` | `kx_module_api::ports::WebLink`, `kx_platform::ui::Reveal`, `kx_module_api::ports::FolderReveal` | Links and folders through the OpenURI portal (`open.toml`), never `xdg-open`; a folder goes as an `O_PATH` handle, so the file manager opens the folder itself. Folder reveal follows `kx_platform::folder`'s rule, shared with Windows, and refuses network, FUSE and removable disks. |
+| `power::LinuxPower` | `kx_module_api::ports::PowerDialog` | GNOME's or KDE's own power dialog, asked for over D-Bus (`power.toml`) and answered only by the user; another desktop has none, so the Power key says it did not open. |
+| `scroll::LinuxScroll` | `kx_module_api::ports::ScrollTarget` | Scrolls the window the user pointed at by a trip of the pointer (ADR-0083, `scroll.toml`): `XTest` on X11, the portal's EIS pointer on Wayland. |
+| `clip::{LinuxClipboard, LinuxClipboardWriter}` | `kx_module_api::ports::{Clipboard, ClipboardWriter}` | The clipboard history's watch, reads and writes over X11's `CLIPBOARD` selection on both systems (ADR-0084, `clip.toml`), on threads of their own (`kx-clip-watch`, `kx-clip-owner`). |
+| `field::LinuxFieldWatch` | `kx_module_api::ports::FieldWatch` | The focused box's kind and the few words before its caret over the accessibility bus (ADR-0086, `a11y.toml`), under the run Windows shares. Never a password box, a terminal or a box of unknown kind. |
+| `places::LinuxPlaces` | `kx_module_api::ports::Places` | The backup box's places (ADR-0038 decision 7, `places.toml`) under `kx_platform::places`' shared rules: the home folder, the sticks and disks in the kernel's list of mounts, and the cloud apps' own folders. A disk another machine or a program serves is only listed, never suggested or searched. |
 
-The one running copy and the calendar are `kx-platform-unix`'s, shared with macOS.
+The one running copy, the calendar, the word packs and the worker's start are `kx-platform-unix`'s, shared with macOS.
 
 Every other port answers through `kx_platform::absent`, which the app's `os` names one line each.
 
 The X11 tests need an X server: `xvfb-run -a cargo test -p kx-platform-linux --test xvfb -- --ignored`, and `--lib x11:: -- --ignored` for the connection's own. Under WSL add `-l -s "-listen tcp -screen 0 1280x1024x24"`, as WSLg mounts the X socket folder read-only.
 
+Under WSL the clipboard's app-name test fails over TCP, where the server knows no process. Run it in a mount namespace whose `/tmp/.X11-unix` is a fresh `tmpfs`, without those flags.
+
 The typing tests also need `setxkbmap`: `xvfb-run -a cargo test -p kx-platform-linux --test xtype -- --ignored`, with the same WSL flags.
 
-The tray, look and open tests talk to stand-in services on a private bus, one at a time, as CI runs them: `dbus-run-session -- cargo test -p kx-platform-linux --lib -- --ignored --test-threads=1 listen:: tray:: look:: open::`.
+The tray, look, open, power and box-watch tests talk to stand-in services on a private bus, one at a time, as CI runs them: `dbus-run-session -- cargo test -p kx-platform-linux --lib -- --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field::`.
 
 Wayland typing needs a real GNOME or KDE Wayland session with the RemoteDesktop portal (xdg-desktop-portal 1.17 or later; xdg-desktop-portal-gnome 45 or later, or xdg-desktop-portal-kde 6.1 or later). Its pure parts, the token file and the EIS keymap are tested in the plain run.
 

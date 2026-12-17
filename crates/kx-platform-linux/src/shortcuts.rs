@@ -19,6 +19,7 @@ mod service;
 pub use service::LinuxShortcuts;
 
 use crate::Desktop;
+use crate::bus::Ask;
 use kx_module_api::ports::{KeyName, ShortcutId, ShortcutInfo, Step};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -68,24 +69,12 @@ pub(crate) enum Call {
     Monitor,
 }
 
-/// A D-Bus method, by the names it is reached at.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Ask {
-    pub bus: String,
-    pub path: String,
-    pub interface: String,
-    pub method: String,
-}
-
-/// How the file manager is asked, and how the home folder's URI is written.
+/// How the file manager is asked, and where the home folder's path stands.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Files {
     pub ask: Ask,
     pub home: String,
-    pub scheme: String,
-    pub keep: String,
 }
 
 /// The programs that show what runs, the first installed one started, and how systemd is asked to.

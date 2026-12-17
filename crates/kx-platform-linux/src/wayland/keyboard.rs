@@ -2,7 +2,7 @@
 //! a keyboard, and again once it goes or a write fails, which also shuts the link. Caps Lock comes from the compositor,
 //! else the keyboards' lights, else our own presses. Keys go out on the sender's own thread, under this lock.
 
-use super::device::{Held, Wire, emit, keys};
+use super::device::{Held, Keys, emit, keys};
 use super::lights;
 use crate::inject::{Op, Route, none_sent};
 use crate::keycodes::KEYCODES;
@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 /// One keyboard device: the compositor's name for it, its state, and the wire its keys go on.
-pub(super) struct Live<W: Wire> {
+pub(super) struct Live<W: Keys> {
     pub id: W::Id,
     pub held: Held,
     pub wire: W,
@@ -29,20 +29,20 @@ pub(crate) struct Seen {
 }
 
 /// The keyboard device, while the compositor gives one.
-pub(crate) struct Keyboard<W: Wire> {
+pub(crate) struct Keyboard<W: Keys> {
     live: Mutex<Option<Live<W>>>,
     light: Light,
     /// Caps Lock as our own presses left it, for a PC with no such light.
     caps: AtomicBool,
 }
 
-impl<W: Wire> Default for Keyboard<W> {
+impl<W: Keys> Default for Keyboard<W> {
     fn default() -> Self {
         Self::new(lights::caps)
     }
 }
 
-impl<W: Wire> Keyboard<W> {
+impl<W: Keys> Keyboard<W> {
     /// No device yet, Caps Lock read from `light` until the compositor says it.
     pub(super) fn new(light: Light) -> Self {
         Self {
@@ -116,7 +116,7 @@ impl<W: Wire> Keyboard<W> {
 
 /// The compositor's keyboard as a route: its keymap and state, the first group until one is said, no keycode to borrow,
 /// and EIS.
-impl<W: Wire + Send> Route for Keyboard<W>
+impl<W: Keys + Send> Route for Keyboard<W>
 where
     W::Id: Send,
 {

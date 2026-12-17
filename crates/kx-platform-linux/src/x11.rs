@@ -22,14 +22,24 @@ mod order;
 mod plan;
 #[cfg(target_os = "linux")]
 mod screens;
+#[cfg(target_os = "linux")]
+mod spot;
 mod table;
+#[cfg(target_os = "linux")]
+mod wait;
 #[cfg(target_os = "linux")]
 mod watch;
 
-// The layouts, the typing and the shortcuts reuse the connection.
+// The layouts, the typing, the shortcuts and the scroll target reuse the connection and the reads.
 #[cfg(target_os = "linux")]
 pub(crate) use conn::{Link, X, lock};
 #[cfg(target_os = "linux")]
 pub use guard::X11Guard;
 #[cfg(target_os = "linux")]
 pub use screens::X11Screens;
+#[cfg(target_os = "linux")]
+pub(crate) use {
+    screens::areas,
+    spot::{at, bounds, client, pointer},
+    wait::next_event,
+};

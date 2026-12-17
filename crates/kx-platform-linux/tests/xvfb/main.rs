@@ -8,11 +8,13 @@
     reason = "these fixtures run only in tests, where a failed setup should fail the test"
 )]
 
+mod clip;
 mod focus;
 mod lift;
 mod place;
 mod rig;
 mod screens;
+mod wheel;
 
 use kx_platform::ui::WindowGuard;
 use rig::{Display, guard, me, other};

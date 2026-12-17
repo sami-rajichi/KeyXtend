@@ -1,7 +1,7 @@
 //! The X11 side of typing (P15): `XTest` presses and core keymap changes on the injector's own connection, the board read
 //! once per call, and the app and window in front by EWMH. Typed text never reaches a log.
 
-use super::{Op, Route, TABLE, alone, none_sent, press_on, spare, type_on, undo};
+use super::{Op, Route, TABLE, alone, none_sent, press_on, program_of, spare, type_on, undo};
 use crate::keymap::{Keymap, Now};
 use crate::layouts::ports::Keyboard as _;
 use crate::layouts::xkb::Xkb;
@@ -9,7 +9,6 @@ use crate::x11::X;
 use kx_module_api::Redacted;
 use kx_module_api::ports::{InjectError, InputInjector, Scan, TextRoute};
 use kx_platform::ui::UiError;
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
@@ -156,10 +155,7 @@ impl InputInjector for X11Injector {
     fn target_app(&self) -> Option<String> {
         let x = self.keyboard.x().ok()?;
         let pid = *x.longs(front(&x)?, x.atoms.pid).ok()?.first()?;
-        let t = &TABLE.as_ref()?.proc;
-        let exe =
-            std::fs::read_link(PathBuf::from(&t.root).join(pid.to_string()).join(&t.exe)).ok()?;
-        Some(exe.file_name()?.to_string_lossy().into_owned())
+        program_of(pid)
     }
 
     fn front_window(&self) -> Option<u64> {
