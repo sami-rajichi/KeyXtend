@@ -235,6 +235,7 @@ Item {
         // Checks that bar `bar`'s note reads whole in its row, clear of its buttons, in the room the panel keeps for it.
         function whole(bar) {
             const line = noteLine(bar);
+            tryVerify(() => bar.body.height >= bar.row - 0.5, undefined, "the window grew with its row");
             verify(!line.truncated, "the note reads whole");
             verify(bar.height <= bar.room.h, "in the panel's room");
             const at = line.mapToItem(bar.body, 0, 0);
