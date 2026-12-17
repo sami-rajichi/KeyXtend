@@ -119,6 +119,10 @@ pub(crate) struct Board<'a> {
 
 /// Where a plan goes on this session, over its own keymap: X11's `XTest` or Wayland's EIS keyboard.
 pub(crate) trait Route: Send + Sync {
+    /// Asks for the route's keyboard again when it went, and waits a moment for it; call it before typing. Nothing where
+    /// a keyboard never goes.
+    fn wake(&self) {}
+
     /// The keymap and the keyboard's group and modifiers now; `None` when they cannot be read.
     fn read(&self) -> Option<(Arc<Keymap>, Now)>;
 
@@ -157,11 +161,13 @@ pub(crate) fn press_on(route: &dyn Route, held: &[Scan], key: Scan) -> Result<()
     let codes = KEYCODES.as_ref().ok_or(none_sent(total))?;
     let code = |s: &Scan| codes.x11(*s).ok_or(none_sent(total));
     let held: Vec<u8> = held.iter().map(code).collect::<Result<_, _>>()?;
+    route.wake();
     route.send(&taps(&held, code(&key)?))
 }
 
 /// Types `typed` by `by` on `route`, planned once from its keymap and state; nothing goes when a character has no key.
 pub(crate) fn type_on(route: &dyn Route, typed: &str, by: TextRoute) -> Result<(), InjectError> {
+    route.wake();
     let (map, now) = route.read().ok_or(none_sent(1))?;
     let board = board(&map, now, route.spare()).ok_or(none_sent(1))?;
     route.send(&text(&board, typed, by)?)

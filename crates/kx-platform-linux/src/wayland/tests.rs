@@ -92,6 +92,7 @@ fn the_table_reads_with_version_two_and_an_owner_only_token() {
     assert_eq!(t.portal.version, 2);
     assert_eq!(t.token.mode & 0o077, 0, "owner-only");
     assert!(t.portal.wait_ms > 0 && t.eis.wait_ms > 0 && t.eis.max_keymap > 0);
+    assert!((1..t.portal.wait_ms).contains(&t.portal.back_ms));
     assert!(!t.eis.name.is_empty() && !t.token.file.is_empty());
 }
 

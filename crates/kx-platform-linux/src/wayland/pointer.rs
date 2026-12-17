@@ -1,10 +1,13 @@
 //! The pointer device the EIS thread follows, shared with the scroll target (P15, ADR-0083): empty until the compositor
-//! gives a pointer, and again once it goes or a write fails. It only goes to a place, turns the wheel and comes back.
+//! gives a pointer, and again once it goes or a write fails, when the next scroll asks for another. It only goes to a
+//! place, turns the wheel and comes back.
 
+use super::again::Again;
+use super::back;
 use super::device::Wheel;
 use crate::scroll;
 use kx_module_api::ports::Dir;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 /// One pointer device: the compositor's name for it, whether it may send now, and its wire.
 pub(super) struct Live<W: Wheel> {
@@ -14,18 +17,23 @@ pub(super) struct Live<W: Wheel> {
 }
 
 /// The pointer device, while the compositor gives one.
-pub(crate) struct Pointer<W: Wheel>(Mutex<Option<Live<W>>>);
-
-impl<W: Wheel> Default for Pointer<W> {
-    fn default() -> Self {
-        Self(Mutex::new(None))
-    }
+pub(crate) struct Pointer<W: Wheel> {
+    live: Mutex<Option<Live<W>>>,
+    again: Arc<Again>,
 }
 
 impl<W: Wheel> Pointer<W> {
+    /// No device yet; `again` brings back one that went.
+    pub(super) const fn new(again: Arc<Again>) -> Self {
+        Self {
+            live: Mutex::new(None),
+            again,
+        }
+    }
+
     /// The device in use, locked; a lock a panic left behind still holds plain data, so it is taken as it is.
     fn kept(&self) -> MutexGuard<'_, Option<Live<W>>> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.live.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Points through `live` from now on.
@@ -53,9 +61,15 @@ impl<W: Wheel> Pointer<W> {
         }
     }
 
+    /// True while there is a device that may send.
+    fn ready(&self) -> bool {
+        self.kept().as_ref().is_some_and(|l| l.resumed)
+    }
+
     /// Moves the pointer `away`, in the compositor's pixels, turns the wheel `notches` towards `dir` and moves it back,
     /// in one write; false with no device, or when the compositor did not take it, which shuts the link.
     pub(crate) fn turn(&self, away: [f64; 2], dir: Dir, notches: u32) -> bool {
+        self.again.want(|| self.ready(), back());
         let mut kept = self.kept();
         let (Some(live), Some(t)) = (kept.as_mut().filter(|l| l.resumed), scroll::TABLE.as_ref())
         else {

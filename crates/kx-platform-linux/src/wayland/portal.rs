@@ -1,6 +1,6 @@
-//! The `RemoteDesktop` portal's session (P15, ADR-0075, ADR-0083): the keyboard and the pointer asked once at start with the last restore token and
-//! `persist_mode` 2, so the system's dialog shows only the first time, then `ConnectToEIS` hands over the socket. Each
-//! call and each step that answers at once waits the table's time at most; the user's answer to the dialog has no limit.
+//! The `RemoteDesktop` portal's session (P15, ADR-0075, ADR-0083): the keyboard and the pointer asked with the last
+//! restore token and `persist_mode` 2, so the system's dialog shows only the first time, then `ConnectToEIS` hands over
+//! the socket. Each call waits the table's time at most; the user's answer to the dialog has no limit.
 
 use super::wait::within;
 use super::{Fault, Portal};
@@ -22,7 +22,7 @@ pub(super) struct Granted {
     pub token: Option<Redacted<String>>,
 }
 
-/// Asks for the keyboard and the pointer with `token` from the last run, kept until the user revokes it (`ExplicitlyRevoked`).
+/// Asks for the keyboard and the pointer with the last `token`, kept until the user revokes it (`ExplicitlyRevoked`).
 ///
 /// # Errors
 /// The `Fault` that leaves typing off: no portal, an old one, a late step, a refusal, or another failure.
@@ -55,8 +55,8 @@ pub(super) async fn ask(t: &Portal, token: Option<&Redacted<String>>) -> Result<
     })
 }
 
-/// A session for the keyboard and the pointer with `token`; each step answers at once, so `Late` when one takes longer than the
-/// table's wait.
+/// A session for the keyboard and the pointer with `token`; each step answers at once, so `Late` when one takes longer
+/// than the table's wait.
 async fn devices(
     remote: &RemoteDesktop,
     t: &Portal,

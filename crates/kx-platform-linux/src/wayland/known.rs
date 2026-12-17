@@ -24,6 +24,10 @@ impl<W: Keys + Send> Route for Known<W>
 where
     W::Id: Send,
 {
+    fn wake(&self) {
+        self.keyboard.wake();
+    }
+
     fn read(&self) -> Option<(Arc<Keymap>, Now)> {
         let seen = self.keyboard.seen()?;
         let group = seen.group.or_else(|| self.front.group_in(&seen.map));

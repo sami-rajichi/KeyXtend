@@ -1,5 +1,6 @@
 //! The Wayland side of typing (P15, ADR-0075): the same press plans, sent as evdev codes on the portal's EIS keyboard in
-//! the compositor's own keymap and the layout in front. A character that keymap cannot type is refused, as no client may rebind a key.
+//! the compositor's own keymap and the layout in front. A character that keymap cannot type is refused, as no client may
+//! rebind a key.
 
 use super::{alone, press_on, type_on};
 use crate::wayland::{EisRoute, WaylandInput};

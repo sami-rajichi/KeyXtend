@@ -1,9 +1,10 @@
 //! The keyboard device the EIS thread follows, shared with the senders (P15, ADR-0075): empty until the compositor gives
-//! a keyboard, and again once it goes or a write fails, which also shuts the link. Caps Lock comes from the compositor,
-//! else the keyboards' lights, else our own presses. Keys go out on the sender's own thread, under this lock.
+//! a keyboard, and again once it goes or a write fails, which also shuts the link; the next key then asks for another.
+//! Caps Lock comes from the compositor, else the keyboards' lights, else our own presses.
 
+use super::again::Again;
 use super::device::{Held, Keys, emit, keys};
-use super::lights;
+use super::{back, lights};
 use crate::inject::{Op, Route, none_sent};
 use crate::keycodes::KEYCODES;
 use crate::keymap::{self, Keymap, LOCK, Now};
@@ -34,27 +35,34 @@ pub(crate) struct Keyboard<W: Keys> {
     light: Light,
     /// Caps Lock as our own presses left it, for a PC with no such light.
     caps: AtomicBool,
+    again: Arc<Again>,
 }
 
 impl<W: Keys> Default for Keyboard<W> {
     fn default() -> Self {
-        Self::new(lights::caps)
+        Self::new(lights::caps, Arc::default())
     }
 }
 
 impl<W: Keys> Keyboard<W> {
-    /// No device yet, Caps Lock read from `light` until the compositor says it.
-    pub(super) fn new(light: Light) -> Self {
+    /// No device yet, Caps Lock read from `light` until the compositor says it; `again` brings back one that went.
+    pub(super) fn new(light: Light, again: Arc<Again>) -> Self {
         Self {
             live: Mutex::new(None),
             light,
             caps: AtomicBool::new(false),
+            again,
         }
     }
 
     /// The device in use, locked; a lock a panic left behind still holds plain data, so it is taken as it is.
     fn kept(&self) -> MutexGuard<'_, Option<Live<W>>> {
         self.live.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// True while there is a device that may send.
+    pub(super) fn ready(&self) -> bool {
+        self.kept().as_ref().is_some_and(|l| l.held.resumed)
     }
 
     /// Types through `live` from now on.
@@ -120,6 +128,10 @@ impl<W: Keys + Send> Route for Keyboard<W>
 where
     W::Id: Send,
 {
+    fn wake(&self) {
+        self.again.want(|| self.ready(), back());
+    }
+
     fn read(&self) -> Option<(Arc<Keymap>, Now)> {
         let seen = self.seen()?;
         let group = seen.group.unwrap_or_default();
@@ -149,7 +161,9 @@ where
         // Keys the compositor did not take may leave Ctrl or Shift down; the shut link lets them go.
         live.wire.close();
         *kept = None;
-        tracing::warn!("the compositor took no keys in time, so typing on Wayland stopped");
+        tracing::warn!(
+            "the compositor took no keys in time, so typing on Wayland waits for the next one"
+        );
         Err(refused)
     }
 }

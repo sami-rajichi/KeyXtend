@@ -1,7 +1,8 @@
 //! The Wayland input session's handle (P15, ADR-0075): its `kx-wayland` thread asks the portal at start, keeps the new
-//! restore token, then follows the EIS devices for the run. The injector and the shortcuts type in the layout its one
-//! layout source names, and the scroll target turns the wheel; a refusal leaves all off and is logged once.
+//! restore token, then follows the EIS devices. The injector and the shortcuts type in the layout its one layout source
+//! names, and the scroll target turns the wheel; a link that ended comes back at the next of them (ADR-0093).
 
+use super::again::Again;
 use super::known::Known;
 use super::portal::{Granted, ask};
 use super::wait::unless_closed;
@@ -23,21 +24,35 @@ pub struct WaylandInput {
     layouts: Arc<LinuxLayouts>,
     route: Arc<EisRoute>,
     pointer: Arc<EisPointer>,
-    /// Our end of a pair the thread watches: the last handle dropping it closes it, which ends the thread.
-    _end: Option<Arc<UnixStream>>,
+    _end: Option<Arc<End>>,
+}
+
+/// What the handles share: the last one dropping it ends the thread, whether it follows its devices or rests.
+struct End {
+    /// Our end of a pair the thread watches while it follows them.
+    _line: UnixStream,
+    again: Arc<Again>,
+}
+
+impl Drop for End {
+    fn drop(&mut self) {
+        self.again.end();
+    }
 }
 
 impl WaylandInput {
-    /// Starts asking for the keyboard and the pointer on its own thread for `desktop`, with the restore token kept in data folder
-    /// `data`; nothing types or scrolls until the portal and the compositor give them.
+    /// Starts asking for the keyboard and the pointer on its own thread for `desktop`, with the restore token kept in
+    /// data folder `data`; nothing types or scrolls until the portal and the compositor give them.
     #[must_use]
     pub fn start(desktop: Desktop, data: PathBuf) -> Self {
-        let devices = EisDevices::default();
+        let devices = EisDevices::new();
         let end = spawn(data, devices.clone()).map(Arc::new);
         if end.is_none() {
             tracing::warn!(fault = ?Fault::Other, "typing on Wayland is off");
         }
-        let EisDevices { keyboard, pointer } = devices;
+        let EisDevices {
+            keyboard, pointer, ..
+        } = devices;
         let layouts = Arc::new(LinuxLayouts::wayland(desktop, &keyboard));
         let front = Arc::clone(&layouts) as _;
         Self {
@@ -72,25 +87,39 @@ impl fmt::Debug for WaylandInput {
     }
 }
 
-/// Starts the thread over `devices`; our end of the pair it watches, or `None` when it could not start.
-fn spawn(data: PathBuf, devices: EisDevices) -> Option<UnixStream> {
-    let (end, stop) = UnixStream::pair().ok()?;
-    let run = move || {
-        let fault = TABLE
-            .as_ref()
-            .map_or(Fault::Other, |t| serve(&data, &devices, &stop, t));
-        devices.clear();
-        if fault == Fault::Closed {
-            tracing::debug!("typing on Wayland ended with the app");
-        } else {
-            tracing::warn!(?fault, "typing on Wayland is off");
-        }
-    };
+/// Starts the thread over `devices`; what ends it, or `None` when it could not start.
+fn spawn(data: PathBuf, devices: EisDevices) -> Option<End> {
+    let (line, stop) = UnixStream::pair().ok()?;
+    let again = Arc::clone(&devices.again);
+    let run = move || follow(&data, &devices, &stop);
     thread::Builder::new()
         .name(THREAD.to_owned())
         .spawn(run)
         .ok()?;
-    Some(end)
+    Some(End { _line: line, again })
+}
+
+/// Serves one link after another: once one ends, the thread rests until a key or a scroll wants the next. Why it ended
+/// is a warning only when it changed, as a user who keeps refusing would fill the log.
+fn follow(data: &Path, devices: &EisDevices, stop: &UnixStream) {
+    let mut last = None;
+    loop {
+        let table = TABLE.as_ref();
+        let fault = table.map_or(Fault::Other, |t| serve(data, devices, stop, t));
+        devices.clear();
+        if fault == Fault::Closed {
+            break;
+        }
+        if last.replace(fault) == Some(fault) {
+            tracing::debug!(?fault, "typing on Wayland waits for the next key again");
+        } else {
+            tracing::warn!(?fault, "typing on Wayland waits for the next key");
+        }
+        if !devices.again.rest() {
+            break;
+        }
+    }
+    tracing::debug!("typing on Wayland ended with the app");
 }
 
 /// Asks the portal, keeps its new token, then follows the EIS devices until the link ends or `stop`'s other end

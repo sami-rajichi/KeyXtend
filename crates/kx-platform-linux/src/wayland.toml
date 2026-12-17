@@ -5,9 +5,12 @@
 # The RemoteDesktop interface version that keeps restore tokens and connects to EIS: version 2 of
 # org.freedesktop.portal.RemoteDesktop (xdg-desktop-portal 1.17).
 version = 2
-# The longest wait for one portal call, in milliseconds. The user's answer to the system's dialog has no limit: typing
-# starts once they allow it.
-wait_ms = 2000
+# The longest wait for one portal call, in milliseconds: the first one starts the portal, which is slow while a PC signs
+# in. The user's answer to the system's dialog has no limit: typing starts once they allow it.
+wait_ms = 10000
+# The longest a key waits for a link that ended to come back, in milliseconds: a remembered permission gives it in well
+# under a second (ADR-0093).
+back_ms = 1500
 
 [token]
 # The restore token's file in the data folder, owner-only and replaced at each start, as each token is single use.

@@ -19,7 +19,7 @@ async fn first<T>(fut: impl Future<Output = T>, end: impl Future) -> Option<T> {
 }
 
 /// `fut`'s answer, or `None` when it takes longer than `wait`.
-pub(super) async fn within<T>(wait: Duration, fut: impl Future<Output = T>) -> Option<T> {
+pub(crate) async fn within<T>(wait: Duration, fut: impl Future<Output = T>) -> Option<T> {
     first(fut, Timer::after(wait)).await
 }
 

@@ -88,6 +88,7 @@ impl LinuxLayouts {
             Way::Backward => &t.gnome.backward,
         };
         let keys = self.parts.keys.as_ref().ok_or("no keyboard to press on")?;
+        keys.wake();
         let (map, now) = keys.read().ok_or("the keyboard's keymap was not read")?;
         let plan = gnome::presses(&map, now.group, binding).ok_or("a binding key is missing")?;
         keys.send(&plan).map_err(|_| "the press did not all go")

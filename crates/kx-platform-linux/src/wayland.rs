@@ -1,7 +1,7 @@
 //! Typing and scrolling on Wayland (P15, ADR-0075, ADR-0083): one `RemoteDesktop` portal session asks once for the
 //! keyboard and the pointer, keeps a restore token so the system's dialog shows only the first time, and hands over an
-//! EIS socket; keys then go as evdev codes in the compositor's own keymap. The table, the token rules, the key sender and the keyboard are pure and tested
-//! everywhere; the portal and EIS calls run on Linux alone, on the `kx-wayland` thread.
+//! EIS socket; keys then go as evdev codes in the compositor's own keymap. All but the portal and EIS calls is pure and
+//! tested everywhere; those run on Linux alone, on the `kx-wayland` thread.
 #![cfg_attr(
     not(target_os = "linux"),
     allow(
@@ -10,6 +10,7 @@
     )
 )]
 
+mod again;
 mod device;
 #[cfg(target_os = "linux")]
 mod eis;
@@ -30,6 +31,8 @@ mod wire;
 #[cfg(target_os = "linux")]
 pub use input::WaylandInput;
 pub(crate) use known::InFront;
+#[cfg(target_os = "linux")]
+pub(crate) use wait::within;
 
 /// The session's EIS keyboard, which every port that types shares.
 #[cfg(target_os = "linux")]
@@ -49,18 +52,30 @@ pub(crate) type EisPointer = pointer::Pointer<wire::EisWire<wire::Mouse>>;
 
 /// The devices the EIS thread follows.
 #[cfg(target_os = "linux")]
-#[derive(Clone, Default)]
+#[derive(Clone)]
 struct EisDevices {
     keyboard: Arc<EisKeyboard>,
     pointer: Arc<EisPointer>,
+    again: Arc<again::Again>,
 }
 
 #[cfg(target_os = "linux")]
 impl EisDevices {
+    /// No device yet; a key or a scroll that finds none wakes the thread.
+    fn new() -> Self {
+        let again = Arc::default();
+        Self {
+            keyboard: Arc::new(keyboard::Keyboard::new(lights::caps, Arc::clone(&again))),
+            pointer: Arc::new(pointer::Pointer::new(Arc::clone(&again))),
+            again,
+        }
+    }
+
     /// Device `id` may send from now on, or not.
     fn resume(&self, id: &reis::event::Device, on: bool) {
         self.keyboard.update(id, |held| held.resumed = on);
         self.pointer.resume(id, on);
+        self.again.told();
     }
 
     /// Stops both, as the link ended.
@@ -99,6 +114,7 @@ pub(crate) struct Table {
 pub(crate) struct Portal {
     pub version: u32,
     pub wait_ms: u64,
+    pub back_ms: u64,
 }
 
 /// The restore token's file and what a token may hold.
@@ -138,6 +154,12 @@ impl Portal {
     }
 }
 
+/// The longest a key or a scroll waits for a link that ended to come back.
+fn back() -> Duration {
+    let table = TABLE.as_ref();
+    table.map_or(Duration::ZERO, |t| Duration::from_millis(t.portal.back_ms))
+}
+
 impl Eis {
     /// The longest wait for the handshake and for each write of keys.
     pub(crate) fn wait(&self) -> Duration {
@@ -145,7 +167,7 @@ impl Eis {
     }
 }
 
-/// Why typing on Wayland is off for this run; each but `Closed` is logged once, by its name alone.
+/// Why typing on Wayland is off until the next key wants it; each is logged by its name alone.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Fault {
     /// No session bus, or no `RemoteDesktop` portal on it.

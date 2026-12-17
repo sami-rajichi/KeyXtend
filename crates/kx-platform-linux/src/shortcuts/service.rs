@@ -57,6 +57,7 @@ impl Shortcuts for LinuxShortcuts {
         let t = TABLE.as_ref().ok_or(ShortcutError::Unknown)?;
         let codes = KEYCODES.as_ref().ok_or(ShortcutError::Failed)?;
         let latched: Vec<u8> = held.iter().filter_map(|&s| codes.x11(s)).collect();
+        self.route.wake();
         let (map, now) = self.route.read().ok_or(ShortcutError::Failed)?;
         let here = Here {
             desk: self.desk,

@@ -3,6 +3,7 @@
 use super::FakeWire;
 use crate::wayland::pointer::{Live, Pointer};
 use kx_module_api::ports::Dir;
+use std::sync::Arc;
 
 /// The device's name.
 const ID: u32 = 4;
@@ -11,7 +12,7 @@ const AWAY: [f64; 2] = [-260.0, -208.5];
 
 /// A pointer over `wire` that may send.
 fn pointer(wire: FakeWire) -> Pointer<FakeWire> {
-    let p = Pointer::default();
+    let p = Pointer::new(Arc::default());
     p.set(Live {
         id: ID,
         resumed: false,
@@ -47,7 +48,8 @@ fn over_the_target_only_the_wheel_turns() {
 #[test]
 fn with_no_device_a_paused_one_or_one_that_went_nothing_is_sent() {
     let wire = FakeWire::default();
-    assert!(!Pointer::<FakeWire>::default().turn(AWAY, Dir::Up, 1));
+    let none = Pointer::<FakeWire>::new(Arc::default());
+    assert!(!none.turn(AWAY, Dir::Up, 1));
     let paused = pointer(wire.clone());
     paused.resume(&ID, false);
     assert!(!paused.turn(AWAY, Dir::Up, 1));

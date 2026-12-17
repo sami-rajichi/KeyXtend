@@ -6,10 +6,12 @@ use crate::inject::{Op, Route, none_sent, taps};
 use crate::keymap::tests::{Kind, MASKS, bare, group, keymap, sym};
 use crate::keymap::{self, Keymap, LOCK, Now};
 use crate::wayland::InFront;
+use crate::wayland::again::Again;
 use crate::wayland::device::Held;
 use crate::wayland::keyboard::{Keyboard, Light, Live};
 use crate::wayland::known::Known;
 use std::sync::Arc;
+use std::thread;
 
 /// The device the keyboard types through, and another the compositor names.
 const ONE: u32 = 1;
@@ -38,7 +40,7 @@ fn lit(wire: FakeWire, light: Light) -> Keyboard<FakeWire> {
     let caps = bare(keymap::TABLE.as_ref().unwrap().keys.caps);
     let keys = vec![(38, vec![a]), (CAPS, vec![group(Kind::One, &[caps])])];
     let held = Held::new(Arc::new(keymap(keys)));
-    let board = Keyboard::new(light);
+    let board = Keyboard::new(light, Arc::default());
     board.set(Live {
         id: ONE,
         held,
@@ -124,6 +126,33 @@ fn with_no_light_our_own_presses_tell_caps_lock() {
     assert!(board.caps_on(), "another key leaves it");
     board.send(&taps(&[], CAPS)).unwrap();
     assert!(!board.caps_on());
+}
+
+#[test]
+fn the_next_key_brings_back_a_keyboard_that_went() {
+    let (wire, again) = (FakeWire::default(), Arc::new(Again::default()));
+    let board = Arc::new(Keyboard::new(|| None, Arc::clone(&again)));
+    let asks = {
+        let (board, wire) = (Arc::clone(&board), wire.clone());
+        let held = Held::new(Arc::new(keymap(Vec::new())));
+        thread::spawn(move || {
+            assert!(again.rest(), "a key wants it");
+            board.set(Live {
+                id: ONE,
+                held,
+                wire,
+            });
+            board.update(&ONE, |h| h.resumed = true);
+            again.told();
+        })
+    };
+    while !board.ready() {
+        board.wake();
+        thread::yield_now();
+    }
+    asks.join().unwrap();
+    assert_eq!(board.send(&plan()), Ok(()));
+    assert_eq!(wire.noted(), SENT);
 }
 
 /// The layout in front, known at this group or not at all.
