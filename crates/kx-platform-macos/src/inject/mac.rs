@@ -8,7 +8,7 @@
 use super::{Event, Op, TABLE, events, keys, taps, unicode};
 use crate::caps;
 use crate::front;
-use crate::keycodes::{Code, KEYCODES, Keycodes, Kind};
+use crate::keycodes::{Code, KEYCODES, Keycodes};
 use crate::layouts::{self, Layouts, Seen, Tis};
 use kx_module_api::Redacted;
 use kx_module_api::ports::{InjectError, InputInjector, Scan, TextRoute};
@@ -143,20 +143,16 @@ fn source() -> Option<CFRetained<CGEventSource>> {
     Some(source)
 }
 
-/// One key event with the modifier `flags` of its plan; its other flags, such as Caps Lock's and an arrow's, stay.
+/// One key event with the `flags` of its plan. Only flags no plan speaks of stay, such as Caps Lock's, as the rest are
+/// left over from the event before.
 fn made(source: &CGEventSource, code: Code, down: bool, flags: u64) -> Option<CFRetained<CGEvent>> {
     let event = CGEvent::new_keyboard_event(Some(source), code, down)?;
-    let table = KEYCODES.as_ref()?;
-    let held = Kind::ALL.iter().filter_map(|&k| table.key_of(k));
-    let ours = held
-        .filter_map(|k| table.modifier(k))
-        .fold(0, |all, m| all | m.flags());
-    let kept = CGEvent::flags(Some(&event)).bits() & !ours;
+    let kept = CGEvent::flags(Some(&event)).bits() & !KEYCODES.as_ref()?.said();
     CGEvent::set_flags(Some(&event), CGEventFlags::from_bits_retain(kept | flags));
     Some(event)
 }
 
-/// One half of a press that carries `text`, with no modifier.
+/// One half of a press that carries `text`, with no flag.
 fn typed(source: &CGEventSource, text: &str, down: bool) -> Option<CFRetained<CGEvent>> {
     let event = made(source, NO_KEY, down, 0)?;
     let units: Vec<u16> = text.encode_utf16().collect();

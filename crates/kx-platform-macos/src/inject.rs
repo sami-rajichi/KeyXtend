@@ -48,7 +48,7 @@ pub(crate) enum Op {
     Text(Redacted<String>),
 }
 
-/// One event as Core Graphics takes it, with the modifier flags it carries.
+/// One event as Core Graphics takes it, with the flags it carries.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Event {
     pub op: Op,
@@ -62,7 +62,8 @@ pub(crate) fn taps(held: &[Code], key: Code) -> Vec<Op> {
     downs.chain(ups).collect()
 }
 
-/// `ops` as events, each with the flags of the modifier keys held once it happened, as a real keyboard's carry.
+/// `ops` as events, each with the flags of the modifier keys held once it happened and its key's own marks, as a real
+/// keyboard's carry.
 pub(crate) fn events(codes: &Keycodes, ops: Vec<Op>) -> Vec<Event> {
     let mut held: Vec<Code> = Vec::new();
     let flags = |held: &[Code]| {
@@ -70,12 +71,16 @@ pub(crate) fn events(codes: &Keycodes, ops: Vec<Op>) -> Vec<Event> {
         each.fold(0, |all, m| all | m.flags())
     };
     let one = |op: Op| {
+        let own = match op {
+            Op::Down(k) | Op::Up(k) => codes.marks(k),
+            Op::Text(_) => 0,
+        };
         match op {
             Op::Down(k) if codes.modifier(k).is_some() => held.push(k),
             Op::Up(k) => held.retain(|&h| h != k),
             Op::Down(_) | Op::Text(_) => {}
         }
-        let flags = flags(&held);
+        let flags = flags(&held) | own;
         Event { op, flags }
     };
     ops.into_iter().map(one).collect()

@@ -69,8 +69,24 @@ fn each_kind_has_a_left_and_a_right_key_told_apart_by_their_side_bits() {
 }
 
 #[test]
+fn only_named_and_keypad_keys_carry_a_mark_and_no_mark_is_a_modifier_s() {
+    let t = table();
+    let (arrow, f1, seven, letter) = (0x7B, 0x7A, 0x59, 0x08);
+    assert_eq!(t.marks(arrow), t.marks(f1) | t.marks(seven));
+    assert!(t.marks(f1) != 0 && t.marks(seven) != 0 && t.marks(letter) == 0);
+    let all = t.marks.iter().fold(0, |all, m| all | m.mask);
+    assert_eq!(all & bits(t), 0);
+    assert_eq!(t.said(), all | bits(t));
+    let known = t.codes(false);
+    let mut named = t.marks.iter().flat_map(|m| &m.keys);
+    assert!(named.all(|k| known.contains(k)), "a key the board has");
+}
+
+#[test]
 fn a_table_with_a_key_twice_or_a_swap_of_no_key_is_refused() {
-    let with = |keys: &str, iso: &str| format!("keys = [{keys}]\niso = [{iso}]\nmodifiers = []\n");
+    let with = |keys: &str, iso: &str| {
+        format!("keys = [{keys}]\niso = [{iso}]\nmarks = []\nmodifiers = []\n")
+    };
     assert!(Keycodes::parse(&with("[1, 2], [3, 4]", "[1, 4]")).is_some());
     assert!(Keycodes::parse(&with("[1, 2], [1, 4]", "")).is_none());
     assert!(Keycodes::parse(&with("[1, 2]", "[9, 4]")).is_none());

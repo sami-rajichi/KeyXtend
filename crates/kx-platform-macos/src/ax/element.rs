@@ -16,10 +16,8 @@ const DONE: i32 = 0;
 /// The kind of an `AXValue` that holds a range (AXValue.h, `kAXValueTypeCFRange`).
 const RANGE: u32 = 4;
 
-// AXUIElement.h, AXValue.h and, for the last, Carbon's CarbonEventsCore.h. The elements and values are Core Foundation
-// objects of types of their own.
+// AXUIElement.h and AXValue.h. The elements and values are Core Foundation objects of types of their own.
 #[link(name = "ApplicationServices", kind = "framework")]
-#[link(name = "Carbon", kind = "framework")]
 unsafe extern "C" {
     fn AXUIElementCreateSystemWide() -> Option<NonNull<CFType>>;
     fn AXUIElementCreateApplication(pid: i32) -> Option<NonNull<CFType>>;
@@ -41,6 +39,11 @@ unsafe extern "C" {
     fn AXValueCreate(kind: u32, value: *const c_void) -> Option<NonNull<CFType>>;
     fn AXValueGetValue(value: &CFType, kind: u32, out: *mut c_void) -> u8;
     fn AXValueGetTypeID() -> usize;
+}
+
+// CarbonEventsCore.h.
+#[link(name = "Carbon", kind = "framework")]
+unsafe extern "C" {
     fn IsSecureEventInputEnabled() -> u8;
 }
 

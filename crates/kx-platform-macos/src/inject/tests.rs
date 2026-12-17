@@ -9,6 +9,8 @@ use proptest::prelude::*;
 const SHIFT: Code = 0x38;
 const OPTION: Code = 0x3A;
 const COMMAND: Code = 0x37;
+/// The left arrow.
+const LEFT: Code = 0x7B;
 
 fn codes() -> &'static Keycodes {
     KEYCODES.as_ref().unwrap()
@@ -38,6 +40,15 @@ fn a_chord_goes_down_in_order_and_up_in_reverse_with_its_flags() {
     let (cmd, both) = (side(COMMAND), side(COMMAND) | side(SHIFT));
     assert_eq!(flags(ops), [cmd, both, both, both, cmd, 0]);
     assert_eq!(flags(taps(&[], A)), [0, 0], "a plain key carries none");
+}
+
+#[test]
+fn an_arrow_carries_its_own_marks_and_the_next_key_none() {
+    let own = codes().marks(LEFT);
+    let cmd = codes().modifier(COMMAND).unwrap().flags();
+    let ops = [taps(&[COMMAND], LEFT), taps(&[COMMAND], A)].concat();
+    let want = [cmd, cmd | own, cmd | own, 0, cmd, cmd, cmd, 0];
+    assert_eq!(flags(ops), want);
 }
 
 #[test]

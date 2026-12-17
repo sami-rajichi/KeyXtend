@@ -121,11 +121,13 @@ func windows() {
     check(ours.allSatisfy { screen.insetBy(dx: -60, dy: -60).contains($0.box) }, "they lie on the screen", "\(screen)")
     check(theirs != nil && front() == target, "the target app stays in front", "front pid \(front())")
 }
-// Each key that shows one character types it, after `latch` when given; a dead key types it before Space.
+// Each key that shows one character types it, after `latch` when given; a dead key types it before Space. The only key
+// named by two letters is lam-alef, so a short word such as Arabic's Cut is none.
 func sweep(_ latch: String?) {
     refresh()
     let space = ["Space", "Espace", "مسافة"].first { find($0) != nil } ?? "Space"
-    let spots = board.filter { $0.role == kAXButtonRole && $0.name.count <= 2 }.map(\.box)
+    let letter = { (k: Key) in k.name.count == 1 || k.name.compatibilityMapping().hasPrefix("ل") && k.name.count == 2 }
+    let spots = board.filter { $0.role == kAXButtonRole && letter($0) }.map(\.box)
     var (good, bad) = (0, 0)
     for at in spots {
         let from = clear()

@@ -114,6 +114,22 @@ keys = [
 # gives kVK_ANSI_Grave, so a French or Arabic Mac layout shows the same characters there as on a real one.
 iso = [[0x29, 0x0A], [0x56, 0x32]]
 
+# What else an event of these keys carries, as a real Mac keyboard's do (CGEventTypes.h): Fn's mask for the function, the
+# arrow and the other named keys, and the keypad's for its own keys and the arrows. No other key carries either, or
+# macOS takes Cmd+C for Fn+Cmd+C.
+marks = [
+    { mask = 0x80_0000, keys = [
+        0x7A, 0x78, 0x63, 0x76, 0x60, 0x61, 0x62, 0x64, 0x65, 0x6D, 0x67, 0x6F, 0x69, 0x6B, # F1 to F14
+        0x72, 0x73, 0x74, 0x75, 0x77, 0x79, 0x6E, # Help, Home, Page Up, forward Delete, End, Page Down, the menu key
+        0x7B, 0x7C, 0x7D, 0x7E, # The arrows
+    ] },
+    { mask = 0x20_0000, keys = [
+        0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5B, 0x5C, # Keypad 0 to 9
+        0x41, 0x43, 0x45, 0x47, 0x4B, 0x4C, 0x4E, # Keypad . * + Clear / Enter -
+        0x7B, 0x7C, 0x7D, 0x7E, # The arrows
+    ] },
+]
+
 # The modifier keys: what an event carries while one is held, its CGEventFlags mask with the bit of its own side
 # (CoreGraphics' CGEventTypes.h and IOKit's IOLLEvent.h, NX_DEVICEL* and NX_DEVICER*).
 modifiers = [

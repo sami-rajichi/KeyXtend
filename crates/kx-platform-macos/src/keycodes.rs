@@ -1,5 +1,5 @@
-//! The board's scan codes as macOS virtual key codes, and what each modifier key adds to an event (P15): one table,
-//! read once and tested everywhere.
+//! The board's scan codes as macOS virtual key codes, and the flags a key's events carry (P15): one table, read once and
+//! tested everywhere.
 
 use kx_module_api::ports::Scan;
 use serde::Deserialize;
@@ -56,20 +56,30 @@ impl Modifier {
     }
 }
 
+/// A flag that the events of `keys` carry of their own, modifiers or not.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Mark {
+    mask: u64,
+    keys: Vec<Code>,
+}
+
 /// The table as written.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Raw {
     keys: Vec<(u16, Code)>,
     iso: Vec<(u16, Code)>,
+    marks: Vec<Mark>,
     modifiers: Vec<Modifier>,
 }
 
-/// Each scan code's virtual key code, on an ANSI keyboard and on an ISO one, and the modifier keys.
+/// Each scan code's virtual key code, on an ANSI keyboard and on an ISO one, the modifier keys, and the other marks.
 #[derive(Debug)]
 pub(crate) struct Keycodes {
     keys: BTreeMap<u16, Code>,
     iso: BTreeMap<u16, Code>,
+    marks: Vec<Mark>,
     modifiers: Vec<Modifier>,
 }
 
@@ -85,6 +95,7 @@ impl Keycodes {
         sound.then_some(Self {
             keys,
             iso,
+            marks: raw.marks,
             modifiers: raw.modifiers,
         })
     }
@@ -98,6 +109,19 @@ impl Keycodes {
     /// The modifier key `code` is, if it is one.
     pub(crate) fn modifier(&self, code: Code) -> Option<Modifier> {
         self.modifiers.iter().find(|m| m.key == code).copied()
+    }
+
+    /// What an event of key `code` carries of its own, whatever is held.
+    pub(crate) fn marks(&self, code: Code) -> u64 {
+        let on = self.marks.iter().filter(|m| m.keys.contains(&code));
+        on.fold(0, |all, m| all | m.mask)
+    }
+
+    /// Every flag a plan says for itself: the modifier keys' and the marks.
+    pub(crate) fn said(&self) -> u64 {
+        let held = self.modifiers.iter().map(|m| m.flags());
+        held.chain(self.marks.iter().map(|m| m.mask))
+            .fold(0, |all, m| all | m)
     }
 
     /// The first key that holds `kind` down, the left one.
