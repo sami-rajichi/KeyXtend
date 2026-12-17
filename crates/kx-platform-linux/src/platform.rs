@@ -1,9 +1,9 @@
 //! `LinuxPlatform`: the clock and the folders the kernel gets on Linux.
 
-use crate::scroll::Entries;
 use crate::{Session, dirs};
 use kx_module_api::Clock;
 use kx_platform::{AppDirs, DirsError, PlainPlatform, Platform};
+use kx_platform_unix::scroll::Entries;
 use std::sync::Arc;
 #[cfg(target_os = "linux")]
 use {crate::Desktop, crate::wayland::WaylandInput, std::sync::OnceLock};

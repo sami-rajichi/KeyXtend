@@ -24,7 +24,8 @@ const TABLE: &str = include_str!("keyguard.toml");
 /// The shipped table; tests prove it parses, and one that does not leaves the guard unavailable.
 static SHIPPED: LazyLock<Option<Table>> = LazyLock::new(|| toml::from_str(TABLE).ok());
 
-/// The item's place, name and attributes, the bus's answers for no service, and how long a call may take.
+/// The item's place, name and attributes, the bus's answers for no service, how long a call may take, and the rest
+/// after a slow one.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Table {
@@ -33,6 +34,7 @@ struct Table {
     aad: String,
     no_service: Vec<String>,
     wait_ms: u64,
+    rest_ms: u64,
     attributes: BTreeMap<String, String>,
 }
 
@@ -40,6 +42,11 @@ impl Table {
     /// The longest a caller waits for the Secret Service, and each bus call's limit.
     fn wait(&self) -> Duration {
         Duration::from_millis(self.wait_ms)
+    }
+
+    /// How long a Secret Service that let a wait run out is left alone.
+    fn rest(&self) -> Duration {
+        Duration::from_millis(self.rest_ms)
     }
 }
 

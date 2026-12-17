@@ -4,6 +4,27 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-17 10:55 — P15: a Mac key carries only its own marks
+The live test on GitHub's Mac showed that after an arrow or Delete, macOS took every later key for one with Fn held, so Cmd+C, paste, undo, save, print and find did nothing. Each event now says its own marks from `keycodes.toml` and drops what the one before left over. The live test also prints the app's log and what came before a lost focus.
+
+## 2026-12-17 10:45 — P15: typing on Wayland comes back after a screen lock
+GNOME ends our typing link each time the screen locks, so the keyboard typed nothing until it started again; a slow PC at sign-in did the same. The link's thread now rests, and the next key, shortcut or scroll brings the link back without a dialog and waits a moment for it (ADR-0093). Nothing asks on its own, so a link the user stopped stays stopped until they type.
+
+## 2026-12-17 10:30 — P15: the scroll pad on macOS
+The pointer goes to the window last pointed at, turns the wheel and comes back in one go, under the permission typing already has. The run itself is now shared with Linux in `kx-platform-unix`. A one-time question on GitHub's Mac (`tools/mac-live/wheel.swift`) tells whether the wheel can turn there without the trip; ADR-0091 follows its answer.
+
+## 2026-12-17 10:25 — P15: the clipboard history on macOS
+macOS tells no one of a copy, so a thread of ours looks at the pasteboard's change count and reads each new copy off the main thread (ADR-0090). Copies that password managers mark stay unread, and our hidden writes stay on this Mac. The rules that choose and cap a copy's parts are now one set in `kx-platform` for Linux and macOS.
+
+## 2026-12-17 10:20 — P15: our windows keep their order on GNOME
+GNOME drew our unmanaged windows in the order they came, so Snip's shadows greyed its windows and the editor covered the keyboard. One pixel of ours now lies under everything, which makes GNOME follow the order we ask for, and a window that shows goes on top as on Windows (ADR-0092). Frozen screens always go back under the keyboard.
+
+## 2026-12-17 10:10 — P15: Snip on Linux
+Snip takes a region or a whole screen on Ubuntu, with its editor, Copy and the system's Save dialog (ADR-0089). On X11 it also takes a window; on Wayland the desktop asks the user once and tells no app of another's windows, so that key dims with a tip, as do both video keys. The keyboard comes back as its bubble once the picture is taken. On every system the keys now go to the Save dialog while it shows, so a name can be typed.
+
+## 2026-12-17 09:50 — P15: "Try again" opens a key store unlocked later
+One refusal left the key store out until the app ended, so the clipboard history's and Quick-fill's "Try again" failed even after the user unlocked their keyring. Now only a store that let a wait run out rests, for `rest_ms`, and any fault drops the connection, so the next call opens the store anew.
+
 ## 2026-12-17 09:00 — P15: word suggestions, Quick-fill and the Power key on macOS
 The Mac adapter now knows the box in use through the accessibility elements (ADR-0088), keeps the wrap key in the login keychain (ADR-0087), opens macOS' own Shut Down dialog, and lists the disks and each cloud account's folder for the backup box. What both key guards do moved to `kx-platform-unix`. All of it is written from Apple's documentation and runs on GitHub's Mac only, until a friend's hands-on after P14.
 

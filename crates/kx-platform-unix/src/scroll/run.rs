@@ -1,29 +1,34 @@
 //! One scroll run over a desk of windows: it finds the target as Windows' run does (ADR-0029), and turns the wheel there
 //! in whole notches. Nothing here can tell how far a window scrolls, so its reach is unknown and the limit ends a run.
 
+use super::Wheel;
 use super::entry::Entry;
 use super::owed::Owed;
-use super::{Table, Wheel};
 use kx_module_api::ports::{
     Aim, Dir, Point, Reach, Rect, Screen, ScrollConfig, ScrollError, ScrollRun, TargetId,
 };
-use kx_platform::screen::pushed_out;
+use kx_platform::screen::{contains, pushed_out};
 
-/// The id of a window X11 cannot name: the desktop's own, or a native Wayland one.
+/// The id of a window the system cannot name, as X11 a native Wayland one.
 const UNKNOWN: u32 = 0;
 
 /// A top-level window, and whether it is ours.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(super) struct Found {
+pub struct Found {
+    /// Its number, as the system gives it.
     pub id: u32,
+    /// Whether it is one of ours.
     pub ours: bool,
 }
 
-/// The pointer: where X11 last saw it, whether a button is down, and the X11 window it is on.
+/// The pointer as the system last saw it.
 #[derive(Copy, Clone, PartialEq, Eq)]
-pub(super) struct Pointer {
+pub struct Pointer {
+    /// Where it is.
     pub at: Point,
+    /// Whether a button is down.
     pub pressed: bool,
+    /// The window it is on, where the system names it.
     pub on: Option<Found>,
 }
 
@@ -34,11 +39,11 @@ impl Pointer {
     }
 }
 
-/// The system a run scrolls on: X11's windows and a wheel in `desk`, a fake in tests.
-pub(super) trait Desk: Send {
+/// The system a run scrolls on: an adapter's windows and wheel, a fake in tests.
+pub trait Desk: Send {
     /// The pointer now; none when the server does not say.
     fn pointer(&self) -> Option<Pointer>;
-    /// The topmost X11 window at `at` that takes clicks there; none when there is none.
+    /// The topmost window at `at` that takes clicks there; none when there is none.
     fn window(&self, at: Point) -> Option<Found>;
     /// Our shown window that pages, such as an open list.
     fn paging(&self) -> Option<u32>;
@@ -56,7 +61,7 @@ pub(super) trait Desk: Send {
 }
 
 /// A running scroll on `D`.
-pub(super) struct Run<D> {
+pub struct Run<D> {
     desk: D,
     config: ScrollConfig,
     wheel: Wheel,
@@ -64,12 +69,12 @@ pub(super) struct Run<D> {
 }
 
 impl<D: Desk> Run<D> {
-    /// A run on `desk` as `config` and the table say.
-    pub(super) fn new(desk: D, config: ScrollConfig, t: &Table) -> Self {
+    /// A run on `desk` as `config` and `wheel` say.
+    pub fn new(desk: D, config: ScrollConfig, wheel: Wheel) -> Self {
         Self {
             desk,
             config,
-            wheel: t.wheel,
+            wheel,
             owed: Owed::default(),
         }
     }
@@ -84,6 +89,15 @@ impl<D: Desk> Run<D> {
             ours: false,
             id: TargetId::new(id.into()),
         }
+    }
+
+    /// Where `entry` points outside the keyboard: its own place, or just past the edge it came in over.
+    fn outside(&self, entry: Entry) -> Option<Point> {
+        if !contains(entry.keyboard, entry.at) {
+            return Some(entry.at);
+        }
+        let screens = self.desk.screens();
+        pushed_out(entry.at, entry.keyboard, &screens, self.config.edge_px)
     }
 
     /// The box to outline for window `id`.
@@ -116,9 +130,7 @@ impl<D: Desk> ScrollRun for Run<D> {
             return Ok(Aim { ours: true, ..aim });
         }
         let entry = self.desk.entry().ok_or(ScrollError::NoTarget)?;
-        let screens = self.desk.screens();
-        let at = pushed_out(entry.at, entry.keyboard, &screens, self.config.edge_px);
-        let at = at.ok_or(ScrollError::NoTarget)?;
+        let at = self.outside(entry).ok_or(ScrollError::NoTarget)?;
         match self.desk.window(at) {
             Some(w) if w.ours => Err(ScrollError::NoTarget),
             on => Ok(self.target(at, false, on)),

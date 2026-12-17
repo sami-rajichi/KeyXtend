@@ -16,7 +16,7 @@ const TABLE: &str = include_str!("keyguard.toml");
 /// The shipped table; a test proves it parses, and one that does not leaves the guard unavailable.
 static SHIPPED: LazyLock<Option<Table>> = LazyLock::new(|| toml::from_str(TABLE).ok());
 
-/// The item's names, what the key is bound to, the wait, and the keychain's codes.
+/// The item's names, what the key is bound to, the wait, the rest after a slow one, and the keychain's codes.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Table {
@@ -24,6 +24,7 @@ struct Table {
     account: String,
     aad: String,
     wait_ms: u64,
+    rest_ms: u64,
     codes: Codes,
 }
 
@@ -31,6 +32,11 @@ impl Table {
     /// The longest a caller waits for the keychain.
     fn wait(&self) -> Duration {
         Duration::from_millis(self.wait_ms)
+    }
+
+    /// How long a keychain that let a wait run out is left alone.
+    fn rest(&self) -> Duration {
+        Duration::from_millis(self.rest_ms)
     }
 }
 
@@ -53,6 +59,7 @@ mod tests {
         let t = SHIPPED.as_ref().expect("the shipped keychain table reads");
         assert!(!t.service.is_empty() && !t.account.is_empty() && !t.aad.is_empty());
         assert!(!t.wait().is_zero() && t.wait() < Duration::from_secs(5));
+        assert!(t.rest() > t.wait(), "start-up pays one wait");
         let c = &t.codes;
         let mut all = vec![c.no_item, c.no_service, c.no_keychain];
         all.extend(&c.locked);

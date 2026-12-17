@@ -51,6 +51,12 @@ pub(crate) fn raise_order(kept: &[Seen]) -> Vec<u32> {
     order.into_iter().map(|i| kept[i].id).collect()
 }
 
+/// The windows of `seen` that come up with window `id`: itself and each one it owns, straight or through others.
+pub(crate) fn family(seen: &[Seen], id: u32) -> Vec<Seen> {
+    let of = |&i: &usize| lineage(seen, i).iter().any(|&l| seen[l].id == id);
+    (0..seen.len()).filter(of).map(|i| seen[i]).collect()
+}
+
 /// Window `i` of `kept`, then each window of `kept` that owns the last, up to one that has no such owner; an owner
 /// loop stops where it closes.
 fn lineage(kept: &[Seen], i: usize) -> Vec<usize> {

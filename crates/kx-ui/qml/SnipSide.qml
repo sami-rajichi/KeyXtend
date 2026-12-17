@@ -31,7 +31,7 @@ Window {
     // The line's box inside the window.
     readonly property rect line: across ? Qt.rect(start, first ? 0 : far, width - start - end, px) : Qt.rect(first ? 0 : far, 0, px, height)
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | (edge.snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | edge.snips.over
     title: edge.title
     color: "transparent"
     visible: edge.shows && at.box.width > 0 && at.box.height > 0

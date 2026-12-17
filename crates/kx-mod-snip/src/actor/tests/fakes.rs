@@ -10,7 +10,7 @@ use kx_module_api::ports::{
 use kx_module_api::{Bus, Mono, SettingsHandle};
 use kx_platform_fake::{
     FakeCalendar, FakeClipboardWriter, FakeClock, FakeFileAsk, FakeFolderReveal, FakeMediaOpen,
-    FakePictures, FakeRecorder, FakeScreenFreeze, FakeSnipFolder,
+    FakePictures, FakeRecorder, FakeScreenFreeze, FakeSnipFolder, Seen,
 };
 use kx_test_support::paths::native_path;
 
@@ -86,14 +86,16 @@ impl Fakes {
         Self::over(clock, folder, Ok(PNG.to_vec()))
     }
 
-    /// The fakes over `folder`, read by `clock`, giving `png` for each picture.
+    /// The fakes over `folder`, read by `clock`, giving `png` for each picture, on a screen with one window.
     fn over(clock: FakeClock, folder: FakeSnipFolder, png: Result<Vec<u8>, PictureError>) -> Self {
+        let freeze = FakeScreenFreeze::new(vec![(SCREEN, 96)], Point { x: 10, y: 10 });
+        freeze.set_windows(vec![(SCREEN, Seen::Shown)]);
         let seal = MicSeal::new();
         let pictures = FakePictures::new();
         pictures.queue_png(png);
         Self {
             calendar: FakeCalendar::new(Date::new(2026, 11, 24).unwrap(), 14, 5, 60),
-            freeze: FakeScreenFreeze::new(vec![(SCREEN, 96)], Point { x: 10, y: 10 }),
+            freeze,
             recorder: FakeRecorder::new(seal.clone(), &folder),
             dialogs: FakeFileAsk::new(&folder),
             player: FakeMediaOpen::new(&folder),

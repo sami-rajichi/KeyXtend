@@ -1,29 +1,24 @@
 //! Scrolling other apps on Linux (P15, ADR-0083): the pointer goes to the target, turns the wheel and comes back in one
-//! write, through `XTest` on X11 or the portal's EIS pointer on Wayland. The run is pure over `Desk` and tested
-//! everywhere; `desk` reads the windows through X11, on Wayland through Xwayland.
+//! write, through `XTest` on X11 or the portal's EIS pointer on Wayland. The run is `kx_platform_unix`'s; `desk` gives
+//! it the windows, read through X11, on Wayland through Xwayland.
 #![cfg_attr(
     not(target_os = "linux"),
     allow(
         dead_code,
-        reason = "Only the Linux desk scrolls; tests cover the run everywhere."
+        reason = "Only the Linux desk scrolls; a test reads the table everywhere."
     )
 )]
 
 #[cfg(target_os = "linux")]
 mod desk;
-mod entry;
-mod owed;
-mod run;
 #[cfg(target_os = "linux")]
 mod xtest;
 
 #[cfg(target_os = "linux")]
 pub use desk::LinuxScroll;
-pub use entry::Entries;
-#[cfg(target_os = "linux")]
-pub(crate) use entry::Entry;
 
 use kx_module_api::ports::Dir;
+use kx_platform_unix::scroll::Wheel;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
@@ -37,18 +32,9 @@ pub(crate) static TABLE: LazyLock<Option<Table>> = LazyLock::new(|| toml::from_s
 #[derive(Copy, Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Table {
-    wheel: Wheel,
+    pub wheel: Wheel,
     buttons: Buttons,
     pub eis: Eis,
-}
-
-/// How lines become notches of the wheel.
-#[derive(Copy, Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Wheel {
-    lines: f64,
-    most: u32,
-    back_px: i32,
 }
 
 /// X11's wheel buttons.

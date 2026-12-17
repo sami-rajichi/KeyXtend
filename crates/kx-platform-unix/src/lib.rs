@@ -1,6 +1,6 @@
 //! What the Linux and macOS adapters share (P15): the one running copy, the owner-only folders it trusts, the local
-//! calendar, the mapped word packs, the worker's start and the data keys' guard. Each system's own calls sit in small
-//! files of their own; the rules are pure and tested everywhere.
+//! calendar, the mapped word packs, the worker's start, the data keys' guard and the scroll run. Each system's own calls
+//! sit in small files of their own; the rules are pure and tested everywhere.
 
 // Backstop to the workspace lint: each unsafe block still needs its own scoped allow.
 #![deny(unsafe_code)]
@@ -18,4 +18,5 @@ pub mod instance;
 pub mod keyguard;
 #[cfg(unix)]
 pub mod packs;
+pub mod scroll;
 pub mod worker;

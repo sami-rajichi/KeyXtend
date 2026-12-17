@@ -6,8 +6,8 @@ pub use app::App;
 
 use kx_platform::SteadyClock;
 use kx_platform_linux::Server;
-use kx_platform_linux::scroll::Entries;
 use kx_platform_linux::x11::X11Guard;
+use kx_platform_unix::scroll::Entries;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};

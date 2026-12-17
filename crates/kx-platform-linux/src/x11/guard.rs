@@ -5,19 +5,18 @@ use super::conn::{Link, X, lock};
 use super::front;
 use super::ops::{self, marks, route, shown, titled};
 use super::order::{Seen, each, raise_order, spared};
+use super::place::{self, Place};
 use super::watch::{self, Held};
-use crate::scroll::Entries;
 use crate::session::Server;
 use kx_module_api::Clock;
 use kx_module_api::ports::Rect;
 use kx_platform::absent::NOT_BUILT;
 use kx_platform::ui::{FocusToken, UiError, Watched, WindowGuard};
+use kx_platform_unix::scroll::Entries;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use x11rb::protocol::xproto::{
-    ChangeWindowAttributesAux, ConnectionExt as _, EventMask, StackMode, Window,
-};
+use x11rb::protocol::xproto::{ChangeWindowAttributesAux, ConnectionExt as _, EventMask, Window};
 
 /// The X11 window guard: one connection for the UI thread's calls, and a watch on its own connection.
 pub struct X11Guard {
@@ -45,6 +44,16 @@ impl X11Guard {
             watching: Arc::default(),
             sees_all: server == Server::X11,
         }
+    }
+
+    /// Lays our windows titled `title` at `place`, now and each time one comes on screen; the lock is held so the watch
+    /// never lifts one meanwhile.
+    fn lay(&self, title: &str, place: Place) -> Result<(), UiError> {
+        let x = self.link.get()?;
+        let mut held = lock(&self.held);
+        let laid = place::lay(&x, title, &place);
+        held.places.insert(title.to_owned(), place);
+        laid
     }
 
     /// Starts the watch unless it runs; a refused start is logged and tried again at the next guard run.
@@ -119,15 +128,11 @@ impl WindowGuard for X11Guard {
     }
 
     fn lay_under(&self, title: &str, under: &str) -> Result<(), UiError> {
-        let x = self.link.get()?;
-        let above = *titled(&x, under)?.last().ok_or(UiError::NoWindow)?;
-        let route = route(&x);
-        let below = |w| ops::restack(&x, w, Some(above), StackMode::BELOW, route);
-        titled(&x, title)?.into_iter().try_for_each(below)
+        self.lay(title, Place::Under(under.to_owned()))
     }
 
-    fn lay_low(&self, _: &str) -> Result<(), UiError> {
-        Err(UiError::Refused(NOT_BUILT))
+    fn lay_low(&self, title: &str) -> Result<(), UiError> {
+        self.lay(title, Place::Low)
     }
 
     fn mark_pages(&self, title: &str) -> Result<(), UiError> {

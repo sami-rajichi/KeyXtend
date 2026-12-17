@@ -1,9 +1,9 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch and the backup's places, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code)
 - **Status:** Draft
-- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch and the backup's places (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
+- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
 ## Capabilities
 | Capability | Why needed | What breaks without it |
@@ -35,6 +35,8 @@
 | A place's path and a disk's name (`LinuxPlaces`) | Sensitive (they hold the account name) | Memory only, in `Redacted`; `Drive` has no `Debug`. Never logged | N/A | One call |
 | A backup box's sealed bytes | Sensitive: already locked | Memory for one read or write; the box's file in the place the user picked | `age`, by the worker | Until the user deletes it |
 | The focused element's app name on the bus and its path, and each app's process id | Sensitive (which apps run) | Memory: the last element and the last app alone; the module gets a hash of them | N/A | Until the next focus change |
+| The frozen screens (`LinuxDesk`) | Secret (anything on the screen) | Memory, in `Shot`s that print redacted; on Wayland first in the portal's own PNG file, read once and deleted at once, whatever it holds | N/A | The snip |
+| Where a snip is saved (`PortalDialogs`) | Sensitive (a path holds the account name) | Memory, for one ask; never logged | N/A | One ask |
 
 ## Inputs from outside (files, IPC, OS callbacks, clipboard, network)
 | Input | Validation | Size/time limit | Fuzzed |
@@ -54,7 +56,7 @@
 | `/proc/<pid>/exe` of the window in front (`_NET_WM_PID`) | Only its file name is kept, for the `key_apps` setting | One link read per call | No |
 | The keyboards' Caps Lock lights in `/sys/class/leds` (`wayland.toml`) | Only folders whose name ends as the table says, and only whether the level is off; the kernel lets any user read them | One small kernel file per keyboard at each read | No: unit-tested over a stand-in folder |
 | The `wayland-token` file | Read only when the data folder is ours with no group or other write bit and the file is ours alone (no group or other bits), both checked through handles; one word of `chars`, else no token is sent | `max_bytes` from `wayland.toml` | No: unit-tested rules, symlink and mode tests |
-| RemoteDesktop portal replies (`ashpd`) and the EIS socket it hands over | D-Bus types checked by zbus; an interface below `version`, a refusal, a missing portal or a late step turns Wayland typing off for the run, logged once by kind | Each call, and the session and device steps that answer at once, wait `wait_ms`; the user's answer to the system's dialog has no limit, on its own thread (`kx-wayland`), while typing answers `Refused` with nothing sent; the last handle going ends that wait and the thread | No: unit-tested bounds |
+| RemoteDesktop portal replies (`ashpd`) and the EIS socket it hands over | D-Bus types checked by zbus; an interface below `version`, a refusal, a missing portal or a late step turns Wayland typing off until the next key asks again (ADR-0093), logged by kind | Each call, and the session and device steps that answer at once, wait `wait_ms`; the user's answer to the system's dialog has no limit, on its own thread (`kx-wayland`), while typing answers `Refused` with nothing sent; the last handle going ends that wait and the thread | No: unit-tested bounds |
 | Calls to our StatusNotifierItem (`zbus`) from any client of the session bus | Only our item path and the names in `tray.toml` answer; a click's arguments must read as two `i32`, else nothing is told; other calls get `UnknownMethod` | One call at a time on the `kx-tray` thread; the icon's show waits `wait_ms` at most | No: unit-tested call mapping; live tests of a malformed click |
 | The watcher's `NameOwnerChanged` (`zbus`) | Only the watcher's own name, matched by the bus; a new owner gets the item registered, at first start or again, with no answer awaited | One signal per restart | No: unit-tested rule |
 | The settings portal's `ReadAll` and `SettingChanged` (`zbus`) | Only the `org.freedesktop.appearance` keys in `look.toml` are read; a value of another type, or an accent outside 0 to 1, reads as unset | `read` runs on its own thread and the caller waits `wait_ms` at most, as does the watch's start; no look is told before a `ReadAll` answered; each signal is one small value | No: unit-tested mapping |
@@ -69,6 +71,8 @@
 | Copied paths to look at, and `/proc/self/mountinfo` | A path whose deepest mount is a network or FUSE disk is never touched; without the kernel's list none is | One read of the list per look | No: unit-tested over fixtures |
 | Focus events and answers from any app on the accessibility bus (`LinuxFieldWatch`, `zbus`) | D-Bus types checked by zbus; an element that does not tell its role and states is of unknown kind, and only a text box that says it has the focus is read. A password role, letters shown as marks in a box of one line, or a terminal is never read further | A read asks at most `read_chars` characters and every step ends by the shared run's own limit; joining waits `join_ms` (`a11y.toml`) | No: unit-tested rules; live tests with a stand-in app |
 | The kernel's list of mounts and `HOME`, for the backup's places (`LinuxPlaces`) | Kernel text as for the disk room; `HOME` only when absolute. An entry that hides, a link or a pipe is never listed or opened, and the data folder, above or below it, is refused | `max_listed`, `max_subfolders` and the read's own cap (`kx-platform`'s `places.toml`) | No: shared rules unit-tested on every system |
+| X11's pixels (`GetImage`) and the Screenshot portal's answer (`LinuxDesk`) | The X server's pixel layout must be the plain 32-bit one. The portal's file must be a local, plain file and no link; the media worker alone decodes it, and its bitmap's header and length must fit | `shot_cap_mb` on X11; `most_mb` for the file and the bitmap on Wayland, `shot_s` for the user's answer (`snip.toml`) | No: unit-tested cuts and refusals; Xvfb tests over real pixels |
+| The FileChooser portal's answer (`PortalDialogs`) | One `file` URI, checked by the rules every system shares (`CheckedFileAsk`): absolute, the asked kind, never in our own unsaved folder | `dialog_min` | No: unit-tested |
 | Other apps' asks for our copy (`SelectionRequest`) | Only the targets we offer answer, to the window that asked; anything else is refused | `piece` bytes per answer, `sends` large transfers at once, the oldest dropped | No: unit-tested transfer rule; Xvfb tests |
 
 ## Threats (STRIDE-lite)
@@ -82,12 +86,12 @@
 ### Memory, the disk room and the key guard (P15)
 The one running copy and the calendar are in `kx-platform-unix.md`, as macOS shares them.
 - **Information disclosure:** nothing secret is logged; the guard logs only its fault's kind. While the keyring is unlocked, any unsandboxed program of the same user can read the wrap key, as any of them can unwrap DPAPI data on Windows.
-- **Denial of service:** no Secret Service, no login collection, a locked one or one slower than `wait_ms` gives `Unavailable` for the run, never a prompt, so each sealed store keeps memory alone with its notice.
+- **Denial of service:** no Secret Service, no login collection, a locked one or one slower than `wait_ms` gives `Unavailable`, never a prompt, so each sealed store keeps memory alone with its notice; a hung one then rests `rest_ms`, so start-up pays one wait, and "Try again" asks the store anew.
 - **Elevation:** one `unsafe` block, with its `SAFETY` note: `malloc_trim` in `memory.rs`; every other system call goes through `rustix`'s safe calls.
 
 ### The session, Qt's platform, the window guard and the screens (X11, P15)
 - **Spoofing:** X11 lets any client of the display read every key press and the screen, and send fake input, so any X11 program on the same display can read what KeyXtend types there. Wayland apps are kept apart; X11 cannot be.
-- **Tampering:** any client can restack our windows or change their properties; the guard writes back what is missing and lifts them again, bounded by `LiftCap`.
+- **Tampering:** any client can restack our windows or change their properties; the guard writes back what is missing and lifts them again, bounded by `LiftCap`. One of ours that shows is put in its place once, so no loop can start there.
 - **Information disclosure:** the guard reads other windows' ids, process ids, types and states, never their titles or contents; logs never hold typed text, a title or a window id.
 - **Tampering, unmanaged windows (ADR-0080):** X11 keeps them over every managed window, so one that stayed shown would cover a system dialog; each hides with its feature and a press outside the keyboard still reaches the app under it.
 - **Denial of service:** a client that keeps covering our windows costs at most `LiftCap`'s raises before a pause, and a full-screen window or a notice, which lie above our layer, is never fought; a missing window manager falls back to direct stacking and the whole monitor.
@@ -104,7 +108,7 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Spoofing:** the system asks the user in its own dialog before any key goes out, and only the compositor sees our EIS keys, from a device of their own. The restore token lets a later start skip that dialog, so it is kept owner-only and never logged.
 - **Tampering:** a same-user process can replace or remove the token file; the worst is a new dialog, or a token the portal refuses, which also asks again. A file not ours alone, or one reached through a link, is not read.
 - **Information disclosure:** Wayland apps cannot read the keys we send. The adapter logs only fixed texts and fault kinds, never the token, a key or a character; reis prints every EIS message, keys included, to standard error when the `REIS_DEBUG` variable is set, as any same-user process that sets our environment could also read our memory.
-- **Denial of service:** each portal call and step that answers at once, the handshake and each write wait their bounds from `wayland.toml`. A write the compositor does not take in time shuts the EIS socket, so the compositor removes our device and lets go of any key it held, such as Ctrl or Shift; typing answers `Refused` until the next start. A refusal, a missing portal or a late step leaves typing off for the run, logged once, and the `kx-wayland` thread ends when the last handle goes.
+- **Denial of service:** each portal call and step that answers at once, the handshake and each write wait their bounds from `wayland.toml`. A write the compositor does not take in time shuts the EIS socket, so the compositor removes our device and lets go of any key it held, such as Ctrl or Shift; the next key then asks for a new link. A refusal, a missing portal, a late step or a link the desktop ended leaves the `kx-wayland` thread resting until a key or a scroll wants it, which waits `back_ms` at most; one ask runs at a time, nothing asks on its own, and the thread ends when the last handle goes.
 - **Elevation:** no `unsafe` code; the EIS client is pure Rust and the socket's system calls go through `rustix`.
 
 ### The tray, the system look, links, folders and the power dialog (P15)
@@ -127,6 +131,12 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Denial of service:** an app that does not answer costs one bounded read on the watch's own thread; the keyboard never waits for it.
 - **Elevation:** no `unsafe` code.
 
+### Snip (P15, ADR-0089)
+- **Spoofing:** the system's own dialogs ask for the permission and the place; a fake portal on the same bus is the same user's own program.
+- **Information disclosure:** on Wayland the desktop's picture lies in a file of the user's for a moment, as the portal gives no other way; it is deleted as soon as it was read, and a failed delete is logged without its name. Neither X11 nor Wayland keeps a window of ours out of other programs' captures.
+- **Denial of service:** the freeze and the dialogs wait on Snip's own jobs, never the keyboard's; a refused or late answer ends the snip with its note.
+- **Elevation:** no `unsafe` code.
+
 ### The backup's places (P15, ADR-0038 decision 7)
 - **Tampering:** the box is written by `kx_platform::places`' shared rules: a temp file of its own, flushed, then a rename over the box, and the folder flushed too, so a stick pulled out right after holds a whole box.
 - **Denial of service:** a share that does not answer can slow the folder list alone, on the module's own thread; it is never suggested or searched.
@@ -143,7 +153,7 @@ None.
 - The keyring item's label is English in every language, as the keyring shows it to the user.
 - X11 has no input isolation, so typed keys are readable by any client of the display; it is the system's limit, not ours to close.
 - A caller's own `QT_QPA_PLATFORM` (for example `wayland`) wins over `xcb`, so our windows may not stay on top; it is logged without its value.
-- On X11 the low layer and the shield refuse with `NOT_BUILT`, as their module does not ship on Linux.
+- X11 keeps no window out of a capture, so the shield is always refused: our windows hide for each freeze, and Snip records no video (ADR-0089).
 - KDE on Wayland shares a copy with X11 only while an X11 window is active, so the history may miss copies there (ADR-0084).
 - On Wayland the guard gives no focus back, as X11 cannot see which native window had it (ADR-0074).
 - An app that hides its text without a password role, and shows marks we do not know (`a11y.toml`), would read as plain text: the marks, never the letters.

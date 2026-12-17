@@ -1,6 +1,7 @@
 // The keyboard steps aside while Snip captures (spec "Keyboard during a capture"): Bubble turns it into its bubble as
 // Minimise does; Hidden hides it, its bubble and every other window of ours but Snip's, with their shadows, at once and
 // with no fade, and keeps them hidden while it lasts. The end brings back the mode the hub kept and what still shows.
+// Where the system cannot keep ours out of a capture, Bubble reads as Hidden until the screens are frozen.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -39,8 +40,12 @@ QtObject {
             hush();
         else if (was === names.aside.hidden && !hidden)
             unhush();
-        if (way === names.aside.bubble && was !== way && !app.away)
-            app.minimise();
+        if (way === names.aside.bubble && was !== way) {
+            if (!app.away)
+                app.minimise();
+            else if (was)
+                app.follow();
+        }
         if (!way && was)
             back(m);
     }

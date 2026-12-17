@@ -1,14 +1,13 @@
 //! The scroll target on Linux: the windows and the pointer read through X11, and the wheel turned through `XTest` on X11
 //! or the portal's EIS pointer on Wayland.
 
-use super::entry::{Entries, Entry};
-use super::run::{Desk, Found, Pointer, Run};
 use super::{TABLE, Table, xtest};
 use crate::wayland::EisPointer;
 use crate::x11::{self, Link, X};
 use kx_module_api::ports::{
     BASE_DPI, Dir, Point, Rect, Screen, ScrollConfig, ScrollError, ScrollRun, ScrollTarget,
 };
+use kx_platform_unix::scroll::{Desk, Entries, Entry, Found, Pointer, Run};
 use std::sync::Arc;
 
 /// How the wheel turns in this session.
@@ -60,7 +59,7 @@ impl ScrollTarget for LinuxScroll {
             wheel: self.wheel.clone(),
             table,
         };
-        Ok(Box::new(Run::new(desk, config, table)))
+        Ok(Box::new(Run::new(desk, config, table.wheel)))
     }
 }
 

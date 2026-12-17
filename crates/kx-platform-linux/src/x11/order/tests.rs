@@ -46,6 +46,22 @@ fn owners_go_up_before_the_windows_they_own() {
 }
 
 #[test]
+fn a_window_comes_up_with_those_it_owns_but_not_with_its_own_shadow() {
+    let (shadow, kb, tip, bar) = (1, 2, 3, 4);
+    let seen = [
+        win(shadow, None),
+        win(kb, Some(shadow)),
+        win(tip, Some(kb)),
+        win(bar, None),
+    ];
+    let up = |id| family(&seen, id).iter().map(|s| s.id).collect::<Vec<_>>();
+    assert_eq!(up(shadow), [shadow, kb, tip]);
+    assert_eq!(up(kb), [kb, tip]);
+    assert_eq!(up(bar), [bar]);
+    assert!(up(9).is_empty(), "gone meanwhile");
+}
+
+#[test]
 fn families_keep_their_order_and_the_top_one_goes_last() {
     // Bottom to top: the keyboard with its tip, then the voice bar with its shadow.
     let (kb, tip, bar_shadow, bar) = (1, 2, 3, 4);

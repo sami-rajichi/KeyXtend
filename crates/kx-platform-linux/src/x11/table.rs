@@ -52,8 +52,8 @@ macro_rules! atoms {
 }
 
 atoms!(
-    one: check, supported, stacking, active, restack, state, hidden, kind, pid, name, workarea, desktop,
-        gtk_workareas, protocols, take_focus, resources;
+    one: check, supported, stacking, active, restack, state, hidden, kind, pid, name, on_desktop, frame, shadow,
+        workarea, desktop, gtk_workareas, protocols, take_focus, resources;
     many: keep, untypable, higher_states, higher_kinds
 );
 
@@ -85,6 +85,8 @@ pub(crate) struct Ewmh {
     pub source: u32,
     /// `_NET_WM_STATE`'s add action.
     pub add: u32,
+    /// The desktop number of a window on every desktop.
+    pub every: u32,
 }
 
 /// ICCCM field numbers.

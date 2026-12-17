@@ -1,7 +1,9 @@
 //! `Os` on Linux: the session read at start, Qt through X11, and the Linux adapter's ports where it has them; each
 //! other provider is named absent until its hands-on check here, and filling one replaces its line.
 
-use super::{NoKit, Os, unix};
+mod snip;
+
+use super::{Os, unix};
 use crate::boot::BootError;
 use crate::snip::Kit;
 use kx_crypto::{DiskRoom, KeyGuard};
@@ -68,7 +70,7 @@ impl Os for LinuxPlatform {
     }
 
     fn kit(&self) -> &dyn Kit {
-        &NoKit
+        self
     }
 
     fn injector(&self) -> Arc<dyn InputInjector> {

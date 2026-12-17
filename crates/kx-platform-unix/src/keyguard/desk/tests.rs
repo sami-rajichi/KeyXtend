@@ -1,13 +1,16 @@
 use super::*;
 use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The longest a test waits for the worker's answer; it never sleeps.
 const WAIT: Duration = Duration::from_secs(10);
 
-/// A desk whose worker counts its calls in its own state.
+/// A rest no test outlives.
+const LONG: Duration = Duration::from_secs(3600);
+
+/// A desk whose worker counts its calls in its own state, and rests long after a slow answer.
 fn desk(wait: Duration) -> Desk<u32> {
-    Desk::start(wait).unwrap()
+    Desk::start(wait, LONG).unwrap()
 }
 
 /// A count of the jobs that ran, and a job that bumps it.
@@ -39,19 +42,48 @@ fn each_answer_comes_from_the_one_worker_and_its_state_stays() {
 }
 
 #[test]
-fn a_second_call_after_an_unavailable_service_does_not_wait() {
+fn a_store_the_user_unlocks_later_is_asked_again() {
     let desk = desk(WAIT);
-    assert_eq!(
-        desk.ask(|_| Err::<(), _>(Fault::NoService)),
-        Err(GuardError::Unavailable)
-    );
+    for fault in [Fault::Locked, Fault::NoService, Fault::NoCollection] {
+        assert_eq!(
+            desk.ask(move |_| Err::<(), _>(fault)),
+            Err(GuardError::Unavailable)
+        );
+    }
     let (ran, job) = counted();
-    assert_eq!(desk.ask(job), Err(GuardError::Unavailable));
-    assert_eq!(ran.load(Ordering::SeqCst), 0, "never reached the worker");
+    assert_eq!(desk.ask(job), Ok(()));
+    assert_eq!(ran.load(Ordering::SeqCst), 1);
 }
 
 #[test]
-fn a_worker_slower_than_the_wait_is_unavailable_for_the_run() {
+fn a_fault_drops_the_state_so_the_next_call_opens_the_store_anew() {
+    let desk = desk(WAIT);
+    let bump = |n: &mut u32| {
+        *n += 1;
+        Ok(*n)
+    };
+    assert_eq!(desk.ask(bump), Ok(1));
+    assert_eq!(
+        desk.ask(|_| Err::<(), _>(Fault::Other)),
+        Err(GuardError::Unavailable)
+    );
+    assert_eq!(desk.ask(bump), Ok(1), "a fresh state");
+}
+
+#[test]
+fn a_slow_store_is_asked_again_once_its_rest_is_over() {
+    let desk: Desk<u32> = Desk::start(WAIT, Duration::ZERO).unwrap();
+    assert_eq!(
+        desk.ask(|_| Err::<(), _>(Fault::Slow)),
+        Err(GuardError::Unavailable)
+    );
+    let (ran, job) = counted();
+    assert_eq!(desk.ask(job), Ok(()));
+    assert_eq!(ran.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn a_worker_slower_than_the_wait_rests_and_costs_no_second_wait() {
     let desk = desk(Duration::ZERO);
     let (release, gate) = mpsc::channel::<()>();
     let stuck = move |_: &mut u32| {

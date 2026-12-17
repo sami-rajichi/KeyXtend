@@ -1,6 +1,6 @@
 //! The Secret Service side of the key guard, over `oo7`'s D-Bus client on the desk's one worker. The bus and the service
-//! open once a run, on the first call; the login collection is read only while unlocked, and none is made, so no prompt
-//! shows.
+//! open on the first call, and again after a fault; the login collection is read only while unlocked, and none is made,
+//! so no prompt shows.
 
 use super::{SHIPPED, Table};
 use kx_crypto::{GuardError, KeyGuard, Zeroizing};
@@ -10,13 +10,15 @@ use oo7::dbus::{Collection, Error, Service, ServiceError};
 use oo7::zbus::{self, DBusError, connection};
 use std::sync::LazyLock;
 
-/// The worker's state: the Secret Service, once its first call opens it.
+/// The worker's state: the Secret Service, once a call opens it.
 #[derive(Debug, Default)]
 struct Link(Option<Service>);
 
 /// The one worker for the run; a thread that cannot start leaves the guard unavailable.
-static DESK: LazyLock<Option<Desk<Link>>> =
-    LazyLock::new(|| Desk::start(SHIPPED.as_ref()?.wait()).ok());
+static DESK: LazyLock<Option<Desk<Link>>> = LazyLock::new(|| {
+    let table = SHIPPED.as_ref()?;
+    Desk::start(table.wait(), table.rest()).ok()
+});
 
 /// The key guard on Linux: a wrap key kept by the Secret Service for this user, which never shows a prompt.
 #[derive(Clone, Copy, Debug, Default)]
@@ -59,7 +61,7 @@ async fn kept_or_made(link: &mut Link, table: &Table) -> Result<WrapKey, Fault> 
     }
 }
 
-/// The run's Secret Service, opened on the first call over a session bus whose calls wait the table's time at most.
+/// The Secret Service the worker holds, or a new one over a session bus whose calls wait the table's time at most.
 async fn service<'a>(link: &'a mut Link, table: &Table) -> Result<&'a Service, Fault> {
     if link.0.is_none() {
         let bus = connection::Builder::session()

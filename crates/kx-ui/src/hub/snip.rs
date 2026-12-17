@@ -12,7 +12,7 @@ mod shield;
 mod view;
 
 use super::unread::Unread;
-use super::{Hub, NULL, bus, wiped};
+use super::{Hub, NULL, Wake, bus, wiped};
 use crate::ui_module::MANIFEST;
 use acts::{click_of, fit_of, keep_of, round_of, silent};
 use frozen::Listen;
@@ -23,6 +23,7 @@ use pics::Pics;
 #[cfg(feature = "qt")]
 pub(crate) use pics::SHOTS;
 pub use place::EditorAt;
+pub(super) use shield::records;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 /// What changed for the Snip object.
@@ -183,7 +184,7 @@ impl Hub {
     }
 
     /// The newest view.
-    fn snip_page(&self) -> Option<Arc<SnipPage>> {
+    pub(super) fn snip_page(&self) -> Option<Arc<SnipPage>> {
         self.snip().page.clone()
     }
 
@@ -202,10 +203,12 @@ impl Hub {
 
     /// Keeps `page` and its pictures and wakes; a page after an idle one starts a snip. The page it replaces goes after
     /// the lock, with its pixels, and a countdown second logs at debug off the Qt thread, as `snip_counted` does on it.
+    /// A keyboard hidden for a refused shield comes back over the frozen screens.
     fn snip_view(&self, page: &Arc<SnipPage>) {
         if let SnipStage::Count(c) = &page.stage {
             tracing::debug!(left_s = c.left_s, "a countdown second came");
         }
+        let aside = self.aside();
         let gone = {
             let mut s = self.snip();
             let idle = |p: &SnipPage| matches!(p.stage, SnipStage::Idle);
@@ -215,6 +218,9 @@ impl Hub {
         };
         drop(gone);
         self.snip_view_woken();
+        if self.aside() != aside {
+            self.wake(Wake::Aside);
+        }
     }
 
     /// Sends `event` through the limited handle, outside the lock; nothing goes before `listen`.

@@ -16,7 +16,7 @@ Glow {
     readonly property var v: snips.view
     // The page as the view gives it, kept while the panel hides so nothing reads one that is gone.
     property var page: null
-    readonly property bool shows: !!v && !!v.panel && !!win && !snips.hush
+    readonly property bool shows: !!v && !!v.panel && !!win && !snips.hush && !snips.away
     // The keyboard's size, which the panel takes.
     readonly property real s: win ? win.s : 1
     // The panel's window, for the tests.
@@ -24,7 +24,7 @@ Glow {
 
     lk: snips.lk
     res: snips.res
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | snips.over
     box: Qt.rect(pane.x, pane.y, pane.width, pane.height)
     radius: lk.look.window_radius_px
     follow: card

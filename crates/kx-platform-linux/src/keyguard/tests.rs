@@ -15,6 +15,7 @@ fn the_shipped_table_names_one_item_in_the_login_collection() {
         table.wait() > Duration::ZERO && table.wait() < Duration::from_secs(5),
         "a short wait, so start-up never stalls on a hung keyring"
     );
+    assert!(table.rest() > table.wait(), "start-up pays one wait");
     assert!(
         table
             .no_service

@@ -212,8 +212,12 @@ impl Actor {
     }
 
     /// The line the keyboard aims at: the editor's text while typed, else none while a video counts down or records,
-    /// so an Esc meant for the recorded app never reaches the snip; else the windows' own.
+    /// so an Esc meant for the recorded app never reaches the snip; else the windows' own. A system dialog in front
+    /// takes the keys itself, so a name can be typed there.
     pub(super) fn line(&self) -> Option<PanelLine> {
+        if self.dialog() {
+            return None;
+        }
         let typing = self.canvas.as_ref().is_some_and(Canvas::typing);
         let windows = match self.flow.stage() {
             Stage::Idle | Stage::Count(_) | Stage::Record(_) => self.panel.is_some(),

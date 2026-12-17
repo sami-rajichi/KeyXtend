@@ -11,7 +11,7 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `ships` | `kx_platform::ships::Ships` | The modules Linux offers, read from `src/ships.toml`. |
 | `session` | `Session` | X11 or Wayland and the desktop, read once from the variables `session.toml` names; no X11 display is a plain error. |
 | `qt` | the app's `qt_vars` step | Qt's platform is `xcb` (`qt.toml`), unless the caller set one; the app sets it through kx-ui before it starts any other thread. |
-| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them; notes where the pointer comes onto the keyboard, for the scroll target. |
+| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them; puts each in its place as it shows (ADR-0092); notes where the pointer comes onto the keyboard, for the scroll target. |
 | `x11::X11Screens` | `kx_platform::ui::Screens` | Each RandR monitor cut to the work area (Mutter's per-monitor one where published), with the `Xft.dpi` scale. |
 | `disk::LinuxDiskRoom` | `kx_crypto::DiskRoom` | A folder's free bytes through `statvfs`, and its mount point. |
 | `keyguard::LinuxKeyGuard` | `kx_crypto::KeyGuard` | Data keys sealed under a wrap key kept in the Secret Service. |
@@ -29,6 +29,7 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `clip::{LinuxClipboard, LinuxClipboardWriter}` | `kx_module_api::ports::{Clipboard, ClipboardWriter}` | The clipboard history's watch, reads and writes over X11's `CLIPBOARD` selection on both systems (ADR-0084, `clip.toml`), on threads of their own (`kx-clip-watch`, `kx-clip-owner`). |
 | `field::LinuxFieldWatch` | `kx_module_api::ports::FieldWatch` | The focused box's kind and the few words before its caret over the accessibility bus (ADR-0086, `a11y.toml`), under the run Windows shares. Never a password box, a terminal or a box of unknown kind. |
 | `places::LinuxPlaces` | `kx_module_api::ports::Places` | The backup box's places (ADR-0038 decision 7, `places.toml`) under `kx_platform::places`' shared rules: the home folder, the sticks and disks in the kernel's list of mounts, and the cloud apps' own folders. A disk another machine or a program serves is only listed, never suggested or searched. |
+| `snip::{LinuxDesk, PortalDialogs}` | `kx_platform::snip::{Desk, Dialogs}` | Snip's freeze (ADR-0089, `snip.toml`): the X server's pixels and the window manager's list on X11, the Screenshot portal's picture on Wayland, read by the media worker; and the FileChooser portal's Save and folder dialogs. No video yet. |
 
 The one running copy, the calendar, the word packs and the worker's start are `kx-platform-unix`'s, shared with macOS.
 

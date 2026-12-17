@@ -5,7 +5,7 @@ use super::table::{Atoms, Names, TABLE, Table};
 use kx_platform::absent::NOT_BUILT;
 use kx_platform::ui::UiError;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use x11rb::connection::Connection;
 use x11rb::cookie::{Cookie, VoidCookie};
 use x11rb::errors::{ConnectionError, ReplyError};
@@ -30,6 +30,8 @@ pub(crate) struct X {
     host: Vec<u8>,
     /// True once a request found the connection broken.
     broken: AtomicBool,
+    /// The pixel kept under every window (`floor`), once made; `None` when refused.
+    pub floor: OnceLock<Option<Window>>,
 }
 
 impl X {
@@ -52,6 +54,7 @@ impl X {
             me: std::process::id(),
             host,
             broken: AtomicBool::new(false),
+            floor: OnceLock::new(),
         })
     }
 

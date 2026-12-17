@@ -2,6 +2,7 @@
 
 use super::area::short;
 use super::conn::X;
+use super::floor;
 use super::order::{Seen, all, beyond, each};
 use super::plan::{self, Holds, Marks, Route, Step};
 use kx_module_api::ports::Rect;
@@ -113,6 +114,7 @@ fn reach(x: &X, win: Window, route: Route) -> Result<Route, UiError> {
 /// # Errors
 /// `Refused` when the server refuses one otherwise; the ones before it went up.
 pub(super) fn raise(x: &X, order: &[Window], route: Route) -> Result<(), UiError> {
+    floor::sink(x);
     let up = |w| restack(x, w, None, StackMode::ABOVE, route);
     each(order, x.table.codes.gone, up).map(drop)
 }

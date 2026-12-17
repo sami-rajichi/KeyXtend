@@ -2,6 +2,7 @@
 //! window of ours but Snip's, all or none. One Qt shows later is shielded as it shows, and a refused shield hides ours.
 
 use super::super::{Hub, Wake};
+use super::Aside;
 use crate::i18n::keys::{TRAY_WINDOWS, WINDOW_BUBBLE, WINDOW_KEYBOARD, WINDOWS};
 use kx_platform::ui::UiError;
 
@@ -10,10 +11,14 @@ const MADE: [&str; 2] = [WINDOW_KEYBOARD, WINDOW_BUBBLE];
 
 impl Hub {
     /// The Qt thread's work at `Wake::Aside`: while aside, `make` makes the keyboard's and bubble's windows and every
-    /// window of ours is kept out of captures, a refusal hiding ours; else all are let back in. True when it shielded.
+    /// window of ours is kept out of captures, a refusal hiding ours and asked once an aside; else all are let back in.
+    /// True when it shielded.
     #[must_use]
     pub fn shield_aside(&self, make: &dyn Fn(&str)) -> bool {
-        let on = self.lock().aside.is_some();
+        let (on, bare) = self.shields();
+        if bare {
+            return on;
+        }
         let mut held = true;
         for (key, title) in self.ours() {
             let own = MADE.contains(&key);
@@ -39,14 +44,20 @@ impl Hub {
     /// The Qt thread's work as Qt is about to show our window titled `title`, made but not yet on screen: while the
     /// keyboard is aside, it is kept out of every capture first, and a refused shield hides ours. Others are left alone.
     pub fn aside_window(&self, title: &str) {
-        let on = self.lock().aside.is_some();
-        if !on || !self.ours().iter().any(|(_, t)| t == title) {
+        let (on, bare) = self.shields();
+        if !on || bare || !self.ours().iter().any(|(_, t)| t == title) {
             return;
         }
         if let Err(e) = self.ports.guard.shield(title, true) {
             tracing::warn!(error = %e, "a window shown during a capture could not be kept out of it");
             self.aside_bare(true);
         }
+    }
+
+    /// Whether the keyboard is aside, and whether a shield was refused since.
+    fn shields(&self) -> (bool, bool) {
+        let live = self.lock();
+        (live.aside.is_some(), live.aside.is_some_and(Aside::bare))
     }
 
     /// Every title of ours the aside shields, by key, each in the language its window speaks.

@@ -1,6 +1,6 @@
 [package]
 name = "kx-platform-unix"
-description = "What the Linux and macOS adapters share (P15): the one running copy on a lock file and a Unix socket, owner-only folders opened without links, the local calendar, the word packs, the worker's start and the data keys' guard."
+description = "What the Linux and macOS adapters share (P15): the one running copy on a lock file and a Unix socket, owner-only folders opened without links, the local calendar, the word packs, the worker's start, the data keys' guard and the scroll run."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

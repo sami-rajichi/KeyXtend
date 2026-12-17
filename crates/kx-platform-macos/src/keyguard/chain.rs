@@ -50,7 +50,7 @@ static DESK: LazyLock<Option<Desk<()>>> = LazyLock::new(|| {
     // SAFETY: it takes a plain `Boolean` and turns this process's keychain prompts off.
     let quiet = unsafe { SecKeychainSetUserInteractionAllowed(0) };
     let table = SHIPPED.as_ref().filter(|_| quiet == DONE)?;
-    Desk::start(table.wait()).ok()
+    Desk::start(table.wait(), table.rest()).ok()
 });
 
 /// The key guard on macOS: a wrap key kept in the user's login keychain, which never shows a prompt.

@@ -18,6 +18,10 @@ kind = "_NET_WM_WINDOW_TYPE"
 # The process that made a window, and its UTF-8 title.
 pid = "_NET_WM_PID"
 name = "_NET_WM_NAME"
+# The desktop a window is on, the frame a window manager draws around one, and the shadow GTK's apps draw in their own.
+on_desktop = "_NET_WM_DESKTOP"
+frame = "_NET_FRAME_EXTENTS"
+shadow = "_GTK_FRAME_EXTENTS"
 # The work area of each desktop, and the desktop shown.
 workarea = "_NET_WORKAREA"
 desktop = "_NET_CURRENT_DESKTOP"
@@ -47,6 +51,8 @@ higher_kinds = [
 source = 2
 # _NET_WM_STATE's action that adds a state.
 add = 1
+# The desktop number of a window that is on every one.
+every = 0xFFFFFFFF
 
 [icccm]
 # WM_HINTS holds 9 fields; flag 1 says its second field, the input hint, is set.

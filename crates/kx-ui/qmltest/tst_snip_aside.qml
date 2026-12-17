@@ -275,6 +275,28 @@ Item {
             tryVerify(() => panel.pane.visible && panel.visible, 2000, "and comes back");
         }
 
+        // Where the system keeps no window out of a capture, Bubble reads as Hidden until the screens are frozen.
+        function test_a_bubble_hidden_for_the_freeze_shows_once_it_is_done() {
+            const app = make();
+            for (const mode of [{}, { away: true, minimised: true }]) {
+                aside(app, "hidden", mode);
+                verify(ours(app).every(w => !w.visible), "nothing of ours in the picture");
+                aside(app, "bubble", mode);
+                verify(app.bubble.visible && !app.face.visible, "the bubble shows");
+                app.bubble.clicked();
+                verify(app.face.visible, "one click brings the keyboard back to type a name");
+                aside(app, null);
+            }
+        }
+        function test_a_closed_keyboard_stays_closed_once_the_freeze_is_done() {
+            const app = make();
+            app.away = true;
+            app.follow();
+            aside(app, "hidden", { away: true });
+            aside(app, "bubble", { away: true });
+            verify(!app.bubble.visible && !app.face.visible, "still closed");
+        }
+
         function test_the_end_of_hidden_brings_back_a_minimised_keyboard_as_its_bubble() {
             const app = make();
             aside(app, "hidden", { away: true, minimised: true });

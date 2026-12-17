@@ -73,7 +73,7 @@ rustix = { version = "1.1.6", features = ["event", "fs", "net", "process"] }
 # Linux typing on Wayland (P15, ADR-0075): the RemoteDesktop portal's keyboard session on zbus's own async-io runtime,
 # and the pure-Rust EIS client that sends its keys. ashpd 0.14.3's `remote_desktop` reads a type from `screencast`, so it
 # does not build without it; no screen is ever cast.
-ashpd = { version = "0.14.3", default-features = false, features = ["async-io", "remote_desktop", "screencast"] }
+ashpd = { version = "0.14.3", default-features = false, features = ["async-io", "file_chooser", "remote_desktop", "screencast", "screenshot"] }
 reis = { version = "0.7.1", default-features = false }
 # The Wayland thread's bounded portal steps and its end with the last handle: the timer and socket watch of the async-io
 # runtime oo7 already brings.

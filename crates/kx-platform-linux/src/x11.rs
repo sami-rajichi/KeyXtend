@@ -13,12 +13,16 @@ mod area;
 #[cfg(target_os = "linux")]
 mod conn;
 #[cfg(target_os = "linux")]
+mod floor;
+#[cfg(target_os = "linux")]
 mod front;
 #[cfg(target_os = "linux")]
 mod guard;
 #[cfg(target_os = "linux")]
 mod ops;
 mod order;
+#[cfg(target_os = "linux")]
+mod place;
 mod plan;
 #[cfg(target_os = "linux")]
 mod screens;
@@ -30,7 +34,7 @@ mod wait;
 #[cfg(target_os = "linux")]
 mod watch;
 
-// The layouts, the typing, the shortcuts and the scroll target reuse the connection and the reads.
+// The layouts, the typing, the shortcuts, the scroll target and Snip reuse the connection and the reads.
 #[cfg(target_os = "linux")]
 pub(crate) use conn::{Link, X, lock};
 #[cfg(target_os = "linux")]
@@ -39,7 +43,8 @@ pub use guard::X11Guard;
 pub use screens::X11Screens;
 #[cfg(target_os = "linux")]
 pub(crate) use {
-    screens::areas,
+    area::short,
+    screens::{areas, whole},
     spot::{at, bounds, client, pointer},
     wait::next_event,
 };

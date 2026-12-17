@@ -20,7 +20,7 @@ Glow {
     readonly property var pic: ed ? ed.picture : null
     // It shows once its stage is up, its place known and its picture in, which the hub's synchronous provider serves at
     // once.
-    readonly property bool shows: !!v && !!v.edit && snips.shown === n.stages.edit && !!win.place && canvas.loaded
+    readonly property bool shows: !!v && !!v.edit && snips.shown === n.stages.edit && !!win.place && canvas.loaded && !snips.away
     readonly property bool asking: shows && !!v.ask
     // It drew and its pop ended, so a click lands where it rests.
     readonly property bool ready: drawn && !pop.running
@@ -34,7 +34,7 @@ Glow {
 
     lk: snips.lk
     res: snips.res
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | snips.over
     box: Qt.rect(win.x, win.y, win.width, win.height)
     radius: lk.look.window_radius_px
     follow: frame

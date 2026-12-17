@@ -6,8 +6,10 @@ service = "KeyXtend data key"
 account = "KeyXtend"
 # Bound into every wrapped key; changing it makes every wrapped key unreadable.
 aad = "KeyXtend sealed data key"
-# The longest a caller waits for the keychain; past it the guard is unavailable for the run.
+# The longest a caller waits for the keychain.
 wait_ms = 2000
+# How long a keychain that let a wait run out is left alone, so a hung one costs start-up one wait.
+rest_ms = 10000
 
 # What each refusal means (SecBase.h). Any other code is an odd fault, which reads as unavailable too.
 [codes]

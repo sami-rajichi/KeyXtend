@@ -1,5 +1,4 @@
 use super::*;
-use crate::scroll::TABLE;
 use std::cell::RefCell;
 
 /// The keyboard near the bottom of a 1280 × 800 screen.
@@ -18,6 +17,11 @@ const SCREEN: Rect = Rect {
 const EDGE: u32 = 8;
 /// Lines enough for one notch.
 const NOTCH: f64 = 3.0;
+const WHEEL: Wheel = Wheel {
+    lines: NOTCH,
+    most: 10,
+    back_px: 2,
+};
 const APP: Found = Found { id: 7, ours: false };
 const BOARD: Found = Found { id: 9, ours: true };
 /// The pad, on the keyboard.
@@ -106,7 +110,7 @@ fn run(desk: Fake) -> Run<Fake> {
         read_ms: 300,
         edge_px: EDGE,
     };
-    Run::new(desk, config, TABLE.as_ref().unwrap())
+    Run::new(desk, config, WHEEL)
 }
 
 /// The pointer at `at` on `on`.
@@ -126,6 +130,17 @@ fn from_the_pad_it_aims_just_past_the_edge_the_pointer_came_over() {
     assert_eq!((aim.on_pointer, aim.ours), (false, false));
     assert_eq!((aim.id, aim.area), (TargetId::new(7), Some(SCREEN)));
     assert!(r.alive(&aim));
+}
+
+#[test]
+fn a_last_place_already_outside_the_keyboard_is_the_aim_itself() {
+    let at = Point { x: 300, y: 120 };
+    let entry = Some(Entry { at, keyboard: KB });
+    let desk = Fake {
+        entry,
+        ..Fake::default()
+    };
+    assert_eq!(run(desk).aim().unwrap().at, at);
 }
 
 #[test]

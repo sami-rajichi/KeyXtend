@@ -16,6 +16,8 @@ workspace = true
 kx-crypto = { path = "../kx-crypto" }
 kx-module-api = { path = "../kx-module-api" }
 kx-platform = { path = "../kx-platform" }
+# What macOS shares: the scroll run, and the owner-only folder rules the portal token's file follows.
+kx-platform-unix = { path = "../kx-platform-unix" }
 # The adapter tables are TOML read into checked structs, as the Windows adapter's are.
 serde.workspace = true
 thiserror.workspace = true
@@ -25,14 +27,12 @@ tracing.workspace = true
 
 # The OS calls, on Linux alone: the C library's heap trim, safe system calls, and the Secret Service.
 [target.'cfg(target_os = "linux")'.dependencies]
-# Typing on Wayland (ADR-0075): the RemoteDesktop portal's keyboard session, and the EIS client that sends its keys.
+# The portals: typing on Wayland (ADR-0075), and Snip's screenshot there and its Save and folder dialogs (ADR-0089).
 ashpd.workspace = true
 # The portal's steps bounded by the table's wait, and the thread's end once the last handle goes.
 async-io.workspace = true
 # The `Stream` trait the tray and the look watch poll zbus's message streams through.
 futures-core.workspace = true
-# The owner-only folder rules the portal token's file follows, shared with macOS.
-kx-platform-unix = { path = "../kx-platform-unix" }
 libc.workspace = true
 oo7.workspace = true
 reis.workspace = true

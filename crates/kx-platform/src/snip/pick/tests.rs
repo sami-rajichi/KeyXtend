@@ -10,6 +10,7 @@ use kx_test_support::paths::{native, native_path};
 use std::path::PathBuf;
 use std::time::Duration;
 
+mod checked;
 mod limits;
 mod save;
 

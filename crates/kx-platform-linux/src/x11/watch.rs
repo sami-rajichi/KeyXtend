@@ -1,16 +1,18 @@
 //! The guard's watch on the root window, on its own connection and thread: when another window comes over our guarded
-//! ones in `_NET_CLIENT_LIST_STACKING`, it raises them again within the lift cap (ADR-0064), and it notes each window
-//! that comes to the front and where the pointer comes onto the keyboard (ADR-0029). It ends once the guard is gone
-//! and the next change arrives, or the server goes.
+//! ones in `_NET_CLIENT_LIST_STACKING`, it raises them again within the lift cap (ADR-0064), it puts each of our windows
+//! that comes on screen in its place, and it notes each window that comes to the front and where the pointer comes onto
+//! the keyboard (ADR-0029). It ends once the guard is gone and the next change arrives, or the server goes.
 
 use super::conn::{X, lock};
 use super::front::{active, typable};
 use super::ops::{higher, raise, route};
 use super::order::{Seen, covered, front_after, raise_order};
-use crate::scroll::{Entries, Entry};
+use super::place::{Places, risen};
+use crate::scroll::TABLE;
 use kx_module_api::Clock;
 use kx_module_api::ports::{Point, Rect};
 use kx_platform::ui::{LiftCap, UiError};
+use kx_platform_unix::scroll::{Entries, Entry};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::thread;
@@ -38,6 +40,8 @@ pub(super) struct Held {
     pub last: Option<Window>,
     /// The watch's connection while it runs, which hears the entries.
     pub ear: Option<Arc<X>>,
+    /// Where the app laid our windows.
+    pub places: Places,
 }
 
 /// Starts the watch over `held`, noting entries in `entries` and timing lift-backs on `clock`; `running` goes false
@@ -52,8 +56,9 @@ pub(super) fn start(
     running: Arc<AtomicBool>,
 ) -> Result<(), UiError> {
     let x = Arc::new(X::open()?);
-    let mask = ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE);
-    x.done(x.conn.change_window_attributes(x.root, &mask))?;
+    let mask = EventMask::PROPERTY_CHANGE | EventMask::SUBSTRUCTURE_NOTIFY;
+    let aux = ChangeWindowAttributesAux::new().event_mask(mask);
+    x.done(x.conn.change_window_attributes(x.root, &aux))?;
     let (weak, lost) = (Arc::downgrade(held), UiError::Refused(x.table.codes.lost));
     lock(held).ear = Some(Arc::clone(&x));
     let entries = Arc::clone(entries);
@@ -75,8 +80,8 @@ pub(super) fn start(
         .map_err(|_| lost)
 }
 
-/// Answers each change of the root's stacking list or front window, and each entry on the keyboard, until the guard is
-/// gone, then false, or the server goes, then true.
+/// Answers each change of the root's stacking list or front window, each window of ours that comes on screen and each
+/// entry on the keyboard, until the guard is gone, then false, or the server goes, then true.
 fn hear(x: &Arc<X>, held: &Weak<Mutex<Held>>, entries: &Entries, clock: &Arc<dyn Clock>) -> bool {
     while let Ok(event) = x.conn.wait_for_event() {
         let Some(strong) = held.upgrade() else {
@@ -86,6 +91,11 @@ fn hear(x: &Arc<X>, held: &Weak<Mutex<Held>>, entries: &Entries, clock: &Arc<dyn
             Event::PropertyNotify(e) if e.window == x.root => e,
             Event::EnterNotify(e) => {
                 note(x, entries, &e);
+                continue;
+            }
+            Event::MapNotify(e) if e.override_redirect && x.ours(e.window) => {
+                // One that hid again meanwhile needs no place.
+                let _ = risen(x, &lock(&strong).places, e.window);
                 continue;
             }
             _ => continue,
@@ -119,7 +129,8 @@ fn note(x: &X, entries: &Entries, e: &EnterNotifyEvent) {
         h: size.height.into(),
     };
     let at = Point { x, y };
-    entries.entered(e.event, Entry { at, keyboard });
+    let near = TABLE.as_ref().map_or(0, |t| t.wheel.back_px);
+    entries.entered(e.event, Entry { at, keyboard }, near);
 }
 
 /// Raises our guarded windows again, in their order, when another window of our layer lies over one of them and the

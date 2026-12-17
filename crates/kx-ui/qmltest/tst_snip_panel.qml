@@ -136,6 +136,14 @@ Item {
             verify(!(s.app.panel.flags & Qt.WindowStaysOnTopHint), "and its shadow");
         }
 
+        function test_on_x11_it_hides_behind_a_system_dialog() {
+            const s = make("panel-capture");
+            s.app.free = Qt.BypassWindowManagerHint;
+            tryVerify(() => s.pane.visible, 2000, "no dialog, so it shows");
+            s.snip.page = Kit.view("panel-capture", { low: true });
+            tryVerify(() => !s.pane.visible && !s.app.panel.visible, 2000, "the dialog's turn");
+        }
+
         function test_it_hides_while_hidden_lasts_and_never_without_a_keyboard() {
             const s = make("panel-capture");
             s.app.hush = true;

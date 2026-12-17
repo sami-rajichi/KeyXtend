@@ -23,7 +23,7 @@ Window {
     // The live stage's screen as last seen, so a note right after a snip ends, as Bare's after a countdown, stays there.
     property var seen: null
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | snips.over
     title: res.tr("window.snip-hint")
     color: "transparent"
     visible: said.length > 0 && snips.up(snips.stage, n.capture.hint)

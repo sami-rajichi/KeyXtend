@@ -14,6 +14,8 @@ mod lift;
 mod place;
 mod rig;
 mod screens;
+mod show;
+mod snip;
 mod wheel;
 
 use kx_platform::ui::WindowGuard;

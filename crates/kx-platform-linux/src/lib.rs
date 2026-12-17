@@ -31,6 +31,7 @@ pub mod scroll;
 pub mod session;
 mod ships;
 pub mod shortcuts;
+pub mod snip;
 #[cfg(test)]
 mod testbus;
 pub mod tray;

@@ -5,6 +5,7 @@
 // windows over the frozen screens once those are up, which then go under every other window of ours.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 import "units.js" as Units
 
 QtObject {
@@ -47,6 +48,12 @@ QtObject {
     readonly property SnipNames names: SnipNames {}
     // The system's Save or folder dialog sits in front, so Snip's windows leave the top.
     readonly property bool low: !!view && view.low
+    // X11's flag for windows no window manager holds, 0 elsewhere (floats.js); tests give it.
+    property int free: Floats.free
+    // What each of Snip's windows adds to its flags.
+    readonly property int over: (low ? 0 : Qt.WindowStaysOnTopHint) | free
+    // On X11 such windows lie above any dialog, so they hide while the system's own is in front.
+    readonly property bool away: low && free !== 0
     // The frozen screens' title, which the hub lays them under our other windows by (ADR-0059).
     readonly property string screenTitle: lk ? res.tr("window.snip-screen") : ""
     readonly property var sh: lk ? lk.shape.snip : null
@@ -70,9 +77,9 @@ QtObject {
     function hidden(id) {
         return !!view && view.hide.indexOf(id) >= 0;
     }
-    // Whether capture window `id` of stage `st` shows: its stage is up and its shield held.
+    // Whether capture window `id` of stage `st` shows: its stage is up, its shield held and no dialog needs the room.
     function up(st, id) {
-        return stage === st && shown === st && !hidden(id);
+        return stage === st && shown === st && !hidden(id) && !away;
     }
     // Key `cap`'s icon from its window's `map`: a sound switch shows its own while off.
     function iconOf(cap, map) {

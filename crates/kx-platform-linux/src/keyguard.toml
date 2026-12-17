@@ -12,9 +12,10 @@ no_service = [
     "org.freedesktop.DBus.Error.ServiceUnknown",
     "org.freedesktop.DBus.Error.NameHasNoOwner",
 ]
-# The longest a caller waits for the Secret Service, and each bus call's limit; past it the guard is unavailable for
-# the run, so a hung keyring costs start-up this once.
+# The longest a caller waits for the Secret Service, and each bus call's limit.
 wait_ms = 2000
+# How long a Secret Service that let a wait run out is left alone, so a hung one costs start-up one wait.
+rest_ms = 10000
 
 # The attributes that find the item; no other item has them.
 [attributes]

@@ -101,7 +101,9 @@ crates/
                          has none) with `DirsError` keeping each cause, `PlainPlatform` (a clock and those folders),
                          `owned` (Unix owner-only folders, the mode from `owned.toml`), `ships` (the modules a system
                          offers, each id checked, the core required), `absent` (each port's "not on this system"
-                         answer) and `ui::Command`'s words and command-line flags
+                         answer), `clip` (which of a copy's formats are read, its marks, caps and notes), `places` (the
+                         backup folders' rules), `snip` (the freeze, the dialogs' checked answers) and `ui::Command`'s
+                         words and command-line flags
   kx-platform-windows/  the only crate that may call Win32/WinRT: input, hooks, UIA, windows, look, tray, sound, the
                          scroll target (`scroll`), the shortcuts (`WinShortcuts`, from the `shortcuts.toml` and
                          `keynames.toml` tables), the power dialog (`WinPower`), the box watch (`WinFieldWatch`, kinds
@@ -126,14 +128,20 @@ crates/
                          with the core modules; typing and shortcuts posted with Core Graphics over each input source's
                          characters (TIS, `UCKeyTranslate`), our panels in the assistive-tools level, screens in points
                          (the core's pixels there), the menu-bar icon, look, links and Finder; AppKit and TIS are asked
-                         on the main thread (`mainloop`); key codes, keymaps and plans are pure and tested everywhere
+                         on the main thread (`mainloop`); the focused box through `ax` (ADR-0088), the login keychain's
+                         wrap key (ADR-0087), the clipboard by its change count (ADR-0090), the scroll pad, the power
+                         dialog and the backup places; key codes, keymaps and plans are pure and tested everywhere
   kx-platform-linux/    Linux adapter (P15): clock, XDG data home, `ships.toml` with the core modules; the session
                          and Qt's `xcb` pin, the X11 window guard and screens (ADR-0074), our no-focus windows unmanaged
                          (ADR-0080); typing, shortcuts and layouts over one xkbcommon keymap, sent by XTest on X11
-                         or the portal's EIS on Wayland (ADR-0075); the tray (StatusNotifierItem), look, links and
-                         folders over D-Bus portals; the key guard (Secret Service), memory, disk room
+                         or the portal's EIS on Wayland, whose link comes back at the next key (ADR-0075, ADR-0093);
+                         the tray (StatusNotifierItem), look, links and folders over D-Bus portals; the key guard
+                         (Secret Service), memory, disk room; the clipboard on X11's selection (ADR-0084), the focused
+                         box over AT-SPI (ADR-0086), the scroll trip (ADR-0083) and Snip by the X server or the
+                         Screenshot portal (ADR-0089); one order of our windows (`x11/{place,floor}`, ADR-0092)
   kx-platform-unix/     what the Linux and macOS adapters share (P15): one running copy on a lock file and a Unix
-                         socket, owner-only folders opened without links, the local calendar
+                         socket, owner-only folders opened without links, the local calendar, the mapped word packs
+                         and the worker's start (ADR-0085), the data keys' guard (`keyguard`) and the scroll run
   kx-platform-fake/     deterministic fake for tests (records injected input, fake clock, golden layout tables, a
                          layouts service, the UI ports and the speaker); `FakePointerHook` runs an engine on the test's
                          thread, and its `let_go` and `give_up` act as the real host does; `FakeScrollTarget` answers

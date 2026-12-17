@@ -35,7 +35,8 @@ mod tests {
                 "power",
                 "predict",
                 "clipboard",
-                "vault"
+                "vault",
+                "snip"
             ]
         );
     }

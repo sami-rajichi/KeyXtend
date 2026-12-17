@@ -30,10 +30,10 @@ Window {
     readonly property string grip: frame && frame.grip ? JSON.stringify(frame.grip) : ""
     onGripChanged: still = snips.pointer
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | snips.over
     title: snips.screenTitle
     color: "transparent"
-    visible: !!screenInfo
+    visible: !!screenInfo && !snips.away
     x: rescale.keep(area.x)
     y: rescale.keep(area.y)
     width: rescale.keep(area.width)
