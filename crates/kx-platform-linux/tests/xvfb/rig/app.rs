@@ -3,7 +3,9 @@
 use super::NEEDS_X;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, Receiver};
 use std::thread::{self, JoinHandle};
+use std::time::Duration;
 use x11rb::connection::Connection;
 use x11rb::protocol::Event;
 use x11rb::protocol::xproto::{
@@ -14,15 +16,24 @@ use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 use x11rb::{COPY_FROM_PARENT, CURRENT_TIME, NONE};
 
+/// How long the watch may take to read a copy.
+const READ: Duration = Duration::from_secs(10);
+
 /// The app; dropping it closes its connection, as a closed app's.
 pub struct App {
     conn: Arc<RustConnection>,
     win: Window,
     stop: Arc<AtomicBool>,
+    read: Receiver<()>,
     thread: Option<JoinHandle<()>>,
 }
 
 impl App {
+    /// Waits until what it copied was read once.
+    pub fn was_read(&self) {
+        self.read.recv_timeout(READ).expect("a read of the copy");
+    }
+
     /// An app that copied `targets`, each with its bytes.
     pub fn copies(targets: &[(&str, &[u8])]) -> Self {
         Self::start(targets, true)
@@ -35,12 +46,7 @@ impl App {
 
     fn start(targets: &[(&str, &[u8])], answers: bool) -> Self {
         let (conn, screen) = RustConnection::connect(None).expect(NEEDS_X);
-        let root = conn.setup().roots[screen].root;
-        let win = conn.generate_id().unwrap();
-        let aux = CreateWindowAux::new();
-        let class = WindowClass::INPUT_ONLY;
-        let made = conn.create_window(0, win, root, 0, 0, 1, 1, 0, class, COPY_FROM_PARENT, &aux);
-        made.unwrap().check().unwrap();
+        let win = hidden(&conn, conn.setup().roots[screen].root);
         let atom = |name: &str| {
             let ask = conn.intern_atom(false, name.as_bytes()).unwrap();
             ask.reply().unwrap().atom
@@ -52,6 +58,7 @@ impl App {
         taken.unwrap().check().unwrap();
         let (conn, stop) = (Arc::new(conn), Arc::new(AtomicBool::new(false)));
         let (c, s) = (Arc::clone(&conn), Arc::clone(&stop));
+        let (gave, read) = mpsc::channel();
         let thread = thread::spawn(move || {
             while let Ok(event) = c.wait_for_event() {
                 if s.load(Ordering::Relaxed) {
@@ -61,6 +68,9 @@ impl App {
                     && answers
                 {
                     answer(&c, &r, list, &held);
+                    if r.target != list {
+                        let _ = gave.send(());
+                    }
                 }
             }
         });
@@ -68,6 +78,7 @@ impl App {
             conn,
             win,
             stop,
+            read,
             thread: Some(thread),
         }
     }
@@ -83,6 +94,16 @@ impl Drop for App {
         sent.unwrap().check().unwrap();
         self.thread.take().unwrap().join().unwrap();
     }
+}
+
+/// A window under `root` that never shows, to own the clipboard with.
+fn hidden(conn: &RustConnection, root: Window) -> Window {
+    let win = conn.generate_id().unwrap();
+    let aux = CreateWindowAux::new();
+    let class = WindowClass::INPUT_ONLY;
+    let made = conn.create_window(0, win, root, 0, 0, 1, 1, 0, class, COPY_FROM_PARENT, &aux);
+    made.unwrap().check().unwrap();
+    win
 }
 
 /// Answers `r` from `held`, whose targets `list` names.

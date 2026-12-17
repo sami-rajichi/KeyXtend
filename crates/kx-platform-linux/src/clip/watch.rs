@@ -2,6 +2,7 @@
 //! (`kx-clip-watch`), which reads the copy and tells its note, our own hidden copy as `Ours`. Dropping the run ends the
 //! thread, waiting a bounded time.
 
+use super::last::Last;
 use super::link::{Ids, Loop, Stop, open, owner, window};
 use super::read::{Reader, text};
 use super::writer::token;
@@ -74,6 +75,7 @@ impl Clipboard for LinuxClipboard {
             tell,
             names_apps: self.names_apps,
             later: RefCell::default(),
+            last: RefCell::default(),
         };
         let run = Loop::start(THREAD, (x, win, t), move |stop| watch.run(stop))?;
         Ok(Box::new(run))
@@ -158,6 +160,7 @@ struct Watch {
     names_apps: bool,
     /// The events a read met that were not for it.
     later: RefCell<VecDeque<Event>>,
+    last: RefCell<Last>,
 }
 
 impl Watch {
@@ -170,7 +173,10 @@ impl Watch {
             if let Event::XfixesSelectionNotify(e) = event
                 && !self.changed_again()
             {
-                (self.tell)(self.note(e.owner));
+                let note = self.note(e.owner);
+                if !self.kept_on(&note) {
+                    (self.tell)(note);
+                }
             }
         }
         tracing::warn!("the clipboard watch lost the X server");
@@ -188,6 +194,18 @@ impl Watch {
         later
             .iter()
             .any(|e| matches!(e, Event::XfixesSelectionNotify(_)))
+    }
+
+    /// True when `note` tells the last copy again in fewer kinds, as GNOME keeps one after its app closed. A clear or an
+    /// unread copy comes with that, so neither makes the next one new.
+    fn kept_on(&self, note: &ClipNote) -> bool {
+        let mut last = self.last.borrow_mut();
+        match note {
+            ClipNote::Copied { parts, .. } => return last.holds(parts),
+            ClipNote::Cleared { .. } | ClipNote::Busy => {}
+            ClipNote::Ours | ClipNote::Marked { .. } | ClipNote::TooBig { .. } => last.forget(),
+        }
+        false
     }
 
     /// What the selection `owner` holds now.

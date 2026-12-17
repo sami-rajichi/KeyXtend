@@ -16,6 +16,7 @@
 3. **Copies left out:** a copy with the password managers' hint (`x-kde-passwordManagerHint`) is never read. Every write of ours carries the same hint but a kept one, beside the run's token of ADR-0073.
 4. **The app's name** is told on X11 alone, from the process the server knows. On Wayland the selection's owner is the compositor.
 5. **Copied files on a disk another machine or a program serves** are never looked at, so a lost network disk cannot hang the history.
+6. **A copy told twice:** when an app closes, GNOME keeps its copy in one kind alone. A copy that holds only some of the last one's parts is that same copy, so the history hears nothing new.
 
 ## Consequences
 

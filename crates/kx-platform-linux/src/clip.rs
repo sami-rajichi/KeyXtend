@@ -11,6 +11,7 @@
 
 #[cfg(target_os = "linux")]
 mod app;
+mod last;
 #[cfg(target_os = "linux")]
 mod link;
 mod offer;

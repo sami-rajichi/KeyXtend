@@ -160,6 +160,21 @@ fn another_app_s_copy_is_read_with_its_program_s_name_and_ends_ours() {
 
 #[test]
 #[ignore = "needs an X server: run under xvfb-run -a with --ignored"]
+fn a_copy_the_desktop_keeps_on_after_its_app_closed_is_told_once() {
+    let (_d, _turn) = Display::open();
+    let heard = watch(Server::X11, CAP);
+    let app = App::copies(&[("text/html", b"<b>a</b>"), ("UTF8_STRING", b"a")]);
+    assert_eq!(heard.parts().len(), 2);
+    drop(app);
+    assert_eq!(heard.next(), ClipNote::Cleared { app: None });
+    let kept = App::copies(&[("UTF8_STRING", b"a")]);
+    kept.was_read();
+    let _next = App::copies(&[("UTF8_STRING", b"b")]);
+    assert_eq!(heard.parts(), [text("b")], "the kept one told nothing");
+}
+
+#[test]
+#[ignore = "needs an X server: run under xvfb-run -a with --ignored"]
 fn a_password_manager_s_copy_is_left_alone() {
     let (_d, _turn) = Display::open();
     // On Wayland the owner is the compositor, so no app is named.
