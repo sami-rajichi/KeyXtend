@@ -59,7 +59,7 @@ impl Instance for UnixInstance {
     fn claim(&self) -> Result<Box<dyn Claim>, Running> {
         let held = self.folder(true).and_then(|dir| {
             let file = hold(&dir, self.table)?;
-            Ok(file.map(|file| Held { dir, _file: file }))
+            Ok(file.map(|file| Held { dir, file }))
         });
         let lock = match held {
             Ok(Some(held)) => Ok(held),
@@ -117,7 +117,7 @@ fn code(e: &io::Error) -> i32 {
 /// The app's folder, held open, and the lock file, kept open for the lock this copy holds.
 struct Held {
     dir: OwnedFd,
-    _file: File,
+    file: File,
 }
 
 /// The running copy's claim: the lock, or why it could not be checked, the socket once it listens, and the ending mark
@@ -196,7 +196,12 @@ impl Drop for UnixClaim {
                 _ => {}
             }
         }
-        // The lock goes last, so a later copy never meets this copy's socket or mark.
-        drop(std::mem::replace(&mut self.lock, Err(0)));
+        // The lock goes last, so a later copy never meets this copy's socket or mark. It is let go of by name, as a
+        // worker that is just starting holds our open files for a moment.
+        if let Ok(held) = std::mem::replace(&mut self.lock, Err(0))
+            && let Err(e) = held.file.unlock()
+        {
+            tracing::warn!(error = %e, "the running copy's lock ends with this process");
+        }
     }
 }
