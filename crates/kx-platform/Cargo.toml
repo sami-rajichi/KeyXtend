@@ -12,6 +12,8 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+# The clipboard token's random bytes.
+getrandom.workspace = true
 # The frames the worker host writes and checks (ADR-0004).
 kx-ipc = { path = "../kx-ipc" }
 kx-module-api = { path = "../kx-module-api" }

@@ -102,7 +102,7 @@ pub use memory::WinMemory;
 #[cfg(windows)]
 pub use packs::{WinPackDisk, WinWordPacks};
 #[cfg(windows)]
-pub use places::WinPlaces;
+pub use places::{WinHost, WinPlaces};
 #[cfg(windows)]
 pub use platform::WindowsPlatform;
 #[cfg(windows)]

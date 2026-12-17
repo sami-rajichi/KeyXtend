@@ -7,10 +7,10 @@ use windows::Win32::Foundation::MAX_PATH;
 use windows::Win32::Storage::FileSystem::{GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW};
 use windows::core::PCWSTR;
 
-use super::Drive;
 use super::quiet::Quiet;
 use super::table::Table;
 use crate::wide;
+use kx_platform::places::Drive;
 
 /// The drive letters, one bit each in `GetLogicalDrives`' mask from the lowest up.
 const LETTERS: RangeInclusive<u8> = b'A'..=b'Z';

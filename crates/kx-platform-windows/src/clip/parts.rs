@@ -5,6 +5,9 @@ use std::borrow::Cow;
 use kx_module_api::ports::{ClipPart, ImageCodec};
 
 use super::hdrop;
+#[cfg(test)]
+pub(crate) use kx_platform::clip::blank;
+pub(crate) use kx_platform::clip::{Kind, Want};
 
 /// The clipboard formats a read and a write use, and the drop effect that means "copy".
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,30 +30,6 @@ pub(crate) struct Formats {
     pub(crate) effect: u32,
     /// `DROPEFFECT_COPY`.
     pub(crate) copy: u32,
-}
-
-/// What a part is read as.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Kind {
-    /// Plain text.
-    Text,
-    /// HTML.
-    Html,
-    /// RTF.
-    Rtf,
-    /// An image in this codec.
-    Image(ImageCodec),
-    /// A file list.
-    Files,
-}
-
-/// A part to read: what it is and the format that holds it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Want {
-    /// What it is read as.
-    pub(crate) kind: Kind,
-    /// The format to read it from.
-    pub(crate) format: u32,
 }
 
 impl Formats {
@@ -145,11 +124,6 @@ pub(crate) fn crlf(text: &str) -> String {
         last = Some(c);
     }
     out
-}
-
-/// Whether `text` holds only white space and NULs, as a clear that blanks the clipboard leaves.
-pub(crate) fn blank(text: &str) -> bool {
-    text.chars().all(|c| c.is_whitespace() || c == '\0')
 }
 
 /// The text before the first NUL of `units`, or `None` past `max_chars` characters. A counting pass sizes the buffer

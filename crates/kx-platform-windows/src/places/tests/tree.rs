@@ -12,10 +12,11 @@ use std::time::{Duration, UNIX_EPOCH};
 use kx_crypto::DiskRoom;
 use kx_module_api::ports::{BOX_MARK, BOX_VERSION, PlaceKind};
 use kx_platform::APP_DIR_NAME;
+use kx_platform::places::Drive;
 use kx_test_support::tempdir::TempDir;
 
 use super::super::quiet::mode;
-use super::super::{Drive, WinPlaces};
+use super::super::{WinHost, WinPlaces};
 
 /// A temp tree: environment variables, drives and the data folder, all inside one temp folder.
 pub(super) struct Tree {
@@ -94,7 +95,8 @@ impl Tree {
             drives.clone()
         };
         let room = Box::new(self.room.clone());
-        WinPlaces::at(self.env.clone(), Box::new(list), room, self.data())
+        let host = WinHost::at(self.env.clone(), Box::new(list), room);
+        WinPlaces::new(host, self.data())
     }
 }
 

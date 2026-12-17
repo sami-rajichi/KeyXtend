@@ -1,9 +1,7 @@
 //! The folder list: a folder's subfolders and its files of one extension, A to Z ignoring case, without hidden or
-//! system entries and never through a junction, stopping at the table's limit.
+//! system entries and never through a junction.
 
 use super::*;
-use crate::places::list;
-use crate::places::table::Table;
 use crate::testlinks::{attrib, junction};
 
 #[test]
@@ -36,19 +34,4 @@ fn files_of_one_extension_list_a_to_z_in_any_case_without_hidden_ones() {
     let places = tree.places();
     assert_eq!(places.files(&top, "kdbx"), Ok(want.clone()));
     assert_eq!(places.files(&top, "KDBX"), Ok(want), "any case");
-}
-
-#[test]
-fn a_list_stops_at_the_table_limit() {
-    let tree = Tree::new("places-limit");
-    let top = tree.make("drive");
-    for name in ["a", "b", "c"] {
-        tree.make(&format!("drive/{name}"));
-        fs::write(top.join(format!("{name}.kdbx")), b"x").unwrap();
-    }
-    let mut table = Table::parse(crate::places::TABLE).unwrap();
-    table.max_listed = 2;
-    let folders = list::folders(&top, &table).unwrap();
-    let files = list::files(&top, "kdbx", &table).unwrap();
-    assert_eq!((folders.len(), files.len()), (2, 2));
 }

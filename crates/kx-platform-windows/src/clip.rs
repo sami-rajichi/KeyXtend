@@ -11,8 +11,6 @@
 
 #[cfg(windows)]
 mod app;
-mod facts;
-mod gather;
 mod hdrop;
 mod marks;
 #[cfg(windows)]
@@ -32,8 +30,6 @@ use kx_module_api::ports::ClipError;
 use serde::Deserialize;
 use thiserror::Error;
 
-#[cfg(any(windows, test))]
-pub(crate) use facts::facts;
 pub(crate) use marks::Marks;
 pub use marks::private_by;
 #[cfg(windows)]

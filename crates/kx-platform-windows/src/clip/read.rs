@@ -5,12 +5,12 @@ use kx_module_api::ports::{
     AppRef, ClipConfig, ClipError, ClipNote, ClipPart, ClipWait, ImageCodec,
 };
 use kx_module_api::{Redacted, Zeroizing};
+use kx_platform::clip::{Found, Kept, gather, kept};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::Ole::{CF_DIB, CF_DIBV5, CF_HDROP, CF_UNICODETEXT, DROPEFFECT_COPY};
 
-use super::gather::{Found, gather};
 use super::open::{self, Open};
-use super::own::{Kept, Own, kept};
+use super::own::Own;
 use super::parts::{Formats, Kind, UNITS_PER_CHAR, Want, png_end, text_of, until_nul};
 use super::{Marks, Table, app, hdrop};
 

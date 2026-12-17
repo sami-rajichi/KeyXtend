@@ -1,0 +1,14 @@
+# The backup box's places (ADR-0038 decision 7), what every system shares; each adapter's own table says where its cloud
+# folders and drives are.
+
+# The most entries a folder list gives.
+max_listed = 1000
+# The most subfolders a find looks in per place.
+max_subfolders = 500
+
+# Each write's own temp file: the box's file name, then the process id and a count, each after the gap.
+temp_start = "~"
+temp_gap = "-"
+temp_end = ".tmp"
+# Another process's temp file this much older than now is a crash's leftover, which a write deletes.
+temp_stale_s = 3600

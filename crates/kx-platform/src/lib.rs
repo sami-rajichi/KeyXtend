@@ -1,12 +1,13 @@
 //! The platform ports: what an OS adapter hands the kernel and the UI, the rule that picks the data folder, and the
-//! OS-neutral halves of the word packs, the field and selection watches, the worker host and the hidden-run probe. The
-//! UI ports live in `ui`, the adapters for ports a system cannot fill yet in `absent`, and each adapter's module list
-//! in `ships`.
+//! OS-neutral halves of the word packs, the field and selection watches, the worker host, the hidden-run probe, the
+//! clipboard's rules, the backup box's places and the scroll aim's screen maths. The UI ports live in `ui`, the
+//! adapters for ports a system cannot fill yet in `absent`, and each adapter's module list in `ships`.
 
 #![forbid(unsafe_code)]
 
 pub mod absent;
 pub mod boxes;
+pub mod clip;
 mod clock;
 pub mod cloud;
 mod dirs;
@@ -19,7 +20,9 @@ pub mod models;
 pub mod owned;
 pub mod packs;
 pub mod pictures;
+pub mod places;
 mod plain;
+pub mod screen;
 pub mod selection;
 pub mod ships;
 pub mod snip;

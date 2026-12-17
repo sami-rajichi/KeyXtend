@@ -8,23 +8,14 @@ use super::Table;
 use super::marks::OFF;
 #[cfg(windows)]
 use super::open::{self, Open};
+#[cfg(windows)]
+use kx_platform::clip::carries;
+use kx_platform::clip::fresh;
 
 /// This run's token; `None` when the table does not parse or the system gives no random bytes, so our copies then
 /// read as marked, as before the token.
 static TOKEN: LazyLock<Option<Vec<u8>>> =
     LazyLock::new(|| super::table().ok().and_then(|t| fresh(t.own_bytes)));
-
-/// A fresh token of `len` random bytes; `None`, logged by its error alone, when the system gives none.
-pub(crate) fn fresh(len: usize) -> Option<Vec<u8>> {
-    let mut token = vec![0; len];
-    match getrandom::fill(&mut token) {
-        Ok(()) => Some(token),
-        Err(error) => {
-            tracing::warn!(%error, "no clipboard token was made, so our own copies read as marked");
-            None
-        }
-    }
-}
 
 /// This run's token, the same for the whole run.
 pub(crate) fn token() -> Option<&'static [u8]> {
@@ -43,31 +34,6 @@ pub(crate) fn heads(own: &str, hidden: bool, marks: Vec<String>) -> Vec<(String,
     let token = token_for(hidden).map(|t| (own.to_owned(), t));
     let marks = marks.into_iter().map(|name| (name, OFF));
     token.into_iter().chain(marks).collect()
-}
-
-/// How the watch tells a copy our markers or token keep unread.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Kept {
-    /// It holds this run's token.
-    Ours,
-    /// It holds a number marker alone.
-    Marked,
-}
-
-/// A copy holding this run's `token` is ours, markers or not, so a hidden write cut short before its markers is ours
-/// too; one `marked` without it is marked; `None` for neither.
-pub(crate) const fn kept(token: bool, marked: bool) -> Option<Kept> {
-    match (token, marked) {
-        (true, _) => Some(Kept::Ours),
-        (false, true) => Some(Kept::Marked),
-        (false, false) => None,
-    }
-}
-
-/// Whether `held`, our format's bytes on the clipboard, start with `token`, as the clipboard's memory may run past it;
-/// an empty token is never ours.
-pub(crate) fn carries(held: &[u8], token: &[u8]) -> bool {
-    !token.is_empty() && held.get(..token.len()) == Some(token)
 }
 
 /// Our format's id and this run's token, as the watch checks each copy for them.

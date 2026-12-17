@@ -1,6 +1,6 @@
-//! What is at copied paths: only an absolute drive path is probed, so a copy never makes our process reach another
-//! machine, and no link is followed, as Windows follows a local link to a share. Each drive is asked once, then each
-//! folder on the way, then each file.
+//! What is at copied paths: only a path `probe_ok` takes is probed, so a copy never makes our process reach another
+//! machine, and no link is followed, as a local link may lead to a share. Each root, a drive on Windows, is asked once,
+//! then each folder on the way, then each file.
 
 use std::collections::HashMap;
 use std::io::{self, ErrorKind};
@@ -21,8 +21,9 @@ enum Found {
 }
 
 /// What is at each of `paths` now, in order: unchecked off a drive or through a link, away when its drive does not
-/// answer, else a file's size, 0 for a folder or a path Windows cannot read, or gone.
-pub(crate) fn facts(paths: &Redacted<Vec<PathBuf>>) -> Vec<FileFact> {
+/// answer, else a file's size, 0 for a folder or a path the system cannot read, or gone.
+#[must_use]
+pub fn facts(paths: &Redacted<Vec<PathBuf>>) -> Vec<FileFact> {
     facts_by(paths.expose(), reachable, seen)
 }
 
@@ -89,13 +90,13 @@ fn seen(path: &Path) -> io::Result<Found> {
     })
 }
 
-/// The drive `path` starts with, such as `C:\`; empty where the platform cannot parse it.
+/// The root `path` starts with, such as `C:\` or `/`; empty where the platform cannot parse it.
 fn root(path: &Path) -> PathBuf {
     let top = |c: &Component<'_>| matches!(c, Component::Prefix(_) | Component::RootDir);
     path.components().take_while(top).collect()
 }
 
-/// Whether the drive `root` answers now; an empty root's does.
+/// Whether `root` answers now; an empty root's does.
 fn reachable(root: &Path) -> bool {
     root.as_os_str().is_empty() || std::fs::metadata(root).is_ok()
 }

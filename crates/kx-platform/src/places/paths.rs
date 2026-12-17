@@ -1,5 +1,5 @@
-//! Paths compared as Windows does: at their real path when they exist, without case, so a junction, a short name or
-//! another case never slips a box into the data folder.
+//! Paths compared at their real path when they exist, and without case on every system, so a link, a short name or
+//! another case never slips a box into the data folder. Where case matters, the worst is a like-named folder refused.
 
 use std::fs;
 use std::path::{self, Component, Path, Prefix};

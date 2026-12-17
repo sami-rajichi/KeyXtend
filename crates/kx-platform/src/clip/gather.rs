@@ -3,20 +3,23 @@
 
 use kx_module_api::ports::ClipPart;
 
-use super::parts::{Kind, Want, blank};
+use super::{Kind, Want, blank};
 
 /// What a look found: the parts in the clipboard's order, and whether a blank text was dropped from them.
 #[derive(Debug)]
-pub(crate) struct Found {
+pub struct Found {
     /// The parts kept.
-    pub(crate) parts: Vec<ClipPart>,
+    pub parts: Vec<ClipPart>,
     /// Whether a text of only blanks was dropped.
-    pub(crate) blanked: bool,
+    pub blanked: bool,
 }
 
 /// Gathers the parts of `wants`, each sized before any is read; a format that cannot be sized is skipped, neither read
-/// nor counted. `Err` gives the bytes counted once they pass `max_bytes`, and no format after that point is fetched.
-pub(crate) fn gather(
+/// nor counted.
+///
+/// # Errors
+/// The bytes counted once they pass `max_bytes`; no format after that point is fetched.
+pub fn gather(
     wants: &[Want],
     max_bytes: u64,
     size: impl Fn(u32) -> Option<u64>,

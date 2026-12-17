@@ -11,6 +11,7 @@ use kx_module_api::ports::{
     ClipConfig, ClipError, ClipNote, ClipRun, ClipWait, Clipboard, FileFact,
 };
 use kx_module_api::{Redacted, Secret, Zeroizing};
+use kx_platform::clip::facts;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::DataExchange::{
     AddClipboardFormatListener, RemoveClipboardFormatListener,
@@ -19,7 +20,7 @@ use windows::Win32::UI::WindowsAndMessaging::{WM_CLIPBOARDUPDATE, WM_CREATE, WM_
 
 use super::own::Own;
 use super::parts::Formats;
-use super::{Marks, facts, read, table};
+use super::{Marks, read, table};
 use crate::hidden::{Hidden, Kind, Stopped, answer};
 use crate::wide;
 
