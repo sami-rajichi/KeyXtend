@@ -1,0 +1,165 @@
+//! When the focus moves on macOS: the workspace's notice of a new app in front, and that app's own notices of its focus.
+//! Both only wake a listener's thread, which then looks for itself, so no app is ever asked from the main thread.
+#![allow(
+    unsafe_code,
+    reason = "The observer's calls have no binding here; each call says why it is sound."
+)]
+
+use super::element::Element;
+use super::{SHIPPED, Table};
+use crate::front;
+use objc2_core_foundation::{
+    CFRetained, CFRunLoop, CFRunLoopSource, CFString, CFType, kCFBooleanTrue, kCFRunLoopCommonModes,
+};
+use std::ffi::c_void;
+use std::io;
+use std::ptr::{NonNull, null_mut};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, Sender};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::thread;
+
+/// The status of a call that worked (AXError.h).
+const DONE: i32 = 0;
+
+/// What an observer calls at each notice (AXUIElement.h, `AXObserverCallback`).
+type Callback = unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void, *mut c_void);
+
+// AXUIElement.h. An observer is a Core Foundation object of a type of its own.
+#[link(name = "ApplicationServices", kind = "framework")]
+unsafe extern "C" {
+    fn AXObserverCreate(pid: i32, hear: Callback, observer: *mut *mut CFType) -> i32;
+    fn AXObserverAddNotification(
+        observer: &CFType,
+        element: &CFType,
+        name: &CFString,
+        context: *mut c_void,
+    ) -> i32;
+    fn AXObserverGetRunLoopSource(observer: &CFType) -> Option<NonNull<CFRunLoopSource>>;
+}
+
+/// Every listener's bell. A notice carries nothing to keep alive, so one that comes late finds no listener.
+static BELLS: Mutex<Vec<Sender<()>>> = Mutex::new(Vec::new());
+
+/// Tells every listener that the focus may have moved.
+pub(crate) fn wake() {
+    let mut bells = BELLS.lock().unwrap_or_else(PoisonError::into_inner);
+    bells.retain(|bell| bell.send(()).is_ok());
+}
+
+/// The notice of an app in focus elsewhere; it runs on the main thread and only rings.
+unsafe extern "C" fn heard(_: *mut c_void, _: *mut c_void, _: *mut c_void, _: *mut c_void) {
+    wake();
+}
+
+/// A listener's thread; dropping it ends the thread at its next bell, which the drop rings.
+pub(crate) struct Ears(Arc<AtomicBool>);
+
+impl Ears {
+    /// Starts thread `name`, which runs `moved` at the start and each time the focus may have moved.
+    ///
+    /// # Errors
+    /// The OS's own when the thread does not start.
+    pub(crate) fn start(name: &str, moved: impl Fn() + Send + 'static) -> io::Result<Self> {
+        let (bell, rings) = mpsc::channel();
+        let over = Arc::new(AtomicBool::new(false));
+        let ends = Arc::clone(&over);
+        // The bell hangs before the thread looks, so no move between the two is missed.
+        let mut bells = BELLS.lock().unwrap_or_else(PoisonError::into_inner);
+        bells.push(bell);
+        drop(bells);
+        thread::Builder::new()
+            .name(name.to_owned())
+            .spawn(move || {
+                let mut watched = None;
+                let mut on = true;
+                while on && !ends.load(Ordering::Acquire) {
+                    follow(&mut watched);
+                    moved();
+                    on = rings.recv().is_ok();
+                    // One look answers every bell that rang before it.
+                    while rings.try_recv().is_ok() {}
+                }
+            })?;
+        Ok(Self(over))
+    }
+}
+
+impl Drop for Ears {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Release);
+        wake();
+    }
+}
+
+/// Hears the app in front from now on, when it is another than the one `watched`; an app that refuses, as before the
+/// user gives the permission, is asked again at the next bell.
+fn follow(watched: &mut Option<Observer>) {
+    let Some(pid) = front::pid() else {
+        return;
+    };
+    if watched.as_ref().is_some_and(|w| w.pid == pid) {
+        return;
+    }
+    *watched = SHIPPED.as_ref().and_then(|t| Observer::on(t, pid));
+}
+
+/// One app's focus notices, which come on the main thread until it drops.
+struct Observer {
+    pid: i32,
+    source: CFRetained<CFRunLoopSource>,
+    /// The observer itself, whose end ends its notices.
+    _object: CFRetained<CFType>,
+}
+
+impl Observer {
+    /// Hears the app that runs as process `pid`, and asks it to tell its elements.
+    fn on(t: &Table, pid: i32) -> Option<Self> {
+        let app = Element::app(pid)?;
+        let id = front::bundle(pid).unwrap_or_default();
+        // SAFETY: the system sets the constant before any code runs and never changes it.
+        if let Some(yes) = unsafe { kCFBooleanTrue } {
+            t.wakes(&id).for_each(|name| app.set(name, yes));
+        }
+        let mut made = null_mut();
+        // SAFETY: `heard` has the callback's shape and the out pointer names a live local.
+        let code = unsafe { AXObserverCreate(pid, heard, &raw mut made) };
+        let made = NonNull::new(made).filter(|_| code == DONE)?;
+        // SAFETY: the call gave an object with one count that is ours.
+        let object = unsafe { CFRetained::from_raw(made) };
+        let asked = t.notices.names.iter().filter(|name| {
+            let name = CFString::from_str(name);
+            // SAFETY: every object is alive, and no context goes with the notice.
+            let code =
+                unsafe { AXObserverAddNotification(&object, app.object(), &name, null_mut()) };
+            code == DONE
+        });
+        if asked.count() == 0 {
+            return None;
+        }
+        // SAFETY: the observer is alive.
+        let source = unsafe { AXObserverGetRunLoopSource(&object) }?;
+        // SAFETY: the source belongs to the live observer; this keeps a count of our own.
+        let source = unsafe { CFRetained::retain(source) };
+        CFRunLoop::main()?.add_source(Some(&source), modes());
+        Some(Self {
+            pid,
+            source,
+            _object: object,
+        })
+    }
+}
+
+impl Drop for Observer {
+    fn drop(&mut self) {
+        if let Some(main) = CFRunLoop::main() {
+            main.remove_source(Some(&self.source), modes());
+        }
+    }
+}
+
+/// The main loop's modes, menus and window drags included.
+fn modes() -> Option<&'static objc2_core_foundation::CFRunLoopMode> {
+    // SAFETY: the system sets the constant before any code runs and never changes it.
+    unsafe { kCFRunLoopCommonModes }
+}

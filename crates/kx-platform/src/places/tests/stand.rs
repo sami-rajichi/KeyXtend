@@ -5,6 +5,7 @@ use super::super::{Cloud, DiskPlaces, Drive, Host};
 use crate::APP_DIR_NAME;
 use kx_module_api::ports::{BOX_MARK, BOX_VERSION, PlaceKind};
 use kx_test_support::tempdir::TempDir;
+use std::borrow::Cow;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::fs::{self, OpenOptions};
@@ -57,8 +58,8 @@ impl Host for StandHost {
         Held
     }
 
-    fn clouds(&self) -> &[Cloud] {
-        &self.clouds
+    fn clouds(&self) -> Cow<'_, [Cloud]> {
+        Cow::Borrowed(&self.clouds)
     }
 
     fn base(&self, name: &str) -> Option<PathBuf> {

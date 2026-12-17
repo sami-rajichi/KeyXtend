@@ -4,13 +4,16 @@
 use super::{NoKit, Os, unix};
 use crate::boot::BootError;
 use crate::snip::Kit;
-use kx_crypto::{DiskRoom, KeyGuard, NoDiskRoom, NoKeyGuard};
+use kx_crypto::{DiskRoom, KeyGuard};
 use kx_module_api::ports::{
     Boxes, Calendar, Clipboard, ClipboardWriter, CloudSpeech, FieldWatch, FolderReveal,
     InputInjector, LayoutSource, ModelFiles, Pictures, Places, PointerHook, PowerDialog,
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
+use kx_platform::Platform;
 use kx_platform::absent;
+use kx_platform::boxes::WorkerBoxes;
+use kx_platform::pictures::WorkerPictures;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
@@ -18,15 +21,22 @@ use kx_platform::ui::{
     Tray, WindowGuard,
 };
 use kx_platform_macos::MacPlatform;
+use kx_platform_macos::field::MacFieldWatch;
 use kx_platform_macos::guard::MacGuard;
 use kx_platform_macos::inject::MacInjector;
+use kx_platform_macos::keyguard::MacKeyGuard;
 use kx_platform_macos::layouts;
 use kx_platform_macos::look::MacLook;
 use kx_platform_macos::open::{MacReveal, MacWebLink};
+use kx_platform_macos::places::{MacHost, MacPlaces};
+use kx_platform_macos::power::MacPower;
 use kx_platform_macos::screens::MacScreens;
 use kx_platform_macos::shortcuts::MacShortcuts;
 use kx_platform_macos::tray::MacTray;
+use kx_platform_macos::volumes::MacDiskRoom;
 use kx_platform_unix::calendar::UnixCalendar;
+use kx_platform_unix::packs::{UnixPackDisk, UnixWordPacks};
+use kx_platform_unix::worker::UnixSpawner;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -69,15 +79,15 @@ impl Os for MacPlatform {
     }
 
     fn power_dialog(&self) -> Arc<dyn PowerDialog> {
-        Arc::new(absent::NoPower)
+        Arc::new(MacPower)
     }
 
     fn field_watch(&self) -> Arc<dyn FieldWatch> {
-        Arc::new(absent::NoFieldWatch)
+        Arc::new(MacFieldWatch)
     }
 
-    fn word_packs(&self, _: Vec<PathBuf>) -> Arc<dyn WordPacks> {
-        Arc::new(absent::NoPacks)
+    fn word_packs(&self, dirs: Vec<PathBuf>) -> Arc<dyn WordPacks> {
+        Arc::new(UnixWordPacks::new(UnixPackDisk, dirs))
     }
 
     fn clipboard(&self) -> Arc<dyn Clipboard> {
@@ -89,7 +99,7 @@ impl Os for MacPlatform {
     }
 
     fn pictures(&self) -> Arc<dyn Pictures> {
-        Arc::new(absent::NoPictures)
+        Arc::new(WorkerPictures::new(worker(self), self.clock()))
     }
 
     fn calendar(&self) -> Arc<dyn Calendar> {
@@ -97,11 +107,14 @@ impl Os for MacPlatform {
     }
 
     fn boxes(&self) -> Arc<dyn Boxes> {
-        Arc::new(absent::NoBoxes)
+        Arc::new(WorkerBoxes::new(worker(self), self.clock()))
     }
 
     fn places(&self) -> Arc<dyn Places> {
-        Arc::new(absent::NoPlaces)
+        Arc::new(MacPlaces::new(
+            MacHost,
+            self.dirs().data_dir().path().to_path_buf(),
+        ))
     }
 
     fn selection_watch(&self) -> Arc<dyn SelectionWatch> {
@@ -133,11 +146,11 @@ impl Os for MacPlatform {
     }
 
     fn key_guard(&self) -> Box<dyn KeyGuard> {
-        Box::new(NoKeyGuard)
+        Box::new(MacKeyGuard)
     }
 
     fn disk_room(&self) -> Box<dyn DiskRoom> {
-        Box::new(NoDiskRoom)
+        Box::new(MacDiskRoom)
     }
 
     fn guard(&self) -> Arc<dyn WindowGuard> {
@@ -149,7 +162,7 @@ impl Os for MacPlatform {
     }
 
     fn look(&self) -> Arc<dyn SystemLook> {
-        Arc::new(MacLook::new())
+        Arc::new(MacLook)
     }
 
     fn backdrop(&self) -> Arc<dyn Backdrop> {
@@ -187,4 +200,9 @@ impl Os for MacPlatform {
     fn hidden(&self) -> Arc<dyn Hidden> {
         Arc::new(absent::NoHidden)
     }
+}
+
+/// The worker program beside ours, started with a short list of variables and no other file of ours.
+fn worker(os: &MacPlatform) -> UnixSpawner {
+    UnixSpawner::beside(&os.dirs().exe_dir)
 }

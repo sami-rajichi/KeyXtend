@@ -51,7 +51,7 @@ impl<H: Host> DiskPlaces<H> {
     /// The cloud folders there now, in the table's order, each once.
     fn clouds(&self, drives: &[Drive]) -> Vec<Place> {
         let (mut seen, mut found) = (Vec::new(), Vec::new());
-        for cloud in self.host.clouds() {
+        for cloud in self.host.clouds().as_ref() {
             let Some(folder) = self.folder(cloud, drives).filter(|f| f.is_dir()) else {
                 continue;
             };

@@ -6,6 +6,13 @@
 mod child;
 #[cfg(unix)]
 mod start;
+#[cfg_attr(
+    target_os = "macos",
+    allow(
+        dead_code,
+        reason = "Only Linux's `/proc` tells of a running worker; tests cover its names everywhere."
+    )
+)]
 mod table;
 
 #[cfg(unix)]

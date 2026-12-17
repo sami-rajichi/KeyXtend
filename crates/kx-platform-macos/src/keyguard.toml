@@ -1,0 +1,20 @@
+# The data keys' guard on macOS (P15): one generic password in the user's login keychain holds the wrap key that seals
+# each sealed store's data key.
+
+# The item's name in Keychain Access, and the account that finds it beside it.
+service = "KeyXtend data key"
+account = "KeyXtend"
+# Bound into every wrapped key; changing it makes every wrapped key unreadable.
+aad = "KeyXtend sealed data key"
+# The longest a caller waits for the keychain; past it the guard is unavailable for the run.
+wait_ms = 2000
+
+# What each refusal means (SecBase.h). Any other code is an odd fault, which reads as unavailable too.
+[codes]
+no_item = -25300       # errSecItemNotFound
+no_service = -25291    # errSecNotAvailable
+no_keychain = -25307   # errSecNoDefaultKeychain
+locked = [
+    -25308, # errSecInteractionNotAllowed: it would have asked the user
+    -25293, # errSecAuthFailed
+]

@@ -8,6 +8,7 @@ use crate::disk::WinDiskRoom;
 use kx_crypto::DiskRoom;
 use kx_module_api::ports::PlaceError;
 use kx_platform::places::{Cloud, DiskPlaces, Drive, Host};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fs::{DirEntry, Metadata};
 use std::io;
@@ -70,8 +71,8 @@ impl Host for WinHost {
         Quiet::new()
     }
 
-    fn clouds(&self) -> &[Cloud] {
-        table().map_or(&[], |t| &t.cloud)
+    fn clouds(&self) -> Cow<'_, [Cloud]> {
+        Cow::Borrowed(table().map_or(&[], |t| &t.cloud))
     }
 
     fn base(&self, name: &str) -> Option<PathBuf> {

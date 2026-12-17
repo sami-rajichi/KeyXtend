@@ -12,6 +12,7 @@ pub use port::DiskPlaces;
 pub use rules::{Cloud, Rules, one_name};
 
 use kx_module_api::ports::{PlaceError, PlaceKind};
+use std::borrow::Cow;
 use std::fs::{DirEntry, Metadata};
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
@@ -38,8 +39,8 @@ pub trait Host: Send + Sync {
     /// Starts a touch.
     fn quiet(&self) -> Self::Quiet;
 
-    /// The cloud folders its table names, in the order offered.
-    fn clouds(&self) -> &[Cloud];
+    /// The cloud folders its table names, in the order offered, with any a system finds by account.
+    fn clouds(&self) -> Cow<'_, [Cloud]>;
 
     /// The folder environment variable `name` holds.
     fn base(&self, name: &str) -> Option<PathBuf>;

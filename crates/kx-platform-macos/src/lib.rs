@@ -11,15 +11,19 @@
     )
 )]
 
+mod ax;
 #[cfg(target_os = "macos")]
 mod caps;
 mod dirs;
+#[cfg(target_os = "macos")]
+pub mod field;
 #[cfg(target_os = "macos")]
 mod front;
 #[cfg(target_os = "macos")]
 pub mod guard;
 pub mod inject;
 mod keycodes;
+pub mod keyguard;
 mod keymap;
 pub mod layouts;
 #[cfg(target_os = "macos")]
@@ -28,11 +32,15 @@ pub mod look;
 mod mainloop;
 #[cfg(target_os = "macos")]
 pub mod open;
+pub mod places;
+pub mod power;
 pub mod screens;
 mod ships;
 pub mod shortcuts;
 #[cfg(target_os = "macos")]
 pub mod tray;
+#[cfg(target_os = "macos")]
+pub mod volumes;
 
 pub use dirs::open;
 pub use ships::ships;

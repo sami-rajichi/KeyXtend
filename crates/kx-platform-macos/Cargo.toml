@@ -12,8 +12,11 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+kx-crypto = { path = "../kx-crypto" }
 kx-module-api = { path = "../kx-module-api" }
 kx-platform = { path = "../kx-platform" }
+# The data keys' guard, whose rules Linux shares.
+kx-platform-unix = { path = "../kx-platform-unix" }
 # The adapter tables are TOML read into checked structs, as the other adapters' are.
 serde.workspace = true
 toml.workspace = true
@@ -24,11 +27,14 @@ tracing.workspace = true
 [target.'cfg(target_os = "macos")'.dependencies]
 block2.workspace = true
 dispatch2.workspace = true
+libc.workspace = true
 objc2.workspace = true
 objc2-app-kit = { workspace = true, features = ["std", "block2", "libc", "objc2-core-foundation", "objc2-core-graphics", "NSAccessibility", "NSAppearance", "NSApplication", "NSBitmapImageRep", "NSButton", "NSCell", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSPanel", "NSResponder", "NSRunningApplication", "NSScreen", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace"] }
-objc2-core-foundation = { workspace = true, features = ["std", "CFArray", "CFBase", "CFData", "CFDictionary", "CFNumber", "CFString", "CFCGTypes"] }
+objc2-core-foundation = { workspace = true, features = ["std", "CFArray", "CFBase", "CFData", "CFDictionary", "CFNumber", "CFRunLoop", "CFString", "CFCGTypes"] }
 objc2-core-graphics = { workspace = true, features = ["std", "CGDirectDisplay", "CGError", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGWindow", "CGWindowLevel", "bitflags", "libc"] }
-objc2-foundation = { workspace = true, features = ["std", "block2", "objc2-core-foundation", "NSArray", "NSBundle", "NSDictionary", "NSDistributedNotificationCenter", "NSGeometry", "NSLocale", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSString", "NSThread", "NSURL", "NSUserDefaults"] }
+objc2-foundation = { workspace = true, features = ["std", "block2", "objc2-core-foundation", "bitflags", "NSAppleEventDescriptor", "NSArray", "NSBundle", "NSDate", "NSDictionary", "NSDistributedNotificationCenter", "NSError", "NSGeometry", "NSLocale", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSString", "NSThread", "NSURL", "NSUserDefaults", "NSValue"] }
+# The disks, by safe system calls.
+rustix.workspace = true
 
 [dev-dependencies]
 kx-test-support = { path = "../kx-test-support" }

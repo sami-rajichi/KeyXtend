@@ -1,6 +1,6 @@
 [package]
 name = "kx-platform-unix"
-description = "What the Linux and macOS adapters share (P15): the one running copy on a lock file and a Unix socket, owner-only folders opened without links, the local calendar, the word packs and the worker's start."
+description = "What the Linux and macOS adapters share (P15): the one running copy on a lock file and a Unix socket, owner-only folders opened without links, the local calendar, the word packs, the worker's start and the data keys' guard."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+kx-crypto = { path = "../kx-crypto" }
 kx-module-api = { path = "../kx-module-api" }
 kx-platform = { path = "../kx-platform" }
 # The one-copy table is TOML read into a checked struct, as the adapters' tables are.

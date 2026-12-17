@@ -1,6 +1,7 @@
 //! The app in front and its window (P15), by process and window number alone: no title is ever read, so no Screen
 //! Recording permission is asked. The last app that is not ours is kept, so the focus can go back to it.
 
+use crate::ax;
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2_app_kit::{
@@ -44,6 +45,17 @@ pub(crate) fn app_name() -> Option<String> {
     Some(place.lastPathComponent()?.to_string())
 }
 
+/// The process of the app in front, unless it is ours.
+pub(crate) fn pid() -> Option<i32> {
+    app().map(|app| app.processIdentifier())
+}
+
+/// The bundle id of the app that runs as process `pid`, such as `com.apple.TextEdit`.
+pub(crate) fn bundle(pid: i32) -> Option<String> {
+    let app = NSRunningApplication::runningApplicationWithProcessIdentifier(pid)?;
+    Some(app.bundleIdentifier()?.to_string())
+}
+
 /// The number of the app window in front that is not ours.
 pub(crate) fn window() -> Option<u64> {
     let seen = CGWindowListOption::OptionOnScreenOnly | CGWindowListOption::ExcludeDesktopElements;
@@ -73,7 +85,10 @@ pub(crate) fn watch() {
     static WATCHED: Once = Once::new();
     WATCHED.call_once(|| {
         note();
-        let heard = RcBlock::new(|_: NonNull<NSNotification>| note());
+        let heard = RcBlock::new(|_: NonNull<NSNotification>| {
+            note();
+            ax::wake();
+        });
         let center = NSWorkspace::sharedWorkspace().notificationCenter();
         #[allow(unsafe_code, reason = "The notice's name is a constant of the system.")]
         // SAFETY: the name is AppKit's own, no object filters it, and the center copies and keeps the block.

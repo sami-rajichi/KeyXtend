@@ -2,10 +2,9 @@
 //! open once a run, on the first call; the login collection is read only while unlocked, and none is made, so no prompt
 //! shows.
 
-use super::desk::Desk;
-use super::{Fault, SHIPPED, Table, WrapKey, opened, sealed, wrap_key};
-use kx_crypto::{GuardError, KEY_LEN, KeyGuard, OsRandom, Zeroizing};
-use kx_module_api::ports::Random;
+use super::{SHIPPED, Table};
+use kx_crypto::{GuardError, KeyGuard, Zeroizing};
+use kx_platform_unix::keyguard::{Desk, Fault, WrapKey, new_wrap_key, opened, sealed, wrap_key};
 use oo7::Secret;
 use oo7::dbus::{Collection, Error, Service, ServiceError};
 use oo7::zbus::{self, DBusError, connection};
@@ -108,8 +107,7 @@ async fn keys_in(collection: &Collection, table: &Table) -> Result<Vec<WrapKey>,
 /// A new random wrap key from the app's random source, kept in `collection` under our attributes; it never replaces an
 /// item.
 async fn made(collection: &Collection, table: &Table) -> Result<WrapKey, Fault> {
-    let mut key: WrapKey = Box::new(Zeroizing::new([0; KEY_LEN]));
-    OsRandom.fill(&mut key[..]).map_err(|_| Fault::Other)?;
+    let key = new_wrap_key()?;
     let secret = Secret::blob(&key[..]);
     collection
         .create_item(&table.label, &table.attributes, secret, false, None)

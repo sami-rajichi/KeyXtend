@@ -76,7 +76,10 @@ func click(_ at: CGPoint) {
 func press(_ name: String) -> Bool {
     if name.hasPrefix("wait:") { wait(Double(name.dropFirst(5))!); return true }
     if find(name) == nil { refresh() }
-    guard let key = find(name) else { print("    missing key: \(name)"); return false }
+    guard let key = find(name) else {
+        print("    missing key: \(name) in \(board.filter { $0.name.count > 2 }.map(\.name))")
+        return false
+    }
     click(CGPoint(x: key.box.midX, y: key.box.midY))
     return true
 }

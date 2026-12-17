@@ -8,6 +8,7 @@ shifted digits | Shift ; 2 ; Shift ; 7 ; Shift ; / | text="@&?"
 select all then type | q ; w ; Select all ; e | text="e"
 copy paste | q ; w ; Select all ; Copy ; Right arrow ; Paste | text="qwqw"
 cut paste | q ; w ; Select all ; Cut ; e ; Paste | text="eqw"
+word from the bar | h ; e ; l ; wait:1.5 ; help | text="help "
 delete all | q ; w ; e ; Delete all | text=""
 undo | q ; w ; Undo | text=""
 save | Save | events=menu Save

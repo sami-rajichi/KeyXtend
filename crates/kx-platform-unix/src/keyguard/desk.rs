@@ -1,4 +1,4 @@
-//! The key guard's one worker: each Secret Service call runs on its thread, one at a time, over the state it keeps for
+//! The key guard's one worker: each call to the key store runs on its thread, one at a time, over the state it keeps for
 //! the run. A caller waits the table's time at most, and after an unavailable answer every later call fails at once.
 
 use super::{Fault, guard_error};
@@ -16,7 +16,7 @@ const THREAD: &str = "kx-keyguard";
 type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
 
 /// The worker's mailbox, how long a caller waits, and whether the service is out for this run.
-pub(super) struct Desk<S> {
+pub struct Desk<S> {
     jobs: Sender<Job<S>>,
     wait: Duration,
     out: AtomicBool,
@@ -27,7 +27,7 @@ impl<S: Default + 'static> Desk<S> {
     ///
     /// # Errors
     /// The OS's error when the thread cannot start.
-    pub(super) fn start(wait: Duration) -> io::Result<Self> {
+    pub fn start(wait: Duration) -> io::Result<Self> {
         let (jobs, inbox) = mpsc::channel::<Job<S>>();
         thread::Builder::new()
             .name(THREAD.to_owned())
@@ -47,8 +47,11 @@ impl<S: Default + 'static> Desk<S> {
 
 impl<S> Desk<S> {
     /// Runs `work` on the worker and waits for its answer, the desk's wait at most; a slow, lost or unavailable answer
-    /// leaves the service out for the run.
-    pub(super) fn ask<T, F>(&self, work: F) -> Result<T, GuardError>
+    /// leaves the store out for the run.
+    ///
+    /// # Errors
+    /// `Refused` for a missing wrap key, `Unavailable` for any other fault.
+    pub fn ask<T, F>(&self, work: F) -> Result<T, GuardError>
     where
         T: Send + 'static,
         F: FnOnce(&mut S) -> Result<T, Fault> + Send + 'static,
@@ -71,7 +74,7 @@ impl<S> Desk<S> {
 
     /// Logs `fault`'s kind, never a value, and keeps the service out when it reads as unavailable.
     fn failed(&self, fault: Fault) -> GuardError {
-        tracing::debug!(?fault, "the Secret Service gave no wrap key");
+        tracing::debug!(?fault, "the key store gave no wrap key");
         let error = guard_error(fault);
         if error == GuardError::Unavailable {
             self.out.store(true, Ordering::Release);

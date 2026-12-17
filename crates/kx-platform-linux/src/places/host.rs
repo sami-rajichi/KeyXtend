@@ -5,6 +5,7 @@ use crate::disk::LinuxDiskRoom;
 use crate::mounts::Mounts;
 use kx_crypto::DiskRoom;
 use kx_platform::places::{Cloud, DiskPlaces, Drive, Host};
+use std::borrow::Cow;
 use std::env;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -22,8 +23,8 @@ impl Host for LinuxHost {
 
     fn quiet(&self) {}
 
-    fn clouds(&self) -> &[Cloud] {
-        SHIPPED.as_ref().map_or(&[], |t| &t.cloud)
+    fn clouds(&self) -> Cow<'_, [Cloud]> {
+        Cow::Borrowed(SHIPPED.as_ref().map_or(&[], |t| &t.cloud))
     }
 
     fn base(&self, name: &str) -> Option<PathBuf> {

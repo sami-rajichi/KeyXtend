@@ -1,0 +1,60 @@
+# The accessibility elements of other apps (P15, ADR-0088), as VoiceOver reads them. The names are Apple's own, from
+# AXAttributeConstants.h, AXRoleConstants.h and AXNotificationConstants.h.
+
+[names]
+focused = "AXFocusedUIElement"
+role = "AXRole"
+subrole = "AXSubrole"
+value = "AXValue"
+# The selection as a range, empty at a caret. Places in a box count UTF-16 units.
+selection = "AXSelectedTextRange"
+text = "AXStringForRange"
+
+# What an app tells as its focus moves.
+[notices]
+names = ["AXFocusedUIElementChanged", "AXFocusedWindowChanged"]
+
+[roles]
+# Boxes that hold text.
+text = ["AXTextField", "AXTextArea", "AXComboBox"]
+# The subrole of a password box.
+password = "AXSecureTextField"
+
+# Apps whose boxes are never read: a terminal's password prompt looks like any other text.
+[closed]
+apps = [
+    "com.apple.Terminal",
+    "com.googlecode.iterm2",
+    "dev.warp.Warp-Stable",
+    "com.mitchellh.ghostty",
+    "net.kovidgoyal.kitty",
+    "org.alacritty",
+    "com.github.wez.wezterm",
+]
+
+# What an app's refusals mean (AXError.h). Any other is a refusal.
+[codes]
+late = [
+    -25204, # kAXErrorCannotComplete: no answer within the wait, or an app that hangs
+]
+none = [
+    -25205, # kAXErrorAttributeUnsupported
+    -25212, # kAXErrorNoValue
+    -25213, # kAXErrorParameterizedAttributeUnsupported
+]
+
+# Apps built on a browser engine tell nothing of a page until one of these is set on them: every Electron app hears the
+# first, which no other app knows, and the browsers named hear the second.
+[[wake]]
+attribute = "AXManualAccessibility"
+
+[[wake]]
+attribute = "AXEnhancedUserInterface"
+apps = [
+    "com.google.Chrome",
+    "com.microsoft.edgemac",
+    "com.brave.Browser",
+    "com.operasoftware.Opera",
+    "com.vivaldi.Vivaldi",
+    "org.mozilla.firefox",
+]

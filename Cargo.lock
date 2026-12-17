@@ -2024,15 +2024,19 @@ version = "0.0.0"
 dependencies = [
  "block2",
  "dispatch2",
+ "kx-crypto",
  "kx-module-api",
  "kx-platform",
+ "kx-platform-unix",
  "kx-test-support",
+ "libc",
  "objc2",
  "objc2-app-kit",
  "objc2-core-foundation",
  "objc2-core-graphics",
  "objc2-foundation",
  "proptest",
+ "rustix",
  "serde",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
@@ -2064,6 +2068,7 @@ dependencies = [
 name = "kx-platform-unix"
 version = "0.0.0"
 dependencies = [
+ "kx-crypto",
  "kx-module-api",
  "kx-platform",
  "kx-test-support",

@@ -19,13 +19,15 @@ mod tests {
     use kx_platform::ships::MODULES;
 
     #[test]
-    fn macos_offers_only_the_core_for_now() {
+    fn macos_offers_the_core_and_each_module_whose_ports_are_real() {
         let ships = ships().unwrap();
         let offered: Vec<&str> = MODULES
             .iter()
             .filter(|&&id| ships.offers(id))
             .map(|id| id.as_str())
             .collect();
-        assert_eq!(offered, ["layouts", "keyboard"]);
+        let want = ["layouts", "keyboard", "power", "predict", "vault"];
+        assert!(offered.iter().all(|id| want.contains(id)), "{offered:?}");
+        assert_eq!(offered.len(), want.len());
     }
 }

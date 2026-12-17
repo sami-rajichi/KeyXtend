@@ -88,7 +88,7 @@ impl Rules {
 }
 
 /// One cloud folder: an environment variable's folder or a labelled drive, the folders below it, and its shown name.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Cloud {
     /// Its shown name; `None` shows the folder's own name.

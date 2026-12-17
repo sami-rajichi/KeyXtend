@@ -1,4 +1,5 @@
 use super::*;
+use kx_crypto::KEY_LEN;
 use oo7::zbus::fdo;
 
 /// The shipped table.

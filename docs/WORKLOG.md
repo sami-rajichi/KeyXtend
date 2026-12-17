@@ -4,6 +4,12 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-17 09:00 — P15: word suggestions, Quick-fill and the Power key on macOS
+The Mac adapter now knows the box in use through the accessibility elements (ADR-0088), keeps the wrap key in the login keychain (ADR-0087), opens macOS' own Shut Down dialog, and lists the disks and each cloud account's folder for the backup box. What both key guards do moved to `kx-platform-unix`. All of it is written from Apple's documentation and runs on GitHub's Mac only, until a friend's hands-on after P14.
+
+## 2026-12-17 03:20 — P15: a copy GNOME keeps on is told once
+When the app that copied closes, GNOME keeps its plain text alone on the clipboard, and the history listed the same copy twice. The Linux watch now remembers the last copy by keyed marks, never its text, and tells nothing new when what comes is only a part of it. A live test closes the copying app and hears one copy.
+
 ## 2026-12-17 02:45 — P15: Quick-fill and its backup places on Linux
 The rules of the backup box's places (cloud folders, the folder list, finds, capped reads, writes in one step) moved from the Windows adapter to `kx_platform::places`, tested on every system; Windows keeps its drives, hidden entries and error codes. Linux lists the home folder, sticks and disks from the kernel's mounts and the cloud apps' own folders, so Quick-fill now ships there. A read refuses a pipe, and on Linux the folder is flushed after the rename, so a stick pulled out at once holds the new box.
 
