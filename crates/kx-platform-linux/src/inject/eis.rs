@@ -2,7 +2,7 @@
 //! the compositor's own keymap and the layout in front. A character that keymap cannot type is refused, as no client may
 //! rebind a key.
 
-use super::{alone, press_on, type_on};
+use super::{alone, press_on, type_on, types_on};
 use crate::wayland::{EisRoute, WaylandInput};
 use crate::x11::Link;
 use kx_module_api::Redacted;
@@ -38,6 +38,10 @@ impl InputInjector for EisInjector {
 
     fn text(&self, typed: &Redacted<String>, route: TextRoute) -> Result<(), InjectError> {
         type_on(&*self.route, typed.expose(), route)
+    }
+
+    fn types(&self, typed: &Redacted<String>, route: TextRoute) -> bool {
+        types_on(&*self.route, typed.expose(), route)
     }
 
     /// Wayland names no other client's app, so the `key_apps` setting has none to match.

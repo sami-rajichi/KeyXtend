@@ -1,9 +1,10 @@
 //! A text's press plan: each character by a key of the group in use with the modifiers its level needs, held ones left
 //! as they are; else by a dead key then Space where Compose types it; else, on the Unicode route only, by the spare
-//! keycode, bound for one press and given back once the text is done.
+//! keycode, bound for one press and given back once the text is done. With none to borrow, as on Wayland, an accented
+//! letter goes as its dead key and letter, and a capital with no level of its own under Caps Lock.
 
 use super::{Board, Op, taps};
-use crate::keymap::{self, LEVEL3, SHIFT, Sym};
+use crate::keymap::{self, LEVEL3, LOCK, SHIFT, Sym};
 use kx_module_api::ports::{InjectError, TextRoute};
 
 /// Line feed, which goes as Enter, as on Windows.
@@ -25,7 +26,8 @@ pub(crate) fn text(
     let spare = board.spare.filter(|_| route == TextRoute::Unicode);
     let (mut ops, mut lent) = (Vec::new(), None);
     for c in line_breaks(text) {
-        if let Some(press) = press(board, c).or_else(|| dead_then_space(board, c)) {
+        let own = press(board, c).or_else(|| dead_then_space(board, c));
+        if let Some(press) = own.or_else(|| joined(board, c, spare)) {
             ops.extend(press);
             continue;
         }
@@ -48,6 +50,32 @@ fn dead_then_space(board: &Board<'_>, c: char) -> Option<Vec<Op>> {
     let table = keymap::TABLE.as_ref()?;
     let mut ops = first(board, |s| s.dead && table.spaced(s.code) == Some(c))?;
     ops.extend(press(board, SPACE)?);
+    Some(ops)
+}
+
+/// `c` by more than one key of the group in use, where no keycode may be borrowed or Caps Lock would lift a borrowed
+/// one's letter too.
+fn joined(board: &Board<'_>, c: char, spare: Option<u8>) -> Option<Vec<Op>> {
+    let needed = spare.is_none() || board.mix & LOCK != 0;
+    let ways = || turned(board, c).or_else(|| accented(board, c));
+    needed.then(ways).flatten()
+}
+
+/// `c`'s key between two taps of Caps Lock, as AZERTY types É; `None` where that types it no more.
+fn turned(board: &Board<'_>, c: char) -> Option<Vec<Op>> {
+    let caps = taps(&[], board.caps?);
+    let other = Board {
+        mix: board.mix ^ LOCK,
+        ..*board
+    };
+    Some([caps.clone(), press(&other, c)?, caps].concat())
+}
+
+/// `c` as its accent's dead key, then its letter, as X11's Compose table joins them.
+fn accented(board: &Board<'_>, c: char) -> Option<Vec<Op>> {
+    let (dead, letter) = keymap::TABLE.as_ref()?.accent(c)?;
+    let mut ops = first(board, |s| s.dead && s.code == dead)?;
+    ops.extend(press(board, letter)?);
     Some(ops)
 }
 

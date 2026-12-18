@@ -4,6 +4,7 @@
 use super::*;
 use crate::testbus::{Fake, member, reply, serve};
 use std::collections::HashMap;
+use std::sync::Mutex;
 use std::sync::mpsc::{self, Receiver};
 use zbus::{Connection, Message, Variant};
 
@@ -299,15 +300,13 @@ fn a_change_in_another_app_s_focused_box_is_followed_as_gnome_s_shell_may_hold_t
 #[test]
 fn only_another_app_s_selection_or_caret_asks_whether_its_box_holds_the_focus() {
     let last = Last::default();
+    let first = Heard::Selected(node(":1.5", "/a"));
+    assert!(retaken(&last, &first, |_| true), "in front before the ears");
     let asked = Mutex::new(0);
     let focused = |_: &Node| {
         *lock(&asked) += 1;
         true
     };
-    assert!(
-        !retaken(&last, &Heard::Selected(node(":1.5", "/a")), focused),
-        "none heard yet"
-    );
     follow(&last, Heard::Focus(node(":1.7", "/b")), false);
     assert!(
         !retaken(&last, &Heard::Caret(node(":1.7", "/c")), focused),

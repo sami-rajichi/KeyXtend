@@ -89,8 +89,12 @@ pub mod keys {
     pub const SETTINGS_LOCKED: &str = "notice.settings-locked";
     /// A module failed while the rest keep running; it can be tried again.
     pub const MODULE_FAILED: &str = "notice.module-failed";
+    /// A module is off as the OS did not unlock its saved data; it can be tried again.
+    pub const MODULE_LOCKED: &str = "notice.module-locked";
     /// A click's keys or text did not all reach the app in front.
     pub const KEYS_NOT_SENT: &str = "notice.keys-not-sent";
+    /// The layout in front has no key for a letter of a picked word, so none of it was typed.
+    pub const WORD_NO_KEY: &str = "notice.word-no-key";
     /// The app in front could not be asked to switch language.
     pub const LANG_NOT_SWITCHED: &str = "notice.lang-not-switched";
     /// The OS refused the mouse module's hook, so its modes stay off; the next toggle tries again.
@@ -153,7 +157,7 @@ pub mod keys {
     pub const TRANSLATE_FAILED: &str = "notice.translate-failed";
 
     /// Every notice key, so the UI can check that each has its text.
-    pub const ALL_KEYS: [&str; 38] = [
+    pub const ALL_KEYS: [&str; 40] = [
         SETTINGS_RESET,
         SETTINGS_RESTORED,
         SETTINGS_DEFAULTS,
@@ -161,7 +165,9 @@ pub mod keys {
         SETTINGS_UNSAVED,
         SETTINGS_LOCKED,
         MODULE_FAILED,
+        MODULE_LOCKED,
         KEYS_NOT_SENT,
+        WORD_NO_KEY,
         LANG_NOT_SWITCHED,
         MOUSE_HOOK_FAILED,
         MOUSE_HOOK_SETUP,

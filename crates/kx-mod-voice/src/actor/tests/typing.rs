@@ -76,6 +76,7 @@ fn an_answer_to_another_round_is_dropped() {
         round,
         count: 6,
         ok: true,
+        lacks: false,
     };
     rig.send(Msg::Typed(done));
     assert!(!undo(&rig));

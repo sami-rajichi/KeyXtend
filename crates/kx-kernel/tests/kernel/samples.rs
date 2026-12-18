@@ -194,6 +194,7 @@ impl Module for Sample {
         }
         match self.switch.get() {
             Mode::Fail => Err(ModuleError::Start(FAILURE)),
+            Mode::Locked => Err(ModuleError::Locked),
             Mode::Panic => panic::panic_any(SamplePanic),
             Mode::Succeed | Mode::PanicInStop | Mode::PingInStop => Ok(()),
         }

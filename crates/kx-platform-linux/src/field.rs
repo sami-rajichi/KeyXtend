@@ -4,15 +4,15 @@
 
 mod read;
 
-use crate::a11y::{Ears, Heard, Mine, Node, Tree, Wants};
+use crate::a11y::{Ears, Heard, Last, Mine, Node, Tree, Wants, retaken};
 use crate::x11::lock;
 use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun, FieldWatch,
 };
 use kx_platform::field::{Job, Probe, Reader, Shared, Tell, kind, serve, spawn};
 use std::process;
+use std::sync::Arc;
 use std::sync::mpsc::Receiver;
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// The name of the thread that hears focus changes and caret moves.
@@ -30,9 +30,6 @@ impl FieldWatch for LinuxFieldWatch {
         })
     }
 }
-
-/// The element with the focus, as heard last; `None` before any, or once its window was left.
-type Last = Arc<Mutex<Option<Node>>>;
 
 /// Says whose an element is, ours being process `me`, and what box, over the connection `tree`.
 struct Boxes {
@@ -145,7 +142,9 @@ fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) 
     let (theirs, kept) = (Arc::clone(shared), Arc::clone(&last));
     let boxes = Boxes::new(tell, me);
     let hear = move |heard: Heard| {
-        let Some(tells) = follow(&kept, heard) else {
+        let tree = &boxes.tree;
+        let back = retaken(&kept, &heard, |n| tree.facts(n).focused(tree.t));
+        let Some(tells) = follow(&kept, heard, back) else {
             return;
         };
         let el = lock(&kept).clone();
@@ -176,12 +175,14 @@ enum Tells {
 }
 
 /// Keeps what was `heard` as the element with the focus, and says what it tells; `None` when an app left, or moved a
-/// caret, whose element has not the focus. A page may hold the caret in a part of its box, so the app alone is compared.
-fn follow(last: &Last, heard: Heard) -> Option<Tells> {
+/// caret, whose element has not the focus, unless its box is `back` in it. A page may hold the caret in a part of its
+/// box, so the app alone is compared.
+fn follow(last: &Last, heard: Heard, back: bool) -> Option<Tells> {
     let mut last = lock(last);
     let its = |app: &str| last.as_ref().is_some_and(|n| n.app == app);
     match heard {
         Heard::Focus(node) => *last = Some(node),
+        Heard::Caret(node) if back => *last = Some(node),
         Heard::Turned(node) if last.as_ref() == Some(&node) => {}
         Heard::Left(app) if its(&app) => *last = None,
         Heard::Caret(node) if its(&node.app) => return Some(Tells::Caret),

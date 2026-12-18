@@ -31,23 +31,32 @@ model = "pc105"
 "\uFEFC" = "\u0644\u0627"
 
 # Dead keysyms: the spacing character each shows, as Windows shows a dead key's own one, and what it types before Space
-# under X11's stock Compose table (`en_US.UTF-8/Compose`). Another dead keysym shows nothing and is never typed so.
+# under X11's stock Compose table (`en_US.UTF-8/Compose`), then the accented letters of Western Europe it types, each
+# over its letter in the line below. Another dead keysym shows nothing and is never typed so.
 [[dead]]
 sym = 0xfe50 # dead_grave
 ch = "`"
 space = "`"
+typed   = "ÀÈÌÒÙàèìòù"
+letters = "AEIOUaeiou"
 [[dead]]
 sym = 0xfe51 # dead_acute
 ch = "´"
 space = "'"
+typed   = "ÁÉÍÓÚÝáéíóúý"
+letters = "AEIOUYaeiouy"
 [[dead]]
 sym = 0xfe52 # dead_circumflex
 ch = "^"
 space = "^"
+typed   = "ÂÊÎÔÛâêîôû"
+letters = "AEIOUaeiou"
 [[dead]]
 sym = 0xfe53 # dead_tilde
 ch = "~"
 space = "~"
+typed   = "ÃÑÕãñõ"
+letters = "ANOano"
 [[dead]]
 sym = 0xfe54 # dead_macron
 ch = "¯"
@@ -64,10 +73,14 @@ space = "˙"
 sym = 0xfe57 # dead_diaeresis
 ch = "¨"
 space = '"'
+typed   = "ÄËÏÖÜŸäëïöüÿ"
+letters = "AEIOUYaeiouy"
 [[dead]]
 sym = 0xfe58 # dead_abovering
 ch = "˚"
 space = "°"
+typed   = "Åå"
+letters = "Aa"
 [[dead]]
 sym = 0xfe59 # dead_doubleacute
 ch = "˝"
@@ -80,6 +93,8 @@ space = "ˇ"
 sym = 0xfe5b # dead_cedilla
 ch = "¸"
 space = "¸"
+typed   = "Çç"
+letters = "Cc"
 [[dead]]
 sym = 0xfe5c # dead_ogonek
 ch = "˛"

@@ -2,9 +2,10 @@
 //! data control. Each runs only with `--ignored` where its server is.
 
 use super::super::link::{open, window};
-use super::super::{WaylandClipboardWriter, holds, offered};
+use super::super::{LinuxClipboard, WaylandClipboard, WaylandClipboardWriter, holds, offered};
+use crate::Server;
 use kx_module_api::Redacted;
-use kx_module_api::ports::{ClipPart, ClipWait, ClipboardWriter};
+use kx_module_api::ports::{ClipPart, ClipWait, Clipboard as _, ClipboardWriter};
 use x11rb::protocol::xproto::{ConnectionExt as _, EventMask};
 use x11rb::{CURRENT_TIME, NONE};
 
@@ -16,10 +17,11 @@ fn the_x_clipboard_is_held_only_while_an_app_owns_it() {
         let set = x.conn.set_selection_owner(win, ids.selection, CURRENT_TIME);
         x.done(set).expect("the server takes the owner");
     };
+    let clip = LinuxClipboard::new(Server::X11);
     own(NONE);
-    assert!(!holds(false), "no app owns it");
+    assert!(!holds(false) && clip.empty(), "no app owns it");
     own(window(&x, EventMask::NO_EVENT).expect("a window"));
-    assert!(holds(false));
+    assert!(holds(false) && !clip.empty());
     if !offered() {
         assert!(holds(true), "without data control the X server is asked");
     }
@@ -43,5 +45,5 @@ fn the_compositor_holds_our_copy_once_written() {
     writer
         .write(&[copy], wait)
         .expect("the compositor takes our copy");
-    assert!(holds(true));
+    assert!(holds(true) && !WaylandClipboard.empty());
 }

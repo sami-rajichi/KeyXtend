@@ -123,7 +123,7 @@ impl Actor {
     /// What to put back after a paste: the entry on the board, whole; else the clipboard's unmarked text alone; or
     /// nothing for an empty clipboard or a text that left the history or a take read. `None` for a skipped app's or a
     /// foreign marked copy, an unreadable clipboard, an entry the store cannot read, or no text the history can name, as
-    /// it may be a picture.
+    /// it may be a picture unless the system says nothing is there.
     pub(super) fn previous(&mut self) -> Option<Back> {
         if self.board.skipped {
             tracing::info!(
@@ -156,6 +156,7 @@ impl Actor {
             }
             (Some(text), _) => (vec![ClipPart::Text(own(text))], Held::Other),
             (None, Held::Empty) => (Vec::new(), held),
+            (None, _) if self.ports.clip.empty() => (Vec::new(), Held::Empty),
             (None, _) => return None,
         };
         Some(Back::new(parts, held))

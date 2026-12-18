@@ -8,6 +8,8 @@ targets = "TARGETS"
 incr = "INCR"
 multiple = "MULTIPLE"
 pairs = "ATOM_PAIR"
+# Targets that tell of a copy and are none of its content.
+protocol = ["TARGETS", "MULTIPLE", "TIMESTAMP", "SAVE_TARGETS"]
 
 [targets]
 text = ["UTF8_STRING", "text/plain;charset=utf-8", "text/plain"]

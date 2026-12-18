@@ -4,7 +4,7 @@ use super::*;
 use crate::testbus::{Fake, member, reply, serve};
 use kx_module_api::Redacted;
 use std::collections::HashMap;
-use std::sync::mpsc;
+use std::sync::{Mutex, mpsc};
 use zbus::{Connection, Message, Variant};
 
 /// A wait long enough for any test machine.
@@ -30,6 +30,7 @@ struct Held {
     caret: i32,
     selected: Option<(i32, i32)>,
     editable: bool,
+    focused: bool,
 }
 
 /// The stand-in: its connection, its box, and how often its text was read.
@@ -49,6 +50,7 @@ impl App {
             caret,
             selected: None,
             editable: true,
+            focused: true,
         };
         let held = Arc::new(Mutex::new(held));
         let reads = Arc::new(Mutex::new(0));
@@ -105,8 +107,9 @@ fn answer(conn: &Connection, call: &Message, held: &Held, reads: &Mutex<usize>) 
         }
         "GetRole" => reply(conn, call, &(held.role,)),
         "GetState" => {
-            let editable = if held.editable { EDITABLE } else { 0 };
-            reply(conn, call, &(vec![editable | FOCUSED, 0],));
+            let on = |is: bool, bit: u32| if is { bit } else { 0 };
+            let states = on(held.editable, EDITABLE) | on(held.focused, FOCUSED);
+            reply(conn, call, &(vec![states, 0],));
         }
         "Get" => reply(conn, call, &(Variant::from(held.caret),)),
         "GetNSelections" => reply(conn, call, &(i32::from(held.selected.is_some()),)),
@@ -182,6 +185,7 @@ fn a_password_box_and_one_that_shows_marks_are_never_read() {
             caret,
             selected: None,
             editable: true,
+            focused: true,
         };
     };
     hold("••••••", 6);
@@ -226,7 +230,12 @@ fn a_moved_caret_is_told_for_the_box_with_the_focus_alone_and_reads_nothing() {
     run.hear_caret(Box::new(move || {
         let _ = tell.send(());
     }));
+    lock(&app.held).focused = false;
     app.moves();
+    app.focuses();
+    // Told in order, so the move was heard by now.
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::None);
+    lock(&app.held).focused = true;
     app.focuses();
     told.recv_timeout(LONG).unwrap();
     assert!(moved.try_recv().is_err(), "before any box had the focus");
@@ -269,4 +278,39 @@ fn a_window_left_and_at_once_focused_again_keeps_its_box() {
         assert_eq!(kind(), FieldKind::Unknown, "round {round}");
         assert_eq!(kind(), FieldKind::Text, "round {round}");
     }
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_box_in_front_before_the_watch_is_known_by_its_first_moved_caret() {
+    let app = App::new(ENTRY, "hello wide world");
+    let (mut run, told) = watch(OTHER);
+    assert_eq!(run.before_cursor(1).unwrap().text, None, "not heard yet");
+    app.moves();
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Text);
+    let words = run.before_cursor(1).unwrap().text.unwrap();
+    assert_eq!(words.expose(), "world");
+}
+
+/// The element at `path` of the app named `app`.
+fn node(app: &str, path: &str) -> Node {
+    let [app, path] = [app, path].map(str::to_owned);
+    Node { app, path }
+}
+
+#[test]
+fn a_caret_in_another_app_is_followed_only_into_a_box_back_in_the_focus() {
+    let last = Last::default();
+    let (shell, text) = (node(":1.7", "/stage"), node(":1.5", "/a"));
+    assert!(follow(&last, Heard::Caret(text.clone()), false).is_none());
+    follow(&last, Heard::Focus(shell.clone()), false);
+    assert!(follow(&last, Heard::Caret(text.clone()), false).is_none());
+    assert_eq!(
+        *lock(&last),
+        Some(shell),
+        "a caret out of focus is no one's"
+    );
+    let told = follow(&last, Heard::Caret(text.clone()), true);
+    assert!(matches!(told, Some(Tells::Box)), "GNOME's menu closed");
+    assert_eq!(*lock(&last), Some(text));
 }

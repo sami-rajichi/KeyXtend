@@ -90,6 +90,23 @@ impl Clipboard for LinuxClipboard {
     fn unmarked_text(&self, _: ClipWait, max_chars: usize) -> Result<Option<Secret>, ClipError> {
         read_text(max_chars, true)
     }
+
+    fn empty(&self) -> bool {
+        blank().unwrap_or(false)
+    }
+}
+
+/// Whether the clipboard surely holds nothing: it has no owner, or its copy brings no byte, as GNOME keeps on for an app
+/// that closed before it gave its text; `None` when it does not answer.
+fn blank() -> Option<bool> {
+    let (x, ids, t) = open().ok()?;
+    if owner(&x, &ids).ok()? == NONE {
+        return Some(true);
+    }
+    let later = RefCell::default();
+    let reader = Reader::new(&x, &ids, t, &later, 0).ok()?;
+    let held = reader.targets()?;
+    Some(reader.blank(&held))
 }
 
 /// What is at each of `paths`, looking at none on a disk another machine or a program serves.

@@ -18,6 +18,7 @@ fn stopped_at(rig: &mut Rig, ask: &TextAsk, count: u32) {
         round,
         count,
         ok: false,
+        lacks: false,
     }));
 }
 

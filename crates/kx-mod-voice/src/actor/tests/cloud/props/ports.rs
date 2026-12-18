@@ -140,7 +140,12 @@ impl Seen {
         let chars = ask.text.expose().chars().count();
         let count = if ok { u32::try_from(chars).unwrap() } else { 0 };
         let round = ask.round;
-        self.rig.send(Msg::Typed(TextDone { round, count, ok }));
+        self.rig.send(Msg::Typed(TextDone {
+            round,
+            count,
+            ok,
+            lacks: false,
+        }));
     }
 
     /// Marks lost the tokens of a dictation's whole run not yet typed or pasted: the text waiting on the erase.

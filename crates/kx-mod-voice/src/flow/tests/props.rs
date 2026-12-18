@@ -140,6 +140,7 @@ fn answer(rig: &mut Rig, ask: &TextAsk, full: bool) -> Vec<Out> {
         round,
         count,
         ok: full,
+        lacks: false,
     }))
 }
 

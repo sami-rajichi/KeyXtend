@@ -121,6 +121,19 @@ fn the_table_says_what_a_dead_key_then_space_types_under_compose() {
 }
 
 #[test]
+fn the_table_takes_an_accented_letter_apart_into_its_dead_key_and_its_letter() {
+    let table = TABLE.as_ref().unwrap();
+    assert_eq!(table.accent('ê'), Some((0xfe52, 'e')));
+    assert_eq!(table.accent('Ç'), Some((0xfe5b, 'C')));
+    assert_eq!(table.accent('e'), None);
+    let even = |d: &Dead| d.typed.chars().count() == d.letters.chars().count();
+    assert!(
+        table.dead.iter().all(even),
+        "each accented letter has its own"
+    );
+}
+
+#[test]
 fn the_table_spells_each_lam_alef_form_as_its_two_letters_and_leaves_other_characters() {
     let table = TABLE.as_ref().unwrap();
     assert_eq!(table.spell('\u{FEFB}'), "لا");
@@ -139,6 +152,16 @@ fn a_key_reads_each_level_by_its_mix() {
     assert_eq!(map.sym(24, 0, LOCK), sym('Q'));
     assert_eq!(map.sym(24, 0, LOCK | SHIFT), sym('q'));
     assert_eq!(map.sym(25, 0, 0), None, "no such key");
+}
+
+#[test]
+fn what_caps_lock_lifts_joins_the_levels_once() {
+    let (small, capital) = (sym('é').unwrap(), sym('É').unwrap());
+    let mut key = group(Kind::Two, &[Some(small), sym('2')]);
+    assert_eq!(key.lifted(1, sym('2').unwrap()), 1, "its own level");
+    assert_eq!((key.lifted(0, capital), key.lifted(0, capital)), (2, 2));
+    assert_eq!(key.levels, [Some(small), sym('2'), Some(capital)]);
+    assert_eq!(key.lifted(u8::MAX, capital), u8::MAX, "no such level");
 }
 
 #[test]

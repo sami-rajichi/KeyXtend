@@ -111,7 +111,12 @@ pub fn ask(round: u32, erase: u32, t: &str, gap_ms: u16) -> TextAsk {
 
 /// The answer to round `round`: `count` characters typed, and whether all of it went.
 pub fn done(round: u32, count: u32, ok: bool) -> Heard {
-    Heard::Done(TextDone { round, count, ok })
+    Heard::Done(TextDone {
+        round,
+        count,
+        ok,
+        lacks: false,
+    })
 }
 
 /// The one break word prediction hears for a text.

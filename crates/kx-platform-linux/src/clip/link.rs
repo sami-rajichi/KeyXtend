@@ -27,6 +27,7 @@ pub(super) struct Ids {
     pub incr: Atom,
     pub multiple: Atom,
     pub pairs: Atom,
+    pub protocol: Vec<Atom>,
     pub hint: Atom,
     pub own: Atom,
     pub lent: Atom,
@@ -43,6 +44,12 @@ impl Ids {
             incr: atom(&t.x11.incr)?,
             multiple: atom(&t.x11.multiple)?,
             pairs: atom(&t.x11.pairs)?,
+            protocol: t
+                .x11
+                .protocol
+                .iter()
+                .map(|n| atom(n))
+                .collect::<Option<_>>()?,
             hint: atom(&t.marks.hint)?,
             own: atom(&t.marks.own)?,
             lent: atom(&t.marks.lent)?,
@@ -81,10 +88,10 @@ pub(super) fn window(x: &X, events: EventMask) -> Result<Window, ClipError> {
     Ok(win)
 }
 
-/// Whether the clipboard has an owner, asking the X server alone.
-pub(super) fn owned() -> bool {
+/// Whether the clipboard has an owner, asking the X server alone; `None` when it does not answer.
+pub(super) fn owned() -> Option<bool> {
     let found = open().and_then(|(x, ids, _)| owner(&x, &ids));
-    found.is_ok_and(|o| o != NONE)
+    found.ok().map(|o| o != NONE)
 }
 
 /// The selection's owner now; `NONE` when it holds nothing.

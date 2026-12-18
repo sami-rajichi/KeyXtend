@@ -138,6 +138,8 @@ pub struct TextDone {
     pub count: u32,
     /// The erase and every piece went out.
     pub ok: bool,
+    /// It stopped before a character the system has no key for, so what is left can only be pasted.
+    pub lacks: bool,
 }
 
 impl Event for TextDone {

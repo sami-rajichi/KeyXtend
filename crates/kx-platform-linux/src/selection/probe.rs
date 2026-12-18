@@ -4,7 +4,7 @@
 
 use super::place::{caret, lines, near, placed};
 use crate::Server;
-use crate::a11y::{Ears, Fault, Heard, Mine, Node, Origin, Tree, Wants};
+use crate::a11y::{Ears, Fault, Heard, Last, Mine, Node, Origin, Tree, Wants, retaken};
 use crate::clip;
 use crate::x11::{X, areas, lock};
 use kx_module_api::Redacted;
@@ -13,7 +13,7 @@ use kx_module_api::ports::{
 };
 use kx_platform::selection::{Inbox, Ours, SelProbe, Shared, Tell, late, serve, spawn};
 use std::process;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// The name of the thread that hears the changes.
@@ -42,10 +42,6 @@ impl SelectionWatch for LinuxSelectionWatch {
         })
     }
 }
-
-/// The element heard last: the one with the focus, or the one whose selection changed in its app; `None` before any,
-/// or once its window was left.
-type Last = Arc<Mutex<Option<Node>>>;
 
 /// Says whose an element is over a connection of its own.
 struct Whose {
@@ -245,17 +241,6 @@ fn work(me: u32, wayland: bool, inbox: Inbox, shared: &Arc<Shared>, cfg: SelConf
     for job in inbox {
         serve(&probe, job);
     }
-}
-
-/// Whether `heard` is another app's selection or caret in a box that `focused` finds holding the focus, as GNOME's shell
-/// takes the focus as a menu closes and the app never tells it got it back. It runs before `follow`, so no call runs
-/// under the lock.
-fn retaken(last: &Last, heard: &Heard, focused: impl FnOnce(&Node) -> bool) -> bool {
-    let (Heard::Selected(node) | Heard::Caret(node)) = heard else {
-        return false;
-    };
-    let other = lock(last).as_ref().is_some_and(|n| n.app != node.app);
-    other && focused(node)
 }
 
 /// Keeps what was `heard` as the element a look asks, and says whether it changed what a look sees. Only changes in

@@ -34,6 +34,7 @@ impl Inner {
                 round,
                 count: 0,
                 ok,
+                lacks: false,
             });
             return None;
         };

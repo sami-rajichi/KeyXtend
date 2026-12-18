@@ -91,7 +91,12 @@ fn a_paste_that_failed_dims_undo_as_a_refused_text_does() {
     let mut rig = pasting();
     let paste = pasted(&rig.dictate("bonjour")).unwrap();
     let (round, count, ok) = (paste.round, 0, false);
-    rig.on(In::Typed(TextDone { round, count, ok }));
+    rig.on(In::Typed(TextDone {
+        round,
+        count,
+        ok,
+        lacks: false,
+    }));
     let VoiceBar::Text(shown) = rig.shown() else {
         panic!("no Text bar");
     };

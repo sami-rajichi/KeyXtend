@@ -281,10 +281,11 @@ fn a_text_answer_carries_its_round_and_count() {
         round: 3,
         count: 41,
         ok: true,
+        lacks: false,
     };
     assert_eq!(
         format!("{done:?}"),
-        "TextDone { round: 3, count: 41, ok: true }"
+        "TextDone { round: 3, count: 41, ok: true, lacks: false }"
     );
     let level = VoiceLevel { level: 64 };
     assert_eq!(format!("{level:?}"), "VoiceLevel { level: 64 }");

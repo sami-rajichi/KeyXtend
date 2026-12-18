@@ -6,6 +6,7 @@ use super::super::last::Last;
 use super::super::mimes::Mimes;
 use super::super::watch::here;
 use super::super::{TABLE, Table};
+use super::held;
 use super::link::Link;
 use super::look::{Look, now_text};
 use kx_module_api::ports::{
@@ -60,6 +61,10 @@ impl Clipboard for WaylandClipboard {
 
     fn unmarked_text(&self, _: ClipWait, max_chars: usize) -> Result<Option<Secret>, ClipError> {
         now_text(max_chars, true)
+    }
+
+    fn empty(&self) -> bool {
+        held() == Some(false)
     }
 }
 

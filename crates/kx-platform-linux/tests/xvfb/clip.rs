@@ -198,3 +198,20 @@ fn an_app_that_never_answers_is_told_as_busy_and_the_watch_goes_on() {
     let _next = App::copies(&[("UTF8_STRING", b"after")]);
     assert_eq!(heard.parts(), [text("after")]);
 }
+
+#[test]
+#[ignore = "needs an X server: run under xvfb-run -a with --ignored"]
+fn a_copy_that_brings_no_byte_counts_as_an_empty_clipboard() {
+    let (_d, _turn) = Display::open();
+    let clip = LinuxClipboard::new(Server::Wayland);
+    let no: &[u8] = b"";
+    // As GNOME keeps on for an app that closed before it gave its text.
+    let kept = [("UTF8_STRING", no), ("TIMESTAMP", b"1234")];
+    let app = App::copies(&kept);
+    assert!(clip.empty());
+    drop(app);
+    let _drawing = App::copies(&[("UTF8_STRING", no), ("application/x-drawing", b"lines")]);
+    assert!(!clip.empty(), "what we cannot name may be there");
+    let _silent = App::silent();
+    assert!(!clip.empty(), "an app that never answers");
+}

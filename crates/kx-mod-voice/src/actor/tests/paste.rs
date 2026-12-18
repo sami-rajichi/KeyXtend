@@ -138,6 +138,7 @@ fn a_failed_erase_pastes_nothing_and_says_the_text_did_not_go_in() {
         round,
         count: 0,
         ok: false,
+        lacks: false,
     }));
     assert_eq!(rig.pastes().len(), 1, "nothing pasted");
     let VoiceBar::Text(shown) = rig.bar() else {

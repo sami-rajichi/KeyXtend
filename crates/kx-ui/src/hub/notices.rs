@@ -137,9 +137,12 @@ fn show(id: u64, notice: &Notice, picks: &[NoticePick], i18n: &I18n) -> Shown {
     }
 }
 
+/// The notices of a module that did not start or stopped, which offer Try again.
+const RETRIED: [&str; 2] = [keys::MODULE_FAILED, keys::MODULE_LOCKED];
+
 /// The module Try again restarts: only a failed module's notice offers it.
 pub(super) fn retry_of(notice: &Notice) -> Option<ModuleId> {
-    notice.module.filter(|_| notice.key == keys::MODULE_FAILED)
+    notice.module.filter(|_| RETRIED.contains(&notice.key))
 }
 
 #[cfg(test)]

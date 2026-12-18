@@ -2,7 +2,7 @@
 //! table's keycodes, and Wayland's route, which lends no keycode, refusing a character its keymap lacks before sending.
 
 use super::{ALTGR_KEY, SHIFT_KEY, SPARE, arabic, english};
-use crate::inject::{Op, Route, board, none_sent, press_on, taps, type_on};
+use crate::inject::{Op, Route, board, none_sent, press_on, taps, type_on, types_on};
 use crate::keymap::{Keymap, LEVEL3, Now};
 use kx_module_api::ports::{InjectError, Scan, TextRoute};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -61,6 +61,7 @@ fn wayland_types_what_its_keymap_has_and_refuses_the_rest_sending_nothing() {
     assert_eq!(route.sent(), [taps(&[], KEY_A)]);
     for by in [TextRoute::Unicode, TextRoute::Keys] {
         assert_eq!(type_on(&route, "aش", by), Err(InjectError::Unmappable));
+        assert!(!types_on(&route, "aش", by) && types_on(&route, "a", by));
     }
     assert_eq!(route.sent().len(), 1, "nothing of the refused text went");
 }
@@ -79,6 +80,8 @@ fn a_route_that_cannot_read_its_keyboard_sends_nothing() {
         ..FakeRoute::new(english(), None)
     };
     assert_eq!(type_on(&route, "a", TextRoute::Unicode), Err(none_sent(1)));
+    let told = types_on(&route, "ش", TextRoute::Unicode);
+    assert!(told, "nothing is known to be missing");
     assert!(route.sent().is_empty());
 }
 

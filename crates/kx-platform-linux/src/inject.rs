@@ -113,6 +113,8 @@ pub(crate) struct Board<'a> {
     /// The keycodes that hold Shift and the third level in this group, when it has them.
     pub shift: Option<u8>,
     pub level3: Option<u8>,
+    /// The keycode of Caps Lock in this group, when it has one.
+    pub caps: Option<u8>,
     /// A keycode with no keysym that may be borrowed.
     pub spare: Option<u8>,
 }
@@ -146,6 +148,7 @@ pub(crate) fn board(map: &Keymap, now: Now, spare: Option<u8>) -> Option<Board<'
         mix: now.mix,
         shift: find(&keys.shift),
         level3: find(&keys.level3),
+        caps: find(&[keys.caps]),
         spare,
     })
 }
@@ -178,6 +181,15 @@ pub(crate) fn taps(held: &[u8], key: u8) -> Vec<Op> {
     let downs = held.iter().chain([&key]).map(|&k| Op::Down(k));
     let ups = held.iter().chain([&key]).rev().map(|&k| Op::Up(k));
     downs.chain(ups).collect()
+}
+
+/// False when `typed` by `by` has a character no key of `route`'s keymap types now; true when that cannot be told.
+pub(crate) fn types_on(route: &dyn Route, typed: &str, by: TextRoute) -> bool {
+    let Some((map, now)) = route.read() else {
+        return true;
+    };
+    let plan = board(&map, now, route.spare()).map(|b| text(&b, typed, by));
+    !matches!(plan, Some(Err(InjectError::Unmappable)))
 }
 
 /// What sets right the steps `sent` left: the keys still down let go, newest first, then each keycode still bound given

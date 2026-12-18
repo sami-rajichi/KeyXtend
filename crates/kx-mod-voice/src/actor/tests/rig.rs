@@ -178,6 +178,7 @@ impl Rig {
             round: ask.round,
             count,
             ok: true,
+            lacks: false,
         };
         self.send(Msg::Typed(done));
     }

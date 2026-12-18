@@ -6,6 +6,7 @@ use super::Face;
 use super::inner::{Queued, WordTo};
 use crate::run::{Word, drive};
 use kx_module_api::ports::{AimedLine, PanelKey, PointerPressed, TypeWord, Typed};
+use kx_module_api::{Notice, keys};
 use std::sync::atomic::Ordering::SeqCst;
 
 impl Face {
@@ -39,7 +40,8 @@ impl Face {
     }
 
     /// A picked word from the prediction module, whose round that module checked, goes where its target and the aim
-    /// agree (ADR-0040 decision 8), or nowhere; then the typing mode goes out.
+    /// agree (ADR-0040 decision 8), or nowhere, with a notice when the layout has no key for it; then the typing mode
+    /// goes out.
     pub(super) fn type_word(&self, word: &TypeWord) {
         let seen = self.clicks.load(SeqCst);
         let to = self.lock().word_to(word, seen);
@@ -52,6 +54,11 @@ impl Face {
                     text: word.text.clone(),
                 },
             ),
+            WordTo::Lacks => {
+                let bus = self.lock().bus();
+                // A notice needs no grant; with no one to show it, the word is refused all the same.
+                let _ = bus.publish(&Notice::plain(keys::WORD_NO_KEY));
+            }
             WordTo::Nowhere => {}
         }
         self.pour();

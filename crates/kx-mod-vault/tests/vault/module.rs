@@ -177,7 +177,9 @@ fn a_locked_or_failing_store_fails_the_start_with_nothing_written() {
         sealed.fail_load(error);
         let mut module = VaultModule::default();
         let got = start(&mut module, &mut host(&ALL, &sealed));
-        assert!(matches!(got, Err(ModuleError::Start(_))), "{error:?}");
+        let locked = matches!(got, Err(ModuleError::Locked));
+        assert_eq!(locked, error == SealedError::Locked, "{error:?}");
+        assert!(locked || matches!(got, Err(ModuleError::Start(_))));
         assert_eq!((module.running(), sealed.saves()), (false, 0));
     }
 }

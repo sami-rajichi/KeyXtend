@@ -12,9 +12,10 @@ use crate::keymap::{Group, LEVEL3, LOCK, SHIFT};
 use kx_module_api::ports::{InjectError, TextRoute};
 use proptest::prelude::*;
 
-/// Shift, `AltGr` and the spare keycode in these keymaps.
+/// Shift, `AltGr`, Caps Lock and the spare keycode in these keymaps.
 const SHIFT_KEY: u8 = 50;
 const ALTGR_KEY: u8 = 108;
+const CAPS_KEY: u8 = 66;
 const SPARE: u8 = 200;
 /// What follows binding the spare keycode: its press, then the wait.
 const LENT_PRESS: [Op; 3] = [Op::Down(SPARE), Op::Up(SPARE), Op::Settle];
@@ -26,6 +27,7 @@ fn shared(alt_r: u32) -> Vec<(u8, Vec<Group>)> {
         (36, vec![group(Kind::One, &[sym('\r')])]),
         (SHIFT_KEY, vec![group(Kind::One, &[bare(0xffe1)])]),
         (ALTGR_KEY, vec![group(Kind::One, &[bare(alt_r)])]),
+        (CAPS_KEY, vec![group(Kind::One, &[bare(0xffe5)])]),
     ]
 }
 
@@ -37,13 +39,15 @@ fn english() -> Keymap {
     keymap(keys)
 }
 
-/// French AZERTY: `a`, `à 0 @`, `é 2` with a dead `~` on `AltGr`, and the dead `^ ¨` key.
+/// French AZERTY: `a`, `à 0 @`, `é 2` with a dead `~` on `AltGr` and `É` under Caps Lock, and the dead `^ ¨` key.
 fn french() -> Keymap {
     let mut keys = shared(0xfe03);
     keys.push((24, vec![group(Kind::Alpha, &[sym('a'), sym('A')])]));
     keys.push((19, vec![group(Kind::Four, &[sym('à'), sym('0'), sym('@')])]));
-    let e = [sym('é'), sym('2'), dead(0xfe53, '~')];
-    keys.push((11, vec![group(Kind::Four, &e)]));
+    let e = [sym('é'), sym('2'), dead(0xfe53, '~'), None, sym('É')];
+    let mut e = group(Kind::Four, &e);
+    e.reach[usize::from(LOCK)] = 4;
+    keys.push((11, vec![e]));
     keys.push((
         34,
         vec![group(Kind::Four, &[dead(0xfe52, '^'), dead(0xfe57, '¨')])],
@@ -67,6 +71,7 @@ fn board(map: &Keymap, mix: u8) -> Board<'_> {
         mix,
         shift: Some(SHIFT_KEY),
         level3: level3.then_some(ALTGR_KEY),
+        caps: Some(CAPS_KEY),
         spare: Some(SPARE),
     }
 }

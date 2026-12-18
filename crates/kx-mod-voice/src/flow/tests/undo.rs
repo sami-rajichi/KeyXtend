@@ -71,7 +71,12 @@ fn the_keyboards_own_typing_does_not_dim_undo() {
 /// The keyboard stopped `ask` after `count` characters, as the user's own key, a prediction word or a click does.
 fn stopped(rig: &mut Rig, ask: &TextAsk, count: u32) {
     let (round, ok) = (ask.round, false);
-    rig.on(In::Typed(TextDone { round, count, ok }));
+    rig.on(In::Typed(TextDone {
+        round,
+        count,
+        ok,
+        lacks: false,
+    }));
 }
 
 #[test]

@@ -228,6 +228,7 @@ fn with_the_feature_off_no_bar_shows_the_key_dims_and_nothing_starts() {
         round: 1,
         count: 0,
         ok: true,
+        lacks: false,
     })
     .unwrap();
     stop(&mut module, &mut host);

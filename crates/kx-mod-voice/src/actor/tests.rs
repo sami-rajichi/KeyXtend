@@ -15,6 +15,7 @@ mod compare;
 mod fakes;
 mod faults;
 mod key;
+mod lacks;
 mod logs;
 mod mark;
 mod panel;

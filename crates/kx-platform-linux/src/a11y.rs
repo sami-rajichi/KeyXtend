@@ -12,10 +12,14 @@
 mod ears;
 mod facts;
 #[cfg(target_os = "linux")]
+mod last;
+#[cfg(target_os = "linux")]
 mod tree;
 
 #[cfg(target_os = "linux")]
 pub(crate) use ears::{Ears, Heard, Wants};
+#[cfg(target_os = "linux")]
+pub(crate) use last::{Last, retaken};
 #[cfg(target_os = "linux")]
 pub(crate) use tree::{Fault, Mine, Node, Tree};
 

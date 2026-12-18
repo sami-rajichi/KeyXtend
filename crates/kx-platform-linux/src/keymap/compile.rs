@@ -43,7 +43,7 @@ fn read(map: &xkb::Keymap) -> Option<Keymap> {
     let table = TABLE.as_ref()?;
     let masks = masks(map, table);
     let mut keys = levels(map, table);
-    reach(map, masks, &mut keys);
+    reach(map, masks, &mut keys, table);
     let core = masks.map(|m| u16::try_from(m).unwrap_or(0));
     Some(Keymap { keys, masks: core })
 }
@@ -86,20 +86,27 @@ fn levels(map: &xkb::Keymap, table: &Table) -> BTreeMap<u8, Key> {
     keys
 }
 
-/// Fills in the level each modifier mix reaches, for every key and layout, with the masks `masks` gives.
-fn reach(map: &xkb::Keymap, masks: [u32; 3], keys: &mut BTreeMap<u8, Key>) {
+/// Fills in the level each modifier mix reaches, for every key and layout, with the masks `masks` gives. With Caps Lock
+/// it is the level of what the key types then, as Caps Lock lifts a letter whose key has no level for its capital.
+fn reach(map: &xkb::Keymap, masks: [u32; 3], keys: &mut BTreeMap<u8, Key>, table: &Table) {
     let [shift, l3, lock] = masks;
     let mut state = xkb::State::new(map);
-    for mix in 0..MIXES {
+    let mixes = (0..map.num_layouts()).flat_map(|l| (0..MIXES).map(move |m| (l, m)));
+    for (layout, mix) in mixes {
         let has = |m: u8| usize::from(m) & mix != 0;
         let held = if has(SHIFT) { shift } else { 0 } | if has(LEVEL3) { l3 } else { 0 };
         let locked = if has(LOCK) { lock } else { 0 };
-        state.update_mask(held, 0, locked, 0, 0, 0);
+        state.update_mask(held, 0, locked, 0, 0, layout);
         for (&code, key) in keys.iter_mut() {
-            for (layout, group) in (0..).zip(key.groups.iter_mut()) {
-                let level = state.key_get_level(xkb::Keycode::new(code.into()), layout);
-                group.reach[mix] = u8::try_from(level).unwrap_or(u8::MAX);
-            }
+            let group = usize::try_from(layout).map(|l| key.groups.get_mut(l));
+            let Ok(Some(group)) = group else { continue };
+            let code = xkb::Keycode::new(code.into());
+            let level = u8::try_from(state.key_get_level(code, layout)).unwrap_or(u8::MAX);
+            let typed = first_sym(&[state.key_get_one_sym(code)], table);
+            group.reach[mix] = match typed.filter(|s| has(LOCK) && s.ch.is_some()) {
+                Some(typed) => group.lifted(level, typed),
+                None => level,
+            };
         }
     }
 }

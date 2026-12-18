@@ -158,6 +158,19 @@ fn a_text_the_history_never_kept_comes_back_as_text_and_an_empty_clipboard_empty
 }
 
 #[test]
+fn a_clipboard_the_system_says_is_empty_takes_the_paste_and_is_emptied_again() {
+    // As at a sign-in, where no note told what the clipboard holds.
+    let mut rig = Rig::new();
+    rig.fakes.clip.set_empty(true);
+    assert_eq!(round_trip(&mut rig), []);
+    // An app that closes takes its copy with it on X11, and no clear is told.
+    let mut rig = holding(vec![text("kept")]);
+    rig.fakes.clip.set_text(None);
+    rig.fakes.clip.set_empty(true);
+    assert_eq!(round_trip(&mut rig), []);
+}
+
+#[test]
 fn a_clipboard_it_cannot_put_back_or_read_answers_no_and_writes_nothing() {
     let mut rig = Rig::new();
     lend(&mut rig);

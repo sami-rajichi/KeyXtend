@@ -68,6 +68,7 @@ struct X11 {
     incr: String,
     multiple: String,
     pairs: String,
+    protocol: Vec<String>,
 }
 
 /// Each kind's targets, the first tried first.
@@ -144,11 +145,12 @@ impl Limits {
 /// server; never another app.
 #[cfg(target_os = "linux")]
 pub(crate) fn holds(wayland: bool) -> bool {
-    if wayland && offered() {
+    let held = if wayland && offered() {
         wl::held()
     } else {
         link::owned()
-    }
+    };
+    held.unwrap_or(false)
 }
 
 #[cfg(test)]

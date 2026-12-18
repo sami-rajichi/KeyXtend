@@ -203,6 +203,12 @@ impl<'a> Reader<'a> {
         held.contains(&self.ids.lent) || (held.contains(&hint) && hinted())
     }
 
+    /// True when the copy offering `held` brings no byte in any target but the protocol's own.
+    pub(super) fn blank(&self, held: &[Atom]) -> bool {
+        let mut real = held.iter().filter(|id| !self.ids.protocol.contains(id));
+        real.all(|id| self.size(*id) == Some(0))
+    }
+
     /// The part `want` names, sized before; `None` when it cannot be read or holds nothing.
     pub(super) fn part(&self, want: Want) -> Option<ClipPart> {
         let size = self.waiting.borrow().get(&want.format)?.size;

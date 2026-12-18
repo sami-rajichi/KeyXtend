@@ -92,13 +92,18 @@ pub(crate) struct Defaults {
     pub model: String,
 }
 
-/// A dead keysym, the character it shows, and the one it types before Space.
+/// A dead keysym, the character it shows, the one it types before Space, and its accented letters, each over its own
+/// letter at the same place.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Dead {
     pub sym: u32,
     pub ch: char,
     pub space: char,
+    #[serde(default)]
+    pub typed: String,
+    #[serde(default)]
+    pub letters: String,
 }
 
 impl Table {
@@ -110,6 +115,16 @@ impl Table {
     /// The character dead keysym `sym` types before Space; `None` for any other keysym.
     pub(crate) fn spaced(&self, sym: u32) -> Option<char> {
         self.row(sym).map(|d| d.space)
+    }
+
+    /// The dead keysym and the letter that type accented letter `c`, one after the other; `None` for any other character.
+    pub(crate) fn accent(&self, c: char) -> Option<(u32, char)> {
+        self.dead.iter().find_map(|d| {
+            let mut pairs = d.typed.chars().zip(d.letters.chars());
+            pairs
+                .find(|&(typed, _)| typed == c)
+                .map(|(_, l)| (d.sym, l))
+        })
     }
 
     /// What character `c` is typed as: its letters when it is a ligature, else itself.
@@ -165,6 +180,23 @@ impl fmt::Debug for Sym {
 pub(crate) struct Group {
     pub levels: Vec<Option<Sym>>,
     pub reach: [u8; MIXES],
+}
+
+impl Group {
+    /// The level that gives `typed`, what the key types with Caps Lock on: `level`, or the one that holds it, added when
+    /// none does, as Caps Lock lifts AZERTY's é to an É on no level of its key.
+    pub(crate) fn lifted(&mut self, level: u8, typed: Sym) -> u8 {
+        let own = self.levels.get(usize::from(level)).copied().flatten();
+        if own.is_none_or(|s| s.code == typed.code) {
+            return level;
+        }
+        let at = self.levels.iter().position(|s| *s == Some(typed));
+        let at = at.unwrap_or_else(|| {
+            self.levels.push(Some(typed));
+            self.levels.len() - 1
+        });
+        u8::try_from(at).unwrap_or(level)
+    }
 }
 
 /// One key: its own layouts, the first being layout 0. A layout past them wraps, as XKB's default `GroupsWrap` does.

@@ -20,7 +20,7 @@ use crate::told::{BKSP, text};
 use crate::typing::{tap, unicode};
 use kx_mod_keyboard::KeyboardSettings;
 use kx_module_api::ports::{FaceAction, InjectError, Piece, TypeWord, Typed, TypingMode};
-use kx_module_api::{Bus, BusCore, Module, Redacted, Subscription};
+use kx_module_api::{Bus, BusCore, Module, Notice, Redacted, Subscription, keys};
 use kx_test_support::host::FakeCore;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -156,6 +156,23 @@ fn a_picked_word_types_through_the_bus_and_is_told_like_keys() {
     assert_eq!(d.rig.fakes.injector.strokes(), want);
     let told = [Piece::Erase, Piece::Erase, Piece::Erase, text("hello ")];
     assert_eq!(d.pieces(), told);
+}
+
+#[test]
+fn a_picked_word_with_a_character_no_key_types_erases_nothing_and_says_why() {
+    let d = Desk::new(None);
+    let told = Arc::new(Mutex::new(Vec::new()));
+    let heard = Arc::clone(&told);
+    let keep = move |n: &Notice| heard.lock().unwrap().push(n.key);
+    let _ear = d.bus.subscribe(keep).unwrap();
+    d.rig.fakes.injector.set_lacks("œ");
+    d.word(2, "cœur ");
+    assert!(d.rig.fakes.injector.strokes().is_empty());
+    assert!(d.pieces().is_empty());
+    assert_eq!(take(&told), [keys::WORD_NO_KEY]);
+    d.rig.tap("ctrl").unwrap();
+    d.word(2, "cœur ");
+    assert!(take(&told).is_empty(), "a latch refuses it first");
 }
 
 #[test]
