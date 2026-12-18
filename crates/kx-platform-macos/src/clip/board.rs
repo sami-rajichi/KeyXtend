@@ -71,7 +71,8 @@ impl Board {
     /// The types the copy is offered as, over all its items.
     pub(super) fn held(&self) -> Vec<String> {
         let types = self.board.types();
-        types.map_or_else(Vec::new, |t| t.iter().map(|n| n.to_string()).collect())
+        let names = types.map(|t| t.to_vec()).unwrap_or_default();
+        names.iter().map(|n| n.to_string()).collect()
     }
 
     /// The bytes of type `name`; the app that copied may make them only now.
@@ -82,7 +83,7 @@ impl Board {
     /// The text of type `name` in each item, a line each, as a copy of files has one item a file.
     pub(super) fn lines(&self, name: &str) -> Option<Retained<NSData>> {
         let name = NSString::from_str(name);
-        let items = self.board.pasteboardItems()?;
+        let items = self.board.pasteboardItems()?.to_vec();
         let each = items.iter().filter_map(|item| item.stringForType(&name));
         let lines: Vec<String> = each.map(|s| s.to_string()).collect();
         (!lines.is_empty()).then(|| NSData::from_vec(lines.join(LINE).into_bytes()))

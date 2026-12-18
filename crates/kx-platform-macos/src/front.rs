@@ -46,14 +46,16 @@ pub(crate) fn bundle(pid: i32) -> Option<String> {
 
 /// The app in front as a copy's app, unless it is ours.
 pub(crate) fn app_ref() -> Option<AppRef> {
-    named(&app()?)
+    let app = app()?;
+    named(&app)
 }
 
 /// The running app whose bundle id is `id`.
 pub(crate) fn running(id: &str) -> Option<AppRef> {
     let id = NSString::from_str(id);
     let apps = NSRunningApplication::runningApplicationsWithBundleIdentifier(&id);
-    named(&apps.firstObject()?)
+    let app = apps.firstObject()?;
+    named(&app)
 }
 
 /// The bundle id and the shown name of `app`.
