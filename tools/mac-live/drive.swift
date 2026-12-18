@@ -58,15 +58,18 @@ func keys() -> [Key] {
     walk(AXUIElementCreateApplication(keyboard), 24)
     return out
 }
-// The texts the keyboard shows now, such as a notice's, as a failed case's why.
-func texts() -> [String] {
+// Every text the keyboard's notice window holds now, by role, as a failed case's why.
+func notice() -> [String] {
     var out: [String] = []
     func walk(_ e: AXUIElement, _ depth: Int) {
-        let text = read(e, kAXRoleAttribute) as? String == kAXStaticTextRole
-        if text, let v = read(e, kAXValueAttribute) as? String, !v.isEmpty { out.append(v) }
+        let role = read(e, kAXRoleAttribute) as? String ?? ""
+        for what in [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute] {
+            if let v = read(e, what) as? String, !v.isEmpty { out.append("\(role) \(v)") }
+        }
         if depth > 0 { (read(e, kAXChildrenAttribute) as? [AXUIElement] ?? []).forEach { walk($0, depth - 1) } }
     }
-    walk(AXUIElementCreateApplication(keyboard), 24)
+    let windows = read(AXUIElementCreateApplication(keyboard), kAXWindowsAttribute) as? [AXUIElement] ?? []
+    windows.filter { read($0, kAXTitleAttribute) as? String == "KeyXtend notice" }.forEach { walk($0, 12) }
     return out
 }
 var board: [Key] = []
@@ -89,9 +92,11 @@ func click(_ at: CGPoint) {
         wait(pause)
     }
 }
-// Clicks the key called `name`; `over:page` only moves the mouse over the target's long page, and `wait:S` waits.
+// Clicks the key called `name`; `over:page` only moves the mouse over the target's long page, `wait:S` waits and
+// `notice` prints what the notice holds.
 func press(_ name: String) -> Bool {
     if name.hasPrefix("wait:") { wait(Double(name.dropFirst(5))!); return true }
+    if name == "notice" { wait(0.3); print("    the notice holds: \(notice())"); return true }
     if name == "over:page" {
         let pages = shown().filter { $0.owner == target && $0.layer == 0 }
         guard let page = pages.max(by: { $0.box.minX < $1.box.minX }) else { return false }
@@ -201,7 +206,7 @@ func cases(_ path: String) {
             let (was, now) = (places(from).last ?? 0, places(.max).last ?? 0)
             ok = ok && (part[2] == "scroll=down" ? now > was : now < was)
             check(ok, part[0], "from \(was) to \(now)")
-            if !ok { print("    the keyboard shows: \(texts())") }
+            if !ok { print("    the notice holds: \(notice())") }
             continue
         }
         check(ok, part[0], "text \(got.debugDescription), \(saw.joined(separator: ", "))")
