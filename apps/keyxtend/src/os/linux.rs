@@ -15,14 +15,17 @@ use kx_module_api::ports::{
 use kx_platform::Platform;
 use kx_platform::absent;
 use kx_platform::boxes::WorkerBoxes;
+use kx_platform::cloud::WorkerCloud;
+use kx_platform::models::WorkerModels;
 use kx_platform::pictures::WorkerPictures;
 use kx_platform::ships::{Ships, ShipsError};
-use kx_platform::speech::Assets;
+use kx_platform::speech::{Assets, WorkerSpeech};
 use kx_platform::ui::{
     Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, Speaker,
     SystemLook, Tray, WindowGuard,
 };
 use kx_platform_linux::LinuxPlatform;
+use kx_platform_linux::away::LinuxAway;
 use kx_platform_linux::clip::{
     self, LinuxClipboard, LinuxClipboardWriter, WaylandClipboard, WaylandClipboardWriter,
 };
@@ -41,6 +44,7 @@ use kx_platform_linux::scroll::LinuxScroll;
 use kx_platform_linux::selection::LinuxSelectionWatch;
 use kx_platform_linux::shortcuts::LinuxShortcuts;
 use kx_platform_linux::tray::LinuxTray;
+use kx_platform_linux::voice::{LinuxDisk, LinuxHardware};
 use kx_platform_linux::x11::{X11Guard, X11Screens};
 use kx_platform_linux::{Desktop, Server, Session};
 use kx_platform_unix::calendar::UnixCalendar;
@@ -179,21 +183,32 @@ impl Os for LinuxPlatform {
         Arc::new(LinuxFolderReveal::default())
     }
 
-    fn speech(&self, _: Assets) -> Arc<dyn Speech> {
-        Arc::new(absent::NoSpeech)
+    /// Dictation by the worker's engine on the processor alone (ADR-0101).
+    fn speech(&self, assets: Assets) -> Arc<dyn Speech> {
+        let hardware = Arc::new(LinuxHardware::new());
+        Arc::new(WorkerSpeech::new(
+            worker(self),
+            self.clock(),
+            assets,
+            hardware,
+        ))
     }
 
     fn cloud_speech(&self) -> Arc<dyn CloudSpeech> {
-        Arc::new(absent::NoCloud)
+        Arc::new(WorkerCloud::new(worker(self), self.clock()))
     }
 
     fn model_files(&self) -> Arc<dyn ModelFiles> {
-        Arc::new(absent::NoModels)
+        Arc::new(WorkerModels::new(
+            worker(self),
+            self.clock(),
+            Arc::new(LinuxDisk),
+        ))
     }
 
-    /// Only voice typing hears locks and sleeps, and it does not ship on Linux yet (`ships.toml`).
+    /// logind's lock flag for this session and its sleep signal, which stop a dictation.
     fn session_watch(&self) -> Arc<dyn SessionWatch> {
-        Arc::new(absent::NoSession)
+        Arc::new(LinuxAway::default())
     }
 
     fn key_guard(&self) -> Box<dyn KeyGuard> {

@@ -1,6 +1,5 @@
 //! Voice typing's cloud words (ADR-0047): a card's fact filled with its row's values, money in its currency, and each
-//! reason a cloud note or a Compare row gives. A name from a service's own pages stays a part of its own, so the UI
-//! lays it out apart in the UI's order, as ADR-0022 asks in place of bidi marks.
+//! reason a cloud note or a Compare row gives. A name from a service's own pages stays a part of its own (`Said`).
 
 use super::I18n;
 use super::compose::{FRACTION_FORM, clean, form};
@@ -9,11 +8,11 @@ use super::keys::{
     VOICE_KEY, VOICE_MONEY, VOICE_MONEY_ANY, VOICE_NOTE_CLOUD, VOICE_NOTE_RENEWS,
     VOICE_NOTE_RENEWS_ON, cloud_why_id, fact_key, key_check_id, key_check_why,
 };
+use super::said::{Said, mark, said};
 use fluent_bundle::{FluentArgs, FluentValue};
 use kx_module_api::ports::{
     CloudWhy, Fact, FactValue, Hundredths, KeyCheck, LINK_SCHEME, Renewal, VoiceLang,
 };
-use serde::Serialize;
 
 /// What a counted value's plural form takes after its name, as in `$days-form`.
 const FORM_END: &str = "-form";
@@ -28,29 +27,8 @@ const AFTER: &str = "after";
 const AFTER_END: &str = "-after";
 /// A renewal's variable: the clock time it renews at.
 const AT_VAR: &str = "at";
-/// What marks a name from a service's pages while its text is filled: these around the value's name.
-const OPEN: char = '\u{1}';
-const SHUT: char = '\u{2}';
 /// Money's decimals, shown only when it has cents.
 const CENTS: u32 = 2;
-
-/// A sentence in parts: `own` parts are names from a service's pages, laid out apart; `text` is the whole.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub struct Said {
-    /// The whole sentence, as readers hear it.
-    pub text: String,
-    /// Its parts in reading order.
-    pub parts: Vec<SaidPart>,
-}
-
-/// A part of a `Said`.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub struct SaidPart {
-    /// Its words.
-    pub text: String,
-    /// It is a name from a service's own pages, kept apart and left to right.
-    pub own: bool,
-}
 
 impl I18n {
     /// Fact `fact` of `group` as its text says it, filled with its values: counts with their plural form, numbers and
@@ -75,7 +53,7 @@ impl I18n {
                 }
                 FactValue::Day(d) => values.set(name, self.voice_date(*d)),
                 FactValue::Text(t) => {
-                    values.set(name.clone(), format!("{OPEN}{name}{SHUT}"));
+                    values.set(name.clone(), mark(&name));
                     names.push((name, clean(t)));
                 }
             }
@@ -169,35 +147,4 @@ fn money_form(amount: Hundredths, cents: bool) -> FluentValue<'static> {
     }
     let whole = amount.0 / Hundredths::PER_ONE;
     form(usize::try_from(whole).unwrap_or(usize::MAX))
-}
-
-/// `filled` cut at each marked name of `names` into parts, the names in their own; the whole joined again.
-fn said(filled: &str, names: &[(String, String)]) -> Said {
-    let mut parts = Vec::new();
-    let mut rest = filled;
-    while let Some(open) = rest.find(OPEN) {
-        let after = &rest[open + OPEN.len_utf8()..];
-        let Some(shut) = after.find(SHUT) else { break };
-        let name = &after[..shut];
-        push(&mut parts, &rest[..open], false);
-        let own = names
-            .iter()
-            .find(|(n, _)| n == name)
-            .map(|(_, t)| t.as_str());
-        push(&mut parts, own.unwrap_or_default(), true);
-        rest = &after[shut + SHUT.len_utf8()..];
-    }
-    push(&mut parts, rest, false);
-    let text = parts.iter().map(|p| p.text.as_str()).collect();
-    Said { text, parts }
-}
-
-/// Adds `text` as a part, unless it is empty.
-fn push(parts: &mut Vec<SaidPart>, text: &str, own: bool) {
-    if !text.is_empty() {
-        parts.push(SaidPart {
-            text: text.to_owned(),
-            own,
-        });
-    }
 }

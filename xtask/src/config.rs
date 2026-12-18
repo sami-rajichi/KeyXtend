@@ -264,8 +264,6 @@ pub(crate) enum ConfigError {
     NotType(&'static str, &'static str),
     /// A list holds an empty or blank entry.
     BlankEntry(&'static str),
-    /// The first value must stay off while the second is set.
-    Excludes(&'static str, &'static str),
 }
 
 impl fmt::Display for ConfigError {
@@ -283,7 +281,6 @@ impl fmt::Display for ConfigError {
             Self::NotListed(name, list) => write!(f, "{name} must name only entries of {list}"),
             Self::NotType(name, ext) => write!(f, "{name} must hold only .{ext} files"),
             Self::BlankEntry(name) => write!(f, "{name} must hold no blank entry"),
-            Self::Excludes(name, other) => write!(f, "{name} must be off when {other} is set"),
         }
     }
 }

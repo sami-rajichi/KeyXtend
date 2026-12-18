@@ -39,7 +39,7 @@ Item {
         }
     }
     // A question asks in the buttons' size and weight, as an alert readers hear at once.
-    Label {
+    VoiceSaid {
         id: line
         visible: foot.lined
         anchors.left: parent.left
@@ -47,16 +47,14 @@ Item {
         anchors.right: ends.left
         anchors.rightMargin: foot.gap
         anchors.verticalCenter: parent.verticalCenter
-        text: foot.view.line || ""
-        wrapMode: Text.Wrap
-        horizontalAlignment: foot.host.ar ? Text.AlignRight : Text.AlignLeft
-        font.family: foot.host.res.fam.ui
-        font.pixelSize: (foot.host.asking ? foot.cl.button_px[3] : foot.pn.hint_px[0]) * foot.s * foot.scale
-        font.weight: foot.host.asking ? foot.cl.button_weight : Font.Normal
-        color: foot.host.asking ? foot.lk.palette.pop_ink : foot.lk.palette.pop_muted
+        host: foot.host
+        parts: foot.view.parts || [{ text: foot.view.line || "", own: false }]
+        px: (foot.host.asking ? foot.cl.button_px[3] : foot.pn.hint_px[0]) * foot.s * foot.scale
+        weight: foot.host.asking ? foot.cl.button_weight : Font.Normal
+        ink: foot.host.asking ? foot.lk.palette.pop_ink : foot.lk.palette.pop_muted
         Accessible.ignored: !foot.lined
         Accessible.role: foot.host.asking ? Accessible.AlertMessage : Accessible.StaticText
-        Accessible.name: text
+        Accessible.name: foot.view.line || ""
     }
     Row {
         id: ends

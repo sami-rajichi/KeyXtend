@@ -150,11 +150,11 @@ fn the_voice_module_watches_the_session_while_it_runs_and_quit_lets_it_go() {
     boot.start().unwrap();
     assert_eq!(boot.kernel.state(kx_mod_voice::ID), Some(Active));
     assert!(
-        rig.session.watching(),
+        rig.session.wait_watching(WAIT),
         "a lock or a sleep stops a dictation"
     );
     boot.kernel.stop_all();
-    assert!(!rig.session.watching());
+    assert!(rig.session.wait_let_go(WAIT));
 }
 
 #[test]

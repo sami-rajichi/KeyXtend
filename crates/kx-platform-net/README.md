@@ -2,7 +2,7 @@
 
 Worker-only HTTPS requests (ADR-0004, ADR-0043 decision 8, ADR-0047). The worker's `fetch` job uses it to download a model file, and its `speech-net` job to send a piece of sound to a cloud service; the uiAccess `keyxtend` app must never depend on it (ARCHITECTURE.md invariant 4).
 
-The crate builds on every system. The rules (addresses, redirects, ranges, headers, the fault maps) and the scripted fake are pure and tested everywhere; only `WinHttp` calls Windows.
+The crate builds on every system. The rules (addresses, redirects, ranges, headers, the fault maps) and the scripted fake are pure and tested everywhere; only `WinHttp` calls Windows, and only `TlsHttp` speaks TLS itself (ADR-0102).
 
 ## What it provides
 
@@ -17,6 +17,7 @@ The crate builds on every system. The rules (addresses, redirects, ranges, heade
 | `NetError` | Why a request failed, in fixed words; `From<NetError>` gives `kx_ipc::FetchFault` for a download and `kx_ipc::NetFault` for a cloud call. |
 | `wait_ms`, `AGENT`, `MAX_HOPS` | The stall time in ms, held within `kx_ipc::STALL_S` (WinHTTP reads 0 as no limit), the user agent (the product name only) and the redirect limit, each named once. |
 | `WinHttp` (Windows) | The adapter, moved from the spike's `http.rs`: one WinHTTP session per request with the system's proxy, TLS 1.2 or 1.3 from Windows, automatic redirects off, no cookies, and every wait (name, connection, send, head, each read) capped at `wait_ms(stall_s)`. A POST checks its head again, writes its body through `upload`, and keeps its header lines in a wiped buffer sized once. Its error codes map to `NetError` through one table (`win/codes.rs`). |
+| `TlsHttp` (Linux and macOS) | The adapter of ADR-0102: one connection per request, TLS 1.2 or 1.3 by rustls on AWS-LC, the certificate checked against the system's trusted list before a byte of the request goes, redirects handed back, no cookies and no proxy, and every wait (name, connection, handshake, send, head, each read) capped at `wait_ms(stall_s)`. Its HTTP/1.1 part (`wire`) works over any stream and is tested on every system. |
 | `fake::FakeHttp` (feature `fake`, and the crate's tests) | A scripted server: each request takes the next act and is kept in order, a call with its fields and the body chunks it wrote (`called`, `on_chunk`). A body step can give bytes, fail, or stay quiet for some ms; a quiet at or past `wait_ms` reads as a stall, so no test sleeps. |
 
 ## Faults
@@ -34,4 +35,4 @@ The crate builds on every system. The rules (addresses, redirects, ranges, heade
 
 ## Dependencies
 
-`kx-ipc` (the fetch limits, the host rule, `FetchFault` and `NetFault`), `thiserror`, `zeroize` (a call's header lines), and on Windows the workspace's `windows` crate with `Win32_Foundation` and `Win32_Networking_WinHttp`. No TLS or HTTP crate: WinHTTP does both.
+`kx-ipc` (the fetch limits, the host rule, `FetchFault` and `NetFault`), `thiserror`, `zeroize` (a call's header lines), and on Windows the workspace's `windows` crate with `Win32_Foundation` and `Win32_Networking_WinHttp`. On Linux and macOS: `rustls`, `rustls-platform-verifier` and `httparse`; Windows takes no TLS or HTTP crate, as WinHTTP does both.

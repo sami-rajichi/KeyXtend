@@ -1,5 +1,5 @@
-//! A system's table stays plain and complete for its format, a mirrored layout never ships what sits beside a program
-//! at the stage's root, and Qt's files land where the table lays them out.
+//! A system's table stays plain and complete for its format, a speaking worker has an engine of that format, and Qt's
+//! files land where the table lays them out.
 
 use super::*;
 use crate::devtools::stage::StageError;
@@ -89,14 +89,42 @@ fn a_network_importer_is_a_listed_library_or_plugin_by_file_name() {
 }
 
 #[test]
-fn a_mirrored_layout_is_relative_and_ships_no_engine() {
+fn a_mirrored_layout_is_relative() {
     let bad = |o: &mut OsStage| o.layout.as_mut().unwrap().lib = "../lib".to_string();
     assert_eq!(invalid(bad), Err(ConfigError::NotRelative("layout")));
-    let worker = ConfigError::Excludes("worker", "layout");
-    assert_eq!(invalid(|o| o.worker = WorkerPart::Engine), Err(worker));
     assert_eq!(invalid(|o| o.worker = WorkerPart::Plain), Ok(()));
     assert_eq!(invalid(|o| o.words = true), Ok(()));
-    assert_eq!(worker.to_string(), "worker must be off when layout is set");
+}
+
+#[test]
+fn a_speaking_worker_ships_an_engine_of_its_tables_format_with_the_layout() {
+    assert_eq!(invalid(|o| o.worker = WorkerPart::Engine), Ok(()));
+    let none = |o: &mut OsStage| {
+        o.worker = WorkerPart::Engine;
+        o.engine = None;
+    };
+    assert_eq!(invalid(none), Err(ConfigError::EmptyValue("engine")));
+    let quiet = |o: &mut OsStage| o.engine = None;
+    assert_eq!(invalid(quiet), Ok(()), "a quiet worker needs none");
+    let dll = |o: &mut OsStage| {
+        o.engine
+            .as_mut()
+            .unwrap()
+            .loaded
+            .push("ggml.dll".to_string());
+    };
+    let not_so = Err(ConfigError::NotType("loaded", Format::Elf.ext()));
+    assert_eq!(invalid(dll), not_so, "checked even while unused");
+}
+
+#[test]
+fn the_engine_speaks_only_while_the_worker_ships_with_it() {
+    let mut os = linux_config().linux;
+    assert_eq!(os.speaking(), None, "a worker that does not ship");
+    os.worker = WorkerPart::Plain;
+    assert_eq!(os.speaking(), None, "a plain worker");
+    os.worker = WorkerPart::Engine;
+    assert_eq!(os.speaking(), os.engine.as_ref());
 }
 
 #[test]

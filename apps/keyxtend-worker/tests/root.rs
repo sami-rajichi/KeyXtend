@@ -90,8 +90,11 @@ fn the_stage_builds_this_worker_with_its_own_features_and_never_its_gate() {
     let features = own["features"].as_table().unwrap();
     let gate = stage["worker_gate"]["feature"].as_str().unwrap();
     assert!(features.contains_key(gate), "{gate} is a feature");
-    let staged = stage["worker_features"].as_array().unwrap();
-    for feature in staged.iter().map(|f| f.as_str().unwrap()) {
+    let engines = ["windows", "linux"].map(|os| &stage[os]["engine"]);
+    let staged = engines
+        .iter()
+        .flat_map(|e| e["features"].as_array().unwrap());
+    for feature in staged.map(|f| f.as_str().unwrap()) {
         assert!(features.contains_key(feature), "{feature} is a feature");
         assert!(
             !turns_on(features, feature, gate),

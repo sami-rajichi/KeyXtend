@@ -1,12 +1,17 @@
-//! Embeds the worker's Windows manifest: it runs as the user who starts it, with no elevation and never with uiAccess,
-//! which the stage check refuses (ADR-0004). It also delay-loads the Media Foundation libraries the recorder's table
-//! names, so a system without them still starts every other job (edge 14); `tests/imports.rs` checks the program.
+//! Embeds the worker's Windows manifest, with no elevation and no uiAccess (ADR-0004), and delay-loads the recorder's
+//! Media Foundation libraries, so a system without them starts every other job (edge 14). On Linux it puts the speech
+//! engine's libraries beside the worker, which looks for them there (ADR-0101).
 
 use std::env;
 use std::error::Error;
+use std::path::Path;
 
 use embed_manifest::manifest::ExecutionLevel;
 use embed_manifest::{embed_manifest, new_manifest};
+
+/// The engine's Linux copy, checked by `tests/build_engine.rs`.
+#[path = "build/engine.rs"]
+mod engine;
 
 /// The recorder's own table reader, so its checks and names hold here too; the build uses only its libraries. Its
 /// crate formats it, so rustfmt skips it here.
@@ -22,6 +27,11 @@ const DELAY: &str = "/DELAYLOAD:";
 const HELPER: &str = "delayimp.lib";
 /// The only toolchain whose linker takes those.
 const MSVC: &str = "msvc";
+/// The target system whose worker gets the engine's libraries beside it, and the variable its engine feature sets.
+const LINUX: &str = "linux";
+const ENGINE_VAR: &str = "CARGO_FEATURE_ENGINE";
+/// The linker switch that sets a program's RUNPATH.
+const RPATH_ARG: &str = "-Wl,-rpath,";
 
 #[allow(
     clippy::print_stdout,
@@ -42,7 +52,34 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         println!("cargo::rustc-link-arg-bins={HELPER}");
     }
+    let linux = env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == LINUX);
+    if linux && env::var_os(ENGINE_VAR).is_some() {
+        place_engine()?;
+    }
     // The table's files are compiled into this script, so a change to them rebuilds and reruns it.
     println!("cargo::rerun-if-changed=build.rs");
+    Ok(())
+}
+
+/// Copies the engine's libraries and processor variants beside the worker, failing on a folder that holds none, and
+/// links the worker to look in its own folder.
+#[allow(
+    clippy::print_stdout,
+    reason = "Cargo reads build-script directives from stdout."
+)]
+fn place_engine() -> Result<(), Box<dyn Error>> {
+    let out = env::var_os("OUT_DIR").ok_or("cargo sets OUT_DIR")?;
+    let profile = engine::profile(Path::new(&out)).ok_or("no profile folder above OUT_DIR")?;
+    for var in engine::DIRS {
+        println!("cargo::rerun-if-env-changed={var}");
+        let from = env::var_os(var).ok_or_else(|| format!("{var} is not set"))?;
+        if engine::copy(Path::new(&from), &profile)? == 0 {
+            return Err(format!("{var} holds no library").into());
+        }
+    }
+    println!(
+        "cargo::rustc-link-arg-bins={RPATH_ARG}{}",
+        engine::OWN_FOLDER
+    );
     Ok(())
 }

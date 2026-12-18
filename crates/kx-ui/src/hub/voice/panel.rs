@@ -16,7 +16,7 @@ use crate::i18n::keys::{
     VOICE_NEVER, VOICE_NO, VOICE_NO_MODEL, VOICE_OFF, VOICE_TEXTS, VOICE_TITLE, VOICE_YES,
     WINDOW_VOICE_PANEL, voice_tab_id,
 };
-use crate::i18n::{Said, SetText};
+use crate::i18n::{Said, SaidPart, SetText};
 use kx_module_api::ports::{
     DeviceLabel, DeviceName, PanelButton, VoiceHome, VoicePanel, VoiceSheet, VoiceTab,
 };
@@ -41,6 +41,9 @@ pub(super) struct Panel {
     note: Option<Hint>,
     extra: Option<Button>,
     line: Option<String>,
+    // The line in parts, when one keeps its own order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    parts: Vec<SaidPart>,
     foot: Vec<Button>,
     pages: Pages,
     ticked: u16,
@@ -141,6 +144,8 @@ pub(super) struct Page {
     pub(super) top: Option<Top>,
     pub(super) extra: Option<Button>,
     pub(super) line: Option<String>,
+    /// The line in parts, when one keeps its own order.
+    pub(super) parts: Vec<SaidPart>,
     pub(super) foot: Vec<Button>,
     pub(super) sheet: Sheet,
 }
@@ -155,6 +160,7 @@ impl Page {
             top: None,
             extra: None,
             line: None,
+            parts: Vec::new(),
             foot: Vec::new(),
             sheet,
         }
@@ -244,6 +250,7 @@ pub(super) fn of(panel: &VoicePanel, t: &I18n, reads: &[SetText]) -> Panel {
         note: panel.note.as_ref().map(|h| Hint::of(t, h)),
         extra: page.extra,
         line: page.line,
+        parts: page.parts,
         foot: page.foot,
         pages: Pages {
             at: panel.pages.at,

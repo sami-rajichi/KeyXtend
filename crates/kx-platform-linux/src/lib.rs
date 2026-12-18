@@ -5,6 +5,7 @@
 #![deny(unsafe_code)]
 
 mod a11y;
+pub mod away;
 mod bus;
 pub mod clip;
 pub mod dirs;
@@ -38,6 +39,7 @@ pub mod snip;
 mod testbus;
 pub mod tray;
 mod uri;
+pub mod voice;
 pub mod wayland;
 pub mod x11;
 

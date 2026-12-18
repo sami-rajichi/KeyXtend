@@ -55,6 +55,15 @@ impl Table {
     }
 }
 
+/// The home folder and the local disks mounted by hand among `drives`, where large files such as models may go; never a
+/// stick, a share or the root.
+pub(crate) fn local(drives: Vec<Drive>) -> Vec<Drive> {
+    let root = SHIPPED.as_ref().map(|t| t.root.as_path());
+    let keep =
+        |d: &Drive| !d.remote && d.kind != PlaceKind::Removable && Some(d.root.as_path()) != root;
+    drives.into_iter().filter(keep).collect()
+}
+
 /// The disk mounted as `mount`; none for a name that is no text, which no list could show.
 fn disk(mount: &Mount, kind: PlaceKind) -> Option<Drive> {
     let point = std::str::from_utf8(&mount.point).ok()?;

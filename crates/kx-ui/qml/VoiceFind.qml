@@ -46,7 +46,7 @@ Column {
     readonly property real pagerW: (2 * lk.shape.clip.button_px[0] + 2 * pn.pager_gap_px) * s + countW
     // The page count's width: the theme's, or the widest count the chips can page to, as its label draws it (P15).
     readonly property real countW: Math.max(pn.page_px[0] * s, host.ui
-        ? Math.ceil(countM.advanceWidth(host.ui.pageText(seek.chips.length, seek.chips.length))) : 0)
+        ? Math.ceil(countM.advanceWidth(host.res.pageOf(seek.chips.length, seek.chips.length))) : 0)
     // The chip page a turn showed, or -1 for the one holding the chosen chip.
     property int turned: -1
     readonly property int held: Math.max(0, pages.findIndex(p => p.indexOf(seek.chip) >= 0))
@@ -146,7 +146,7 @@ Column {
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 width: find.countW
-                text: pager.visible && find.host.ui ? find.host.ui.pageText(find.at + 1, find.pages.length) : ""
+                text: pager.visible && find.host.ui ? find.host.res.pageOf(find.at + 1, find.pages.length) : ""
                 horizontalAlignment: Text.AlignHCenter
                 font.family: find.host.res.fam.ui
                 font.pixelSize: find.pn.count_px * find.s

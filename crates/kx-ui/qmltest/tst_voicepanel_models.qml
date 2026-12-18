@@ -82,6 +82,59 @@ Item {
             box.visible = false;
         }
 
+        // A path keeps its own order beside Arabic words, its words around it in the language's order; a long one cuts in
+        // the middle on its one line, and the question puts one that does not fit under its words.
+        function test_the_folder_s_path_reads_apart_data() {
+            const all = [];
+            for (const l of langs_data())
+                for (const [name, path] of [["short", "/home/user/KeyXtend/models"], ["long", "/home/user" + "/KeyXtend models".repeat(8)]])
+                    all.push({ tag: l.t + " " + name, t: l.t, path: path, long: name === "long" });
+            return all;
+        }
+        // The text items under `item` drawing `parts`, with their places in the panel.
+        function drawn(box, parts) {
+            return parts.map(p => {
+                const hit = Kit.only(Kit.texts(box.contentItem, p.text));
+                verify(hit, "drawn alone: " + p.text);
+                const [a, b] = [hit.mapToItem(box.contentItem, 0, 0), hit.mapToItem(box.contentItem, hit.width, hit.height)];
+                return { item: hit, left: a.x, right: b.x, top: a.y, bottom: b.y };
+            });
+        }
+        // View `name` in language `t` with the folder's path at `path`.
+        function withPath(name, t, path) {
+            const v = Kit.view(t, name);
+            const line = v.panel.parts || v.panel.sheet.room.parts;
+            line.find(p => p.own).text = path;
+            return { box: show(v, t), parts: line };
+        }
+        function test_the_folder_s_path_reads_apart(d) {
+            const { box, parts } = withPath("models", d.t, d.path);
+            const at = drawn(box, parts);
+            compare(at.length, 3);
+            const [first, , last] = d.t === "ar" ? [at[2], at[1], at[0]] : at;
+            verify(first.right <= at[1].left + 1 && at[1].right <= last.left + 1, "the path between its words");
+            verify(at[1].left - first.right < 1 && last.left - at[1].right < 1, "with no hole beside it");
+            verify(at.every(p => p.top === at[0].top), "on one line");
+            compare(at[1].item.truncated, d.long, "only a long path is cut");
+            verify(at.every((p, i) => i === 1 || !p.item.truncated), "the words are never cut");
+            verify(last.right <= one(box, "voice.change").mapToItem(box.contentItem, 0, 0).x, "clear of Change");
+            box.visible = false;
+        }
+        function test_the_question_s_path_reads_apart_data() {
+            return test_the_folder_s_path_reads_apart_data();
+        }
+        function test_the_question_s_path_reads_apart(d) {
+            const { box, parts } = withPath("modelsOffer", d.t, d.path);
+            const [ask, path] = drawn(box, parts);
+            verify(!path.item.truncated, "the whole path shows");
+            if (path.top === ask.top)
+                verify(d.t === "ar" ? path.right <= ask.left + 1 : path.left >= ask.right - 1, "after its words");
+            else
+                fuzzyCompare(path.top, ask.bottom, 0.01, "or under them");
+            verify(path.right <= one(box, "voice.yes").mapToItem(box.contentItem, 0, 0).x, "clear of Yes");
+            box.visible = false;
+        }
+
         function test_the_first_download_asks_for_the_folder() {
             const box = make("modelsOffer");
             const ask = Kit.only(Board.all(box.contentItem, o => o.visible && o.Accessible.role === Accessible.AlertMessage));

@@ -19,7 +19,7 @@ pub(crate) use self::check::refuse_gate_exe;
 pub(crate) use self::config::StageConfig;
 pub(crate) use self::error::StageError;
 #[cfg(test)]
-pub(crate) use self::os::Host;
+pub(crate) use self::os::{Host, WorkerPart};
 #[cfg(test)]
 pub(crate) use self::pe::bare_image;
 
@@ -70,9 +70,10 @@ pub(crate) fn plan(
 pub(crate) fn planned(config: &StageConfig) -> Result<Vec<PathBuf>, DevError> {
     let (unread, none) = (QtDirs::default(), Path::new(""));
     let mut files = plan(config, &unread, none)?;
-    if config.os()?.worker.speaks() {
-        files.extend(engine::plan(&config.engine, none));
-        files.extend(voice::plan(&config.voice, none));
+    let os = config.os()?;
+    if let Some(engine) = os.speaking() {
+        files.extend(engine::plan(engine, none, &os.bin()));
+        files.extend(voice::plan(&config.voice, none, &os.bin()));
     }
     Ok(files.into_iter().map(|c| c.to).collect())
 }
@@ -135,9 +136,10 @@ pub(crate) fn verify(
     if os.worker.ships() {
         worker::check(&folder.join(os.bin()), config, &setup.config)?;
     }
-    if os.worker.speaks() {
-        engine::check(folder, &config.engine)?;
-        voice::check(folder, &config.voice)?;
+    if let Some(engine) = os.speaking() {
+        let bin = folder.join(os.bin());
+        engine::check(&bin, engine)?;
+        voice::check(&bin, &config.voice)?;
     }
     paths::fits(summary.size.bytes, setup.config.install_max_mb)?;
     if os.words {
@@ -202,11 +204,11 @@ pub(crate) fn run() -> Result<(), DevError> {
     let release = workspace::target_dir(&json)?.join(RELEASE_DIR);
     let mut files = plan(&config, &qt, &release)?;
     if os.worker.ships() {
-        build(&config.worker, &worker::build_args(&config, os.worker))?;
+        build(&config.worker, &worker::build_args(os))?;
     }
-    if os.worker.speaks() {
-        files.extend(engine::plan(&config.engine, &release));
-        files.extend(voice::plan(&config.voice, &setup.root));
+    if let Some(engine) = os.speaking() {
+        files.extend(engine::plan(engine, &release, &os.bin()));
+        files.extend(voice::plan(&config.voice, &setup.root, &os.bin()));
     }
     files.extend(words);
     let stage = setup.path(&config.out_dir).join(&config.app);

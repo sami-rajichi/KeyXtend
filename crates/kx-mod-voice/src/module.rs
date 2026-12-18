@@ -9,9 +9,9 @@ use std::thread::{self, JoinHandle};
 use kx_module_api::ports::{
     CalendarKey, ClipTaken, ClipboardWriterKey, CloudSpeechKey, FieldRun, FieldWatchKey,
     FolderRevealKey, LayoutChanged, ModelFilesKey, PointerPressed, PressAsker, PressesAsk,
-    PressesWanted, SessionRun, SessionWatchKey, SpeechKey, TextDone, TextPasted, Typed, VoiceAct,
-    VoiceAsk, VoiceBar, VoiceClose, VoiceKey, VoiceLine, VoiceLineKey, VoiceLit, VoiceOpen,
-    VoicePage, VoiceShelfKey, VoiceView, WebLinkKey,
+    PressesWanted, SessionWatchKey, SpeechKey, TextDone, TextPasted, Typed, VoiceAct, VoiceAsk,
+    VoiceBar, VoiceClose, VoiceKey, VoiceLine, VoiceLineKey, VoiceLit, VoiceOpen, VoicePage,
+    VoiceShelfKey, VoiceView, WebLinkKey,
 };
 use kx_module_api::{
     Bus, Event, EventError, Manifest, Module, ModuleCx, ModuleError, Notice, NoticeArg, args, keys,
@@ -152,7 +152,7 @@ fn keep(kept: &mut toml::Table, key: &str, value: Option<toml::Value>) {
     }
 }
 
-/// The actor's ports: every service through the manifest's gates, the watches telling the inbox, and the typer.
+/// The actor's ports: every service through the manifest's gates, the box's watch telling the inbox, and the typer.
 fn ports(
     cx: &mut ModuleCx<'_>,
     settings: &VoiceSettings,
@@ -173,7 +173,7 @@ fn ports(
     let link = link.inspect_err(|error| tracing::warn!(%error, "links cannot be opened"));
     let link = link.ok();
     let field = field_watch(cx, settings, tx)?;
-    let session = session_watch(cx, tx)?;
+    let session = cx.service::<SessionWatchKey>()?;
     let typist = typer(cx.bus()).ok_or(ModuleError::Start(NO_TYPER))?;
     Ok(Ports {
         bus: cx.bus(),
@@ -207,19 +207,6 @@ fn field_watch(
     let tell = Box::new(move |change| drop(tx.send(Msg::Field(change))));
     let run = watch.watch(settings.field_config(), tell);
     let run = run.inspect_err(|error| tracing::warn!(%error, "the focused box cannot be watched"));
-    Ok(run.ok())
-}
-
-/// The session's watch, whose tell only posts its note; `None`, logged by kind, when it is refused.
-fn session_watch(
-    cx: &ModuleCx<'_>,
-    tx: &Sender<Msg>,
-) -> Result<Option<Box<dyn SessionRun>>, ModuleError> {
-    let watch = cx.service::<SessionWatchKey>()?;
-    let tx = tx.clone();
-    let tell = Box::new(move |note| drop(tx.send(Msg::Session(note))));
-    let run = watch.watch(tell);
-    let run = run.inspect_err(|error| tracing::warn!(%error, "the session cannot be watched"));
     Ok(run.ok())
 }
 

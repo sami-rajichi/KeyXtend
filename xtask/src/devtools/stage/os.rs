@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use super::config::each;
+use super::engine::Engine;
 use super::qt::QtDirs;
 use super::walk::Links;
 use super::{Copy, check, elf, pe};
@@ -166,20 +167,24 @@ pub(crate) struct OsStage {
     pub system: Vec<String>,
     /// What of the worker ships beside the program.
     pub worker: WorkerPart,
+    /// The speech engine's parts and build, which ship when `worker` speaks (ADR-0101).
+    #[serde(default)]
+    pub engine: Option<Engine>,
     /// The word packs ship beside the program.
     pub words: bool,
 }
 
 impl OsStage {
     /// Rejects empty or unplain lists, a library of another format, network names off the lists, a format's missing
-    /// system rule, and a layout with parts that sit beside a program at the stage's root.
+    /// system rule, a layout off the stage, and a speaking worker without a valid engine.
     pub(crate) fn validate(&self) -> Result<(), ConfigError> {
         let named = [("libs_from", &self.libs_from)];
         first_failing(&named, |v| !v.trim().is_empty(), ConfigError::EmptyValue)?;
         self.check_lists()?;
         self.check_network()?;
         self.check_system()?;
-        self.check_layout()
+        self.check_layout()?;
+        self.check_engine()
     }
 
     /// Every list must hold plain names or relative paths, and libraries and plugins must be of the table's format.
@@ -244,18 +249,27 @@ impl OsStage {
         }
     }
 
-    /// The layout's folders must be relative, and the speech engine, which sits beside a program at the stage's root,
-    /// never ships with one.
+    /// The layout's folders must be relative.
     fn check_layout(&self) -> Result<(), ConfigError> {
         let Some(layout) = &self.layout else {
             return Ok(());
         };
         let dirs = [&layout.bin, &layout.lib, &layout.plugins].map(|d| ("layout", d));
-        first_failing(&dirs, paths::is_relative_plain, ConfigError::NotRelative)?;
-        if self.worker.speaks() {
-            return Err(ConfigError::Excludes("worker", "layout"));
+        first_failing(&dirs, paths::is_relative_plain, ConfigError::NotRelative)
+    }
+
+    /// A worker that speaks needs an engine of this table's format; a quiet one may keep one unused.
+    fn check_engine(&self) -> Result<(), ConfigError> {
+        match &self.engine {
+            Some(engine) => engine.validate(self.format),
+            None if self.worker.speaks() => Err(ConfigError::EmptyValue("engine")),
+            None => Ok(()),
         }
-        Ok(())
+    }
+
+    /// The engine's parts and build, when the worker ships with them.
+    pub(crate) fn speaking(&self) -> Option<&Engine> {
+        self.engine.as_ref().filter(|_| self.worker.speaks())
     }
 
     /// The programs' folder in the stage.

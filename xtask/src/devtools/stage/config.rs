@@ -33,12 +33,8 @@ pub(crate) struct StageConfig {
     pub banned: Vec<String>,
     /// The gate-only build's flag; the check refuses a program that holds its text.
     pub gate_flag: String,
-    /// The worker's features in the stage build, which never hold the gate's.
-    pub worker_features: Vec<String>,
     /// The worker's gate-only feature; the check refuses a program holding the sound flag only it takes.
     pub worker_gate: Gate,
-    /// The speech engine's parts, staged beside the worker (ADR-0044).
-    pub engine: Engine,
     /// The voice files, staged in the platform's folder beside the worker (ADR-0044).
     pub voice: Voice,
     /// Windows' files and loader rules.
@@ -89,24 +85,18 @@ impl StageConfig {
         self.windows.validate()?;
         self.linux.validate()?;
         self.check_worker()?;
-        self.engine.validate()?;
         self.voice.validate()
     }
 
-    /// The worker's features must be named and never hold the gate's, which must be named.
+    /// The gate's feature must be named, and no system's engine may build the worker with it.
     fn check_worker(&self) -> Result<(), ConfigError> {
         const GATE: &str = "worker_gate";
         let gate = [(GATE, &self.worker_gate.feature)];
         first_failing(&gate, |v| !v.trim().is_empty(), ConfigError::EmptyValue)?;
-        let named = |v: &str| !v.trim().is_empty();
-        each(
-            "worker_features",
-            &self.worker_features,
-            named,
-            ConfigError::BlankEntry,
-        )?;
-        if self.worker_features.contains(&self.worker_gate.feature) {
-            return Err(ConfigError::Same("worker_features", GATE));
+        let engines = [&self.windows, &self.linux].map(|os| os.engine.as_ref());
+        let gated = |e: &Engine| e.features.contains(&self.worker_gate.feature);
+        if engines.into_iter().flatten().any(gated) {
+            return Err(ConfigError::Same("features", GATE));
         }
         Ok(())
     }

@@ -199,6 +199,12 @@ fn the_page_names_the_best_model_the_folder_and_its_buttons() {
         room["text"],
         "Models folder: D:\\KeyXtend\\models · 212 GB free"
     );
+    let parts = json!([
+        {"text": "Models folder: ", "own": false},
+        {"text": "D:\\KeyXtend\\models", "own": true},
+        {"text": " · 212 GB free", "own": false},
+    ]);
+    assert_eq!(room["parts"], parts, "the path is drawn apart");
     let change = button("button", "change", "Change", true, "plain");
     assert_eq!(
         buttons(&room["buttons"]),
@@ -210,7 +216,7 @@ fn the_page_names_the_best_model_the_folder_and_its_buttons() {
         button("button", "use", "Use for this language", true, "primary"),
     ];
     assert_eq!(buttons(&p["foot"]), foot);
-    assert_eq!(p["line"], Value::Null);
+    assert_eq!((&p["line"], &p["parts"]), (&Value::Null, &Value::Null));
     assert_eq!(p["sheet"]["slow"], Value::Null, "the default fits");
 }
 
@@ -256,8 +262,13 @@ fn the_first_download_asks_where_the_models_go() {
     let p = panel_json(&rig, &heard, panel(VoiceSheet::Models(asking)));
     assert_eq!(
         p["line"],
-        "Keep models in D:\\KeyXtend\\models? 212 GB free."
+        "Keep models here? 212 GB free. D:\\KeyXtend\\models"
     );
+    let parts = json!([
+        {"text": "Keep models here? 212 GB free. ", "own": false},
+        {"text": "D:\\KeyXtend\\models", "own": true},
+    ]);
+    assert_eq!(p["parts"], parts, "the path is drawn apart");
     let yes = json!({"kind": "confirm", "id": "", "arg": 1, "label": "Yes", "on": true, "tone": "primary"});
     assert_eq!(p["foot"][0], yes);
     assert_eq!(p["foot"][1]["arg"], 0);

@@ -1,9 +1,10 @@
 //! The Linux stage: an ELF file finds Qt's libraries through its own RUNPATH, else its RPATH, and any other library
 //! through the system table, by exact name; a search folder outside its own in the stage is refused, the network rule
-//! takes QML plugins by name, and neither the worker nor the packs ship.
+//! takes QML plugins by name, neither the worker nor the packs ship by default, and a speaking worker finds its engine
+//! beside it in `bin`.
 
 use super::*;
-use crate::test_support::linux_config;
+use crate::test_support::{linux_config, linux_speaking};
 use kx_module_api::ports::PACK_DIR;
 
 /// The program's place in the Linux test stage.
@@ -235,4 +236,41 @@ fn the_program_sits_in_bin_and_neither_the_worker_nor_the_packs_ship() {
     let moved = Elfs::new(&[]);
     std::fs::remove_file(paths::join_rel(moved.dir.path().to_path_buf(), &program())).unwrap();
     assert!(matches!(refusal(moved.check()), Some(StageError::NoExe(_))));
+}
+
+#[test]
+fn a_speaking_worker_finds_its_engine_beside_it_and_each_part_is_walked() {
+    let config = linux_speaking();
+    let worker = format!("bin/{}", config.worker_program());
+    let engine = |worker_runpath: &str, floor_needs: &'static str| {
+        Elfs::new(&[
+            (
+                worker.as_str(),
+                asks(&["libtranscribe.so.0.6", "libc.so.6"], worker_runpath, ""),
+            ),
+            (
+                "bin/libtranscribe.so.0.6",
+                asks(&["libggml.so.1", "libstdc++.so.6"], "$ORIGIN", ""),
+            ),
+            ("bin/libggml.so.1", asks(&["libc.so.6"], "$ORIGIN", "")),
+            (
+                "bin/libggml-cpu-x64.so",
+                asks(&[floor_needs], "$ORIGIN", ""),
+            ),
+        ])
+    };
+    assert!(
+        engine("$ORIGIN", "libggml.so.1")
+            .check_with(&config)
+            .is_ok()
+    );
+    let lost = engine("", "libggml.so.1").check_with(&config);
+    let (by, lib) = (shown(&worker), "libtranscribe.so.0.6".to_string());
+    assert_eq!(refusal(lost), Some(StageError::Unresolved { by, lib }));
+    let floor = engine("$ORIGIN", "libggml-base.so.1").check_with(&config);
+    let (by, lib) = (
+        shown("bin/libggml-cpu-x64.so"),
+        "libggml-base.so.1".to_string(),
+    );
+    assert_eq!(refusal(floor), Some(StageError::Unresolved { by, lib }));
 }

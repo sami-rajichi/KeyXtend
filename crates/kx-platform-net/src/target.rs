@@ -7,7 +7,7 @@ use std::borrow::Cow;
 use std::fmt;
 
 /// HTTPS's own port, used when an address names none.
-const PORT: u16 = 443;
+pub(crate) const PORT: u16 = 443;
 /// Ends the scheme and starts a scheme-relative address.
 const SLASHES: &str = "//";
 /// Ends a scheme.

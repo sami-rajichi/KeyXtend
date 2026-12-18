@@ -79,6 +79,16 @@ Item {
             full.visible = short.visible = false;
         }
 
+        // A language change renews the words object alone, so every number on the open panel comes from it (P15).
+        function test_a_new_language_rewords_the_page_numbers() {
+            const box = make("models");
+            const pages = box.view.pages;
+            compare(Kit.texts(box.contentItem, box.res.pageOf(pages.at + 1, pages.count)).length, 1, "in English");
+            box.res = Object.assign({}, box.res, { pageOf: (at, count) => "new " + at + "/" + count });
+            compare(Kit.texts(box.contentItem, "new " + (pages.at + 1) + "/" + pages.count).length, 1, "in the new language");
+            box.visible = false;
+        }
+
         function test_history_numbers_its_ticks_and_inserts_two_data() {
             return ["en", "fr", "ar"].map(t => ({ tag: t, t: t }));
         }

@@ -1,0 +1,26 @@
+# The away watch on Linux (P15, ADR-0042 decision 9): systemd-logind tells when this session locks or unlocks, through
+# its LockedHint, which GNOME and KDE set at their lock screen, and when the PC goes to sleep or wakes.
+
+# The longest wait for logind, in milliseconds: each bus call, and the watch's start.
+wait_ms = 2000
+
+[logind]
+bus = "org.freedesktop.login1"
+manager = "/org/freedesktop/login1"
+# logind's alias for the caller's own session, or the user's display session; its signals come from the real path.
+own = "/org/freedesktop/login1/session/auto"
+session = "org.freedesktop.login1.Session"
+# The Manager interface: GetSession(s id) answers the session's real path (o).
+manager_interface = "org.freedesktop.login1.Manager"
+get_session = "GetSession"
+# PrepareForSleep(b start): true before the PC sleeps, false once it woke.
+sleep = "PrepareForSleep"
+
+[properties]
+interface = "org.freedesktop.DBus.Properties"
+# Get(s interface, s name) answers v; PropertiesChanged(s interface, a{sv} changed, as invalidated) tells changes.
+get = "Get"
+changed = "PropertiesChanged"
+# The session's id, read through the alias, and the flag its lock screen sets.
+id = "Id"
+locked = "LockedHint"

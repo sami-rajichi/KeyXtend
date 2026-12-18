@@ -24,6 +24,7 @@ Item {
         ext: Assets.assets.ext,
         tr: k => En.texts[k] !== undefined ? En.texts[k] : k,
         tray: k => En.texts[k] !== undefined ? En.texts[k] : k,
+        pageOf: Board.pageOf(En.texts),
         bar: id => En.texts["bar." + id],
         dpad: id => En.texts["dpad." + id],
         uid: (group, id) => group + "." + id,

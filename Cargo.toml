@@ -70,6 +70,15 @@ cxx-qt-build = "=0.10.0"
 # one-copy socket, the stuck copy's end and the disk room.
 libc = "0.2.189"
 rustix = { version = "1.1.6", features = ["event", "fs", "net", "process"] }
+# A model file's fingerprint (ADR-0043) on Linux, and the worker's fetch check and form boundary: one release, no
+# default features.
+sha2 = { version = "0.11.1", default-features = false }
+# The worker's HTTPS on Linux and macOS (P15, ADR-0102): TLS 1.2 and 1.3 on AWS-LC, the system's trusted certificates,
+# and the parser of HTTP/1.1 heads. A TLS fix reaches users only with ours, so `cargo audit` watches them.
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys"] }
+httparse = { version = "1.10.1", default-features = false }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
 # Linux typing on Wayland (P15, ADR-0075): the RemoteDesktop portal's keyboard session on zbus's own async-io runtime,
 # and the pure-Rust EIS client that sends its keys. ashpd 0.14.3's `remote_desktop` reads a type from `screencast`, so it
 # does not build without it; no screen is ever cast.
@@ -136,7 +145,7 @@ banned_network = ["reqwest", "hyper", "ureq", "rustls", "native-tls", "kx-platfo
 # PNG (ADR-0034), the vault worker alone opens boxes and KeePass files (ADR-0038), and the `voice` job alone hears the
 # microphone and runs the speech engine (ADR-0042); the worker alone records the screen, encodes video and shows the
 # system's file dialogs (P12).
-banned_media = ["image", "symphonia", "hound", "lopdf", "ffmpeg-next", "gstreamer", "png", "fdeflate", "age", "keepass", "cpal", "transcribe-cpp", "transcribe-cpp-sys", "transcribe-cpp-types", "kx-platform-record"]
+banned_media = ["image", "symphonia", "hound", "lopdf", "ffmpeg-next", "gstreamer", "png", "fdeflate", "age", "keepass", "cpal", "alsa", "transcribe-cpp", "transcribe-cpp-sys", "transcribe-cpp-types", "kx-platform-record"]
 # Crate features no package may turn on (tidy D6): toml's `unbounded` lifts the nesting limit that keeps a settings file from overflowing the stack.
 banned_features = { toml = ["unbounded"] }
 # Crate features only builds, tests and tools may turn on (tidy D7): kx-theme's `files` reads the assets folder and parses
@@ -286,24 +295,11 @@ qml_dir = "qml"
 banned = ["tls", "networkinformation", "qmltooling"]
 # The flag only the app's gate-only build (`gate-input`) takes; the check refuses a program holding its text. The app's agree test pins it.
 gate_flag = "--sim-input"
-# The worker's features in the stage build: the graphics-card part (ADR-0044), whose build needs the Vulkan SDK. Never
-# the gate's feature; config validation refuses it.
-worker_features = ["card"]
 # The worker's gate-only feature. The flag only it and the app's `gate-voice` build take is kx-ipc's `SOUND_FLAG`
 # (`voice --sound <file.wav>`), written once there; the check refuses any staged or signed program holding its text.
 worker_gate = { feature = "gate" }
 # The word packs (ADR-0032) need no key here: the index, each pack it lists and the credits go from the folder that
 # xtask/words.toml names (`[text] out`, `[credits]`) into kx-module-api's `PACK_DIR`, which the check refuses incomplete.
-
-[workspace.metadata.stage.engine]
-# The speech engine's parts (ADR-0044), from the worker's release build, staged beside it. The worker imports these.
-linked = ["transcribe.dll", "ggml.dll", "ggml-base.dll"]
-# The engine loads these from the worker's own folder at run time, so the import walk starts at each.
-loaded = ["ggml-cpu-alderlake.dll", "ggml-cpu-cannonlake.dll", "ggml-cpu-cascadelake.dll", "ggml-cpu-haswell.dll", "ggml-cpu-icelake.dll", "ggml-cpu-sandybridge.dll", "ggml-cpu-skylakex.dll", "ggml-cpu-sse42.dll", "ggml-cpu-x64.dll", "ggml-vulkan.dll"]
-# The processor part every x64 machine runs; the stage must hold it.
-floor = "ggml-cpu-x64.dll"
-# The Vulkan loader comes with the graphics driver and is never staged; only the card part may import it.
-driver = { lib = "vulkan-1.dll", by = ["ggml-vulkan.dll"] }
 
 [workspace.metadata.stage.voice]
 # The voice files (ADR-0044): kx-platform's detector and check clips (`speech::{DETECTOR, CLIPS}`) go from this folder,
@@ -334,6 +330,19 @@ system_dir = "System32"
 # here; the app's agree test holds both to kx-platform-windows' `ships.toml`.
 worker = "engine"
 words = true
+
+[workspace.metadata.stage.windows.engine]
+# The worker's features beyond its defaults: the graphics-card part (ADR-0044), whose build needs the Vulkan SDK. Never
+# the gate's feature; config validation refuses it.
+features = ["card"]
+# The speech engine's parts (ADR-0044), from the worker's release build, staged beside it. The worker imports these.
+linked = ["transcribe.dll", "ggml.dll", "ggml-base.dll"]
+# The engine loads these from the worker's own folder at run time, so the import walk starts at each.
+loaded = ["ggml-cpu-alderlake.dll", "ggml-cpu-cannonlake.dll", "ggml-cpu-cascadelake.dll", "ggml-cpu-haswell.dll", "ggml-cpu-icelake.dll", "ggml-cpu-sandybridge.dll", "ggml-cpu-skylakex.dll", "ggml-cpu-sse42.dll", "ggml-cpu-x64.dll", "ggml-vulkan.dll"]
+# The processor part every x64 machine runs; the stage must hold it.
+floor = "ggml-cpu-x64.dll"
+# The Vulkan loader comes with the graphics driver and is never staged; only the card part may import it.
+driver = { lib = "vulkan-1.dll", by = ["ggml-vulkan.dll"] }
 
 [workspace.metadata.stage.linux]
 # Linux's programs and libraries are ELF files: a needed library loads from the file's own RUNPATH folders, which must
@@ -395,11 +404,23 @@ system = [
     "libxcb-util.so.1", # libxcb-util1
     "libxcb-xfixes.so.0", # libxcb-xfixes0
     "libxcb-xkb.so.1", # libxcb-xkb1
+    "libasound.so.2", # libasound2t64
 ]
-# The worker without its speech engine ("plain"), as no voice module ships here yet (kx-platform-linux's `ships.toml`,
-# ADR-0076), and the word packs; the app's agree test holds both to each system's ships table.
-worker = "plain"
+# The worker with its speech engine on the processor and the voice files ("engine", ADR-0101), and the word packs; the
+# app's agree test holds both to kx-platform-linux's `ships.toml`.
+worker = "engine"
 words = true
+
+[workspace.metadata.stage.linux.engine]
+# The worker's defaults alone: the processor parts, as no test PC can check a graphics-card part (ADR-0101).
+features = []
+# The parts the worker needs, by the names the loader asks for; the worker's build copies them beside it (ADR-0101).
+linked = ["libtranscribe.so.0.6", "libggml.so.1", "libggml-base.so.1"]
+# The processor variants the engine loads from the worker's own folder at run time, so the import walk starts at each:
+# the same nine as on Windows, as the five more a Linux build makes would fill the download budget.
+loaded = ["libggml-cpu-alderlake.so", "libggml-cpu-cannonlake.so", "libggml-cpu-cascadelake.so", "libggml-cpu-haswell.so", "libggml-cpu-icelake.so", "libggml-cpu-sandybridge.so", "libggml-cpu-skylakex.so", "libggml-cpu-sse42.so", "libggml-cpu-x64.so"]
+# The processor part every x64 machine runs; the stage must hold it.
+floor = "libggml-cpu-x64.so"
 
 [workspace.metadata.sounds]
 # The sound recipes, variant jitter and resampler that `cargo xtask sounds` reads, under the workspace root.

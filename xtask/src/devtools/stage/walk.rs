@@ -45,26 +45,29 @@ pub(super) fn walk(
     in_system: impl Fn(&str) -> bool,
 ) -> Result<(), DevError> {
     let os = config.os()?;
-    let (format, importers) = (os.format, os.importers(&config.qml_dir));
+    let (format, importers, bin) = (os.format, os.importers(&config.qml_dir), os.bin());
+    let driver = os.speaking().and_then(|e| e.driver.as_ref());
     let found = |lib: &str| {
         is_api_set(lib, &os.api_sets)
             || os.system.iter().any(|s| format.same(s, lib))
             || in_system(lib)
-            || (os.worker.speaks() && format.same(&config.engine.driver.lib, lib))
+            || driver.is_some_and(|d| format.same(&d.lib, lib))
     };
     let resolves = |lib: &str| paths::is_plain_name(lib) && found(lib);
     let guarded = |file: &Path| {
         let links = read(&stage.join(file))?;
         guard(file, &links.needed, os, &importers)?;
-        engine::guard(file, &links.needed, &config.engine.driver)?;
+        if let Some(d) = driver {
+            engine::guard(file, &links.needed, d, &bin)?;
+        }
         Ok((search(os, file, &links)?, links.needed))
     };
     let staged = by_key(files.iter().filter(|f| format.is_lib(f)), format);
     let find = |dirs: &[PathBuf], lib: &str| locate(&staged, format, dirs, lib);
     let mut reached = closure(roots(files, config, os), find, guarded, resolves)?;
-    if os.worker.speaks() {
-        let loaded = config.engine.loaded.iter();
-        reached.extend(loaded.map(|l| format.path_key(Path::new(l))));
+    if let Some(engine) = os.speaking() {
+        let loaded = engine.loaded.iter();
+        reached.extend(loaded.map(|l| format.path_key(&bin.join(l))));
     }
     let libs = by_key(files.iter().filter(|f| in_lib_dir(f, os)), format);
     match libs.iter().find(|(lib, _)| !reached.contains(*lib)) {
@@ -92,7 +95,7 @@ fn roots(files: &[PathBuf], config: &StageConfig, os: &OsStage) -> Vec<PathBuf> 
     let plugin = |f: &&PathBuf| os.format.is_lib(f) && !in_lib_dir(f, os);
     let plugins = files.iter().filter(plugin).cloned();
     let worker = os.worker.ships().then(|| config.worker_program());
-    let engine = config.engine.loaded.iter().filter(|_| os.worker.speaks());
+    let engine = os.speaking().into_iter().flat_map(|e| &e.loaded);
     let starts: BTreeSet<String> = worker
         .into_iter()
         .chain(engine.cloned())

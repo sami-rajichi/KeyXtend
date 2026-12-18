@@ -42,6 +42,8 @@ rustix = { workspace = true, features = ["pipe", "system", "time"] }
 # The window guard and the screens: monitors (RandR) and click-through (Shape) over X11; typing (XTest) and the layout
 # in front (XKB); the clipboard's changes (XFIXES) and the app behind a copy (X-Resource).
 x11rb = { workspace = true, features = ["randr", "res", "shape", "xfixes", "xkb", "xtest"] }
+# A model file's fingerprint for voice typing's models host (ADR-0043).
+sha2.workspace = true
 # KDE's clipboard on Wayland: copies seen and set through `ext-data-control-v1`, where X11 shares them only while an
 # X11 window is active (ADR-0084).
 wayland-client.workspace = true

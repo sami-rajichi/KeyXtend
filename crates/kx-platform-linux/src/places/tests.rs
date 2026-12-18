@@ -59,3 +59,13 @@ fn each_cloud_folder_has_one_base_and_plain_names_and_the_lists_are_full() {
     assert!(parents.clone().all(|p| p.starts_with('/')));
     assert!(!t.removable.is_empty() && !t.fixed.is_empty());
 }
+
+#[test]
+fn large_files_go_home_or_on_a_local_disk_mounted_by_hand_never_a_stick_a_share_or_the_root() {
+    let all = table().drives(Some(Path::new("/home/alex")), &Mounts::of(LIST));
+    let want = [
+        (PlaceKind::Folder, false, "/home/alex", "alex"),
+        (PlaceKind::Drive, false, "/mnt/data", "data"),
+    ];
+    assert_eq!(told(&local(all)), want);
+}

@@ -4,6 +4,15 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 19:47 — P15: voice typing on Linux
+The worker now hears the microphone through ALSA and writes with the same engine as on Windows, whose nine processor parts sit beside it in the package (ADR-0101); logind's lock and sleep signals stop a dictation. In the test PCs EN, FR and AR dictation types into KWrite and GNOME Text Editor about 5 s after Stop, and a lock closes the microphone in 0.5 s on GNOME and 1.1 s on KDE. A lock watch the system refuses at login is asked for again at each dictation. The package is 79 MB of its 80 MB budget.
+
+## 2026-12-18 19:47 — P15: downloads and cloud voice on Linux and macOS
+The worker's downloads and cloud calls used WinHTTP alone, so elsewhere each one failed as no connection. Linux and macOS now share one adapter on rustls with AWS-LC and the system's trusted certificates, and a small HTTP/1.1 of our own that keeps a key in one wiped block (ADR-0102). A review found that a handshake stopped partway passed as done and that a chunk line without a digit ended a cut answer as whole; both are refused now, each with its test.
+
+## 2026-12-18 19:47 — P15: a folder's path in Arabic, and page numbers in the new language
+On the Models page in Arabic, a path's slash and the free room beside it jumped places, on Windows too. The path is now drawn apart from the words, as ADR-0022 asks. A pager kept its "1 of 2" in the old language after a switch, as it asked for the text directly; its words now come with the others and are renewed with them.
+
 ## 2026-12-18 13:36 — P15: the mouse module on Linux grabs each mouse and speaks through a copy
 Linux has no low-level mouse hook, so each mouse is now grabbed through the kernel and spoken through a `uinput` copy, and the engine decides every press on X11 and Wayland alike (ADR-0100). A one-time udev rule, set through the system's own password window, opens mice and copies to the signed-in user, never keyboards; a guard gives every mouse back if the hook stalls. GTK took a press that a move followed within 50 ms for one made at the move, so what follows a press the hook makes now waits 80 ms. On the test PC, hold-to-right-click, quick clicks, Grab, drag-select, a mouse plugged in later and a clean quit worked in KDE (Wayland and X11) and GNOME (Wayland).
 

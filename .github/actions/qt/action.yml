@@ -3,11 +3,11 @@ description: Installs the Qt that the stage settings pin, with the system packag
 
 inputs:
   linux-packages:
-    description: The Linux packages the build needs beyond the runner's own; OpenGL's for Qt's `-lGL`, the EGL and fontconfig libraries QtGui loads, and xkbcommon's, which QtGui loads and kx-platform-linux links; Ubuntu Sans, which the Native theme's Linux rows in the Quick tests draw with; Xvfb with setxkbmap and the XKB data, for the live X11 tests; and Qt's X11 platform libraries with Mesa's software OpenGL, for the shared graphics device's test.
+    description: The Linux packages the build needs beyond the runner's own; OpenGL's for Qt's `-lGL`, the EGL and fontconfig libraries QtGui loads, and xkbcommon's, which QtGui loads and kx-platform-linux links; Ubuntu Sans, which the Native theme's Linux rows in the Quick tests draw with; Xvfb with setxkbmap and the XKB data, for the live X11 tests; Qt's X11 platform libraries with Mesa's software OpenGL, for the shared graphics device's test; and ALSA's headers, for the voice worker's microphone.
     default: >-
       libgl-dev libegl1 libxkbcommon-dev libfontconfig1 fonts-ubuntu xvfb x11-xkb-utils xkb-data
       libxcb-cursor0 libxcb-glx0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0
-      libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxkbcommon-x11-0 libgl1-mesa-dri
+      libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxkbcommon-x11-0 libgl1-mesa-dri libasound2-dev
 
 outputs:
   version:

@@ -93,7 +93,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             // A torn-down panel can lose its Ui object first.
-            text: foot.paged && foot.ui ? foot.ui.pageText(foot.pg.at + 1, foot.pg.count) : ""
+            text: foot.paged && foot.ui ? foot.res.pageOf(foot.pg.at + 1, foot.pg.count) : ""
             font.family: foot.res.fam.ui
             font.pixelSize: foot.pn.count_px * foot.s
             font.weight: foot.pn.count_weight

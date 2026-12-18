@@ -26,7 +26,8 @@ Item {
         dpad: id => id,
         uid: (group, id) => group + "." + id,
         space: parts => parts.join(" · "),
-        spaceView: Board.spaceViewOf(En)
+        spaceView: Board.spaceViewOf(En),
+        pageOf: Board.pageOf(En.texts)
     })
 
     Component { id: uiC; FakeUi {} }

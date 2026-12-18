@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use crate::config::{DcoConfig, HostWord, TidyConfig};
 use crate::devtools::config::DevToolsConfig;
-use crate::devtools::stage::{Host, StageConfig};
+use crate::devtools::stage::{Host, StageConfig, WorkerPart};
 
 static UNIQUE: AtomicU32 = AtomicU32::new(0);
 
@@ -171,21 +171,15 @@ pub(crate) fn stage_json() -> serde_json::Value {
         "qml_dir": "qml",
         "banned": ["tls", "networkinformation", "qmltooling"],
         "gate_flag": "--sim-input",
-        "worker_features": ["card"],
         "worker_gate": { "feature": "gate" },
-        "engine": {
-            "linked": ["transcribe.dll", "ggml.dll"],
-            "loaded": ["ggml-cpu-x64.dll", "ggml-vulkan.dll"],
-            "floor": "ggml-cpu-x64.dll",
-            "driver": { "lib": "vulkan-1.dll", "by": ["ggml-vulkan.dll"] }
-        },
         "voice": { "from": "assets/voice", "notices": ["LICENSE"] },
         "windows": windows_json(),
         "linux": linux_json()
     })
 }
 
-/// The test Windows table: PE files, all beside the program, which ships the worker and the packs.
+/// The test Windows table: PE files, all beside the program, which ships the worker with its engine's card part, and
+/// the packs.
 fn windows_json() -> serde_json::Value {
     serde_json::json!({
         "format": "pe",
@@ -197,11 +191,19 @@ fn windows_json() -> serde_json::Value {
         "api_sets": ["api-ms-", "ext-ms-"],
         "system_dir": "System32",
         "worker": "engine",
+        "engine": {
+            "features": ["card"],
+            "linked": ["transcribe.dll", "ggml.dll"],
+            "loaded": ["ggml-cpu-x64.dll", "ggml-vulkan.dll"],
+            "floor": "ggml-cpu-x64.dll",
+            "driver": { "lib": "vulkan-1.dll", "by": ["ggml-vulkan.dll"] }
+        },
         "words": true
     })
 }
 
-/// The test Linux table: ELF files in Qt's own layout, with a QML plugin that may import the network library.
+/// The test Linux table: ELF files in Qt's own layout, with a QML plugin that may import the network library, and an
+/// engine of processor parts alone that ships only once a test turns its worker on.
 fn linux_json() -> serde_json::Value {
     serde_json::json!({
         "format": "elf",
@@ -213,6 +215,11 @@ fn linux_json() -> serde_json::Value {
         "network": { "lib": "libQt6Network.so.6", "by": ["libQt6Qml.so.6", "libqtquick2plugin.so"] },
         "system": ["libc.so.6", "libstdc++.so.6"],
         "worker": "none",
+        "engine": {
+            "linked": ["libtranscribe.so.0.6", "libggml.so.1"],
+            "loaded": ["libggml-cpu-x64.so"],
+            "floor": "libggml-cpu-x64.so"
+        },
         "words": false
     })
 }
@@ -232,6 +239,13 @@ pub(crate) fn linux_config() -> StageConfig {
         host: Some(Host::Linux),
         ..stage_config()
     }
+}
+
+/// The test stage settings run with Linux's table, its worker shipping with the engine.
+pub(crate) fn linux_speaking() -> StageConfig {
+    let mut config = linux_config();
+    config.linux.worker = WorkerPart::Engine;
+    config
 }
 
 /// `len` bytes that deflate cannot shrink: a xorshift stream.

@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the selection chips, the mouse hook, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -40,6 +40,9 @@
 | The focused element's app name on the bus and its path, and each app's process id | Sensitive (which apps run) | Memory: the last element and the last app alone; the module gets a hash of them | N/A | Until the next focus change |
 | The frozen screens (`LinuxDesk`) | Secret (anything on the screen) | Memory, in `Shot`s that print redacted; on Wayland first in the portal's own PNG file, read once and deleted at once, whatever it holds | N/A | The snip |
 | Where a snip is saved (`PortalDialogs`) | Sensitive (a path holds the account name) | Memory, for one ask; never logged | N/A | One ask |
+| The processor's real cores and the memory in all and free (`LinuxHardware`) | Public | Memory, for one read | N/A | One read |
+| The models folder's path, its drives' names and free bytes (`LinuxDisk`) | Sensitive (a path holds the account name) | Memory, the drives in `Redacted`; never logged | N/A | One call |
+| Whether this session is locked and the PC goes to sleep (`LinuxAway`) | Public | Memory, for one note | N/A | One note |
 
 ## Inputs from outside (files, IPC, OS callbacks, clipboard, network)
 | Input | Validation | Size/time limit | Fuzzed |
@@ -79,6 +82,9 @@
 | X11's pixels (`GetImage`) and the Screenshot portal's answer (`LinuxDesk`) | The X server's pixel layout must be the plain 32-bit one. The portal's file must be a local, plain file and no link; the media worker alone decodes it, and its bitmap's header and length must fit | `shot_cap_mb` on X11; `most_mb` for the file and the bitmap on Wayland, `shot_s` for the user's answer (`snip.toml`) | No: unit-tested cuts and refusals; Xvfb tests over real pixels |
 | The FileChooser portal's answer (`PortalDialogs`) | One `file` URI, checked by the rules every system shares (`CheckedFileAsk`): absolute, the asked kind, never in our own unsaved folder | `dialog_min` | No: unit-tested |
 | Other apps' asks for our copy (`SelectionRequest`) | Only the targets we offer answer, to the window that asked; anything else is refused | `piece` bytes per answer, `sends` large transfers at once, the oldest dropped | No: unit-tested transfer rule; Xvfb tests |
+| `/proc/meminfo` and the processors' `topology` in `/sys` (`voice.toml`) | Kernel text; a line or a file that does not read is left out, and without cores every thread counts | Small, kernel-made | No: unit-tested over stand-in text and folders |
+| A model file to check (`LinuxDisk::sha256`) | Opened without following a link at its end nor waiting on a pipe; only a plain file is read, and one whose size changed while it was read is refused | Read in pieces of `MAX_SOUND_BYTES` | No: unit-tested with a link, a pipe and a folder |
+| logind's answers and signals on the system bus (`LinuxAway`, `away.toml`) | D-Bus types checked by zbus; signals count only from logind's own name, for this session's path or the manager's, and only the lock flag and the sleep signal give a note | `wait_ms` per call; a watch that cannot start is `Unavailable` | No: unit-tested notes; live tests with a stand-in logind |
 
 ## Threats (STRIDE-lite)
 - **Spoofing:** the clock, folders and ships table talk to no other process; the ports below say what each one reaches.
@@ -162,13 +168,20 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Denial of service:** a share that does not answer can slow the folder list alone, on the module's own thread; it is never suggested or searched.
 - **Elevation:** no `unsafe` code.
 
+### Voice typing's hosts and the away watch (P15, ADR-0101)
+- **Spoofing:** only logind may own its name on the system bus, so no program of the user can send a false lock or unlock; its policy there is the system's.
+- **Tampering:** a models folder is made with its owner's rights alone (0700), and one that is there already is checked by the shared rules. A model counts only by its SHA-256.
+- **Denial of service:** a watch that cannot start, as when logind answers late at login, is logged and tried again as each dictation opens the microphone; a dictation's own limits (`record_max_s`, `silence_stop_s`) still end it.
+- **Elevation:** no `unsafe` code. The speech itself runs in the worker (`keyxtend-worker.md`), never here.
+
 ## Findings
 ### Must fix (blocks Definition of Done)
 None.
 ### Should fix (tracked issue)
 None.
 ### Accepted (with reason)
-- Every other port is absent, so only the core modules run; each real port gets its own row here with its hands-on check.
+- The ports still absent on Linux (sounds, the see-through backdrop, the Esc watch, the list of open apps) answer "not on this system" and do nothing; each real one gets its rows here with its hands-on check.
+- The away watch holds no sleep inhibitor, so a PC that sleeps at once may do so just before the dictation's sound is wiped; it is wiped as the PC wakes, and memory alone holds it unless the PC hibernates.
 - If the keyring locks between the guard's check and its new item, the service may show its own prompt, which `oo7` follows; the guard asks for none.
 - The keyring item's label is English in every language, as the keyring shows it to the user.
 - X11 has no input isolation, so typed keys are readable by any client of the display; it is the system's limit, not ours to close.

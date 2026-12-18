@@ -98,7 +98,8 @@ fn bare_app(label: &str) -> (TempDir, DevSetup) {
     let (program, helper) = (config.program(), config.worker_program());
     std::fs::write(dir.path().join(program), stage::bare_image()).unwrap();
     std::fs::write(dir.path().join(helper), worker("false")).unwrap();
-    std::fs::write(dir.path().join(&config.engine.floor), stage::bare_image()).unwrap();
+    let floor = &config.windows.engine.as_ref().unwrap().floor;
+    std::fs::write(dir.path().join(floor), stage::bare_image()).unwrap();
     let voice = stage::planned(&config)
         .unwrap()
         .into_iter()

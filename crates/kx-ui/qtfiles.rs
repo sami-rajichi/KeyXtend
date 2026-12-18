@@ -176,6 +176,7 @@ pub const QML: &[&str] = &[
     "qml/VoiceCloud.qml",
     "qml/VoiceToggle.qml",
     "qml/VoiceCard.qml",
+    "qml/VoiceSaid.qml",
     "qml/VoiceKeys.qml",
     "qml/VoicePager.qml",
     "qml/Shimmer.qml",

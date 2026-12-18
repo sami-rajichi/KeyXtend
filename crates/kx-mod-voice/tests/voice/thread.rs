@@ -48,6 +48,7 @@ fn the_key_opens_a_dictation_on_the_actors_thread_and_the_light_follows_it() {
     let (heard, bus) = (Heard::listen(&host), Bus::new(Arc::clone(&host.core)));
     let mut module = VoiceModule::new();
     start(&mut module, &mut host).unwrap();
+    assert!(fakes.session.wait_watching(WAIT));
     listen(&fakes, &bus, &heard);
     assert_eq!(fakes.speech.runs().len(), 1);
     stop(&mut module, &mut host);
@@ -55,7 +56,7 @@ fn the_key_opens_a_dictation_on_the_actors_thread_and_the_light_follows_it() {
         fakes.speech.wait(WAIT, |runs| runs[0].closed),
         "the stop closes the microphone"
     );
-    assert!(!fakes.field.watching() && !fakes.session.watching());
+    assert!(!fakes.field.watching() && fakes.session.wait_let_go(WAIT));
 }
 
 #[test]

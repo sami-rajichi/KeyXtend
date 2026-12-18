@@ -38,6 +38,7 @@ mod tests {
                 "clipboard",
                 "vault",
                 "selection",
+                "voice",
                 "snip"
             ]
         );

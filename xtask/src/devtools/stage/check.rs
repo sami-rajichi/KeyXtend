@@ -8,6 +8,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use super::engine::Engine;
 use super::walk::{self, Links};
 use super::{StageConfig, StageError, planned, voice, words};
 use crate::devtools::{DevError, paths};
@@ -113,10 +114,11 @@ fn measure(
         files: files.len(),
         ..Summary::default()
     };
-    let parts: BTreeSet<String> = config.engine.parts().map(|p| key(p)).collect();
     let (bin, total) = (config.os()?.bin(), |n: usize| {
         u64::try_from(n).unwrap_or(u64::MAX)
     });
+    let engine = config.os()?.speaking().into_iter().flat_map(Engine::parts);
+    let parts: BTreeSet<String> = engine.map(|p| path_key(&bin.join(p))).collect();
     for file in files {
         let path = stage.join(file);
         let read = std::fs::read(&path)
@@ -134,8 +136,8 @@ fn measure(
     Ok(summary)
 }
 
-/// The share of `summary` the stage-relative `file` counts in, if any; the packs lie in the programs' folder `bin`, and
-/// `parts` are the engine's, by key.
+/// The share of `summary` the stage-relative `file` counts in, if any; the packs, the voice folder and `parts`, the
+/// engine's by their key, lie in the programs' folder `bin`.
 fn share<'a>(
     summary: &'a mut Summary,
     file: &Path,
@@ -144,7 +146,7 @@ fn share<'a>(
 ) -> Option<&'a mut Size> {
     if words::inside(file, bin) {
         Some(&mut summary.packs)
-    } else if voice::inside(file) {
+    } else if voice::inside(file, bin) {
         Some(&mut summary.voice)
     } else if parts.contains(&path_key(file)) {
         Some(&mut summary.engine)

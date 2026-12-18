@@ -138,7 +138,8 @@ crates/
                          the tray (StatusNotifierItem), look, links and folders over D-Bus portals; the key guard
                          (Secret Service), memory, disk room; the clipboard on X11's selection (ADR-0084), the focused
                          box over AT-SPI (ADR-0086), the scroll trip (ADR-0083) and Snip by the X server or the
-                         Screenshot portal (ADR-0089); one order of our windows (`x11/{place,floor}`, ADR-0092)
+                         Screenshot portal (ADR-0089); one order of our windows (`x11/{place,floor}`, ADR-0092);
+                         voice typing's hosts (`voice`, ADR-0101) and logind's lock and sleep (`away`)
   kx-platform-unix/     what the Linux and macOS adapters share (P15): one running copy on a lock file and a Unix
                          socket, owner-only folders opened without links, the local calendar, the mapped word packs
                          and the worker's start (ADR-0085), the data keys' guard (`keyguard`) and the scroll run
@@ -155,8 +156,9 @@ crates/
                          boxes, places, hidden runs and random bytes (P9); `FakeSelectionWatch` and `FakeWebLink`
                          script spots and reads and record links (P10); the voice fakes (P11); kx-module-api's
                          contract test uses it too
-  kx-platform-net/      worker-only HTTPS (WinHTTP): the `fetch` job's downloads and the `speech-net` job's POSTs, which
-                         follow no redirect; `keyxtend` must never depend on it (P11)
+  kx-platform-net/      worker-only HTTPS (WinHTTP on Windows, rustls on Linux and macOS, ADR-0102): the `fetch` job's
+                         downloads and the `speech-net` job's POSTs, which follow no redirect; `keyxtend` must never
+                         depend on it (P11)
   kx-platform-record/   worker-only screen recording, re-timed copies and the system's file dialogs (the `record` and
                          `pick` jobs, `record.toml`); `keyxtend` must never depend on it (P12, ADR-0056)
   kx-ui/                qml/ (views and parts), src/bridges/ (cxx-qt objects), the `ui` module and its hub, and the
@@ -301,7 +303,7 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 4. The `keyxtend` app has **no HTTP/TLS dependency**. `cargo tree -p keyxtend` must not contain `reqwest`, `hyper`, `ureq`, `rustls`, `native-tls` or `kx-platform-net`, which only the worker's `fetch` and `speech-net` jobs use (ADR-0042, ADR-0047), never its `record` and `pick` jobs (ADR-0056).
 5. The `keyxtend` app never decodes untrusted images, audio or documents. Those crates may appear only in `keyxtend-worker`.
    - The worker is the only PNG and DIB decoder and the only reader of backup boxes and KeePass files, and tidy D4 (`banned_media`) keeps `png`, `fdeflate`, `age` and `keepass` out of the app's tree (ADR-0034, ADR-0038).
-   - The worker's `voice` job hears the microphone for dictation and alone runs the speech engine, so D4 keeps `cpal`, `transcribe-cpp` and `transcribe-cpp-sys` out of the app's tree too (ADR-0042).
+   - The worker's `voice` job hears the microphone for dictation and alone runs the speech engine, so D4 keeps `cpal`, `alsa`, `transcribe-cpp` and `transcribe-cpp-sys` out of the app's tree too (ADR-0042).
    - The app freezes the screen as raw pixels and decodes no file. The worker's `record` job alone records the screen, hears sound for a video and loads the video encoders, and its `pick` job alone shows the system's file dialogs, so D4 keeps `kx-platform-record` out of the app's tree (ADR-0056).
 6. No module logs typed text, learned words, emails, clipboard content, secrets or transcripts. Such values travel as `Redacted<T>`.
 7. Every new dependency passes `cargo deny check` (licences that allow a closed, sold app: ADR-0030 and `deny.toml`) and is recorded in `THIRD_PARTY.md` if it ships data, fonts, models or icons.
@@ -325,7 +327,7 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 - Windows sets `KX_LIVE_CLIPBOARD=1`, so the adapter's live clipboard tests run there; elsewhere they are ignored, as they overwrite the real clipboard (`ci_opts_in_to_these_tests` pins the line).
 - Windows also lints and tests the gate-only builds in steps of their own: the app's `gate-input` and `gate-voice`, the adapter's `sim-input`, the worker's `gate` and kx-gates' `voice`; the stage then refuses their flags (ADR-0027). It installs the pinned Vulkan SDK for the staged worker's card part.
 - Windows also lints the app with the scroll module's feature off, so the scroll module stays optional.
-- Linux builds and tests everything with Qt, and kx-ui also without it, and runs the Qt Quick tests offscreen (P15); the worker builds without its default speech engine (ADR-0044).
+- Linux builds and tests everything with Qt, the worker with its processor engine and its microphone included, and kx-ui also without Qt, runs the Qt Quick tests offscreen and checks the stage (P15, ADR-0101).
 - macOS (Apple silicon, `macos-26`) builds and tests everything with Qt, the app over `kx-platform-macos` and the worker with its processor engine included, and runs the Qt Quick tests offscreen (P15, G15's build half). Each job's package lists name every workspace package once (`.github/actions/packages`).
 
 ## Cross-cutting patterns

@@ -83,6 +83,10 @@
     - Test first: a frame of kernel events read into the hook's events; positions summed from moves, or scaled from a tablet's axes; acts written as kernel events; our own copy of a device never read; a missing rule told as a setup step; an engine that panics lets go once and then lets everything pass.
     - Implement: the hook grabs each mouse through the kernel and speaks through a copy of it made with `uinput`, on X11 and Wayland alike; a one-time system rule, set up with the system's own password prompt, lets the signed-in user do so. A guard gives every mouse back when the hook stalls.
     - Verify: unit tests in WSL; in the test PCs hold-to-right-click and Grab act in GNOME and KDE, on Wayland and X11.
+14d. **Voice on Linux (ADR-0101, ADR-0102, owner 2026-12-18).** Files: `stage/engine.rs` and the stage tables, the worker's `build/engine.rs`, `voice.rs` and `away.rs` with their parts in `kx-platform-linux`, `tls.rs` and `wire.rs` in `kx-platform-net`.
+    - Test first: each system's engine table validated and placed beside its worker; cores and memory from stand-in kernel files; a lock flag and a sleep signal from a stand-in logind; heads, chunks and ends of an HTTP answer, whole and a byte at a time; an untrusted server gets no byte of a request.
+    - Implement: the engine's processor parts beside the worker, the microphone through ALSA, the models disk, the away watch, and HTTPS through rustls for Linux and macOS.
+    - Verify: unit and bus tests in WSL; in the KDE test PC the Download button fetches Whisper Small, and the check clips in English, French and Arabic, played into a virtual microphone, type their text.
 15. **Budgets:** `g8 linux` in each virtual PC; readings recorded in the test report.
 16. **macOS job:** build and test on `macos-26`; pushed only with the owner's yes.
 17. **macOS fit report:** each feature's macOS way, permission, limits and verdict, voice models included.
@@ -108,6 +112,9 @@
 14. `ships.toml` names an unknown module: its test fails.
 15. KDE on Wayland: a copy too large, one marked by a password manager, one of ours, and a clear, each told as on X11.
 16. An app that never sends what it offered, or never reads what we offer: each side gives up after `reply_ms`.
+17. Voice: the session locks or the PC sleeps while dictating; the dictation stops and its sound is wiped.
+18. Voice: no microphone, or one taken away; the bar says so.
+19. A download whose server is not trusted, stalls, ends early or answers no HTTP: each a plain fault, and the part is kept.
 17. The compositor goes away: the watch ends with a log line; the next write connects again.
 18. Chips: a password box, marks in a box of one line, a terminal, an app that tells half, a box with no height, a Wayland box equal to its window box, a selection heard in another app after a focus, a KDE app that sends no selection event but moves its caret, a box that holds the focus again after GNOME's shell took it, an Arabic selection on many lines, no keyboard or bubble shown.
 19. Mouse: a device plugged in or out while the hook runs, our own copy seen as a new device, a tablet's axes, a missing rule or `uinput`, the hook stopped while a button is carried, a hook that stalls, a move right after a press the hook makes, a stop inside that gap, a press inside it, two presses at once, a touchpad-only PC, events the kernel dropped.

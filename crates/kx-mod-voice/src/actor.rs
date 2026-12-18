@@ -3,6 +3,7 @@
 //! texts to the typer's own thread, so it never waits on the worker or the keyboard.
 
 mod ask;
+mod away;
 mod dos;
 mod held;
 mod jobs;
@@ -31,8 +32,8 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 use kx_module_api::ports::{
-    FieldChange, FieldKind, LayoutAsk, LayoutChanged, PanelButton, PanelLine, VoiceAct, VoiceClick,
-    VoiceLit, VoicePanel,
+    FieldChange, FieldKind, LayoutAsk, LayoutChanged, PanelButton, PanelLine, SessionRun, VoiceAct,
+    VoiceClick, VoiceLit, VoicePanel,
 };
 
 use crate::VoiceSettings;
@@ -54,6 +55,8 @@ const NO_BOX: u64 = 0;
 /// The voice module's runtime: one per start, on its own thread.
 pub(crate) struct Actor {
     ports: Ports,
+    /// The session's watch once the system gave one, dropped at the stop.
+    session: Option<Box<dyn SessionRun>>,
     held: Held,
     flow: Flow,
     panel: Panel,
@@ -89,6 +92,7 @@ impl Actor {
             keep: Keep::new(&settings, hidden),
             held: Held::new(settings, clips, hidden),
             ports,
+            session: None,
             lanes: Lanes::default(),
             typing: Typing::default(),
             pasting: Pasting::default(),
@@ -135,6 +139,7 @@ impl Actor {
             kind,
             box_id: NO_BOX,
         }));
+        self.watch_session();
         self.open_store();
         self.sweep_keys();
         self.scan_at_start();
@@ -203,7 +208,7 @@ impl Actor {
         if std::mem::replace(&mut self.stopped, true) {
             return;
         }
-        (self.ports.field, self.ports.session) = (None, None);
+        (self.ports.field, self.session) = (None, None);
         self.step(In::Quit);
         self.drop_line();
         self.retry_saves();
