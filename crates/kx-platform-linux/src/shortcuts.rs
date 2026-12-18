@@ -24,6 +24,7 @@ use kx_module_api::ports::{KeyName, ShortcutId, ShortcutInfo, Step};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
+use std::slice;
 use std::sync::LazyLock;
 
 /// Each shortcut id with its steps, compiled in so it is never read from disk.
@@ -100,12 +101,19 @@ pub(crate) struct Monitor {
     pub collected: String,
 }
 
-/// The clipboard-history chord, the key last, and the desktops that have it.
+/// A chord, the key last, and the desktops that take it.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct History {
+struct Chord {
     keys: Vec<KeyName>,
     on: Vec<Desk>,
+}
+
+impl Chord {
+    /// Its keys when `desk` takes it.
+    fn at(&self, desk: Desk) -> Option<&Vec<KeyName>> {
+        self.on.contains(&desk).then_some(&self.keys)
+    }
 }
 
 /// One shortcut as TOML holds it.
@@ -115,6 +123,8 @@ struct Entry {
     id: ShortcutId,
     #[serde(default)]
     steps: Vec<Vec<KeyName>>,
+    /// Sent in place of `steps` while the layout in use has not their last key's letter.
+    foreign: Option<Chord>,
     /// Chords that ask the same of the desktop, which matches them by character; the first the layout types is sent.
     #[serde(default)]
     any: Vec<Vec<KeyName>>,
@@ -126,6 +136,13 @@ impl Entry {
     /// True when `desk` has this shortcut.
     fn on(&self, desk: Desk) -> bool {
         self.on.as_ref().is_none_or(|on| on.contains(&desk))
+    }
+
+    /// Its steps on `desk`, whose layout has their last key's letter or not, as `typed` says.
+    fn sent(&self, desk: Desk, typed: bool) -> &[Vec<KeyName>] {
+        let foreign = self.foreign.as_ref().filter(|_| !typed);
+        let keys = foreign.and_then(|f| f.at(desk));
+        keys.map_or(&self.steps, slice::from_ref)
     }
 
     /// Its steps by name, each key last, as a tip names them.
@@ -150,7 +167,9 @@ impl Entry {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Raw {
-    history: Option<History>,
+    history: Option<Chord>,
+    #[serde(default)]
+    terminal: BTreeMap<ShortcutId, ShortcutId>,
     bus_timeout_ms: u64,
     shortcuts: Vec<Entry>,
     files: Files,
@@ -158,12 +177,13 @@ struct Raw {
     emoji: Invoke,
 }
 
-/// The parsed tables: each shortcut in table order, the history chord, the file manager, the system monitor, KDE's
-/// Emoji Selector, and each key name's keysym.
+/// The parsed tables: each shortcut in table order, the history chord, what a terminal sends instead, the file manager,
+/// the system monitor, KDE's Emoji Selector, and each key name's keysym.
 #[derive(Debug)]
 pub(crate) struct Table {
     entries: Vec<Entry>,
-    history: Option<History>,
+    history: Option<Chord>,
+    terminal: BTreeMap<ShortcutId, ShortcutId>,
     pub bus_timeout_ms: u64,
     pub files: Files,
     pub monitor: Monitor,
@@ -173,7 +193,8 @@ pub(crate) struct Table {
 
 impl Table {
     /// Reads `shortcuts` against the key names `names`; `None` when either does not parse, a desktop has an id
-    /// twice, a step is empty, a key name has no keysym, or a shortcut has neither keys nor a call.
+    /// twice, a step is empty, a key name has no keysym, a shortcut has neither keys nor a call, or one a terminal sends
+    /// is missing.
     pub(crate) fn parse(shortcuts: &str, names: &str) -> Option<Self> {
         let syms: BTreeMap<KeyName, u32> = toml::from_str(names).ok()?;
         let raw: Raw = toml::from_str(shortcuts).ok()?;
@@ -188,11 +209,21 @@ impl Table {
             let mut keys = e.steps.iter().chain(&e.any).peekable();
             (e.call.is_some() || keys.peek().is_some()) && keys.all(keyed)
         };
-        let history = raw.history.as_ref().is_none_or(|h| keyed(&h.keys));
-        let ok = Desk::ALL.into_iter().all(once) && raw.shortcuts.iter().all(sound) && history;
+        let foreign = raw.shortcuts.iter().filter_map(|e| e.foreign.as_ref());
+        let chords = raw.history.iter().chain(foreign).all(|c| keyed(&c.keys));
+        let there = |id: &ShortcutId| {
+            let has = |desk: Desk| raw.shortcuts.iter().any(|e| e.id == *id && e.on(desk));
+            Desk::ALL.into_iter().all(has)
+        };
+        let terminal = raw.terminal.values().all(there);
+        let ok = Desk::ALL.into_iter().all(once)
+            && raw.shortcuts.iter().all(sound)
+            && chords
+            && terminal;
         ok.then_some(Self {
             entries: raw.shortcuts,
             history: raw.history,
+            terminal: raw.terminal,
             bus_timeout_ms: raw.bus_timeout_ms,
             files: raw.files,
             monitor: raw.monitor,
@@ -212,8 +243,13 @@ impl Table {
 
     /// The history chord's key names on `desk`, the key last; `None` where it has none.
     pub(crate) fn history_keys(&self, desk: Desk) -> Option<Vec<KeyName>> {
-        let h = self.history.as_ref().filter(|h| h.on.contains(&desk))?;
-        Some(h.keys.clone())
+        self.history.as_ref()?.at(desk).cloned()
+    }
+
+    /// The id that does `id`'s work, a terminal's own while one is in front.
+    fn meant<'a>(&'a self, id: &'a ShortcutId, terminal: bool) -> &'a ShortcutId {
+        let own = self.terminal.get(id).filter(|_| terminal);
+        own.unwrap_or(id)
     }
 
     /// Shortcut `id` on `desk`.
@@ -224,6 +260,11 @@ impl Table {
     /// Key name `name`'s keysym.
     fn sym(&self, name: &KeyName) -> Option<u32> {
         self.syms.get(name).copied()
+    }
+
+    /// The keycode that types key name `name`'s keysym plainly in the layout in use at `here`.
+    fn plain(&self, here: plan::Here<'_>, name: &KeyName) -> Option<u8> {
+        here.map.base_key(self.sym(name)?, here.layout)
     }
 
     /// The keycode that types key name `name`'s keysym at `here`, else in another layout of its keymap.

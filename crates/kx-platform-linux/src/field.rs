@@ -2,14 +2,16 @@
 //! few words before its caret on ask, never in a password box, a terminal or a box of unknown kind. The run is
 //! `kx_platform::field`'s; this side only says which element has the focus and reads it.
 
+mod boxes;
 mod read;
 
-use crate::a11y::{Ears, Heard, Last, Mine, Node, Tree, Wants, retaken};
+use crate::a11y::{Ears, Heard, Last, Node, Tree, Wants, retaken};
 use crate::x11::lock;
+use boxes::{Boxes, Front};
 use kx_module_api::ports::{
-    FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun, FieldWatch,
+    FieldChange, FieldConfig, FieldEnds, FieldError, FieldRead, FieldRun, FieldWatch,
 };
-use kx_platform::field::{Job, Probe, Reader, Shared, Tell, kind, serve, spawn};
+use kx_platform::field::{Job, Probe, Reader, Shared, Tell, serve, spawn};
 use std::process;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
@@ -28,54 +30,6 @@ impl FieldWatch for LinuxFieldWatch {
         spawn(cfg, tell, move |inbox, shared, cfg| {
             work(me, inbox, shared, cfg);
         })
-    }
-}
-
-/// Says whose an element is, ours being process `me`, and what box, over the connection `tree`.
-struct Boxes {
-    tree: Tree,
-    mine: Mine,
-}
-
-impl Boxes {
-    /// What tells over `tree` for process `me`.
-    fn new(tree: Tree, me: u32) -> Self {
-        Self {
-            tree,
-            mine: Mine::new(me),
-        }
-    }
-}
-
-impl Probe for Boxes {
-    /// `None` is a window whose app tells nothing.
-    type El = Option<Node>;
-
-    fn ours(&self, el: &Option<Node>) -> bool {
-        el.as_ref()
-            .is_some_and(|node| self.mine.ours(&self.tree, node))
-    }
-
-    fn change(&self, el: &Option<Node>) -> FieldChange {
-        FieldChange {
-            kind: self.kind(el.as_ref()),
-            box_id: el.as_ref().map_or(0, Node::id),
-        }
-    }
-}
-
-impl Boxes {
-    /// What kind of box `node` is. One of a single line that shows marks for letters is a password box too, whatever
-    /// role its app gave it.
-    fn kind(&self, node: Option<&Node>) -> FieldKind {
-        let Some(node) = node else {
-            return FieldKind::Unknown;
-        };
-        let (facts, t) = (self.tree.facts(node), self.tree.t);
-        match kind(facts.boxed(t), || false) {
-            FieldKind::Text if facts.one_line(t) && self.tree.hides(node) => FieldKind::Password,
-            kind => kind,
-        }
     }
 }
 
@@ -140,20 +94,20 @@ fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) 
     };
     let last = Last::default();
     let (theirs, kept) = (Arc::clone(shared), Arc::clone(&last));
-    let boxes = Boxes::new(tell, me);
+    let front = Front::new(Boxes::new(tell, me));
     let hear = move |heard: Heard| {
-        let tree = &boxes.tree;
+        let tree = &front.boxes.tree;
         let back = retaken(&kept, &heard, |n| tree.facts(n).focused(tree.t));
         let Some(tells) = follow(&kept, heard, back) else {
             return;
         };
         let el = lock(&kept).clone();
         match tells {
-            Tells::Box => theirs.moved(&boxes, &el),
-            Tells::Caret => theirs.caret(&boxes, &el),
+            Tells::Box => theirs.moved(&front, &el),
+            Tells::Caret => theirs.caret(&front, &el),
         }
     };
-    let Some(_ears) = Ears::start(EARS, wait, Wants::Field, hear) else {
+    let Some(_ears) = Ears::start(EARS, Wants::Field, hear) else {
         return shared.fail("the accessibility bus tells no focus");
     };
     let reader = Read {

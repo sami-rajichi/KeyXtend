@@ -10,14 +10,17 @@ use crate::keymap::tests::{Kind, bare, group, keymap, sym};
 use crate::keymap::{Group, Keymap, Sym};
 use kx_module_api::ports::{COPY_ID, COPY_TERM_ID, CUT_ID, PASTE_ID, PASTE_TERM_ID, ShortcutError};
 
-/// The X11 keycodes of left Ctrl, left Shift, left Alt, Super, C, V and A.
+/// The X11 keycodes of left Ctrl, left Shift, left Alt, Super, Insert, C, V, A, Z and Y.
 const CTRL: u8 = 37;
 const SHIFT: u8 = 50;
 const ALT: u8 = 64;
 const SUPER: u8 = 133;
+const INSERT: u8 = 118;
 const KEY_C: u8 = 54;
 const KEY_V: u8 = 55;
 const KEY_A: u8 = 38;
+const KEY_Z: u8 = 52;
+const KEY_Y: u8 = 29;
 
 fn table() -> &'static Table {
     TABLE.as_ref().unwrap()
@@ -40,7 +43,8 @@ fn both(levels: &[Option<Sym>]) -> Vec<Group> {
     vec![group(Kind::One, levels), group(Kind::One, levels)]
 }
 
-/// US English then Arabic: Ctrl, Shift, Alt and Super in both; C, V and A only in the first, with Arabic letters there.
+/// US English then Arabic: Ctrl, Shift, Alt, Super and Insert in both; the letters only in the first, with Arabic ones
+/// in the other.
 fn us_ara() -> Keymap {
     let latin = |c: char, a: char| vec![group(Kind::Two, &[sym(c)]), group(Kind::Two, &[sym(a)])];
     keymap(vec![
@@ -48,9 +52,12 @@ fn us_ara() -> Keymap {
         (SHIFT, both(&[bare(0xffe1)])),
         (ALT, both(&[bare(0xffe9)])),
         (SUPER, both(&[bare(0xffeb)])),
+        (INSERT, both(&[bare(0xff63)])),
         (KEY_C, latin('c', 'ؤ')),
         (KEY_V, latin('v', 'ر')),
         (KEY_A, latin('a', 'ش')),
+        (KEY_Z, latin('z', 'ئ')),
+        (KEY_Y, latin('y', 'غ')),
     ])
 }
 
@@ -60,6 +67,7 @@ fn here(desk: Desk, map: &Keymap, layout: u32) -> Here<'_> {
         map,
         layout,
         spare: None,
+        terminal: false,
     }
 }
 
@@ -117,6 +125,62 @@ fn a_table_with_a_twice_listed_id_an_empty_step_or_an_unknown_name_is_refused() 
         )
         .is_none()
     );
+}
+
+#[test]
+fn copy_and_paste_send_a_terminals_own_keys_while_one_is_in_front() {
+    let map = us_ara();
+    let sent = |what: &str, layout, terminal| {
+        let at = Here {
+            terminal,
+            ..here(Desk::Gnome, &map, layout)
+        };
+        plan(table(), at, &id(what), &[])
+    };
+    let (plain, own) = (&[CTRL][..], &[CTRL, SHIFT][..]);
+    for (what, key) in [(COPY_ID, KEY_C), (PASTE_ID, KEY_V)] {
+        for layout in [0, 1] {
+            assert_eq!(sent(what, layout, false), Ok(Plan::Keys(taps(plain, key))));
+        }
+        assert_eq!(sent(what, 0, true), Ok(Plan::Keys(taps(own, key))));
+    }
+    let chip = sent(PASTE_TERM_ID, 0, true);
+    assert_eq!(chip, Ok(Plan::Keys(taps(own, KEY_V))), "the chip's own ask");
+}
+
+#[test]
+fn a_layout_without_the_letter_gets_the_chord_gnomes_apps_find() {
+    let map = us_ara();
+    let both = &[CTRL, SHIFT][..];
+    for (what, letter, held, key) in [
+        ("redo", KEY_Z, &[CTRL][..], KEY_Y),
+        (COPY_TERM_ID, KEY_C, &[CTRL][..], INSERT),
+        (PASTE_TERM_ID, KEY_V, both, INSERT),
+    ] {
+        let sent = |desk, layout| plan(table(), here(desk, &map, layout), &id(what), &[]);
+        let usual = Ok(Plan::Keys(taps(both, letter)));
+        assert_eq!(sent(Desk::Gnome, 0), usual, "{what} in English");
+        assert_eq!(sent(Desk::Kde, 1), usual, "{what} on KDE");
+        let found = Ok(Plan::Keys(taps(held, key)));
+        assert_eq!(sent(Desk::Gnome, 1), found, "{what} in Arabic");
+    }
+}
+
+#[test]
+fn a_table_whose_foreign_chord_names_no_key_is_refused() {
+    let missing = SHORTCUTS.replace(
+        "keys = [\"ctrl\", \"insert\"]",
+        "keys = [\"ctrl\", \"nokey\"]",
+    );
+    assert_ne!(missing, SHORTCUTS);
+    assert!(Table::parse(&missing, KEYNAMES).is_none());
+}
+
+#[test]
+fn a_table_whose_terminal_sends_a_shortcut_it_lacks_is_refused() {
+    let missing = SHORTCUTS.replace("paste = \"paste-term\"", "paste = \"paste-there\"");
+    assert_ne!(missing, SHORTCUTS);
+    assert!(Table::parse(&missing, KEYNAMES).is_none());
 }
 
 #[test]

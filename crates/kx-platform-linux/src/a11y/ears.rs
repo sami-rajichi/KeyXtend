@@ -6,7 +6,6 @@ use super::tree::{BUS, MATCH, Node, Tree};
 use super::{Event, Table};
 use crate::listen::{Hold, Told, next, start};
 use std::sync::Arc;
-use std::time::Duration;
 use zbus::message::Type;
 use zbus::{Connection, MatchRule, Message, MessageStream, Structure, Variant};
 
@@ -39,16 +38,15 @@ pub(crate) struct Ears(Arc<Hold>);
 
 impl Ears {
     /// Starts hearing on a thread named `name` and tells `hear` each event `wants` names, waiting the table's time for
-    /// the registry; `None` when no event could be asked for.
+    /// the registry, which the first call may have to start; `None` when no event could be asked for.
     pub(crate) fn start(
         name: &str,
-        wait: Duration,
         wants: Wants,
         mut hear: impl FnMut(Heard) + Send + 'static,
     ) -> Option<Self> {
         let join = super::TABLE.as_ref()?.join();
         let work = move |hold: &Hold, told: &Told<()>| {
-            let Some(tree) = Tree::join(wait) else {
+            let Some(tree) = Tree::join(join) else {
                 let _ = told.send(Err(()));
                 return;
             };

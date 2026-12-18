@@ -226,7 +226,7 @@ fn work(me: u32, wayland: bool, inbox: Inbox, shared: &Arc<Shared>, cfg: SelConf
             theirs.moved(&whose, &el);
         }
     };
-    let Some(_ears) = Ears::start(EARS, wait, Wants::Selection, hear) else {
+    let Some(_ears) = Ears::start(EARS, Wants::Selection, hear) else {
         return shared.fail("the accessibility bus tells no selection");
     };
     let probe = LinSel {

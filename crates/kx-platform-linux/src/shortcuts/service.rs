@@ -5,11 +5,11 @@
 use super::calls::{Calls, able};
 use super::plan::{Here, Plan, is_history, plan};
 use super::{Desk, TABLE};
-use crate::Desktop;
 use crate::inject::Route;
 use crate::keycodes::KEYCODES;
 use crate::layouts::xkb::Xkb;
 use crate::wayland::WaylandInput;
+use crate::{Desktop, a11y};
 use kx_module_api::ports::{
     InjectError, KeyName, Scan, ShortcutError, ShortcutId, ShortcutInfo, Shortcuts,
 };
@@ -64,6 +64,7 @@ impl Shortcuts for LinuxShortcuts {
             map: &map,
             layout: now.group,
             spare: self.route.spare(),
+            terminal: a11y::terminal(),
         };
         match plan(t, here, id, &latched)? {
             Plan::Keys(ops) => self.route.send(&ops).map_err(|e| match e {
@@ -86,6 +87,7 @@ impl Shortcuts for LinuxShortcuts {
             map: &map,
             layout: now.group,
             spare: None,
+            terminal: false,
         };
         is_history(t, here, codes, held, key)
     }

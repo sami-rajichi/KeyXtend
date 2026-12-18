@@ -1,14 +1,18 @@
 //! The watch over a stand-in app on a private bus, which stands for the session's bus and the accessibility bus both.
 
 use super::*;
+use crate::a11y::terminal;
 use crate::testbus::{Fake, member, reply, serve};
 use kx_module_api::Redacted;
+use kx_module_api::ports::{FieldChange, FieldKind};
 use std::collections::HashMap;
 use std::sync::{Mutex, mpsc};
 use zbus::{Connection, Message, Variant};
 
 /// A wait long enough for any test machine.
 const LONG: Duration = Duration::from_secs(10);
+/// How long to listen before asking again for what may have come too early.
+const SHORT: Duration = Duration::from_millis(20);
 /// The names the stand-in takes: the launcher of the accessibility bus, and its registry.
 const LAUNCHER: &str = "org.a11y.Bus";
 const REGISTRY: &str = "org.a11y.atspi.Registry";
@@ -17,6 +21,7 @@ const OTHER: u32 = 0;
 /// Roles and states as AT-SPI numbers them.
 const ENTRY: u32 = 79;
 const PASSWORD: u32 = 40;
+const TERMINAL: u32 = 60;
 const EDITABLE: u32 = 1 << 7;
 const FOCUSED: u32 = 1 << 12;
 /// An app's element.
@@ -128,19 +133,24 @@ fn answer(conn: &Connection, call: &Message, held: &Held, reads: &Mutex<usize>) 
 
 /// A watch that takes itself for process `me`, and what it tells.
 fn watch(me: u32) -> (Box<dyn FieldRun>, Receiver<FieldChange>) {
+    let (mut run, told) = started(me, 5000);
+    // A look is answered only once the watch hears the bus.
+    run.look().unwrap();
+    (run, told)
+}
+
+/// A watch just started, whose reads wait `read_ms` at most, and what it tells.
+fn started(me: u32, read_ms: u32) -> (Box<dyn FieldRun>, Receiver<FieldChange>) {
     let (tell, told) = mpsc::channel();
     let cfg = FieldConfig {
-        read_ms: 5000,
+        read_ms,
         read_chars: 17,
     };
     let tell = Box::new(move |change| {
         let _ = tell.send(change);
     });
     let work = move |inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg| work(me, inbox, shared, cfg);
-    let mut run = spawn(cfg, tell, work).unwrap();
-    // A look is answered only once the watch hears the bus.
-    run.look().unwrap();
-    (run, told)
+    (spawn(cfg, tell, work).unwrap(), told)
 }
 
 #[test]
@@ -290,6 +300,43 @@ fn a_box_in_front_before_the_watch_is_known_by_its_first_moved_caret() {
     assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Text);
     let words = run.before_cursor(1).unwrap().text.unwrap();
     assert_eq!(words.expose(), "world");
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_terminal_is_known_until_it_is_left_or_the_watch_ends() {
+    let app = App::new(TERMINAL, "alex@pc:~$ ");
+    let (run, told) = watch(OTHER);
+    assert!(!terminal());
+    app.focuses();
+    assert_eq!(told.recv_timeout(LONG).unwrap().kind, FieldKind::Unknown);
+    assert!(terminal());
+    app.leaves();
+    told.recv_timeout(LONG).unwrap();
+    assert!(!terminal());
+    app.focuses();
+    told.recv_timeout(LONG).unwrap();
+    assert!(terminal());
+    drop(run);
+    let until = Instant::now() + LONG;
+    while terminal() {
+        assert!(Instant::now() < until, "an ended watch still speaks");
+    }
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_registry_slower_than_a_read_still_tells_the_focus() {
+    let app = App::new(ENTRY, "hello");
+    // No call is as fast as that, so only the registry's own wait lets the watch start.
+    let (_run, told) = started(OTHER, 0);
+    let until = Instant::now() + LONG;
+    let mut seen = 0;
+    while seen == 0 {
+        assert!(Instant::now() < until, "no box was told");
+        app.focuses();
+        seen = told.recv_timeout(SHORT).map_or(0, |change| change.box_id);
+    }
 }
 
 /// The element at `path` of the app named `app`.

@@ -8,14 +8,15 @@ use crate::keymap::Keymap;
 use kx_module_api::ports::{KeyName, Scan, ShortcutError, ShortcutId};
 use std::collections::BTreeSet;
 
-/// Where a shortcut's keys are read: the desktop, the server's keymap, the layout in use, and a keycode with no keysym
-/// that may be borrowed, which Wayland never has.
+/// Where a shortcut's keys are read: the desktop, the server's keymap, the layout in use, a keycode with no keysym that
+/// may be borrowed, which Wayland never has, and whether a terminal is in front.
 #[derive(Copy, Clone)]
 pub(crate) struct Here<'a> {
     pub desk: Desk,
     pub map: &'a Keymap,
     pub layout: u32,
     pub spare: Option<u8>,
+    pub terminal: bool,
 }
 
 /// What a send does: presses, or a desktop call.
@@ -37,15 +38,19 @@ pub(crate) fn plan(
     id: &ShortcutId,
     latched: &[u8],
 ) -> Result<Plan, ShortcutError> {
+    let id = t.meant(id, here.terminal);
     let entry = t.find(here.desk, id).ok_or(ShortcutError::Unknown)?;
     if let Some(call) = entry.call {
         return Ok(Plan::Call(call));
     }
-    let shown = entry.steps.iter().chain(entry.any.first());
+    let last = entry.steps.last().and_then(|keys| keys.last());
+    let typed = last.is_none_or(|key| t.plain(here, key).is_some());
+    let steps = entry.sent(here.desk, typed);
+    let shown = steps.iter().chain(entry.any.first());
     let total = shown.map(|s| 2 * (s.len() + latched.len())).sum();
     let refused = ShortcutError::Refused { sent: 0, total };
     let mut ops = Vec::new();
-    for keys in &entry.steps {
+    for keys in steps {
         let (key, held) = keys.split_last().ok_or(ShortcutError::Unknown)?;
         let press = t
             .code(here, key)
@@ -79,8 +84,7 @@ fn chord(t: &Table, here: Here<'_>, latched: &[u8], held: &[KeyName], key: u8) -
 fn any_of(t: &Table, here: Here<'_>, any: &[Vec<KeyName>], latched: &[u8]) -> Option<Vec<Op>> {
     let plain = |keys: &Vec<KeyName>| {
         let (key, held) = keys.split_last()?;
-        let code = here.map.base_key(t.sym(key)?, here.layout)?;
-        chord(t, here, latched, held, code)
+        chord(t, here, latched, held, t.plain(here, key)?)
     };
     if let Some(ops) = any.iter().find_map(plain) {
         return Some(ops);
