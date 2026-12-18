@@ -4,6 +4,8 @@
 import QtQuick
 
 QtObject {
+    // The Dictation key's id in the keyboard's state.
+    readonly property string key: "mic"
     // Each `Voice.act` kind.
     readonly property var acts: ({
             bar: "bar",

@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 03:30 — P15: the tray's Dictation and Snip rows follow their keys
+On KDE the tray menu offered Dictation, which does not ship on Linux, and a click only showed the keyboard. While the Dictation or Snip key is dimmed because its module does not run, its tray row is now dimmed too, says "Dictation is off" or "Screen snip is off" in the system's language, and does nothing. The same holds on Windows while dictation is turned off.
+
 ## 2026-12-18 00:40 — P15: the lam-alef key types two letters on Linux
 xkeyboard-config's Arabic layout gives the lam-alef key one presentation form (U+FEFB), which KDE passed on as is, while Windows types lam then alef. The Linux key map now spells the four lam-alef forms as their two letters, so the key shows and types "لا" on every desktop, and search and word suggestions see plain letters. Checked on KDE Plasma: the Arabic special-key list passes 22 of 22.
 

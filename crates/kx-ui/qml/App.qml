@@ -37,6 +37,9 @@ QtObject {
     readonly property NoticeGlow noticeGlow: noticeHost.item
     readonly property SelStrip strip: stripHost.item
     readonly property VoiceGlow dictation: dictationHost.item
+    // The Dictation and Snip keys' names, whose dimmed state the tray menu's rows follow.
+    readonly property VoiceNames voiceNames: VoiceNames {}
+    readonly property SnipNames snipNames: SnipNames {}
 
     property AppWakes hub: AppWakes {
         app: app
@@ -108,6 +111,8 @@ QtObject {
                 const p = JSON.parse(app.ui.menuAt(x, y, w, h));
                 return p ? face.spots.logical(p.x, p.y) : null;
             }
+            voiceOff: app.dim(app.voiceNames.key)
+            snipOff: app.dim(app.snipNames.key)
             onShowing: on => app.shadow(app.menuGlow, on, trayMenu)
             onShowKeyboard: app.open()
             onOpenVoice: if (app.voice) app.voice.open()
@@ -200,6 +205,12 @@ QtObject {
             return;
         bubble.hideTip();
         face.guardRun(top);
+    }
+
+    // True while the keyboard's key `id` is dimmed, as the Dictation or Snip key is while its module does not run.
+    function dim(id) {
+        const k = face.st && face.st.keys ? face.st.keys[id] : null;
+        return !!k && !!k.dim;
     }
 
     // Shows the keyboard over its shadow at its place, once the keyboard module runs.

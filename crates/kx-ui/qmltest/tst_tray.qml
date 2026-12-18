@@ -115,6 +115,25 @@ Item {
             compare(asked, [["show", false], ["voice", false], ["snip", false], ["settings", false], ["quit", false]], "closed before it asks");
         }
 
+        // A module that does not run dims its row, as its key, which says so and asks for nothing.
+        function test_a_row_whose_module_does_not_run_is_dim_says_so_and_asks_nothing() {
+            const [menu] = makeMenu(null, { voiceOff: true, snipOff: true });
+            const asked = [];
+            menu.openVoice.connect(() => asked.push("voice"));
+            menu.openSnip.connect(() => asked.push("snip"));
+            compare(items(menu).map(o => o.Accessible.name), [En.texts["tray.show"], En.texts["tip.voice-off"], En.texts["tip.snip-off"], En.texts["tray.settings"], En.texts["tray.quit"]]);
+            menu.toggle(300, 500);
+            verify(waitForPolish(menu), "laid out");
+            for (const off of [items(menu)[1], items(menu)[2]]) {
+                verify(!off.enabled, "readers hear it as unavailable");
+                const label = all(off, o => o.font !== undefined && o.text === off.text)[0];
+                compare(label.color, Qt.color(N.lk.palette.dim_ink));
+                mouseClick(off);
+            }
+            verify(menu.visible, "an off row keeps the menu open");
+            compare(asked, []);
+        }
+
         function test_a_long_translation_widens_the_menu() {
             const ui = createTemporaryObject(uiC, root);
             const long = "Show the keyboard again, please";
