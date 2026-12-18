@@ -252,5 +252,10 @@ for step in args.dropFirst(4) {
 }
 let lost = lines().filter { $0 == "app off" || $0 == "focus off" }.count
 check(lost == 0, "the target never lost the focus", "\(lost) times")
+// What the target heard just before each loss, so a failed run says which step took the focus.
+let heard = lines()
+for (i, line) in heard.enumerated() where line == "app off" || line == "focus off" {
+    print("    \(line) after: \(heard[max(0, i - 4)..<i].joined(separator: " | "))")
+}
 print("== \(passed) passed, \(failed) failed")
 exit(failed == 0 ? 0 : 1)

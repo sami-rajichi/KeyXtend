@@ -52,9 +52,25 @@ impl Turn {
     }
 }
 
+/// Core Graphics' place `(x, y)`, counted down from the main screen's top, as `AppKit` counts it: up from the bottom of
+/// that screen, `height` points high.
+fn appkit((x, y): (f64, f64), height: f64) -> (f64, f64) {
+    (x, height - y)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_place_is_counted_up_from_the_main_screens_bottom_for_appkit() {
+        assert_eq!(appkit((870.0, 200.0), 768.0), (870.0, 568.0));
+        assert_eq!(
+            appkit((5.0, -100.0), 768.0),
+            (5.0, 868.0),
+            "a screen above the main one"
+        );
+    }
 
     #[test]
     fn the_shipped_table_turns_by_small_steps_each_way() {
