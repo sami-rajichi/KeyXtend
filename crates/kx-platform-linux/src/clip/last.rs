@@ -1,7 +1,7 @@
 //! The copy told last, as marks of its parts alone. When an app closes, GNOME keeps its copy on the clipboard, but in
 //! one kind only, so a copy that holds some of the last one's parts and nothing else is that same copy.
 
-use kx_module_api::ports::ClipPart;
+use kx_module_api::ports::{ClipNote, ClipPart};
 use std::hash::{BuildHasher, Hash, Hasher, RandomState};
 use std::mem::discriminant;
 
@@ -21,6 +21,17 @@ impl Last {
             return true;
         }
         self.marks = marks;
+        false
+    }
+
+    /// True when `note` tells the last copy again in fewer kinds, as GNOME keeps one after its app closed. A clear comes
+    /// with that and a missed copy tells nothing, so neither makes the next one new; an unread copy does.
+    pub(super) fn again(&mut self, note: &ClipNote) -> bool {
+        match note {
+            ClipNote::Copied { parts, .. } => return self.holds(parts),
+            ClipNote::Cleared { .. } | ClipNote::Busy => {}
+            ClipNote::Ours | ClipNote::Marked { .. } | ClipNote::TooBig { .. } => self.forget(),
+        }
         false
     }
 
@@ -82,6 +93,23 @@ mod tests {
         assert!(!last.holds(&[html("a"), text("a")]));
         last.forget();
         assert!(!last.holds(&[text("a")]));
+    }
+
+    #[test]
+    fn a_note_tells_the_last_copy_again_only_in_fewer_kinds_with_no_unread_copy_between() {
+        let mut last = Last::default();
+        let copy = |parts: Vec<ClipPart>| ClipNote::Copied { parts, app: None };
+        assert!(!last.again(&copy(vec![html("a"), text("a")])));
+        assert!(
+            !last.again(&ClipNote::Cleared { app: None }),
+            "a clear keeps the last"
+        );
+        assert!(last.again(&copy(vec![text("a")])));
+        assert!(!last.again(&ClipNote::Ours));
+        assert!(
+            !last.again(&copy(vec![text("a")])),
+            "an unread copy came between"
+        );
     }
 
     #[test]

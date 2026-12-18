@@ -79,11 +79,8 @@ impl Clipboard for LinuxClipboard {
         Ok(Box::new(run))
     }
 
-    /// Looks at no path on a disk another machine or a program serves.
     fn files(&self, paths: &Redacted<Vec<PathBuf>>) -> Vec<FileFact> {
-        // Without the list nothing says which paths are safe to touch, so none is.
-        let mounts = Mounts::now();
-        facts_near(paths, |p| mounts.as_ref().is_none_or(|m| m.away(p)))
+        here(paths)
     }
 
     fn text(&self, _: ClipWait, max_chars: usize) -> Result<Option<Secret>, ClipError> {
@@ -93,6 +90,13 @@ impl Clipboard for LinuxClipboard {
     fn unmarked_text(&self, _: ClipWait, max_chars: usize) -> Result<Option<Secret>, ClipError> {
         read_text(max_chars, true)
     }
+}
+
+/// What is at each of `paths`, looking at none on a disk another machine or a program serves.
+pub(super) fn here(paths: &Redacted<Vec<PathBuf>>) -> Vec<FileFact> {
+    // Without the list nothing says which paths are safe to touch, so none is.
+    let mounts = Mounts::now();
+    facts_near(paths, |p| mounts.as_ref().is_none_or(|m| m.away(p)))
 }
 
 /// The clipboard's text, refused past `max_chars`; with `unmarked`, only when no private mark but our own is on it.
@@ -151,7 +155,7 @@ impl Watch {
                 && !self.changed_again()
             {
                 let note = self.note(e.owner);
-                if !self.kept_on(&note) {
+                if !self.last.borrow_mut().again(&note) {
                     (self.tell)(note);
                 }
             }
@@ -171,18 +175,6 @@ impl Watch {
         later
             .iter()
             .any(|e| matches!(e, Event::XfixesSelectionNotify(_)))
-    }
-
-    /// True when `note` tells the last copy again in fewer kinds, as GNOME keeps one after its app closed. A clear or an
-    /// unread copy comes with that, so neither makes the next one new.
-    fn kept_on(&self, note: &ClipNote) -> bool {
-        let mut last = self.last.borrow_mut();
-        match note {
-            ClipNote::Copied { parts, .. } => return last.holds(parts),
-            ClipNote::Cleared { .. } | ClipNote::Busy => {}
-            ClipNote::Ours | ClipNote::Marked { .. } | ClipNote::TooBig { .. } => last.forget(),
-        }
-        false
     }
 
     /// What the selection `owner` holds now.

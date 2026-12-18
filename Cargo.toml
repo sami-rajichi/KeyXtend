@@ -83,6 +83,10 @@ oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "n
 # The Linux window guard and screens over X11 (P15, ADR-0074): the pure-Rust connection, no libxcb; each crate turns on
 # the extensions it needs.
 x11rb = { version = "0.14.0", default-features = false }
+# KDE's clipboard on Wayland (P15): the pure-Rust Wayland client and the staging protocols' `ext-data-control-v1`,
+# which lets a client see and set the clipboard without focus.
+wayland-client = { version = "0.31.15", default-features = false }
+wayland-protocols = { version = "0.32.13", default-features = false, features = ["client", "staging"] }
 # The macOS adapter (P15), on macOS alone: Apple's own frameworks through the objc2 family, which Core Audio already
 # brings; each crate turns on the headers it needs.
 block2 = "0.6.2"

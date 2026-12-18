@@ -23,7 +23,9 @@ use kx_platform::ui::{
     SystemLook, Tray, WindowGuard,
 };
 use kx_platform_linux::LinuxPlatform;
-use kx_platform_linux::clip::{LinuxClipboard, LinuxClipboardWriter};
+use kx_platform_linux::clip::{
+    self, LinuxClipboard, LinuxClipboardWriter, WaylandClipboard, WaylandClipboardWriter,
+};
 use kx_platform_linux::disk::LinuxDiskRoom;
 use kx_platform_linux::field::LinuxFieldWatch;
 use kx_platform_linux::inject::{EisInjector, X11Injector};
@@ -127,12 +129,21 @@ impl Os for LinuxPlatform {
         Arc::new(UnixWordPacks::new(UnixPackDisk, dirs))
     }
 
+    /// Wayland's data control where the compositor offers it (ADR-0098), else X11's selection.
     fn clipboard(&self) -> Arc<dyn Clipboard> {
-        Arc::new(LinuxClipboard::new(typing(self).0))
+        if data_control(self) {
+            Arc::new(WaylandClipboard)
+        } else {
+            Arc::new(LinuxClipboard::new(typing(self).0))
+        }
     }
 
     fn clipboard_writer(&self) -> Arc<dyn ClipboardWriter> {
-        Arc::new(LinuxClipboardWriter::default())
+        if data_control(self) {
+            Arc::new(WaylandClipboardWriter::default())
+        } else {
+            Arc::new(LinuxClipboardWriter::default())
+        }
     }
 
     fn pictures(&self) -> Arc<dyn Pictures> {
@@ -245,6 +256,11 @@ impl Os for LinuxPlatform {
 /// The worker program beside ours, started with reduced rights.
 fn worker(os: &LinuxPlatform) -> UnixSpawner {
     UnixSpawner::beside(&os.dirs().exe_dir)
+}
+
+/// Whether the clipboard goes through Wayland's data control: a Wayland session whose compositor offers it.
+fn data_control(os: &LinuxPlatform) -> bool {
+    typing(os).0 == Server::Wayland && clip::offered()
 }
 
 /// The session's display server, which picks the guard's rules and how keys go (`XTest` on X11, the portal's EIS on

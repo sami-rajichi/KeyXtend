@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -29,7 +29,7 @@
 | The system look: dark or light, the accent colour, reduced motion and the locale variables (`LinuxLook`) | Public | Memory, for one read or on the `kx-look` thread | N/A | One read; the watch's life |
 | A link to open, or a folder's path held as an `O_PATH` handle (`LinuxWebLink`, `LinuxReveal`, `LinuxFolderReveal`) | Sensitive (a path holds the account name) | Memory, for one call; sent only to the session bus's OpenURI portal, the folder as a handle, never as text | N/A | One call |
 | Where the pointer came onto the keyboard, and the window it left (`LinuxScroll`, `Entries`) | Public | Memory: the last entry alone | N/A | Until the next entry or the watch ends |
-| The clipboard's contents, read or written (`LinuxClipboard`, `LinuxClipboardWriter`) | Secret (anything the user copies) | Memory only, as `Redacted`; what the history keeps is the module's. X11 keeps no copy, so a write of ours stays in memory to answer for it | N/A | One read; a write until another copy or the end of the run |
+| The clipboard's contents, read or written (`LinuxClipboard`, `LinuxClipboardWriter`; on KDE Wayland `WaylandClipboard`, `WaylandClipboardWriter`, ADR-0098) | Secret (anything the user copies) | Memory only, as `Redacted`; what the history keeps is the module's. Neither X11 nor the compositor keeps a copy, so a write of ours stays in memory to answer for it; on Wayland each transfer is a pipe of our own | N/A | One read; a write until another copy or the end of the run |
 | The copying app's program name, on X11 | Sensitive (which apps run) | Memory, handed to the module with the copy; never logged | N/A | One copy |
 | The few words before the caret of the box in use (`LinuxFieldWatch`) | Secret (what the user types) | Memory, as `Redacted`, for one read; never logged | N/A | One read; what the module learns from it is its own |
 | A place's path and a disk's name (`LinuxPlaces`) | Sensitive (they hold the account name) | Memory only, in `Redacted`; `Drive` has no `Debug`. Never logged | N/A | One call |
@@ -67,6 +67,8 @@
 | EIS events (`reis`): seats, devices, the keyboard's XKB keymap and its modifiers and group | Typed by reis; only an XKB keymap of at most `max_keymap` bytes is read, from offset 0 without mapping it, and compiled by xkbcommon with no environment names and no include paths, so it can name no file; a keymap that does not compile gives no keyboard | The handshake and each write wait `wait_ms`; a write that cannot finish shuts the socket and drops the keyboard; the thread watches its end beside the socket | No: unit-tested keymap and state rules |
 | X11's motion and crossing events on the keyboard, and the pointer's place (`LinuxScroll`) | Typed by `x11rb`; a place comes from X11 alone and is pushed outside our keyboard, and a target of ours is refused | One note kept; a turn is at most `most` notches (`scroll.toml`) | No: pure rules unit-tested; Xvfb tests |
 | Copies from any app (`LinuxClipboard`): the targets, the sizes and the bytes | A copy with the password managers' hint, or whose hint cannot be read, is left alone; each size is asked first, and pictures and rich text go raw to the module, which decodes pictures in the worker | The history's own cap on all parts together, counted again as pieces arrive; `reply_ms` per answer or piece (`clip.toml`) | No: unit-tested rules; Xvfb tests with an app that never answers, one past the cap and a marked copy |
+| Copies from any app through Wayland's data control (`WaylandClipboard`): the offer's mime names and each pipe's bytes | As on X11, from the same rules; only `most_mimes` names an offer kept, and only names `clip.toml` reads are asked for. Each read stops past the cap and one byte | The history's cap; `reply_ms` per piece; one pipe at a time on the watch's own thread | No: unit-tested pipes and names; tests in the KDE test PC, one with a GTK app |
+| Pipes another app asks of our copy (`WaylandClipboardWriter`) | Only a mime name our current copy offers gets its bytes; one for a copy since replaced is closed unfilled | `reply_ms` per piece, written without blocking | No: unit-tested pipes; tests in the KDE test PC |
 | Copied file lists (`text/uri-list`) | Only `file` URIs of this computer with sound `%XX` and no NUL give a path | As the copy | No: proptest, both ways (`uri.rs`) |
 | Copied paths to look at, and `/proc/self/mountinfo` | A path whose deepest mount is a network or FUSE disk is never touched; without the kernel's list none is | One read of the list per look | No: unit-tested over fixtures |
 | Focus events and answers from any app on the accessibility bus (`LinuxFieldWatch`, `zbus`) | D-Bus types checked by zbus; an element that does not tell its role and states is of unknown kind, and only a text box that says it has the focus is read. A password role, letters shown as marks in a box of one line, or a terminal is never read further | A read asks at most `read_chars` characters and every step ends by the shared run's own limit; joining waits `join_ms` (`a11y.toml`) | No: unit-tested rules; live tests with a stand-in app |
@@ -123,7 +125,8 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Spoofing:** the scroll moves the real pointer, so an app cannot tell our wheel from the user's; it never presses anything but the wheel, and not while a button is down. Any X11 client can claim the clipboard, as any program can on Windows.
 - **Tampering:** this run's random token tells our own copies from others'. Another program could read it and mark its own copy with it, which only leaves that copy out of the history.
 - **Information disclosure:** any program of the session can read the clipboard, as on Windows. Passwords we lend carry the password managers' hint, so KDE's Klipper and other histories leave them out; no log holds a copy, a target's bytes, a path or an app's name.
-- **Denial of service:** an app that never answers costs `reply_ms` per ask on the watch's own thread and is told as busy, never a frozen keyboard. Both threads end with their handles, waiting a bounded time.
+- **Denial of service:** an app that never answers costs `reply_ms` per ask on the watch's own thread and is told as busy, never a frozen keyboard. Both threads end with their handles, waiting a bounded time. On KDE Wayland an app that stalls a pipe costs `reply_ms` per piece on that route's own thread; the watch's thread ends once a read under way is done.
+- **KDE on Wayland (ADR-0098):** data control lets any client of the session see and set the clipboard without the focus, as X11 does; we only use what the compositor offers every client, and our writes carry the same marks.
 - **Elevation:** no `unsafe` code; the portal's one dialog now asks for the pointer beside the keyboard (ADR-0083).
 
 ### The focused box (P15, ADR-0086)
@@ -155,7 +158,6 @@ None.
 - X11 has no input isolation, so typed keys are readable by any client of the display; it is the system's limit, not ours to close.
 - A caller's own `QT_QPA_PLATFORM` (for example `wayland`) wins over `xcb`, so our windows may not stay on top; it is logged without its value.
 - X11 keeps no window out of a capture, so the shield is always refused: our windows hide for each freeze, and Snip records no video (ADR-0089).
-- KDE on Wayland shares a copy with X11 only while an X11 window is active, so the history may miss copies there (ADR-0084).
 - On Wayland the guard gives no focus back, as X11 cannot see which native window had it (ADR-0074).
 - An app that hides its text without a password role, and shows marks we do not know (`a11y.toml`), would read as plain text: the marks, never the letters.
 - XTest lets any X11 client inject input; KeyXtend's keys cannot be told from another program's (the system's limit).

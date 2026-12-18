@@ -1,10 +1,10 @@
 //! What our writes offer, and a file list's text.
 
-use super::super::offer::{offer, paths};
+use super::super::offer::{decoded, offer, paths};
 use super::table;
 use kx_module_api::Redacted;
 use kx_module_api::ports::{ClipPart, ImageCodec};
-use kx_platform::clip::Write;
+use kx_platform::clip::{Kind, Write};
 use std::path::{Path, PathBuf};
 
 const TOKEN: &[u8] = b"0123456789abcdef";
@@ -104,4 +104,34 @@ fn a_picture_goes_as_png_and_one_nothing_can_hold_is_refused() {
 fn a_file_list_skips_comments_other_hosts_and_a_closing_nul() {
     let list = b"# from a test\r\nfile:///a\r\nhttps://example.com/b\r\nfile://server/c\r\n\r\nfile:///d\0";
     assert_eq!(paths(list), [Path::new("/a"), Path::new("/d")]);
+}
+
+#[test]
+fn bytes_read_back_into_the_part_their_kind_names() {
+    assert_eq!(decoded(Kind::Text, b"hi".to_vec()), Some(text("hi")));
+    let png = decoded(Kind::Image(ImageCodec::Png), vec![1, 2]);
+    assert!(matches!(
+        png,
+        Some(ClipPart::Image {
+            codec: ImageCodec::Png,
+            ..
+        })
+    ));
+    let files = decoded(Kind::Files, b"file:///tmp/a\r\n".to_vec());
+    assert_eq!(
+        files,
+        Some(ClipPart::Files(Redacted::new(vec![PathBuf::from(
+            "/tmp/a"
+        )])))
+    );
+}
+
+#[test]
+fn nothing_no_text_or_no_file_of_ours_reads_as_no_part() {
+    assert_eq!(decoded(Kind::Html, Vec::new()), None);
+    assert_eq!(decoded(Kind::Text, vec![0, 0]), None, "NULs alone");
+    assert_eq!(
+        decoded(Kind::Files, b"https://example.org/a".to_vec()),
+        None
+    );
 }

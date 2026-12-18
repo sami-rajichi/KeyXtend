@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 10:26 — P15: KDE's clipboard goes through Wayland's data control
+KWin shared copies with X11 only while an X11 window was active, so on KDE Wayland the history missed copies from Wayland apps. Where the compositor offers `ext-data-control-v1`, a watch and a writer now use it, each on its own connection and thread, with the shared format and mark rules and pipes bounded per piece (ADR-0098; MIT crates and the protocol's HPND notice, accepted by the owner). In the KDE test PC four tests pass, one with a GTK app that pastes our copy and is heard copying, and the app's history kept a Wayland app's copy.
+
 ## 2026-12-18 09:46 — P15: a key file stands in for a locked Linux key store
 An autologin PC keeps its key store locked, so the clipboard history and Quick-fill kept nothing across a restart. While the store is missing or locked, a random wrap key in `keyguard/wrap.key` (0600, in a 0700 folder) now stands in, and opening tries the store's keys and then the file's (ADR-0097). In the KDE test PC a copy made under a locked store opened after a restart, and again once the store was unlocked; with the store open, no key file is made.
 

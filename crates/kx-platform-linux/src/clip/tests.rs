@@ -1,5 +1,6 @@
 //! The clipboard's pure rules: the shipped table, what a copy is read from, what ours offers and transfers in pieces.
 
+mod mimes;
 mod offer;
 mod send;
 
@@ -16,6 +17,11 @@ fn the_shipped_table_reads_and_holds_usable_limits() {
     assert!(t.limits.reply_ms > 0 && t.limits.piece > 0 && t.limits.sends > 0);
     assert!(t.marks.own_bytes >= 16, "a token no one guesses");
     assert!(t.app.name_chars > 0);
+    let w = &t.wayland;
+    assert!(
+        w.seat >= 1 && w.manager >= 1 && w.most_mimes > 0,
+        "versions we speak, and room for a copy's names"
+    );
 }
 
 #[test]

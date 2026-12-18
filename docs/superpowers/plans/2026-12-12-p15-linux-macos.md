@@ -70,6 +70,11 @@
     - shortcuts and power; the scroll pad; clipboard history; prediction's box watch and the selection chips (AT-SPI);
     - the worker on Linux, then Quick-fill's backup and pictures; voice here (microphone, CPU engine) and in the cloud;
     - Snip (portal); mouse hold (X11 only); lock and sleep (logind); reveal and links (portals).
+    - the key file that stands in for a missing or locked key store (ADR-0097, owner 2026-12-18).
+14a. **KDE's clipboard on Wayland (ADR-0098, owner 2026-12-18).** Files: `clip/wl.rs` and its parts in `kx-platform-linux`, `clip.toml`, the app's Linux `Os`.
+    - Test first: mime names numbered as the shared format rules want; a pipe read stops at the cap, at the sender's end and at its wait; a copy's note is ours, marked or read, as on X11.
+    - Implement: a watch and a writer over `ext-data-control-v1`, each on its own connection and thread, picked when the compositor offers it; GNOME keeps X11's route.
+    - Verify: unit tests in WSL; in the KDE test PC a copy from a Wayland app reaches the history, and an insert pastes into it.
 15. **Budgets:** `g8 linux` in each virtual PC; readings recorded in the test report.
 16. **macOS job:** build and test on `macos-26`; pushed only with the owner's yes.
 17. **macOS fit report:** each feature's macOS way, permission, limits and verdict, voice models included.
@@ -89,10 +94,13 @@
 8. A character outside the keymap, on X11 and on Wayland.
 9. The layout changes while a key is held.
 10. A second copy: `--show` and `--quit` through the socket; a stale socket after a crash.
-11. No Secret Service, or a locked one: the sealed stores keep memory only, with a notice, as a hidden run does.
+11. No Secret Service, or a locked one: the key file stands in (ADR-0097); a store sealed under the keyring waits for it, with a notice.
 12. No tray host (GNOME without AppIndicator): the gear key still opens Settings.
 13. Screens of mixed scale through XWayland.
 14. `ships.toml` names an unknown module: its test fails.
+15. KDE on Wayland: a copy too large, one marked by a password manager, one of ours, and a clear, each told as on X11.
+16. An app that never sends what it offered, or never reads what we offer: each side gives up after `reply_ms`.
+17. The compositor goes away: the watch ends with a log line; the next write connects again.
 
 ## Security
 - Capabilities stay as on Windows; the injector serves `InjectInput` only.

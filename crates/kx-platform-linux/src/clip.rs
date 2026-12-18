@@ -1,6 +1,7 @@
 //! The clipboard on Linux (P15, spec §7, ADR-0034): a watch on X11's `CLIPBOARD` selection that tells each copy, marked
-//! copy, copy of ours and clear, a writer that owns the selection and answers for it, and what is at copied paths. The
-//! table, the targets and the rules are pure and tested everywhere; the X11 calls run on Linux alone.
+//! copy, copy of ours and clear, a writer that owns the selection and answers for it, and what is at copied paths. Where
+//! the compositor offers Wayland's data control, as KDE does, `wl` does the same through it (ADR-0098). The table, the
+//! targets and the rules are pure and tested everywhere; the X11 and Wayland calls run on Linux alone.
 #![cfg_attr(
     not(target_os = "linux"),
     allow(
@@ -14,6 +15,7 @@ mod app;
 mod last;
 #[cfg(target_os = "linux")]
 mod link;
+mod mimes;
 mod offer;
 #[cfg(target_os = "linux")]
 mod read;
@@ -23,10 +25,14 @@ mod serve;
 #[cfg(target_os = "linux")]
 mod watch;
 #[cfg(target_os = "linux")]
+mod wl;
+#[cfg(target_os = "linux")]
 mod writer;
 
 #[cfg(target_os = "linux")]
 pub use watch::LinuxClipboard;
+#[cfg(target_os = "linux")]
+pub use wl::{WaylandClipboard, WaylandClipboardWriter, offered};
 #[cfg(target_os = "linux")]
 pub use writer::LinuxClipboardWriter;
 
@@ -50,6 +56,7 @@ pub(crate) struct Table {
     marks: Marks,
     limits: Limits,
     app: App,
+    wayland: Wayland,
 }
 
 /// X11's own names.
@@ -94,6 +101,15 @@ struct Limits {
     reply_ms: u64,
     piece: usize,
     sends: usize,
+}
+
+/// Wayland's data control (ADR-0098): the versions we speak and the most mime names kept per copy.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Wayland {
+    seat: u32,
+    manager: u32,
+    most_mimes: usize,
 }
 
 /// How the app behind a copy is named.

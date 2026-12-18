@@ -1,11 +1,11 @@
-//! What a write of ours offers: each target by name with its bytes, the token and the marks first; and a file list's
-//! text, read and written. Pure, so tested everywhere.
+//! What a write of ours offers: each target by name with its bytes, the token and the marks first; a file list's text,
+//! read and written; and the part a read's bytes hold. Pure, so tested everywhere.
 
 use super::Table;
 use crate::uri;
-use kx_module_api::Zeroizing;
 use kx_module_api::ports::{ClipPart, ImageCodec};
-use kx_platform::clip::Write;
+use kx_module_api::{Redacted, Zeroizing};
+use kx_platform::clip::{Kind, Write, text};
 use std::path::PathBuf;
 
 /// A line's end in a `text/uri-list` (RFC 2483).
@@ -89,4 +89,24 @@ pub(super) fn paths(list: &[u8]) -> Vec<PathBuf> {
         .filter(|l| !l.starts_with(COMMENT))
         .filter_map(uri::to_path)
         .collect()
+}
+
+/// The part of `kind` that `bytes` hold; `None` when they hold nothing, no text, or no file of this computer.
+pub(super) fn decoded(kind: Kind, bytes: Vec<u8>) -> Option<ClipPart> {
+    if bytes.is_empty() {
+        return None;
+    }
+    Some(match kind {
+        Kind::Text => ClipPart::Text(Redacted::new(text(&bytes)?)),
+        Kind::Html => ClipPart::Html(Redacted::new(bytes)),
+        Kind::Rtf => ClipPart::Rtf(Redacted::new(bytes)),
+        Kind::Image(codec) => ClipPart::Image {
+            codec,
+            bytes: Redacted::new(bytes),
+        },
+        Kind::Files => {
+            let files = Some(paths(&bytes)).filter(|p| !p.is_empty())?;
+            ClipPart::Files(Redacted::new(files))
+        }
+    })
 }

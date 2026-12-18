@@ -39,3 +39,10 @@ sends = 16
 [app]
 # The longest app name kept, in characters.
 name_chars = 80
+
+[wayland]
+# KDE's clipboard on Wayland (ADR-0098): the newest versions of the seat and of `ext_data_control_manager_v1` we speak.
+seat = 1
+manager = 1
+# The most mime names one copy may offer that are kept; the rest are never read.
+most_mimes = 64

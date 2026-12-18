@@ -3,11 +3,10 @@
 
 use super::Table;
 use super::link::{Ids, window};
-use super::offer::paths;
+use super::offer::decoded;
 use crate::x11::{X, next_event};
-use kx_module_api::Redacted;
 use kx_module_api::ports::{ClipError, ClipPart};
-use kx_platform::clip::{Kind, Want, carries, text};
+use kx_platform::clip::{Want, carries};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 use std::time::Instant;
@@ -207,22 +206,6 @@ impl<'a> Reader<'a> {
     /// The part `want` names, sized before; `None` when it cannot be read or holds nothing.
     pub(super) fn part(&self, want: Want) -> Option<ClipPart> {
         let size = self.waiting.borrow().get(&want.format)?.size;
-        let bytes = self.take(want.format, size)?;
-        if bytes.is_empty() {
-            return None;
-        }
-        Some(match want.kind {
-            Kind::Text => ClipPart::Text(Redacted::new(text(&bytes)?)),
-            Kind::Html => ClipPart::Html(Redacted::new(bytes)),
-            Kind::Rtf => ClipPart::Rtf(Redacted::new(bytes)),
-            Kind::Image(codec) => ClipPart::Image {
-                codec,
-                bytes: Redacted::new(bytes),
-            },
-            Kind::Files => {
-                let files = Some(paths(&bytes)).filter(|p| !p.is_empty())?;
-                ClipPart::Files(Redacted::new(files))
-            }
-        })
+        decoded(want.kind, self.take(want.format, size)?)
     }
 }

@@ -36,11 +36,16 @@ futures-core.workspace = true
 libc.workspace = true
 oo7.workspace = true
 reis.workspace = true
-# The kernel's node name, as Qt writes it in WM_CLIENT_MACHINE, needs `system`; EIS frames' monotonic time, `time`.
-rustix = { workspace = true, features = ["system", "time"] }
+# The kernel's node name, as Qt writes it in WM_CLIENT_MACHINE, needs `system`; EIS frames' monotonic time, `time`;
+# Wayland's clipboard transfers, `pipe`.
+rustix = { workspace = true, features = ["pipe", "system", "time"] }
 # The window guard and the screens: monitors (RandR) and click-through (Shape) over X11; typing (XTest) and the layout
 # in front (XKB); the clipboard's changes (XFIXES) and the app behind a copy (X-Resource).
 x11rb = { workspace = true, features = ["randr", "res", "shape", "xfixes", "xkb", "xtest"] }
+# KDE's clipboard on Wayland: copies seen and set through `ext-data-control-v1`, where X11 shares them only while an
+# X11 window is active (ADR-0084).
+wayland-client.workspace = true
+wayland-protocols.workspace = true
 # The layouts' keys, compiled from their XKB names by the system's libxkbcommon.
 xkbcommon.workspace = true
 # The layouts' list and switch over D-Bus (GNOME's settings portal, KDE's layouts) and the file manager; the tray's
