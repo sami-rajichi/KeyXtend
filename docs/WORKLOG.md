@@ -4,13 +4,16 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
-## 2026-12-18 08:10 — P15: Linux budgets, and one OpenGL device for every window
+## 2026-12-18 07:45 — P15: a Mac keyboard stops listening for later copies
+The thread that hears later copies waited in `accept`, and only Linux wakes it when the socket is shut down, so on macOS stopping it hung the tests and would hang a quit. It now waits on the socket and a wake pair at once, and dropping the pair's other end ends it on every system. The accepted socket is made blocking for its timed read, as macOS passes on the listener's mode.
+
+## 2026-12-18 07:26 — P15: Linux budgets, and one OpenGL device for every window
 kx-gates gains `g8 linux`: it times the start to the keyboard's first window over X11, and reads the made-in-memory pages and CPU time from `/proc`, against ADR-0070's limits. Its first run read 192 MB, as Linux gave each window its own OpenGL context. Linux now shares one, as Windows shares its Direct3D device (ADR-0095), and the device test runs on Linux, in CI under Xvfb. The four sessions now read 129–139 MB, 0.58–0.87 s and at most 0.6 % idle CPU in the software-drawn test PCs.
 
-## 2026-12-18 06:20 — P15: Snip's toolbar shows at once on KDE
+## 2026-12-18 05:15 — P15: Snip's toolbar shows at once on KDE
 On KDE, Snip's toolbar showed 1–2 s after the frozen screen. KWin takes a new window in only once it has drawn, after Snip has already laid it, so the frozen screen covered the toolbar until the next guard run. Each new Snip stage on X11 now asks the keyboard's guard for one quiet run, and in the KDE test PC the toolbar follows within one screenshot (0.6 s).
 
-## 2026-12-18 05:30 — P15: Mac scrolling places its wheel event
+## 2026-12-18 05:03 — P15: Mac scrolling places its wheel event
 GitHub's Mac showed the scroll pad doing nothing: an unplaced wheel event goes wherever the pointer is when macOS handles it, so the trip back often won the race. The probe showed that a wheel event carrying its place scrolls fully, so the adapter now sends that, then brings the pointer back at once. The next Mac run checks it with the probe's same case.
 
 ## 2026-12-18 05:00 — P15: KDE's Emoji button, and three CI fixes
