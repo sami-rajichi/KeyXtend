@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 09:27 — P15: Linux has its own start and memory limits
+The owner set Linux's v1 limits at 1000 ms and 150 MB (ADR-0096), as the test PCs draw in software and read 0.58–0.87 s and 129–139 MB. They live in `kx-gates-linux.toml` and spec §10's two new Linux rows, which a kx-gates test holds equal, and take `[g8]`'s place on Linux. Commit and idle CPU stay ADR-0070's.
+
 ## 2026-12-18 08:30 — P15: a Mac keyboard hears a later copy's command
 On GitHub's Mac a later copy's Show or Quit was never heard, so Quit from a second launch did nothing. macOS refuses a read timeout on a socket whose sender already went, and its whole-word read gives nothing when the wait runs out, where Linux gives what came. The word is now read by polling with a deadline, with no socket option, and a stop flag ends the thread, as macOS may report only the copy when both it and the wake are waiting. Tests check each step alone.
 

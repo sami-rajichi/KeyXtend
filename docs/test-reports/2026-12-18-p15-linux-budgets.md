@@ -25,5 +25,6 @@
 
 - Commit passes everywhere; idle CPU passes but for one GNOME Wayland run (0.60 %); start passes but for one KDE X11 run (865 ms).
 - Memory is 1–9 MB over 130 MB in every session.
-- The test PCs draw in software, so these are not the development PC's figures; a PC with a graphics chip reads differently. The owner decides whether Linux keeps ADR-0070's limits.
+- The test PCs draw in software, so these are not the development PC's figures; a PC with a graphics chip reads differently.
+- **Decided (owner, 2026-12-18, ADR-0096):** Linux has its own limits of 1000 ms and 150 MB, so every start and memory reading above passes. Commit and idle CPU stay ADR-0070's, so the one 0.60 % idle reading still fails.
 - All four sessions drew the keyboard, its notice, Settings, a tip and Snip correctly on the shared device.

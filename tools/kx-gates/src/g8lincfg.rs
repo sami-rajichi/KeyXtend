@@ -1,5 +1,6 @@
-//! G8 on Linux's settings: `[g8linux]` from kx-gates-linux.toml and the limits and waits of `[g8]` from
-//! kx-gates-p3.toml, the one home of ADR-0070's numbers. Pure, so tested on every system.
+//! G8 on Linux's settings: `[g8linux]` from kx-gates-linux.toml, with Linux's own start and memory limits (ADR-0096),
+//! and the other limits and waits of `[g8]` from kx-gates-p3.toml, the one home of ADR-0070's numbers. Pure, so tested
+//! on every system.
 #![cfg(any(target_os = "linux", test))]
 #![cfg_attr(
     not(target_os = "linux"),
@@ -37,6 +38,9 @@ pub struct Linux {
     pub ticks_per_s: u32,
     /// The session's variables the result names.
     pub about: Vec<String>,
+    /// Linux's own longest start, in ms, and idle memory, in MB, in place of `[g8]`'s (ADR-0096).
+    pub start_ms: f64,
+    pub memory_mb: f64,
 }
 
 /// The part of `[g8]` that G8 on Linux reads; the rest is the Windows gate's.
@@ -77,13 +81,18 @@ struct LimitsFile {
     g8: Limits,
 }
 
-/// Parses the two files' texts, read from `dir`.
+/// Parses the two files' texts, read from `dir`; Linux's own start and memory limits take `[g8]`'s place.
 pub fn parse(linux: &str, limits: &str, dir: PathBuf) -> Result<Cfg, String> {
     let l: LinuxFile = toml::from_str(linux).map_err(|e| format!("{FILE}: {e}"))?;
     let g: LimitsFile = toml::from_str(limits).map_err(|e| format!("{LIMITS_FILE}: {e}"))?;
+    let g8 = Limits {
+        start_ms: l.g8linux.start_ms,
+        memory_mb: l.g8linux.memory_mb,
+        ..g.g8
+    };
     Ok(Cfg {
         linux: l.g8linux,
-        g8: g.g8,
+        g8,
         dir,
     })
 }
