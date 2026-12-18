@@ -15,7 +15,7 @@ use rustix::event::Timespec;
 use std::time::Duration;
 
 /// `wait` as a system call's timeout, saturating.
-fn timespec(wait: Duration) -> Timespec {
+pub(super) fn timespec(wait: Duration) -> Timespec {
     Timespec {
         tv_sec: i64::try_from(wait.as_secs()).unwrap_or(i64::MAX),
         tv_nsec: i64::from(wait.subsec_nanos()),

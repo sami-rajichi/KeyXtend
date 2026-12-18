@@ -1,15 +1,17 @@
-//! Each step of hearing a later copy alone, as each system does it: the wait, the sender's user and the word.
+//! Each step of hearing a later copy alone, as each system does it: the wait, the word and the sender's user.
 
 use super::super::table;
 use super::*;
 use kx_test_support::tempdir::TempDir;
 use std::io::Write;
 use std::net::Shutdown;
-use std::sync::mpsc;
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::Duration;
 
-/// The longest a test waits for the socket's thread; it never sleeps.
+/// The longest a test waits for a thread; it never sleeps.
 const WAIT: Duration = Duration::from_secs(10);
+/// A word's wait in the tests where it must run out.
+const SHORT: Duration = Duration::from_millis(50);
 
 /// A socket in a folder of the test's own, never blocking as the running copy's, and that folder.
 fn bound(label: &str) -> (UnixListener, PathBuf, TempDir) {
@@ -27,30 +29,53 @@ fn visit(path: &Path, word: &[u8]) {
     copy.shutdown(Shutdown::Write).unwrap();
 }
 
-#[test]
-fn a_waiting_copy_ends_the_wait_and_the_wake_wins_over_it() {
-    let (socket, path, _dir) = bound("l-wait");
-    let (wake, woken) = UnixStream::pair().unwrap();
-    visit(&path, b"show");
+/// What `f` gives on a thread of its own, so a wait that never ends fails the test instead of holding it.
+fn within<T: Send + 'static>(
+    f: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, RecvTimeoutError> {
     let (tx, rx) = mpsc::channel();
-    // On a thread of its own, so a wait that never ends fails the test instead of holding it.
     thread::spawn(move || {
-        let copy = waiting(&socket, &woken).ok();
-        drop(wake);
-        let _ = tx.send((copy, waiting(&socket, &woken).ok()));
+        let _ = tx.send(f());
     });
-    assert_eq!(rx.recv_timeout(WAIT), Ok((Some(true), Some(false))));
+    rx.recv_timeout(WAIT)
 }
 
 #[test]
-fn a_whole_read_ends_at_the_senders_end_with_a_short_word() {
+fn a_waiting_copy_ends_the_wait() {
+    let (socket, path, _dir) = bound("l-copy");
+    let (wake, woken) = UnixStream::pair().unwrap();
+    visit(&path, b"show");
+    assert_eq!(within(move || woke(&socket, &woken).ok()), Ok(Some(false)));
+    drop(wake);
+}
+
+#[test]
+fn a_closed_wake_ends_the_wait() {
+    let (socket, _path, _dir) = bound("l-wake");
+    let (wake, woken) = UnixStream::pair().unwrap();
+    drop(wake);
+    assert_eq!(within(move || woke(&socket, &woken).ok()), Ok(Some(true)));
+}
+
+#[test]
+fn a_word_ends_at_its_wait_or_at_the_senders_end() {
     let (mut copy, running) = UnixStream::pair().unwrap();
-    copy.write_all(b"show").unwrap();
-    copy.shutdown(Shutdown::Write).unwrap();
-    running.set_read_timeout(Some(WAIT)).unwrap();
+    copy.write_all(b"sho").unwrap();
     let mut bytes = vec![0; limit()];
-    let got = recv(&running, &mut bytes[..], RecvFlags::WAITALL).map(|(n, _)| n);
-    assert_eq!(got, Ok(4));
+    let soon = Instant::now() + SHORT;
+    assert_eq!(
+        word(&running, &mut bytes, soon),
+        Some(3),
+        "the wait ends it"
+    );
+    copy.write_all(b"w").unwrap();
+    drop(copy);
+    let later = Instant::now() + WAIT;
+    assert_eq!(
+        word(&running, &mut bytes, later),
+        Some(1),
+        "the end ends it"
+    );
 }
 
 #[test]

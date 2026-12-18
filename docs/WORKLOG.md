@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 08:30 — P15: a Mac keyboard hears a later copy's command
+On GitHub's Mac a later copy's Show or Quit was never heard, so Quit from a second launch did nothing. macOS refuses a read timeout on a socket whose sender already went, and its whole-word read gives nothing when the wait runs out, where Linux gives what came. The word is now read by polling with a deadline, with no socket option, and a stop flag ends the thread, as macOS may report only the copy when both it and the wake are waiting. Tests check each step alone.
+
 ## 2026-12-18 07:45 — P15: a Mac keyboard stops listening for later copies
 The thread that hears later copies waited in `accept`, and only Linux wakes it when the socket is shut down, so on macOS stopping it hung the tests and would hang a quit. It now waits on the socket and a wake pair at once, and dropping the pair's other end ends it on every system. The accepted socket is made blocking for its timed read, as macOS passes on the listener's mode.
 
