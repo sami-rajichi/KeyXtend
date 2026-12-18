@@ -255,7 +255,8 @@ tools/
                          Settings window, `[g7]`, G8's language part, `[g8_lang]`, and Settings' Look section,
                          `[settings_look]`); uses spike-core
                          widely until its gates are aimed at the product;
-                         `capture-layouts` writes the fake's golden layout tables from the layouts installed on the PC
+                         `capture-layouts` writes the fake's golden layout tables from the layouts installed on the PC;
+                         on Linux it runs only `g8 linux`, from kx-gates-linux.toml and `[g8]`'s limits (ADR-0070)
   kx-target-window/      test window that logs every character it receives (CI); a library plus a binary; reads
                          kx-target-window.toml; times its log with the QPC clock from kx-platform-windows;
                          `--layout` switches the session to an installed layout and puts the previous one back

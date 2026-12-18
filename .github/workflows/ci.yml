@@ -146,6 +146,11 @@ jobs:
       - run: >-
           xvfb-run -a -s "-listen tcp -screen 0 1280x1024x24" cargo test -p kx-platform-linux --locked
           --test xtype --test xvfb -- --ignored
+      # One graphics device for every window (ADR-0021) on Qt's X11 platform, as the app draws, on a virtual X server.
+      - run: xvfb-run -a -s "-screen 0 1920x1080x24" cargo test -p kx-ui --test device --locked
+        env:
+          LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
+          QT_QPA_PLATFORM: xcb
       - run: cargo xtask tidy
       # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
       - run: cargo test -p kx-ui --test texts --locked

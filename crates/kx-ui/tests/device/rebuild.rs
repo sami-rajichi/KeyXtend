@@ -5,7 +5,8 @@
 use crate::checks::{adopted, iconed};
 use crate::face::HOME;
 use crate::rig::{
-    GONE, GUARDED, Outcome, PICK, Rig, TICKS, WATCHDOG_CODE, pick_next, ticker, timer, untick, wait,
+    GONE, GUARDED, Outcome, PICK, PINS, Rig, TICKS, WATCHDOG_CODE, pick_next, ticker, timer,
+    untick, wait,
 };
 use cxx::UniquePtr;
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine};
@@ -151,13 +152,21 @@ pub(crate) fn once(
     if !shell.device().is_some_and(Device::lost) {
         return Err("Qt's loop ended before a frame found the loss".into());
     }
-    pick_next(GONE);
-    retried(app, shell)?;
+    if PINS {
+        pick_next(GONE);
+        retried(app, shell)?;
+    } else {
+        rebuilt(shell)?;
+    }
     back(app, rig, was)?;
     watched()?;
     iconed(rig, made)?;
     adopted(shadows)?;
-    if rig.face.resizing() || !qt_sees(ADAPTER_VAR) || rig.lines.count(Level::WARN, NOT_MADE) != 1 {
+    let tries = usize::from(PINS);
+    if rig.face.resizing()
+        || !qt_sees(ADAPTER_VAR)
+        || rig.lines.count(Level::WARN, NOT_MADE) != tries
+    {
         return Err(
             "the resize ran on, or the gone adapter was not tried once with the pin kept".into(),
         );

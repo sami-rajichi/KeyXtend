@@ -30,11 +30,24 @@ mod rig;
 
 use std::process::ExitCode;
 
+/// Qt's platform variable, and the X11 platform the app draws on in Linux, where it shares the device.
+#[cfg(debug_assertions)]
+const PLATFORM_VAR: &str = "QT_QPA_PLATFORM";
+#[cfg(debug_assertions)]
+const X11: &str = "xcb";
+
 #[cfg(debug_assertions)]
 fn main() -> ExitCode {
-    if !cfg!(windows) {
+    if !cfg!(any(windows, target_os = "linux")) {
         eprintln!(
-            "only Windows shares one graphics device yet (ADR-0021), so this test checks nothing here"
+            "macOS shares no graphics device yet (ADR-0021), so this test checks nothing here"
+        );
+        return ExitCode::SUCCESS;
+    }
+    let on_x11 = std::env::var(PLATFORM_VAR).is_ok_and(|p| p.starts_with(X11));
+    if cfg!(target_os = "linux") && !on_x11 {
+        eprintln!(
+            "Linux shares the device on Qt's X11 platform, as the app draws, so this run checks nothing"
         );
         return ExitCode::SUCCESS;
     }
