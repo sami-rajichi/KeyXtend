@@ -5,7 +5,7 @@ use crate::ax;
 use crate::windows::{self, ours};
 use block2::RcBlock;
 use kx_module_api::ports::AppRef;
-use objc2::rc::Retained;
+use objc2::rc::{Retained, autoreleasepool};
 use objc2_app_kit::{
     NSRunningApplication, NSWorkspace, NSWorkspaceDidActivateApplicationNotification,
 };
@@ -20,6 +20,11 @@ static LAST: AtomicI32 = AtomicI32::new(0);
 /// The layer ordinary app windows lie in; panels, menus and the Dock lie above.
 const APP_LAYER: i64 = 0;
 
+/// Runs `work` and lets go at once of what the workspace lent it, as a thread of our own would keep that until its end.
+fn lent<R>(work: impl FnOnce() -> R) -> R {
+    autoreleasepool(|_| work())
+}
+
 /// The app in front, unless it is ours.
 fn app() -> Option<Retained<NSRunningApplication>> {
     let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
@@ -28,34 +33,38 @@ fn app() -> Option<Retained<NSRunningApplication>> {
 
 /// The bundle name of the app in front, such as `TextEdit.app`, else its program's name.
 pub(crate) fn app_name() -> Option<String> {
-    let app = app()?;
-    let place = app.bundleURL().or_else(|| app.executableURL())?;
-    Some(place.lastPathComponent()?.to_string())
+    lent(|| {
+        let app = app()?;
+        let place = app.bundleURL().or_else(|| app.executableURL())?;
+        Some(place.lastPathComponent()?.to_string())
+    })
 }
 
 /// The process of the app in front, unless it is ours.
 pub(crate) fn pid() -> Option<i32> {
-    app().map(|app| app.processIdentifier())
+    lent(|| app().map(|app| app.processIdentifier()))
 }
 
 /// The bundle id of the app that runs as process `pid`, such as `com.apple.TextEdit`.
 pub(crate) fn bundle(pid: i32) -> Option<String> {
-    let app = NSRunningApplication::runningApplicationWithProcessIdentifier(pid)?;
-    Some(app.bundleIdentifier()?.to_string())
+    lent(|| {
+        let app = NSRunningApplication::runningApplicationWithProcessIdentifier(pid)?;
+        Some(app.bundleIdentifier()?.to_string())
+    })
 }
 
 /// The app in front as a copy's app, unless it is ours.
 pub(crate) fn app_ref() -> Option<AppRef> {
-    let app = app()?;
-    named(&app)
+    lent(|| app().as_deref().and_then(named))
 }
 
 /// The running app whose bundle id is `id`.
 pub(crate) fn running(id: &str) -> Option<AppRef> {
-    let id = NSString::from_str(id);
-    let apps = NSRunningApplication::runningApplicationsWithBundleIdentifier(&id);
-    let app = apps.firstObject()?;
-    named(&app)
+    lent(|| {
+        let id = NSString::from_str(id);
+        let apps = NSRunningApplication::runningApplicationsWithBundleIdentifier(&id);
+        apps.firstObject().as_deref().and_then(named)
+    })
 }
 
 /// The bundle id and the shown name of `app`.
@@ -98,8 +107,8 @@ pub(crate) fn watch() {
 
 /// Keeps the app in front when it is not ours.
 fn note() {
-    if let Some(app) = app() {
-        LAST.store(app.processIdentifier(), Ordering::Relaxed);
+    if let Some(pid) = pid() {
+        LAST.store(pid, Ordering::Relaxed);
     }
 }
 

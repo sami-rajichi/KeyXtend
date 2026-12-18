@@ -1,7 +1,7 @@
 //! `MacHost`: what the shared places port asks of macOS, over the environment, `/Volumes` and `statfs`.
 
 use super::{Disk, Kind, SHIPPED, Table};
-use crate::volumes::{MacDiskRoom, Volume};
+use crate::volumes::{Disks, MacDiskRoom};
 use kx_crypto::DiskRoom;
 use kx_platform::places::{Cloud, DiskPlaces, Drive, Host};
 use objc2::rc::Retained;
@@ -75,23 +75,26 @@ fn names(folder: &Path) -> Vec<String> {
 
 /// Every disk Finder shows in `/Volumes`, by name.
 fn disks(table: &Table) -> Vec<Disk> {
+    let used = Disks::now();
     let each = names(&table.volumes).into_iter();
     each.map(|n| table.volumes.join(n))
         .filter_map(|at| {
-            let kind = kind(table, &at)?;
+            let kind = kind(table, used.as_ref(), &at)?;
             Some(Disk { at, kind })
         })
         .collect()
 }
 
 /// What the entry `at` of `/Volumes` is; none for one Finder hides, or a plain folder left behind by a disk that went.
-fn kind(table: &Table, at: &Path) -> Option<Kind> {
-    if fs::read_link(at).is_ok_and(|to| to == table.root) {
-        return Some(Kind::Main);
+/// The disks in `used` are asked first, as a touch of a lost network disk may never come back.
+fn kind(table: &Table, used: Option<&Disks>, at: &Path) -> Option<Kind> {
+    let Some(disk) = used.and_then(|all| all.at(at)) else {
+        let main = fs::read_link(at).is_ok_and(|to| to == table.root);
+        return main.then_some(Kind::Main);
+    };
+    if disk.unseen() {
+        return None;
     }
-    let disk = Volume::of(at)
-        .ok()
-        .filter(|d| !d.unseen() && d.point() == at)?;
     Some(if disk.away() {
         Kind::Away
     } else if disk.sealed() || internal(at) {

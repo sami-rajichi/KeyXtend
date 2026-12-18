@@ -72,6 +72,11 @@ impl Disks {
         Some(Self(all.into_iter().map(Volume).collect()))
     }
 
+    /// The disk mounted on `folder` itself.
+    pub(crate) fn at(&self, folder: &Path) -> Option<&Volume> {
+        self.0.iter().find(|d| d.point() == folder)
+    }
+
     /// Whether another machine serves the disk that holds absolute path `path`; one on no known disk counts as away.
     pub(crate) fn away(&self, path: &Path) -> bool {
         let over = self.0.iter().filter(|d| path.starts_with(d.point()));
@@ -136,6 +141,14 @@ mod tests {
         let disks = Disks::now().unwrap();
         assert!(!disks.away(dir.path()) && !disks.away(Path::new("/")));
         assert!(disks.away(Path::new("no/disk")), "a path on no disk");
+    }
+
+    #[test]
+    fn a_disk_is_found_by_the_folder_it_is_mounted_on_alone() {
+        let dir = TempDir::new("disk-at").unwrap();
+        let disks = Disks::now().unwrap();
+        assert!(disks.at(Path::new("/")).is_some_and(|d| !d.away()));
+        assert!(disks.at(dir.path()).is_none(), "a plain folder");
     }
 
     #[test]

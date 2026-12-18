@@ -7,7 +7,7 @@
 
 use super::element::Element;
 use super::{SHIPPED, Table};
-use crate::front;
+use crate::{front, mainloop};
 use objc2_core_foundation::{
     CFRetained, CFRunLoop, CFRunLoopSource, CFString, CFType, kCFBooleanTrue, kCFRunLoopCommonModes,
 };
@@ -147,9 +147,25 @@ fn follow(watched: &mut Option<Observer>) {
 /// One app's notices, which come on the main thread until it drops.
 struct Observer {
     pid: i32,
+    held: Option<Held>,
+}
+
+/// What keeps an app's notices coming: the observer, and its source in the main loop.
+struct Held {
     source: CFRetained<CFRunLoopSource>,
-    /// The observer itself, whose end ends its notices.
     _object: CFRetained<CFType>,
+}
+
+// SAFETY: Core Foundation counts are safe on any thread, and the thread it is handed to is the only one that uses it.
+unsafe impl Send for Held {}
+
+impl Held {
+    /// Takes the source out of the main loop, then lets both go.
+    fn end(self) {
+        if let Some(main) = CFRunLoop::main() {
+            main.remove_source(Some(&self.source), modes());
+        }
+    }
 }
 
 impl Observer {
@@ -185,18 +201,19 @@ impl Observer {
         // SAFETY: the source belongs to the live observer; this keeps a count of our own.
         let source = unsafe { CFRetained::retain(source) };
         CFRunLoop::main()?.add_source(Some(&source), modes());
-        Some(Self {
-            pid,
+        let held = Some(Held {
             source,
             _object: object,
-        })
+        });
+        Some(Self { pid, held })
     }
 }
 
 impl Drop for Observer {
+    /// The end comes on the main thread, as that one may still be inside a notice of this very observer.
     fn drop(&mut self) {
-        if let Some(main) = CFRunLoop::main() {
-            main.remove_source(Some(&self.source), modes());
+        if let Some(held) = self.held.take() {
+            mainloop::later(move |_| held.end());
         }
     }
 }

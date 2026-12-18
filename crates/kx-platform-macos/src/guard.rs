@@ -4,6 +4,7 @@
 
 use crate::front;
 use crate::scroll::path;
+use crate::tray;
 use kx_module_api::ports::Rect;
 use kx_platform::ui::{FocusToken, UiError, Watched, WindowGuard};
 use objc2::rc::Retained;
@@ -43,11 +44,12 @@ fn main() -> Result<MainThreadMarker, UiError> {
     MainThreadMarker::new().ok_or(UiError::Refused(OFF_MAIN))
 }
 
-/// Our windows, shown or not, whose title `wanted` takes; `NoWindow` without one.
+/// Our windows, shown or not, whose title `wanted` takes; `NoWindow` without one. The menu-bar icon's is macOS' to lay.
 fn windows(wanted: impl Fn(&str) -> bool) -> Result<Vec<Retained<NSWindow>>, UiError> {
-    let all = NSApplication::sharedApplication(main()?).windows();
-    let mut ours = all.to_vec();
-    ours.retain(|w| wanted(&w.title().to_string()));
+    let main = main()?;
+    let icon = tray::window(main);
+    let mut ours = NSApplication::sharedApplication(main).windows().to_vec();
+    ours.retain(|w| icon.as_ref() != Some(w) && wanted(&w.title().to_string()));
     if ours.is_empty() {
         return Err(UiError::NoWindow);
     }

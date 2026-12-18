@@ -12,7 +12,7 @@ use objc2::{
 };
 use objc2_app_kit::{
     NSBitmapFormat, NSBitmapImageRep, NSDeviceRGBColorSpace, NSEvent, NSEventMask, NSImage,
-    NSStatusBar, NSStatusItem, NSVariableStatusItemLength, NSWorkspace,
+    NSStatusBar, NSStatusItem, NSVariableStatusItemLength, NSWindow, NSWorkspace,
     NSWorkspaceDidActivateApplicationNotification,
 };
 use objc2_foundation::{NSNotification, NSObject, NSSize, NSString};
@@ -153,6 +153,11 @@ impl Drop for Icon {
     fn drop(&mut self) {
         mainloop::later(|_| drop(SHOWN.take()));
     }
+}
+
+/// The window macOS puts the icon in, which is listed among our own.
+pub(crate) fn window(main: MainThreadMarker) -> Option<Retained<NSWindow>> {
+    SHOWN.with_borrow(|s| s.as_ref()?.item.button(main)?.window())
 }
 
 /// Puts the icon in the menu bar and watches for anything elsewhere.
