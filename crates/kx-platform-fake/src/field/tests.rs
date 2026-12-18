@@ -291,3 +291,17 @@ fn a_read_failure_never_reaches_a_password_box_which_is_never_read() {
 fn a_watch_error_the_port_never_returns_is_a_test_mistake() {
     FakeFieldWatch::new().fail_watch(FieldError::TimedOut);
 }
+
+#[test]
+fn a_box_that_turns_into_another_kind_is_told_under_the_same_id() {
+    let fake = FakeFieldWatch::new();
+    let (mut run, heard) = watched(&fake);
+    fake.set_before(Some(TEXT));
+    fake.focus(FieldKind::Unknown);
+    fake.turn(FieldKind::Text);
+    let told: Vec<FieldChange> = heard.lock().unwrap().iter().map(|(c, _)| *c).collect();
+    let box_id = fake.box_id();
+    let want = [FieldKind::Unknown, FieldKind::Text].map(|kind| FieldChange { kind, box_id });
+    assert_eq!(told, want);
+    assert_eq!(read(run.as_mut(), 1), Ok(Some("ap".to_owned())));
+}

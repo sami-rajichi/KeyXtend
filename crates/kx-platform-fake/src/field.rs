@@ -10,6 +10,9 @@ use std::sync::{Arc, Mutex};
 /// The callback a watch tells on each focus change.
 type Tell = Box<dyn Fn(FieldChange) + Send>;
 
+/// The callback a watch tells on each move of the caret, once it asked.
+type Moved = Box<dyn Fn() + Send>;
+
 /// What the watch did, and what the test set for it.
 struct Log {
     kind: FieldKind,
@@ -67,10 +70,11 @@ impl Log {
     }
 }
 
-/// The log, and each live watch's callback by its number, kept apart so `focus` tells with the log unlocked.
+/// The log, and each live watch's callbacks by its number, kept apart so `focus` tells with the log unlocked.
 #[derive(Default)]
 struct Shared {
     tells: Mutex<Vec<(usize, Tell)>>,
+    moves: Mutex<Vec<(usize, Moved)>>,
     log: Mutex<Log>,
 }
 
@@ -94,10 +98,16 @@ impl FakeFieldWatch {
 
     /// Moves focus to a new box of `kind`, with a fresh `box_id`, and tells each live watch at once on this thread.
     pub fn focus(&self, kind: FieldKind) {
+        lock(&self.shared.log).box_id += 1;
+        self.turn(kind);
+    }
+
+    /// Turns the box with focus into one of `kind`, as an editor's once its file is loaded, and tells each live watch the
+    /// same `box_id` at once on this thread.
+    pub fn turn(&self, kind: FieldKind) {
         let change = {
             let mut log = lock(&self.shared.log);
             log.kind = kind;
-            log.box_id += 1;
             log.unheard = None;
             log.read_fail = None;
             FieldChange {
@@ -107,6 +117,13 @@ impl FakeFieldWatch {
         };
         for (_, tell) in lock(&self.shared.tells).iter() {
             tell(change);
+        }
+    }
+
+    /// Moves the caret in the box with focus, and tells each live watch that asked at once on this thread.
+    pub fn move_caret(&self) {
+        for (_, moved) in lock(&self.shared.moves).iter() {
+            moved();
         }
     }
 

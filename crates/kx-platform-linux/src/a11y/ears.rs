@@ -1,9 +1,10 @@
-//! Hearing the accessibility bus (P15): which element took the focus, and when the window it is in stopped being the one
-//! in front. It runs on a connection and a thread of its own, so a slow app never holds up what is heard next.
+//! Hearing the accessibility bus (P15): which element took the focus, when the window it is in stopped being the one in
+//! front, and when a caret moved. It runs on a connection and a thread of its own, so a slow app never holds up what is
+//! heard next.
 
-use super::tree::{Node, Tree};
+use super::tree::{BUS, MATCH, Node, Tree};
 use super::{Event, Table};
-use crate::listen::{Hold, Told, either, start};
+use crate::listen::{Hold, Told, next, start};
 use std::sync::Arc;
 use std::time::Duration;
 use zbus::message::Type;
@@ -16,6 +17,10 @@ pub(crate) enum Heard {
     Focus(Node),
     /// The app with this name on the bus has no window in front any more.
     Left(String),
+    /// An element may be written from now on, or no more.
+    Turned(Node),
+    /// A caret moved in the app with this name on the bus.
+    Caret(String),
 }
 
 /// The ears' thread; dropping it closes its connection, which ends the thread.
@@ -48,28 +53,31 @@ impl Drop for Ears {
 }
 
 /// Asks for the table's events, says whether it could, then tells each until the owner closes the connection. Only the
-/// waits are blocked on, as `hear` asks the bus itself.
+/// waits are blocked on, as `hear` asks the bus itself. One stream holds them all in the order they came, as an app may
+/// say that its window was left and at once that its box has the focus again.
 fn listen(tree: &Tree, hold: &Hold, told: &Told<()>, hear: &mut impl FnMut(Heard)) {
     let (t, conn) = (tree.t, &tree.conn);
-    let ask = |event| zbus::block_on(asked(t, conn, event));
-    let (Some(mut focus), Some(mut left)) = (ask(&t.focus), ask(&t.left)) else {
+    let mut all = MessageStream::from(conn);
+    let events = [&t.focus, &t.left, &t.turned, &t.caret];
+    let asked = |event| zbus::block_on(ask(t, conn, event)).is_some();
+    if !events.into_iter().all(asked) {
         let _ = told.send(Err(()));
         return;
-    };
+    }
     if !hold.keep(conn) {
         let _ = zbus::block_on(conn.clone().close());
         return;
     }
     let _ = told.send(Ok(()));
-    while let Some(msg) = zbus::block_on(either(&mut focus, &mut left)) {
+    while let Some(msg) = zbus::block_on(next(&mut all)) {
         if let Some(heard) = heard(t, &msg) {
             hear(heard);
         }
     }
 }
 
-/// Asks the registry for `event`, and hears the signal it comes as.
-async fn asked(t: &Table, conn: &Connection, event: &Event) -> Option<MessageStream> {
+/// Asks the bus for the signal `event` comes as, and the registry for the event itself; `None` when either refused.
+async fn ask(t: &Table, conn: &Connection, event: &Event) -> Option<()> {
     let rule = MatchRule::builder()
         .msg_type(Type::Signal)
         .interface(event.interface.as_str())
@@ -78,28 +86,45 @@ async fn asked(t: &Table, conn: &Connection, event: &Event) -> Option<MessageStr
         Some(detail) => rule.add_arg(detail.as_str()),
         None => rule,
     };
-    let stream = MessageStream::for_match_rule(rule.build().ok()?, conn, None);
-    let stream = stream.await.ok()?;
+    let rule = (rule.build().ok()?.to_string(),);
+    let (name, path) = BUS;
+    conn.call_method(Some(name), path, Some(name), MATCH, &rule)
+        .await
+        .ok()?;
     let r = &t.registry;
     let (bus, interface) = (Some(r.bus.as_str()), Some(r.interface.as_str()));
     let ask = (event.ask.as_str(),);
     conn.call_method(bus, r.path.as_str(), interface, r.method.as_str(), &ask)
         .await
-        .ok()?;
-    Some(stream)
+        .ok()
+        .map(drop)
 }
 
-/// What `msg` tells; `None` for an element that lost the focus, which the next one or the window's end follows.
+/// What `msg` tells; `None` for an element that lost the focus, which the next one or the window's end follows, or for
+/// anything but the table's events.
 fn heard(t: &Table, msg: &Message) -> Option<Heard> {
     let header = msg.header();
+    if header.message_type() != Type::Signal {
+        return None;
+    }
     let app = header.sender()?.to_string();
-    if header.member()?.as_str() == t.left.member {
+    let member = header.member()?;
+    if member.as_str() == t.left.member {
         return Some(Heard::Left(app));
+    }
+    if member.as_str() == t.caret.member {
+        return Some(Heard::Caret(app));
     }
     let body = msg.body();
     let told: Structure<'_> = body.deserialize().ok()?;
-    // Its second value is 1 for the state turned on; the rest differs between toolkits.
-    let on = matches!(told.fields().get(1), Some(Variant::I32(1)));
+    // The state's name, then 1 when it turned on; the rest differs between toolkits.
+    let [Variant::Str(state), Variant::I32(on), ..] = told.fields() else {
+        return None;
+    };
     let path = header.path()?.to_string();
-    on.then_some(Heard::Focus(Node { app, path }))
+    let node = Node { app, path };
+    if t.turned.detail.as_deref() == Some(state.as_str()) {
+        return Some(Heard::Turned(node));
+    }
+    (*on == 1).then_some(Heard::Focus(node))
 }

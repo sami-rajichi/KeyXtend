@@ -9,8 +9,10 @@ use std::time::Duration;
 use zbus::connection::Builder;
 use zbus::{Connection, DynamicType, Error, OwnedVariant, Type};
 
-/// The bus's own name, path and interface, which every D-Bus has, and its call for a client's process.
-const BUS: (&str, &str) = ("org.freedesktop.DBus", "/org/freedesktop/DBus");
+/// The bus's own name, path and interface, which every D-Bus has, and its calls for the signals a client hears and for
+/// a client's process.
+pub(super) const BUS: (&str, &str) = ("org.freedesktop.DBus", "/org/freedesktop/DBus");
+pub(super) const MATCH: &str = "AddMatch";
 const PROCESS: &str = "GetConnectionUnixProcessID";
 /// The interface every D-Bus object reads its properties through.
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";

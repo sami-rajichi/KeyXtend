@@ -278,3 +278,23 @@ fn a_read_reports_the_kind_the_reader_saw_and_our_own_focus_the_kind_told_last()
         "our own focus"
     );
 }
+
+#[test]
+fn a_moved_caret_is_told_once_asked_for_and_never_our_own_or_after_the_drop() {
+    let (mut run, shared, heard) = started(LONG_MS, answers);
+    let boxed = other(FieldKind::Text, 1);
+    shared.caret(&Script, &boxed);
+    let moves = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&moves);
+    run.hear_caret(Box::new(move || {
+        count.fetch_add(1, Ordering::SeqCst);
+    }));
+    assert_eq!(moves.load(Ordering::SeqCst), 0, "nobody had asked");
+    shared.caret(&Script, &boxed);
+    shared.caret(&Script, &own(FieldKind::Text, 2));
+    assert_eq!(moves.load(Ordering::SeqCst), 1);
+    assert!(lock(&heard).is_empty(), "no box was told");
+    drop(run);
+    shared.caret(&Script, &boxed);
+    assert_eq!(moves.load(Ordering::SeqCst), 1);
+}

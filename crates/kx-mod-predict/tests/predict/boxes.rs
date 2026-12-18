@@ -272,3 +272,24 @@ fn a_read_that_finds_an_unknown_box_no_event_named_stops_learning() {
     );
     assert_eq!(rig.fakes.store.saves(), 0);
 }
+
+#[test]
+fn a_box_that_turns_into_a_text_box_is_read_though_the_focus_never_moved() {
+    let mut rig = Rig::build(|f, _| {
+        plant(f, "en", &["hello", "world"]);
+        f.field.set_before(Some("hello wo"));
+    });
+    rig.lang("en");
+    rig.focus(FieldKind::Unknown);
+    assert_eq!(rig.fakes.field.before_calls(), 0, "not while it is unknown");
+    rig.fakes.field.turn(FieldKind::Text);
+    rig.told();
+    assert_eq!(rig.words(), ["world"]);
+    rig.fakes.field.turn(FieldKind::Text);
+    rig.told();
+    assert_eq!(
+        rig.fakes.field.before_calls(),
+        1,
+        "the same kind told again"
+    );
+}

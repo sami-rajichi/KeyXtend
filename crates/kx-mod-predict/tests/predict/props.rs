@@ -30,6 +30,8 @@ enum Step {
     Type(&'static str),
     /// The keyboard erased one character.
     Erase,
+    /// The box's caret moved.
+    Caret,
     /// Focus moved to a new box of this kind.
     Focus(FieldKind),
     /// A tap on this chip of the last lane, or of the lane before it.
@@ -71,6 +73,7 @@ fn step() -> impl Strategy<Value = Step> {
     prop_oneof![
         3 => texts.prop_map(Step::Type),
         1 => Just(Step::Erase),
+        1 => Just(Step::Caret),
         1 => kinds.prop_map(Step::Focus),
         2 => (0..6_u8, any::<bool>()).prop_map(|(i, old)| Step::Pick(i, old)),
         1 => asks.prop_map(Step::Ask),
@@ -90,6 +93,7 @@ fn apply(rig: &mut Rig, step: &Step) -> bool {
     match step {
         Step::Type(text) => rig.typed(text),
         Step::Erase => _ = rig.send(Msg::Typed(Piece::Erase)),
+        Step::Caret => _ = rig.send(Msg::Caret),
         Step::Focus(kind) => rig.focus(*kind),
         Step::Pick(index, old) => {
             let (before, last) = rounds(rig);

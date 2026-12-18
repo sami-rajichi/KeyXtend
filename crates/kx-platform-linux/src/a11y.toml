@@ -23,8 +23,9 @@ path = "/org/a11y/atspi/registry"
 interface = "org.a11y.atspi.Registry"
 method = "RegisterEvent"
 
-# An element that took the focus, and a window that stopped being the one in front: what the registry is asked for, and
-# how the signal then comes.
+# An element that took the focus, a window that stopped being the one in front, a box that may be written from now on or
+# no more, as an editor's once its file is loaded, and a caret that moved, which says where to and holds no text: what the
+# registry is asked for, and how the signal then comes.
 [focus]
 ask = "object:state-changed:focused"
 interface = "org.a11y.atspi.Event.Object"
@@ -35,6 +36,17 @@ detail = "focused"
 ask = "window:deactivate"
 interface = "org.a11y.atspi.Event.Window"
 member = "Deactivate"
+
+[turned]
+ask = "object:state-changed:editable"
+interface = "org.a11y.atspi.Event.Object"
+member = "StateChanged"
+detail = "editable"
+
+[caret]
+ask = "object:text-caret-moved"
+interface = "org.a11y.atspi.Event.Object"
+member = "TextCaretMoved"
 
 # What an element is, by `AtspiRole` and `AtspiStateType` in atspi-constants.h.
 [element]

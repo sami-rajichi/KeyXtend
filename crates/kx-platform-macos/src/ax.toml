@@ -10,9 +10,10 @@ value = "AXValue"
 selection = "AXSelectedTextRange"
 text = "AXStringForRange"
 
-# What an app tells as its focus moves.
+# What an app tells as its focus moves, and as the caret or the selection moves in a box of its own.
 [notices]
 names = ["AXFocusedUIElementChanged", "AXFocusedWindowChanged"]
+caret = "AXSelectedTextChanged"
 
 [roles]
 # Boxes that hold text.

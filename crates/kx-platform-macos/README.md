@@ -18,7 +18,7 @@ The macOS adapter (P15), over Apple's own frameworks through the `objc2` binding
 | `look::MacLook` | `SystemLook` | Dark mode, the accent, reduced motion and the display language, heard again at each change. |
 | `power::MacPower` | `PowerDialog` | macOS' own Shut Down dialog, asked of its login window by an Apple event (`power.toml`) and answered only by the user. |
 | `keyguard::MacKeyGuard` | `kx_crypto::KeyGuard` | One item of the login keychain holds the wrap key (ADR-0087, `keyguard.toml`); it never asks the user anything. |
-| `field::MacFieldWatch` | `FieldWatch` | The focused box and a few words before its caret, through the accessibility elements in `ax` (ADR-0088, `ax.toml`). |
+| `field::MacFieldWatch` | `FieldWatch` | The focused box, its caret's moves (ADR-0094) and a few words before its caret, through the accessibility elements in `ax` (ADR-0088, `ax.toml`). |
 | `scroll::MacScroll` | `ScrollTarget` | The pointer goes to the window last pointed at, turns the wheel and comes back (ADR-0091, `scroll.toml`). |
 | `clip::{MacClipboard, MacClipboardWriter}` | `Clipboard`, `ClipboardWriter` | Copies heard through the pasteboard's change count, and written beside nspasteboard.org's marks (ADR-0090, `clip.toml`). |
 | `places::MacPlaces` | `Places` | Quick-fill's backup places: the home folder, the disks in `/Volumes`, and the cloud apps' folders, one per account (`places.toml`). |

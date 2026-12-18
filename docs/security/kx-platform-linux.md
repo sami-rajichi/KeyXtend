@@ -126,9 +126,9 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Elevation:** no `unsafe` code; the portal's one dialog now asks for the pointer beside the keyboard (ADR-0083).
 
 ### The focused box (P15, ADR-0086)
-- **Spoofing:** any program of the session can claim an element has the focus. The worst is a wrong suggestion, as suggestions only offer words and the user's click types one.
-- **Information disclosure:** AT-SPI lets any unsandboxed program of the user read other apps' text once the session's switch is on. KeyXtend turns it on with word suggestions and leaves it on, as another assistive program may use it. A box is asked for its kind before its text, and the text is never logged.
-- **Denial of service:** an app that does not answer costs one bounded read on the watch's own thread; the keyboard never waits for it.
+- **Spoofing:** any program of the session can claim an element has the focus or a caret that moved (ADR-0094). The worst is a wrong suggestion, as suggestions only offer words and the user's click types one.
+- **Information disclosure:** AT-SPI lets any unsandboxed program of the user read other apps' text once the session's switch is on. KeyXtend turns it on with word suggestions and leaves it on, as another assistive program may use it. A box is asked for its kind before its text, and the text is never logged. A moved caret's event holds a place and no text, and only its app's name is looked at.
+- **Denial of service:** an app that moves its caret without end is read once it rests. An app that does not answer costs one bounded read on the watch's own thread; the keyboard never waits for it.
 - **Elevation:** no `unsafe` code.
 
 ### Snip (P15, ADR-0089)

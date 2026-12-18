@@ -29,6 +29,7 @@ struct Held {
     text: String,
     caret: i32,
     selected: Option<(i32, i32)>,
+    editable: bool,
 }
 
 /// The stand-in: its connection, its box, and how often its text was read.
@@ -47,6 +48,7 @@ impl App {
             text: text.to_owned(),
             caret,
             selected: None,
+            editable: true,
         };
         let held = Arc::new(Mutex::new(held));
         let reads = Arc::new(Mutex::new(0));
@@ -64,6 +66,21 @@ impl App {
         let none: HashMap<String, Variant<'_>> = HashMap::new();
         let body = ("focused", 1, 0, Variant::from(0), none);
         self.emit("org.a11y.atspi.Event.Object", "StateChanged", &body);
+    }
+
+    /// Says that its box may be written from now on, or no more.
+    fn turns(&self, editable: bool) {
+        lock(&self.held).editable = editable;
+        let none: HashMap<String, Variant<'_>> = HashMap::new();
+        let body = ("editable", i32::from(editable), 0, Variant::from(0), none);
+        self.emit("org.a11y.atspi.Event.Object", "StateChanged", &body);
+    }
+
+    /// Says that its caret moved, as GTK says it.
+    fn moves(&self) {
+        let none: HashMap<String, Variant<'_>> = HashMap::new();
+        let body = ("", lock(&self.held).caret, 0, Variant::from(0), none);
+        self.emit("org.a11y.atspi.Event.Object", "TextCaretMoved", &body);
     }
 
     /// Says that its window was left.
@@ -87,7 +104,10 @@ fn answer(conn: &Connection, call: &Message, held: &Held, reads: &Mutex<usize>) 
             reply(conn, call, &(here,));
         }
         "GetRole" => reply(conn, call, &(held.role,)),
-        "GetState" => reply(conn, call, &(vec![EDITABLE | FOCUSED, 0],)),
+        "GetState" => {
+            let editable = if held.editable { EDITABLE } else { 0 };
+            reply(conn, call, &(vec![editable | FOCUSED, 0],));
+        }
         "Get" => reply(conn, call, &(Variant::from(held.caret),)),
         "GetNSelections" => reply(conn, call, &(i32::from(held.selected.is_some()),)),
         "GetSelection" => reply(conn, call, &held.selected.unwrap_or((-1, -1))),
@@ -161,6 +181,7 @@ fn a_password_box_and_one_that_shows_marks_are_never_read() {
             text: text.to_owned(),
             caret,
             selected: None,
+            editable: true,
         };
     };
     hold("••••••", 6);
@@ -194,4 +215,58 @@ fn a_window_that_was_left_leaves_no_box_and_our_own_keeps_the_last() {
         assert!(Instant::now() < until, "our own box was never heard");
     }
     assert!(quiet.try_recv().is_err(), "nothing told of our own");
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_moved_caret_is_told_for_the_box_with_the_focus_alone_and_reads_nothing() {
+    let app = App::new(ENTRY, "hello wide world");
+    let (mut run, told) = watch(OTHER);
+    let (tell, moved) = mpsc::channel();
+    run.hear_caret(Box::new(move || {
+        let _ = tell.send(());
+    }));
+    app.moves();
+    app.focuses();
+    told.recv_timeout(LONG).unwrap();
+    assert!(moved.try_recv().is_err(), "before any box had the focus");
+    let reads = *lock(&app.reads);
+    app.moves();
+    moved.recv_timeout(LONG).unwrap();
+    assert!(told.try_recv().is_err(), "the box is the same");
+    assert_eq!(*lock(&app.reads), reads, "its text was not asked for");
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_box_that_turns_writable_while_it_holds_the_focus_is_told_again() {
+    let app = App::new(ENTRY, "hello wide world");
+    lock(&app.held).editable = false;
+    let (mut run, told) = watch(OTHER);
+    app.focuses();
+    let loading = told.recv_timeout(LONG).unwrap();
+    assert_eq!(loading.kind, FieldKind::Unknown);
+    app.turns(true);
+    let loaded = told.recv_timeout(LONG).unwrap();
+    assert_eq!(loaded.kind, FieldKind::Text);
+    assert_eq!(loaded.box_id, loading.box_id, "the same box");
+    let words = run.before_cursor(1).unwrap().text.unwrap();
+    assert_eq!(words.expose(), "world");
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_window_left_and_at_once_focused_again_keeps_its_box() {
+    let app = App::new(ENTRY, "hello");
+    let (_run, told) = watch(OTHER);
+    let kind = || told.recv_timeout(LONG).unwrap().kind;
+    app.focuses();
+    assert_eq!(kind(), FieldKind::Text);
+    // Many rounds, as two events out of order would only now and then come so.
+    for round in 0..50 {
+        app.leaves();
+        app.focuses();
+        assert_eq!(kind(), FieldKind::Unknown, "round {round}");
+        assert_eq!(kind(), FieldKind::Text, "round {round}");
+    }
 }

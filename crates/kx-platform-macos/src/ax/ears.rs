@@ -1,5 +1,5 @@
-//! When the focus moves on macOS: the workspace's notice of a new app in front, and that app's own notices of its focus.
-//! Both only wake a listener's thread, which then looks for itself, so no app is ever asked from the main thread.
+//! When the focus or the caret moves on macOS: the workspace's notice of a new app in front, and that app's own notices.
+//! Each only wakes a listener's thread, which then looks for itself, so no app is ever asked from the main thread.
 #![allow(
     unsafe_code,
     reason = "The observer's calls have no binding here; each call says why it is sound."
@@ -13,7 +13,7 @@ use objc2_core_foundation::{
 };
 use std::ffi::c_void;
 use std::io;
-use std::ptr::{NonNull, null_mut};
+use std::ptr::{NonNull, null_mut, without_provenance_mut};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -38,29 +38,62 @@ unsafe extern "C" {
     fn AXObserverGetRunLoopSource(observer: &CFType) -> Option<NonNull<CFRunLoopSource>>;
 }
 
+/// Why a bell rang.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Rang {
+    /// The focus may have moved.
+    Focus,
+    /// The caret moved in the app in front.
+    Caret,
+}
+
+impl Rang {
+    /// The context its notices carry, a mark that points at nothing.
+    fn mark(self) -> *mut c_void {
+        match self {
+            Self::Focus => null_mut(),
+            Self::Caret => without_provenance_mut(1),
+        }
+    }
+
+    /// What the notice with context `mark` tells.
+    fn of(mark: *mut c_void) -> Self {
+        if mark.is_null() {
+            Self::Focus
+        } else {
+            Self::Caret
+        }
+    }
+}
+
 /// Every listener's bell. A notice carries nothing to keep alive, so one that comes late finds no listener.
-static BELLS: Mutex<Vec<Sender<()>>> = Mutex::new(Vec::new());
+static BELLS: Mutex<Vec<Sender<Rang>>> = Mutex::new(Vec::new());
+
+/// Tells every listener why its bell rings.
+fn ring(why: Rang) {
+    let mut bells = BELLS.lock().unwrap_or_else(PoisonError::into_inner);
+    bells.retain(|bell| bell.send(why).is_ok());
+}
 
 /// Tells every listener that the focus may have moved.
 pub(crate) fn wake() {
-    let mut bells = BELLS.lock().unwrap_or_else(PoisonError::into_inner);
-    bells.retain(|bell| bell.send(()).is_ok());
+    ring(Rang::Focus);
 }
 
 /// The notice of an app in focus elsewhere; it runs on the main thread and only rings.
-unsafe extern "C" fn heard(_: *mut c_void, _: *mut c_void, _: *mut c_void, _: *mut c_void) {
-    wake();
+unsafe extern "C" fn heard(_: *mut c_void, _: *mut c_void, _: *mut c_void, mark: *mut c_void) {
+    ring(Rang::of(mark));
 }
 
 /// A listener's thread; dropping it ends the thread at its next bell, which the drop rings.
 pub(crate) struct Ears(Arc<AtomicBool>);
 
 impl Ears {
-    /// Starts thread `name`, which runs `moved` at the start and each time the focus may have moved.
+    /// Starts thread `name`, which runs `moved` at the start, as for the focus, and each time a bell rings.
     ///
     /// # Errors
     /// The OS's own when the thread does not start.
-    pub(crate) fn start(name: &str, moved: impl Fn() + Send + 'static) -> io::Result<Self> {
+    pub(crate) fn start(name: &str, moved: impl Fn(Rang) + Send + 'static) -> io::Result<Self> {
         let (bell, rings) = mpsc::channel();
         let over = Arc::new(AtomicBool::new(false));
         let ends = Arc::clone(&over);
@@ -72,13 +105,20 @@ impl Ears {
             .name(name.to_owned())
             .spawn(move || {
                 let mut watched = None;
-                let mut on = true;
-                while on && !ends.load(Ordering::Acquire) {
+                let mut rang = vec![Rang::Focus];
+                while !ends.load(Ordering::Acquire) {
                     follow(&mut watched);
-                    moved();
-                    on = rings.recv().is_ok();
-                    // One look answers every bell that rang before it.
-                    while rings.try_recv().is_ok() {}
+                    rang.drain(..).for_each(&moved);
+                    let Ok(first) = rings.recv() else {
+                        break;
+                    };
+                    rang.push(first);
+                    // One look answers every bell that rang for the same thing before it.
+                    for why in rings.try_iter() {
+                        if !rang.contains(&why) {
+                            rang.push(why);
+                        }
+                    }
                 }
             })?;
         Ok(Self(over))
@@ -104,7 +144,7 @@ fn follow(watched: &mut Option<Observer>) {
     *watched = SHIPPED.as_ref().and_then(|t| Observer::on(t, pid));
 }
 
-/// One app's focus notices, which come on the main thread until it drops.
+/// One app's notices, which come on the main thread until it drops.
 struct Observer {
     pid: i32,
     source: CFRetained<CFRunLoopSource>,
@@ -127,16 +167,19 @@ impl Observer {
         let made = NonNull::new(made).filter(|_| code == DONE)?;
         // SAFETY: the call gave an object with one count that is ours.
         let object = unsafe { CFRetained::from_raw(made) };
-        let asked = t.notices.names.iter().filter(|name| {
+        let ask = |name: &str, why: Rang| {
             let name = CFString::from_str(name);
-            // SAFETY: every object is alive, and no context goes with the notice.
+            // SAFETY: every object is alive, and the context is a mark nobody reads through.
             let code =
-                unsafe { AXObserverAddNotification(&object, app.object(), &name, null_mut()) };
+                unsafe { AXObserverAddNotification(&object, app.object(), &name, why.mark()) };
             code == DONE
-        });
-        if asked.count() == 0 {
+        };
+        let names = t.notices.names.iter();
+        if names.filter(|name| ask(name, Rang::Focus)).count() == 0 {
             return None;
         }
+        // An app that tells no caret still tells its boxes.
+        ask(&t.notices.caret, Rang::Caret);
         // SAFETY: the observer is alive.
         let source = unsafe { AXObserverGetRunLoopSource(&object) }?;
         // SAFETY: the source belongs to the live observer; this keeps a count of our own.

@@ -22,6 +22,11 @@ impl Actor {
         let (landed, saved) = (self.landed(piece), self.echoed(piece));
         if self.following() {
             let told = self.tracker.typed(piece, &|w: &str| knows(seed, w));
+            if told.contains(&Told::Read) {
+                self.caret.lost();
+            } else {
+                self.caret.explained(self.ports.clock.now());
+            }
             if saved {
                 self.tracker.mark_saved();
             }
@@ -43,21 +48,28 @@ impl Actor {
     }
 
     /// Focus moved: leaving the box learns its open email, unless the watch already sees another kind of box, which
-    /// drops the token. A new box clears the blind mark, resets the tracker and is read when it is a text box.
+    /// drops the token. A new box, or the same one turned into another kind, clears the blind mark, resets the tracker and is
+    /// read when it is a text box.
     pub(super) fn focus(&mut self, seed: Option<&Pack<'_>>, change: FieldChange) -> bool {
         if !self.line.is_app() {
             self.note_box(change);
             return false;
         }
-        if self.tracker.leaves(change) {
+        let turned = change.kind != self.kind && !self.tracker.leaves(change);
+        if turned || self.tracker.leaves(change) {
             self.keep_email();
             self.blind = false;
+            self.caret.lost();
         }
         self.kind = change.kind;
         self.menu.key();
         self.hold = false;
         self.domain = None;
-        let told = self.tracker.focus(change);
+        let told = if turned {
+            self.tracker.reset()
+        } else {
+            self.tracker.focus(change)
+        };
         if self.following() {
             self.act(seed, told);
         } else {
@@ -66,7 +78,8 @@ impl Actor {
         true
     }
 
-    /// A press outside our windows learns the open email, then ends the word and reads the box again.
+    /// A press outside our windows, or a caret that moved without our keys, learns the open email, then ends the word and
+    /// reads the box again.
     pub(super) fn clicked(&mut self, seed: Option<&Pack<'_>>) -> bool {
         self.menu.key();
         self.keep_email();

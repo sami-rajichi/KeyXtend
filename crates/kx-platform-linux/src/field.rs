@@ -1,6 +1,6 @@
-//! The focused box on Linux (P15, ADR-0033, ADR-0086): its kind on each focus change, and at most a few words before its
-//! caret on ask, never in a password box, a terminal or a box of unknown kind. The run is `kx_platform::field`'s; this
-//! side only says which element has the focus and reads it.
+//! The focused box on Linux (P15, ADR-0033, ADR-0086): its kind on each focus change, its caret's moves, and at most a
+//! few words before its caret on ask, never in a password box, a terminal or a box of unknown kind. The run is
+//! `kx_platform::field`'s; this side only says which element has the focus and reads it.
 
 mod read;
 
@@ -16,7 +16,7 @@ use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// The name of the thread that hears focus changes.
+/// The name of the thread that hears focus changes and caret moves.
 const EARS: &str = "kx-field-ears";
 
 /// The focused-box watch over the accessibility bus.
@@ -153,7 +153,8 @@ impl Reader for Read {
     }
 }
 
-/// The watch thread's body for process `me`: the accessibility bus and the ears, then each read in turn until the run drops.
+/// The watch thread's body for process `me`: the accessibility bus and the ears, then each read in turn until the run
+/// drops.
 fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) {
     let wait = Duration::from_millis(cfg.read_ms.into());
     let (Some(ask), Some(tell)) = (Tree::join(wait), Tree::join(wait)) else {
@@ -163,9 +164,13 @@ fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) 
     let (theirs, kept) = (Arc::clone(shared), Arc::clone(&last));
     let boxes = Boxes::new(tell, me);
     let hear = move |heard: Heard| {
-        if moved(&kept, heard) {
-            let el = lock(&kept).clone();
-            theirs.moved(&boxes, &el);
+        let Some(tells) = follow(&kept, heard) else {
+            return;
+        };
+        let el = lock(&kept).clone();
+        match tells {
+            Tells::Box => theirs.moved(&boxes, &el),
+            Tells::Caret => theirs.caret(&boxes, &el),
         }
     };
     let Some(_ears) = Ears::start(EARS, wait, hear) else {
@@ -181,15 +186,27 @@ fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) 
     }
 }
 
-/// Keeps what was `heard` as the element with the focus; false when an app left whose element had lost it before.
-fn moved(last: &Last, heard: Heard) -> bool {
+/// What a thing heard says of the box with the focus.
+enum Tells {
+    /// Another box has it, or none, or its box turned into another kind.
+    Box,
+    /// Its caret moved.
+    Caret,
+}
+
+/// Keeps what was `heard` as the element with the focus, and says what it tells; `None` when an app left, or moved a
+/// caret, whose element has not the focus. A page may hold the caret in a part of its box, so the app alone is compared.
+fn follow(last: &Last, heard: Heard) -> Option<Tells> {
     let mut last = lock(last);
+    let its = |app: &str| last.as_ref().is_some_and(|n| n.app == app);
     match heard {
         Heard::Focus(node) => *last = Some(node),
-        Heard::Left(app) if last.as_ref().is_some_and(|n| n.app == app) => *last = None,
-        Heard::Left(_) => return false,
+        Heard::Turned(node) if last.as_ref() == Some(&node) => {}
+        Heard::Left(app) if its(&app) => *last = None,
+        Heard::Caret(app) if its(&app) => return Some(Tells::Caret),
+        Heard::Turned(_) | Heard::Left(_) | Heard::Caret(_) => return None,
     }
-    true
+    Some(Tells::Box)
 }
 
 #[cfg(test)]

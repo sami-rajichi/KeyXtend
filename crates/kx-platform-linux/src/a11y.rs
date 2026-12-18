@@ -40,6 +40,8 @@ pub(crate) struct Table {
     registry: Ask,
     focus: Event,
     left: Event,
+    turned: Event,
+    caret: Event,
     element: Element,
     text: Text,
     roles: Roles,

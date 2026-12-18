@@ -152,7 +152,8 @@ impl Rig {
 
     /// Runs the actor's timers now, as a wake of its thread would.
     pub fn tick(&mut self) {
-        self.actor.tick();
+        let pack = parse(self.view.as_deref());
+        self.actor.tick(pack.as_ref());
     }
 
     /// How long the thread would wait now before its next tick.

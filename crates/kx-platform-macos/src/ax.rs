@@ -1,5 +1,6 @@
 //! The accessibility elements of other apps on macOS (P15, ADR-0088): what an element is, the text in it, and when the
-//! focus moves. The table is tested everywhere; every call needs the Accessibility permission the user gave for typing.
+//! focus or the caret moves. The table is tested everywhere; every call needs the Accessibility permission the user
+//! gave for typing.
 
 #[cfg(target_os = "macos")]
 mod ears;
@@ -7,7 +8,7 @@ mod ears;
 mod element;
 
 #[cfg(target_os = "macos")]
-pub(crate) use ears::{Ears, wake};
+pub(crate) use ears::{Ears, Rang, wake};
 #[cfg(target_os = "macos")]
 pub(crate) use element::{Element, secure_input, set_wait};
 
@@ -44,11 +45,12 @@ pub(crate) struct Names {
     pub text: String,
 }
 
-/// The focus notices' names.
+/// The names of the focus notices, and of the moved caret's.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Notices {
     names: Vec<String>,
+    caret: String,
 }
 
 /// The roles of the boxes that hold text, and the password box's subrole.
@@ -126,7 +128,8 @@ mod tests {
             .into_iter()
             .chain(&t.notices.names)
             .chain(&t.roles.text);
-        assert!(all.chain([&t.roles.password]).all(|n| n.starts_with("AX")));
+        let alone = [&t.notices.caret, &t.roles.password];
+        assert!(all.chain(alone).all(|n| n.starts_with("AX")));
         assert!(!t.notices.names.is_empty() && !t.roles.text.is_empty());
         assert!(!t.codes.late.iter().any(|c| t.codes.none.contains(c)));
         assert!(t.codes.late.iter().chain(&t.codes.none).all(|&c| c < 0));

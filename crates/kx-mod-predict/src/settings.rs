@@ -44,6 +44,8 @@ pub const DOMAINS: RangeInclusive<u8> = 0..=20;
 pub const READ_MS: RangeInclusive<u32> = 50..=1_000;
 /// The longest text one read takes, in characters.
 pub const READ_CHARS: RangeInclusive<u16> = 64..=4_096;
+/// The rest of a moved caret before the box is read again, in ms.
+pub const CARET_MS: RangeInclusive<u32> = 50..=1_000;
 /// The seconds from a first unsaved change to its save.
 pub const SAVE_S: RangeInclusive<u32> = 5..=600;
 
@@ -104,6 +106,8 @@ pub struct PredictSettings {
     pub read_ms: u32,
     /// The longest text one read takes before the cursor, in characters.
     pub read_chars: u16,
+    /// How long a caret that moved without our keys rests before the box is read again, in ms.
+    pub caret_ms: u32,
     /// Changed blobs are saved this many seconds after the first change, and at stop.
     pub save_s: u32,
 }
@@ -196,6 +200,7 @@ impl Settings for PredictSettings {
         within("min_start", self.min_start, &MIN_START)?;
         within("read_ms", self.read_ms, &READ_MS)?;
         within("read_chars", self.read_chars, &READ_CHARS)?;
+        within("caret_ms", self.caret_ms, &CARET_MS)?;
         within("save_s", self.save_s, &SAVE_S)?;
         self.check_domains()?;
         let invalid = |e: &dyn std::fmt::Display| SettingsError::Invalid(e.to_string());

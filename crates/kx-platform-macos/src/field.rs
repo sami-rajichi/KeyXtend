@@ -1,10 +1,10 @@
-//! The focused box on macOS (P15, ADR-0033, ADR-0088): its kind on each focus change, and at most a few words before its
-//! caret on ask, never in a password box, a terminal or a box of unknown kind. The run is `kx_platform::field`'s; this
-//! side only says which element has the focus and reads it.
+//! The focused box on macOS (P15, ADR-0033, ADR-0088): its kind on each focus change, its caret's moves, and at most a
+//! few words before its caret on ask, never in a password box, a terminal or a box of unknown kind. The run is
+//! `kx_platform::field`'s; this side only says which element has the focus and reads it.
 
 mod read;
 
-use crate::ax::{Ears, Element, SHIPPED, Table, secure_input, set_wait};
+use crate::ax::{Ears, Element, Rang, SHIPPED, Table, secure_input, set_wait};
 use crate::front;
 use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun, FieldWatch,
@@ -16,7 +16,7 @@ use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
-/// The name of the thread that looks at each focus change.
+/// The name of the thread that looks at each focus change and caret move.
 const EARS: &str = "kx-field-ears";
 
 /// The focused-box watch over the accessibility elements.
@@ -141,10 +141,13 @@ fn work(inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) {
         chars: cfg.read_chars,
     };
     let theirs = Arc::clone(shared);
-    let look = move || match boxes.focused() {
-        Ok(el) => theirs.moved(&boxes, &el),
+    let look = move |why| {
         // An app that did not answer tells no box, so what was told before no longer holds.
-        Err(_) => theirs.moved(&boxes, &None),
+        let el = boxes.focused().unwrap_or_default();
+        match why {
+            Rang::Focus => theirs.moved(&boxes, &el),
+            Rang::Caret => theirs.caret(&boxes, &el),
+        }
     };
     let Ok(_ears) = Ears::start(EARS, look) else {
         return shared.fail("the thread that hears the focus did not start");
