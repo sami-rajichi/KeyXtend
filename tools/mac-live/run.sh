@@ -27,8 +27,14 @@ kill -0 $keyboard || { echo "the keyboard stopped"; cat "$out/keyxtend.txt"; exi
     press:Shortcuts "$here/scroll.txt" press:Language sweep press:Langue sweep press:اللغة "press:Clipboard history" names
 code=$?
 screencapture -x "$out/end.png"
+# Quits through the running copy's socket, as a later copy does, so each module logs its counts as it stops.
+alive() { local s; s=$(ps -p "$1" -o stat= 2>/dev/null); [ -n "$s" ] && [ "${s#Z}" = "$s" ]; }
+DYLD_FRAMEWORK_PATH="$FRAMEWORKS" "$app/keyxtend" --quit >> "$out/keyxtend.txt" 2>&1
+for _ in $(seq 20); do alive $keyboard || break; sleep 0.5; done
+if alive $keyboard; then echo "FAIL the keyboard quits when asked"; code=1; else echo "PASS the keyboard quits when asked"; fi
 echo "-- what the keyboard said"; tail -40 "$out/keyxtend.txt"
-tail -60 "$HOME/Library/Application Support/KeyXtend/logs/keyxtend.log" | cut -c1-240
+logs="$HOME/Library/Application Support/KeyXtend/logs"
+ls "$logs"; tail -60 "$logs/keyxtend.log" | cut -c1-240
 echo "-- before each lost focus"; grep -B6 "^app off\|^focus off" "$out/target.log"
 echo "-- the target's last lines"; tail -20 "$out/target.log"
 exit $code

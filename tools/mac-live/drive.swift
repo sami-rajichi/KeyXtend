@@ -58,6 +58,17 @@ func keys() -> [Key] {
     walk(AXUIElementCreateApplication(keyboard), 24)
     return out
 }
+// The texts the keyboard shows now, such as a notice's, as a failed case's why.
+func texts() -> [String] {
+    var out: [String] = []
+    func walk(_ e: AXUIElement, _ depth: Int) {
+        let text = read(e, kAXRoleAttribute) as? String == kAXStaticTextRole
+        if text, let v = read(e, kAXValueAttribute) as? String, !v.isEmpty { out.append(v) }
+        if depth > 0 { (read(e, kAXChildrenAttribute) as? [AXUIElement] ?? []).forEach { walk($0, depth - 1) } }
+    }
+    walk(AXUIElementCreateApplication(keyboard), 24)
+    return out
+}
 var board: [Key] = []
 func refresh() { board = keys() }
 func find(_ name: String) -> Key? { board.first { $0.name == name && $0.box.width > 0 } }
@@ -190,6 +201,7 @@ func cases(_ path: String) {
             let (was, now) = (places(from).last ?? 0, places(.max).last ?? 0)
             ok = ok && (part[2] == "scroll=down" ? now > was : now < was)
             check(ok, part[0], "from \(was) to \(now)")
+            if !ok { print("    the keyboard shows: \(texts())") }
             continue
         }
         check(ok, part[0], "text \(got.debugDescription), \(saw.joined(separator: ", "))")
