@@ -16,8 +16,10 @@ Item {
     width: 200
     height: 100
 
+    // The system's own font, which every host has, so no missing family sends Qt looking for one.
+    readonly property string sys: Qt.application.font.family
     readonly property var res: ({
-        fam: { latin: "Segoe UI", arabic: "Segoe UI", mark: "Segoe UI", ui: "Segoe UI" },
+        fam: { latin: root.sys, arabic: root.sys, mark: root.sys, ui: root.sys },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
         tr: k => En.texts[k] !== undefined ? En.texts[k] : k,

@@ -17,8 +17,10 @@ Item {
     height: 100
 
     // The tray menu speaks the system's language, through `tray`.
+    // The system's own font, which every host has, so no missing family sends Qt looking for one.
+    readonly property string sys: Qt.application.font.family
     readonly property var res: ({
-        fam: { latin: "Segoe UI", arabic: "Segoe UI", mark: "Segoe UI", ui: "Segoe UI", tray: "Segoe UI" },
+        fam: { latin: root.sys, arabic: root.sys, mark: root.sys, ui: root.sys, tray: root.sys },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
         tray: k => En.texts[k] !== undefined ? En.texts[k] : k
