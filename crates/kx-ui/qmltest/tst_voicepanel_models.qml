@@ -87,7 +87,7 @@ Item {
         function test_the_folder_s_path_reads_apart_data() {
             const all = [];
             for (const l of langs_data())
-                for (const [name, path] of [["short", "/home/user/KeyXtend/models"], ["long", "/home/user" + "/KeyXtend models".repeat(8)]])
+                for (const [name, path] of [["short", "/home/user/models"], ["long", "/home/user" + "/KeyXtend models".repeat(8)]])
                     all.push({ tag: l.t + " " + name, t: l.t, path: path, long: name === "long" });
             return all;
         }

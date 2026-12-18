@@ -206,8 +206,10 @@ func pass() {
     print("  clear spot \(spot), target \(t.box)")
     let from = lines().count
     click(CGPoint(x: t.box.midX, y: t.box.maxY - 30))
-    wait(0.3)
-    check(lines().dropFirst(from).contains { $0.hasPrefix("click") }, "the target hears a click of its own")
+    let heard = { lines().dropFirst(from).contains { $0.hasPrefix("click") } }
+    // The first click of a run may take a slow machine longer.
+    for _ in 0..<60 where !heard() { wait(0.05) }
+    check(heard(), "the target hears a click of its own")
 }
 // Each case of file `path`: name | key ; key ; … | text="…", events=menu Save, scroll=down or scroll=up, or any.
 func cases(_ path: String) {

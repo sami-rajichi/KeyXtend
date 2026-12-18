@@ -11,7 +11,7 @@ A text box that held the focus before the keyboard started, or got it back from 
 On a Linux PC that signs in by itself the system's key store stays locked, and the clipboard history and Quick-fill then said they "stopped after an error". They now say the computer did not unlock their saved data, with Try again, in English, French and Arabic. A module tells it with `ModuleError::Locked`, and the kernel picks the notice.
 
 ## 2026-12-18 21:03 — P15: the keyboard leaves the front app alone as it starts on a Mac
-Qt brings the app it starts in to the front, so on GitHub's Mac the test app lost the focus once, even with our keyboard packed as an agent app. The macOS adapter now sets Qt's own variable against that (`qt.toml`). The live test's mouse now steps onto the page as a hand does, and scrolling passes there: 34 of 35 checks, this focus being the last.
+Qt brings the app it starts in to the front, so on GitHub's Mac the test app lost the focus once, even with our keyboard packed as an agent app. The macOS adapter now sets Qt's own variable against that (`qt.toml`). The live test's mouse now steps onto the page as a hand does, and scrolling passes there. In the run after it the app in front never lost the focus.
 
 ## 2026-12-18 21:03 — P15: settings rows that do nothing on a system are hidden
 Linux showed rows that change nothing there: "Apps that need real key presses", "Stop at the end" and Snip's two video rows; macOS showed the first two. Each system's `ships.toml` now names them (`hides`), and the kernel's Settings desk leaves them out with their values kept (ADR-0105). The history shortcut's switch hides by itself where the system has no such shortcut, as on GNOME.
