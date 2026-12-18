@@ -5,7 +5,7 @@ use std::ops::RangeInclusive;
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::sound::{Fault, Os, Warn};
+use crate::speaker::{Fault, Os, Warn};
 
 /// A handle the fake made.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]

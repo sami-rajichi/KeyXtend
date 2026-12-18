@@ -7,10 +7,10 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use kx_module_api::Clock;
-use kx_platform::ui::{Clip, ClipId, Speaker, SpeakerConfig};
 
 use super::{Mixer, Os};
 use crate::lock;
+use crate::ui::{Clip, ClipId, Speaker, SpeakerConfig};
 
 /// The speaker thread's name.
 const THREAD: &str = "kx-speaker";
@@ -50,7 +50,7 @@ struct Thread {
 /// The speaker thread and its queue. Dropping it stops the thread, which drops the voices then the engine, and waits
 /// `STOP_WAIT` at most.
 #[derive(Debug)]
-pub(crate) struct Actor {
+pub struct Actor {
     shared: Arc<Shared>,
     /// `None` if the thread did not start; then nothing plays.
     thread: Option<Thread>,
@@ -60,7 +60,8 @@ pub(crate) struct Actor {
 
 impl Actor {
     /// Starts the thread, which makes its system with `make` and reads the time from `clock`; without it nothing plays.
-    pub(crate) fn spawn<O: Os + 'static>(
+    #[must_use]
+    pub fn spawn<O: Os + 'static>(
         make: impl FnOnce() -> O + Send + 'static,
         clock: Arc<dyn Clock>,
     ) -> Self {

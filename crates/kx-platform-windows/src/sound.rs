@@ -1,281 +1,261 @@
-//! The speaker: a thread of its own owns the audio engine, so `play` only sends a message. The voice choice, the idle
-//! stop, the rebuild-once policy and the port's clip and gain rules are tested everywhere; `win` calls `XAudio2`.
-#![cfg_attr(
-    not(windows),
-    allow(
-        dead_code,
-        reason = "Only the Windows speaker runs this logic; tests cover it everywhere."
-    )
-)]
-
-mod actor;
-mod rig;
-#[cfg(test)]
-mod tests;
-#[cfg(windows)]
-mod win;
+//! The Windows speaker: the shared thread (`kx_platform::speaker`) over `XAudio2`, in COM's multithreaded apartment.
+//! The engine, its mastering voice on the default device and the source voices each undo themselves on drop.
 
 use std::ops::RangeInclusive;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::sync::{Arc, OnceLock};
 
-use kx_module_api::{Mono, US_PER_S};
-use kx_platform::ui::{Clip, ClipId, SpeakerConfig, level};
-
-use rig::Rig;
-
-#[cfg(any(windows, test))]
-pub(crate) use actor::Actor;
-#[cfg(windows)]
-pub use win::WinSpeaker;
-
-/// A failed audio call, with the system's error code for the log.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Fault {
-    /// The device was lost or changed, so a rebuild may help.
-    Lost(i32),
-    /// Any other failure.
-    Failed(i32),
-}
-
-impl Fault {
-    /// The system's error code.
-    fn code(self) -> i32 {
-        match self {
-            Self::Lost(code) | Self::Failed(code) => code,
-        }
-    }
-}
-
-/// What went wrong; each kind warns once until a play succeeds.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Warn {
-    /// The engine or its voices could not be made, as with no audio device.
-    Open,
-    /// The rebuild after a lost device failed.
-    Rebuild,
-    /// A play failed and was dropped.
-    Play,
-    /// A clip was skipped: it has no bytes, or not whole samples.
-    Bytes,
-    /// A clip was skipped: its sample rate is outside `Clip::RATES` or what the engine takes.
-    Rate,
-}
-
-impl Warn {
-    /// Every kind, each at its `index`.
-    const ALL: [Self; 5] = [
-        Self::Open,
-        Self::Rebuild,
-        Self::Play,
-        Self::Bytes,
-        Self::Rate,
-    ];
-
-    /// This kind's place in `ALL`; the match makes a new kind take a place.
-    const fn index(self) -> usize {
-        match self {
-            Self::Open => 0,
-            Self::Rebuild => 1,
-            Self::Play => 2,
-            Self::Bytes => 3,
-            Self::Rate => 4,
-        }
-    }
-}
-
-/// How many kinds of `Warn` there are.
-const WARNS: usize = Warn::ALL.len();
-
-// Each kind in `ALL` sits at its own index, so no two kinds share a flag.
-const _: () = {
-    let mut i = 0;
-    while i < WARNS {
-        assert!(Warn::ALL[i].index() == i, "Warn::ALL is out of order");
-        i += 1;
-    }
+use kx_platform::speaker::{Actor, Fault, Os};
+use kx_platform::ui::{Clip, ClipId, Speaker, SpeakerConfig};
+use windows::Win32::Foundation::{E_INVALIDARG, E_POINTER};
+use windows::Win32::Media::Audio::XAudio2::{
+    IXAudio2, IXAudio2MasteringVoice, IXAudio2SourceVoice, IXAudio2VoiceCallback, XAUDIO2_BUFFER,
+    XAUDIO2_COMMIT_NOW, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_FREQ_RATIO,
+    XAUDIO2_DEFAULT_SAMPLERATE, XAUDIO2_E_DEVICE_INVALIDATED, XAUDIO2_END_OF_STREAM,
+    XAUDIO2_MAX_SAMPLE_RATE, XAUDIO2_MIN_SAMPLE_RATE, XAUDIO2_USE_DEFAULT_PROCESSOR,
+    XAUDIO2_VOICE_NOSAMPLESPLAYED, XAUDIO2_VOICE_STATE,
 };
+use windows::Win32::Media::Audio::{
+    AUDCLNT_E_DEVICE_INVALIDATED, AUDIO_STREAM_CATEGORY, AudioCategory_SoundEffects,
+    WAVE_FORMAT_PCM, WAVEFORMATEX,
+};
+use windows::Win32::System::LibraryLoader::{
+    GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
+};
+use windows::core::{Error, HRESULT, PCSTR, PCWSTR, s, w};
 
-/// What the speaker thread asks of the system: `XAudio2` and the log on Windows, a recorder in tests. Each handle
-/// undoes itself when dropped.
-pub(crate) trait Os {
-    /// The engine; dropping it releases the engine.
-    type Engine;
-    /// The mastering voice; dropping it destroys the voice.
-    type Master;
-    /// A source voice; dropping it destroys the voice.
-    type Voice;
+use crate::QpcClock;
+use crate::com::Com;
 
-    /// The sample rates a source voice takes.
-    const RATES: RangeInclusive<u32>;
+/// `XAudio2` 2.9's library, loaded from System32 only at the first play, as the SDK's own `xaudio2.h` does.
+const LIBRARY: PCWSTR = w!("xaudio2_9.dll");
+/// Its engine factory.
+const CREATE: PCSTR = s!("XAudio2Create");
+/// The kind of stream Windows files our sounds under.
+const CATEGORY: AUDIO_STREAM_CATEGORY = AudioCategory_SoundEffects;
+/// The errors that mean the device was lost or changed.
+const LOST: [HRESULT; 2] = [XAUDIO2_E_DEVICE_INVALIDATED, AUDCLNT_E_DEVICE_INVALIDATED];
+/// Bits in a byte, for the sample size in bits.
+const BYTE_BITS: u16 = 8;
+/// The format tag of plain PCM.
+#[allow(clippy::cast_possible_truncation, reason = "The PCM tag is 1.")]
+const PCM: u16 = WAVE_FORMAT_PCM as u16;
 
-    /// Makes the engine.
-    fn engine(&self) -> Result<Self::Engine, Fault>;
+/// `XAudio2Create` as `xaudio2.h` declares it: the engine out, the flags and the processor.
+type Create = unsafe extern "system" fn(*mut Option<IXAudio2>, u32, u32) -> HRESULT;
 
-    /// Makes the mastering voice on the default device.
-    fn master(&self, engine: &Self::Engine) -> Result<Self::Master, Fault>;
+/// The Windows speaker: `XAudio2` on a thread of its own, made at the first play.
+#[derive(Debug)]
+pub struct WinSpeaker(Actor);
 
-    /// Makes a source voice for the clips' format at `rate`.
-    fn voice(&self, engine: &Self::Engine, rate: u32) -> Result<Self::Voice, Fault>;
-
-    /// Starts audio processing.
-    fn start(&self, engine: &Self::Engine) -> Result<(), Fault>;
-
-    /// Stops audio processing, so the idle engine costs no processor time.
-    fn stop(&self, engine: &Self::Engine);
-
-    /// Plays `samples` at `gain` on `voice`, which has nothing queued.
-    fn play(&self, voice: &Self::Voice, samples: &'static [u8], gain: f32) -> Result<(), Fault>;
-
-    /// True while `voice` still has samples queued.
-    fn busy(&self, voice: &Self::Voice) -> bool;
-
-    /// Logs `warn`, with the system's error `code` when a call failed.
-    fn warn(&self, warn: Warn, code: Option<i32>);
+impl WinSpeaker {
+    /// Starts the speaker thread, timed by the platform's `clock`; no audio call runs before the first play.
+    #[must_use]
+    pub fn new(clock: QpcClock) -> Self {
+        Self(Actor::spawn(WinOs::new, Arc::new(clock)))
+    }
 }
 
-/// The speaker thread's state: the clips, the engine once a play built it, and the warnings given.
-pub(crate) struct Mixer<O: Os> {
-    /// Declared before `os`, so it drops first: on Windows, COM must outlive the engine.
-    rig: Option<Rig<O>>,
-    os: O,
-    clips: Vec<Clip>,
-    voices: usize,
-    idle: Duration,
-    /// One flag per `Warn` kind, so each warns once until a play succeeds (the hub's `refused` pattern).
-    warned: [AtomicBool; WARNS],
+impl Speaker for WinSpeaker {
+    fn prepare(&self, clips: Vec<Clip>, config: SpeakerConfig) {
+        self.0.prepare(clips, config);
+    }
+
+    fn play(&self, id: ClipId, gain: f32) {
+        self.0.play(id, gain);
+    }
 }
 
-impl<O: Os> Mixer<O> {
-    /// A mixer with no clip, which builds nothing until a play.
-    pub(crate) fn new(os: O) -> Self {
+/// `XAudio2` on the speaker thread, which keeps COM on until it drops.
+struct WinOs {
+    _com: Option<Com>,
+}
+
+impl WinOs {
+    /// Starts COM on this thread; without it the engine fails and warns at the first play.
+    fn new() -> Self {
         Self {
-            rig: None,
-            os,
-            clips: Vec::new(),
-            voices: 0,
-            idle: Duration::ZERO,
-            warned: Default::default(),
-        }
-    }
-
-    /// Keeps the playable `clips` and `config`; the old engine goes, and the next play builds one for them.
-    pub(crate) fn prepare(&mut self, clips: Vec<Clip>, config: SpeakerConfig) {
-        self.rig = None;
-        self.clips = clips.into_iter().filter(|c| self.fits(c)).collect();
-        self.voices = config.voices;
-        self.idle = Duration::from_millis(u64::from(config.idle_ms));
-    }
-
-    /// True if the port and the engine take `clip`; otherwise its kind warns once, and the other clips still play.
-    fn fits(&self, clip: &Clip) -> bool {
-        let warn = if !clip.whole() {
-            Some(Warn::Bytes)
-        } else if !clip.playable() || !O::RATES.contains(&clip.rate) {
-            Some(Warn::Rate)
-        } else {
-            None
-        };
-        warn.inspect(|&w| self.fail(w, None)).is_none()
-    }
-
-    /// Plays clip `id` at `gain`. A lost device rebuilds the engine and retries once; a second failure drops the play.
-    pub(crate) fn play(&mut self, id: ClipId, gain: f32, now: Mono) {
-        let (Some(gain), Some(at)) = (level(gain), self.clips.iter().position(|c| c.id == id))
-        else {
-            return;
-        };
-        if self.rig.is_none() {
-            self.build(Warn::Open);
-        }
-        let Some(rig) = self.rig.as_mut() else {
-            return;
-        };
-        let mut tried = rig.sound(&self.os, at, gain, now);
-        if matches!(tried, Err(Fault::Lost(_))) {
-            self.build(Warn::Rebuild);
-            let Some(rig) = self.rig.as_mut() else {
-                return;
-            };
-            tried = rig.sound(&self.os, at, gain, now);
-        }
-        match tried {
-            Ok(()) => self.played(at, now),
-            Err(fault) => self.fail(Warn::Play, Some(fault.code())),
-        }
-    }
-
-    /// How long the thread may wait before `idle` is due; `None` while the engine is stopped.
-    pub(crate) fn wait(&self, now: Mono) -> Option<Duration> {
-        let stop_at = self.rig.as_ref()?.stop_at?;
-        Some(stop_at.saturating_since(now))
-    }
-
-    /// Stops the engine once the idle time passed after the last sound's end.
-    pub(crate) fn idle(&mut self, now: Mono) {
-        let Some(rig) = self.rig.as_mut() else {
-            return;
-        };
-        if rig.stop_at.is_some_and(|at| now >= at) {
-            self.os.stop(&rig.engine);
-            rig.stop_at = None;
-        }
-    }
-
-    /// Makes the engine afresh once the old one's voices and engine are gone; a failure warns `warn` and leaves none.
-    fn build(&mut self, warn: Warn) {
-        self.rig = None;
-        match Rig::new(&self.os, &self.clips, self.voices) {
-            Ok(rig) => self.rig = Some(rig),
-            Err(fault) => self.fail(warn, Some(fault.code())),
-        }
-    }
-
-    /// Notes clip `at` playing from `now`: the warnings clear, and the engine may stop once it ended and stayed idle.
-    fn played(&mut self, at: usize, now: Mono) {
-        for flag in &self.warned {
-            flag.store(false, Ordering::Relaxed);
-        }
-        let quiet = now.saturating_add(length(&self.clips[at]).saturating_add(self.idle));
-        if let Some(rig) = self.rig.as_mut() {
-            // `None` sorts first, so this keeps the later of the two stops.
-            rig.stop_at = rig.stop_at.max(Some(quiet));
-        }
-    }
-
-    /// Logs `warn` with its error `code`, once until a play succeeds; a kind left out of `Warn::ALL` warns each time.
-    fn fail(&self, warn: Warn, code: Option<i32>) {
-        let flag = self.warned.get(warn.index());
-        if !flag.is_some_and(|f| f.swap(true, Ordering::Relaxed)) {
-            self.os.warn(warn, code);
+            _com: Com::start().ok(),
         }
     }
 }
 
-/// The voice a new play takes, and whether it still plays: the first idle one, else the one that started earliest;
-/// `None` with no voice.
-pub(crate) fn pick(voices: impl IntoIterator<Item = (bool, Mono)>) -> Option<(usize, bool)> {
-    let mut earliest: Option<(usize, Mono)> = None;
-    for (i, (busy, started)) in voices.into_iter().enumerate() {
-        if !busy {
-            return Some((i, false));
-        }
-        if earliest.is_none_or(|(_, first)| started < first) {
-            earliest = Some((i, started));
-        }
+/// The engine; dropping it releases `XAudio2`.
+struct Engine(IXAudio2);
+
+/// The mastering voice; dropping it destroys the voice.
+struct Master(IXAudio2MasteringVoice);
+
+/// A source voice; dropping it destroys the voice.
+struct Voice(IXAudio2SourceVoice);
+
+impl Drop for Master {
+    #[allow(unsafe_code, reason = "Destroys a voice we made.")]
+    fn drop(&mut self) {
+        // SAFETY: the rig drops its engine only after this, and its source voices, which send here, before it.
+        unsafe { self.0.DestroyVoice() };
     }
-    earliest.map(|(i, _)| (i, true))
 }
 
-/// The bytes of one sample frame across the channels.
-fn frame() -> usize {
-    usize::from(Clip::CHANNELS * Clip::SAMPLE_BYTES)
+impl Drop for Voice {
+    #[allow(unsafe_code, reason = "Destroys a voice we made.")]
+    fn drop(&mut self) {
+        // SAFETY: the rig drops its engine only after this; nothing uses the voice afterwards.
+        unsafe { self.0.DestroyVoice() };
+    }
 }
 
-/// How long `clip` plays.
-fn length(clip: &Clip) -> Duration {
-    let frames = clip.samples.len() / frame();
-    let us = u64::try_from(frames).map_or(u64::MAX, |f| f.saturating_mul(u64::from(US_PER_S)));
-    us.checked_div(u64::from(clip.rate))
-        .map_or(Duration::ZERO, Duration::from_micros)
+impl Os for WinOs {
+    type Engine = Engine;
+    type Master = Master;
+    type Voice = Voice;
+
+    const RATES: RangeInclusive<u32> = XAUDIO2_MIN_SAMPLE_RATE..=XAUDIO2_MAX_SAMPLE_RATE;
+
+    #[allow(unsafe_code, reason = "Calls XAudio2's factory.")]
+    fn engine(&self) -> Result<Engine, Fault> {
+        let create = factory().map_err(Fault::Failed)?;
+        let mut engine = None;
+        // SAFETY: `create` has the signature `xaudio2.h` declares; `engine` is a local it fills, with no flags.
+        unsafe { create(&raw mut engine, 0, XAUDIO2_USE_DEFAULT_PROCESSOR) }
+            .ok()
+            .map_err(|e| fault(&e))?;
+        engine.map(Engine).ok_or(Fault::Failed(E_POINTER.0))
+    }
+
+    #[allow(unsafe_code, reason = "Makes the mastering voice.")]
+    fn master(&self, engine: &Engine) -> Result<Master, Fault> {
+        let mut voice = None;
+        let (channels, rate) = (XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE);
+        // SAFETY: `voice` is a local the call fills; no device id picks the default device, and there is no effect.
+        unsafe {
+            engine.0.CreateMasteringVoice(
+                &raw mut voice,
+                channels,
+                rate,
+                0,
+                PCWSTR::null(),
+                None,
+                CATEGORY,
+            )
+        }
+        .map_err(|e| fault(&e))?;
+        voice.map(Master).ok_or(Fault::Failed(E_POINTER.0))
+    }
+
+    #[allow(unsafe_code, reason = "Makes a source voice.")]
+    fn voice(&self, engine: &Engine, rate: u32) -> Result<Voice, Fault> {
+        let (format, mut voice) = (pcm(rate), None);
+        let ratio = XAUDIO2_DEFAULT_FREQ_RATIO;
+        let callback = None::<&IXAudio2VoiceCallback>;
+        // SAFETY: `format` and `voice` are locals that outlive the call; there is no callback, send list or effect.
+        unsafe {
+            engine.0.CreateSourceVoice(
+                &raw mut voice,
+                &raw const format,
+                0,
+                ratio,
+                callback,
+                None,
+                None,
+            )
+        }
+        .map_err(|e| fault(&e))?;
+        voice.map(Voice).ok_or(Fault::Failed(E_POINTER.0))
+    }
+
+    #[allow(unsafe_code, reason = "Starts the engine.")]
+    fn start(&self, engine: &Engine) -> Result<(), Fault> {
+        // SAFETY: the engine lives as long as its handle.
+        unsafe { engine.0.StartEngine() }.map_err(|e| fault(&e))
+    }
+
+    #[allow(unsafe_code, reason = "Stops the engine.")]
+    fn stop(&self, engine: &Engine) {
+        // SAFETY: the engine lives as long as its handle.
+        unsafe { engine.0.StopEngine() };
+    }
+
+    fn play(&self, voice: &Voice, samples: &'static [u8], gain: f32) -> Result<(), Fault> {
+        let bytes = u32::try_from(samples.len()).map_err(|_| Fault::Failed(E_INVALIDARG.0))?;
+        let buffer = XAUDIO2_BUFFER {
+            Flags: XAUDIO2_END_OF_STREAM,
+            AudioBytes: bytes,
+            pAudioData: samples.as_ptr(),
+            ..Default::default()
+        };
+        submit(&voice.0, &buffer, gain).map_err(|e| fault(&e))
+    }
+
+    #[allow(unsafe_code, reason = "Reads a voice's queue.")]
+    fn busy(&self, voice: &Voice) -> bool {
+        let (voice, mut state) = (&voice.0, XAUDIO2_VOICE_STATE::default());
+        // SAFETY: the voice lives as long as its handle, and `state` is a local the call fills, with no sample count.
+        unsafe { voice.GetState(&raw mut state, XAUDIO2_VOICE_NOSAMPLESPLAYED) };
+        state.BuffersQueued > 0
+    }
 }
+
+/// Plays `buffer` at `gain` on `voice`, which has nothing queued; starting a voice that runs already does nothing.
+#[allow(unsafe_code, reason = "Plays static samples on a source voice.")]
+fn submit(
+    voice: &IXAudio2SourceVoice,
+    buffer: &XAUDIO2_BUFFER,
+    gain: f32,
+) -> windows::core::Result<()> {
+    // SAFETY: the voice lives as long as its handle; the buffer points at static samples, which outlive any play, and
+    // XAudio2 copies the struct itself during the call.
+    unsafe {
+        voice.SetVolume(gain, XAUDIO2_COMMIT_NOW)?;
+        voice.SubmitSourceBuffer(buffer, None)?;
+        voice.Start(0, XAUDIO2_COMMIT_NOW)
+    }
+}
+
+/// `XAudio2`'s factory, loaded once; the system's error code when the library or its export is missing.
+fn factory() -> Result<Create, i32> {
+    static FACTORY: OnceLock<Result<Create, i32>> = OnceLock::new();
+    *FACTORY.get_or_init(load)
+}
+
+/// Loads `XAudio2` 2.9 from System32 and finds its factory; the library stays loaded for the process.
+#[allow(
+    unsafe_code,
+    reason = "Loads a system library and takes its export's declared signature."
+)]
+fn load() -> Result<Create, i32> {
+    // SAFETY: a constant name searched in System32 only; the library is never freed, so its code outlives every call.
+    let library = unsafe { LoadLibraryExW(LIBRARY, None, LOAD_LIBRARY_SEARCH_SYSTEM32) }
+        .map_err(|e| e.code().0)?;
+    // SAFETY: a constant export name in the library just loaded.
+    let export =
+        unsafe { GetProcAddress(library, CREATE) }.ok_or_else(|| Error::from_thread().code().0)?;
+    // SAFETY: `xaudio2.h` declares `XAudio2Create` with exactly the `Create` signature.
+    Ok(unsafe { std::mem::transmute::<unsafe extern "system" fn() -> isize, Create>(export) })
+}
+
+/// `e` as a fault: a lost or changed device, or another failure, with its code.
+fn fault(e: &Error) -> Fault {
+    let code = e.code();
+    if LOST.contains(&code) {
+        Fault::Lost(code.0)
+    } else {
+        Fault::Failed(code.0)
+    }
+}
+
+/// The clips' format, mono PCM16, at `rate`.
+fn pcm(rate: u32) -> WAVEFORMATEX {
+    let block = Clip::CHANNELS * Clip::SAMPLE_BYTES;
+    WAVEFORMATEX {
+        wFormatTag: PCM,
+        nChannels: Clip::CHANNELS,
+        nSamplesPerSec: rate,
+        nAvgBytesPerSec: rate.saturating_mul(u32::from(block)),
+        nBlockAlign: block,
+        wBitsPerSample: Clip::SAMPLE_BYTES * BYTE_BITS,
+        ..Default::default()
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,11 +1,11 @@
 //! The checks at the end of each step: what a play, a prepare, a wake or the drop may leave, and what holds between
 //! steps.
 
-use kx_platform::ui::Clip;
+use crate::ui::Clip;
 use proptest::prelude::*;
 
 use super::{Ask, Model, fits};
-use crate::sound::{Fault, Warn};
+use crate::speaker::{Fault, Warn};
 
 impl Model {
     /// Checks the step's calls as a whole, then what holds between steps.

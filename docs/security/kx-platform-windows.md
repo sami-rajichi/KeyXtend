@@ -8,7 +8,7 @@
   - input: injection (`inject`, `strokes`, `keys`), shortcuts (`shortcut`), the power dialog (`power`) and the mouse and keyboard hooks that host the hold engine (`hook`);
   - layouts: reading them and the switch request (`layouts`, `langinfo`), and the app in front (`front`);
   - windows: the window guard, its entry watch and window queries (`window`), the scroll target (`scroll`), screens (`screen`), DWM backdrops (`backdrop`) and the graphics adapter the UI draws on (`gpu`);
-  - system: the look and its watcher (`sysui`, `watch`), the one running copy with its command window (`instance`, `hidden`), the tray icon with its window and front-window hook (`tray`), the heaps' free pages after a look change (`memory`) and the speaker on `XAudio2` (`sound`);
+  - system: the look and its watcher (`sysui`, `watch`), the one running copy with its command window (`instance`, `hidden`), the tray icon with its window and front-window hook (`tray`), the heaps' free pages after a look change (`memory`) and the speaker's `XAudio2` half (`sound`; its thread and queue are `kx-platform.md`'s since P15, ADR-0103);
   - P7: the UI Automation client the scroll target, the box watch and the gates share (`uia`), the focused-box watch (`field`), the data key's DPAPI guard (`guard_key`) and the word-pack file maps (`packs`);
   - P8: the clipboard watch, writer and file facts (`clip`, moved from the gate tool's spike code), the local calendar (`calendar`) and the folder reveal through the running Explorer (`reveal`).
   - P8, the worker's start (`worker`): its token, pipes, inherited handles and job, for every job; the neutral host in `kx_platform::worker` drives it, through `pictures` and `boxes` (`kx-platform.md`).

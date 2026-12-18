@@ -7,13 +7,13 @@ mod settle;
 use std::collections::{HashMap, VecDeque};
 use std::time::Duration;
 
+use crate::ui::{Clip, ClipId, SpeakerConfig, level};
 use kx_module_api::{Mono, US_PER_S};
-use kx_platform::ui::{Clip, ClipId, SpeakerConfig, level};
 use proptest::prelude::*;
 
 use super::super::fake::{self, Call, Part};
 use super::Queue;
-use crate::sound::{Fault, Warn};
+use crate::speaker::{Fault, Warn};
 
 /// What a step asked of the mixer.
 pub(super) enum Ask {

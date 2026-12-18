@@ -85,6 +85,7 @@
 | `/proc/meminfo` and the processors' `topology` in `/sys` (`voice.toml`) | Kernel text; a line or a file that does not read is left out, and without cores every thread counts | Small, kernel-made | No: unit-tested over stand-in text and folders |
 | A model file to check (`LinuxDisk::sha256`) | Opened without following a link at its end nor waiting on a pipe; only a plain file is read, and one whose size changed while it was read is refused | Read in pieces of `MAX_SOUND_BYTES` | No: unit-tested with a link, a pipe and a folder |
 | logind's answers and signals on the system bus (`LinuxAway`, `away.toml`) | D-Bus types checked by zbus; signals count only from logind's own name, for this session's path or the manager's, and only the lock flag and the sleep signal give a note | `wait_ms` per call; a watch that cannot start is `Unavailable` | No: unit-tested notes; live tests with a stand-in logind |
+| The sound service's answers (`LinuxSpeaker`, `mic`; PipeWire or PulseAudio) | From the user's own socket, which `PULSE_SERVER` or the runtime folder names; parsed by the `pulseaudio` crate in safe Rust. Only the stream's fill and whether a source echoes a speaker are read | `sound.toml`'s wait on each step; the mix writes what the service asks for, at most a clip | No: unit tests with a stand-in service |
 
 ## Threats (STRIDE-lite)
 - **Spoofing:** the clock, folders and ships table talk to no other process; the ports below say what each one reaches.
@@ -174,13 +175,20 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Denial of service:** a watch that cannot start, as when logind answers late at login, is logged and tried again as each dictation opens the microphone; a dictation's own limits (`record_max_s`, `silence_stop_s`) still end it.
 - **Elevation:** no `unsafe` code. The speech itself runs in the worker (`keyxtend-worker.md`), never here.
 
+### The sounds and the microphone check (P15, ADR-0103)
+- **Spoofing:** any program of the user can stand in for the sound service, by the variable or the socket; it would hear our clicks and tones, which say only that a key was pressed, as the speakers do.
+- **Tampering:** the service may refuse, close or hang at any step; the sound is dropped and the next play builds the stream afresh. A false answer to the microphone check only refuses a dictation, or lets ALSA tell.
+- **Information disclosure:** the app sends its own clips, its name and the "event" role, and the user's PulseAudio cookie as every sound program does. It never records: the check lists the sources' names and opens none.
+- **Denial of service:** each wait ends within `sound.toml`'s bound on the speaker's own thread, so a hung service costs its sounds, never a key; the first fault alone is logged, with its code.
+- **Elevation:** no `unsafe` code, and no C library enters the app.
+
 ## Findings
 ### Must fix (blocks Definition of Done)
 None.
 ### Should fix (tracked issue)
 None.
 ### Accepted (with reason)
-- The ports still absent on Linux (sounds, the see-through backdrop, the Esc watch, the list of open apps) answer "not on this system" and do nothing; each real one gets its rows here with its hands-on check.
+- The ports still absent on Linux (the see-through backdrop, the Esc watch, the list of open apps) answer "not on this system" and do nothing; each real one gets its rows here with its hands-on check.
 - The away watch holds no sleep inhibitor, so a PC that sleeps at once may do so just before the dictation's sound is wiped; it is wiped as the PC wakes, and memory alone holds it unless the PC hibernates.
 - If the keyring locks between the guard's check and its new item, the service may show its own prompt, which `oo7` follows; the guard asks for none.
 - The keyring item's label is English in every language, as the keyring shows it to the user.

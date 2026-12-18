@@ -106,6 +106,11 @@ impl Hardware for LinuxHardware {
     fn driver(&self, _: &str) -> Option<String> {
         None
     }
+
+    #[cfg(target_os = "linux")]
+    fn mic(&self) -> bool {
+        crate::sound::mic()
+    }
 }
 
 /// Each processor's package and core under `dir`, as its topology tells them; a processor that does not tell is left

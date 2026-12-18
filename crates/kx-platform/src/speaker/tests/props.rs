@@ -8,15 +8,15 @@ use std::collections::VecDeque;
 use std::ops::RangeInclusive;
 use std::time::Duration;
 
+use crate::ui::{Clip, ClipId, SpeakerConfig};
 use kx_module_api::Mono;
-use kx_platform::ui::{Clip, ClipId, SpeakerConfig};
 use proptest::collection::vec;
 use proptest::prelude::*;
 use proptest::sample::{select, subsequence};
 
 use super::fake::{self, Call, State, World};
 use super::{LOST, NONE};
-use crate::sound::{Fault, Mixer};
+use crate::speaker::{Fault, Mixer};
 use sim::Sim;
 
 /// Random runs per property.

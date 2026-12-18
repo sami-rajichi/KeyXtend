@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 20:21 — P15: the app's sounds on Linux
+Linux now plays the same clips as Windows, for keys, the mouse module and voice typing. The speaker's thread moved from the Windows adapter to `kx_platform::speaker`, and Linux mixes the clips into one stream that PipeWire or PulseAudio plays, with no C library (ADR-0103). A PC whose only sources are its speakers' echoes now answers "No microphone was found" instead of listening to itself. In the GNOME test PC each tap gave one whole sound, the stream rested 3 s after the last, and sounds came back by themselves after the sound service restarted.
+
 ## 2026-12-18 19:47 — P15: voice typing on Linux
 The worker now hears the microphone through ALSA and writes with the same engine as on Windows, whose nine processor parts sit beside it in the package (ADR-0101); logind's lock and sleep signals stop a dictation. In the test PCs EN, FR and AR dictation types into KWrite and GNOME Text Editor about 5 s after Stop, and a lock closes the microphone in 0.5 s on GNOME and 1.1 s on KDE. A lock watch the system refuses at login is asked for again at each dictation. The package is 79 MB of its 80 MB budget.
 

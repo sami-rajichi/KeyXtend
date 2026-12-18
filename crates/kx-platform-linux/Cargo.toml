@@ -35,6 +35,8 @@ async-io.workspace = true
 futures-core.workspace = true
 libc.workspace = true
 oo7.workspace = true
+# The speaker: the sound service's protocol, PipeWire's and PulseAudio's alike (ADR-0103).
+pulseaudio.workspace = true
 reis.workspace = true
 # The kernel's node name, as Qt writes it in WM_CLIENT_MACHINE, needs `system`; EIS frames' monotonic time, `time`;
 # Wayland's clipboard transfers, `pipe`.

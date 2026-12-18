@@ -1,9 +1,9 @@
 //! The engine with its mastering voice and a voice pool per clip, built and torn down in `XAudio2`'s order.
 
 use kx_module_api::Mono;
-use kx_platform::ui::Clip;
 
 use super::{Fault, Os, pick};
+use crate::ui::Clip;
 
 /// One source voice and when its last play started.
 struct Slot<V> {

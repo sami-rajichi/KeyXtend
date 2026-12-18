@@ -35,6 +35,7 @@ pub mod session;
 mod ships;
 pub mod shortcuts;
 pub mod snip;
+pub mod sound;
 #[cfg(test)]
 mod testbus;
 pub mod tray;

@@ -6,7 +6,7 @@ use proptest::prelude::*;
 use super::super::fake::World;
 use super::model::{Ask, Model};
 use super::{SILENCE_MS, Step, millis};
-use crate::sound::Mixer;
+use crate::speaker::Mixer;
 
 /// The mixer, the fake it calls, the model that checks it, and the test clock.
 pub(super) struct Sim {

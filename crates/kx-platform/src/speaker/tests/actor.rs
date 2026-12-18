@@ -4,13 +4,13 @@ use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::Duration;
 
+use crate::ui::Speaker;
 use kx_module_api::{Clock, Mono};
-use kx_platform::ui::Speaker;
 
 use super::fake::{Call, Part, World};
 use super::{DROP, KEY, LIMIT, clip, config};
-use crate::sound::Actor;
-use crate::sound::actor::QUEUE;
+use crate::speaker::Actor;
+use crate::speaker::actor::QUEUE;
 
 /// A clock that never moves, so the thread never stops its engine.
 struct Still;

@@ -43,6 +43,7 @@ use kx_platform_linux::power::LinuxPower;
 use kx_platform_linux::scroll::LinuxScroll;
 use kx_platform_linux::selection::LinuxSelectionWatch;
 use kx_platform_linux::shortcuts::LinuxShortcuts;
+use kx_platform_linux::sound::LinuxSpeaker;
 use kx_platform_linux::tray::LinuxTray;
 use kx_platform_linux::voice::{LinuxDisk, LinuxHardware};
 use kx_platform_linux::x11::{X11Guard, X11Screens};
@@ -246,7 +247,7 @@ impl Os for LinuxPlatform {
     }
 
     fn speaker(&self) -> Arc<dyn Speaker> {
-        Arc::new(absent::NoSpeaker)
+        Arc::new(LinuxSpeaker::new(self.clock()))
     }
 
     fn reveal(&self) -> Arc<dyn Reveal> {

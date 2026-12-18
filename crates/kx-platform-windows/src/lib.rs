@@ -50,6 +50,7 @@ pub mod ships;
 pub mod shortcut;
 #[cfg(windows)]
 pub mod snip;
+#[cfg(windows)]
 pub mod sound;
 pub mod strokes;
 pub mod sysui;
@@ -161,6 +162,7 @@ fn failed() -> kx_platform::ui::UiError {
 }
 
 /// Locks `m`, taking the value even when a panicking thread poisoned it.
+#[cfg(any(windows, test))]
 fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }

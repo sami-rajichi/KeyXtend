@@ -96,6 +96,9 @@ x11rb = { version = "0.14.0", default-features = false }
 # which lets a client see and set the clipboard without focus.
 wayland-client = { version = "0.31.15", default-features = false }
 wayland-protocols = { version = "0.32.13", default-features = false, features = ["client", "staging"] }
+# The Linux speaker (P15, ADR-0103): PulseAudio's protocol in Rust, over the user's own socket, which PipeWire serves
+# too.
+pulseaudio = "0.3.2"
 # The macOS adapter (P15), on macOS alone: Apple's own frameworks through the objc2 family, which Core Audio already
 # brings; each crate turns on the headers it needs.
 block2 = "0.6.2"

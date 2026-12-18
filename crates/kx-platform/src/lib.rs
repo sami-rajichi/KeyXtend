@@ -1,6 +1,7 @@
 //! The platform ports: what an OS adapter hands the kernel and the UI, the rule that picks the data folder, and the
 //! OS-neutral halves of the word packs, the field and selection watches, the worker host, the hidden-run probe, the
-//! clipboard's rules, the backup box's places, the scroll aim's screen maths and the pointer hooks' timing histogram.
+//! clipboard's rules, the backup box's places, the speaker's thread, the scroll aim's screen maths and the pointer
+//! hooks' timing histogram.
 //! The UI ports live in `ui`, the adapters for ports a system cannot fill yet in `absent`, and each adapter's module
 //! list in `ships`.
 
@@ -28,6 +29,7 @@ pub mod screen;
 pub mod selection;
 pub mod ships;
 pub mod snip;
+pub mod speaker;
 pub mod speech;
 pub mod ui;
 pub mod worker;

@@ -96,7 +96,8 @@ crates/
                          session thread and vault frames) and `mirror` (P9: the probe's steps, the copies list and the
                          checked delete, over an adapter's `MirrorDisk`), and `selection` (P10: the watch's `kx-select`
                          thread, its settle wait, look cap and read deadline, over a `SelProbe`); and the voice hosts
-                         (`worker/stream`, `speech`, `models` and `cloud`; P11); and, for every adapter (P15),
+                         (`worker/stream`, `speech`, `models` and `cloud`; P11); `speaker` (the speaker's thread, voice pool and idle
+                         stop, over an adapter's `Os`: ADR-0103); and, for every adapter (P15),
                          `SteadyClock`, `HomeTable` (the per-user folder a Unix adapter's `dirs.toml` names; Windows
                          has none) with `DirsError` keeping each cause, `PlainPlatform` (a clock and those folders),
                          `owned` (Unix owner-only folders, the mode from `owned.toml`), `ships` (the modules a system
@@ -139,7 +140,8 @@ crates/
                          (Secret Service), memory, disk room; the clipboard on X11's selection (ADR-0084), the focused
                          box over AT-SPI (ADR-0086), the scroll trip (ADR-0083) and Snip by the X server or the
                          Screenshot portal (ADR-0089); one order of our windows (`x11/{place,floor}`, ADR-0092);
-                         voice typing's hosts (`voice`, ADR-0101) and logind's lock and sleep (`away`)
+                         voice typing's hosts (`voice`, ADR-0101), logind's lock and sleep (`away`) and the sounds over the sound
+                         service's protocol (`sound`, ADR-0103)
   kx-platform-unix/     what the Linux and macOS adapters share (P15): one running copy on a lock file and a Unix
                          socket, owner-only folders opened without links, the local calendar, the mapped word packs
                          and the worker's start (ADR-0085), the data keys' guard (`keyguard`) and the scroll run
