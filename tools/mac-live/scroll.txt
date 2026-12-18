@@ -1,3 +1,5 @@
-# The scroll pad, with the Shortcuts panel shut so the pad shows. name | keys | what the target must see
+# The scroll pad, with the Shortcuts panel shut so the pad shows; the last case presses by Accessibility, the mouse left
+# on the page. name | keys | what the target must see
 scroll down | over:page ; Scroll down ; notice ; wait:1 ; Stop scrolling | scroll=down
 scroll up | over:page ; Scroll up ; wait:0.5 ; Stop scrolling | scroll=up
+scroll down by its name | over:page ; ax:Scroll down ; notice ; wait:1 ; ax:Stop scrolling | scroll=down

@@ -58,6 +58,16 @@ func keys() -> [Key] {
     walk(AXUIElementCreateApplication(keyboard), 24)
     return out
 }
+// The keyboard's element called `name`, found as `keys` finds it.
+func element(_ name: String) -> AXUIElement? {
+    func walk(_ e: AXUIElement, _ depth: Int) -> AXUIElement? {
+        let names = [kAXTitleAttribute, kAXDescriptionAttribute].compactMap { read(e, $0) as? String }
+        if names.contains(name) { return e }
+        guard depth > 0 else { return nil }
+        return (read(e, kAXChildrenAttribute) as? [AXUIElement] ?? []).lazy.compactMap { walk($0, depth - 1) }.first
+    }
+    return walk(AXUIElementCreateApplication(keyboard), 24)
+}
 // Every text the keyboard's notice window holds now, by role, as a failed case's why.
 func notice() -> [String] {
     var out: [String] = []
@@ -92,11 +102,21 @@ func click(_ at: CGPoint) {
         wait(pause)
     }
 }
-// Clicks the key called `name`; `over:page` only moves the mouse over the target's long page, `wait:S` waits and
-// `notice` prints what the notice holds.
+// Clicks the key called `name`; `ax:<key>` presses it through Accessibility, leaving the mouse where it is,
+// `over:page` only moves the mouse over the target's long page, `wait:S` waits and `notice` prints what the notice
+// holds and where our windows lie.
 func press(_ name: String) -> Bool {
     if name.hasPrefix("wait:") { wait(Double(name.dropFirst(5))!); return true }
-    if name == "notice" { wait(0.3); print("    the notice holds: \(notice())"); return true }
+    if name == "notice" {
+        wait(0.3)
+        print("    the notice holds: \(notice())")
+        shown().filter { $0.owner == keyboard }.forEach { print("    window \($0)") }
+        return true
+    }
+    if name.hasPrefix("ax:") {
+        guard let e = element(String(name.dropFirst(3))) else { print("    no element: \(name)"); return false }
+        return AXUIElementPerformAction(e, kAXPressAction as CFString) == .success
+    }
     if name == "over:page" {
         let pages = shown().filter { $0.owner == target && $0.layer == 0 }
         guard let page = pages.max(by: { $0.box.minX < $1.box.minX }) else { return false }

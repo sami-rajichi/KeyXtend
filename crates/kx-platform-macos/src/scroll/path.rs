@@ -1,14 +1,15 @@
 //! The last place the pointer was at over another app, and our windows that page, as the window guard asks for them.
-//! macOS tells an app each move of the pointer over other apps while it asks, which it does only while the scroll pad
-//! is on; nothing but the place is kept.
+//! macOS tells an app each move it sends another app while it asks, which it does only while the scroll pad is on;
+//! a move the front app gets over our own windows is skipped, and nothing but the place is kept.
 
 use crate::screens::whole;
 use block2::RcBlock;
 use kx_module_api::ports::{Point, Rect};
 use kx_platform_unix::scroll::{Entries, Entry};
+use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
-use objc2_app_kit::{NSEvent, NSEventMask};
+use objc2_app_kit::{NSApplication, NSEvent, NSEventMask, NSWindow};
 use objc2_core_graphics::CGEvent;
 use std::cell::RefCell;
 use std::ptr::NonNull;
@@ -64,6 +65,9 @@ fn hear() -> Option<Retained<AnyObject>> {
         #[allow(unsafe_code, reason = "The event is read only while it is told.")]
         // SAFETY: the system passes a live event for the length of this call.
         let event = unsafe { event.as_ref() };
+        if over_ours() {
+            return;
+        }
         let Some(event) = event.CGEvent() else { return };
         let at = CGEvent::location(Some(&event));
         let at = Point {
@@ -76,4 +80,20 @@ fn hear() -> Option<Retained<AnyObject>> {
         });
     });
     NSEvent::addGlobalMonitorForEventsMatchingMask_handler(moves, &heard)
+}
+
+/// True when a click where the pointer is would land on a window of ours, as macOS sends a move over our panels to
+/// the app in front; a call for the main thread, where the system tells each move.
+fn over_ours() -> bool {
+    let Some(main) = MainThreadMarker::new() else {
+        return false;
+    };
+    let hit = NSWindow::windowNumberAtPoint_belowWindowWithWindowNumber(
+        NSEvent::mouseLocation(),
+        0,
+        main,
+    );
+    NSApplication::sharedApplication(main)
+        .windowWithWindowNumber(hit)
+        .is_some()
 }
