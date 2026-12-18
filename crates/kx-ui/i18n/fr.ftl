@@ -147,6 +147,7 @@ keyname =
     .period = .
     .numplus = Num +
     .numminus = Num -
+    .space = Espace
     .insert = Inser
 
 ## L’info-bulle d’un raccourci, ce qui relie les touches pressées ensemble, puis ce qui relie ses étapes.

@@ -147,6 +147,7 @@ keyname =
     .period = .
     .numplus = Num +
     .numminus = Num -
+    .space = Space
     .insert = Ins
 
 ## A shortcut's tip: what joins the keys pressed together, then what joins its steps.

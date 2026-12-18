@@ -19,6 +19,7 @@ use crate::fixture::{files, image, text};
 mod back;
 mod due;
 mod failed;
+mod gap;
 mod gone;
 mod own;
 mod picture;

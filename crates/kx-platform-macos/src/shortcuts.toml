@@ -12,7 +12,7 @@ shortcuts = [
     { id = "redo", steps = [["shift", "win", "z"]] },
     { id = "copy-all", steps = [["win", "a"], ["win", "c"]] },
     { id = "cut-all", steps = [["win", "a"], ["win", "x"]] },
-    { id = "delete-all", steps = [["win", "a"], ["backspace"]] },
+    { id = "delete-all", steps = [["win", "a"], ["bksp"]] },
     { id = "find", steps = [["win", "f"]] },
     { id = "save", steps = [["win", "s"]] },
     { id = "print", steps = [["win", "p"]] },
@@ -58,7 +58,7 @@ ctrl = 0x3B
 shift = 0x38
 space = 0x31
 tab = 0x30
-backspace = 0x33
+bksp = 0x33
 numplus = 0x45
 numminus = 0x4E
 f1 = 0x7A

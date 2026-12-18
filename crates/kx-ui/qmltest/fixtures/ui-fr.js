@@ -115,6 +115,7 @@ var texts = {
   "keyname.numminus": "Num -",
   "keyname.numplus": "Num +",
   "keyname.period": ".",
+  "keyname.space": "Espace",
   "label.alt": "Alt",
   "label.altgr": "Alt Gr",
   "label.bksp": "Retour arrière",

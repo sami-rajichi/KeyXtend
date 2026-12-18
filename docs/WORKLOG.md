@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 05:00 — P15: KDE's Emoji button, and three CI fixes
+On KDE the Emoji button failed from French and Arabic: on X11, KDE reads a chord in the first layout and never sees a borrowed key, and on Wayland it was refused. It now asks KDE's Emoji Selector by its shortcut's action over D-Bus, which opens it from every layout in both sessions. CI's first full run found three test faults: the Mac table's Backspace and Space keys had no names in the tips, the Windows tray fake answered a call after the test had seen it, and Paste at once timed its gap after telling the asker, so the clipboard could come back late.
+
 ## 2026-12-18 03:30 — P15: the tray's Dictation and Snip rows follow their keys
 On KDE the tray menu offered Dictation, which does not ship on Linux, and a click only showed the keyboard. While the Dictation or Snip key is dimmed because its module does not run, its tray row is now dimmed too, says "Dictation is off" or "Screen snip is off" in the system's language, and does nothing. The same holds on Windows while dictation is turned off.
 

@@ -87,6 +87,8 @@ impl Shell for FakeShell {
             version: unsafe { data.Anonymous.uVersion },
             thread: std::thread::current().id(),
         };
+        // Answered by the refusals it is made under: a test that saw it may change them at once.
+        let refused = lock(&self.refuse).contains(&what);
         lock(&self.calls).push(call);
         self.heard.notify_all();
         // A call held too long goes on, so the test that forgot it fails on its own asserts.
@@ -105,7 +107,7 @@ impl Shell for FakeShell {
                 0,
             );
         }
-        !lock(&self.refuse).contains(&what)
+        !refused
     }
 }
 

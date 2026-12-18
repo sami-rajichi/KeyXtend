@@ -7,6 +7,8 @@ use kx_test_support::tempdir::TempDir;
 use objc2::rc::Retained;
 use objc2_app_kit::NSPasteboard;
 use objc2_foundation::NSString;
+use std::os::unix::fs::MetadataExt;
+use std::path::Path;
 use std::sync::mpsc;
 
 const WAIT: ClipWait = ClipWait {
@@ -129,8 +131,14 @@ fn our_hidden_write_is_ours_and_a_kept_one_is_told_as_any_copy() {
     assert_eq!(parts(rig.note()), [text("c")]);
 }
 
+/// A file's device and number, which every path to it shares, however macOS spells the path.
+fn file_id(path: &Path) -> (u64, u64) {
+    let meta = std::fs::metadata(path).unwrap();
+    (meta.dev(), meta.ino())
+}
+
 #[test]
-fn files_written_come_back_by_their_paths() {
+fn files_written_come_back_as_the_same_files_in_order() {
     let rig = Rig::new("files");
     let dir = TempDir::new("clip-files").unwrap();
     let files = ["a b.txt", "été.txt"].map(|n| dir.path().join(n));
@@ -141,7 +149,18 @@ fn files_written_come_back_by_their_paths() {
     rig.write
         .write_kept(std::slice::from_ref(&part), WAIT)
         .unwrap();
-    assert_eq!(parts(rig.note()), [part]);
+    let back = parts(rig.note());
+    let [ClipPart::Files(got)] = back.as_slice() else {
+        panic!("one list of files");
+    };
+    let ids = |paths: &[PathBuf]| paths.iter().map(|p| file_id(p)).collect::<Vec<_>>();
+    let (got, want) = (ids(got.expose()), ids(&files));
+    let sorted = |mut v: Vec<(u64, u64)>| {
+        v.sort_unstable();
+        v
+    };
+    assert_eq!(sorted(got.clone()), sorted(want.clone()), "the same files");
+    assert_eq!(got, want, "in the order written");
     let facts = rig.board.files(&Redacted::new(files.to_vec()));
     assert_eq!(facts.len(), files.len());
 }

@@ -149,6 +149,7 @@ keyname =
     .period = .
     .numplus = Num +
     .numminus = Num -
+    .space = مسافة
     .insert = Ins
 
 ## تلميح الاختصار: ما يصل بين المفاتيح المضغوطة معًا، ثم ما يصل بين خطواته.
