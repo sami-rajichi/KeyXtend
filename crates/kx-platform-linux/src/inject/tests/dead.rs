@@ -63,3 +63,21 @@ fn a_small_letter_caps_lock_would_lift_is_typed_with_it_off() {
     assert_eq!(typed(&board(&map, LOCK), "é"), Ok(want.clone()));
     assert_eq!(typed(&alone(&map, LOCK), "é"), Ok(want));
 }
+
+#[test]
+fn caps_lock_is_off_around_a_borrowed_letter_it_would_lift() {
+    let map = arabic();
+    let caps = taps(&[], CAPS_KEY);
+    let lend = |c| [vec![Op::Bind(SPARE, c)], LENT_PRESS.to_vec()].concat();
+    let want = [
+        caps.clone(),
+        lend('e'),
+        caps,
+        lend('E'),
+        lend('1'),
+        vec![Op::Unbind(SPARE)],
+    ];
+    assert_eq!(typed(&board(&map, LOCK), "eE1"), Ok(want.concat()));
+    let plain = Ok(borrowed(&['e', 'E', '1']));
+    assert_eq!(typed(&board(&map, 0), "eE1"), plain);
+}

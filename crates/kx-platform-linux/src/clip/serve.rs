@@ -51,11 +51,14 @@ impl Copy {
         let held = named
             .collect::<Option<Vec<_>>>()
             .ok_or(ClipError::Refused)?;
-        *lock(&self.held) = held;
+        // Held until the selection is ours, so the late word of another app's copy cannot empty this one.
+        let mut now = lock(&self.held);
+        *now = held;
         let (win, what) = (self.win, self.ids.selection);
         let taken = self.x.conn.set_selection_owner(win, what, CURRENT_TIME);
         self.x.done(taken).map_err(|_| ClipError::Refused)?;
         let ours = owner(&self.x, &self.ids)? == win;
+        drop(now);
         ours.then_some(()).ok_or(ClipError::Refused)
     }
 
@@ -71,14 +74,19 @@ impl Copy {
                 Event::PropertyNotify(p) if p.state == Property::DELETE => {
                     self.next_piece(&p, &sends);
                 }
-                // One that waited while we took the selection back is old news.
-                Event::SelectionClear(_) if owner(&self.x, &self.ids) != Ok(self.win) => {
-                    lock(&self.held).clear();
-                }
+                Event::SelectionClear(_) => self.lost(),
                 _ => {}
             }
         }
         tracing::warn!("the clipboard writer lost the X server");
+    }
+
+    /// Wipes our copy once another app owns the selection; a word that waited while we took it back is old news.
+    fn lost(&self) {
+        let mut held = lock(&self.held);
+        if owner(&self.x, &self.ids) != Ok(self.win) {
+            held.clear();
+        }
     }
 
     /// Puts what `r` asks for in its window and tells it, or that there is none; an asker gone meanwhile is left.

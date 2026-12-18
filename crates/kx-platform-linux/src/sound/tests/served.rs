@@ -3,16 +3,15 @@
 
 use super::{clip, table};
 use crate::sound::Table;
-use crate::sound::pulse::{Engine, Service, greet, open, real};
+use crate::sound::pulse::{Engine, Line, Service, greet, open, real};
 use kx_platform::speaker::{Fault, Os};
-use pulseaudio::Client;
 use pulseaudio::ClientError;
 use pulseaudio::protocol::{
     self, Command, CommandReply, PlaybackStreamParams, PulseError, SourceInfo,
 };
 use std::io::{BufReader, Cursor, Read};
 use std::os::unix::net::UnixStream;
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -22,6 +21,8 @@ const VERSION: u16 = protocol::MAX_VERSION;
 const CHANNEL: u32 = 7;
 /// How long a test waits for what it expects; only a failure waits this long.
 const LIMIT: Duration = Duration::from_secs(10);
+/// How long nothing must come for a line to be at rest.
+const QUIET: Duration = Duration::from_millis(50);
 
 /// What the stand-in saw after the greeting.
 #[derive(Debug, PartialEq)]
@@ -29,7 +30,6 @@ enum Seen {
     Stream(Box<PlaybackStreamParams>),
     Paused(bool),
     Sound(Vec<u8>),
-    Ended,
 }
 
 /// What a stand-in does: it refuses the stream, or lists these sources by the sink each echoes.
@@ -83,10 +83,7 @@ fn answer(
             seen.send(Seen::Paused(p.cork)).ok()?;
             protocol::write_ack_message(to, seq).ok()
         }
-        Command::DeletePlaybackStream(_) => {
-            seen.send(Seen::Ended).ok()?;
-            protocol::write_ack_message(to, seq).ok()
-        }
+        Command::DeletePlaybackStream(_) => protocol::write_ack_message(to, seq).ok(),
         _ => protocol::write_error(to, seq, &PulseError::NoEntity).ok(),
     }
 }
@@ -117,27 +114,37 @@ fn stream(asked: &PlaybackStreamParams) -> protocol::CreatePlaybackStreamReply {
     }
 }
 
-/// A client of a stand-in that does as `way` says, and what the stand-in sees.
-fn client(way: Way) -> (Client, Receiver<Seen>) {
+/// A line to a stand-in that does as `way` says, and what the stand-in sees.
+fn line(way: Way) -> (Line, Receiver<Seen>) {
     let (ours, theirs) = UnixStream::pair().expect("a socket pair");
     let (told, seen) = mpsc::channel();
     thread::spawn(move || serve(theirs, &told, way));
-    let client = greet(table(), ours, None).expect("the stand-in greets");
-    (client, seen)
+    let line = greet(table(), ours, None).expect("the stand-in greets");
+    (line, seen)
 }
 
 /// The engine over a stand-in that refuses the stream when `refuse`, and what the stand-in sees.
 fn engine(refuse: bool) -> (Result<Engine, Fault>, Receiver<Seen>) {
-    let (client, seen) = client(Way {
+    let (line, seen) = line(Way {
         refuse,
         ..Way::default()
     });
-    (open(table(), &client), seen)
+    (open(table(), line), seen)
 }
 
 /// The next thing the stand-in saw.
 fn next(seen: &Receiver<Seen>) -> Seen {
     seen.recv_timeout(LIMIT).expect("the stand-in sees it")
+}
+
+/// True once the stand-in's client hung up, which ends the stand-in.
+fn hung_up(seen: &Receiver<Seen>) -> bool {
+    loop {
+        match seen.recv_timeout(LIMIT) {
+            Ok(_) => {}
+            Err(e) => return e == RecvTimeoutError::Disconnected,
+        }
+    }
 }
 
 #[test]
@@ -163,7 +170,7 @@ fn sound_reaches_the_service_only_while_a_clip_plays() {
     assert_eq!(next(&seen), Seen::Paused(true));
     drop(voice);
     drop(engine);
-    assert_eq!(next(&seen), Seen::Ended);
+    assert!(hung_up(&seen), "the connection ends with the engine");
 }
 
 #[test]
@@ -177,16 +184,29 @@ fn only_a_speakers_echo_or_no_source_at_all_is_no_microphone() {
             sources,
             ..Way::default()
         };
-        let (client, _seen) = client(way);
-        assert_eq!(real(table(), &client), found, "{sources:?}");
+        let (line, seen) = line(way);
+        assert_eq!(real(table(), &line), found, "{sources:?}");
+        drop(line);
+        assert!(hung_up(&seen), "each check ends its connection");
     }
 }
 
 #[test]
+fn a_line_at_rest_ends_its_connection_too() {
+    let (line, seen) = line(Way::default());
+    // Nothing is on its way by then, so nothing but the line's own end can wake the library's thread.
+    let quiet = seen.recv_timeout(QUIET);
+    assert_eq!(quiet, Err(RecvTimeoutError::Timeout));
+    drop(line);
+    assert!(hung_up(&seen));
+}
+
+#[test]
 fn a_service_that_refuses_the_stream_is_a_failure_with_its_code() {
-    let (refused, _seen) = engine(true);
+    let (refused, seen) = engine(true);
     let code = PulseError::NoEntity as i32;
     assert_eq!(refused.err(), Some(Fault::Failed(code)));
+    assert!(hung_up(&seen), "no connection stays behind");
 }
 
 #[test]
@@ -195,8 +215,8 @@ fn a_service_that_went_away_is_a_loss_so_the_next_play_builds_afresh() {
     let (told, seen) = mpsc::channel();
     let cut = theirs.try_clone().expect("a second hold");
     let served = thread::spawn(move || serve(theirs, &told, Way::default()));
-    let client = greet(table(), ours, None).expect("the stand-in greets");
-    let (engine, os) = (open(table(), &client), Service(Some(table())));
+    let line = greet(table(), ours, None).expect("the stand-in greets");
+    let (engine, os) = (open(table(), line), Service(Some(table())));
     let engine = engine.expect("the stream opens");
     let voice = os.voice(&engine, table().rate).expect("a voice");
     cut.shutdown(std::net::Shutdown::Both)

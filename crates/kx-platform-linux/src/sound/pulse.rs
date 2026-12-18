@@ -13,6 +13,7 @@ use pulseaudio::protocol::{
 };
 use pulseaudio::{Client, ClientError, PlaybackSource, PlaybackStream};
 use std::ffi::CString;
+use std::net::Shutdown;
 use std::ops::RangeInclusive;
 use std::os::unix::net::UnixStream;
 use std::pin::{Pin, pin};
@@ -51,6 +52,21 @@ pub(super) struct Engine {
     stream: PlaybackStream,
     mix: Arc<Mix>,
     table: &'static Table,
+    _line: Line,
+}
+
+/// A connection to the service. Its end shuts the socket, as the library's own thread else waits there for good, and the
+/// service counts one more app each time.
+pub(super) struct Line {
+    client: Client,
+    socket: UnixStream,
+}
+
+impl Drop for Line {
+    fn drop(&mut self) {
+        // One the service shut before is at its end already.
+        let _ = self.socket.shutdown(Shutdown::Both);
+    }
 }
 
 impl Os for Service {
@@ -63,7 +79,7 @@ impl Os for Service {
 
     fn engine(&self) -> Result<Engine, Fault> {
         let table = self.0.ok_or(Fault::Failed(PulseError::Invalid as i32))?;
-        open(table, &connect(table).map_err(|e| fault(&e))?)
+        open(table, connect(table).map_err(|e| fault(&e))?)
     }
 
     fn master(&self, _: &Engine) -> Result<(), Fault> {
@@ -117,19 +133,19 @@ impl PlaybackSource for Feed {
 pub(crate) fn mic() -> bool {
     TABLE
         .as_ref()
-        .is_none_or(|t| connect(t).map_or(true, |client| real(t, &client)))
+        .is_none_or(|t| connect(t).map_or(true, |line| real(t, &line)))
 }
 
-/// Whether `client`'s service lists a source that is no speaker's echo, or does not answer.
-pub(super) fn real(t: &Table, client: &Client) -> bool {
-    let sources = finish(t, client.list_sources());
+/// Whether the service on `line` lists a source that is no speaker's echo, or does not answer.
+pub(super) fn real(t: &Table, line: &Line) -> bool {
+    let sources = finish(t, line.client.list_sources());
     sources.map_or(true, |all| {
         all.iter().any(|s| s.monitor_of_sink_index.is_none())
     })
 }
 
 /// Connects to this user's sound service, each step of its greeting within the table's wait.
-fn connect(t: &Table) -> Result<Client, ClientError> {
+fn connect(t: &Table) -> Result<Line, ClientError> {
     let path = pulseaudio::socket_path_from_env().ok_or(ClientError::ServerUnavailable)?;
     let cookie = pulseaudio::cookie_path_from_env().and_then(|p| std::fs::read(p).ok());
     greet(t, UnixStream::connect(path)?, cookie)
@@ -140,18 +156,29 @@ pub(super) fn greet(
     t: &Table,
     socket: UnixStream,
     cookie: Option<Vec<u8>>,
-) -> Result<Client, ClientError> {
+) -> Result<Line, ClientError> {
     socket.set_read_timeout(Some(t.wait()))?;
     socket.set_write_timeout(Some(t.wait()))?;
-    Client::new_unix(text(&t.name), socket, cookie)
+    let ours = socket.try_clone()?;
+    let client = Client::new_unix(text(&t.name), socket, cookie)?;
+    Ok(Line {
+        client,
+        socket: ours,
+    })
 }
 
-/// Makes the stream over `client`, paused.
-pub(super) fn open(table: &'static Table, client: &Client) -> Result<Engine, Fault> {
+/// Makes the stream over `line`, paused; a refused one ends the line.
+pub(super) fn open(table: &'static Table, line: Line) -> Result<Engine, Fault> {
     let mix = Arc::new(Mix::default());
-    let made = client.create_playback_stream(params(table), Feed(Arc::clone(&mix)));
+    let feed = Feed(Arc::clone(&mix));
+    let made = line.client.create_playback_stream(params(table), feed);
     let stream = finish(table, made)?;
-    Ok(Engine { stream, mix, table })
+    Ok(Engine {
+        stream,
+        mix,
+        table,
+        _line: line,
+    })
 }
 
 /// The stream we ask for: mono 16-bit at the table's rate with a short buffer, which plays from its first sample.

@@ -32,11 +32,22 @@ pub(crate) fn text(
             continue;
         }
         let k = spare.ok_or(InjectError::Unmappable)?;
-        ops.extend([Op::Bind(k, c), Op::Down(k), Op::Up(k), Op::Settle]);
+        ops.extend(borrowed(board, k, c));
         lent = Some(k);
     }
     ops.extend(lent.map(Op::Unbind));
     Ok(ops)
+}
+
+/// The press of the spare keycode `k`, bound to `c`, with Caps Lock off around it where that would lift `c`.
+fn borrowed(board: &Board<'_>, k: u8, c: char) -> Vec<Op> {
+    let press = vec![Op::Bind(k, c), Op::Down(k), Op::Up(k), Op::Settle];
+    let lifts = board.mix & LOCK != 0 && c.is_lowercase();
+    let Some(caps) = board.caps.filter(|_| lifts) else {
+        return press;
+    };
+    let turn = taps(&[], caps);
+    [turn.clone(), press, turn].concat()
 }
 
 /// The presses of the first key of the group in use that types `c`, with the modifier keys its level needs beyond

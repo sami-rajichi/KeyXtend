@@ -25,8 +25,23 @@ const THREAD: &str = "kx-clip-wl-owner";
 /// How many rings one read takes; any count works, as the rest wait for the next.
 const RINGS: usize = 16;
 
-/// One write: what to offer, and where to say whether the compositor took it.
-type Job = (Vec<Offered>, SyncSender<bool>);
+/// One write: what to offer, who gets to it first, and where to say whether the compositor took it.
+struct Job {
+    all: Vec<Offered>,
+    claim: Claim,
+    done: SyncSender<bool>,
+}
+
+/// Won once: by the thread as it begins a write, or by the caller as it gives up, so a write given up never happens.
+#[derive(Clone, Debug, Default)]
+struct Claim(Arc<AtomicBool>);
+
+impl Claim {
+    /// True for the first to ask alone.
+    fn won(&self) -> bool {
+        !self.0.swap(true, Ordering::AcqRel)
+    }
+}
 
 /// Our copy on the clipboard: its source and what it offers.
 type Ours = (Source, Vec<Offered>);
@@ -66,16 +81,24 @@ impl Owner {
         Ok(Self { jobs, wake, alive })
     }
 
-    /// Hands `all` to the thread and waits `wait` at most for the compositor to take it.
+    /// Hands `all` to the thread and waits `wait` at most for it to begin, then as long for the compositor to take it.
     fn put(&self, all: Vec<Offered>, wait: Duration) -> Result<(), ClipError> {
         let (done, heard) = mpsc::sync_channel(1);
-        self.jobs
-            .send((all, done))
-            .map_err(|_| ClipError::Refused)?;
+        let claim = Claim::default();
+        let job = Job {
+            all,
+            claim: claim.clone(),
+            done,
+        };
+        self.jobs.send(job).map_err(|_| ClipError::Refused)?;
         (&self.wake)
             .write_all(&[1])
             .map_err(|_| ClipError::Refused)?;
-        match heard.recv_timeout(wait) {
+        let mut taken = heard.recv_timeout(wait);
+        if taken.is_err() && !claim.won() {
+            taken = heard.recv_timeout(wait);
+        }
+        match taken {
             Ok(true) => Ok(()),
             _ => Err(ClipError::Refused),
         }
@@ -123,8 +146,10 @@ fn serve(mut link: Link, woken: &UnixStream, jobs: &Receiver<Job>, wait: Duratio
         if link.state.gone || (rang && !rung(woken)) {
             break;
         }
-        while let Ok((all, done)) = jobs.try_recv() {
-            let _ = done.send(set(&mut link, &mut ours, all));
+        while let Ok(job) = jobs.try_recv() {
+            if job.claim.won() {
+                let _ = job.done.send(set(&mut link, &mut ours, job.all));
+            }
         }
         answer(&mut link.state, ours.as_ref(), wait);
         let gone = ours
@@ -175,5 +200,39 @@ fn answer(state: &mut State, ours: Option<&Ours>, wait: Duration) {
         if let Some((_, bytes)) = bytes {
             fill(&pipe, bytes, wait);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An owner whose thread never comes, the jobs it was handed, and the end its rings go to.
+    fn stuck() -> (Owner, Receiver<Job>, UnixStream) {
+        let (wake, woken) = UnixStream::pair().unwrap();
+        let (jobs, inbox) = mpsc::channel();
+        let alive = Arc::new(AtomicBool::new(true));
+        (Owner { jobs, wake, alive }, inbox, woken)
+    }
+
+    #[test]
+    fn a_write_the_caller_gave_up_is_never_begun() {
+        let (owner, inbox, _woken) = stuck();
+        let put = owner.put(Vec::new(), Duration::from_millis(1));
+        assert_eq!(put, Err(ClipError::Refused));
+        let job = inbox.try_recv().expect("the job still waits");
+        assert!(!job.claim.won(), "the caller has it");
+    }
+
+    #[test]
+    fn a_write_the_thread_begins_is_told_as_it_ends() {
+        let (owner, inbox, _woken) = stuck();
+        let thread = thread::spawn(move || {
+            let job = inbox.recv().unwrap();
+            assert!(job.claim.won());
+            job.done.send(true).unwrap();
+        });
+        assert_eq!(owner.put(Vec::new(), Duration::from_secs(10)), Ok(()));
+        thread.join().unwrap();
     }
 }

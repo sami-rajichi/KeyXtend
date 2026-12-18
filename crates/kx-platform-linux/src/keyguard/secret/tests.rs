@@ -3,6 +3,7 @@ use kx_crypto::KEY_LEN;
 use kx_platform::GUARD_DIR;
 use kx_test_support::tempdir::TempDir;
 use oo7::zbus::fdo;
+use std::sync::Arc;
 
 /// The shipped table.
 fn shipped() -> &'static Table {
@@ -29,6 +30,27 @@ fn no_bus_or_no_service_on_it_is_no_service() {
     ];
     for e in none {
         assert_eq!(of(&e), Fault::NoService);
+    }
+}
+
+#[test]
+fn a_call_that_ran_out_of_time_is_a_slow_store_and_a_broken_bus_is_none() {
+    let io = |kind: ErrorKind| Error::ZBus(zbus::Error::InputOutput(Arc::new(kind.into())));
+    assert_eq!(of(&io(ErrorKind::TimedOut)), Fault::Slow);
+    assert_eq!(of(&io(ErrorKind::BrokenPipe)), Fault::NoService);
+}
+
+#[test]
+fn a_store_that_failed_is_opened_afresh_and_one_without_our_key_is_kept() {
+    for (got, kept) in [
+        (Ok(()), true),
+        (Err(Fault::NoItem), true),
+        (Err(Fault::Locked), false),
+        (Err(Fault::NoService), false),
+    ] {
+        let mut link = Link(Some(()));
+        link.heed(&got);
+        assert_eq!(link.0.is_some(), kept, "{got:?}");
     }
 }
 

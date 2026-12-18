@@ -11,6 +11,7 @@ use kx_platform_linux::Server;
 use kx_platform_linux::clip::{LinuxClipboard, LinuxClipboardWriter};
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver};
+use std::thread;
 use std::time::Duration;
 
 /// How long a note may take, past an app's whole answering time.
@@ -23,6 +24,8 @@ const CAP: u64 = 8 << 20;
 /// A text past one transfer's piece, so it goes in pieces.
 const LARGE: usize = 3 << 20;
 const CHARS: usize = 4 << 20;
+/// How often two copies are made to cross.
+const ROUNDS: usize = 200;
 
 /// A watch and the notes it tells.
 struct Heard(
@@ -214,4 +217,26 @@ fn a_copy_that_brings_no_byte_counts_as_an_empty_clipboard() {
     assert!(!clip.empty(), "what we cannot name may be there");
     let _silent = App::silent();
     assert!(!clip.empty(), "an app that never answers");
+}
+
+#[test]
+#[ignore = "needs an X server: run under xvfb-run -a with --ignored"]
+fn a_copy_of_ours_that_crosses_another_apps_is_never_empty() {
+    let (_d, _turn) = Display::open();
+    let writer = LinuxClipboardWriter::default();
+    writer.write(&[text("first")], WAIT).unwrap();
+    // Many rounds, each with another moment between the two, as they cross only now and then.
+    for round in 0..ROUNDS {
+        let other = thread::spawn(|| App::copies(&[("UTF8_STRING", b"theirs")]));
+        let mut ours = Ok(());
+        while ours.is_ok() && !other.is_finished() {
+            ours = writer.write(&[text("ours")], WAIT);
+        }
+        let _other = other.join().unwrap();
+        let got = read(CHARS).unwrap();
+        assert!(
+            matches!(got.as_deref(), Some("ours" | "theirs")),
+            "round {round}"
+        );
+    }
 }

@@ -10,12 +10,29 @@ use kx_platform_unix::keyguard::{
 use oo7::Secret;
 use oo7::dbus::{Collection, Error, Service, ServiceError};
 use oo7::zbus::{self, DBusError, connection};
+use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
 /// The worker's state: the Secret Service, once a call opens it.
-#[derive(Debug, Default)]
-struct Link(Option<Service>);
+#[derive(Debug)]
+struct Link<S = Service>(Option<S>);
+
+impl<S> Default for Link<S> {
+    fn default() -> Self {
+        Self(None)
+    }
+}
+
+impl<S> Link<S> {
+    /// Lets the service go after a fault in `got`, which the spare hides from the desk: one that restarted knows nothing
+    /// of our session, so the next call opens a new one.
+    fn heed<T>(&mut self, got: &Result<T, Fault>) {
+        if got.as_ref().is_err_and(|fault| *fault != Fault::NoItem) {
+            self.0 = None;
+        }
+    }
+}
 
 /// The one worker for the run; a thread that cannot start leaves the guard unavailable.
 static DESK: LazyLock<Option<Desk<Link>>> = LazyLock::new(|| {
@@ -51,6 +68,7 @@ impl KeyGuard for LinuxKeyGuard {
         let (table, desk, spare) = self.parts()?;
         let wrap = desk.ask(move |link| {
             let store = zbus::block_on(kept_or_made(link, table));
+            link.heed(&store);
             wrapping(store, || spare.kept_or_made())
         })?;
         sealed(&wrap, table.aad.as_bytes(), key)
@@ -60,6 +78,7 @@ impl KeyGuard for LinuxKeyGuard {
         let (table, desk, spare) = self.parts()?;
         let (keys, answered) = desk.ask(move |link| {
             let store = zbus::block_on(kept(link, table));
+            link.heed(&store);
             opening(store, || spare.read())
         })?;
         opened(&keys, table.aad.as_bytes(), wrapped).map_err(|refused| {
@@ -155,10 +174,12 @@ fn fault(e: &Error, table: &Table) -> Fault {
     }
 }
 
-/// What a bus error means: no bus, or none of the bus's answers for a missing service, is `NoService`.
+/// What a bus error means: no bus, or one of the bus's answers for a missing service, is `NoService`; a call that ran
+/// out of time is `Slow`, as the store may be there (ADR-0097).
 fn bus_fault(e: &zbus::Error, table: &Table) -> Fault {
     let named = |name: &str| table.no_service.iter().any(|n| n == name);
     match e {
+        zbus::Error::InputOutput(io) if io.kind() == ErrorKind::TimedOut => Fault::Slow,
         zbus::Error::Address(_) | zbus::Error::InputOutput(_) | zbus::Error::Handshake(_) => {
             Fault::NoService
         }
