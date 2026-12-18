@@ -1,6 +1,6 @@
-//! Scrolling other apps on macOS (P15, ADR-0091): the pointer goes to the target, turns the wheel and comes back, by
-//! events posted under the permission typing already needs. The run is `kx_platform_unix`'s; `desk` gives it the windows
-//! and `path` the last place the pointer was at over another app.
+//! Scrolling other apps on macOS (P15, ADR-0091): a wheel event placed at the target, which takes the pointer there,
+//! then the pointer's move back, posted under the permission typing already needs. The run is `kx_platform_unix`'s;
+//! `desk` gives it the windows and `path` the last place the pointer was at over another app.
 
 #[cfg(target_os = "macos")]
 mod desk;

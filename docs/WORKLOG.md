@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 05:30 — P15: Mac scrolling places its wheel event
+GitHub's Mac showed the scroll pad doing nothing: an unplaced wheel event goes wherever the pointer is when macOS handles it, so the trip back often won the race. The probe showed that a wheel event carrying its place scrolls fully, so the adapter now sends that, then brings the pointer back at once. The next Mac run checks it with the probe's same case.
+
 ## 2026-12-18 05:00 — P15: KDE's Emoji button, and three CI fixes
 On KDE the Emoji button failed from French and Arabic: on X11, KDE reads a chord in the first layout and never sees a borrowed key, and on Wayland it was refused. It now asks KDE's Emoji Selector by its shortcut's action over D-Bus, which opens it from every layout in both sessions. CI's first full run found three test faults: the Mac table's Backspace and Space keys had no names in the tips, the Windows tray fake answered a call after the test had seen it, and Paste at once timed its gap after telling the asker, so the clipboard could come back late.
 

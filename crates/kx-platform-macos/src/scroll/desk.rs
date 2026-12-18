@@ -103,32 +103,30 @@ impl Desk for MacDesk {
 }
 
 impl MacDesk {
-    /// Goes to `to`, turns the wheel `turns` towards `dir` and comes back to `from`; nothing is posted when an event
-    /// cannot be made.
+    /// Turns the wheel `turns` towards `dir` at `to`, which takes the pointer there, then brings it back to `from`;
+    /// nothing is posted when an event cannot be made. The wheel carries its place, as the window there is found by it.
     fn trip(&self, from: Point, to: Point, dir: Dir, turns: u32) -> Option<()> {
         let [down, across] = self.0.turn.axes(dir, turns);
         let pixels = CGScrollEventUnit::Pixel;
         let wheel = CGEvent::new_scroll_wheel_event2(None, pixels, AXES, down, across, 0)?;
-        let moves = (from != to).then(|| Some((moved(to)?, moved(from)?)));
-        let trip = match moves {
-            Some(there) => {
-                let (there, back) = there?;
-                vec![there, wheel, back]
-            }
-            None => vec![wheel],
-        };
-        for event in &trip {
+        CGEvent::set_location(Some(&wheel), spot(to));
+        let back = if from == to { None } else { Some(moved(from)?) };
+        for event in std::iter::once(&wheel).chain(back.as_ref()) {
             CGEvent::post(CGEventTapLocation::HIDEventTap, Some(event));
         }
         Some(())
     }
 }
 
-/// The pointer's move to `at`.
-fn moved(at: Point) -> Option<CFRetained<CGEvent>> {
-    let at = CGPoint {
+/// Point `at` as Core Graphics takes it.
+fn spot(at: Point) -> CGPoint {
+    CGPoint {
         x: at.x.into(),
         y: at.y.into(),
-    };
-    CGEvent::new_mouse_event(None, CGEventType::MouseMoved, at, CGMouseButton::Left)
+    }
+}
+
+/// The pointer's move to `at`.
+fn moved(at: Point) -> Option<CFRetained<CGEvent>> {
+    CGEvent::new_mouse_event(None, CGEventType::MouseMoved, spot(at), CGMouseButton::Left)
 }
