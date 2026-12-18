@@ -4,6 +4,21 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 00:40 — P15: the lam-alef key types two letters on Linux
+xkeyboard-config's Arabic layout gives the lam-alef key one presentation form (U+FEFB), which KDE passed on as is, while Windows types lam then alef. The Linux key map now spells the four lam-alef forms as their two letters, so the key shows and types "لا" on every desktop, and search and word suggestions see plain letters. Checked on KDE Plasma: the Arabic special-key list passes 22 of 22.
+
+## 2026-12-17 22:50 — P15: the Dictation and Snip keys say when they are off
+Where dictation or Snip does not run, as dictation on Linux, their key looked ready and did nothing. Both now dim with a tip, "Dictation is off" or "Screen snip is off", in the three languages, as the mouse, scroll, power and Quick-fill keys already did. The same holds on Windows when dictation is turned off.
+
+## 2026-12-17 22:50 — P15: the keyboard stays above Snip's editor after a save
+The editor leaves while the system's Save dialog shows and came back over the keyboard. A guard run now puts the keyboard on top again once that dialog closes. The log also names only the first window that a system cannot keep out of captures, not all sixteen at each snip.
+
+## 2026-12-17 20:53 — P15: the suggestions follow a click inside the same box
+On Linux and the Mac no program hears a click elsewhere, so after a click in the same text the bar kept the words of the old place. Apps do tell when their text cursor moves, so the box's watch now passes that on, with no text (ADR-0094). A move our own keys do not explain reads the box again once the cursor rests for `caret_ms`, and so does a box that becomes writable, as Text Editor's once its file is loaded. The bus's events are now heard in the order they came, for GNOME's language switch leaves a window and gives its box the focus back in one instant. Windows is unchanged.
+
+## 2026-12-17 20:53 — P15: scrolling and the scroll outline on GNOME
+Apps that still run on X11 did not scroll on Wayland: they take the first wheel turn after the pointer came as their starting point, so the wheel now moves a hair first. The outline follows the window's visible edge instead of its shadow, and stays under the keyboard when our other windows come up.
+
 ## 2026-12-17 10:55 — P15: a Mac key carries only its own marks
 The live test on GitHub's Mac showed that after an arrow or Delete, macOS took every later key for one with Fn held, so Cmd+C, paste, undo, save, print and find did nothing. Each event now says its own marks from `keycodes.toml` and drops what the one before left over. The live test also prints the app's log and what came before a lost focus.
 

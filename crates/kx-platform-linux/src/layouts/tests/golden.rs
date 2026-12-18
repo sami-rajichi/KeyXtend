@@ -95,14 +95,13 @@ fn fr_matches_base_and_shift_and_caps_on_the_letters() {
 }
 
 #[test]
-fn ara_matches_the_arabic_letters_base_level() {
-    // The lam-alef key: Windows types lam then alef, xkeyboard-config one presentation form.
-    let arabic = |c| letter_row(c) && c != 0x30;
+fn ara_matches_the_arabic_letters_base_level_and_spells_lam_alef_as_windows_does() {
+    // xkeyboard-config gives the lam-alef key one presentation form, which the table spells as Windows' lam then alef.
     let case = Case {
         layout: "ara",
         golden: "ar-tn",
         slots: &[Slot::Base],
-        on: arabic,
+        on: letter_row,
     };
     assert_eq!(differences(&case), Vec::<String>::new());
 }

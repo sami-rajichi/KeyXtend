@@ -1,7 +1,7 @@
 //! What a key shows in each slot of a compiled layout, as `KeyChars`, with P3's rule: a slot that types nothing shows
 //! empty, a dead key shows its own character, and `AltGr` shows one only where it types other than the base level.
 
-use crate::keymap::{Keymap, LEVEL3, LOCK, ModKeys, SHIFT, Sym};
+use crate::keymap::{Keymap, LEVEL3, LOCK, ModKeys, SHIFT, Sym, TABLE};
 use kx_module_api::ports::{KeyChars, Slot};
 
 /// The modifier mix that reads `slot`.
@@ -48,7 +48,8 @@ fn slot_text(chars: &mut KeyChars, slot: Slot) -> &mut String {
     }
 }
 
-/// What `sym` shows and whether it is dead: a visible character, or empty for a control, a space or no keysym.
+/// What `sym` shows and whether it is dead: a visible character (a ligature spelled as its letters), or empty for a
+/// control, a space or no keysym.
 fn shown(sym: Option<Sym>) -> (String, bool) {
     let Some(sym) = sym else {
         return (String::new(), false);
@@ -56,7 +57,12 @@ fn shown(sym: Option<Sym>) -> (String, bool) {
     let visible = sym
         .ch
         .filter(|&c| sym.dead || !(c.is_control() || c.is_whitespace()));
-    (visible.map(String::from).unwrap_or_default(), sym.dead)
+    let spell = |c| {
+        TABLE
+            .as_ref()
+            .map_or_else(|| String::from(c), |t| t.spell(c))
+    };
+    (visible.map(spell).unwrap_or_default(), sym.dead)
 }
 
 /// True when key `code` types anything in `layout` with the keys `held` down, even a control such as Enter's; `keys`

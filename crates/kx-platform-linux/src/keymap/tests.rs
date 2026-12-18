@@ -121,6 +121,17 @@ fn the_table_says_what_a_dead_key_then_space_types_under_compose() {
 }
 
 #[test]
+fn the_table_spells_each_lam_alef_form_as_its_two_letters_and_leaves_other_characters() {
+    let table = TABLE.as_ref().unwrap();
+    assert_eq!(table.spell('\u{FEFB}'), "لا");
+    assert_eq!(table.spell('\u{FEF5}'), "لآ");
+    assert_eq!(table.spell('\u{FEF7}'), "لأ");
+    assert_eq!(table.spell('\u{FEF9}'), "لإ");
+    assert_eq!(table.spell('ل'), "ل");
+    assert!(table.spelled.values().all(|s| s.chars().count() == 2));
+}
+
+#[test]
 fn a_key_reads_each_level_by_its_mix() {
     let map = keymap(vec![(24, vec![group(Kind::Alpha, &[sym('q'), sym('Q')])])]);
     assert_eq!(map.sym(24, 0, 0), sym('q'));

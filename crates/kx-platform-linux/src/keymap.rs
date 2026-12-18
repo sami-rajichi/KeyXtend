@@ -47,6 +47,8 @@ pub(crate) struct Table {
     pub keys: ModKeys,
     /// The names compiled when X11 names none.
     pub defaults: Defaults,
+    /// The letters each ligature a keysym types is spelled as.
+    pub spelled: BTreeMap<char, String>,
     /// Dead keysyms and their characters.
     pub dead: Vec<Dead>,
 }
@@ -108,6 +110,14 @@ impl Table {
     /// The character dead keysym `sym` types before Space; `None` for any other keysym.
     pub(crate) fn spaced(&self, sym: u32) -> Option<char> {
         self.row(sym).map(|d| d.space)
+    }
+
+    /// What character `c` is typed as: its letters when it is a ligature, else itself.
+    pub(crate) fn spell(&self, c: char) -> String {
+        self.spelled
+            .get(&c)
+            .cloned()
+            .unwrap_or_else(|| String::from(c))
     }
 
     /// Dead keysym `sym`'s row.

@@ -18,6 +18,18 @@ caps = 0xffe5 # Caps_Lock
 rules = "evdev"
 model = "pc105"
 
+# Ligatures a keysym types as one presentation form (Arabic lam-alef, U+FEF5 to U+FEFC), spelled as the two letters
+# Windows' Arabic layout types for that key, so the app and word suggestions get plain letters.
+[spelled]
+"\uFEF5" = "\u0644\u0622"
+"\uFEF6" = "\u0644\u0622"
+"\uFEF7" = "\u0644\u0623"
+"\uFEF8" = "\u0644\u0623"
+"\uFEF9" = "\u0644\u0625"
+"\uFEFA" = "\u0644\u0625"
+"\uFEFB" = "\u0644\u0627"
+"\uFEFC" = "\u0644\u0627"
+
 # Dead keysyms: the spacing character each shows, as Windows shows a dead key's own one, and what it types before Space
 # under X11's stock Compose table (`en_US.UTF-8/Compose`). Another dead keysym shows nothing and is never typed so.
 [[dead]]
