@@ -22,6 +22,8 @@ const APP: &str = "KeyXtendTest";
 const WAIT: Duration = Duration::from_secs(10);
 /// The variable that makes `child_waits_on_stdin` wait.
 const CHILD: &str = "KX_INSTANCE_CHILD";
+/// The room for a socket's path on macOS, its end included (`sun_path`); Linux has 108.
+const SUN_PATH: usize = 104;
 
 /// An instance in `root` by `table`.
 fn instance_by(root: &TempDir, table: &'static Table) -> UnixInstance {
@@ -38,10 +40,16 @@ fn paths(root: &TempDir) -> Paths {
     Paths::of(shipped(), Some(root.path().into()), APP).unwrap()
 }
 
-/// A runtime folder of the test's own, ours alone as the real one is.
+/// A runtime folder of the test's own, ours alone as the real one is, whose socket path fits every system.
 fn runtime(label: &str) -> TempDir {
     let root = TempDir::new(label).unwrap();
     fs::set_permissions(root.path(), fs::Permissions::from_mode(0o700)).unwrap();
+    let socket = paths(&root).socket;
+    let long = socket.as_os_str().len();
+    assert!(
+        long < SUN_PATH,
+        "{long} bytes: macOS binds no socket path that long"
+    );
     root
 }
 
@@ -84,7 +92,7 @@ fn mode(path: &Path) -> u32 {
 
 #[test]
 fn one_copy_claims_and_a_second_meets_it_until_it_lets_go() {
-    let root = runtime("instance-claim");
+    let root = runtime("i-claim");
     let (first, second) = (instance(&root), instance(&root));
     let claim = first.claim().unwrap();
     assert!(matches!(second.claim(), Err(Running)));
@@ -94,7 +102,7 @@ fn one_copy_claims_and_a_second_meets_it_until_it_lets_go() {
 
 #[test]
 fn a_later_copys_commands_reach_the_running_one_and_the_files_are_private() {
-    let root = runtime("instance-send");
+    let root = runtime("i-send");
     let (first, second) = (instance(&root), instance(&root));
     let mut claim = first.claim().unwrap();
     assert_eq!(
@@ -120,7 +128,7 @@ fn a_later_copys_commands_reach_the_running_one_and_the_files_are_private() {
 
 #[test]
 fn a_crashed_copys_socket_and_mark_are_cleaned_up() {
-    let root = runtime("instance-stale");
+    let root = runtime("i-stale");
     let paths = paths(&root);
     fs::create_dir(folder(&paths)).unwrap();
     fs::set_permissions(folder(&paths), fs::Permissions::from_mode(0o700)).unwrap();
@@ -142,7 +150,7 @@ fn a_crashed_copys_socket_and_mark_are_cleaned_up() {
 
 #[test]
 fn a_garbled_word_and_a_silent_copy_are_skipped() {
-    let root = runtime("instance-junk");
+    let root = runtime("i-junk");
     let quick = quick();
     let (first, second) = (instance_by(&root, quick), instance_by(&root, quick));
     let mut claim = first.claim().unwrap();
@@ -159,7 +167,7 @@ fn a_garbled_word_and_a_silent_copy_are_skipped() {
 
 #[test]
 fn a_word_whose_sender_stays_open_is_heard_once_the_wait_ends() {
-    let root = runtime("instance-open-peer");
+    let root = runtime("i-peer");
     let mut claim = instance_by(&root, quick()).claim().unwrap();
     let (on, rx) = channel();
     claim.listen(on).unwrap();
@@ -175,7 +183,7 @@ fn a_word_whose_sender_stays_open_is_heard_once_the_wait_ends() {
 
 #[test]
 fn a_deaf_copy_is_marked_and_never_ends_itself() {
-    let root = runtime("instance-deaf");
+    let root = runtime("i-deaf");
     let (first, second) = (instance(&root), instance(&root));
     let mut claim = first.claim().unwrap();
     let (on, _rx) = channel();
@@ -198,7 +206,7 @@ fn a_deaf_copy_is_marked_and_never_ends_itself() {
 
 #[test]
 fn a_folder_open_to_others_runs_unchecked_and_hears_no_one() {
-    let root = runtime("instance-open");
+    let root = runtime("i-open");
     let paths = paths(&root);
     fs::create_dir(folder(&paths)).unwrap();
     fs::set_permissions(folder(&paths), fs::Permissions::from_mode(0o755)).unwrap();
@@ -248,7 +256,7 @@ fn child_waits_on_stdin() {
 
 #[test]
 fn a_stuck_copy_of_this_program_is_ended() {
-    let root = runtime("instance-end");
+    let root = runtime("i-end");
     let mut child = waiting_child();
     mark(&root, child.id());
     assert_eq!(instance(&root).end_stuck(WAIT), Ok(()));
@@ -258,7 +266,7 @@ fn a_stuck_copy_of_this_program_is_ended() {
 
 #[test]
 fn another_program_named_by_the_mark_is_left_alone() {
-    let root = runtime("instance-other");
+    let root = runtime("i-other");
     let mut other = std::process::Command::new("cat")
         .stdin(Stdio::piped())
         .spawn()

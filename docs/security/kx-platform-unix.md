@@ -1,7 +1,7 @@
 # Security note: kx-platform-unix
 
 - **Owner:** product owner
-- **Last review:** 2026-12-16 (P15, moved from `kx-platform-linux` and widened to macOS, from the code); 2026-12-17 (the worker's start, the word packs and what both key guards share, from the code)
+- **Last review:** 2026-12-16 (P15, moved from `kx-platform-linux` and widened to macOS, from the code); 2026-12-17 (the worker's start, the word packs and what both key guards share, from the code); 2026-12-18 (the socket thread's stop on macOS, from the code)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-unix`: the one running copy, the owner-only folder rule, the local calendar, the word packs, the worker's start and what both key guards share, for the Linux and macOS adapters.
 
@@ -33,7 +33,7 @@
 - **Tampering:** a same-user process can write a false ending mark; the end only hits a process that runs our own program as us and is not this one, as Windows' ending window allows.
 - **Logging / repudiation:** only fixed texts and the OS's error reach the log, never a command, a path or an id.
 - **Information disclosure:** nothing secret is kept: a wrap key lives on the heap for one call, never in a log, and is wiped as it drops.
-- **Denial of service:** a copy that connects and stays silent or sends slowly costs `read_ms` once per connection; ending a stuck copy waits a bounded time.
+- **Denial of service:** a copy that connects and stays silent or sends slowly costs `read_ms` once per connection, and one gone before its accept costs nothing, as the socket never blocks. The socket's thread also waits on a wake pair, so a stop ends it on every system; ending a stuck copy waits a bounded time.
 - **Elevation:** `unsafe` blocks, each with its `SAFETY` note: two in `calendar.rs` (`localtime_r` and reading the time it filled) and, on macOS alone, six in `instance/peer/macos.rs` (`getpeereid`, two kernel-queue calls that name no descriptor, `proc_pidpath`, `proc_pidinfo` and reading the struct it filled).
 - **macOS reuse of a process id:** between the last check and the kill the process could end and its id be given again; the queue shows an end before the check, so the gap is a few microseconds, and macOS walks through its ids before it reuses one.
 

@@ -31,7 +31,7 @@ fn unchecked(root: &TempDir) -> bool {
 #[test]
 fn a_runtime_folder_others_may_write_in_runs_unchecked() {
     for open in [0o770, 0o707, 0o1777] {
-        let root = runtime("instance-root");
+        let root = runtime("i-root");
         fs::set_permissions(root.path(), fs::Permissions::from_mode(open)).unwrap();
         assert!(unchecked(&root), "{open:o}");
     }
@@ -39,7 +39,7 @@ fn a_runtime_folder_others_may_write_in_runs_unchecked() {
 
 #[test]
 fn a_runtime_folder_others_may_only_read_is_used() {
-    let root = runtime("instance-root-read");
+    let root = runtime("i-rootread");
     fs::set_permissions(root.path(), fs::Permissions::from_mode(0o755)).unwrap();
     let claim = instance(&root).claim().unwrap();
     assert!(matches!(instance(&root).claim(), Err(Running)));
@@ -48,7 +48,7 @@ fn a_runtime_folder_others_may_only_read_is_used() {
 
 #[test]
 fn an_app_folder_that_is_a_link_is_never_followed() {
-    let root = runtime("instance-link-folder");
+    let root = runtime("i-linkdir");
     let elsewhere = root.path().join("elsewhere");
     fs::create_dir(&elsewhere).unwrap();
     fs::set_permissions(&elsewhere, fs::Permissions::from_mode(0o700)).unwrap();
@@ -63,7 +63,7 @@ fn an_app_folder_that_is_a_link_is_never_followed() {
 
 #[test]
 fn a_lock_file_that_is_a_link_is_never_followed() {
-    let root = runtime("instance-link-lock");
+    let root = runtime("i-linklock");
     let paths = paths(&root);
     private_folder(&paths);
     let target = victim(&root, "keep");
@@ -74,7 +74,7 @@ fn a_lock_file_that_is_a_link_is_never_followed() {
 
 #[test]
 fn an_ending_mark_that_is_a_link_is_never_written() {
-    let root = runtime("instance-link-mark");
+    let root = runtime("i-linkmark");
     let paths = paths(&root);
     let mut claim = instance(&root).claim().unwrap();
     let target = victim(&root, "keep");
@@ -87,7 +87,7 @@ fn an_ending_mark_that_is_a_link_is_never_written() {
 
 #[test]
 fn an_ending_mark_that_is_a_link_is_never_read() {
-    let root = runtime("instance-link-read");
+    let root = runtime("i-linkread");
     let mut child = waiting_child();
     let paths = paths(&root);
     private_folder(&paths);

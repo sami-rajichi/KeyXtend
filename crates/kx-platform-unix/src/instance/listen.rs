@@ -128,3 +128,6 @@ fn take(stream: &UnixStream, table: &Table, me: Uid) -> Option<Command> {
     let (got, _) = recv(stream, &mut bytes[..], RecvFlags::WAITALL).ok()?;
     decode(bytes.get(..got)?)
 }
+
+#[cfg(test)]
+mod tests;
