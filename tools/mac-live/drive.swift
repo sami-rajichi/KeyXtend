@@ -64,6 +64,12 @@ func find(_ name: String) -> Key? { board.first { $0.name == name && $0.box.widt
 
 // MARK: the mouse
 
+func move(_ to: CGPoint) {
+    let source = CGEventSource(stateID: .hidSystemState)
+    CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: to, mouseButton: .left)?
+        .post(tap: .cghidEventTap)
+    wait(0.1)
+}
 func click(_ at: CGPoint) {
     let source = CGEventSource(stateID: .hidSystemState)
     for (kind, pause) in [(CGEventType.mouseMoved, 0.03), (.leftMouseDown, 0.05), (.leftMouseUp, 0.05)] {
@@ -72,9 +78,15 @@ func click(_ at: CGPoint) {
         wait(pause)
     }
 }
-// Clicks the key called `name`; a spot `x:X,Y` is clicked as it is, and `wait:S` waits.
+// Clicks the key called `name`; `over:page` only moves the mouse over the target's long page, and `wait:S` waits.
 func press(_ name: String) -> Bool {
     if name.hasPrefix("wait:") { wait(Double(name.dropFirst(5))!); return true }
+    if name == "over:page" {
+        let pages = shown().filter { $0.owner == target && $0.layer == 0 }
+        guard let page = pages.max(by: { $0.box.minX < $1.box.minX }) else { return false }
+        move(CGPoint(x: page.box.midX, y: page.box.midY))
+        return true
+    }
     if find(name) == nil { refresh() }
     guard let key = find(name) else {
         print("    missing key: \(name) in \(board.filter { $0.name.count > 2 }.map(\.name))")
@@ -103,6 +115,10 @@ func text(_ from: Int) -> String {
 // The menu commands and key codes since line `from`, without the modifiers' own.
 func events(_ from: Int) -> [String] {
     lines().dropFirst(from).filter { $0.hasPrefix("menu ") || $0.hasPrefix("key ") }
+}
+// Where the long page was scrolled to, each time it moved up to line `to`.
+func places(_ to: Int) -> [Int] {
+    lines().prefix(to).filter { $0.hasPrefix("scroll ") }.compactMap { Int($0.dropFirst(7)) }
 }
 func unquoted(_ s: String) -> String {
     let body = s.replacingOccurrences(of: "\\'", with: "'")
@@ -155,7 +171,7 @@ func pass() {
     wait(0.3)
     check(lines().dropFirst(from).contains { $0.hasPrefix("click") }, "the target hears a click of its own")
 }
-// Each case of file `path`: name | key ; key ; … | text='…', events=menu Save, key 36 …, or any.
+// Each case of file `path`: name | key ; key ; … | text="…", events=menu Save, scroll=down or scroll=up, or any.
 func cases(_ path: String) {
     let all = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
     for line in all.split(separator: "\n") where !line.hasPrefix("#") {
@@ -169,6 +185,12 @@ func cases(_ path: String) {
             ok = ok && got == unquoted(String(part[2].dropFirst(5)))
         } else if part[2].hasPrefix("events=") {
             ok = ok && saw.joined(separator: ", ") == part[2].dropFirst(7)
+        }
+        if part[2].hasPrefix("scroll=") {
+            let (was, now) = (places(from).last ?? 0, places(.max).last ?? 0)
+            ok = ok && (part[2] == "scroll=down" ? now > was : now < was)
+            check(ok, part[0], "from \(was) to \(now)")
+            continue
         }
         check(ok, part[0], "text \(got.debugDescription), \(saw.joined(separator: ", "))")
     }

@@ -22,7 +22,7 @@ sleep 12
 screencapture -x "$out/start.png"
 kill -0 $keyboard || { echo "the keyboard stopped"; cat "$out/keyxtend.txt"; exit 1; }
 "$out/drive" $keyboard $target "$out/target.log" windows names pass sweep sweep:Shift press:Shortcuts "$here/en.txt" \
-    press:Language sweep press:Langue sweep
+    press:Language sweep press:Langue sweep press:اللغة "press:Clipboard history" names
 code=$?
 screencapture -x "$out/end.png"
 echo "-- what the keyboard said"; tail -40 "$out/keyxtend.txt"
