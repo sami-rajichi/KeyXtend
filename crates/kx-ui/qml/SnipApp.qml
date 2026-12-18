@@ -62,6 +62,9 @@ QtObject {
     // The dark behind Snip's white words (size tag, hint, countdown); opaque in high contrast (drawn/snip.rs).
     readonly property color tag: lk && lk.contrast ? Qt.rgba(tagged.r, tagged.g, tagged.b, 1) : tagged
     readonly property color tagged: lk ? lk.common.snip_tag : "transparent"
+    // A new stage's windows showed on X11, where KDE takes a window in only once it drew, after it was laid: the
+    // keyboard's guard lifts ours once more, so the stage shows over its frozen screens at once.
+    signal landed
     // A click on key `id` of `kind` on this view, with a step's sign or a caret in `arg`.
     function act(kind, id, arg) {
         clicked = Date.now();
@@ -128,8 +131,11 @@ QtObject {
     }
     // The new stage's windows show, then the frozen screens go under them and every other window of ours (ADR-0059).
     function show() {
+        const fresh = shown !== stage;
         shown = stage;
         order();
+        if (fresh && free !== 0)
+            landed();
     }
     function order() {
         if (snip)

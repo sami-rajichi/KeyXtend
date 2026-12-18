@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 06:20 — P15: Snip's toolbar shows at once on KDE
+On KDE, Snip's toolbar showed 1–2 s after the frozen screen. KWin takes a new window in only once it has drawn, after Snip has already laid it, so the frozen screen covered the toolbar until the next guard run. Each new Snip stage on X11 now asks the keyboard's guard for one quiet run, and in the KDE test PC the toolbar follows within one screenshot (0.6 s).
+
 ## 2026-12-18 05:30 — P15: Mac scrolling places its wheel event
 GitHub's Mac showed the scroll pad doing nothing: an unplaced wheel event goes wherever the pointer is when macOS handles it, so the trip back often won the race. The probe showed that a wheel event carrying its place scrolls fully, so the adapter now sends that, then brings the pointer back at once. The next Mac run checks it with the probe's same case.
 
