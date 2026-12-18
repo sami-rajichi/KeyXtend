@@ -35,6 +35,6 @@ if alive $keyboard; then echo "FAIL the keyboard quits when asked"; code=1; else
 echo "-- what the keyboard said"; tail -40 "$out/keyxtend.txt"
 logs="$HOME/Library/Application Support/KeyXtend/logs"
 ls "$logs"; tail -60 "$logs/keyxtend.log" | cut -c1-240
-echo "-- before each lost focus"; grep -B6 "^app off\|^focus off" "$out/target.log"
+echo "-- before each lost focus"; grep -a -B6 "^app off\|^focus off" "$out/target.log"
 echo "-- the target's last lines"; tail -20 "$out/target.log"
 exit $code
