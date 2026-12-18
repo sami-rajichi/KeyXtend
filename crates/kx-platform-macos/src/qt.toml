@@ -1,0 +1,4 @@
+# Stops Qt bringing our app to the front as it starts, which would take the focus from the app in use. Qt then also
+# leaves the kind of app to the package, whose `LSUIElement` keeps us off the Dock.
+var = "QT_MAC_DISABLE_FOREGROUND_APPLICATION_TRANSFORM"
+value = "1"

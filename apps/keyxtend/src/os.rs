@@ -91,8 +91,8 @@ pub trait Os: Platform + Sized + 'static {
         Ok(())
     }
 
-    /// The variables Qt needs on this system, as Linux's X11 platform (ADR-0074); read before Qt's harden clears them,
-    /// so a caller's own pick stays. None elsewhere.
+    /// The variables Qt needs on this system, as Linux's X11 platform (ADR-0074) or macOS' to stay behind the app in
+    /// front; read before Qt's harden clears them, so a caller's own pick stays. None on Windows.
     #[must_use]
     fn qt_vars() -> QtVars {
         QtVars::default()

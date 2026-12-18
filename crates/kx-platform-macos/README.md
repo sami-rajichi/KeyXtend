@@ -10,6 +10,7 @@ The macOS adapter (P15), over Apple's own frameworks through the `objc2` binding
 | `open()` | `kx_platform::AppDirs` | `exe_dir` is the running program's folder; `user_dir` is `APP_DIR_NAME` inside `Library/Application Support` in `HOME` (`dirs.toml`). |
 | `ships` | `kx_platform::ships::Ships` | The modules macOS offers (`ships.toml`). |
 | `inject::MacInjector` | `InputInjector` | Key events and Unicode text posted with Core Graphics, each with the modifier flags held at that moment. It needs the user's Accessibility permission, asked at start. |
+| `qt::qt_vars` | `kx_platform::ui::QtVars` | The variable that keeps Qt from bringing our app to the front as it starts (`qt.toml`). |
 | `layouts::source` | `LayoutSource` | The input sources turned on, the one in front, each one's characters (`UCKeyTranslate`), and the switch to another. |
 | `shortcuts::MacShortcuts` | `Shortcuts` | Apple's own shortcuts from `shortcuts.toml`; Finder and Activity Monitor are opened, not typed. |
 | `guard::MacGuard` | `WindowGuard` | Our panels lie in Apple's level for assistive tools and never bring our app forward. |

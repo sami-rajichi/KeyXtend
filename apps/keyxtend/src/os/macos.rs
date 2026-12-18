@@ -17,8 +17,8 @@ use kx_platform::pictures::WorkerPictures;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, Speaker, SystemLook,
-    Tray, WindowGuard,
+    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, Speaker,
+    SystemLook, Tray, WindowGuard,
 };
 use kx_platform_macos::MacPlatform;
 use kx_platform_macos::clip::{MacClipboard, MacClipboardWriter};
@@ -49,6 +49,10 @@ impl Os for MacPlatform {
 
     fn ships() -> Result<Ships, ShipsError> {
         kx_platform_macos::ships()
+    }
+
+    fn qt_vars() -> QtVars {
+        kx_platform_macos::qt::qt_vars()
     }
 
     fn kit(&self) -> &dyn Kit {

@@ -35,6 +35,7 @@ mod mainloop;
 pub mod open;
 pub mod places;
 pub mod power;
+pub mod qt;
 pub mod screens;
 pub mod scroll;
 mod ships;
