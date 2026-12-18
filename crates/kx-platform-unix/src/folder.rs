@@ -7,9 +7,10 @@ const PERM_BITS: u32 = 0o777;
 /// The group's and others' write bits.
 const OTHERS_WRITE: u32 = 0o022;
 
-/// True when an entry with `mode`, owned by `owner`, is a real folder of user `me` with no permission beyond `want`.
-fn private(is_dir: bool, mode: u32, owner: u32, me: u32, want: u32) -> bool {
-    is_dir && owner == me && mode & PERM_BITS & !want == 0
+/// True when an entry of the right kind (`kind`), with `mode` and owned by `owner`, is user `me`'s with no permission
+/// beyond `want`.
+pub(crate) fn private(kind: bool, mode: u32, owner: u32, me: u32, want: u32) -> bool {
+    kind && owner == me && mode & PERM_BITS & !want == 0
 }
 
 /// True when an entry with `mode`, owned by `owner`, is a folder of user `me` that no one else may write in.
@@ -19,7 +20,7 @@ pub fn guarded(is_dir: bool, mode: u32, owner: u32, me: u32) -> bool {
 }
 
 #[cfg(unix)]
-pub(crate) use unix::{check, make};
+pub(crate) use unix::{check, check_in, make, make_in};
 #[cfg(unix)]
 pub use unix::{create, read, remove};
 
@@ -41,10 +42,12 @@ mod unix {
         .union(OFlags::CLOEXEC);
     /// How a file in the app's folder is opened: never through a link, closed in a started program.
     const FILE: OFlags = OFlags::NOFOLLOW.union(OFlags::CLOEXEC);
+    /// A rule on a folder's kind, mode and owner for this user.
+    type Rule = fn(bool, u32, u32, u32) -> bool;
 
     /// Makes the app's folder `app` in runtime folder `root` with `mode` unless it is there, then opens it as `check`.
     pub(crate) fn make(root: &Path, app: &str, mode: u32) -> io::Result<OwnedFd> {
-        opened(root, app, mode, true)
+        opened(root, app, mode, true, guarded)
     }
 
     /// Opens the app's folder `app` in runtime folder `root` and checks both through their handles.
@@ -52,12 +55,30 @@ mod unix {
     /// # Errors
     /// The OS's error when a folder cannot be opened, `ELOOP` for a link, `EACCES` when either is not ours as it must be.
     pub(crate) fn check(root: &Path, app: &str, mode: u32) -> io::Result<OwnedFd> {
-        opened(root, app, mode, false)
+        opened(root, app, mode, false, guarded)
     }
 
-    /// The steps of `make` and `check`.
-    fn opened(root: &Path, app: &str, mode: u32, making: bool) -> io::Result<OwnedFd> {
-        let parent = trusted(rfs::open(root, DIR, Mode::empty())?, guarded)?;
+    /// As `make`, in any folder `root`: only the made folder's own handle is trusted, so a group may write in `root`.
+    pub(crate) fn make_in(root: &Path, app: &str, mode: u32) -> io::Result<OwnedFd> {
+        opened(root, app, mode, true, any)
+    }
+
+    /// As `check`, in any folder `root`, trusted as `make_in` trusts it.
+    ///
+    /// # Errors
+    /// The OS's error when a folder cannot be opened, `ELOOP` for a link, `EACCES` when `app` is not ours alone.
+    pub(crate) fn check_in(root: &Path, app: &str, mode: u32) -> io::Result<OwnedFd> {
+        opened(root, app, mode, false, any)
+    }
+
+    /// Takes any folder above: a link or another's write there can swap in only a folder that `private` refuses.
+    const fn any(_: bool, _: u32, _: u32, _: u32) -> bool {
+        true
+    }
+
+    /// The steps of `make` and `check`, whose folder above must pass `above`.
+    fn opened(root: &Path, app: &str, mode: u32, making: bool, above: Rule) -> io::Result<OwnedFd> {
+        let parent = trusted(rfs::open(root, DIR, Mode::empty())?, above)?;
         if making {
             match mkdirat(&parent, app, bits(mode)) {
                 Ok(()) | Err(Errno::EXIST) => {}

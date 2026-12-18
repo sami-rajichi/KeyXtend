@@ -1,13 +1,16 @@
 //! The Secret Service side of the key guard, over `oo7`'s D-Bus client on the desk's one worker. The bus and the service
 //! open on the first call, and again after a fault; the login collection is read only while unlocked, and none is made,
-//! so no prompt shows.
+//! so no prompt shows. While it is missing or locked, the spare key file stands in on the same worker.
 
 use super::{SHIPPED, Table};
 use kx_crypto::{GuardError, KeyGuard, Zeroizing};
-use kx_platform_unix::keyguard::{Desk, Fault, WrapKey, new_wrap_key, opened, sealed, wrap_key};
+use kx_platform_unix::keyguard::{
+    Desk, Fault, Spare, WrapKey, new_wrap_key, opened, opening, sealed, wrap_key, wrapping,
+};
 use oo7::Secret;
 use oo7::dbus::{Collection, Error, Service, ServiceError};
 use oo7::zbus::{self, DBusError, connection};
+use std::path::PathBuf;
 use std::sync::LazyLock;
 
 /// The worker's state: the Secret Service, once a call opens it.
@@ -20,29 +23,53 @@ static DESK: LazyLock<Option<Desk<Link>>> = LazyLock::new(|| {
     Desk::start(table.wait(), table.rest()).ok()
 });
 
-/// The key guard on Linux: a wrap key kept by the Secret Service for this user, which never shows a prompt.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct LinuxKeyGuard;
+/// The key guard on Linux: a wrap key kept by the Secret Service for this user, or by the spare key file in the data
+/// folder while that store is missing or locked; it never shows a prompt.
+#[derive(Clone, Debug)]
+pub struct LinuxKeyGuard {
+    data: PathBuf,
+}
+
+impl LinuxKeyGuard {
+    /// The guard whose spare lies in data folder `data`.
+    #[must_use]
+    pub const fn new(data: PathBuf) -> Self {
+        Self { data }
+    }
+
+    /// The shipped table, the worker and the spare, when the table and the worker are there.
+    fn parts(&self) -> Result<(&'static Table, &'static Desk<Link>, Spare), GuardError> {
+        let table = SHIPPED.as_ref().ok_or(GuardError::Unavailable)?;
+        let desk = DESK.as_ref().ok_or(GuardError::Unavailable)?;
+        let spare = Spare::new(self.data.clone(), table.spare.clone());
+        Ok((table, desk, spare))
+    }
+}
 
 impl KeyGuard for LinuxKeyGuard {
     fn wrap(&self, key: &[u8]) -> Result<Vec<u8>, GuardError> {
-        let (table, desk) = parts()?;
-        let wrap = desk.ask(move |link| zbus::block_on(kept_or_made(link, table)))?;
+        let (table, desk, spare) = self.parts()?;
+        let wrap = desk.ask(move |link| {
+            let store = zbus::block_on(kept_or_made(link, table));
+            wrapping(store, || spare.kept_or_made())
+        })?;
         sealed(&wrap, table.aad.as_bytes(), key)
     }
 
     fn unwrap(&self, wrapped: &[u8]) -> Result<Zeroizing<Vec<u8>>, GuardError> {
-        let (table, desk) = parts()?;
-        let keys = desk.ask(move |link| zbus::block_on(kept(link, table)))?;
-        opened(&keys, table.aad.as_bytes(), wrapped)
+        let (table, desk, spare) = self.parts()?;
+        let (keys, answered) = desk.ask(move |link| {
+            let store = zbus::block_on(kept(link, table));
+            opening(store, || spare.read())
+        })?;
+        opened(&keys, table.aad.as_bytes(), wrapped).map_err(|refused| {
+            if answered {
+                refused
+            } else {
+                GuardError::Unavailable
+            }
+        })
     }
-}
-
-/// The shipped table and the worker, when both are there.
-fn parts() -> Result<(&'static Table, &'static Desk<Link>), GuardError> {
-    let table = SHIPPED.as_ref().ok_or(GuardError::Unavailable)?;
-    let desk = DESK.as_ref().ok_or(GuardError::Unavailable)?;
-    Ok((table, desk))
 }
 
 /// Every wrap key the Secret Service keeps for us.

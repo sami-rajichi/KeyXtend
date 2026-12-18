@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 09:46 — P15: a key file stands in for a locked Linux key store
+An autologin PC keeps its key store locked, so the clipboard history and Quick-fill kept nothing across a restart. While the store is missing or locked, a random wrap key in `keyguard/wrap.key` (0600, in a 0700 folder) now stands in, and opening tries the store's keys and then the file's (ADR-0097). In the KDE test PC a copy made under a locked store opened after a restart, and again once the store was unlocked; with the store open, no key file is made.
+
 ## 2026-12-18 09:27 — P15: Linux has its own start and memory limits
 The owner set Linux's v1 limits at 1000 ms and 150 MB (ADR-0096), as the test PCs draw in software and read 0.58–0.87 s and 129–139 MB. They live in `kx-gates-linux.toml` and spec §10's two new Linux rows, which a kx-gates test holds equal, and take `[g8]`'s place on Linux. Commit and idle CPU stay ADR-0070's.
 

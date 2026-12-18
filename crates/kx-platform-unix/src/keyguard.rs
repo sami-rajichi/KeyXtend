@@ -1,10 +1,12 @@
 //! The data keys' guard on Linux and macOS: one item in the system's key store holds a random wrap key that seals each
-//! data key. It never asks the user, so a missing or locked store is `Unavailable`, and each sealed store then keeps
-//! memory alone. Each system's own calls sit in its adapter.
+//! data key. It never asks the user, so a missing or locked store is `Unavailable`, unless the adapter keeps a spare
+//! (ADR-0097). Each system's own calls sit in its adapter.
 
 mod desk;
+mod spare;
 
 pub use desk::Desk;
+pub use spare::{Spare, SpareTable, opening, spared, wrapping};
 
 use kx_crypto::{CryptoError, GuardError, KEY_LEN, OsRandom, Zeroizing, open, seal};
 use kx_module_api::ports::Random;

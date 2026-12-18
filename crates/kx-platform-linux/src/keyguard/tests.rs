@@ -23,3 +23,10 @@ fn the_shipped_table_names_one_item_in_the_login_collection() {
             .all(|n| n.starts_with("org.freedesktop.DBus.Error."))
     );
 }
+
+#[test]
+fn the_spare_is_one_file_of_this_users_alone_in_a_folder_of_theirs_alone() {
+    let spare = &shipped().spare;
+    assert_eq!((spare.dir_mode(), spare.file_mode()), (0o700, 0o600));
+    assert!(spare.apart(), "a draft never takes the spare's name");
+}

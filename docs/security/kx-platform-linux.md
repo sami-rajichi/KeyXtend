@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | The program's path and the per-user folder (`XDG_DATA_HOME` when it is an absolute path, else `.local/share` in `HOME`) | Sensitive (paths hold the account name) | Memory, in `AppDirs`; `DirsError` names no path | N/A | The session |
 | The modules Linux offers (`ships.toml`) | Public | Compiled into the program | No | Built in |
-| The wrap key that seals each sealed store's data key (`LinuxKeyGuard`) | Secret | One item in the user's login keyring through the Secret Service; its label, attributes and collection alias are in `keyguard.toml`. In memory only as `Zeroizing` while a key is wrapped or unwrapped | By the keyring | Until the user deletes the item; the store's key file then stays unreadable (`Refused`), never replaced |
+| The wrap key that seals each sealed store's data key (`LinuxKeyGuard`) | Secret | One item in the user's login keyring through the Secret Service; its label, attributes and collection alias are in `keyguard.toml`. While the keyring is missing or locked, the spare: `keyguard/wrap.key` in the data folder, mode 0600 in a 0700 folder (ADR-0097). In memory only as `Zeroizing` while a key is wrapped or unwrapped | By the keyring; the spare is not | Until the user deletes the item or the spare; the store's key file then stays unreadable, never replaced |
 | A wrapped data key | Secret, sealed | Each store's `sealed.key`, as on Windows | XChaCha20-Poly1305 under the wrap key, bound to `aad` | As the store |
 | A folder's mount point and free bytes | Sensitive (a mount point can hold the account name) | Memory, for one call | N/A | One call |
 | The session kind and desktop (`Session`) | Public | Memory, on `LinuxPlatform` | N/A | The run |
@@ -86,7 +86,8 @@
 ### Memory, the disk room and the key guard (P15)
 The one running copy and the calendar are in `kx-platform-unix.md`, as macOS shares them.
 - **Information disclosure:** nothing secret is logged; the guard logs only its fault's kind. While the keyring is unlocked, any unsandboxed program of the same user can read the wrap key, as any of them can unwrap DPAPI data on Windows.
-- **Denial of service:** no Secret Service, no login collection, a locked one or one slower than `wait_ms` gives `Unavailable`, never a prompt, so each sealed store keeps memory alone with its notice; a hung one then rests `rest_ms`, so start-up pays one wait, and "Try again" asks the store anew.
+- **Information disclosure, the spare (ADR-0097):** while the keyring is missing or locked, the spare wrap key lies on disk, so whoever reads the disk or a portable copy's data folder can open what it wrapped. It is never made while the keyring answers.
+- **Denial of service:** no Secret Service, no login collection or a locked one gives the spare, never a prompt; one slower than `wait_ms` or any other fault gives `Unavailable`, so each sealed store keeps memory alone with its notice; a hung one then rests `rest_ms`, so start-up pays one wait, and "Try again" asks the store anew.
 - **Elevation:** one `unsafe` block, with its `SAFETY` note: `malloc_trim` in `memory.rs`; every other system call goes through `rustix`'s safe calls.
 
 ### The session, Qt's platform, the window guard and the screens (X11, P15)

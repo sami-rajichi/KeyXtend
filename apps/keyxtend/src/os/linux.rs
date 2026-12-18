@@ -184,7 +184,9 @@ impl Os for LinuxPlatform {
     }
 
     fn key_guard(&self) -> Box<dyn KeyGuard> {
-        Box::new(LinuxKeyGuard)
+        Box::new(LinuxKeyGuard::new(
+            self.dirs().data_dir().path().to_path_buf(),
+        ))
     }
 
     fn disk_room(&self) -> Box<dyn DiskRoom> {

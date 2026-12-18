@@ -10,7 +10,7 @@ What the Linux and macOS adapters share (P15), so one tested copy serves both.
 | `calendar::UnixCalendar` | `kx_module_api::ports::Calendar` | The local time and the zone's offset through `localtime_r`. |
 | `worker::UnixSpawner` | `kx_platform::worker::Spawner` | Starts `keyxtend-worker` beside the app (ADR-0085, `worker.toml`) with two pipes, a short list of variables and no other file of ours. On Linux it can gain no right and its memory is capped; macOS has neither limit. |
 | `packs::UnixWordPacks` | `kx_module_api::ports::WordPacks` | Each language's word pack mapped read-only; the folder order and the size rules are `kx_platform::packs`'. |
-| `keyguard` | none | What both key guards share: a random wrap key that seals each data key, the fault each refusal means, and the one worker thread whose callers wait a bounded time. |
+| `keyguard` | none | What both key guards share: a random wrap key that seals each data key, the fault each refusal means, the one worker thread whose callers wait a bounded time, and the spare key file an adapter may keep (ADR-0097). |
 | `folder` | none | Files in a folder of this user's, opened relative to its handle and never through a link. Wayland's restore token uses it too. |
 
 The worker's tests over real processes are a program of their own (`tests/worker.rs`), as a starting process briefly holds the files the tester has open.

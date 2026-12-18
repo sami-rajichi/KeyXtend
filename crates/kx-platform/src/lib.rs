@@ -32,8 +32,8 @@ pub mod worker;
 
 pub use clock::SteadyClock;
 pub use dirs::{
-    APP_DIR_NAME, AppDirs, CLIP_DIR, DataDir, PORTABLE_DIR, SEALED_DIR, SNIP_DIR, UNSAVED_DIR,
-    VAULT_DIR, VOICE_DIR, pick_data_dir, snip_dirs, unsaved_dir,
+    APP_DIR_NAME, AppDirs, CLIP_DIR, DataDir, GUARD_DIR, PORTABLE_DIR, SEALED_DIR, SNIP_DIR,
+    UNSAVED_DIR, VAULT_DIR, VOICE_DIR, pick_data_dir, snip_dirs, unsaved_dir,
 };
 pub use home::{DirsError, HomeTable};
 pub use plain::PlainPlatform;

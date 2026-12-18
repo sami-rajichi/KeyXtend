@@ -20,6 +20,10 @@ pub const VAULT_DIR: &str = "quickfill";
 /// The folder under the data folder that holds voice typing's sealed history, recordings and counts (ADR-0042).
 pub const VOICE_DIR: &str = "voice";
 
+/// The folder under the data folder that holds the key guard's spare wrap key, where the system's key store is missing or
+/// locked (ADR-0097).
+pub const GUARD_DIR: &str = "keyguard";
+
 /// The folder under the data folder that holds Snip's files (ADR-0056); a hidden run makes none.
 pub const SNIP_DIR: &str = "snips";
 
@@ -135,7 +139,9 @@ mod tests {
 
     #[test]
     fn the_sealed_folders_differ() {
-        let dirs = [CLIP_DIR, SEALED_DIR, VAULT_DIR, VOICE_DIR];
+        let dirs = [
+            CLIP_DIR, SEALED_DIR, VAULT_DIR, VOICE_DIR, GUARD_DIR, SNIP_DIR,
+        ];
         let apart = dirs
             .iter()
             .enumerate()

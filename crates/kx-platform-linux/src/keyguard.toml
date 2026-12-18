@@ -21,3 +21,12 @@ rest_ms = 10000
 [attributes]
 "xdg:schema" = "app.keyxtend.WrapKey"
 application = "KeyXtend"
+
+# The spare (ADR-0097): where the key store is missing or locked, a wrap key in a file only this user can read stands in,
+# in the data folder's own folder. It is written whole to the draft, then linked to its name.
+[spare]
+file = "wrap.key"
+draft = "wrap.new"
+# This user's alone.
+dir_mode = 0o700
+file_mode = 0o600
