@@ -14,6 +14,11 @@ impl Inner {
         }
     }
 
+    /// The voice module runs, so a click on its key reaches it.
+    pub(in crate::face) fn voice_live(&self) -> bool {
+        self.voice != VoiceLit::Gone
+    }
+
     /// Starts text `ask`: a held key ends as its let-go does and the aim goes, as for an edit. `None` once its answer
     /// is queued: no while the module is stopped, a fill waits or typing refuses it, yes when it asks for nothing.
     pub(in crate::face) fn start_text(&mut self, ask: &TextAsk) -> Option<Text> {

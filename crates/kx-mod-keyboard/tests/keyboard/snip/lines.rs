@@ -65,6 +65,7 @@ impl Lines {
         });
         b.rig.fakes.injector.set_window(Some(WINDOW));
         let l = Self { b, said };
+        l.b.send(&SnipLit::Off);
         l.said();
         l
     }

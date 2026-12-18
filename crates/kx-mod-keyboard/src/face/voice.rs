@@ -9,16 +9,22 @@ use kx_module_api::ports::{FaceReply, TextAsk, VoiceKey, VoiceLit};
 use std::sync::atomic::Ordering::SeqCst;
 
 impl Face {
-    /// The Dictation key: asks the voice module to start or stop, keeping every latch. The state redraws, so a light
-    /// the module tells at once shows at once.
+    /// The Dictation key: asks the voice module to start or stop, keeping every latch, or does nothing while it does not
+    /// run. The state redraws, so a light the module tells at once shows at once.
     pub(super) fn voice_key(&self) -> FaceReply {
-        let bus = self.lock().bus();
+        let bus = {
+            let inner = self.lock();
+            if !inner.voice_live() {
+                return FaceReply::default();
+            }
+            inner.bus()
+        };
         // The module holds `Voice`, which this event needs, or its start would have failed.
         let _ = bus.publish(&VoiceKey);
         STATE
     }
 
-    /// The voice module tells the key's light: off, amber while the microphone starts, or red.
+    /// The voice module tells the key's light: gone, off, amber while the microphone starts, or red.
     pub(super) fn heard_lit(&self, lit: VoiceLit) {
         self.lock().heard_voice(lit);
     }

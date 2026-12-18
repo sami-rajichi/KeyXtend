@@ -224,7 +224,7 @@ impl Actor {
         due.map(|due| due.saturating_since(now))
     }
 
-    /// Stops: the snip ends as the flow says, every run goes, and the windows close.
+    /// Stops: the snip ends as the flow says, every run goes, the windows close and the key dims.
     pub(crate) fn quit(&mut self) {
         if std::mem::replace(&mut self.stopped, true) {
             return;
@@ -233,6 +233,7 @@ impl Actor {
         self.runs.clear();
         (self.panel, self.note) = (None, None);
         self.after();
+        self.publish(&SnipLit::Gone);
     }
 
     /// The time now.

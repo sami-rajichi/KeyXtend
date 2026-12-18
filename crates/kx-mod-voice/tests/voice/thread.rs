@@ -198,7 +198,7 @@ fn a_panic_on_the_actors_thread_hides_the_bar_closes_the_microphone_and_tells_th
     armed.store(true, Ordering::SeqCst);
     bus.publish(&VoiceOpen).unwrap();
     heard.wait(|s| matches!(s, Said::View(page) if page.bar == VoiceBar::Hidden).then_some(()));
-    heard.wait_for(&Said::Lit(VoiceLit::Off));
+    heard.wait_for(&Said::Lit(VoiceLit::Gone));
     heard.wait_for(&Said::Line(None));
     heard.wait_for(&Said::Notice(keys::MODULE_FAILED));
     assert!(
@@ -210,7 +210,7 @@ fn a_panic_on_the_actors_thread_hides_the_bar_closes_the_microphone_and_tells_th
 }
 
 #[test]
-fn with_the_feature_off_no_bar_shows_no_key_lights_and_nothing_starts() {
+fn with_the_feature_off_no_bar_shows_the_key_dims_and_nothing_starts() {
     let fakes = Fakes::new();
     let mut host = fakes.host();
     host.put("on", false.into());
@@ -219,7 +219,7 @@ fn with_the_feature_off_no_bar_shows_no_key_lights_and_nothing_starts() {
     start(&mut module, &mut host).unwrap();
     let told = heard.drain();
     assert!(
-        matches!(&told[..], [Said::View(page), Said::Lit(VoiceLit::Off), Said::Line(None)] if page.bar == VoiceBar::Hidden && page.panel.is_none())
+        matches!(&told[..], [Said::View(page), Said::Lit(VoiceLit::Gone), Said::Line(None)] if page.bar == VoiceBar::Hidden && page.panel.is_none())
     );
     assert_eq!(host.lookups.get(), 0, "no service, so no worker");
     bus.publish(&VoiceKey).unwrap();

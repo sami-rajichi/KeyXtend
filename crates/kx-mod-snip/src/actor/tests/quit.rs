@@ -1,29 +1,30 @@
-//! Quit: the key goes dark and the keyboard comes back; a Copy or Save in flight finishes, then what the snip made
+//! Quit: the key goes dark, then dim, and the keyboard comes back; a Copy or Save in flight finishes, then what the snip made
 //! goes but a video on the clipboard, even a re-timed copy that arrives as Quit is handled; a run that answers after
 //! Quit, or that the actor drops, is cancelled and its video deleted.
 
 use std::time::Duration;
 
 use kx_module_api::ports::{
-    BarKey, ClipError, FileKind, Keep, RecKey, SnipClick, SnipFile, SnipStage, StripKey,
+    BarKey, ClipError, FileKind, Keep, RecKey, SnipClick, SnipFile, SnipLit, SnipStage, StripKey,
 };
 use kx_platform_fake::Pick;
 
 use super::super::{Back, Msg};
 use super::ends::{WHOLE, since_start};
 use super::fakes::{CHOSEN, file};
-use super::rig::{Rig, drop_held, held, release};
+use super::rig::{Heard, Rig, drop_held, held, release};
 
 #[test]
-fn quit_ends_the_snip_with_the_key_dark_and_the_keyboard_back() {
+fn quit_ends_the_snip_with_the_key_dim_and_the_keyboard_back() {
+    let whole = [&WHOLE[..], &[Heard::Lit(SnipLit::Gone)]].concat();
     let mut rig = Rig::new();
     rig.snap();
     rig.send(Msg::Quit);
-    assert_eq!(since_start(&rig), WHOLE);
+    assert_eq!(since_start(&rig), whole);
     let mut rig = Rig::new();
     rig.record();
     rig.send(Msg::Quit);
-    assert_eq!(since_start(&rig), WHOLE);
+    assert_eq!(since_start(&rig), whole);
     assert_eq!(rig.fake.recorder.runs()[0].cancels, 1);
     assert!(rig.fake.folder.files().is_empty());
 }

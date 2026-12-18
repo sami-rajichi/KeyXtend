@@ -89,6 +89,8 @@ tip =
     .no-shortcuts = Aucun raccourci n’est choisi
     .power-off = La touche Marche/Arrêt est désactivée
     .fill-off = Le remplissage rapide est désactivé
+    .voice-off = La dictée est désactivée
+    .snip-off = La capture d’écran est désactivée
     .rclick = Maintenez l’appui sans bouger pour faire un clic droit ; les clics brefs restent normaux
     .grab = Appuyez pour saisir, déplacez, puis cliquez pour déposer
 

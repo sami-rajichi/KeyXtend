@@ -32,7 +32,7 @@ use std::time::Duration;
 
 use kx_module_api::ports::{
     FieldChange, FieldKind, LayoutAsk, LayoutChanged, PanelButton, PanelLine, VoiceAct, VoiceClick,
-    VoicePanel,
+    VoiceLit, VoicePanel,
 };
 
 use crate::VoiceSettings;
@@ -198,7 +198,7 @@ impl Actor {
         due.map(|due| due.saturating_since(now))
     }
 
-    /// Stops: the watches go, every run closes, the bar hides, and what failed to save is tried once more.
+    /// Stops: the watches go, every run closes, the bar hides, the key dims, and what failed to save is tried once more.
     pub(crate) fn quit(&mut self) {
         if std::mem::replace(&mut self.stopped, true) {
             return;
@@ -210,6 +210,7 @@ impl Actor {
         self.jobs.fetches.clear();
         self.lanes.clear();
         self.net.clear();
+        self.publish(&VoiceLit::Gone);
     }
 
     /// Feeds `input` to the flow and carries out its effects; an input an effect brings waits its turn.

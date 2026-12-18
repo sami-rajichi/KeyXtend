@@ -274,6 +274,8 @@ var texts = {
   "tip.power-off": "The power key is off",
   "tip.rclick": "Hold still to right-click; short clicks stay normal",
   "tip.scroll-off": "The scroll pad is off",
+  "tip.snip-off": "Screen snip is off",
+  "tip.voice-off": "Dictation is off",
   "tray.quit": "Quit",
   "tray.settings": "Settings",
   "tray.show": "Show keyboard",

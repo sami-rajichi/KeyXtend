@@ -85,10 +85,16 @@ impl Module for VoiceModule {
         relays(cx, &tx)?;
         let bus = cx.bus();
         let actor = Actor::new(ports, settings.clone(), self.hidden);
+        // The key works from now on: a click waits in the inbox, and whatever the actor tells comes after this.
+        // The module holds the event's capability, or its start would have failed.
+        let _ = cx.bus().publish(&VoiceLit::Off);
         let thread = thread::Builder::new()
             .name(THREAD.to_owned())
             .spawn(move || run_actor(actor, &inbox, &bus, &settings))
-            .map_err(|_| ModuleError::Start(NO_THREAD))?;
+            .map_err(|_| {
+                let _ = cx.bus().publish(&VoiceLit::Gone);
+                ModuleError::Start(NO_THREAD)
+            })?;
         self.run = Some((tx, thread));
         Ok(())
     }
@@ -217,7 +223,7 @@ fn session_watch(
     Ok(run.ok())
 }
 
-/// Shows no bar, a dark key and no panel line, as an idle or failed module does.
+/// Shows no bar, a dimmed key and no panel line, as an idle or failed module does.
 fn hide(bus: &Bus, settings: &VoiceSettings) {
     let page = VoicePage {
         round: HIDDEN_ROUND,
@@ -229,11 +235,11 @@ fn hide(bus: &Bus, settings: &VoiceSettings) {
     };
     // The module holds `Voice`, which these events need, or its start would have failed.
     let _ = bus.publish(&VoiceView::new(page));
-    let _ = bus.publish(&VoiceLit::Off);
+    let _ = bus.publish(&VoiceLit::Gone);
     let _ = bus.publish(&VoiceLine(None));
 }
 
-/// The actor's thread. A panic there hides the bar, darkens the key, lets presses go and tells the user; the runs it
+/// The actor's thread. A panic there hides the bar, dims the key, lets presses go and tells the user; the runs it
 /// held closed as it unwound, and then `halt` logs it.
 fn run_actor(actor: Actor, inbox: &Receiver<Msg>, bus: &Bus, settings: &VoiceSettings) {
     if let Err(panic) = catch_unwind(AssertUnwindSafe(|| actor.run(inbox))) {

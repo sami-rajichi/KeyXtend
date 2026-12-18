@@ -6,11 +6,14 @@ use super::{Face, STATE};
 use kx_module_api::ports::{FaceReply, PanelLine, SnipLit, SnipStart};
 
 impl Face {
-    /// The Snip key: asks the snip module to start or end a capture, keeping every latch, and aims at Snip's windows;
-    /// no panel closes. The state redraws, so a light the module tells at once shows at once.
+    /// The Snip key: asks the snip module to start or end a capture, keeping every latch, and aims at Snip's windows, or
+    /// does nothing while it does not run; no panel closes. The state redraws, so a light told at once shows at once.
     pub(super) fn snip_key(&self) -> FaceReply {
         let bus = {
             let mut inner = self.lock();
+            if !inner.snip_live() {
+                return FaceReply::default();
+            }
             inner.snip_key(self.outside());
             inner.bus()
         };

@@ -89,6 +89,8 @@ tip =
     .no-shortcuts = No shortcuts are chosen
     .power-off = The power key is off
     .fill-off = Quick-fill is off
+    .voice-off = Dictation is off
+    .snip-off = Screen snip is off
     .rclick = Hold still to right-click; short clicks stay normal
     .grab = Press to pick up, move, then click to drop
 

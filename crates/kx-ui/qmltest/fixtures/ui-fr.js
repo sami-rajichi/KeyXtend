@@ -274,6 +274,8 @@ var texts = {
   "tip.power-off": "La touche Marche/Arrêt est désactivée",
   "tip.rclick": "Maintenez l’appui sans bouger pour faire un clic droit ; les clics brefs restent normaux",
   "tip.scroll-off": "Le pavé de défilement est désactivé",
+  "tip.snip-off": "La capture d’écran est désactivée",
+  "tip.voice-off": "La dictée est désactivée",
   "tray.quit": "Quitter",
   "tray.settings": "Paramètres",
   "tray.show": "Afficher le clavier",

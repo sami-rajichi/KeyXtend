@@ -142,7 +142,7 @@ impl Inner {
             lines: Lines::default(),
             unshown: false,
             fill: None,
-            voice: VoiceLit::Off,
+            voice: VoiceLit::Gone,
             snip: Snip::default(),
             running: false,
         }

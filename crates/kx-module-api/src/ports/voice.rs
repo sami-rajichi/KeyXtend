@@ -43,7 +43,9 @@ impl Event for VoiceKey {
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum VoiceLit {
-    /// Unlit: before the module speaks, and after a dictation stops, ends or fails.
+    /// No light: dictation is turned off or its module does not run, so the key does nothing.
+    Gone,
+    /// Unlit: no dictation runs yet, or one stopped, ended or failed.
     #[default]
     Off,
     /// Amber: a dictation started and the microphone is not open yet.

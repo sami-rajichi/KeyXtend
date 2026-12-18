@@ -10,7 +10,7 @@ A detail section of [ARCHITECTURE.md](../../ARCHITECTURE.md), which keeps the ov
   - After Stop the strip shows the video's length, Play, Speed, Copy, Save and Close; a video has no editor (ADR-0060). Play and a sped Copy or Save share one re-timed copy per speed in `unsaved/`.
   - The Snip key starts a snip, ends one picking or counting down, stops a recording, and closes the strip or editor, asking first when nothing was kept; from the editor a new snip then starts (edge 22). Esc does the same but never starts one. At the question it means Back over the editor and Don't save over frozen screens (ADR-0059), and a held handle drops first.
 - **Events.** All need the `Snip` event gate (ADR-0057 decision 5):
-  - `SnipStart` (keyboard to module: the Snip key) and `SnipLit` (module to keyboard: the key's light, off once the editor opens);
+  - `SnipStart` (keyboard to module: the Snip key) and `SnipLit` (module to keyboard: the key's light, off once the editor opens, or gone while the module does not run);
   - `SnipLine` (the line Snip's windows show), `SnipLineKey` (a key while a Snip window is aimed) and `SnipAsk` (a late starter asks for the light and line again);
   - `SnipView` (module to ui: the page, once per change, shared), `SnipAct` (ui to module: a click with the view's round) and `SnipAside` (module to ui: the keyboard steps aside, stays put while Snip's own windows hide for a snip from the editor, or comes back).
   - The ui's clicks also carry `Screens` (each screen's work area, for the record bar and a video's strip), `Aside` (the step aside is done), `Bare` (a capture window could not be shielded), `Fit` (the theme's sizes) and `Flat` (the editor's flattened picture).
