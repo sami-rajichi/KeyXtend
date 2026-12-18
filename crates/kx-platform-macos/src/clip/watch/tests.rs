@@ -138,7 +138,9 @@ fn files_written_come_back_by_their_paths() {
         std::fs::write(f, "x").unwrap();
     }
     let part = ClipPart::Files(Redacted::new(files.to_vec()));
-    rig.write.write_kept(std::slice::from_ref(&part), WAIT).unwrap();
+    rig.write
+        .write_kept(std::slice::from_ref(&part), WAIT)
+        .unwrap();
     assert_eq!(parts(rig.note()), [part]);
     let facts = rig.board.files(&Redacted::new(files.to_vec()));
     assert_eq!(facts.len(), files.len());
