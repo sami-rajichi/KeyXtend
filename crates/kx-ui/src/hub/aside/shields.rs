@@ -11,15 +11,14 @@ const MADE: [&str; 2] = [WINDOW_KEYBOARD, WINDOW_BUBBLE];
 
 impl Hub {
     /// The Qt thread's work at `Wake::Aside`: while aside, `make` makes the keyboard's and bubble's windows and every
-    /// window of ours is kept out of captures, a refusal hiding ours and asked once an aside; else all are let back in.
-    /// True when it shielded.
+    /// window of ours is kept out of captures; the first refusal hides ours, so no other is asked for that aside. Else all
+    /// are let back in. True when it shielded.
     #[must_use]
     pub fn shield_aside(&self, make: &dyn Fn(&str)) -> bool {
         let (on, bare) = self.shields();
         if bare {
             return on;
         }
-        let mut held = true;
         for (key, title) in self.ours() {
             let own = MADE.contains(&key);
             if on && own {
@@ -30,13 +29,13 @@ impl Hub {
                 // A window never made has nothing to let back in, and one Qt shows later is shielded as it shows.
                 Err(UiError::NoWindow) if !on || !own => {}
                 Err(e) => {
-                    held = false;
                     tracing::warn!(error = %e, on, "a window's capture shield did not change");
+                    if on {
+                        self.aside_bare(false);
+                        break;
+                    }
                 }
             }
-        }
-        if on && !held {
-            self.aside_bare(false);
         }
         on
     }

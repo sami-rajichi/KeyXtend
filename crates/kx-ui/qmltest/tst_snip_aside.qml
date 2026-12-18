@@ -60,6 +60,20 @@ Item {
             app.snip.page = Kit.view("record");
             tryVerify(() => app.snips.item.record.bar.visible, 2000, "the record bar shows");
         }
+        // The editor comes back above all of ours once the system's dialog closes, so one quiet guard run puts the
+        // keyboard over it again.
+        function test_the_keyboard_goes_over_the_editor_again_once_the_system_dialog_closes() {
+            const app = make();
+            const guards = () => app.keyboard.calls.filter(c => c === "guard").length;
+            tryVerify(() => guards() > 0, 2000, "the keyboard's own run");
+            app.snip.page = Kit.view("edit", { round: 1 });
+            tryVerify(() => app.snips.item.editor.editor.visible, 2000, "the editor shows");
+            const before = guards();
+            app.snip.page = Kit.view("edit-low", { round: 2 });
+            compare(guards(), before, "none while the dialog is in front");
+            app.snip.page = Kit.view("edit", { round: 3 });
+            tryVerify(() => guards() === before + 1, 2000, "one run once it closed");
+        }
         // The hub hands over notice `id`.
         function notify(app, id) {
             app.ui.notices = [{ id: id, text: "Notice " + id, retry: false }];
