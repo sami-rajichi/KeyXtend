@@ -3,8 +3,8 @@
 //! Windows table, the board's icons resolve, every paint names tokens each theme has, the Next key holds the most
 //! pages' dots, every character key has its scan code in the layouts table, a size, a buffer pool or the shortcut pages
 //! past a rule go back to their default, the stage puts Qt's QML where the app pins it and the worker where the
-//! platform starts it, the longest word with chips fits the keyboard's text cap, and the clipboard's settings fit the
-//! worker's frames.
+//! platform starts it, the longest word with chips fits the keyboard's text cap, the clipboard's settings fit the
+//! worker's frames, and each settings row a system hides is a real one.
 
 #![allow(
     clippy::unwrap_used,
@@ -28,6 +28,7 @@ mod names;
 mod pages;
 mod paint;
 mod pool;
+mod rows;
 mod scans;
 // The Windows adapter serves its shortcut table on Windows only.
 #[cfg(windows)]

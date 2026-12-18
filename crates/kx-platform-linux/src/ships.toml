@@ -1,3 +1,6 @@
 # The modules KeyXtend offers on Linux (P15, ADR-0076): a module joins only after its hands-on check here, and only
 # once every port it needs is real, not absent. The core comes first.
+# The settings rows that do nothing here: no program list to pick from, no word from an app that its end is reached
+# (ADR-0083), and no video, which both Snip rows are about (ADR-0089).
+hides = ["keyboard.key_apps", "scroll.stop_at_end", "snip.copied_days", "snip.min_free_mb"]
 modules = ["layouts", "keyboard", "mouse", "scroll", "power", "predict", "clipboard", "vault", "selection", "voice", "snip"]

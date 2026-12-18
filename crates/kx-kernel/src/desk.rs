@@ -8,6 +8,7 @@ use kx_module_api::page::Page;
 use kx_module_api::ports::{Feature, OwnerSection, SectionState, SettingsDesk};
 use kx_module_api::{ModuleId, Offered, SettingsError, SettingsSpec};
 use kx_settings::{Store, StoreError};
+use std::collections::BTreeSet;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex, OnceLock};
 use toml::Table;
@@ -40,13 +41,17 @@ impl Desk {
         }
     }
 
-    /// Lists `owners` in order, with their parsed pages and offered lists; only the first call counts, as the kernel
-    /// loads once.
-    pub fn open(&self, owners: &[(ModuleId, &'static SettingsSpec)]) {
+    /// Lists `owners` in order, with their parsed pages less the rows `hidden` names, and their offered lists; only the
+    /// first call counts, as the kernel loads once.
+    pub fn open(
+        &self,
+        owners: &[(ModuleId, &'static SettingsSpec)],
+        hidden: &BTreeSet<(ModuleId, String)>,
+    ) {
         let listed = || {
             owners.iter().map(|&(id, spec)| Owner {
                 id,
-                page: page(id, spec),
+                page: page(id, spec, hidden),
                 offers: Arc::new(offered(id, spec)),
             })
         };
@@ -82,10 +87,17 @@ impl SettingsDesk for Desk {
     }
 }
 
-/// `spec`'s page, parsed; a page that does not parse is logged by its kind and left out.
-fn page(id: ModuleId, spec: &SettingsSpec) -> Option<Arc<Page>> {
+/// `spec`'s page, parsed, less its rows in `hidden`; a page that does not parse is logged by its kind and left out.
+fn page(
+    id: ModuleId,
+    spec: &SettingsSpec,
+    hidden: &BTreeSet<(ModuleId, String)>,
+) -> Option<Arc<Page>> {
     match spec.page() {
-        Ok(page) => page.map(Arc::new),
+        Ok(page) => page.map(|mut page| {
+            page.rows.retain(|r| !hidden.contains(&(id, r.key.clone())));
+            Arc::new(page)
+        }),
         Err(e) => {
             tracing::error!(owner = %id, error = e.kind(), "settings page does not parse");
             None

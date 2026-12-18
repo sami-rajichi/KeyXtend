@@ -24,6 +24,9 @@ use std::io::ErrorKind;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 
+/// The clipboard history's settings row for the system's history shortcut, which does nothing where there is none.
+const HISTORY_ROW: &str = "history_key";
+
 /// Why the app could not boot, for the log.
 pub type BootError = Box<dyn Error + Send + Sync>;
 
@@ -208,7 +211,7 @@ pub struct Boot {
 impl Boot {
     /// Makes the hub on `host` with the history chord's keys and the data folder, and the folders of the shipped
     /// clipboard history and Snip unless `run` is hidden. Then readies the kernel for `run` with `services` and every
-    /// module the system `ships`, and loads the settings; nothing starts.
+    /// module the system `ships`, hides the settings rows that do nothing there, and loads the settings; nothing starts.
     ///
     /// # Errors
     /// When the hub's compiled-in data is broken, or the kernel or its bus refuses a step.
@@ -221,7 +224,9 @@ impl Boot {
         ships: &Ships,
     ) -> Result<Self, BootError> {
         let (hub, requests) = Hub::new(ports, host)?;
-        hub.set_history_chord(services.shortcuts.history_keys());
+        let chord = services.shortcuts.history_keys();
+        let no_chord = chord.is_none().then_some((CLIPBOARD, HISTORY_ROW));
+        hub.set_history_chord(chord);
         if !run.is_hidden() {
             hub.set_settings_folder(platform.dirs().data_dir().path().to_path_buf());
         }
@@ -236,6 +241,9 @@ impl Boot {
         provide(&mut kernel, services)?;
         for module in modules {
             kernel.add(module)?;
+        }
+        for (owner, key) in ships.hides().chain(no_chord) {
+            kernel.hide_row(owner, key)?;
         }
         let heard = hub.listen(&kernel.bus())?;
         kernel.load()?;

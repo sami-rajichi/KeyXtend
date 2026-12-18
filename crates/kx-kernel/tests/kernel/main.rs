@@ -8,6 +8,7 @@ mod features;
 mod fresh;
 mod gate;
 mod handle;
+mod hidden;
 mod phase;
 mod ports;
 mod record;

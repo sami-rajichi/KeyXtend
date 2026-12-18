@@ -79,7 +79,7 @@ impl Kernel {
             Store::load(Files::new(self.platform.dirs().data_dir().path()), &specs)
         };
         self.store.put(store);
-        self.desk.open(&specs);
+        self.desk.open(&specs, &self.hidden);
         self.keep_off();
         for notice in report.notices {
             self.notify(notice);

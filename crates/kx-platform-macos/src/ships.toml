@@ -1,3 +1,5 @@
 # The modules KeyXtend offers on macOS (P15). macOS stays unreleased until a hands-on check on a real Mac (ADR-0076
 # decision 6); until then a module joins once every port it needs is real, so that check can try it.
+# The settings rows that do nothing here: no program list to pick from, and no word from an app that its end is reached.
+hides = ["keyboard.key_apps", "scroll.stop_at_end"]
 modules = ["layouts", "keyboard", "scroll", "power", "clipboard", "predict", "vault"]

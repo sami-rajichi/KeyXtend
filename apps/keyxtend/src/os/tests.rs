@@ -17,6 +17,13 @@ use std::sync::Arc;
 
 #[cfg(all(feature = "mod-layouts", feature = "mod-keyboard"))]
 mod core;
+#[cfg(all(
+    feature = "mod-layouts",
+    feature = "mod-keyboard",
+    feature = "mod-scroll",
+    feature = "mod-clipboard"
+))]
+mod rows;
 
 /// The core alone, as Linux and macOS offer it today.
 const CORE: &str = r#"modules = ["layouts", "keyboard"]"#;

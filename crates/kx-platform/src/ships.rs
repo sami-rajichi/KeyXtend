@@ -1,5 +1,6 @@
 //! The modules a system offers: each platform adapter holds a `ships.toml` that lists them, and only modules its
-//! owner tested by hand there join it (P15). The app's build features still apply on top.
+//! owner tested by hand there join it (P15). The app's build features still apply on top. It also names the settings
+//! rows that do nothing there, which Settings leaves out.
 
 use kx_module_api::ModuleId;
 use serde::Deserialize;
@@ -47,25 +48,36 @@ pub enum ShipsError {
     /// It leaves out a module of the essential core.
     #[error("the ships table leaves out an essential module: {0}")]
     NoCore(String),
+    /// A row to hide names no module the table offers, or no key.
+    #[error("the ships table hides a row that names no offered module and key: {0}")]
+    NoRow(String),
+    /// It hides a row twice.
+    #[error("the ships table hides a row twice: {0}")]
+    RowTwice(String),
 }
 
-/// The table as written: the module ids, one each.
+/// The table as written: the module ids, one each, and the settings rows to hide, each as `module.key`.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Table {
     modules: Vec<String>,
+    #[serde(default)]
+    hides: Vec<String>,
 }
 
-/// The modules a system offers, each one the app knows.
+/// The modules a system offers, each one the app knows, and their settings rows that do nothing there.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Ships(BTreeSet<ModuleId>);
+pub struct Ships {
+    ids: BTreeSet<ModuleId>,
+    hides: BTreeSet<(ModuleId, String)>,
+}
 
 impl Ships {
     /// The table `text` lists.
     ///
     /// # Errors
-    /// `Parse` for text of another shape, `Unknown` for an id outside `MODULES`, `Twice` for an id listed twice, and
-    /// `NoCore` when it leaves out a module of `CORE`.
+    /// `Parse` for text of another shape, `Unknown` for an id outside `MODULES`, `Twice` for an id listed twice,
+    /// `NoCore` when it leaves out a module of `CORE`, and `NoRow` or `RowTwice` for a row it cannot hide.
     pub fn parse(text: &str) -> Result<Self, ShipsError> {
         let table: Table = toml::from_str(text).map_err(|_| ShipsError::Parse)?;
         let mut ids = BTreeSet::new();
@@ -79,20 +91,51 @@ impl Ships {
         if let Some(id) = CORE.iter().find(|id| !ids.contains(id)) {
             return Err(ShipsError::NoCore(id.as_str().to_owned()));
         }
-        Ok(Self(ids))
+        let hides = hidden(&ids, table.hides)?;
+        Ok(Self { ids, hides })
     }
 
-    /// Every module the app knows.
+    /// Every module the app knows, with no row hidden.
     #[must_use]
     pub fn every() -> Self {
-        Self(MODULES.into_iter().collect())
+        Self {
+            ids: MODULES.into_iter().collect(),
+            hides: BTreeSet::new(),
+        }
     }
 
     /// True when the system offers module `id`.
     #[must_use]
     pub fn offers(&self, id: ModuleId) -> bool {
-        self.0.contains(&id)
+        self.ids.contains(&id)
     }
+
+    /// The settings rows that do nothing on the system, each as its module and key.
+    pub fn hides(&self) -> impl Iterator<Item = (ModuleId, &str)> {
+        self.hides.iter().map(|(id, key)| (*id, key.as_str()))
+    }
+}
+
+/// `rows` split into module and key, each module one of `ids`.
+fn hidden(
+    ids: &BTreeSet<ModuleId>,
+    rows: Vec<String>,
+) -> Result<BTreeSet<(ModuleId, String)>, ShipsError> {
+    let mut hides = BTreeSet::new();
+    for row in rows {
+        let named = row.split_once('.').filter(|(_, key)| !key.is_empty());
+        let split = named.and_then(|(module, key)| {
+            let id = ids.iter().find(|id| id.as_str() == module)?;
+            Some((*id, key.to_owned()))
+        });
+        let Some(split) = split else {
+            return Err(ShipsError::NoRow(row));
+        };
+        if !hides.insert(split) {
+            return Err(ShipsError::RowTwice(row));
+        }
+    }
+    Ok(hides)
 }
 
 #[cfg(test)]
@@ -154,6 +197,48 @@ mod tests {
         assert!(MODULES.iter().all(|&id| every.offers(id)));
         let names: Vec<&str> = MODULES.iter().map(|id| id.as_str()).collect();
         assert_eq!(Ships::parse(&table(&names)), Ok(every));
+    }
+
+    /// The core's table hiding `rows`.
+    fn hiding(rows: &str) -> Result<Ships, ShipsError> {
+        Ships::parse(&format!(
+            "{}\nhides = [{rows}]",
+            table(&["layouts", "keyboard"])
+        ))
+    }
+
+    #[test]
+    fn a_table_hides_the_rows_it_names_and_no_other() {
+        let ships = hiding(r#""keyboard.key_apps", "layouts.any_key""#).unwrap();
+        let hidden: Vec<(ModuleId, &str)> = ships.hides().collect();
+        assert_eq!(hidden, [(KEYBOARD, "key_apps"), (LAYOUTS, "any_key")]);
+        let plain = Ships::parse(&table(&["layouts", "keyboard"])).unwrap();
+        assert_eq!(plain.hides().count(), 0);
+        assert_eq!(Ships::every().hides().count(), 0);
+    }
+
+    #[test]
+    fn a_row_that_names_no_offered_module_and_key_is_refused() {
+        for row in [
+            "key_apps",
+            "keyboard.",
+            ".key_apps",
+            "mouse.hold_ms",
+            "ui.tips",
+            "",
+        ] {
+            let got = hiding(&format!("{row:?}"));
+            assert_eq!(got, Err(ShipsError::NoRow(row.to_owned())), "{row}");
+        }
+    }
+
+    #[test]
+    fn a_row_hidden_twice_is_refused() {
+        let got = hiding(r#""keyboard.key_apps", "keyboard.key_apps""#);
+        assert_eq!(
+            got,
+            Err(ShipsError::RowTwice("keyboard.key_apps".to_owned()))
+        );
     }
 
     #[test]
