@@ -16,6 +16,10 @@ sleep 3
 "$out/wheel" $target "$out/target.log"
 # The probe's own window may take the front for a moment, so only what comes after it counts.
 : > "$out/target.log"
+# The keyboard runs as P14 will pack it, an agent app: macOS gives the front to a bare program as it starts.
+pack="$out/KeyXtend.app/Contents"
+mkdir -p "$pack/MacOS" && cp "$app/keyxtend" "$pack/MacOS/" && cp "$here/Info.plist" "$pack/"
+app="$pack/MacOS"
 # macOS drops DYLD_ variables it hands its own programs, so the keyboard gets Qt's folder straight from this shell.
 DYLD_FRAMEWORK_PATH="$FRAMEWORKS" "$app/keyxtend" > "$out/keyxtend.txt" 2>&1 &
 keyboard=$!

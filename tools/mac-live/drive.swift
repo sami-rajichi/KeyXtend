@@ -103,8 +103,8 @@ func click(_ at: CGPoint) {
     }
 }
 // Clicks the key called `name`; `ax:<key>` presses it through Accessibility, leaving the mouse where it is,
-// `over:page` only moves the mouse over the target's long page, `wait:S` waits and `notice` prints what the notice
-// holds and where our windows lie.
+// `over:page` only moves the mouse over the target's long page, in small steps as a hand does, `wait:S` waits and
+// `notice` prints what the notice holds and where our windows lie.
 func press(_ name: String) -> Bool {
     if name.hasPrefix("wait:") { wait(Double(name.dropFirst(5))!); return true }
     if name == "notice" {
@@ -120,7 +120,9 @@ func press(_ name: String) -> Bool {
     if name == "over:page" {
         let pages = shown().filter { $0.owner == target && $0.layer == 0 }
         guard let page = pages.max(by: { $0.box.minX < $1.box.minX }) else { return false }
-        move(CGPoint(x: page.box.midX, y: page.box.midY))
+        for step in stride(from: 40.0, through: 0.0, by: -10.0) {
+            move(CGPoint(x: page.box.midX - step, y: page.box.midY - step))
+        }
         return true
     }
     if find(name) == nil { refresh() }
