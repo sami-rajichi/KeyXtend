@@ -1,7 +1,8 @@
-//! The shortcuts the desktop does without keys, over D-Bus: the file manager shows the home folder, and the user's
-//! systemd starts the system monitor. We start no process, and the program gets the session's environment, not ours.
+//! The shortcuts the desktop does without keys, over D-Bus: the file manager shows the home folder, the user's systemd
+//! starts the system monitor, and KDE runs its Emoji Selector's shortcut. We start no process, and the program gets
+//! the session's environment, not ours.
 
-use super::{Call, Files, Monitor, Table};
+use super::{Call, Files, Invoke, Monitor, Table};
 use crate::bus::Bus;
 use crate::uri;
 use std::path::{Path, PathBuf};
@@ -27,6 +28,7 @@ impl Calls {
         match call {
             Call::Files => files(&bus, &t.files),
             Call::Monitor => start(&bus, &t.monitor, program(&t.monitor)?),
+            Call::Emoji => invoke(&bus, &t.emoji),
         }
     }
 }
@@ -34,7 +36,7 @@ impl Calls {
 /// True when `call` can be done here: a system monitor needs its program.
 pub(super) fn able(t: &Table, call: Call) -> bool {
     match call {
-        Call::Files => true,
+        Call::Files | Call::Emoji => true,
         Call::Monitor => program(&t.monitor).is_some(),
     }
 }
@@ -50,6 +52,11 @@ fn files(bus: &zbus::Connection, f: &Files) -> Option<()> {
     let home = std::env::var_os(&f.home)?;
     let uri = uri::of_path(home.as_encoded_bytes())?;
     f.ask.tell(bus, &(vec![uri], ""))
+}
+
+/// Has the desktop run shortcut action `i`; it answers nothing, so a slow start never blocks the keyboard.
+fn invoke(bus: &zbus::Connection, i: &Invoke) -> Option<()> {
+    i.ask.tell(bus, &(i.shortcut.as_str(),))
 }
 
 /// Has systemd start `program` with no arguments, as a unit of its own that is forgotten once it ends.

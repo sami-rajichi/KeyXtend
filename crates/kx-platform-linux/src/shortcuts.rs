@@ -67,6 +67,8 @@ pub(crate) enum Call {
     Files,
     /// Starts the system monitor.
     Monitor,
+    /// Opens KDE's Emoji Selector by its shortcut's action, which no layout changes.
+    Emoji,
 }
 
 /// How the file manager is asked, and where the home folder's path stands.
@@ -75,6 +77,14 @@ pub(crate) enum Call {
 pub(crate) struct Files {
     pub ask: Ask,
     pub home: String,
+}
+
+/// A desktop shortcut's action, and how it is asked to run.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Invoke {
+    pub shortcut: String,
+    pub ask: Ask,
 }
 
 /// The programs that show what runs, the first installed one started, and how systemd is asked to.
@@ -145,10 +155,11 @@ struct Raw {
     shortcuts: Vec<Entry>,
     files: Files,
     monitor: Monitor,
+    emoji: Invoke,
 }
 
-/// The parsed tables: each shortcut in table order, the history chord, the file manager, the system monitor, and each
-/// key name's keysym.
+/// The parsed tables: each shortcut in table order, the history chord, the file manager, the system monitor, KDE's
+/// Emoji Selector, and each key name's keysym.
 #[derive(Debug)]
 pub(crate) struct Table {
     entries: Vec<Entry>,
@@ -156,6 +167,7 @@ pub(crate) struct Table {
     pub bus_timeout_ms: u64,
     pub files: Files,
     pub monitor: Monitor,
+    pub emoji: Invoke,
     syms: BTreeMap<KeyName, u32>,
 }
 
@@ -184,6 +196,7 @@ impl Table {
             bus_timeout_ms: raw.bus_timeout_ms,
             files: raw.files,
             monitor: raw.monitor,
+            emoji: raw.emoji,
             syms,
         })
     }

@@ -24,10 +24,12 @@ shortcuts = [
     { id = "find", steps = [["ctrl", "f"]] },
     { id = "save", steps = [["ctrl", "s"]] },
     { id = "print", steps = [["ctrl", "p"]] },
-    # IBus's emoji picker on GNOME takes either chord, by its character in the layout in use; KDE's Emoji Selector the
-    # first. French types no bare ".", and Arabic neither, which X11 then lends a keycode (`any`).
+    # IBus's emoji picker on GNOME takes either chord, by its character in the layout in use. French types no bare ".",
+    # and Arabic neither, which X11 then lends a keycode (`any`).
     { id = "emoji", any = [["win", "period"], ["win", "semicolon"]], on = ["gnome"] },
-    { id = "emoji", any = [["win", "period"]], on = ["kde", "other"] },
+    # KDE reads a chord in the first layout on X11 but in the one in use on Wayland, so its Emoji Selector is called.
+    { id = "emoji", call = "emoji", on = ["kde"] },
+    { id = "emoji", any = [["win", "period"]], on = ["other"] },
     # Both switch straight to the last app once Alt goes up.
     { id = "switch-app", steps = [["alt", "tab"]] },
     # KWin's Peek at Desktop; GNOME binds no key to it.
@@ -85,3 +87,12 @@ bus = "org.freedesktop.systemd1"
 path = "/org/freedesktop/systemd1"
 interface = "org.freedesktop.systemd1.Manager"
 method = "StartTransientUnit"
+
+# KDE's global shortcuts service runs the Emoji Selector's action by its name, as Meta+. does.
+[emoji]
+shortcut = "_launch"
+[emoji.ask]
+bus = "org.kde.kglobalaccel"
+path = "/component/org_kde_plasma_emojier_desktop"
+interface = "org.kde.kglobalaccel.Component"
+method = "invokeShortcut"

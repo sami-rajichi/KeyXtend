@@ -1,5 +1,5 @@
 //! The emoji chord, which the desktop matches by character: the key that types it plainly in the layout in use, else a
-//! borrowed keycode, else nothing at all.
+//! borrowed keycode, else nothing at all. KDE's Emoji Selector is asked over D-Bus instead, in every layout.
 
 use super::*;
 use crate::inject::Op;
@@ -52,9 +52,28 @@ fn the_chord_is_the_first_the_layout_types_plainly() {
 #[test]
 fn a_layout_without_either_borrows_a_keycode_and_types_nothing_of_its_own() {
     assert_eq!(emoji(Desk::Gnome, 2, Some(SPARE)), Ok(lent()), "Arabic");
-    assert_eq!(emoji(Desk::Kde, 1, Some(SPARE)), Ok(lent()), "KDE has one");
+    assert_eq!(
+        emoji(Desk::Other, 1, Some(SPARE)),
+        Ok(lent()),
+        "other desktops too"
+    );
     let refused = Err(ShortcutError::Refused { sent: 0, total: 4 });
     assert_eq!(emoji(Desk::Gnome, 2, None), refused, "Wayland lends none");
+}
+
+#[test]
+fn kde_asks_its_emoji_selector_whatever_the_layout_and_session() {
+    for layout in 0..3 {
+        for spare in [Some(SPARE), None] {
+            let asked = emoji(Desk::Kde, layout, spare);
+            assert_eq!(
+                asked,
+                Ok(Plan::Call(Call::Emoji)),
+                "layout {layout}, {spare:?}"
+            );
+        }
+    }
+    assert!(!table().emoji.shortcut.is_empty());
 }
 
 #[test]
