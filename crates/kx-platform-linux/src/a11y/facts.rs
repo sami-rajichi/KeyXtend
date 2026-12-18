@@ -1,7 +1,8 @@
-//! What a box is, from its role and states alone, in the facts every system's field watch orders
-//! (`kx_platform::field::kind`).
+//! What a box is, from its role and states alone: in the facts every system's field watch orders
+//! (`kx_platform::field::kind`), and as the selection chips see it (ADR-0099).
 
 use super::Table;
+use kx_module_api::ports::SelKind;
 use kx_platform::field::BoxFacts;
 
 /// What an app told about an element; `None` where it did not. Never its text.
@@ -20,10 +21,35 @@ impl Facts {
         BoxFacts {
             password: self.role.map(|r| r == roles.password),
             known: self.states.is_some(),
-            hidden: is(&roles.closed),
+            hidden: is(&roles.terminal),
             text: self.on(states.focused) && (editable || is(&roles.text)),
             read_only: !editable || self.on(states.read_only),
         }
+    }
+
+    /// The kind the chips see: closed when the app told half, for a password box, or for one line that `hides` its text;
+    /// a terminal by its role; editable by its state, focused or not; else read-only, as a page.
+    pub(crate) fn chips(self, t: &Table, hides: impl FnOnce() -> bool) -> SelKind {
+        let (roles, states) = (&t.roles, &t.states);
+        let (Some(role), Some(_)) = (self.role, self.states) else {
+            return SelKind::Closed;
+        };
+        if role == roles.password {
+            SelKind::Closed
+        } else if roles.terminal.contains(&role) {
+            SelKind::Terminal
+        } else if !self.on(states.editable) || self.on(states.read_only) {
+            SelKind::ReadOnly
+        } else if self.one_line(t) && hides() {
+            SelKind::Closed
+        } else {
+            SelKind::Editable
+        }
+    }
+
+    /// True when the app told that the element holds the focus.
+    pub(crate) fn focused(self, t: &Table) -> bool {
+        self.on(t.states.focused)
     }
 
     /// True unless the app told of many lines, which no box hides.

@@ -7,7 +7,7 @@ mod input;
 pub use input::{Board, Input, Pick, StripConfig};
 
 use kx_module_api::Mono;
-use kx_module_api::ports::{ChipsView, Legend, SelChip, SelKind, SelSpot, StripSpot};
+use kx_module_api::ports::{ChipsView, Legend, Rect, SelChip, SelKind, SelSpot, StripSpot};
 
 use crate::chips::{At, chips};
 
@@ -187,6 +187,7 @@ impl Strip {
                     first: at,
                     last: at,
                     screen: spot.screen,
+                    board: false,
                 },
                 until,
             });
@@ -266,14 +267,24 @@ impl Strip {
     }
 }
 
-/// Where the strip of `spot`'s selection goes; `None` with no text or no line box. One box told serves as both.
+/// Where the strip of `spot`'s selection goes; `None` with no text, or no line box from an app that did not hide its
+/// place. One box told serves as both; an app that hides its place gets the strip by the keyboard.
 fn lines(spot: SelSpot) -> Option<StripSpot> {
+    if spot.selected && spot.unplaced {
+        return Some(StripSpot {
+            first: Rect::default(),
+            last: Rect::default(),
+            screen: spot.screen,
+            board: true,
+        });
+    }
     let first = spot.first.or(spot.last)?;
     let last = spot.last.or(spot.first)?;
     let line = StripSpot {
         first,
         last,
         screen: spot.screen,
+        board: false,
     };
     spot.selected.then_some(line)
 }

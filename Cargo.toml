@@ -167,6 +167,9 @@ spawn_extensions = ["rs", "h", "hpp", "cpp", "cc", "cxx"]
 banned_spawns = ["std::process::Command", "QProcess"]
 # Build scripts, as paths inside their package; like tests and the test tools, they may start processes.
 build_scripts = ["build.rs", "qtbuild.rs"]
+# Product files, from the workspace root, that may each start one system program, for the reason given: the Linux
+# mouse hook's one-time setup runs the system's own password window, which the worker's spawner forbids (ADR-0100).
+spawn_allowed = ["crates/kx-platform-linux/src/pointer/rule.rs"]
 # The worker's jobs kept apart (ADR-0042 decision 3, ADR-0047 decision 1, ADR-0056, tidy F5): no file of a module, its
 # `.rs` file or its folder, names these crates, so the `voice`, `record` and `pick` jobs never reach the network, the
 # `voice` job never records the screen, the `record` job never runs the engine, the `pick` job never hears the

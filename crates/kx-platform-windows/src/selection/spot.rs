@@ -37,6 +37,7 @@ pub(crate) fn assemble<S: Span>(
         last: None,
         caret: None,
         screen: Screen::default(),
+        unplaced: false,
     };
     let Some((held, range)) = range.filter(|_| kind != SelKind::Closed) else {
         return spot;

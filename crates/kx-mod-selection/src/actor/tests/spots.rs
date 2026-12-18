@@ -37,6 +37,7 @@ pub(super) fn sel(kind: SelKind, y: i32) -> SelSpot {
         last: Some(line(y)),
         caret: None,
         screen: screen(),
+        unplaced: false,
     }
 }
 

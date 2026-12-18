@@ -1,0 +1,116 @@
+# The mouse hook through the kernel's input (P15, ADR-0100): each mouse is grabbed and spoken through a copy of it, on
+# X11 and Wayland alike. Numbers are the kernel's own, from `linux/input-event-codes.h` and `linux/uinput.h`.
+
+# The keys the engine may press on the copy, Esc and the modifiers, by evdev code: KEY_ESC, KEY_LEFTCTRL,
+# KEY_LEFTSHIFT, KEY_RIGHTSHIFT, KEY_LEFTALT, KEY_RIGHTCTRL, KEY_RIGHTALT, KEY_LEFTMETA, KEY_RIGHTMETA.
+keys = [1, 29, 42, 54, 56, 97, 100, 125, 126]
+
+# A touchpad says so by its finger tool (BTN_TOOL_FINGER); its taps are the desktop's own, so it is never grabbed.
+touchpad = 0x145
+
+# Event types.
+[types]
+syn = 0 # EV_SYN
+key = 1 # EV_KEY
+rel = 2 # EV_REL
+abs = 3 # EV_ABS
+msc = 4 # EV_MSC
+
+# A frame ends at a report; a dropped one means the kernel lost events, so that frame goes whole.
+[syn]
+report = 0 # SYN_REPORT
+dropped = 3 # SYN_DROPPED
+
+# The two axes, the same numbers for moves (REL_X, REL_Y) and places (ABS_X, ABS_Y).
+[axes]
+x = 0
+y = 1
+
+[buttons]
+left = 0x110 # BTN_LEFT
+right = 0x111 # BTN_RIGHT
+middle = 0x112 # BTN_MIDDLE
+
+# Where devices are, and what our copy adds to a device's name so the hook never grabs its own.
+[devices]
+folder = "/dev/input"
+prefix = "event"
+uinput = "/dev/uinput"
+mark = " (KeyXtend)"
+# The most devices grabbed at once, and the most events read from one at a time.
+most = 16
+batch = 64
+# How many bytes the wake and the folder's watch are read with: room for many named events.
+drain = 4096
+
+# What the system lists of each device for everyone, read before opening it: its name and its key, move and place
+# abilities, in that order. A device that may not be opened counts only when this calls it a mouse.
+[devices.sys]
+folder = "/sys/class/input"
+name = "device/name"
+caps = "device/capabilities"
+kinds = ["key", "rel", "abs"]
+
+# The input devices' calls (`EVIOC*` in `linux/input.h`), all in group 'E'; `bits` and `abs` add the type or axis.
+[evioc]
+group = 0x45
+id = 0x02
+name = 0x06
+props = 0x09
+bits = 0x20
+abs = 0x40
+grab = 0x90
+key = 0x18
+# How many bytes a name or a bit set is read into: enough for every key code.
+room = 96
+
+# The copy's calls (`UI_*` in `linux/uinput.h`), all in group 'U'.
+[uinput]
+group = 0x55
+create = 1
+destroy = 2
+setup = 3
+abs = 4
+evbit = 100
+keybit = 101
+relbit = 102
+absbit = 103
+mscbit = 104
+propbit = 110
+# The longest name a copy may have, its last byte the end.
+name = 80
+
+# The hook's thread and its guard, and how long a run's stop waits for the thread to let go.
+[hook]
+thread = "kx-mouse-hook"
+guard = "kx-mouse-guard"
+# How often the guard looks, and how long one batch may take before every mouse goes back to the system.
+watch_ms = 250
+stuck_ms = 2000
+stop_ms = 1000
+# What follows a press the hook makes waits this long: GTK on GNOME's Wayland took a press that a move followed within
+# 50 ms for one made where the move went, and 60 ms was enough on the test PC.
+press_gap_ms = 80
+# The screens and their DPI, which a press tells the engine, are read again after a batch once this old, never at it.
+screens_ms = 2000
+
+# The one-time setup (ADR-0100): the system's own password window runs `script` as the administrator, with the rule's
+# lines as $1 and its file as $2. The rule lets the signed-in user open mice, never keyboards or touchpads, and make
+# copies, as Steam's own rule does for game pads.
+[setup]
+prompt = "/usr/bin/pkexec"
+shell = "/bin/sh"
+run = "-c"
+thread = "kx-mouse-setup"
+rule = "/etc/udev/rules.d/70-keyxtend-input.rules"
+script = 'printf "%s\n" "$1" > "$2" && /usr/bin/udevadm control --reload && /usr/bin/udevadm trigger --action=change --subsystem-match=input --subsystem-match=misc && /usr/bin/udevadm settle'
+lines = [
+    "# KeyXtend's mouse assist: the signed-in user may open mice and make the copies it speaks through.",
+    'KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"',
+    'SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", ENV{ID_INPUT_KEYBOARD}!="1", ENV{ID_INPUT_TOUCHPAD}!="1", TAG+="uaccess"',
+]
+
+# The codes a start that grabbed no mouse is refused with: the system said no (EACCES), or none is there (ENODEV).
+[refused]
+denied = 13
+none = 19

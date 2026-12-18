@@ -15,9 +15,9 @@ mod facts;
 mod tree;
 
 #[cfg(target_os = "linux")]
-pub(crate) use ears::{Ears, Heard};
+pub(crate) use ears::{Ears, Heard, Wants};
 #[cfg(target_os = "linux")]
-pub(crate) use tree::{Node, Tree};
+pub(crate) use tree::{Fault, Mine, Node, Tree};
 
 use crate::bus::Ask;
 use serde::Deserialize;
@@ -42,8 +42,10 @@ pub(crate) struct Table {
     left: Event,
     turned: Event,
     caret: Event,
+    selected: Event,
     element: Element,
     text: Text,
+    coords: Coords,
     roles: Roles,
     states: States,
     hidden: Hidden,
@@ -53,6 +55,23 @@ impl Table {
     /// How long joining the bus may take.
     pub(crate) fn join(&self) -> Duration {
         Duration::from_millis(self.join_ms)
+    }
+}
+
+/// Where a box is counted from: the screen, or the app's window, which is all an app knows on Wayland.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Origin {
+    Screen,
+    Window,
+}
+
+impl Coords {
+    /// The number AT-SPI takes for `origin`.
+    fn of(&self, origin: Origin) -> u32 {
+        match origin {
+            Origin::Screen => self.screen,
+            Origin::Window => self.window,
+        }
     }
 }
 
@@ -92,6 +111,16 @@ struct Text {
     read: String,
     selections: String,
     selection: String,
+    range: String,
+    char: String,
+}
+
+/// Where boxes are counted from.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Coords {
+    screen: u32,
+    window: u32,
 }
 
 /// The roles that tell a box's kind.
@@ -100,7 +129,7 @@ struct Text {
 struct Roles {
     password: u32,
     text: Vec<u32>,
-    closed: Vec<u32>,
+    terminal: Vec<u32>,
 }
 
 /// The states that tell it, as bits.

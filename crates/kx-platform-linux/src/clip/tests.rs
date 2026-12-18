@@ -1,5 +1,7 @@
 //! The clipboard's pure rules: the shipped table, what a copy is read from, what ours offers and transfers in pieces.
 
+#[cfg(target_os = "linux")]
+mod live;
 mod mimes;
 mod offer;
 mod send;

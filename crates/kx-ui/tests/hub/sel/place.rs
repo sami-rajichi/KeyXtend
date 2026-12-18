@@ -149,6 +149,7 @@ fn a_carets_zero_wide_box_shows_and_places_at_the_left_edge_too() {
                 first: caret,
                 last: caret,
                 screen: super::screen(BASE_DPI),
+                board: false,
             },
             acted: None,
             legend: Legend::Both,
@@ -252,7 +253,7 @@ proptest! {
     ) {
         let rig = Rig::new();
         let (bus, _sent, _subs) = heard(&rig);
-        bus.publish(&strip(1, StripSpot { first, last, screen }, None, Legend::Both)).unwrap();
+        bus.publish(&strip(1, StripSpot { first, last, screen, board: false }, None, Legend::Both)).unwrap();
         if let Some(at) = rig.hub.sel_at(1, w, h, size, &clear) {
             let a = screen.rect;
             let (right, bottom) = (i64::from(a.x) + i64::from(a.w), i64::from(a.y) + i64::from(a.h));

@@ -140,5 +140,16 @@ impl Limits {
     }
 }
 
+/// Whether the clipboard holds a copy now, asking the compositor where `wayland` and it offers data control, else the X
+/// server; never another app.
+#[cfg(target_os = "linux")]
+pub(crate) fn holds(wayland: bool) -> bool {
+    if wayland && offered() {
+        wl::held()
+    } else {
+        link::owned()
+    }
+}
+
 #[cfg(test)]
 mod tests;

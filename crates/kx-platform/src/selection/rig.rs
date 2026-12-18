@@ -216,6 +216,7 @@ pub(super) fn spot(kind: SelKind, box_id: u64, selected: bool) -> SelSpot {
         last: selected.then_some(line),
         caret: Some(line),
         screen: Screen::default(),
+        unplaced: false,
     }
 }
 

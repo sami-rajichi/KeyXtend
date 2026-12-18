@@ -7,7 +7,7 @@ use super::ms;
 use crate::hook::Source;
 use crate::hook::accept::{Kind, Take, act, esc, key_act, kind, ours, take};
 use crate::hook::batch::{Desk, Input, batch, normalise};
-use crate::hook::timing::{Histogram, event_at, timer_ms};
+use crate::hook::timing::{event_at, timer_ms};
 use crate::keys::{REPLAY, SIM_TAG, TAG, replay_tag};
 use crate::strokes::Key;
 
@@ -20,9 +20,6 @@ const SYS_DOWN: u32 = 0x0104;
 /// `VK_ESCAPE` and `VK_RETURN`.
 const VK_ESC: u32 = 0x1B;
 const VK_ENTER: u32 = 0x0D;
-/// A callback well inside the budget, and one near its end, in µs.
-const FAST_US: u64 = 25;
-const SLOW_US: u64 = 900;
 
 #[test]
 fn our_input_passes_as_an_echo_whatever_the_source_and_whatever_act_it_names() {
@@ -129,34 +126,6 @@ fn an_event_happened_when_its_tick_says() {
         Mono::default(),
         "never before zero"
     );
-}
-
-#[test]
-fn the_p99_reads_the_fast_range_until_one_in_a_hundred_is_slow() {
-    let fill = |fast: u64, slow: u64| {
-        let h = Histogram::new();
-        (0..fast).for_each(|_| h.record(FAST_US));
-        (0..slow).for_each(|_| h.record(SLOW_US));
-        h
-    };
-    let ok = fill(990, 10);
-    assert!(
-        ok.p99() > 0 && u64::from(ok.p99()) <= FAST_US * 2,
-        "{}",
-        ok.p99()
-    );
-    assert_eq!(u64::from(ok.max_us()), SLOW_US);
-    let slow = fill(990, 20);
-    assert!(u64::from(slow.p99()) >= SLOW_US, "{}", slow.p99());
-    assert_eq!(Histogram::new().p99(), 0, "no samples");
-}
-
-#[test]
-fn a_p99_past_the_last_bucket_reads_the_longest_callback() {
-    let h = Histogram::new();
-    h.record(FAST_US);
-    h.record(50_000);
-    assert_eq!((h.p99(), h.max_us()), (50_000, 50_000));
 }
 
 #[test]

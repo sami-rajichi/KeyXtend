@@ -193,3 +193,21 @@ fn a_refused_hook_logs_one_warning_with_its_error() {
     let error = HookError::Refused(CODE).to_string();
     assert!(warned[0].1.values().any(|v| *v == error), "{warned:?}");
 }
+
+#[test]
+fn a_hook_that_needs_the_system_setup_asks_for_it_only_for_a_mouse_key() {
+    let mut rig = Rig::new();
+    rig.begin();
+    rig.take();
+    rig.hook.fail_next(HookError::Setup);
+    rig.send(Msg::Latches(vec![SHIFT]));
+    assert_eq!(rig.hook.setups(), 0, "a latch never asks for a password");
+    assert!(rig.take().is_empty());
+    rig.send(Msg::Latches(Vec::new()));
+    rig.hook.fail_next(HookError::Setup);
+    rig.toggle(Toggle::RightClick);
+    assert_eq!(rig.hook.setups(), 1);
+    assert_eq!(rig.take(), [told(keys::MOUSE_HOOK_SETUP)]);
+    rig.toggle(Toggle::RightClick);
+    assert!(rig.hook.running(), "once set up, the key works");
+}

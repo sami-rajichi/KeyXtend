@@ -208,6 +208,9 @@ pub enum HookError {
     /// The hook thread could not start or did not answer.
     #[error("the pointer hook thread did not start or answer")]
     Thread,
+    /// The system needs a one-time setup, with its own password, before the hook may start (ADR-0100).
+    #[error("the pointer hook needs a one-time system setup")]
+    Setup,
 }
 
 /// A running hook. Dropping it is the only way to stop, and the drop returns once the host has called `release` (never
@@ -225,12 +228,17 @@ pub trait PointerHook: Send + Sync {
     /// Installs the hooks and runs `engine` on the hook thread, as `config` says.
     ///
     /// # Errors
-    /// `Busy` when a hook already runs, `Refused` when the OS refuses it, `Thread` when its thread fails.
+    /// `Busy` when a hook already runs, `Refused` when the OS refuses it, `Thread` when its thread fails, `Setup` when
+    /// the system must first be set up.
     fn start(
         &self,
         engine: Box<dyn PointerEngine>,
         config: HookConfig,
     ) -> Result<Box<dyn HookRun>, HookError>;
+
+    /// Asks the user, once, for the system setup a `Setup` refusal named, through the system's own password prompt;
+    /// it returns at once. A system that needs none does nothing.
+    fn setup(&self) {}
 }
 
 /// The pointer hook service; it needs `PointerHook`.

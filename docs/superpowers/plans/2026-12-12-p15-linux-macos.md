@@ -75,6 +75,14 @@
     - Test first: mime names numbered as the shared format rules want; a pipe read stops at the cap, at the sender's end and at its wait; a copy's note is ours, marked or read, as on X11.
     - Implement: a watch and a writer over `ext-data-control-v1`, each on its own connection and thread, picked when the compositor offers it; GNOME keeps X11's route.
     - Verify: unit tests in WSL; in the KDE test PC a copy from a Wayland app reaches the history, and an insert pastes into it.
+14b. **Selection chips on Linux (ADR-0099, owner 2026-12-18).** Files: `selection.rs` and its parts in `kx-platform-linux`, `a11y.toml` and the a11y parts, `SelSpot` and `StripSpot` in `kx-module-api`, the strip in `kx-mod-selection`, `hub/sel` in `kx-ui`, `ships.toml`.
+    - Test first: kinds from roles and states; first and last lines from three boxes; a Wayland box trusted only when it differs from its window box; a stand-in app's selection read up to its cap, its password box never read; an unplaced selection draws a strip by the keyboard, on Linux alone.
+    - Implement: the watch over AT-SPI with the shared run; the `unplaced` flag through the module to the hub, which places that strip by the first box QML lists (the keyboard, else the bubble).
+    - Verify: unit and bus tests in WSL; in the test PCs Copy, Cut, Paste and Translate act in GNOME Text Editor, KWrite and Firefox, beside the text on X11 and by the keyboard on Wayland.
+14c. **The mouse module on Linux (ADR-0100, owner 2026-12-18).** Files: `pointer.rs` and its parts in `kx-platform-linux`, `pointer.toml`, the app's Linux `Os`, `ships.toml`, the mouse key's setup note.
+    - Test first: a frame of kernel events read into the hook's events; positions summed from moves, or scaled from a tablet's axes; acts written as kernel events; our own copy of a device never read; a missing rule told as a setup step; an engine that panics lets go once and then lets everything pass.
+    - Implement: the hook grabs each mouse through the kernel and speaks through a copy of it made with `uinput`, on X11 and Wayland alike; a one-time system rule, set up with the system's own password prompt, lets the signed-in user do so. A guard gives every mouse back when the hook stalls.
+    - Verify: unit tests in WSL; in the test PCs hold-to-right-click and Grab act in GNOME and KDE, on Wayland and X11.
 15. **Budgets:** `g8 linux` in each virtual PC; readings recorded in the test report.
 16. **macOS job:** build and test on `macos-26`; pushed only with the owner's yes.
 17. **macOS fit report:** each feature's macOS way, permission, limits and verdict, voice models included.
@@ -101,6 +109,8 @@
 15. KDE on Wayland: a copy too large, one marked by a password manager, one of ours, and a clear, each told as on X11.
 16. An app that never sends what it offered, or never reads what we offer: each side gives up after `reply_ms`.
 17. The compositor goes away: the watch ends with a log line; the next write connects again.
+18. Chips: a password box, marks in a box of one line, a terminal, an app that tells half, a box with no height, a Wayland box equal to its window box, a selection heard in another app after a focus, a KDE app that sends no selection event but moves its caret, a box that holds the focus again after GNOME's shell took it, an Arabic selection on many lines, no keyboard or bubble shown.
+19. Mouse: a device plugged in or out while the hook runs, our own copy seen as a new device, a tablet's axes, a missing rule or `uinput`, the hook stopped while a button is carried, a hook that stalls, a move right after a press the hook makes, a stop inside that gap, a press inside it, two presses at once, a touchpad-only PC, events the kernel dropped.
 
 ## Security
 - Capabilities stay as on Windows; the injector serves `InjectInput` only.

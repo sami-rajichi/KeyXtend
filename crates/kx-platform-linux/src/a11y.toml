@@ -48,6 +48,12 @@ ask = "object:text-caret-moved"
 interface = "org.a11y.atspi.Event.Object"
 member = "TextCaretMoved"
 
+# A selection that changed, which the selection chips hear (ADR-0099); the field watch never asks it.
+[selected]
+ask = "object:text-selection-changed"
+interface = "org.a11y.atspi.Event.Object"
+member = "TextSelectionChanged"
+
 # What an element is, by `AtspiRole` and `AtspiStateType` in atspi-constants.h.
 [element]
 interface = "org.a11y.atspi.Accessible"
@@ -61,6 +67,14 @@ caret = "CaretOffset"
 read = "GetText"
 selections = "GetNSelections"
 selection = "GetSelection"
+# The boxes of a range and of one character, each with the coordinates asked for.
+range = "GetRangeExtents"
+char = "GetCharacterExtents"
+
+# Where boxes are counted from, by `AtspiCoordType`: on Wayland an app knows its window alone.
+[coords]
+screen = 0 # ATSPI_COORD_TYPE_SCREEN
+window = 1 # ATSPI_COORD_TYPE_WINDOW
 
 [roles]
 password = 40 # ATSPI_ROLE_PASSWORD_TEXT
@@ -69,8 +83,8 @@ text = [
     61, # ATSPI_ROLE_TEXT
     79, # ATSPI_ROLE_ENTRY
 ]
-# Boxes never read: a terminal's password prompt looks like any other text.
-closed = [
+# Terminals: the field watch never reads them, as a password prompt looks like any other text; the chips offer no Cut.
+terminal = [
     60, # ATSPI_ROLE_TERMINAL
 ]
 

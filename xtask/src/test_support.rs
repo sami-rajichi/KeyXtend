@@ -104,6 +104,7 @@ pub(crate) fn tidy_config() -> TidyConfig {
         spawn_extensions: strings(&["rs", "h"]),
         banned_spawns: strings(&["std::process::Command", "QProcess"]),
         build_scripts: strings(&["build.rs", "qtbuild.rs"]),
+        spawn_allowed: Vec::new(),
         apart: Vec::new(),
         text_dir: "i18n".to_string(),
         text_ext: "ftl".to_string(),

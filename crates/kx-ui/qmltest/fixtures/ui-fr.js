@@ -185,6 +185,7 @@ var texts = {
   "notice.lang-not-switched": "L’application au premier plan n’a pas pu changer de langue.",
   "notice.module-failed": "La partie « {$module} » s’est arrêtée après une erreur. Tout le reste fonctionne toujours.",
   "notice.mouse-hook-failed": "L’aide à la souris n’a pas pu démarrer, car le système a refusé qu’elle surveille la souris. Appuyez de nouveau sur la touche.",
+  "notice.mouse-hook-setup": "L’aide à la souris demande un réglage unique du système. Saisissez le mot de passe de session de cet ordinateur dans la fenêtre qui s’est ouverte, puis appuyez de nouveau sur la touche.",
   "notice.mouse-reset": "L’aide à la souris a rencontré une erreur ; ses modes ont donc été désactivés. Appuyez sur une touche de mode pour la relancer.",
   "notice.mouse-stopped": "L’aide à la souris s’est arrêtée après une erreur. Redémarrez KeyXtend pour l’utiliser de nouveau.",
   "notice.power-failed": "La fenêtre Marche/Arrêt du système n’a pas pu s’ouvrir.",

@@ -185,6 +185,7 @@ var texts = {
   "notice.lang-not-switched": "The app in front could not switch the language.",
   "notice.module-failed": "{$module} stopped after an error. Everything else still works.",
   "notice.mouse-hook-failed": "Mouse assist could not start, as the system refused its mouse watcher. Try the key again.",
+  "notice.mouse-hook-setup": "Mouse assist needs a one-time system setup. Enter the password you sign in to this computer with, in the window that opened, then tap the key again.",
   "notice.mouse-reset": "Mouse assist hit an error, so its modes turned off. Tap a mode key to start it again.",
   "notice.mouse-stopped": "Mouse assist stopped after an error. Restart KeyXtend to use it again.",
   "notice.power-failed": "The system's power dialog could not open.",

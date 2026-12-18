@@ -2,9 +2,12 @@
 //! the caret and whose it is. Each call waits the connection's bound at most, and nothing here logs what it reads.
 
 use super::facts::Facts;
-use super::{TABLE, Table};
-use kx_module_api::ports::FieldError;
+use super::{Origin, TABLE, Table};
+use crate::x11::lock;
+use kx_module_api::ports::{FieldError, Rect, SelError};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::ErrorKind;
+use std::sync::Mutex;
 use std::time::Duration;
 use zbus::connection::Builder;
 use zbus::{Connection, DynamicType, Error, OwnedVariant, Type};
@@ -26,6 +29,15 @@ pub(crate) struct Node {
     pub path: String,
 }
 
+impl Node {
+    /// A hash of it, which names it while it lives.
+    pub(crate) fn id(&self) -> u64 {
+        let mut hash = DefaultHasher::new();
+        self.hash(&mut hash);
+        hash.finish()
+    }
+}
+
 /// Why an app did not answer.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Fault {
@@ -45,6 +57,15 @@ impl From<Error> for Fault {
 }
 
 impl From<Fault> for FieldError {
+    fn from(f: Fault) -> Self {
+        match f {
+            Fault::Late => Self::TimedOut,
+            Fault::Refused => Self::Refused,
+        }
+    }
+}
+
+impl From<Fault> for SelError {
     fn from(f: Fault) -> Self {
         match f {
             Fault::Late => Self::TimedOut,
@@ -131,6 +152,26 @@ impl Tree {
         Ok((a != b).then_some((a.min(b), a.max(b))))
     }
 
+    /// The box of `node`'s characters from `from` to `to`, counted from `origin`.
+    pub(crate) fn span(
+        &self,
+        node: &Node,
+        from: i32,
+        to: i32,
+        origin: Origin,
+    ) -> Result<Rect, Fault> {
+        let (text, at) = (&self.t.text, self.t.coords.of(origin));
+        let (x, y, w, h) = self.ask(node, &text.interface, &text.range, &(from, to, at))?;
+        Ok(Rect { x, y, w, h })
+    }
+
+    /// The box of `node`'s character at `at`, counted from `origin`.
+    pub(crate) fn char(&self, node: &Node, at: i32, origin: Origin) -> Result<Rect, Fault> {
+        let (text, from) = (&self.t.text, self.t.coords.of(origin));
+        let (x, y, w, h) = self.ask(node, &text.interface, &text.char, &(at, from))?;
+        Ok(Rect { x, y, w, h })
+    }
+
     /// True when the app named `app` is process `me`.
     pub(crate) fn is(&self, app: &str, me: u32) -> bool {
         let ((bus, path), asked) = (BUS, (app,));
@@ -169,4 +210,31 @@ async fn joined(t: &Table, wait: Duration) -> zbus::Result<Connection> {
         .method_timeout(wait)
         .build()
         .await
+}
+
+/// Says whether an element is ours, process `me`, keeping the last app asked, as its name never changes hands.
+pub(crate) struct Mine {
+    me: u32,
+    whose: Mutex<Option<(String, bool)>>,
+}
+
+impl Mine {
+    /// Ours: process `me`.
+    pub(crate) fn new(me: u32) -> Self {
+        Self {
+            me,
+            whose: Mutex::default(),
+        }
+    }
+
+    /// True when `node` shows in our own process, asked over `tree`.
+    pub(crate) fn ours(&self, tree: &Tree, node: &Node) -> bool {
+        let mut whose = lock(&self.whose);
+        if let Some((_, ours)) = whose.as_ref().filter(|(app, _)| *app == node.app) {
+            return *ours;
+        }
+        let ours = tree.is(&node.app, self.me);
+        *whose = Some((node.app.clone(), ours));
+        ours
+    }
 }

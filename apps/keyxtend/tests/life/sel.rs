@@ -47,6 +47,7 @@ fn selected() -> SelSpot {
             dpi: BASE_DPI,
             primary: true,
         },
+        unplaced: false,
     }
 }
 

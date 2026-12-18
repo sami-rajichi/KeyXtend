@@ -72,6 +72,7 @@ fn selected() -> SelSpot {
         last: Some(LINE),
         caret: Some(CARET),
         screen: SCREEN,
+        unplaced: false,
     }
 }
 
@@ -117,6 +118,7 @@ fn it_starts_on_no_box_which_is_closed_and_holds_nothing() {
         last: None,
         caret: None,
         screen: Screen::default(),
+        unplaced: false,
     };
     assert_eq!(run.look(), Ok(none));
     assert!(!run.still(0), "no selection");

@@ -71,6 +71,10 @@ pub(crate) struct TidyConfig {
     pub banned_spawns: Vec<String>,
     /// Build scripts, as paths inside their package, which may start processes.
     pub build_scripts: Vec<String>,
+    /// Product files, as paths from the workspace root, that may each start one system program themselves, as the
+    /// manifest gives each one's reason (tidy F4).
+    #[serde(default)]
+    pub spawn_allowed: Vec<String>,
     /// Modules whose files must not name some crates (tidy F5), as the worker's two jobs stay apart.
     pub apart: Vec<Apart>,
     /// The folder name that holds user texts, wherever it sits (tidy F6).
@@ -133,7 +137,7 @@ impl TidyConfig {
         Ok(())
     }
 
-    /// Rejects an empty required list, a blank entry in any list or host word, and a build script outside its package.
+    /// Rejects an empty required list, a blank entry in any list or host word, and a path outside its place.
     fn check_lists(&self) -> Result<(), ConfigError> {
         // An empty list, or a blank entry, would make its check pass while reading nothing.
         let required = [
@@ -154,14 +158,13 @@ impl TidyConfig {
             ("root_kinds", &self.root_kinds),
             ("test_only", &self.test_only),
             ("build_scripts", &self.build_scripts),
+            ("spawn_allowed", &self.spawn_allowed),
         ];
         let blank = |l: &Vec<String>| l.iter().any(|v| v.trim().is_empty());
         if let Some((name, _)) = required.iter().chain(&others).find(|(_, l)| blank(l)) {
             return Err(ConfigError::BlankEntry(name));
         }
-        if !self.build_scripts.iter().all(|s| is_relative_plain(s)) {
-            return Err(ConfigError::NotRelative("build_scripts"));
-        }
+        self.check_paths()?;
         self.apart.iter().try_for_each(Apart::validate)?;
         if self.host_words.is_empty() {
             return Err(ConfigError::EmptyList("host_words"));
@@ -171,6 +174,19 @@ impl TidyConfig {
             return Err(ConfigError::BlankEntry("host_words"));
         }
         Ok(())
+    }
+
+    /// Rejects a build script outside its package and a file allowed to spawn outside the workspace.
+    fn check_paths(&self) -> Result<(), ConfigError> {
+        let paths = [
+            ("build_scripts", &self.build_scripts),
+            ("spawn_allowed", &self.spawn_allowed),
+        ];
+        let outside = |l: &&Vec<String>| !l.iter().all(|s| is_relative_plain(s));
+        match paths.iter().find(|(_, l)| outside(l)) {
+            Some((name, _)) => Err(ConfigError::NotRelative(name)),
+            None => Ok(()),
+        }
     }
 
     /// Rejects a blank crate name, a crate with no feature, or a blank feature in a feature map, which would ban

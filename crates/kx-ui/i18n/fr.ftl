@@ -318,6 +318,7 @@ notice =
     .keys-not-sent = Certaines touches ne sont pas parvenues à l’application au premier plan. Vérifiez le texte saisi.
     .lang-not-switched = L’application au premier plan n’a pas pu changer de langue.
     .mouse-hook-failed = L’aide à la souris n’a pas pu démarrer, car le système a refusé qu’elle surveille la souris. Appuyez de nouveau sur la touche.
+    .mouse-hook-setup = L’aide à la souris demande un réglage unique du système. Saisissez le mot de passe de session de cet ordinateur dans la fenêtre qui s’est ouverte, puis appuyez de nouveau sur la touche.
     .mouse-reset = L’aide à la souris a rencontré une erreur ; ses modes ont donc été désactivés. Appuyez sur une touche de mode pour la relancer.
     .mouse-stopped = L’aide à la souris s’est arrêtée après une erreur. Redémarrez { -app } pour l’utiliser de nouveau.
     .scroll-point = Pointez sur ce que vous voulez faire défiler, puis appuyez sur une flèche.

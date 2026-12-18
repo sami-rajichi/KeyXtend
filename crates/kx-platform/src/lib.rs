@@ -1,7 +1,8 @@
 //! The platform ports: what an OS adapter hands the kernel and the UI, the rule that picks the data folder, and the
 //! OS-neutral halves of the word packs, the field and selection watches, the worker host, the hidden-run probe, the
-//! clipboard's rules, the backup box's places and the scroll aim's screen maths. The UI ports live in `ui`, the
-//! adapters for ports a system cannot fill yet in `absent`, and each adapter's module list in `ships`.
+//! clipboard's rules, the backup box's places, the scroll aim's screen maths and the pointer hooks' timing histogram.
+//! The UI ports live in `ui`, the adapters for ports a system cannot fill yet in `absent`, and each adapter's module
+//! list in `ships`.
 
 #![forbid(unsafe_code)]
 
@@ -14,6 +15,7 @@ mod dirs;
 mod ear;
 pub mod field;
 pub mod folder;
+mod histogram;
 mod home;
 pub mod mirror;
 pub mod models;
@@ -35,6 +37,7 @@ pub use dirs::{
     APP_DIR_NAME, AppDirs, CLIP_DIR, DataDir, GUARD_DIR, PORTABLE_DIR, SEALED_DIR, SNIP_DIR,
     UNSAVED_DIR, VAULT_DIR, VOICE_DIR, pick_data_dir, snip_dirs, unsaved_dir,
 };
+pub use histogram::Histogram;
 pub use home::{DirsError, HomeTable};
 pub use plain::PlainPlatform;
 

@@ -1,7 +1,7 @@
 //! Where the strip goes, from boxes other apps told (P10 design "Where it sits"): the selection's screen must be known
 //! and its boxes upright, and the strip QML measured must fit that screen's work area. The maths saturates.
 
-use kx_module_api::ports::{Point, Rect, Strip, StripSpot, anchor};
+use kx_module_api::ports::{Point, Rect, Strip, StripSpot, anchor, overlaps};
 
 /// The least side a box counts as, so a caret's zero-wide box still touches its screen.
 const LEAST_PX: i32 = 1;
@@ -21,6 +21,31 @@ pub(super) fn at(spot: &StripSpot, w: i32, h: i32, gap: i32, clear: &[Rect]) -> 
     let area = spot.screen.rect;
     let fits = (LEAST_PX..=area.w).contains(&w) && (LEAST_PX..=area.h).contains(&h);
     fits.then(|| anchor(spot.first, spot.last, Strip { w, h, gap }, area, clear))
+}
+
+/// `spot` by the keyboard, raised over each of our boxes in `clear` that a `w` by `h` strip above it would cover, such
+/// as a notice, so the strip sits above them all, still centred on the keyboard.
+pub(super) fn over(mut spot: StripSpot, w: i32, h: i32, gap: i32, clear: &[Rect]) -> StripSpot {
+    for _ in clear {
+        let near = spot.first;
+        let placed = Rect {
+            x: i32::midpoint(near.x, near.x.saturating_add(near.w)).saturating_sub(w / 2),
+            y: near.y.saturating_sub(gap).saturating_sub(h),
+            w,
+            h,
+        };
+        let Some(c) = clear.iter().find(|&&c| overlaps(placed, c)) else {
+            break;
+        };
+        let bottom = near.y.saturating_add(near.h);
+        spot.first = Rect {
+            y: c.y.min(near.y),
+            h: bottom.saturating_sub(c.y.min(near.y)),
+            ..near
+        };
+    }
+    spot.last = spot.first;
+    spot
 }
 
 /// True when `r`, at least `LEAST_PX` each way, shares a pixel with `area`; widened, so no edge overflows.

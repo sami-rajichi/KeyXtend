@@ -1,3 +1,3 @@
 # The modules KeyXtend offers on Linux (P15, ADR-0076): a module joins only after its hands-on check here, and only
 # once every port it needs is real, not absent. The core comes first.
-modules = ["layouts", "keyboard", "scroll", "power", "predict", "clipboard", "vault", "snip"]
+modules = ["layouts", "keyboard", "mouse", "scroll", "power", "predict", "clipboard", "vault", "selection", "snip"]

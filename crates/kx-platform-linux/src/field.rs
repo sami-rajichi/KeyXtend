@@ -4,13 +4,12 @@
 
 mod read;
 
-use crate::a11y::{Ears, Heard, Node, Tree};
+use crate::a11y::{Ears, Heard, Mine, Node, Tree, Wants};
 use crate::x11::lock;
 use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun, FieldWatch,
 };
 use kx_platform::field::{Job, Probe, Reader, Shared, Tell, kind, serve, spawn};
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::process;
 use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
@@ -38,9 +37,7 @@ type Last = Arc<Mutex<Option<Node>>>;
 /// Says whose an element is, ours being process `me`, and what box, over the connection `tree`.
 struct Boxes {
     tree: Tree,
-    me: u32,
-    /// The app asked last whether it is ours, and the answer, as its name never changes hands.
-    whose: Mutex<Option<(String, bool)>>,
+    mine: Mine,
 }
 
 impl Boxes {
@@ -48,8 +45,7 @@ impl Boxes {
     fn new(tree: Tree, me: u32) -> Self {
         Self {
             tree,
-            me,
-            whose: Mutex::default(),
+            mine: Mine::new(me),
         }
     }
 }
@@ -59,22 +55,14 @@ impl Probe for Boxes {
     type El = Option<Node>;
 
     fn ours(&self, el: &Option<Node>) -> bool {
-        let Some(node) = el else {
-            return false;
-        };
-        let mut whose = lock(&self.whose);
-        if let Some((_, ours)) = whose.as_ref().filter(|(app, _)| *app == node.app) {
-            return *ours;
-        }
-        let ours = self.tree.is(&node.app, self.me);
-        *whose = Some((node.app.clone(), ours));
-        ours
+        el.as_ref()
+            .is_some_and(|node| self.mine.ours(&self.tree, node))
     }
 
     fn change(&self, el: &Option<Node>) -> FieldChange {
         FieldChange {
             kind: self.kind(el.as_ref()),
-            box_id: el.as_ref().map_or(0, id),
+            box_id: el.as_ref().map_or(0, Node::id),
         }
     }
 }
@@ -92,13 +80,6 @@ impl Boxes {
             kind => kind,
         }
     }
-}
-
-/// A hash of `node`, which names it while it lives.
-fn id(node: &Node) -> u64 {
-    let mut hash = DefaultHasher::new();
-    node.hash(&mut hash);
-    hash.finish()
 }
 
 /// Reads the box heard last, never more than `chars` characters at once.
@@ -173,7 +154,7 @@ fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) 
             Tells::Caret => theirs.caret(&boxes, &el),
         }
     };
-    let Some(_ears) = Ears::start(EARS, wait, hear) else {
+    let Some(_ears) = Ears::start(EARS, wait, Wants::Field, hear) else {
         return shared.fail("the accessibility bus tells no focus");
     };
     let reader = Read {
@@ -203,8 +184,8 @@ fn follow(last: &Last, heard: Heard) -> Option<Tells> {
         Heard::Focus(node) => *last = Some(node),
         Heard::Turned(node) if last.as_ref() == Some(&node) => {}
         Heard::Left(app) if its(&app) => *last = None,
-        Heard::Caret(app) if its(&app) => return Some(Tells::Caret),
-        Heard::Turned(_) | Heard::Left(_) | Heard::Caret(_) => return None,
+        Heard::Caret(node) if its(&node.app) => return Some(Tells::Caret),
+        Heard::Turned(_) | Heard::Left(_) | Heard::Caret(_) | Heard::Selected(_) => return None,
     }
     Some(Tells::Box)
 }

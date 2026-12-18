@@ -31,11 +31,13 @@ mod tests {
             [
                 "layouts",
                 "keyboard",
+                "mouse",
                 "scroll",
                 "power",
                 "predict",
                 "clipboard",
                 "vault",
+                "selection",
                 "snip"
             ]
         );

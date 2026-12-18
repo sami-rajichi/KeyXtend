@@ -17,6 +17,13 @@ use std::sync::OnceLock;
 /// Whether the compositor offers data control, asked once a run.
 static OFFERED: OnceLock<bool> = OnceLock::new();
 
+/// Whether the compositor holds a copy now, asking it alone.
+pub(super) fn held() -> bool {
+    TABLE
+        .as_ref()
+        .is_some_and(|t| Link::open(t).is_ok_and(|l| l.state.now.is_some()))
+}
+
 /// Whether this session's compositor offers data control to a seat, so the clipboard can go through it.
 #[must_use]
 pub fn offered() -> bool {

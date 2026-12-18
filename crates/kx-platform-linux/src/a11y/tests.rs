@@ -1,6 +1,6 @@
 use super::facts::Facts;
 use super::*;
-use kx_module_api::ports::FieldKind;
+use kx_module_api::ports::{FieldKind, SelKind};
 use kx_platform::field::kind;
 
 /// GTK's and Firefox's own roles and states, seen on GNOME 50.
@@ -97,6 +97,85 @@ fn only_a_box_of_one_line_may_hide_its_text() {
 }
 
 #[test]
+fn an_element_holds_the_focus_only_when_its_app_tells_so() {
+    let facts = |states| Facts { role: None, states };
+    assert!(facts(Some(1 << FOCUSED | 1 << EDITABLE)).focused(table()));
+    assert!(!facts(Some(1 << EDITABLE)).focused(table()));
+    assert!(!facts(None).focused(table()), "an app that does not tell");
+}
+
+#[test]
 fn the_wait_to_join_is_set() {
     assert!(!table().join().is_zero());
+}
+
+/// The chips' kind of an element of `role` with the states `on`, that hides its text or not.
+fn chips(role: u32, on: &[u32], hides: bool) -> SelKind {
+    let facts = Facts {
+        role: Some(role),
+        states: Some(on.iter().fold(0, |all, bit| all | 1 << bit)),
+    };
+    facts.chips(table(), || hides)
+}
+
+#[test]
+fn the_chips_see_an_editable_box_whatever_its_role_and_focus() {
+    for role in [TEXT_BOX, ENTRY, SECTION] {
+        assert_eq!(chips(role, &[EDITABLE], false), SelKind::Editable, "{role}");
+        assert_eq!(chips(role, &[EDITABLE, FOCUSED], false), SelKind::Editable);
+    }
+}
+
+#[test]
+fn the_chips_see_a_page_and_a_read_only_box_as_read_only() {
+    assert_eq!(chips(PAGE, &[FOCUSED], false), SelKind::ReadOnly);
+    assert_eq!(chips(SECTION, &[], false), SelKind::ReadOnly);
+    assert_eq!(
+        chips(ENTRY, &[EDITABLE, READ_ONLY], false),
+        SelKind::ReadOnly
+    );
+}
+
+#[test]
+fn the_chips_see_a_terminal_by_its_role() {
+    assert_eq!(
+        chips(TERMINAL, &[EDITABLE, FOCUSED], false),
+        SelKind::Terminal
+    );
+    assert_eq!(chips(TERMINAL, &[], false), SelKind::Terminal);
+}
+
+#[test]
+fn a_password_box_and_one_line_of_marks_close_the_chips() {
+    assert_eq!(chips(PASSWORD, &[EDITABLE], false), SelKind::Closed);
+    assert_eq!(chips(ENTRY, &[EDITABLE], true), SelKind::Closed);
+    let lines = chips(TEXT_BOX, &[EDITABLE, LINES], true);
+    assert_eq!(
+        lines,
+        SelKind::Editable,
+        "a box of many lines hides nothing"
+    );
+}
+
+#[test]
+fn an_app_that_tells_half_closes_the_chips() {
+    let half = [
+        Facts {
+            role: Some(ENTRY),
+            states: None,
+        },
+        Facts {
+            role: None,
+            states: Some(1 << EDITABLE),
+        },
+    ];
+    for facts in half {
+        assert_eq!(facts.chips(table(), || false), SelKind::Closed);
+    }
+}
+
+#[test]
+fn boxes_are_asked_from_the_screen_or_the_window() {
+    let c = &table().coords;
+    assert_ne!(c.of(Origin::Screen), c.of(Origin::Window));
 }

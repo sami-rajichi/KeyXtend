@@ -29,6 +29,8 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `clip::{LinuxClipboard, LinuxClipboardWriter}` | `kx_module_api::ports::{Clipboard, ClipboardWriter}` | The clipboard history's watch, reads and writes over X11's `CLIPBOARD` selection on both systems (ADR-0084, `clip.toml`), on threads of their own (`kx-clip-watch`, `kx-clip-owner`). |
 | `clip::{WaylandClipboard, WaylandClipboardWriter}` | `kx_module_api::ports::{Clipboard, ClipboardWriter}` | The same through Wayland's data control (`ext-data-control-v1`), picked where the compositor offers it, as KDE does (ADR-0098). |
 | `field::LinuxFieldWatch` | `kx_module_api::ports::FieldWatch` | The focused box's kind, its caret's moves (ADR-0094) and the few words before its caret over the accessibility bus (ADR-0086, `a11y.toml`), under the run Windows shares. Never a password box, a terminal or a box of unknown kind. |
+| `selection::LinuxSelectionWatch` | `kx_module_api::ports::SelectionWatch` | The focused box's kind, selection and line boxes over the accessibility bus (ADR-0099, `a11y.toml`), under the run Windows shares; where a Wayland app hides its place, the strip sits by the keyboard. Translate's text is read only at its click. |
+| `pointer::LinuxPointerHook` | `kx_module_api::ports::PointerHook` | Each mouse grabbed through the kernel and spoken through a `uinput` copy, the engine on the `kx-mouse-hook` thread under a guard (ADR-0100, `pointer.toml`). A one-time udev rule, set through the system's password window, opens mice and copies, never keyboards. |
 | `places::LinuxPlaces` | `kx_module_api::ports::Places` | The backup box's places (ADR-0038 decision 7, `places.toml`) under `kx_platform::places`' shared rules: the home folder, the sticks and disks in the kernel's list of mounts, and the cloud apps' own folders. A disk another machine or a program serves is only listed, never suggested or searched. |
 | `snip::{LinuxDesk, PortalDialogs}` | `kx_platform::snip::{Desk, Dialogs}` | Snip's freeze (ADR-0089, `snip.toml`): the X server's pixels and the window manager's list on X11, the Screenshot portal's picture on Wayland, read by the media worker; and the FileChooser portal's Save and folder dialogs. No video yet. |
 
@@ -42,7 +44,7 @@ Under WSL the clipboard's app-name test fails over TCP, where the server knows n
 
 The typing tests also need `setxkbmap`: `xvfb-run -a cargo test -p kx-platform-linux --test xtype -- --ignored`, with the same WSL flags.
 
-The tray, look, open, power and box-watch tests talk to stand-in services on a private bus, one at a time, as CI runs them: `dbus-run-session -- cargo test -p kx-platform-linux --lib -- --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field::`.
+The tray, look, open, power, box-watch and selection tests talk to stand-in services on a private bus, one at a time, as CI runs them: `dbus-run-session -- cargo test -p kx-platform-linux --lib -- --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field:: selection::`.
 
 Wayland typing needs a real GNOME or KDE Wayland session with the RemoteDesktop portal (xdg-desktop-portal 1.17 or later; xdg-desktop-portal-gnome 45 or later, or xdg-desktop-portal-kde 6.1 or later). Its pure parts, the token file and the EIS keymap are tested in the plain run.
 

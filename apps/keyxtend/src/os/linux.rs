@@ -35,8 +35,10 @@ use kx_platform_linux::look::LinuxLook;
 use kx_platform_linux::memory::LinuxMemory;
 use kx_platform_linux::open::{LinuxFolderReveal, LinuxReveal, LinuxWebLink};
 use kx_platform_linux::places::{LinuxHost, LinuxPlaces};
+use kx_platform_linux::pointer::LinuxPointerHook;
 use kx_platform_linux::power::LinuxPower;
 use kx_platform_linux::scroll::LinuxScroll;
+use kx_platform_linux::selection::LinuxSelectionWatch;
 use kx_platform_linux::shortcuts::LinuxShortcuts;
 use kx_platform_linux::tray::LinuxTray;
 use kx_platform_linux::x11::{X11Guard, X11Screens};
@@ -90,7 +92,7 @@ impl Os for LinuxPlatform {
     }
 
     fn pointer_hook(&self) -> Arc<dyn PointerHook> {
-        Arc::new(absent::NoPointerHook)
+        Arc::new(LinuxPointerHook::new(self.clock()))
     }
 
     #[cfg(feature = "gate-input")]
@@ -166,7 +168,7 @@ impl Os for LinuxPlatform {
     }
 
     fn selection_watch(&self) -> Arc<dyn SelectionWatch> {
-        Arc::new(absent::NoSelection)
+        Arc::new(LinuxSelectionWatch::new(typing(self).0))
     }
 
     fn web_link(&self) -> Arc<dyn WebLink> {

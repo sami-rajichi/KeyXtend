@@ -4,6 +4,12 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 13:36 — P15: the mouse module on Linux grabs each mouse and speaks through a copy
+Linux has no low-level mouse hook, so each mouse is now grabbed through the kernel and spoken through a `uinput` copy, and the engine decides every press on X11 and Wayland alike (ADR-0100). A one-time udev rule, set through the system's own password window, opens mice and copies to the signed-in user, never keyboards; a guard gives every mouse back if the hook stalls. GTK took a press that a move followed within 50 ms for one made at the move, so what follows a press the hook makes now waits 80 ms. On the test PC, hold-to-right-click, quick clicks, Grab, drag-select, a mouse plugged in later and a clean quit worked in KDE (Wayland and X11) and GNOME (Wayland).
+
+## 2026-12-18 13:35 — P15: the selection chips on Linux
+The chips now come from the accessibility bus (ADR-0099): the box's kind, its selection and line boxes, with Translate's text read only at its click. Where an app hides its place (most Wayland apps, GTK 4 apps and KWrite on X11 too) the strip sits above the keyboard and any notice; KDE apps send no selection event, so a caret's move stands for it. GNOME's shell takes the focus as a menu closes and the app never says it got it back, so a change in another app's focused box is now followed too. Copy, Cut and Paste worked in GNOME Text Editor, KWrite and a GTK 3 box on KDE (Wayland and X11) and GNOME (Wayland).
+
 ## 2026-12-18 10:26 — P15: KDE's clipboard goes through Wayland's data control
 KWin shared copies with X11 only while an X11 window was active, so on KDE Wayland the history missed copies from Wayland apps. Where the compositor offers `ext-data-control-v1`, a watch and a writer now use it, each on its own connection and thread, with the shared format and mark rules and pipes bounded per piece (ADR-0098; MIT crates and the protocol's HPND notice, accepted by the owner). In the KDE test PC four tests pass, one with a GTK app that pastes our copy and is heard copying, and the app's history kept a Wayland app's copy.
 

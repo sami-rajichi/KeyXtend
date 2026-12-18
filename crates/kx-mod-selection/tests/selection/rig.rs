@@ -184,5 +184,6 @@ pub fn sel(kind: SelKind) -> SelSpot {
             dpi: 96,
             primary: true,
         },
+        unplaced: false,
     }
 }

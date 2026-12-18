@@ -1,9 +1,9 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code)
 - **Status:** Draft
-- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
+- **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the selection chips, the mouse hook, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
 ## Capabilities
 | Capability | Why needed | What breaks without it |
@@ -32,6 +32,9 @@
 | The clipboard's contents, read or written (`LinuxClipboard`, `LinuxClipboardWriter`; on KDE Wayland `WaylandClipboard`, `WaylandClipboardWriter`, ADR-0098) | Secret (anything the user copies) | Memory only, as `Redacted`; what the history keeps is the module's. Neither X11 nor the compositor keeps a copy, so a write of ours stays in memory to answer for it; on Wayland each transfer is a pipe of our own | N/A | One read; a write until another copy or the end of the run |
 | The copying app's program name, on X11 | Sensitive (which apps run) | Memory, handed to the module with the copy; never logged | N/A | One copy |
 | The few words before the caret of the box in use (`LinuxFieldWatch`) | Secret (what the user types) | Memory, as `Redacted`, for one read; never logged | N/A | One read; what the module learns from it is its own |
+| The focused box's selection: its kind, whether it holds text and its line boxes; its text at Translate's click alone, and a one-line box's first `[hidden] look` characters to find a password's marks (`LinuxSelectionWatch`, ADR-0099) | Secret (what the user selected); the boxes are Sensitive (they show where the user works) | Memory: the text as `Redacted` for one read, capped by the module, and the looked characters dropped at once; the boxes in `SelSpot`, whose `Debug` hides them. Never logged | N/A | One look or one read |
+| Each mouse's moves and presses, the X server's pointer place and the window under it (`LinuxPointerHook`, ADR-0100) | Sensitive (where the user clicks can show what they enter, as on an on-screen PIN pad) | Memory on the hook's thread, for one event; `PointerEvent` and `PointerAct` hide every point in `Debug`. Never logged | N/A | One event |
+| The one-time udev rule (`70-keyxtend-input.rules`) | Public | `/etc/udev/rules.d`, written once by the system's password window from the program's own text (`pointer.toml`) | No | Until the user deletes it |
 | A place's path and a disk's name (`LinuxPlaces`) | Sensitive (they hold the account name) | Memory only, in `Redacted`; `Drive` has no `Debug`. Never logged | N/A | One call |
 | A backup box's sealed bytes | Sensitive: already locked | Memory for one read or write; the box's file in the place the user picked | `age`, by the worker | Until the user deletes it |
 | The focused element's app name on the bus and its path, and each app's process id | Sensitive (which apps run) | Memory: the last element and the last app alone; the module gets a hash of them | N/A | Until the next focus change |
@@ -131,9 +134,22 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 
 ### The focused box (P15, ADR-0086)
 - **Spoofing:** any program of the session can claim an element has the focus or a caret that moved (ADR-0094). The worst is a wrong suggestion, as suggestions only offer words and the user's click types one.
-- **Information disclosure:** AT-SPI lets any unsandboxed program of the user read other apps' text once the session's switch is on. KeyXtend turns it on with word suggestions and leaves it on, as another assistive program may use it. A box is asked for its kind before its text, and the text is never logged. A moved caret's event holds a place and no text, and only its app's name is looked at.
+- **Information disclosure:** AT-SPI lets any unsandboxed program of the user read other apps' text once the session's switch is on. KeyXtend turns it on with word suggestions and leaves it on, as another assistive program may use it. A box is asked for its kind before its text, and the text is never logged. A moved caret's event holds a place and no text, and only its element's app and path are looked at.
 - **Denial of service:** an app that moves its caret without end is read once it rests. An app that does not answer costs one bounded read on the watch's own thread; the keyboard never waits for it.
 - **Elevation:** no `unsafe` code.
+
+### The selection chips (P15, ADR-0099)
+- **Spoofing:** any program of the session can claim a selection changed, that its box holds the focus, or tell false boxes. The worst is a strip in the wrong place or none; a chip only sends the keys the user clicked.
+- **Information disclosure:** a look asks the kind before anything else, and reads a one-line box's first `[hidden] look` characters only to find a password's marks, dropping them at once. A password box, such marks or an app that tells half close the look with nothing more read. The selection's text is read only at Translate's click, capped, and never logged. The Paste chip asks only whether the clipboard has an owner.
+- **Denial of service:** each call waits `read_ms` at most on the watch's own thread, and a late look is dropped by the shared run; the keyboard never waits for it.
+- **Elevation:** no `unsafe` code.
+
+### The mouse hook (P15, ADR-0100)
+- **Spoofing:** after the setup, any program of the signed-in user may make input devices, and so click and type into every app, also on Wayland, which otherwise refuses that. KeyXtend needs it to speak for the mice; the owner accepted it with the one-time password. A device named like our copy is never grabbed, which is all a spoof gains.
+- **Tampering:** the rule's text is compiled in and given to the script as an argument, never read from a file another program could swap; the script runs as the administrator only through the system's own password window, by its absolute path. It is the only program the product starts outside the worker's spawner, and tidy F4 names that one file.
+- **Information disclosure:** any program of the user may then read mice, never keyboards or touchpads, as the rule names neither. Nothing logs a point or a key.
+- **Denial of service:** a hook that stalls holds every mouse; the guard gives them back after `stuck_ms` and ends the run, and a crash frees them at once, as the kernel drops a dead program's grabs and copies. What follows a press the hook makes waits `press_gap_ms` at most, and the stop sends it at once.
+- **Elevation:** `unsafe` only in `pointer/ioctl.rs`: the kernel's input calls, each with its buffer's size checked and a `SAFETY` comment.
 
 ### Snip (P15, ADR-0089)
 - **Spoofing:** the system's own dialogs ask for the permission and the place; a fake portal on the same bus is the same user's own program.

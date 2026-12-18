@@ -14,7 +14,7 @@ use x11rb::protocol::xproto::{
     Atom, AtomEnum, ClientMessageEvent, ConnectionExt as _, CreateWindowAux, EventMask, Window,
     WindowClass,
 };
-use x11rb::{COPY_DEPTH_FROM_PARENT, COPY_FROM_PARENT};
+use x11rb::{COPY_DEPTH_FROM_PARENT, COPY_FROM_PARENT, NONE};
 
 /// The format of a client message of 32-bit values.
 const LONGS: u8 = 32;
@@ -79,6 +79,12 @@ pub(super) fn window(x: &X, events: EventMask) -> Result<Window, ClipError> {
         .create_window(depth, win, x.root, 0, 0, 1, 1, 0, class, visual, &aux);
     x.done(made).map_err(|_| ClipError::Refused)?;
     Ok(win)
+}
+
+/// Whether the clipboard has an owner, asking the X server alone.
+pub(super) fn owned() -> bool {
+    let found = open().and_then(|(x, ids, _)| owner(&x, &ids));
+    found.is_ok_and(|o| o != NONE)
 }
 
 /// The selection's owner now; `NONE` when it holds nothing.

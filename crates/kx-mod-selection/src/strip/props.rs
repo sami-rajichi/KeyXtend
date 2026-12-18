@@ -60,6 +60,7 @@ fn spot() -> impl Strategy<Value = SelSpot> {
             last,
             caret,
             screen: Screen::default(),
+            unplaced: false,
         },
     )
 }

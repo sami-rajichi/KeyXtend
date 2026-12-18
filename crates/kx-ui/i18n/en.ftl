@@ -317,6 +317,7 @@ notice =
     .keys-not-sent = Some keys did not reach the app in front. Check what was typed.
     .lang-not-switched = The app in front could not switch the language.
     .mouse-hook-failed = Mouse assist could not start, as the system refused its mouse watcher. Try the key again.
+    .mouse-hook-setup = Mouse assist needs a one-time system setup. Enter the password you sign in to this computer with, in the window that opened, then tap the key again.
     .mouse-reset = Mouse assist hit an error, so its modes turned off. Tap a mode key to start it again.
     .mouse-stopped = Mouse assist stopped after an error. Restart { -app } to use it again.
     .scroll-point = Point at what you want to scroll, then tap an arrow.
