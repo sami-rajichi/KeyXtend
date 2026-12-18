@@ -13,7 +13,6 @@
 mod desk;
 #[cfg(target_os = "linux")]
 mod dialogs;
-mod frame;
 #[cfg(target_os = "linux")]
 mod portal;
 #[cfg(target_os = "linux")]

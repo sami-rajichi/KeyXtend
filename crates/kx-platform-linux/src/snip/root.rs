@@ -1,7 +1,6 @@
 //! The screens' pixels straight from the X server, as X11 gives them, and the windows a pick may take, front first.
 
-use super::frame::framed;
-use crate::x11::{X, bounds, short};
+use crate::x11::{X, frame_box, short};
 use kx_module_api::ports::{FreezeError, FrozenScreen, Rect, Shot};
 use kx_platform::snip::{Looks, Seen};
 use kx_platform::ui::UiError;
@@ -84,14 +83,6 @@ pub(super) fn windows(x: &X) -> Vec<(Rect, Seen)> {
     let stack = x.stack().unwrap_or_default();
     let told = stack.into_iter().rev().map(|win| {
         let seen = Seen::of(&Look { x, win, now });
-        let sides = |prop| x.longs(win, prop).unwrap_or_default();
-        let frame = || {
-            Some(framed(
-                bounds(x, win)?,
-                &sides(x.atoms.shadow),
-                &sides(x.atoms.frame),
-            ))
-        };
         let none = Rect {
             x: 0,
             y: 0,
@@ -99,7 +90,8 @@ pub(super) fn windows(x: &X) -> Vec<(Rect, Seen)> {
             h: 0,
         };
         let shown = seen == Seen::Shown;
-        (shown.then(frame).flatten().unwrap_or(none), seen)
+        let frame = shown.then(|| frame_box(x, win)).flatten();
+        (frame.unwrap_or(none), seen)
     });
     told.collect()
 }

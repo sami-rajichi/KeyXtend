@@ -3,10 +3,10 @@
 
 use super::conn::X;
 use super::ops::{raise, restack, route, shown, titled};
-use super::order::{each, family, raise_order};
+use super::order::{Seen, each, family, raise_order};
 use super::{floor, plan::Route};
 use kx_platform::ui::UiError;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use x11rb::protocol::xproto::{ConnectionExt as _, StackMode, Window};
 
 /// Where the app laid our windows, by their title.
@@ -33,6 +33,24 @@ pub(super) fn lay(x: &X, title: &str, place: &Place) -> Result<(), UiError> {
     }
 }
 
+/// Raises `kept`, our windows bottom to top, each family in its order along `route`; one the app laid somewhere does not
+/// go up but back to its place under the others.
+///
+/// # Errors
+/// `Refused` when the server refuses a raise.
+pub(super) fn lift(x: &X, kept: &[Seen], places: &Places, route: Route) -> Result<(), UiError> {
+    let titled = kept.iter().map(|&s| (s, x.title(s.id)));
+    let (laid, free): (Vec<_>, Vec<_>) = titled.partition(|(_, t)| places.contains_key(t));
+    let free: Vec<Seen> = free.into_iter().map(|(s, _)| s).collect();
+    raise(x, &raise_order(&free), route)?;
+    let back: BTreeSet<String> = laid.into_iter().map(|(_, title)| title).collect();
+    for (title, place) in places.iter().filter(|(t, _)| back.contains(*t)) {
+        // The one it lies under may have hidden meanwhile; it comes back with the next lift.
+        let _ = lay(x, title, place);
+    }
+    Ok(())
+}
+
 /// Our window `win` came on screen: it goes where `places` has its title, else on top with the windows it owns.
 ///
 /// # Errors
@@ -43,7 +61,7 @@ pub(super) fn risen(x: &X, places: &Places, win: Window) -> Result<(), UiError> 
         return lay(x, &title, place);
     }
     let family = family(&shown(x, &[], None)?, win);
-    raise(x, &raise_order(&family), Route::Direct)
+    lift(x, &family, places, Route::Direct)
 }
 
 /// Puts our unmanaged windows titled `title`, shown or not, just under the lowest other one of ours that shows, or on

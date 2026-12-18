@@ -101,12 +101,15 @@ impl Keys for EisWire<ei::Keyboard> {
 }
 
 impl Wheel for EisWire<Mouse> {
-    #[allow(
-        clippy::cast_possible_truncation,
-        reason = "A distance on a screen fits an f32, which is what EIS carries."
-    )]
-    fn go(&mut self, [x, y]: [f64; 2]) {
-        self.part.pointer.motion_relative(x as f32, y as f32);
+    fn go(&mut self, away: [f64; 2]) {
+        let [x, y] = away.map(narrow);
+        self.part.pointer.motion_relative(x, y);
+        self.frame();
+    }
+
+    fn nudge(&mut self, by: [f64; 2]) {
+        let [x, y] = by.map(narrow);
+        self.part.scroll.scroll(x, y);
         self.frame();
     }
 
@@ -114,6 +117,15 @@ impl Wheel for EisWire<Mouse> {
         self.part.scroll.scroll_discrete(x, y);
         self.frame();
     }
+}
+
+/// `far` as EIS carries it.
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "A distance on a screen fits an f32, which is what EIS carries."
+)]
+const fn narrow(far: f64) -> f32 {
+    far as f32
 }
 
 /// Writes what reis holds for `context` within `wait`; false when the compositor did not take it in time.

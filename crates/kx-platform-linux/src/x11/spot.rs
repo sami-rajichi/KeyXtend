@@ -2,6 +2,7 @@
 //! ours among them, and the pointer only while it is on one.
 
 use super::conn::X;
+use super::frame::framed;
 use kx_module_api::ports::{Point, Rect};
 use kx_platform::ui::UiError;
 use x11rb::NONE;
@@ -67,8 +68,19 @@ pub(crate) fn client(x: &X, top: Window, at: Point) -> Window {
     win
 }
 
-/// The box of `win` in the root's pixels; none when it went.
-pub(crate) fn bounds(x: &X, win: Window) -> Option<Rect> {
+/// The box a user sees for `win`, in the root's pixels: without its app's shadow or with its frame; none when it went.
+pub(crate) fn frame_box(x: &X, win: Window) -> Option<Rect> {
+    let sides = |prop| x.longs(win, prop).unwrap_or_default();
+    let client = bounds(x, win)?;
+    Some(framed(
+        client,
+        &sides(x.atoms.shadow),
+        &sides(x.atoms.frame),
+    ))
+}
+
+/// The box of `win` itself, in the root's pixels.
+fn bounds(x: &X, win: Window) -> Option<Rect> {
     let size = x.reply(x.conn.get_geometry(win)).ok()?;
     let at = x
         .reply(x.conn.translate_coordinates(win, x.root, 0, 0))

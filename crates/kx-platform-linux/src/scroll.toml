@@ -19,3 +19,6 @@ right = 7
 # How far one notch turns the EIS wheel, in its 120ths of a notch; down and right are above zero, as in Wayland.
 [eis]
 step = 120
+# The hair the wheel moves before its notches over an X11 app, in pixels: such an app takes the first turn after the
+# pointer came as where its wheel starts (X Input 2), so a lone notch would be lost. Mutter sends nothing under 0.04.
+nudge = 0.1

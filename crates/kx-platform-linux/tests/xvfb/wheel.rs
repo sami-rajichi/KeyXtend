@@ -2,13 +2,15 @@
 //! back on the keyboard afterwards.
 
 use super::rig::{Display, Guarded, guarded, me, other};
-use kx_module_api::ports::{Aim, Dir, Point, ScrollConfig, ScrollError, ScrollRun, ScrollTarget};
+use kx_module_api::ports::{
+    Aim, Dir, Point, Rect, ScrollConfig, ScrollError, ScrollRun, ScrollTarget,
+};
 use kx_platform::ui::{Watched, WindowGuard};
 use kx_platform_linux::scroll::LinuxScroll;
 use std::time::{Duration, Instant};
 use x11rb::protocol::Event;
 use x11rb::protocol::xproto::{
-    ChangeWindowAttributesAux, ConfigureWindowAux, ConnectionExt as _, EventMask, Window,
+    AtomEnum, ChangeWindowAttributesAux, ConfigureWindowAux, ConnectionExt as _, EventMask, Window,
 };
 
 /// How long the watch may take to note an entry.
@@ -100,9 +102,18 @@ fn the_wheel_turns_where_the_pointer_came_from_and_the_pointer_comes_back() {
     assert_eq!(guard.guard_own(&[], None), Ok(1));
     d.point(Point { x: 300, y: 100 });
     assert_eq!(guard.watch_entries("kx-keyboard"), Ok(Watched::Held));
+    let shadow = d.atom("_GTK_FRAME_EXTENTS");
+    d.put(app, shadow, AtomEnum::CARDINAL, &[10, 20, 5, 15]);
     let mut run = LinuxScroll::x11(entries).open(CONFIG).unwrap();
     let over = run.aim().unwrap();
     assert_eq!((over.on_pointer, over.id.get()), (true, app.into()));
+    let seen = Rect {
+        x: 10,
+        y: 5,
+        w: 570,
+        h: 280,
+    };
+    assert_eq!(over.area, Some(seen), "the app's shadow is left out");
     d.point(ENTRY);
     d.point(PAD);
     let there = Point { x: 300, y: 292 };

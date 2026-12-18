@@ -5,9 +5,9 @@
 
 use super::conn::{X, lock};
 use super::front::{active, typable};
-use super::ops::{higher, raise, route};
-use super::order::{Seen, covered, front_after, raise_order};
-use super::place::{Places, risen};
+use super::ops::{higher, route};
+use super::order::{Seen, covered, front_after};
+use super::place::{Places, lift, risen};
 use crate::scroll::TABLE;
 use kx_module_api::Clock;
 use kx_module_api::ports::{Point, Rect};
@@ -151,7 +151,7 @@ pub(super) fn lift_back(x: &Arc<X>, held: &Arc<Mutex<Held>>, clock: &Arc<dyn Clo
     let allowed = lock(held).cap.allow(clock.now());
     match allowed {
         // A refused raise leaves the window where it is; the next stacking change tries again.
-        Ok(()) => drop(raise(x, &raise_order(&shown), route(x))),
+        Ok(()) => drop(lift(x, &shown, &lock(held).places, route(x))),
         Err(pause) => {
             pause.warn();
             if pause.reached.is_some() {

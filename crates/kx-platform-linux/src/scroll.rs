@@ -64,6 +64,7 @@ impl Buttons {
 #[serde(deny_unknown_fields)]
 pub(crate) struct Eis {
     step: i32,
+    nudge: f64,
 }
 
 impl Eis {
@@ -75,6 +76,11 @@ impl Eis {
             Dir::Left => [-self.step, 0],
             Dir::Right => [self.step, 0],
         }
+    }
+
+    /// The hair before the first notch towards `dir`, across and down, in pixels.
+    pub(crate) fn nudge(self, dir: Dir) -> [f64; 2] {
+        self.step(dir).map(|d| f64::from(d.signum()) * self.nudge)
     }
 }
 
@@ -89,5 +95,7 @@ mod tests {
         assert_eq!(Dir::ALL.map(|d| t.buttons.of(d)), [4, 5, 6, 7]);
         let steps = [[0, -120], [0, 120], [-120, 0], [120, 0]];
         assert_eq!(Dir::ALL.map(|d| t.eis.step(d)), steps);
+        let nudge = t.eis.nudge(Dir::Down)[1];
+        assert!((0.04..0.5).contains(&nudge), "sent, yet far from a notch");
     }
 }

@@ -1,16 +1,8 @@
-//! Snip's pure parts: the table, a window's frame, and the desktop's picture cut into screens.
+//! Snip's pure parts: the table, and the desktop's picture cut into screens.
 
-use super::frame::framed;
 use super::sheet::Sheet;
 use super::*;
 use kx_module_api::ports::{BGRX_BYTES, Rect};
-
-const CLIENT: Rect = Rect {
-    x: 100,
-    y: 50,
-    w: 400,
-    h: 300,
-};
 
 #[test]
 fn the_shipped_table_reads_with_every_wait_and_four_codes() {
@@ -34,33 +26,6 @@ fn a_name_typed_without_its_kind_gets_it_once() {
     assert_eq!(full("a"), Path::new("a.png"));
     assert_eq!(full("a.b"), Path::new("a.b.png"));
     assert_eq!(full("a.PNG"), Path::new("a.PNG"));
-}
-
-#[test]
-fn a_frame_drops_the_apps_own_shadow_or_takes_the_window_managers_border() {
-    let seen = framed(CLIENT, &[10, 10, 5, 20], &[]);
-    let want = Rect {
-        x: 110,
-        y: 55,
-        w: 380,
-        h: 275,
-    };
-    assert_eq!(seen, want);
-    let bordered = framed(CLIENT, &[], &[2, 2, 30, 2]);
-    let want = Rect {
-        x: 98,
-        y: 20,
-        w: 404,
-        h: 332,
-    };
-    assert_eq!(bordered, want);
-}
-
-#[test]
-fn a_window_that_tells_no_sides_or_odd_ones_keeps_its_own_box() {
-    for odd in [&[][..], &[1, 2, 3], &[u32::MAX, 0, 0, 0]] {
-        assert_eq!(framed(CLIENT, odd, odd), CLIENT);
-    }
 }
 
 /// The worker's bitmap of a `wide` by `tall` picture whose pixel at each place `paint` gives, rows from the top.

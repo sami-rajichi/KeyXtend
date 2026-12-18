@@ -2,7 +2,7 @@
 //! or the portal's EIS pointer on Wayland.
 
 use super::{TABLE, Table, xtest};
-use crate::wayland::EisPointer;
+use crate::wayland::{EisPointer, Trip};
 use crate::x11::{self, Link, X};
 use kx_module_api::ports::{
     BASE_DPI, Dir, Point, Rect, Screen, ScrollConfig, ScrollError, ScrollRun, ScrollTarget,
@@ -117,7 +117,7 @@ impl Desk for LinuxDesk {
     }
 
     fn bounds(&self, id: u32) -> Option<Rect> {
-        x11::bounds(&*self.x()?, id)
+        x11::frame_box(&*self.x()?, id)
     }
 
     fn shows(&self, id: u32) -> bool {
@@ -137,7 +137,12 @@ impl Desk for LinuxDesk {
             Wheel::Eis(pointer) => {
                 let scale = f64::from(self.dpi()) / f64::from(BASE_DPI);
                 let away = [to.x - from.x, to.y - from.y].map(|d| f64::from(d) / scale);
-                pointer.turn(away, dir, notches)
+                pointer.turn(Trip {
+                    away,
+                    dir,
+                    notches,
+                    nudge: self.window(to).is_some(),
+                })
             }
         }
     }

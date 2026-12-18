@@ -16,6 +16,19 @@ pub(super) struct Live<W: Wheel> {
     pub wire: W,
 }
 
+/// One trip: there, the wheel, and back.
+#[derive(Copy, Clone, Debug)]
+pub(crate) struct Trip {
+    /// How far the target is, in the compositor's pixels.
+    pub away: [f64; 2],
+    /// The way the wheel turns.
+    pub dir: Dir,
+    /// How many notches it turns.
+    pub notches: u32,
+    /// The wheel moves a hair first, for an X11 app takes the first turn after the pointer came as where it starts.
+    pub nudge: bool,
+}
+
 /// The pointer device, while the compositor gives one.
 pub(crate) struct Pointer<W: Wheel> {
     live: Mutex<Option<Live<W>>>,
@@ -66,9 +79,8 @@ impl<W: Wheel> Pointer<W> {
         self.kept().as_ref().is_some_and(|l| l.resumed)
     }
 
-    /// Moves the pointer `away`, in the compositor's pixels, turns the wheel `notches` towards `dir` and moves it back,
-    /// in one write; false with no device, or when the compositor did not take it, which shuts the link.
-    pub(crate) fn turn(&self, away: [f64; 2], dir: Dir, notches: u32) -> bool {
+    /// Makes `trip` in one write; false with no device, or when the compositor did not take it, which shuts the link.
+    pub(crate) fn turn(&self, trip: Trip) -> bool {
         self.again.want(|| self.ready(), back());
         let mut kept = self.kept();
         let (Some(live), Some(t)) = (kept.as_mut().filter(|l| l.resumed), scroll::TABLE.as_ref())
@@ -76,13 +88,17 @@ impl<W: Wheel> Pointer<W> {
             return false;
         };
         let wire = &mut live.wire;
+        let away = trip.away;
         let moves = away.iter().any(|d| d.abs() > 0.0);
         wire.start();
         if moves {
             wire.go(away);
         }
-        for _ in 0..notches {
-            wire.notch(t.eis.step(dir));
+        if trip.nudge {
+            wire.nudge(t.eis.nudge(trip.dir));
+        }
+        for _ in 0..trip.notches {
+            wire.notch(t.eis.step(trip.dir));
         }
         if moves {
             wire.go(away.map(|d| -d));

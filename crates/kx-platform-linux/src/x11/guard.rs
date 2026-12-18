@@ -4,7 +4,7 @@
 use super::conn::{Link, X, lock};
 use super::front;
 use super::ops::{self, marks, route, shown, titled};
-use super::order::{Seen, each, raise_order, spared};
+use super::order::{Seen, each, spared};
 use super::place::{self, Place};
 use super::watch::{self, Held};
 use crate::session::Server;
@@ -89,9 +89,11 @@ impl WindowGuard for X11Guard {
             .into_iter()
             .filter(|s| reached.contains(&s.id))
             .collect();
-        ops::raise(&x, &raise_order(&kept), route)?;
         let count = kept.len();
-        lock(&self.held).guarded = kept;
+        let mut held = lock(&self.held);
+        place::lift(&x, &kept, &held.places, route)?;
+        held.guarded = kept;
+        drop(held);
         self.watch();
         Ok(count)
     }

@@ -32,6 +32,8 @@ mod wire;
 pub use input::WaylandInput;
 pub(crate) use known::InFront;
 #[cfg(target_os = "linux")]
+pub(crate) use pointer::Trip;
+#[cfg(target_os = "linux")]
 pub(crate) use wait::within;
 
 /// The session's EIS keyboard, which every port that types shares.

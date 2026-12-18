@@ -32,3 +32,42 @@ fn grown(rect: Rect, [left, right, top, bottom]: [i32; 4]) -> Rect {
         h: rect.h + top + bottom,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const CLIENT: Rect = Rect {
+        x: 100,
+        y: 50,
+        w: 400,
+        h: 300,
+    };
+
+    #[test]
+    fn a_frame_drops_the_apps_own_shadow_or_takes_the_window_managers_border() {
+        let seen = framed(CLIENT, &[10, 10, 5, 20], &[]);
+        let want = Rect {
+            x: 110,
+            y: 55,
+            w: 380,
+            h: 275,
+        };
+        assert_eq!(seen, want);
+        let bordered = framed(CLIENT, &[], &[2, 2, 30, 2]);
+        let want = Rect {
+            x: 98,
+            y: 20,
+            w: 404,
+            h: 332,
+        };
+        assert_eq!(bordered, want);
+    }
+
+    #[test]
+    fn a_window_that_tells_no_sides_or_odd_ones_keeps_its_own_box() {
+        for odd in [&[][..], &[1, 2, 3], &[u32::MAX, 0, 0, 0]] {
+            assert_eq!(framed(CLIENT, odd, odd), CLIENT);
+        }
+    }
+}

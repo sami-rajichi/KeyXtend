@@ -14,6 +14,7 @@ mod area;
 mod conn;
 #[cfg(target_os = "linux")]
 mod floor;
+mod frame;
 #[cfg(target_os = "linux")]
 mod front;
 #[cfg(target_os = "linux")]
@@ -45,6 +46,6 @@ pub use screens::X11Screens;
 pub(crate) use {
     area::short,
     screens::{areas, whole},
-    spot::{at, bounds, client, pointer},
+    spot::{at, client, frame_box, pointer},
     wait::next_event,
 };

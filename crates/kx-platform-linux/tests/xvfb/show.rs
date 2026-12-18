@@ -71,6 +71,29 @@ fn frozen_screens_that_show_again_never_cover_the_keyboard() {
 
 #[test]
 #[ignore = "needs an X server: run under xvfb-run -a with --ignored"]
+fn an_outline_laid_under_the_keyboard_stays_there_as_the_others_come_up() {
+    let (d, _turn) = Display::open();
+    let shadow = d.free_window("kx-shadow", me());
+    let kb = d.free_window("kx-keyboard", me());
+    d.put(kb, AtomEnum::WM_TRANSIENT_FOR, AtomEnum::WINDOW, &[shadow]);
+    let edges = ["kx-edge"; 2].map(|title| d.free_window(title, me()));
+    let guard = guard();
+    assert_eq!(guard.guard_own(&[], None), Ok(4));
+    assert_eq!(guard.lay_under("kx-edge", "kx-keyboard"), Ok(()));
+    let tip = d.free_window("kx-tip", me());
+    d.put(tip, AtomEnum::WM_TRANSIENT_FOR, AtomEnum::WINDOW, &[kb]);
+    assert_eq!(guard.guard_own(&[], None), Ok(5), "guarded all the same");
+    let stack = d.stack();
+    for edge in edges {
+        assert!(rising(&stack, &[shadow, edge, kb, tip]), "{stack:?}");
+    }
+    drop(guard);
+    d.gone(&[shadow, kb, tip]);
+    d.gone(&edges);
+}
+
+#[test]
+#[ignore = "needs an X server: run under xvfb-run -a with --ignored"]
 fn one_pixel_lies_under_every_window_once_ours_are_ordered() {
     let (d, _turn) = Display::open();
     let theirs = d.window("an editor", other());

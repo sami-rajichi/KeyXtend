@@ -30,6 +30,8 @@ pub(crate) trait Keys: Wire {
 pub(crate) trait Wheel: Wire {
     /// The pointer moves by `away`, in the compositor's pixels, in a frame of its own.
     fn go(&mut self, away: [f64; 2]);
+    /// The wheel turns by `by`, in the compositor's pixels, in a frame of its own.
+    fn nudge(&mut self, by: [f64; 2]);
     /// The wheel turns one notch by `step`, in a frame of its own.
     fn notch(&mut self, step: [i32; 2]);
 }

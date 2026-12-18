@@ -81,6 +81,10 @@ impl Wheel for FakeWire {
         self.note(format!("go {x} {y}"));
     }
 
+    fn nudge(&mut self, [x, y]: [f64; 2]) {
+        self.note(format!("nudge {x} {y}"));
+    }
+
     fn notch(&mut self, [x, y]: [i32; 2]) {
         self.note(format!("notch {x} {y}"));
     }
