@@ -4,6 +4,21 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 22:14 — P15: suggestions know the box in front from the first letter on Linux
+A text box that held the focus before the keyboard started, or got it back from a GNOME menu, stayed unknown, so "coe" offered no "cœur" until a click elsewhere. Its first moved caret now counts when the box itself says it holds the focus, the rule the selection chips already had. GNOME also keeps a text of no length after an app closes; that now counts as an empty clipboard, so a dictation's rest is pasted over it.
+
+## 2026-12-18 21:46 — P15: a plain message when saved data stays locked
+On a Linux PC that signs in by itself the system's key store stays locked, and the clipboard history and Quick-fill then said they "stopped after an error". They now say the computer did not unlock their saved data, with Try again, in English, French and Arabic. A module tells it with `ModuleError::Locked`, and the kernel picks the notice.
+
+## 2026-12-18 21:03 — P15: the keyboard leaves the front app alone as it starts on a Mac
+Qt brings the app it starts in to the front, so on GitHub's Mac the test app lost the focus once, even with our keyboard packed as an agent app. The macOS adapter now sets Qt's own variable against that (`qt.toml`). The live test's mouse now steps onto the page as a hand does, and scrolling passes there: 34 of 35 checks, this focus being the last.
+
+## 2026-12-18 21:03 — P15: settings rows that do nothing on a system are hidden
+Linux showed rows that change nothing there: "Apps that need real key presses", "Stop at the end" and Snip's two video rows; macOS showed the first two. Each system's `ships.toml` now names them (`hides`), and the kernel's Settings desk leaves them out with their values kept (ADR-0105). The history shortcut's switch hides by itself where the system has no such shortcut, as on GNOME.
+
+## 2026-12-18 21:03 — P15: accented letters and foreign words on Wayland
+A dictation holding a letter the layout has no key for, such as French "É" or any English over Arabic, was refused whole on Wayland. Accents now go by their dead keys and capitals like "É" by Caps Lock, as a hand types them, and voice typing pastes what still has no key, such as "œ" (ADR-0104), even right after a sign-in, when nothing was copied yet. A suggestion the layout cannot type no longer erases the letters already typed, and a notice says why it was not typed. In the GNOME test PC a French dictation with "Ça", "À", "Noël" and "bientôt" types whole.
+
 ## 2026-12-18 20:21 — P15: the app's sounds on Linux
 Linux now plays the same clips as Windows, for keys, the mouse module and voice typing. The speaker's thread moved from the Windows adapter to `kx_platform::speaker`, and Linux mixes the clips into one stream that PipeWire or PulseAudio plays, with no C library (ADR-0103). A PC whose only sources are its speakers' echoes now answers "No microphone was found" instead of listening to itself. In the GNOME test PC each tap gave one whole sound, the stream rested 3 s after the last, and sounds came back by themselves after the sound service restarted.
 

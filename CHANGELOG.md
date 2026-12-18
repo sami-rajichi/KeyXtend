@@ -43,8 +43,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - A key pressed in Settings, outside a text field, brings up a footer note that Settings works by clicking only (P13).
 - Voice typing models (P13.5): Cohere Transcribe 2.0 and 2.0 Nano, Nemotron Unified 0.6B and Rumble-2-Flash on this PC, and Gemini Transcribe 1, Voxtral Small, Qwen-Audio and MAI 2.5 in the cloud, with a search line and provider chips on the Models page and Compare (ADR-0072).
 - Compare reads five set texts per language, and its Summary adds up each model's results over the texts read (P13.5).
+- Linux (P15): the keyboard on X11 and Wayland, with GNOME and KDE, and every feature but video recording: mouse assist, the scroll pad, shortcuts and the Power key, word suggestions, clipboard history, Quick-fill, the selection strip, voice typing, Snip's pictures and the sounds (ADR-0074 to ADR-0105).
+- macOS (P15), not released: typing, shortcuts, the scroll pad, the Power key, clipboard history, word suggestions and Quick-fill, built and checked on GitHub's Macs until a check by hand.
+- A page that tells what is different on each system, `docs/systems.md` (P15).
+- A banner that says saved data stayed locked, with Try again, and one that says why a suggestion was not typed (P15).
 
 ### Changed
+- Settings fits small screens and leaves out rows that do nothing on a system (P15, ADR-0105).
 - The theme is chosen in Settings; the top bar's palette button is gone (P13).
 - Settings shows the mock-up's own icons for Advanced, five sections and their features, the panel buttons and a feature's status, and a starting feature's loader turns (P13).
 - Windows are made on first use: Settings at its first open, the banner, selection strip and dictation bar at their first show, all kept after, and Snip's at each snip, freed after (ADR-0068).

@@ -41,9 +41,9 @@ deny.toml                cargo-deny: licences, advisories, bans, sources
 apps/
   keyxtend/              composition root: picks the system's adapter through the `os::Os` trait, where each
                          `os/<system>.rs` names every provider (the absent port where a system has none yet), and the
-                         enabled modules the adapter's `ships.toml` offers (one Cargo feature per module; P15); the
-                         command line, one running copy (it ends on Quit, ADR-0067), the log, the panic hook and Qt's
-                         hardened start; the data folder, owner-only on Unix (`kx_platform::owned`);
+                         enabled modules the adapter's `ships.toml` offers (one Cargo feature per module; P15), less
+                         the settings rows it hides (ADR-0105); the command line, one running copy (it ends on Quit,
+                         ADR-0067), the log, the panic hook and Qt's hardened start; the data folder, owner-only on Unix (`kx_platform::owned`);
                          the packs' folders and the sealed store's folder (`words.rs`, P7); the clipboard history's
                          folder, made at boot (`clip.rs`, P8); the notebook's folder (`vault.rs`, P9); the probe before
                          the log and the settings, and a hidden run's memory stores and banner, with the questions

@@ -1,7 +1,7 @@
 # Security note: kernel, settings and log
 
 - **Owner:** product owner
-- **Last review:** 2026-12-05 (P13: the Settings desk, `set_values`, essential modules, the file's head line and a malformed version, ADR-0063); 2026-11-15 (P11 task 14 part b: `OpenFolder` and the folder reveal's port); 2026-11-05 (P9 Task 23: `Kernel::fresh`, `KeptOff` and `kept_copies`, ADR-0037); 2026-10-02 (P3)
+- **Last review:** 2026-12-18 (P15: the rows the desk leaves out, ADR-0105, and the locked-data notice, against the code); 2026-12-05 (P13: the Settings desk, `set_values`, essential modules, the file's head line and a malformed version, ADR-0063); 2026-11-15 (P11 task 14 part b: `OpenFolder` and the folder reveal's port); 2026-11-05 (P9 Task 23: `Kernel::fresh`, `KeptOff` and `kept_copies`, ADR-0037); 2026-10-02 (P3)
 - **Status:** Reviewed
 - **Scope:** `kx-module-api`, `kx-kernel` (lifecycle, order, bus, registry, grants, `Kernel`, log), `kx-settings`, `kx-platform`. They run inside the uiAccess `keyxtend` process from P3 on. The test crates (`kx-platform-fake`, `kx-test-support`) and the tools never ship.
 
@@ -15,7 +15,7 @@
 - Capabilities are policy inside one process, not a sandbox (ADR-0005).
 - `kx-module-api` adds `OpenFolder` (P11, ADR-0046): it gates `FolderRevealKey`, whose `FolderPath` takes a plain absolute path only (a drive path on Windows, ADR-0062), with no part ending in a dot or a space, and prints none in `Debug` (`ports/reveal/tests.rs`).
 - `kx-module-api` adds `Speech` (P12, ADR-0058): it gates `SpeechKey`, so `Microphone`, which Snip holds for its recorder's pass, no longer reaches speech (`the_microphone_which_snip_holds_for_its_recorder_never_reaches_speech`).
-- `kx-module-api` adds `EditSettings` (P13, ADR-0063): it gates `SettingsDeskKey`, which the kernel serves before any platform service, and only `ui` declares it (`apps/keyxtend/tests/life/ships/desk.rs`). The desk reads and checks but writes nothing.
+- `kx-module-api` adds `EditSettings` (P13, ADR-0063): it gates `SettingsDeskKey`, which the kernel serves before any platform service, and only `ui` declares it (`apps/keyxtend/tests/life/ships/desk.rs`). The desk reads and checks but writes nothing. The rows the app hides before the load (`hide_row`, ADR-0105) are left off its pages only; their values are still checked and kept.
 
 ## Data handled
 | Data | Class (Secret/Sensitive/Public) | Stored where | Encrypted | Retention |

@@ -1,7 +1,7 @@
 # Security note: kx-platform-macos
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the macOS adapter, from the code; a friend's Mac check after P14 is still to come)
+- **Last review:** 2026-12-18 (Qt told to leave the front alone, from the code); 2026-12-17 (P15, the macOS adapter, from the code; a friend's Mac check after P14 is still to come)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-macos`: the macOS adapter's clock, folders and `ships.toml`, typing, the input sources, the shortcuts, the window level, the screens, the menu-bar icon, the look, links and folders, the power dialog, the key guard, the focused box, the clipboard, and the disks and backup places. The one running copy, the calendar, the word packs and the worker's start are in `kx-platform-unix.md`; every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 

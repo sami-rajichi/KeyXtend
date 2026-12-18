@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code); 2026-12-18 (Wayland's dead keys and Caps Lock taps, the box in front before the watch and the empty clipboard, from the code)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the selection chips, the mouse hook, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -24,7 +24,7 @@
 | Typed text, its press plan and a borrowed keycode's character (`X11Injector`) | Secret (what the user types) | Memory, for one call; `Op`, `Sym` and the plans print no key or character in `Debug` | N/A | One call; the borrowed keycode is given back at the end, or by the undo after a cut |
 | Each layout's XKB names and compiled keys (`LinuxLayouts`), the home folder's path for the file manager (`LinuxShortcuts`) | Public; the path is Sensitive (it holds the account name) | Memory: the keymaps kept by their names; the path for one call, sent only to the session bus's file manager | N/A | The run; one call |
 | The RemoteDesktop portal's restore token (`WaylandInput`) | Secret (it reopens the keyboard session without asking) | The data folder's `wayland-token` (`wayland.toml`), mode 0600, opened through the folder's handle, never through a link; in memory as `Redacted` | No | Until the next start, which replaces it, as each token is single use; a refused or missing token removes the file |
-| Typed text and its press plan on Wayland (`EisInjector`), and the compositor's keymap and modifiers | Secret (what the user types); the keymap is Public | Memory, for one call; the keymap while the compositor's keyboard device lives | N/A | One call; the device's life |
+| Typed text and its press plan on Wayland (`EisInjector`), and the compositor's keymap and modifiers | Secret (what the user types); the keymap is Public | Memory, for one call; the keymap while the compositor's keyboard device lives. A letter with no key goes as its dead key and letter, or with Caps Lock tapped before and after it (ADR-0104) | N/A | One call; the device's life |
 | The tray's picture and tooltip (`LinuxTray`) | Public | Memory, on the `kx-tray` thread; served to any client of the session bus as the StatusNotifierItem's properties | N/A | While the icon lives |
 | The system look: dark or light, the accent colour, reduced motion and the locale variables (`LinuxLook`) | Public | Memory, for one read or on the `kx-look` thread | N/A | One read; the watch's life |
 | A link to open, or a folder's path held as an `O_PATH` handle (`LinuxWebLink`, `LinuxReveal`, `LinuxFolderReveal`) | Sensitive (a path holds the account name) | Memory, for one call; sent only to the session bus's OpenURI portal, the folder as a handle, never as text | N/A | One call |
@@ -140,9 +140,9 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Elevation:** no `unsafe` code; the portal's one dialog now asks for the pointer beside the keyboard (ADR-0083).
 
 ### The focused box (P15, ADR-0086)
-- **Spoofing:** any program of the session can claim an element has the focus or a caret that moved (ADR-0094). The worst is a wrong suggestion, as suggestions only offer words and the user's click types one.
+- **Spoofing:** any program of the session can claim an element has the focus or a caret that moved (ADR-0094). A caret outside the app heard last counts only when its element, asked then, says it holds the focus (`a11y/last.rs`). The worst is a wrong suggestion, as suggestions only offer words and the user's click types one.
 - **Information disclosure:** AT-SPI lets any unsandboxed program of the user read other apps' text once the session's switch is on. KeyXtend turns it on with word suggestions and leaves it on, as another assistive program may use it. A box is asked for its kind before its text, and the text is never logged. A moved caret's event holds a place and no text, and only its element's app and path are looked at.
-- **Denial of service:** an app that moves its caret without end is read once it rests. An app that does not answer costs one bounded read on the watch's own thread; the keyboard never waits for it.
+- **Denial of service:** an app that moves its caret without end is read once it rests, and each move out of focus asks one bounded state. An app that does not answer costs one bounded read on the watch's own thread; the keyboard never waits for it.
 - **Elevation:** no `unsafe` code.
 
 ### The selection chips (P15, ADR-0099)
