@@ -102,6 +102,8 @@ Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in
     let ask = path + ".clear"
     guard FileManager.default.fileExists(atPath: ask) else { return }
     pad.string = ""
+    // An undo must not reach back into the case before.
+    pad.undoManager?.removeAllActions()
     note("cleared")
     try? FileManager.default.removeItem(atPath: ask)
 }

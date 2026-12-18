@@ -134,9 +134,11 @@ fn files_written_come_back_by_their_paths() {
     let rig = Rig::new("files");
     let dir = TempDir::new("clip-files").unwrap();
     let files = ["a b.txt", "été.txt"].map(|n| dir.path().join(n));
-    files.iter().for_each(|f| std::fs::write(f, "x").unwrap());
+    for f in &files {
+        std::fs::write(f, "x").unwrap();
+    }
     let part = ClipPart::Files(Redacted::new(files.to_vec()));
-    rig.write.write_kept(&[part.clone()], WAIT).unwrap();
+    rig.write.write_kept(std::slice::from_ref(&part), WAIT).unwrap();
     assert_eq!(parts(rig.note()), [part]);
     let facts = rig.board.files(&Redacted::new(files.to_vec()));
     assert_eq!(facts.len(), files.len());

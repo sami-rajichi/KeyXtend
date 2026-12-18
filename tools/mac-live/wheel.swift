@@ -53,5 +53,11 @@ for (unit, name, by) in [(CGScrollEventUnit.line, "lines", Int32(-3)), (.pixel, 
     }
     ask("\(name), placed, posted to the app") { let e = wheel(unit, by); e.location = over; e.postToPid(target) }
     ask("\(name), a trip in one go") { move(over); wheel(unit, by).post(tap: .cghidEventTap); move(rest) }
+    // How long the pointer must stay for the wheel to land before it goes back.
+    for ms in [20, 50, 100] {
+        ask("\(name), a trip back after \(ms) ms") {
+            move(over); wheel(unit, by).post(tap: .cghidEventTap); wait(Double(ms) / 1000); move(rest)
+        }
+    }
 }
 if let monitor { NSEvent.removeMonitor(monitor) }

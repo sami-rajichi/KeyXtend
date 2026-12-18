@@ -1,4 +1,4 @@
-//! One pasteboard (NSPasteboard), held by one of our threads at a time, as it is not safe to use from two at once. All
+//! One pasteboard (`NSPasteboard`), held by one of our threads at a time, as it is not safe to use from two at once. All
 //! our calls come from threads of our own, never the main one, as an app may take long to hand its copy over.
 
 use super::offer::Item;
@@ -72,7 +72,7 @@ impl Board {
     pub(super) fn held(&self) -> Vec<String> {
         let types = self.board.types();
         let names = types.map(|t| t.to_vec()).unwrap_or_default();
-        names.iter().map(|n| n.to_string()).collect()
+        names.iter().map(ToString::to_string).collect()
     }
 
     /// The bytes of type `name`; the app that copied may make them only now.

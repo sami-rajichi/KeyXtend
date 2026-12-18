@@ -14,6 +14,8 @@ done
 target=$!
 sleep 3
 "$out/wheel" $target "$out/target.log"
+# The probe's own window may take the front for a moment, so only what comes after it counts.
+: > "$out/target.log"
 # macOS drops DYLD_ variables it hands its own programs, so the keyboard gets Qt's folder straight from this shell.
 DYLD_FRAMEWORK_PATH="$FRAMEWORKS" "$app/keyxtend" > "$out/keyxtend.txt" 2>&1 &
 keyboard=$!
@@ -22,7 +24,7 @@ sleep 12
 screencapture -x "$out/start.png"
 kill -0 $keyboard || { echo "the keyboard stopped"; cat "$out/keyxtend.txt"; exit 1; }
 "$out/drive" $keyboard $target "$out/target.log" windows names pass sweep sweep:Shift press:Shortcuts "$here/en.txt" \
-    press:Language sweep press:Langue sweep press:اللغة "press:Clipboard history" names
+    press:Shortcuts "$here/scroll.txt" press:Language sweep press:Langue sweep press:اللغة "press:Clipboard history" names
 code=$?
 screencapture -x "$out/end.png"
 echo "-- what the keyboard said"; tail -40 "$out/keyxtend.txt"

@@ -26,7 +26,8 @@ pub(crate) enum Kind {
 }
 
 impl Kind {
-    /// Every kind.
+    /// Every kind, which the tests walk.
+    #[cfg(test)]
     pub(crate) const ALL: [Self; 4] = [Self::Shift, Self::Control, Self::Option, Self::Command];
 
     /// The mask an event's flags carry while this is held (`CGEventTypes.h`, `kCGEventFlagMask*`).
