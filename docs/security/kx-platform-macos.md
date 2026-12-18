@@ -40,7 +40,7 @@
 | What other apps tell of their boxes (accessibility elements), and that a caret moved (ADR-0094), which carries nothing | Only a known text role that can be written, with no password mark, is read; a range must be a range and a text a string | Each call waits the run's `read_ms`; a read takes `read_chars` at most | No: the rule is `kx_platform::field`'s, unit-tested |
 | Copies from any app (`MacClipboard`): the types and their bytes | A copy with one of `clip.toml`'s marks is left unread; a file must be a file URL, and rich text and pictures go raw to the module, which decodes pictures in the worker | The history's own cap over all parts, checked after each type; nothing past it is read. A slow app holds our clipboard thread alone | No: unit-tested rules, and tests on a Mac with pasteboards of their own |
 | The keychain's item | Exactly one key long, else refused | Each ask waits `wait_ms` from `keyguard.toml` | No: unit-tested |
-| The names in `/Volumes` and in the cloud apps' folder | One plain name each (`one_name`); the shared places rules cap lists and reads | The shared `places.toml` | No: unit-tested |
+| The names in `/Volumes` and in the cloud apps' folder | One plain name each (`one_name`); each disk is told from the system's own list, which touches none, so a lost network disk holds no one up; the shared places rules cap lists and reads | The shared `places.toml` | No: unit-tested |
 | A link to open | `Link` is checked by the shared rule (https, the allowed sites); one the system cannot read is refused | One call | No: shared rule unit-tested |
 
 ## Threats (STRIDE-lite)
@@ -50,7 +50,7 @@
 - **Information disclosure:** paths and typed text stay in memory; the app makes its data folder owner-only as it creates it (`kx_platform::owned`).
 - **The clipboard:** any program can read it, as on Windows. A password we lend carries nspasteboard.org's marks, so clipboard tools leave it out, and it is kept off the user's other Apple devices.
 - **Denial of service:** a busy main thread costs a caller `wait_ms`; a missing home folder stops the start with an error, never a panic.
-- **Elevation:** no new privileges beyond the Accessibility permission. Each `unsafe` block has its `SAFETY` note and sits in the file that calls that system framework: `ax/ears`, `ax/element`, `caps`, `front`, `guard`, `inject/mac`, `keyguard/chain`, `layouts/tis`, `look`, `places/host`, `power`, `tray` and `volumes`. A focus notice carries no pointer of ours, so one that comes late reaches nothing freed.
+- **Elevation:** no new privileges beyond the Accessibility permission. Each `unsafe` block has its `SAFETY` note and sits in the file that calls that system framework: `ax/ears`, `ax/element`, `caps`, `front`, `guard`, `inject/mac`, `keyguard/chain`, `layouts/tis`, `look`, `places/host`, `power`, `tray` and `volumes`. A focus notice carries no pointer of ours, so one that comes late reaches nothing freed, and each watch ends on the main thread, never while macOS is inside its notice.
 
 ## Findings
 ### Must fix (blocks Definition of Done)

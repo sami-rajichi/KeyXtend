@@ -25,6 +25,8 @@ KeyXtend is one program from one code base. Windows comes first; this page says 
   - Voice typing pastes from the first character with no key, so English dictated over the Arabic layout arrives whole. It needs the clipboard history on; without it, the voice bar says the text is not complete and offers Copy.
   - A suggestion with such a character, like "cœur" on the French layout, is not typed, and a banner says why.
   - No key there: French œ, Œ, …, –, — and the no-break spaces; US English é, curly quotes, …, – and —; Arabic curly quotes.
+- **Copy and Paste in a terminal** send the terminal's own keys, Ctrl+Shift+C and Ctrl+Shift+V, as Ctrl+C would stop a running program. On GNOME with the Arabic layout they are Ctrl+Insert and Ctrl+Shift+Insert. KeyXtend knows GNOME's and KDE's terminals, while word suggestions or voice typing is on. In a terminal that tells screen readers nothing, such as kitty or Alacritty, press its own keys.
+- **Shortcuts with Shift and a letter in Arabic, on GNOME:** its newer apps ignore them there, from a real keyboard too. KeyXtend sends Redo as Ctrl+Y instead; "Reopen closed tab" still does nothing in those apps, though browsers take it.
 - **Right-click hold and Grab** work with mice and tablets. A touchpad stays the desktop's, so with a touchpad alone KeyXtend says it found no mouse.
 - **The selection strip** sits above the keyboard for apps that do not tell where their text is: Wayland's own apps, and GTK 4 apps and KWrite on X11. Paste after a click at a caret does not show for those.
 - **Snip on Wayland** asks for the desktop's permission once, and takes a region or the screen, but cannot pick a window.

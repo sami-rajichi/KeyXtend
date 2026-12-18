@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code); 2026-12-18 (Wayland's dead keys and Caps Lock taps, the box in front before the watch and the empty clipboard, from the code)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code); 2026-12-18 (Wayland's dead keys and Caps Lock taps, the box in front before the watch and the empty clipboard, from the code); 2026-12-18 (an independent read of the code, whose eight findings are fixed)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the selection chips, the mouse hook, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -179,7 +179,7 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Spoofing:** any program of the user can stand in for the sound service, by the variable or the socket; it would hear our clicks and tones, which say only that a key was pressed, as the speakers do.
 - **Tampering:** the service may refuse, close or hang at any step; the sound is dropped and the next play builds the stream afresh. A false answer to the microphone check only refuses a dictation, or lets ALSA tell.
 - **Information disclosure:** the app sends its own clips, its name and the "event" role, and the user's PulseAudio cookie as every sound program does. It never records: the check lists the sources' names and opens none.
-- **Denial of service:** each wait ends within `sound.toml`'s bound on the speaker's own thread, so a hung service costs its sounds, never a key; the first fault alone is logged, with its code.
+- **Denial of service:** each wait ends within `sound.toml`'s bound on the speaker's own thread, so a hung service costs its sounds, never a key; the first fault alone is logged, with its code. A connection's end shuts its socket, so no check leaves one behind at the service, which takes only so many.
 - **Elevation:** no `unsafe` code, and no C library enters the app.
 
 ## Findings

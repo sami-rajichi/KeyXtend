@@ -4,6 +4,18 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-18 23:56 — P15: Redo, and a terminal's Copy and Paste, in Arabic on GNOME
+GNOME's newer apps find no letter of another layout while Shift is held, so on the Arabic layout Ctrl+Shift+Z, C and V do nothing there, on a real keyboard either. While the layout in front lacks the letter, GNOME now gets Ctrl+Y for Redo, and Ctrl+Insert and Ctrl+Shift+Insert in a terminal (`shortcuts.toml`, `foreign`). Firefox, GNOME's text editor and its terminal were seen to take them; KDE's terminal takes the usual keys in Arabic.
+
+## 2026-12-18 23:35 — P15: Copy and Paste in Linux terminals
+A terminal there takes Ctrl+Shift+V to paste and stops its program on Ctrl+C, so a pasted dictation or history item never arrived, and the Copy button could stop a running command. The focus watch now tells the shortcuts service when a terminal is in front, and Copy and Paste then send the terminal's own keys (`shortcuts.toml`, `terminal`). Terminals that tell screen readers nothing, such as kitty, still get the plain keys.
+
+## 2026-12-18 23:35 — P15: seven faults an independent review found in the Linux adapter
+Each microphone check could leave a connection to the sound service open, and enough of them would have silenced every app. A clipboard write given up could still happen later on KDE, two copies at the same moment could leave an empty one on X11, and a slow start of the accessibility service switched the box watch off until a restart. Caps Lock lifted borrowed letters on X11, a slow key store still made the spare key file, and a restarted one was not asked again. Each has a test that was seen to fail without its fix.
+
+## 2026-12-18 23:30 — P15: a read-through of the macOS adapter
+All its files were read again for faults, and four were fixed. An app's accessibility watch now ends on the main thread, as macOS could still be inside its notice while another thread freed it. A lost network disk no longer holds up the backup folder list, the threads of ours no longer keep every answer about the app in front until they end, and the window guard leaves the menu-bar icon's own window alone. The macOS checker passes here; GitHub's Mac runs the tests.
+
 ## 2026-12-18 22:14 — P15: suggestions know the box in front from the first letter on Linux
 A text box that held the focus before the keyboard started, or got it back from a GNOME menu, stayed unknown, so "coe" offered no "cœur" until a click elsewhere. Its first moved caret now counts when the box itself says it holds the focus, the rule the selection chips already had. GNOME also keeps a text of no length after an app closes; that now counts as an empty clipboard, so a dictation's rest is pasted over it.
 
