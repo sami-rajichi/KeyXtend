@@ -59,10 +59,13 @@ impl Desk for Fake {
     }
 }
 
-/// An engine that drops left presses, pushes `acts` on each one, and panics on a right press when told.
+/// An engine that drops left presses, pushes `acts` on each one, `moving` at the first move and `lifts` at the first
+/// left release, which it drops when it pushed, and panics on a right press when told.
 #[derive(Default)]
 struct Script {
     acts: Vec<PointerAct>,
+    moving: Vec<PointerAct>,
+    lifts: Vec<PointerAct>,
     panics: bool,
     heard: Arc<Mutex<Vec<PointerEvent>>>,
     released: Arc<AtomicU32>,
@@ -73,8 +76,17 @@ struct Script {
 impl PointerEngine for Script {
     fn on(&mut self, event: PointerEvent, _: Mono, acts: &mut Vec<PointerAct>) -> bool {
         self.heard.lock().unwrap().push(event);
-        let PointerEvent::Down { button, .. } = event else {
-            return false;
+        let button = match event {
+            PointerEvent::Down { button, .. } => button,
+            PointerEvent::Move { .. } => {
+                acts.append(&mut self.moving);
+                return false;
+            }
+            PointerEvent::Up { .. } => {
+                acts.append(&mut self.lifts);
+                return !acts.is_empty();
+            }
+            PointerEvent::Esc => return false,
         };
         assert!(
             !(self.panics && button == Button::Right),
@@ -274,3 +286,4 @@ fn the_screens_are_read_again_only_once_they_are_as_old_as_the_table_says() {
 }
 
 mod gap;
+mod two;

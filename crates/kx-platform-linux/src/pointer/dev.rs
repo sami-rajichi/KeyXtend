@@ -86,6 +86,11 @@ impl Device {
         }
     }
 
+    /// Lets go, as one frame, of all it held when it was pulled out, which the kernel no longer tells; none when nothing.
+    pub(super) fn lift(&mut self, t: &Table) -> Option<Vec<Raw>> {
+        self.framer.resync(t, &[])
+    }
+
     /// The device's file, for the hook's wait.
     pub(super) const fn fd(&self) -> &OwnedFd {
         &self.fd

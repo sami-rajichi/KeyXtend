@@ -216,7 +216,7 @@ fn wait(host: &mut Host<LinDesk>, ends: &Ends) -> rustix::io::Result<Ready> {
     })
 }
 
-/// Hands each ready mouse's frames to the host; a mouse that fails, as one pulled out, is let go.
+/// Hands each ready mouse's frames to the host; a mouse that fails, as one pulled out, lifts what it held and is let go.
 fn heard(host: &mut Host<LinDesk>, ready: &[bool], beat: &Beat) {
     let t = host.desk.t;
     let mut gone = Vec::new();
@@ -228,14 +228,18 @@ fn heard(host: &mut Host<LinDesk>, ready: &[bool], beat: &Beat) {
             id: g.id,
             scale: g.scale,
         };
-        match g.dev.frames(t) {
-            Ok(frames) => frames.iter().for_each(|f| host.frame(dev, f)),
-            Err(_) => gone.push(i),
+        let frames = g.dev.frames(t).unwrap_or_else(|_| {
+            gone.push(i);
+            g.dev.lift(t).into_iter().collect()
+        });
+        for f in &frames {
+            host.frame(dev, f);
         }
     }
     for i in gone.into_iter().rev() {
         let g = host.desk.grabbed.remove(i);
         beat.forget(g.id);
+        host.gone(g.id);
     }
 }
 

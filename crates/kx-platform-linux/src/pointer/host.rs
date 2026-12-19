@@ -5,6 +5,7 @@
 use super::Table;
 use super::acts::{act, passed, report};
 use super::frame::{Raw, Seen, seen};
+use super::held::Held;
 use super::later::{Later, Out};
 use super::place::{Place, Scale};
 use super::stats::Stats;
@@ -56,6 +57,8 @@ pub(super) struct Host<D: Desk> {
     place: Place,
     /// The device heard last, through which a settle's acts go.
     last: Option<Dev>,
+    /// Where a release goes: the copy that holds what it lets go.
+    held: Held,
     /// Every write, in order, held back after a press the engine makes.
     later: Later,
     stats: Arc<Stats>,
@@ -80,6 +83,7 @@ impl<D: Desk> Host<D> {
             lent,
             place: Place::at(at),
             last: None,
+            held: Held::default(),
             later: Later::new(Duration::from_millis(t.hook.press_gap_ms)),
             stats,
         }
@@ -150,6 +154,11 @@ impl<D: Desk> Host<D> {
         for out in self.later.all() {
             self.write(&out);
         }
+    }
+
+    /// Forgets the device `id`, pulled out with its copy.
+    pub(super) fn gone(&mut self, id: u64) {
+        self.held.forget(id);
     }
 
     /// What the engine hears of `item`; none for what passes untouched. A press takes the X server's place of the
@@ -241,13 +250,15 @@ impl<D: Desk> Host<D> {
         }
     }
 
-    /// Owes `raws` on `dev`'s copy, a press the engine made when `press`, and sends what may go now.
+    /// Owes `raws` of `dev`, each release on the copy that holds it, and sends what may go now; they end with a press
+    /// the engine made when `press`.
     fn send(&mut self, dev: Dev, raws: Vec<Raw>, press: bool) {
-        self.later.put(Out {
-            dev: dev.id,
-            raws,
-            press,
-        });
+        let outs = self.held.route(self.t, dev.id, raws);
+        let last = outs.len().saturating_sub(1);
+        for (i, (dev, raws)) in outs.into_iter().enumerate() {
+            let press = press && i == last;
+            self.later.put(Out { dev, raws, press });
+        }
         self.pump();
     }
 

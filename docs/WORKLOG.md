@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-19 16:37 — P15: the mouse no longer freezes when one device moves and another clicks
+In the owner's KDE test PC a drag left the left button pressed for good: VirtualBox moves through one device and clicks through another, and the mouse hook pressed on the first and let go on the second. A release now goes to the copy that holds the press (`pointer/held.rs`), and a device pulled out in the middle lets go too. The same could happen on a real PC with two mice, or a head pointer beside one. Four of the new tests were seen to fail without the fix, and the drag, the hold, Grab and the pull-out pass in the test PC.
+
 ## 2026-12-19 15:57 — P15: the live Mac test reads its first click
 Its script emptied the test app's log while that app kept writing at its old place, so the first line after it began with empty bytes and a click there was never found. A lost focus used to take that line, which hid it until the keyboard stopped taking the focus at its start. The emptying served only the one-time scroll probe, so both are gone; a wrong key now prints what the test app saw.
 
