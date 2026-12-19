@@ -1,15 +1,14 @@
 name: Mac
 
-# P15 only: the macOS adapter and what it shares with Linux, linted and tested on GitHub's Mac in minutes while it is being written, then the
-# live test, which clicks the real keyboard's keys there. CI's `macos` job checks the whole workspace; this file goes before the merge.
+# The live Mac test, started by hand from GitHub's Actions page: it starts the app on the runner's own screen beside a plain
+# app, clicks its keys and checks what arrived (tools/mac-live). CI's `macos` job runs every other check.
 "on":
-  push:
-    branches: [feat/P15-linux-macos]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# A new push cancels the superseded run.
+# A new run cancels the one before it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -18,19 +17,6 @@ env:
   CARGO_TERM_COLOR: never
 
 jobs:
-  adapter:
-    name: adapter (macos-26)
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-      - run: cargo clippy -p kx-platform-unix -p kx-platform-macos --all-targets --locked -- -D warnings
-      - run: cargo test -p kx-platform-unix -p kx-platform-macos --locked
-
-  # Starts the app on the runner's own screen beside a plain app, clicks its keys and checks what arrived (tools/mac-live).
   live:
     name: live (macos-26)
     runs-on: macos-26

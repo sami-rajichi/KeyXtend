@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-19 20:06 — P15 done: Linux in full, macOS built
+The owner's checks pass on Windows (15 steps, then 4 more on the last build) and in the Linux test PCs, on KDE and GNOME. macOS builds and passes its live checks on GitHub's Macs; nobody has used it by hand on a Mac yet, so it is not offered. P14, the release, is next, with the owner's new ideas saved in its notes.
+
 ## 2026-12-19 19:38 — P15: Linux desktops no longer maximise Settings
 GNOME maximises a new window that covers over 80 % of the free space, so on a small scaled screen Settings opened maximised, and a later scale change drew it cut off. Settings now says its size is fixed on X11 (`floats.js`, `SettingsWindow.qml`), so no desktop maximises it; Windows is untouched. Opening, a scale change while it shows, minimise and restore were checked on GNOME (X11) and KDE (Wayland). The X11 sessions of both now pass at 150 % too, which ends gate G16.
 

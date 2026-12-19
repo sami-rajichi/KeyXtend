@@ -25,8 +25,8 @@ These are the roadmap phases (`docs/roadmap.md`), in the order they run. Each on
 | P12 | Snip and screen recording | Done (v0.8) |
 | P13 | ET66 and Dolch themes, settings window, EN/FR/AR interface | Done (v0.9) |
 | P13.5 | Voice typing models: new and replaced dictation models | Done (v0.9.5) |
-| P15 | macOS, then Linux | Ready |
-| P14 | Release pipeline and v1.0 | Waiting |
+| P15 | macOS, then Linux | Done (v0.9.9) |
+| P14 | Release pipeline and v1.0 | Ready |
 
 ## Part 2 — New features after v1.0
 
