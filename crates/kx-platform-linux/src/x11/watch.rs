@@ -1,13 +1,16 @@
 //! The guard's watch on the root window, on its own connection and thread: when another window comes over our guarded
 //! ones in `_NET_CLIENT_LIST_STACKING`, it raises them again within the lift cap (ADR-0064), it puts each of our windows
-//! that comes on screen in its place, and it notes each window that comes to the front and where the pointer comes onto
-//! the keyboard (ADR-0029). It ends once the guard is gone and the next change arrives, or the server goes.
+//! that comes on screen in its place and nudges them after a new scale, and it notes each window that comes to the
+//! front and where the pointer comes onto the keyboard (ADR-0029). It ends once the guard is gone and the next change
+//! arrives, or the server goes.
 
 use super::conn::{X, lock};
 use super::front::{active, typable};
+use super::nudge::nudge;
 use super::ops::{higher, route};
 use super::order::{Seen, covered, front_after};
 use super::place::{Places, lift, risen};
+use super::screens::dpi;
 use crate::scroll::TABLE;
 use kx_module_api::Clock;
 use kx_module_api::ports::{Point, Rect};
@@ -26,8 +29,9 @@ use x11rb::protocol::xproto::{
 
 /// The watch thread's name.
 const THREAD: &str = "kx-x11-guard";
-/// The thread that lifts our windows back as a pause ends.
+/// The thread that lifts our windows back as a pause ends, and the one that nudges them after a new scale.
 const RESUME: &str = "kx-x11-resume";
+const NUDGE: &str = "kx-x11-nudge";
 
 /// What the guard and its watch share.
 #[derive(Default)]
@@ -80,9 +84,10 @@ pub(super) fn start(
         .map_err(|_| lost)
 }
 
-/// Answers each change of the root's stacking list or front window, each window of ours that comes on screen and each
-/// entry on the keyboard, until the guard is gone, then false, or the server goes, then true.
+/// Answers each change of the root's stacking list, front window or DPI, each window of ours that comes on screen and
+/// each entry on the keyboard, until the guard is gone, then false, or the server goes, then true.
 fn hear(x: &Arc<X>, held: &Weak<Mutex<Held>>, entries: &Entries, clock: &Arc<dyn Clock>) -> bool {
+    let mut scale = dpi(x);
     while let Ok(event) = x.conn.wait_for_event() {
         let Some(strong) = held.upgrade() else {
             return false;
@@ -107,9 +112,24 @@ fn hear(x: &Arc<X>, held: &Weak<Mutex<Held>>, entries: &Entries, clock: &Arc<dyn
             let reach = front.is_some_and(|w| typable(x, w));
             let mut held = lock(&strong);
             held.last = front_after(front, reach, held.last);
+        } else if e.atom == x.atoms.resources {
+            rescale(x, &strong, &mut scale);
         }
     }
     true
+}
+
+/// Nudges our windows a moment after the desktop's DPI is no longer `scale`, which follows it.
+fn rescale(x: &Arc<X>, held: &Arc<Mutex<Held>>, scale: &mut Option<u32>) {
+    let now = dpi(x);
+    if std::mem::replace(scale, now) == now {
+        return;
+    }
+    let wait = Duration::from_millis(x.table.resources.nudge_ms);
+    // A refused nudge leaves the windows where the desktop has them.
+    later(NUDGE, x, held, wait, |x, _| {
+        let _ = nudge(x);
+    });
 }
 
 /// Notes entry `e` on one of our windows, with the window's box then; a grab's end or a move out of a window inside
@@ -163,21 +183,30 @@ pub(super) fn lift_back(x: &Arc<X>, held: &Arc<Mutex<Held>>, clock: &Arc<dyn Clo
 
 /// Looks again once `left` has passed, as the pause that started now ends.
 fn resume(x: &Arc<X>, held: &Arc<Mutex<Held>>, clock: &Arc<dyn Clock>, left: Duration) {
-    let (x, weak, clock) = (Arc::clone(x), Arc::downgrade(held), Arc::clone(clock));
-    let later = move || {
-        thread::sleep(left);
+    let clock = Arc::clone(clock);
+    later(RESUME, x, held, left, move |x, held| {
+        lift_back(x, held, &clock);
+    });
+}
+
+/// Runs `act` on a thread named `name` once `wait` has passed, while the guard lives.
+fn later<F>(name: &str, x: &Arc<X>, held: &Arc<Mutex<Held>>, wait: Duration, act: F)
+where
+    F: FnOnce(&Arc<X>, &Arc<Mutex<Held>>) + Send + 'static,
+{
+    let (x, weak) = (Arc::clone(x), Arc::downgrade(held));
+    let body = move || {
+        thread::sleep(wait);
         if let Some(held) = weak.upgrade() {
-            lift_back(&x, &held, &clock);
+            act(&x, &held);
         }
     };
     if thread::Builder::new()
-        .name(RESUME.into())
-        .spawn(later)
+        .name(name.into())
+        .spawn(body)
         .is_err()
     {
-        tracing::warn!(
-            "the guard could not wait out its pause, so the next stacking change lifts our windows"
-        );
+        tracing::warn!("the guard could not wait, so the next change puts our windows right");
     }
 }
 

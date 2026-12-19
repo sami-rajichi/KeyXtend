@@ -3,6 +3,7 @@
 
 use super::area::{self, desktop_area, xft_dpi};
 use super::conn::{Link, X};
+use super::settle::settle;
 use kx_module_api::ports::{BASE_DPI, Point, Rect, Screen};
 use kx_platform::ui::{Screens, UiError};
 use x11rb::NONE;
@@ -49,7 +50,7 @@ pub(crate) fn whole(x: &X) -> Vec<(Rect, u32)> {
 }
 
 /// The desktop's DPI, when it sets one.
-fn dpi(x: &X) -> Option<u32> {
+pub(super) fn dpi(x: &X) -> Option<u32> {
     let text = x.bytes(x.root, x.atoms.resources).unwrap_or_default();
     xft_dpi(&String::from_utf8_lossy(&text), &x.table.resources.dpi)
 }
@@ -61,9 +62,13 @@ pub(crate) fn areas(x: &X) -> Vec<Screen> {
         .ok()
         .and_then(|d| d.first().copied());
     let work = x.longs(x.root, x.atoms.workarea).ok();
-    let work = work.and_then(|v| desktop_area(&v, desktop));
+    let size = x.longs(x.root, x.atoms.geometry).unwrap_or_default();
+    let monitors = monitors(x);
+    let work = work
+        .and_then(|v| desktop_area(&v, desktop))
+        .map(|area| settle(area, &size, &monitors));
     let listed = desktop.map(|d| per_monitor(x, d)).unwrap_or_default();
-    area::screens(&monitors(x), &listed, work, dpi(x))
+    area::screens(&monitors, &listed, work, dpi(x))
 }
 
 /// Mutter's per-monitor work areas of desktop `desktop` (`_GTK_WORKAREAS_D<n>`), read as GTK reads them: only while the

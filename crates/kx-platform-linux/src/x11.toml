@@ -22,8 +22,9 @@ name = "_NET_WM_NAME"
 on_desktop = "_NET_WM_DESKTOP"
 frame = "_NET_FRAME_EXTENTS"
 shadow = "_GTK_FRAME_EXTENTS"
-# The work area of each desktop, and the desktop shown.
+# The work area of each desktop, the desktops' size, and the desktop shown.
 workarea = "_NET_WORKAREA"
+geometry = "_NET_DESKTOP_GEOMETRY"
 desktop = "_NET_CURRENT_DESKTOP"
 # Mutter's hint that it publishes a work area per monitor (GTK's `_gdk_x11_screen_get_monitor_work_area`).
 gtk_workareas = "_GTK_WORKAREAS"
@@ -62,6 +63,9 @@ input_flag = 1
 [resources]
 # The line that holds the desktop's DPI, read as Qt's xcb plugin reads it.
 dpi = "Xft.dpi:\t"
+
+# How long after a new scale our windows move a pixel and back, in ms, once the desktop has moved everything else.
+nudge_ms = 500
 
 [gtk]
 # A desktop's per-monitor work areas, named by the desktop's number after this (Mutter `set_workspace_work_area_hint`).

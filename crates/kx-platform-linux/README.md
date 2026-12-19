@@ -11,8 +11,8 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `ships` | `kx_platform::ships::Ships` | The modules Linux offers, read from `src/ships.toml`. |
 | `session` | `Session` | X11 or Wayland and the desktop, read once from the variables `session.toml` names; no X11 display is a plain error. |
 | `qt` | the app's `qt_vars` step | Qt's platform is `xcb` (`qt.toml`), unless the caller set one; the app sets it through kx-ui before it starts any other thread. |
-| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them; puts each in its place as it shows (ADR-0092); notes where the pointer comes onto the keyboard, for the scroll target. |
-| `x11::X11Screens` | `kx_platform::ui::Screens` | Each RandR monitor cut to the work area (Mutter's per-monitor one where published), with the `Xft.dpi` scale. |
+| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them; puts each in its place as it shows (ADR-0092), and again after a new scale; notes where the pointer comes onto the keyboard, for the scroll target. |
+| `x11::X11Screens` | `kx_platform::ui::Screens` | Each RandR monitor cut to the work area (Mutter's per-monitor one where published, KWin's read in the right scale), with the `Xft.dpi` scale. |
 | `disk::LinuxDiskRoom` | `kx_crypto::DiskRoom` | A folder's free bytes through `statvfs`, and its mount point. |
 | `keyguard::LinuxKeyGuard` | `kx_crypto::KeyGuard` | Data keys sealed under a wrap key kept in the Secret Service, or in a private key file while it is missing or locked (ADR-0097). |
 | `memory::LinuxMemory` | `kx_platform::ui::Memory` | glibc's heap trim after a look change. |

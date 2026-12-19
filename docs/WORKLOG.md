@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-19 19:08 — P15: the keyboard stays whole when KDE's screen scale changes
+After a new scale KDE left half the keyboard off the screen, and a restarted one had only the top-left corner. KWin leaves unmanaged windows where they lay until they move, and writes the free area still in the old scale. The guard now moves each of our windows a pixel and back (`x11/nudge.rs`), and the area is read in the right scale (`x11/settle.rs`). Both were seen at 100, 125 and 150 % in the KDE test PC; each new test failed without its fix.
+
 ## 2026-12-19 18:22 — P15: six findings of an independent review, fixed
 The Linux mouse hook could take a mouse while a button was down, so the desktop never heard it come up; it now waits until all is up. It also lets go of the mice at once when another user comes in front, and its guard takes the copies away after a stall (ADR-0107). Paste after a click no longer follows letters from a real keyboard, on any system. Each was checked in the GNOME test PC, the first and the last also against the build before.
 

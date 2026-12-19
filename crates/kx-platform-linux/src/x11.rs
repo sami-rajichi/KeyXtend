@@ -20,6 +20,8 @@ mod front;
 #[cfg(target_os = "linux")]
 mod guard;
 #[cfg(target_os = "linux")]
+mod nudge;
+#[cfg(target_os = "linux")]
 mod ops;
 mod order;
 #[cfg(target_os = "linux")]
@@ -27,6 +29,7 @@ mod place;
 mod plan;
 #[cfg(target_os = "linux")]
 mod screens;
+mod settle;
 #[cfg(target_os = "linux")]
 mod spot;
 mod table;

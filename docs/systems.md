@@ -50,6 +50,7 @@ KeyXtend is one program from one code base. Windows comes first; this page says 
 - **GNOME's tray** may need a double click on our icon, and plain GNOME has no tray; Settings has a Quit row for that.
 - **GNOME on Wayland** opens its emoji list only from a layout with a "." or ";" key of its own, so switch from Arabic to English or French first.
 - **GNOME** has no shortcut for the clipboard history; use the clip key.
+- **KDE** tells running programs no new scale. After you change it, KeyXtend stays whole and sharp at its old size; quit it and start it again for the new one. GNOME changes it at once.
 
 ## macOS: what is built so far
 

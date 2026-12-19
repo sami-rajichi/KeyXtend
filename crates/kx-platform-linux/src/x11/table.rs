@@ -53,7 +53,7 @@ macro_rules! atoms {
 
 atoms!(
     one: check, supported, stacking, active, restack, state, hidden, kind, pid, name, on_desktop, frame, shadow,
-        workarea, desktop, gtk_workareas, protocols, take_focus, resources;
+        workarea, geometry, desktop, gtk_workareas, protocols, take_focus, resources;
     many: keep, untypable, higher_states, higher_kinds
 );
 
@@ -99,12 +99,14 @@ pub(crate) struct Icccm {
     pub input_flag: u32,
 }
 
-/// The X resources' DPI line.
+/// The X resources' DPI line, and what a new scale asks for.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Resources {
     /// The start of the line that holds the DPI.
     pub dpi: String,
+    /// How long after a new DPI our windows are nudged, in ms.
+    pub nudge_ms: u64,
 }
 
 /// Mutter's per-monitor work areas.
