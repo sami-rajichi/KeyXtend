@@ -74,6 +74,10 @@ fn a_copy_offers_its_devices_keys_and_the_engines_once_each() {
     let t = table();
     let keys = mouse().copy_keys(t);
     assert!(keys.contains(&BTN_LEFT) && keys.contains(&KEY_ESC));
+    let one = tablet().copy_keys(t);
+    let b = &t.buttons;
+    let all = [b.left, b.right, b.middle].iter().all(|k| one.contains(k));
+    assert!(all, "a switch with one button still gives a right-click");
     let mut sorted = keys.clone();
     sorted.dedup();
     assert_eq!(keys, sorted);

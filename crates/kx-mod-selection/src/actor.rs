@@ -122,8 +122,8 @@ pub(crate) struct Actor {
     code: String,
     /// Where the last press landed (true on our windows), until its release.
     press: Option<bool>,
-    /// Until when a caret that still moves is the last click's, as an app may take a click late.
-    clicked: Option<Mono>,
+    /// The last click in another app, until that app answered it, as it may take the click late.
+    clicked: Option<looks::Click>,
     /// Grab carries a press, so a release is no look.
     carrying: bool,
     /// The keyboard's one break after our own edit is still to come.

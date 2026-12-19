@@ -207,5 +207,6 @@ fn the_setup_rule_opens_mice_and_copies_but_never_a_keyboard_or_a_touchpad() {
 
 mod acts;
 mod caps;
+mod edges;
 mod later;
 mod sys;

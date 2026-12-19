@@ -1,12 +1,13 @@
 //! The guard of the hook's thread (ADR-0100): while the thread works on one batch longer than the table allows, every
-//! grabbed mouse goes back to the system, so a stuck hook never holds the pointer. It holds its own handle on each mouse,
-//! as a grab belongs to the opened file, not to one handle.
+//! grabbed mouse goes back to the system and every copy goes, with what it held down. It holds its own handles on both, as
+//! a grab and a copy belong to the opened file, not to one handle.
 
 use super::Table;
 use super::host::stalled;
-use super::ioctl::set;
+use super::ioctl::{bare, set};
 use crate::x11::lock;
 use kx_module_api::{Clock, Mono};
+use rustix::io::fcntl_dupfd_cloexec;
 use std::os::fd::{AsFd, OwnedFd};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
@@ -20,7 +21,14 @@ pub(super) struct Beat {
     /// The batch's start in µs plus one, or 0 while the thread waits.
     since: AtomicU64,
     gave_up: AtomicBool,
-    handles: Mutex<Vec<(u64, OwnedFd)>>,
+    handles: Mutex<Vec<Pair>>,
+}
+
+/// The guard's handles on the mouse `id` and on its copy.
+struct Pair {
+    id: u64,
+    mouse: OwnedFd,
+    copy: Option<OwnedFd>,
 }
 
 impl Beat {
@@ -40,28 +48,35 @@ impl Beat {
         self.gave_up.load(Ordering::Acquire)
     }
 
-    /// Keeps a handle on mouse `id`, opened as `fd`.
-    pub(super) fn keep(&self, id: u64, fd: &OwnedFd) {
-        match rustix::io::fcntl_dupfd_cloexec(fd, 0) {
-            Ok(handle) => lock(&self.handles).push((id, handle)),
+    /// Keeps handles on mouse `id`, opened as `mouse`, and on its `copy`.
+    pub(super) fn keep(&self, id: u64, mouse: &OwnedFd, copy: &OwnedFd) {
+        let copy = fcntl_dupfd_cloexec(copy, 0).ok();
+        match fcntl_dupfd_cloexec(mouse, 0) {
+            Ok(mouse) => lock(&self.handles).push(Pair { id, mouse, copy }),
             Err(e) => tracing::warn!(error = %e, "the mouse guard holds no handle on a mouse"),
         }
     }
 
-    /// Drops the handle on mouse `id`, which went.
+    /// Drops the handles on mouse `id`, which went.
     pub(super) fn forget(&self, id: u64) {
-        lock(&self.handles).retain(|(kept, _)| *kept != id);
+        lock(&self.handles).retain(|p| p.id != id);
     }
 
-    /// The batch began before `limit_us` ago: the mice go back to the system.
+    /// The batch began before `limit_us` ago: the mice go back to the system, then the copies go.
     fn check(&self, t: &Table, now: Mono, limit_us: u64) -> bool {
         let since = self.since.load(Ordering::Acquire);
         let stuck = stalled(since, now.as_us(), limit_us);
         if stuck {
             self.gave_up.store(true, Ordering::Release);
-            for (_, fd) in lock(&self.handles).iter() {
-                let _ = set(fd.as_fd(), (t.evioc.group, t.evioc.grab), 0);
+            let pairs = lock(&self.handles);
+            for p in pairs.iter() {
+                let _ = set(p.mouse.as_fd(), (t.evioc.group, t.evioc.grab), 0);
             }
+            // A copy may be the one the thread is stuck in, so every mouse is back first.
+            for copy in pairs.iter().filter_map(|p| p.copy.as_ref()) {
+                let _ = bare(copy, (t.uinput.group, t.uinput.destroy));
+            }
+            drop(pairs);
             tracing::warn!("the mouse hook stalled, so every mouse went back to the system");
         }
         stuck

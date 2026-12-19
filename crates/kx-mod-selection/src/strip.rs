@@ -142,6 +142,12 @@ impl Strip {
         self.caret.map(|c| c.until)
     }
 
+    /// The last look, until one fails, a press or a key after an act.
+    #[must_use]
+    pub const fn last(&self) -> Option<SelSpot> {
+        self.last
+    }
+
     /// Translate opens in `code` from now on; the next strip carries it.
     pub fn retarget(&mut self, code: &str) {
         self.cfg.to = Some(code.to_owned());

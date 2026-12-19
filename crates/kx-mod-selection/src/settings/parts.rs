@@ -58,7 +58,7 @@ impl SelSettings {
         Duration::from_secs(self.caret_s.into())
     }
 
-    /// How long after a click a moved caret is still that click's.
+    /// How long after a click the caret's first move is still that click's.
     #[must_use]
     pub fn click(&self) -> Duration {
         Duration::from_millis(self.click_ms.into())

@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-19 18:22 — P15: six findings of an independent review, fixed
+The Linux mouse hook could take a mouse while a button was down, so the desktop never heard it come up; it now waits until all is up. It also lets go of the mice at once when another user comes in front, and its guard takes the copies away after a stall (ADR-0107). Paste after a click no longer follows letters from a real keyboard, on any system. Each was checked in the GNOME test PC, the first and the last also against the build before.
+
 ## 2026-12-19 17:20 — P15: Paste after a click on Linux too, and the strip stays above the keyboard
 The owner missed Windows' Paste button after a click into text: most Linux apps hide where the caret is, so it never showed there. The look now tells the caret's place in the text instead, and Paste sits by the keyboard for five seconds (ADR-0106). A caret an app moves late, up to `click_ms` after a click, is still that click's, on every system. The strip also went below a keyboard that was moved up; it now goes above while there is room.
 

@@ -25,7 +25,7 @@ translate_site = "google"
 translate_chars = 1000
 # The user said yes to sending selected text to the site; the first Yes sets it.
 translate_ok = false
-# How long after a click a caret that still moves is that click's, in ms, as an app may take the click late.
+# How long after a click the caret's first move is still that click's, in ms, as an app may take the click late.
 click_ms = 600
 # The wait after a focus or selection change before a look, in ms, so a burst looks once.
 settle_ms = 120

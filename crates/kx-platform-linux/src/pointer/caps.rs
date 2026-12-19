@@ -118,9 +118,11 @@ impl Caps {
         Some((range(t.axes.x)?, range(t.axes.y)?))
     }
 
-    /// The keys our copy offers: the device's own and the engine's, each once.
+    /// The keys our copy offers: the device's own, the engine's and its three buttons, each once.
     pub(super) fn copy_keys(&self, t: &Table) -> Vec<u16> {
-        let mut all: Vec<u16> = self.keys.iter().chain(&t.keys).copied().collect();
+        let b = &t.buttons;
+        let buttons = [b.left, b.right, b.middle];
+        let mut all: Vec<u16> = [&self.keys, &t.keys, &buttons[..]].concat();
         all.sort_unstable();
         all.dedup();
         all

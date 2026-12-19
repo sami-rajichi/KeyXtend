@@ -39,7 +39,7 @@ The strip machine owns every show rule, the minimised and tray ones too (from `B
 | `translate_site` | "google" | an id in `sites.toml` | The translate site. |
 | `translate_chars` | 1000 | 50–5000, within the site's limit | The most characters Translate sends. |
 | `translate_ok` | false | | The user said yes to sending selected text to the site. |
-| `click_ms` | 600 | 100–2000 | How long after a click a moved caret is still that click's, as an app may take the click late. |
+| `click_ms` | 600 | 100–2000 | How long after a click the caret's first move is still that click's, as an app may take the click late; a later move is the user's. |
 | `settle_ms` | 120 | 30–1000 | The wait after a change before a look. |
 | `read_ms` | 250 | 50–2000 | The longest one look or read may take. |
 | `looks_per_s` | 10 | 1–30 | The most looks in one second. |

@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code); 2026-12-18 (Wayland's dead keys and Caps Lock taps, the box in front before the watch and the empty clipboard, from the code); 2026-12-18 (an independent read of the code, whose eight findings are fixed)
+- **Last review:** 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code); 2026-12-18 (Wayland's dead keys and Caps Lock taps, the box in front before the watch and the empty clipboard, from the code); 2026-12-18 (an independent read of the code, whose eight findings are fixed); 2026-12-19 (the mouse hook, by an independent reader, whose six findings are fixed, ADR-0107)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the selection chips, the mouse hook, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -151,11 +151,11 @@ The one running copy and the calendar are in `kx-platform-unix.md`, as macOS sha
 - **Denial of service:** each call waits `read_ms` at most on the watch's own thread, and a late look is dropped by the shared run; the keyboard never waits for it.
 - **Elevation:** no `unsafe` code.
 
-### The mouse hook (P15, ADR-0100)
+### The mouse hook (P15, ADR-0100, ADR-0107)
 - **Spoofing:** after the setup, any program of the signed-in user may make input devices, and so click and type into every app, also on Wayland, which otherwise refuses that. KeyXtend needs it to speak for the mice; the owner accepted it with the one-time password. A device named like our copy is never grabbed, which is all a spoof gains.
 - **Tampering:** the rule's text is compiled in and given to the script as an argument, never read from a file another program could swap; the script runs as the administrator only through the system's own password window, by its absolute path. It is the only program the product starts outside the worker's spawner, and tidy F4 names that one file.
-- **Information disclosure:** any program of the user may then read mice, never keyboards or touchpads, as the rule names neither. Nothing logs a point or a key.
-- **Denial of service:** a hook that stalls holds every mouse; the guard gives them back after `stuck_ms` and ends the run, and a crash frees them at once, as the kernel drops a dead program's grabs and copies. What follows a press the hook makes waits `press_gap_ms` at most, and the stop sends it at once.
+- **Information disclosure:** any program of the user may then read mice, never keyboards or touchpads, as the rule names neither. Nothing logs a point or a key. A mouse opened before stays readable after "Switch user", so the hook lets go of each mouse as soon as the system takes this user's right to open it away. A user in the `input` group keeps that right, and so the hook; KeyXtend never puts anyone there.
+- **Denial of service:** a hook that stalls holds every mouse; the guard gives them back after `stuck_ms`, takes the copies away with what they held down and ends the run, and a crash frees them at once, as the kernel drops a dead program's grabs and copies. What follows a press the hook makes waits `press_gap_ms` at most, and the stop sends it at once. A mouse is grabbed only while nothing on it is down, so no press stays with the desktop for good.
 - **Elevation:** `unsafe` only in `pointer/ioctl.rs`: the kernel's input calls, each with its buffer's size checked and a `SAFETY` comment.
 
 ### Snip (P15, ADR-0089)

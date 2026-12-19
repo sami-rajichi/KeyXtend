@@ -1,11 +1,12 @@
 //! The pointer hook on Linux (ADR-0100): it grabs each mouse, speaks through copies on its own thread under a guard,
 //! and asks for the one-time setup when the system will not let it open a mouse or make a copy yet.
 
+use super::desk::LinDesk;
 use super::guard::{Beat, guard};
 use super::host::{Host, refusal};
-use super::run::{Ends, LinDesk, work};
+use super::run::{Ends, work};
 use super::stats::Stats;
-use super::{TABLE, Table, rule};
+use super::{TABLE, Table, edges, rule};
 use crate::keycodes::KEYCODES;
 use kx_module_api::Clock;
 use kx_module_api::ports::{
@@ -66,24 +67,24 @@ impl PointerHook for LinuxPointerHook {
     }
 }
 
-/// Grabs the mice and starts the thread and its guard.
+/// Takes the mice and starts the thread and its guard; what may wait on the X server comes before the mice are held.
 fn begin(
     t: &'static Table,
     clock: &Arc<dyn Clock>,
     busy: &Arc<AtomicBool>,
     engine: Box<dyn PointerEngine>,
 ) -> Result<Box<dyn HookRun>, HookError> {
-    let beat = Arc::new(Beat::default());
-    let mut desk = LinDesk::new(t, Arc::clone(clock));
-    let met = desk.scan(&beat);
-    if !desk.holds() {
-        return Err(refusal(t, met.denied, rule::needed(&t.setup)));
-    }
-    desk.refresh();
     let refused = |e: Errno| HookError::Refused(e.raw_os_error());
     let wake =
         Arc::new(eventfd(0, EventfdFlags::CLOEXEC | EventfdFlags::NONBLOCK).map_err(refused)?);
+    let beat = Arc::new(Beat::default());
+    let mut desk = LinDesk::new(t, Arc::clone(clock));
+    desk.refresh();
     let at = desk.pointer_at();
+    let met = desk.scan(&beat);
+    if desk.mice.is_empty() {
+        return Err(refusal(t, met.denied, rule::needed(&t.setup)));
+    }
     let stats = Arc::new(Stats::default());
     let host = Host::new(desk, t, evdev, engine, at, Arc::clone(&stats));
     let stop = Arc::new(AtomicBool::new(false));
@@ -104,7 +105,7 @@ fn begin(
     }))
 }
 
-/// Starts the hook's thread over `host` and its guard; the receiver hears the thread end. The thread frees `busy` last.
+/// Starts the hook's thread over `host` and its guard; the receiver hears the thread end, with the hook free by then.
 fn launch(
     t: &'static Table,
     host: Host<LinDesk>,
@@ -115,11 +116,7 @@ fn launch(
     let (done, ended) = channel::<()>();
     let (guarded, watched) = channel::<()>();
     let beat = Arc::clone(&ends.beat);
-    let body = move || {
-        work(host, &ends);
-        drop((done, guarded));
-        busy.store(false, Ordering::Release);
-    };
+    let body = move || edges::run(&busy, (done, guarded), || work(host, &ends));
     thread::Builder::new()
         .name(t.hook.thread.clone())
         .spawn(body)

@@ -18,7 +18,7 @@ fn stay() -> Duration {
     SelSettings::from_defaults().unwrap().caret()
 }
 
-/// How long after a click a moved caret is still that click's.
+/// How long after a click the caret's first move is still that click's.
 fn late() -> Duration {
     SelSettings::from_defaults().unwrap().click()
 }
@@ -152,6 +152,43 @@ fn a_caret_an_app_moves_late_is_still_the_clicks_and_takes_its_paste_along() {
     rig.advance(TICK);
     rig.change(caret(95));
     assert_eq!(rig.view(), ChipsView::Hidden, "the hand moved it later");
+}
+
+#[test]
+fn a_late_caret_is_the_clicks_once_so_typing_on_a_real_keyboard_hides_paste() {
+    let mut rig = pasting(50);
+    rig.change(caret(90));
+    rig.shown();
+    rig.change(caret(98));
+    assert_eq!(rig.view(), ChipsView::Hidden, "a letter typed at once");
+}
+
+#[test]
+fn a_click_the_app_took_at_its_press_leaves_no_late_caret() {
+    let mut rig = Rig::new();
+    rig.watch.set_clip(true);
+    rig.focus(caret(50));
+    rig.send(Msg::Pressed(false));
+    rig.change(caret(90));
+    rig.send(Msg::Released(false));
+    rig.shown();
+    rig.change(caret(98));
+    assert_eq!(rig.view(), ChipsView::Hidden);
+}
+
+#[test]
+fn a_box_that_comes_in_front_late_may_still_move_its_caret_once() {
+    let mut rig = pasting(50);
+    for x in [20, 90] {
+        if x == 20 {
+            rig.focus(caret(x));
+        } else {
+            rig.change(caret(x));
+        }
+        assert_eq!(rig.shown().1, [SelChip::Paste], "the box, then its caret");
+    }
+    rig.change(caret(98));
+    assert_eq!(rig.view(), ChipsView::Hidden);
 }
 
 #[test]

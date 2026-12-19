@@ -3,6 +3,7 @@
 
 use super::Table;
 use super::caps::{AXIS, Axis, Caps, abs_setup, codes, copy_name, ours, setup_bytes};
+use super::edges::{Mouse, take};
 use super::frame::{Framer, Raw, WIRE};
 use super::ioctl::{bare, fill, put, set};
 use rustix::fs::{Mode, OFlags, open};
@@ -50,12 +51,26 @@ impl Device {
         }))
     }
 
-    /// Takes the device for us alone, so only our copy speaks for it, or gives it back.
+    /// Takes the device for us alone, so only our copy speaks for it; false while something on it is down. What came
+    /// before is dropped, as the desktop heard it.
     ///
     /// # Errors
-    /// The kernel's error, as when another program holds it.
-    pub(super) fn grab(&self, t: &Table, on: bool) -> io::Result<()> {
-        set(&self.fd, (t.evioc.group, t.evioc.grab), u16::from(on))
+    /// The kernel's error, as when another program holds it or it was pulled out.
+    pub(super) fn take(&self, t: &Table) -> io::Result<bool> {
+        let mut buf = vec![0u8; WIRE * t.devices.batch];
+        loop {
+            match read(&self.fd, &mut buf) {
+                Ok(n) if n == buf.len() => {}
+                Ok(_) | Err(Errno::AGAIN) => break,
+                Err(e) => return Err(e),
+            }
+        }
+        take(&Open { t, fd: &self.fd })
+    }
+
+    /// Gives the device back to the system.
+    pub(super) fn free(&self, t: &Table) {
+        let _ = Open { t, fd: &self.fd }.grab(false);
     }
 
     /// The frames that wait, at most the table's batch of events at a time.
@@ -94,6 +109,29 @@ impl Device {
     /// The device's file, for the hook's wait.
     pub(super) const fn fd(&self) -> &OwnedFd {
         &self.fd
+    }
+}
+
+/// An opened device, as the rule of taking one asks it.
+struct Open<'a> {
+    t: &'a Table,
+    fd: &'a OwnedFd,
+}
+
+impl Mouse for Open<'_> {
+    type Err = Errno;
+
+    fn down(&self) -> io::Result<bool> {
+        // The kernel also drops the key events this handle had queued, as its answer holds them.
+        held(self.t, self.fd).map(|keys| !keys.is_empty())
+    }
+
+    fn grab(&self, on: bool) -> io::Result<()> {
+        set(
+            self.fd,
+            (self.t.evioc.group, self.t.evioc.grab),
+            u16::from(on),
+        )
     }
 }
 
@@ -194,6 +232,11 @@ impl Copy {
             fd,
             destroy: call(u.destroy),
         })
+    }
+
+    /// The copy's file, for the guard.
+    pub(super) const fn fd(&self) -> &OwnedFd {
+        &self.fd
     }
 
     /// Sends `raws`, which end with a report.
