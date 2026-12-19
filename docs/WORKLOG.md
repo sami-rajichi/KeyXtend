@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-19 15:57 — P15: the live Mac test reads its first click
+Its script emptied the test app's log while that app kept writing at its old place, so the first line after it began with empty bytes and a click there was never found. A lost focus used to take that line, which hid it until the keyboard stopped taking the focus at its start. The emptying served only the one-time scroll probe, so both are gone; a wrong key now prints what the test app saw.
+
 ## 2026-12-18 23:56 — P15: Redo, and a terminal's Copy and Paste, in Arabic on GNOME
 GNOME's newer apps find no letter of another layout while Shift is held, so on the Arabic layout Ctrl+Shift+Z, C and V do nothing there, on a real keyboard either. While the layout in front lacks the letter, GNOME now gets Ctrl+Y for Redo, and Ctrl+Insert and Ctrl+Shift+Insert in a terminal (`shortcuts.toml`, `foreign`). Firefox, GNOME's text editor and its terminal were seen to take them; KDE's terminal takes the usual keys in Arabic.
 

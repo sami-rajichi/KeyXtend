@@ -6,16 +6,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 app=$(cd "$1" && pwd)
 mkdir -p "$2" && out=$(cd "$2" && pwd)
 cd "$out" || exit 1
-for tool in target drive sources wheel; do
+for tool in target drive sources; do
     swiftc -O "$here/$tool.swift" -o "$out/$tool" || exit 1
 done
 "$out/sources" com.apple.keylayout.ABC com.apple.keylayout.French com.apple.keylayout.Arabic
 "$out/target" "$out/target.log" &
 target=$!
 sleep 3
-"$out/wheel" $target "$out/target.log"
-# The probe's own window may take the front for a moment, so only what comes after it counts.
-: > "$out/target.log"
 # The keyboard runs as P14 will pack it, an agent app: macOS gives the front to a bare program as it starts.
 pack="$out/KeyXtend.app/Contents"
 mkdir -p "$pack/MacOS" && cp "$app/keyxtend" "$pack/MacOS/" && cp "$here/Info.plist" "$pack/"

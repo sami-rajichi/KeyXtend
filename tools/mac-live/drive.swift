@@ -143,7 +143,8 @@ func lines() -> [String] {
 func clear() -> Int {
     let from = lines().count
     FileManager.default.createFile(atPath: log + ".clear", contents: nil)
-    for _ in 0..<40 where !lines().dropFirst(from).contains("cleared") { wait(0.05) }
+    // A slow machine may take seconds over its first ones.
+    for _ in 0..<200 where !lines().dropFirst(from).contains("cleared") { wait(0.05) }
     return lines().count
 }
 func text(_ from: Int) -> String {
@@ -194,7 +195,9 @@ func sweep(_ latch: String?) {
         if dead { _ = press(space); wait(0.15); got = text(from) }
         // A lam-alef key shows its drawn form, so both are compared as the letters they stand for.
         let same = got.compatibilityMapping() == key.name.compatibilityMapping()
-        if same { good += 1 } else { bad += 1; print("  \(key.name) typed \(got.debugDescription)\(dead ? " (dead)" : "")") }
+        if same { good += 1; continue }
+        bad += 1
+        print("  \(key.name) typed \(got.debugDescription)\(dead ? " (dead)" : ""), seen: \(lines().dropFirst(max(from - 1, 0)))")
     }
     check(bad == 0 && good > 30, "sweep \(latch ?? "plain")", "\(good) right, \(bad) wrong")
 }

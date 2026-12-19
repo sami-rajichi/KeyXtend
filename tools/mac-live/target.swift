@@ -104,7 +104,8 @@ Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in
     pad.string = ""
     // An undo must not reach back into the case before.
     pad.undoManager?.removeAllActions()
-    note("cleared")
+    // Gone before the word of it, so the test's next ask is never taken for this one.
     try? FileManager.default.removeItem(atPath: ask)
+    note("cleared")
 }
 app.run()
