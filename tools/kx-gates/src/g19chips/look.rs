@@ -98,6 +98,7 @@ mod tests {
             caret: None,
             screen: Screen::default(),
             unplaced: false,
+            offset: None,
         }
     }
 

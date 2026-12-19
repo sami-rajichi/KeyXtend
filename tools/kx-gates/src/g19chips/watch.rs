@@ -130,6 +130,7 @@ mod tests {
             caret: None,
             screen: Screen::default(),
             unplaced: false,
+            offset: None,
         };
         let v = spot_json(Ok(spot), 30);
         assert_eq!(

@@ -48,6 +48,7 @@ fn selected() -> SelSpot {
             primary: true,
         },
         unplaced: false,
+        offset: None,
     }
 }
 
