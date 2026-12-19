@@ -67,7 +67,8 @@ fn bottom(r: Rect) -> i32 {
 }
 
 /// True when `a` and `b` share a pixel; an empty rectangle shares none.
-fn overlaps(a: Rect, b: Rect) -> bool {
+#[must_use]
+pub fn overlaps(a: Rect, b: Rect) -> bool {
     let empty = |r: Rect| r.w <= 0 || r.h <= 0;
     let apart = a.x >= right(b) || b.x >= right(a) || a.y >= bottom(b) || b.y >= bottom(a);
     !empty(a) && !empty(b) && !apart

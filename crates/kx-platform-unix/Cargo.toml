@@ -1,0 +1,34 @@
+[package]
+name = "kx-platform-unix"
+description = "What the Linux and macOS adapters share (P15): the one running copy on a lock file and a Unix socket, owner-only folders opened without links, the local calendar, the word packs, the worker's start, the data keys' guard and the scroll run."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kx-crypto = { path = "../kx-crypto" }
+kx-module-api = { path = "../kx-module-api" }
+kx-platform = { path = "../kx-platform" }
+# The one-copy table is TOML read into a checked struct, as the adapters' tables are.
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+# The one-copy socket logs why it failed, never what it read.
+tracing.workspace = true
+
+# The OS calls: safe system calls, the C library's local time and process start, and what macOS alone tells about a
+# process.
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+# `thread` gives up new rights before the worker starts; `mm` maps the word packs.
+rustix = { workspace = true, features = ["mm", "thread"] }
+
+[dev-dependencies]
+kx-test-support = { path = "../kx-test-support" }
+proptest.workspace = true

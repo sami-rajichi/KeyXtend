@@ -55,7 +55,7 @@ fn a_write_replaces_the_box_in_one_step_and_leaves_no_temp_file() {
     assert_eq!(names(&folder), [box_file()]);
     // An old temp file another run's crash left is swept, and the box is still replaced in one step.
     let other = std::process::id().wrapping_add(1);
-    let crashed = folder.join(shipped().temp_name(other, 0));
+    let crashed = folder.join(temp_name(other, 0));
     plant(&crashed, b"half a box", 1);
     assert_eq!(places.write(&folder, &boxed(b"third")), Ok(()));
     assert_eq!(fs::read(folder.join(box_file())).unwrap(), boxed(b"third"));

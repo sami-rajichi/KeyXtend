@@ -1,0 +1,25 @@
+# One running copy on Linux and macOS (P15): the app's folder in the user's runtime folder and its files. The folder's
+# mode comes from `kx_platform::owned`, and each command travels as its shared name.
+
+# Each file in the app's folder is the user's alone.
+file_mode = 0o600
+# The running copy holds a lock on this file while it runs.
+lock = "running.lock"
+# The socket the running copy hears later copies on.
+socket = "commands.sock"
+# The file a copy that took Quit writes its process id to, so a later copy can end it once it sticks.
+ending = "ending.pid"
+# How long the running copy waits for a connected copy's command, in milliseconds.
+read_ms = 500
+
+# The variable that names the user's runtime folder on each system, which only the user may open: the session's own on
+# Linux, the user's temporary folder in /var/folders on macOS.
+[runtime]
+linux = "XDG_RUNTIME_DIR"
+macos = "TMPDIR"
+
+# Where a process's program shows on Linux: `/proc/<id>/exe`, with `self` for this process.
+[proc]
+root = "/proc"
+me = "self"
+exe = "exe"

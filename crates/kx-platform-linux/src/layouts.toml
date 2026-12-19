@@ -1,0 +1,187 @@
+# The Linux layouts (P15): where each desktop lists the user's layouts, how the language key picks one, and each XKB
+# layout's language.
+
+# A layout or variant name holds only these characters, as xkeyboard-config names them; a name with any other is
+# skipped, so nothing odd reaches xkbcommon.
+name_chars = "abcdefghijklmnopqrstuvwxyz0123456789_-"
+
+[x11]
+# The root property that holds the server's XKB names, each ending in a NUL: rules, model, layouts, variants and
+# options, as setxkbmap and the desktops write it (xkbfile's XkbRF_SetNamesProp).
+names = "_XKB_RULES_NAMES"
+# The mark between layouts, between variants, and between options.
+split = ","
+# The mark between an option's group and its name, as in grp:alt_shift_toggle; an option with another character is
+# dropped.
+option_mark = ":"
+# The XKB version this client speaks.
+major = 1
+minor = 0
+
+[gnome]
+# GNOME's input sources, read through the XDG settings portal, which xdg-desktop-portal-gnome serves for this schema.
+bus = "org.freedesktop.portal.Desktop"
+path = "/org/freedesktop/portal/desktop"
+interface = "org.freedesktop.portal.Settings"
+read = "ReadOne"
+schema = "org.gnome.desktop.input-sources"
+key = "sources"
+# An XKB source's type, and the mark between its layout and variant, as in ('xkb', 'fr+azerty').
+xkb = "xkb"
+variant_mark = "+"
+# The sources in the order GNOME last used them, the one in front first; the shell writes it at each switch
+# (gnome-shell 46, js/ui/status/keyboard.js, `_updateMruSettings`).
+mru = "mru-sources"
+
+# GNOME's own switch, which Mutter does not undo as it undoes an X11 group lock: one press of `switch-input-source`
+# brings the second most recently used source to the front, and one of `switch-input-source-backward` the least
+# recently used (gnome-shell 46, js/ui/switcherPopup.js, `_initialSelection`). The portal does not serve the
+# keybindings schema, so these are gsettings-desktop-schemas' defaults, <Super>space and <Shift><Super>space, as the
+# keysyms pressed (xkbcommon-keysyms.h): the held ones in order, then the key tapped among them.
+[gnome.forward]
+held = [0xffeb] # Super_L
+key = 0x20 # space
+[gnome.backward]
+held = [0xffe1, 0xffeb] # Shift_L, Super_L
+key = 0x20 # space
+
+[kde]
+# KDE's layouts in kxkbrc, in the user's config folder, while its `Use` key is true.
+file = "kxkbrc"
+section = "Layout"
+use_key = "Use"
+yes = "true"
+layouts = "LayoutList"
+variants = "VariantList"
+split = ","
+# KWin's layouts on D-Bus: setLayout(u index) answers true once it switched, and getLayout() the index in front (kwin's
+# keyboard_layout.h).
+bus = "org.kde.keyboard"
+path = "/Layouts"
+interface = "org.kde.KeyboardLayouts"
+set = "setLayout"
+get = "getLayout"
+
+[config]
+# The user's config folder: XDG_CONFIG_HOME when it is absolute, else `.config` in HOME (XDG base directory spec).
+var = "XDG_CONFIG_HOME"
+home = "HOME"
+fallback = ".config"
+
+[limits]
+# The longest wait for one D-Bus answer, in milliseconds, so a stuck service never holds the keyboard long.
+timeout_ms = 500
+# How long the desktop's list of layouts is kept before it is read again, in milliseconds, so a key press reads none.
+list_ms = 2000
+# How long the order our own GNOME switch predicts stands in for the shell's, in milliseconds, until the shell writes
+# its own (it took up to 1.2 s on the test PC), so a second click soon after plans from the new order.
+mru_ms = 3000
+# The most bytes of kxkbrc read.
+max_bytes = 65536
+
+# Each XKB layout's language: its ISO 639 code, its own name, its direction, and the layout's name, as
+# xkeyboard-config's evdev.xml describes it; a variant under `variants` has its own name, or a row of its own when it
+# types another language. A layout not listed shows its XKB name.
+[langs.us]
+iso = "en"
+native = "English"
+name = "English (US)"
+
+[langs.gb]
+iso = "en"
+native = "English"
+name = "English (UK)"
+
+[langs.fr]
+iso = "fr"
+native = "français"
+name = "French"
+variants = { azerty = "French (AZERTY)", oss = "French (alt.)", nodeadkeys = "French (no dead keys)" }
+
+[langs.ca]
+iso = "fr"
+native = "français"
+name = "French (Canada)"
+
+[langs.ca.variants]
+fr-dvorak = "French (Canada, Dvorak)"
+fr-legacy = "French (Canada, legacy)"
+multix = "Canadian (CSA)"
+eng = { iso = "en", native = "English", name = "English (Canada)" }
+ike = { iso = "iu", native = "ᐃᓄᒃᑎᑐᑦ", name = "Inuktitut" }
+
+[langs.ara]
+iso = "ar"
+native = "العربية"
+name = "Arabic"
+rtl = true
+
+[langs.ara.variants]
+azerty = "Arabic (AZERTY)"
+azerty_digits = "Arabic (AZERTY, Eastern Arabic numerals)"
+digits = "Arabic (Eastern Arabic numerals)"
+qwerty = "Arabic (QWERTY)"
+buckwalter = "Arabic (Buckwalter)"
+mac = "Arabic (Macintosh)"
+mac-phonetic = "Arabic (Macintosh, phonetic)"
+olpc = "Arabic (OLPC)"
+
+[langs.ma]
+iso = "ar"
+native = "العربية"
+name = "Arabic (Morocco)"
+rtl = true
+
+[langs.ma.variants]
+french = { iso = "fr", native = "français", name = "French (Morocco)" }
+tifinagh = { iso = "ber", native = "ⵜⴰⵎⴰⵣⵉⵖⵜ", name = "Berber (Morocco, Tifinagh)" }
+tifinagh-alt = { iso = "ber", native = "ⵜⴰⵎⴰⵣⵉⵖⵜ", name = "Berber (Morocco, Tifinagh alt.)" }
+tifinagh-phonetic = { iso = "ber", native = "ⵜⴰⵎⴰⵣⵉⵖⵜ", name = "Berber (Morocco, Tifinagh phonetic)" }
+tifinagh-alt-phonetic = { iso = "ber", native = "ⵜⴰⵎⴰⵣⵉⵖⵜ", name = "Berber (Morocco, Tifinagh phonetic, alt.)" }
+tifinagh-extended = { iso = "ber", native = "ⵜⴰⵎⴰⵣⵉⵖⵜ", name = "Berber (Morocco, Tifinagh extended)" }
+tifinagh-extended-phonetic = { iso = "ber", native = "ⵜⴰⵎⴰⵣⵉⵖⵜ", name = "Berber (Morocco, Tifinagh extended phonetic)" }
+rif = { iso = "rif", native = "Tarifit", name = "Tarifit" }
+
+[langs.sy]
+iso = "ar"
+native = "العربية"
+name = "Arabic (Syria)"
+rtl = true
+
+[langs.sy.variants]
+syc = { iso = "syc", native = "ܣܘܪܝܝܐ", name = "Syriac", rtl = true }
+syc_phonetic = { iso = "syc", native = "ܣܘܪܝܝܐ", name = "Syriac (phonetic)", rtl = true }
+ku = { iso = "ku", native = "Kurdî", name = "Kurdish (Syria, Latin Q)" }
+ku_alt = { iso = "ku", native = "Kurdî", name = "Kurdish (Syria, Latin Alt-Q)" }
+ku_f = { iso = "ku", native = "Kurdî", name = "Kurdish (Syria, F)" }
+
+[langs.iq]
+iso = "ar"
+native = "العربية"
+name = "Arabic (Iraq)"
+rtl = true
+
+[langs.iq.variants]
+ku = { iso = "ku", native = "Kurdî", name = "Kurdish (Iraq, Latin Q)" }
+ku_alt = { iso = "ku", native = "Kurdî", name = "Kurdish (Iraq, Latin Alt-Q)" }
+ku_f = { iso = "ku", native = "Kurdî", name = "Kurdish (Iraq, F)" }
+ku_ara = { iso = "ku", native = "کوردی", name = "Kurdish (Iraq, Arabic-Latin)", rtl = true }
+
+[langs.eg]
+iso = "ar"
+native = "العربية"
+name = "Arabic (Egypt)"
+rtl = true
+
+# Algeria's basic layout is Kabyle in Latin letters; its `ar` variant is Arabic.
+[langs.dz]
+iso = "kab"
+native = "Taqbaylit"
+name = "Berber (Algeria, Latin)"
+
+[langs.dz.variants]
+ar = { iso = "ar", native = "العربية", name = "Arabic (Algeria)", rtl = true }
+ber = { iso = "kab", native = "ⵜⴰⵇⴱⴰⵢⵍⵉⵜ", name = "Berber (Algeria, Tifinagh)" }
+azerty-deadkeys = "Kabyle (AZERTY, with dead keys)"
+qwerty-gb-deadkeys = "Kabyle (QWERTY, UK, with dead keys)"
+qwerty-us-deadkeys = "Kabyle (QWERTY, US, with dead keys)"

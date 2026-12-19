@@ -73,6 +73,7 @@ impl Lanes {
 impl Actor {
     /// Opens run `lane` as `ask` says, in a job; its notes come to the inbox as told.
     pub(super) fn open_run(&mut self, lane: Lane, ask: SpeechAsk) {
+        self.watch_session();
         let slot = Slot {
             busy: true,
             ..Slot::default()

@@ -1,0 +1,57 @@
+name: Mac
+
+# P15 only: the macOS adapter and what it shares with Linux, linted and tested on GitHub's Mac in minutes while it is being written, then the
+# live test, which clicks the real keyboard's keys there. CI's `macos` job checks the whole workspace; this file goes before the merge.
+"on":
+  push:
+    branches: [feat/P15-linux-macos]
+
+permissions:
+  contents: read
+
+# A new push cancels the superseded run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  adapter:
+    name: adapter (macos-26)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - run: cargo clippy -p kx-platform-unix -p kx-platform-macos --all-targets --locked -- -D warnings
+      - run: cargo test -p kx-platform-unix -p kx-platform-macos --locked
+
+  # Starts the app on the runner's own screen beside a plain app, clicks its keys and checks what arrived (tools/mac-live).
+  live:
+    name: live (macos-26)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - id: qt
+        uses: ./.github/actions/qt
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: qt-${{ steps.qt.outputs.version }}
+      - run: cargo build -p keyxtend --locked
+      - run: tools/mac-live/run.sh target/debug target/mac-live
+        timeout-minutes: 20
+        env:
+          FRAMEWORKS: ${{ steps.qt.outputs.libs }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-live
+          path: target/mac-live/*.png
+          retention-days: 3

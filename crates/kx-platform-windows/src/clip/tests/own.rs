@@ -2,8 +2,9 @@
 //! run, and only a format holding it counts as ours; a hidden write carries it and a kept one none.
 
 use super::super::marks::OFF;
-use super::super::own::{Kept, carries, fresh, heads, kept, token, token_for};
+use super::super::own::{heads, token, token_for};
 use super::*;
+use kx_platform::clip::{Kept, carries, fresh, kept};
 
 #[test]
 fn the_shipped_table_names_our_own_format_and_the_tokens_length() {

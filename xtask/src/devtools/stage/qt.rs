@@ -1,7 +1,9 @@
-//! Qt's folders, asked of the qmake the environment names, so the stage takes the Qt the app was built with.
+//! Qt's folders, asked of the qmake the environment names, so the stage takes the Qt the app was built with; a stage
+//! that mirrors Qt's layout must put each folder where Qt's own sits under its prefix.
 
 use std::path::PathBuf;
 
+use super::os::OsStage;
 use super::{StageConfig, StageError};
 use crate::devtools::{DevError, paths, ps};
 
@@ -11,8 +13,8 @@ const QUERY: &str = "-query";
 const SEP: char = ':';
 /// qmake's key for Qt's version.
 const VERSION: &str = "QT_VERSION";
-/// qmake's keys for Qt's libraries, plugins and QML modules.
-const BINS: &str = "QT_INSTALL_BINS";
+/// qmake's keys for Qt's prefix, plugins and QML modules; the libraries' key is the system table's `libs_from`.
+const PREFIX: &str = "QT_INSTALL_PREFIX";
 const PLUGINS: &str = "QT_INSTALL_PLUGINS";
 const QML: &str = "QT_INSTALL_QML";
 
@@ -21,16 +23,18 @@ const QML: &str = "QT_INSTALL_QML";
 pub(crate) struct QtDirs {
     /// Qt's version, as qmake reports it.
     pub version: String,
+    /// The folder Qt finds the others under.
+    pub prefix: PathBuf,
     /// Qt's libraries.
-    pub bins: PathBuf,
+    pub libs: PathBuf,
     /// Qt's plugins, one subfolder per type.
     pub plugins: PathBuf,
     /// Qt's QML modules.
     pub qml: PathBuf,
 }
 
-/// Qt's version and folders from qmake's query output; each folder must be absolute.
-pub(crate) fn parse(text: &str) -> Result<QtDirs, DevError> {
+/// Qt's version and folders from qmake's query output, the libraries' from key `libs`; each folder must be absolute.
+pub(crate) fn parse(text: &str, libs: &str) -> Result<QtDirs, DevError> {
     let missing = |key: &str| DevError::Failed {
         step: QUERY.to_string(),
         detail: format!("no value for {key}"),
@@ -50,7 +54,8 @@ pub(crate) fn parse(text: &str) -> Result<QtDirs, DevError> {
     };
     Ok(QtDirs {
         version: value(VERSION)?,
-        bins: dir(BINS)?,
+        prefix: dir(PREFIX)?,
+        libs: dir(libs)?,
         plugins: dir(PLUGINS)?,
         qml: dir(QML)?,
     })
@@ -66,6 +71,30 @@ pub(crate) fn reviewed(dirs: QtDirs, config: &StageConfig) -> Result<QtDirs, Dev
             want: config.qt_version.clone(),
         }
         .into())
+    }
+}
+
+/// Fails when `os` mirrors Qt's layout but puts Qt's libraries, plugins or QML modules (`qml_dir`) anywhere but where
+/// `qt`'s own sit under its prefix, from which Qt finds its plugins and modules.
+pub(crate) fn mirrored(qt: &QtDirs, os: &OsStage, qml_dir: &str) -> Result<(), DevError> {
+    let Some(layout) = &os.layout else {
+        return Ok(());
+    };
+    let pairs = [
+        (&qt.libs, layout.lib.as_str()),
+        (&qt.plugins, layout.plugins.as_str()),
+        (&qt.qml, qml_dir),
+    ];
+    let differs = |(theirs, ours): &&(&PathBuf, &str)| {
+        let want = paths::join_rel(PathBuf::new(), ours);
+        theirs.strip_prefix(&qt.prefix).ok() != Some(want.as_path())
+    };
+    match pairs.iter().find(differs) {
+        Some((theirs, ours)) => {
+            let (ours, qt) = ((*ours).to_string(), paths::text(theirs));
+            Err(StageError::NotMirrored { ours, qt }.into())
+        }
+        None => Ok(()),
     }
 }
 
@@ -86,73 +115,11 @@ pub(crate) fn find(
     config: &StageConfig,
     env: impl Fn(&str) -> Option<String>,
 ) -> Result<QtDirs, DevError> {
+    let libs_from = &config.os()?.libs_from;
     let program = paths::text(&qmake(config, env)?);
-    reviewed(
-        parse(&ps::run(&program, &program, &[QUERY.to_string()])?)?,
-        config,
-    )
+    let text = ps::run(&program, &program, &[QUERY.to_string()])?;
+    reviewed(parse(&text, libs_from)?, config)
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::test_support::stage_config;
-
-    #[test]
-    fn parse_finds_the_three_folders() {
-        let root = std::env::temp_dir().join("qt");
-        let line = |key: &str, dir: &str| format!("{key}{SEP}{}", paths::text(&root.join(dir)));
-        let text = [
-            "QT_SYSROOT:".to_string(),
-            format!("{VERSION}{SEP}6.11.2"),
-            line(BINS, "bin"),
-            line(PLUGINS, "plugins"),
-            line(QML, "qml"),
-        ];
-        let dirs = parse(&text.join("\n")).unwrap();
-        assert_eq!(dirs.bins, root.join("bin"));
-        assert_eq!(dirs.plugins, root.join("plugins"));
-        assert_eq!(dirs.qml, root.join("qml"));
-        assert_eq!(dirs.version, "6.11.2");
-    }
-
-    #[test]
-    fn only_the_reviewed_qt_is_staged() {
-        let root = std::env::temp_dir().join("qt");
-        let dirs = |version: &str| QtDirs {
-            version: version.to_string(),
-            bins: root.join("bin"),
-            plugins: root.join("plugins"),
-            qml: root.join("qml"),
-        };
-        let config = stage_config();
-        assert_eq!(reviewed(dirs("6.11.2"), &config), Ok(dirs("6.11.2")));
-        let err = StageError::QtVersion {
-            found: "6.12.0".to_string(),
-            want: "6.11.2".to_string(),
-        };
-        assert_eq!(reviewed(dirs("6.12.0"), &config), Err(err.into()));
-    }
-
-    #[test]
-    fn parse_names_a_missing_folder_or_version() {
-        let err = parse(&format!(
-            "{VERSION}{SEP}6.11.2
-{BINS}{SEP}relative"
-        ))
-        .unwrap_err();
-        assert!(err.to_string().contains(BINS), "{err}");
-        let err = parse("").unwrap_err();
-        assert!(err.to_string().contains(VERSION), "{err}");
-    }
-
-    #[test]
-    fn qmake_comes_only_from_an_absolute_variable() {
-        let config = stage_config();
-        let missing = DevError::MissingEnv("QMAKE".to_string());
-        assert_eq!(qmake(&config, |_| None), Err(missing));
-        assert!(qmake(&config, |_| Some("qmake.exe".to_string())).is_err());
-        let exe = std::env::temp_dir().join("qmake.exe");
-        assert_eq!(qmake(&config, |_| Some(paths::text(&exe))), Ok(exe));
-    }
-}
+mod tests;

@@ -3,6 +3,7 @@
 // It pops in, shows a clicked keycap's tick for a moment, then fades; it never takes focus.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: strip
@@ -57,7 +58,7 @@ Window {
     // No keycap is ticked, so a click still acts.
     readonly property bool live: !!view && view.acted === null
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: name
     color: "transparent"
     visible: false

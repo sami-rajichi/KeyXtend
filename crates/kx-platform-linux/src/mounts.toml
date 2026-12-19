@@ -1,0 +1,10 @@
+# The kernel's list of mounts (P15), as `proc_pid_mountinfo(5)` gives it: this process's view, one line each, oldest
+# first.
+list = "/proc/self/mountinfo"
+# The field that holds the mount point, counting from 0, and what ends the optional fields before its file system.
+point_field = 4
+optional_end = "-"
+# What starts an escaped byte in a field: three octal digits follow, as in `\040` for a space.
+escape = "\\"
+# The file systems another machine or a program serves, named up to a dot, as `fuse.sshfs` is.
+away = ["nfs", "nfs4", "cifs", "smb3", "smbfs", "9p", "afs", "ceph", "coda", "ncpfs", "autofs", "fuse"]

@@ -38,7 +38,7 @@ KeyXtend is in early development; this is what it is being built to do.
   - No telemetry; nothing leaves the PC unless you turn that feature on.
 - **Light.** Targets for version 1: a download of 80 MB or less (without voice models; measured deflated, a conservative stand-in for the installer's LZMA2), a start within 0.8 s, 130 MB of memory or less when idle (100 MB is the goal after v1), and under 0.5 % of one CPU core while idle.
 
-## Features (v1.0, Windows)
+## Features (v1.0)
 
 - **Typing:** the keyboard for the active language, a one-click shortcuts layer (copy, paste, undo, switch app…), and word prediction with email suggestions.
 - **Mouse:** Right-click hold, Grab and the scroll pad, with a ring and soft sounds that show when a hold fires.
@@ -50,7 +50,7 @@ KeyXtend is in early development; this is what it is being built to do.
 - **Power key:** opens the system's own shut-down dialog.
 - **Themes:** Native Adaptive, ET66 and Modern Dolch, each in light and soft dark, in sizes from small to large.
 
-macOS and Linux follow v1.0, from the same code. Later features, such as camera head control, voice commands and zoom-to-click, are listed in [FEATURES.md](docs/FEATURES.md).
+Windows comes first. Linux runs the same features but video recording, and macOS is built and waits for a check by hand on a real Mac; [What is different on each system](docs/systems.md) tells every difference. Later features, such as camera head control, voice commands and zoom-to-click, are listed in [FEATURES.md](docs/FEATURES.md).
 
 The early design mock-up, kept as a record, is [keyboard-style-lab.html](design/keyboard-style-lab.html); its licence notes predate ADR-0030.
 
@@ -73,6 +73,7 @@ Early development. Done so far:
 - P12: Snip and screen recording, without dragging.
 - P13: the Settings window, with the themes, the effects and the settings the design lists, five rows a page, in English, French and Arabic.
 - P13.5: newer voice models on this PC and in the cloud, a search line to find them, and Compare over five set texts with a Summary.
+- P15: Linux, with GNOME and KDE on X11 and Wayland, and the macOS build, not released yet.
 
 The build list is in [FEATURES.md](docs/FEATURES.md), and progress is in [WORKLOG.md](docs/WORKLOG.md).
 
@@ -144,6 +145,7 @@ The build list is in [FEATURES.md](docs/FEATURES.md), and progress is in [WORKLO
 - **Nothing is sent anywhere.** The settings and the log stay on your PC. A backup goes only to the places you pick, and Translate hands selected text to your browser only after your yes.
 
 ## Documents
+- What is different on Windows, Linux and macOS: [systems.md](docs/systems.md)
 - Design spec: [accessible-keyboard-design.md](docs/superpowers/specs/2026-09-26-accessible-keyboard-design.md)
 - Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · Decisions: [docs/adr](docs/adr/README.md)
 - Roadmap and Definition of Done: [roadmap.md](docs/roadmap.md)

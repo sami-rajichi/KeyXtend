@@ -68,6 +68,8 @@ fn sel(id: u64, kind: SelKind, y: i32) -> SelSpot {
         last: Some(line(y)),
         caret: None,
         screen: screen(),
+        unplaced: false,
+        offset: None,
     }
 }
 
@@ -98,6 +100,7 @@ fn on_line(y: i32) -> StripSpot {
         first: line(y),
         last: line(y),
         screen: screen(),
+        board: false,
     }
 }
 
@@ -107,6 +110,7 @@ fn by_caret(x: i32) -> StripSpot {
         first: caret_box(x),
         last: caret_box(x),
         screen: screen(),
+        board: false,
     }
 }
 
@@ -273,6 +277,7 @@ fn a_moved_line_or_a_new_box_moves_the_strip_with_a_new_round() {
 }
 
 mod acts;
+mod board;
 mod carets;
 mod hides;
 mod legend;

@@ -71,7 +71,7 @@ fn a_locked_shelf_fails_the_start_with_no_notice_of_its_own_and_a_try_again_star
     let heard = Heard::listen(&host);
     assert!(matches!(
         start(&mut module, &mut host),
-        Err(ModuleError::Start(_))
+        Err(ModuleError::Locked)
     ));
     assert!(
         heard.notices().is_empty(),

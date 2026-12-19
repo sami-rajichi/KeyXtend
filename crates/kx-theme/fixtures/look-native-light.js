@@ -143,6 +143,47 @@ var lk = {
       0.251,
       0.7
     ],
+    "hosts": {
+      "linux": {
+        "latin_fonts": [
+          "Ubuntu Sans",
+          "Adwaita Sans",
+          "Noto Sans",
+          "Cantarell"
+        ],
+        "arabic_fonts": [
+          "IBM Plex Sans Arabic",
+          "Noto Sans Arabic"
+        ],
+        "mark_fonts": [
+          "IBM Plex Sans Arabic",
+          "Noto Sans Arabic"
+        ],
+        "font_metrics": [
+          0.94,
+          0.26,
+          0.693
+        ]
+      },
+      "macos": {
+        "latin_fonts": [
+          ".AppleSystemUIFont"
+        ],
+        "arabic_fonts": [
+          "IBM Plex Sans Arabic",
+          "Noto Sans Arabic"
+        ],
+        "mark_fonts": [
+          "Noto Sans Arabic"
+        ],
+        "font_metrics": [
+          0.967,
+          0.211,
+          0.705
+        ],
+        "mod_legend_px": 9.0
+      }
+    },
     "led_glow_px": 5.0,
     "lock_glow_px": 0.0,
     "lock_glow_mix": 0.0,
@@ -473,6 +514,11 @@ var lk = {
         880.0,
         560.0
       ],
+      "least_px": [
+        640.0,
+        400.0
+      ],
+      "edge_px": 8.0,
       "head_px": 46.0,
       "head_pad_px": [
         10.0,
@@ -538,6 +584,7 @@ var lk = {
           74.0,
           6.0
         ],
+        "slot_least_px": 48.0,
         "row_px": [
           16.0,
           12.0,
@@ -1774,8 +1821,8 @@ var lk = {
       "zoom-out": "a-arrow-down"
     },
     "system_key": {
-      "linux": "",
-      "macos": "command",
+      "linux": "penguin",
+      "macos": "",
       "windows": "win-logo"
     },
     "layer": {
@@ -2158,6 +2205,7 @@ var lk = {
       },
       "acts": {
         "backup": "arrow-up-right",
+        "quit": "power",
         "reset_size": "rotate-ccw",
         "settings_folder": "folder-open",
         "snip_panel": "arrow-up-right",
@@ -2209,3 +2257,6 @@ var lk = {
   "margin": 44.0,
   "badge_margin": 13.0
 };
+var host = { windows: "windows", osx: "macos" }[Qt.platform.os] || "linux";
+Object.assign(lk.look, (lk.look.hosts || {})[host]);
+delete lk.look.hosts;

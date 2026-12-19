@@ -66,6 +66,8 @@ impl Log {
 pub enum Mode {
     Succeed,
     Fail,
+    #[allow(dead_code, reason = "only the kernel test binary builds it")]
+    Locked,
     #[allow(dead_code, reason = "only the panics test binary builds it")]
     Panic,
     #[allow(dead_code, reason = "only the panics test binary builds it")]

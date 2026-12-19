@@ -218,6 +218,50 @@ Item {
             }
         }
 
+        function test_a_long_note_gives_way_before_its_words_are_cut_data() {
+            return Kit.langs.map(t => ({ tag: t }));
+        }
+        // As the note after a key grows beside the pager, as a wider font sets it (P15), its icon gives its room before
+        // a word of it is cut.
+        function test_a_long_note_gives_way_before_its_words_are_cut(data) {
+            const [win] = opened(data.tag);
+            const [v] = Kit.paged(data.tag);
+            const words = v.clickOnly.split(" ");
+            const short = words.reduce((a, w) => w.length < a.length ? w : a);
+            for (let more = "", marked = true; marked; more += " " + short) {
+                const long = Kit.copy(v);
+                long.clickOnly += more;
+                show(win, long);
+                win.keys.shown = true;
+                verify(waitForPolish(win), "laid out");
+                const note = Kit.texts(win.page, long.clickOnly);
+                compare(note.length, 1, "the note shows");
+                verify(!note[0].truncated, "whole: " + long.clickOnly);
+                marked = Kit.all(note[0].parent, o => o.visible && o.icon !== undefined).length > 0;
+            }
+        }
+
+        function test_a_rows_hint_takes_the_lines_its_slot_holds_data() {
+            return ["en", "fr"].map(t => ({ tag: t }));
+        }
+        // As a hint beside the widest choice grows, as a wider font sets it (P15), it takes a line more in its slot before a
+        // word of it is cut; Arabic's taller lines fill the slot at two.
+        function test_a_rows_hint_takes_the_lines_its_slot_holds(data) {
+            const [win] = opened(data.tag);
+            for (let n = 0, lines = 0; lines <= win.sh.page.hint_lines; n++) {
+                const v = Kit.showing(data.tag, "log_level", true);
+                const r = Kit.row(v, "log_level");
+                r.hint += " ·".repeat(n);
+                show(win, v);
+                const hint = Kit.texts(win.page, r.hint);
+                compare(hint.length, 1, "the hint shows");
+                verify(!hint[0].truncated, "whole: " + r.hint);
+                const row = rowOf(win, r);
+                verify(row.words.height <= row.height + win.sh.page.fit_px, "the words in the row");
+                lines = hint[0].lineCount;
+            }
+        }
+
         // Edge 14: texts read right to left in place; numbers stay Western; no control moves; the heading starts after
         // its tile and reads its parts from the right.
         function test_arabic_flips_text_only() {

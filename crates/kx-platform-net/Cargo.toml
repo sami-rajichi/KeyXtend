@@ -1,6 +1,6 @@
 [package]
 name = "kx-platform-net"
-description = "Worker-only HTTPS requests: the HTTP port with its redirect, range, header and fault rules, and its WinHTTP adapter (ADR-0004, ADR-0043, ADR-0047)."
+description = "Worker-only HTTPS requests: the HTTP port with its redirect, range, header and fault rules, and its adapters, WinHTTP on Windows and rustls on Linux and macOS (ADR-0004, ADR-0043, ADR-0047, ADR-0102)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -27,3 +27,18 @@ zeroize.workspace = true
 # WinHTTP sends the requests, with TLS and the system's proxy (`Win32_Networking_WinHttp`); errors come back as
 # Win32 codes (`Win32_Foundation`).
 windows = { workspace = true, features = ["Win32_Foundation", "Win32_Networking_WinHttp"] }
+
+# Linux and macOS (ADR-0102): rustls speaks TLS over our own HTTP/1.1, whose heads and chunks `httparse` reads, and
+# each server's certificate is checked against the system's own trusted list.
+[target.'cfg(unix)'.dependencies]
+httparse.workspace = true
+rustls.workspace = true
+rustls-platform-verifier.workspace = true
+
+# The HTTP/1.1 part is tested on every system.
+[dev-dependencies]
+httparse.workspace = true
+
+# The test server makes its certificate's key with the part rustls already uses.
+[target.'cfg(unix)'.dev-dependencies]
+aws-lc-rs.workspace = true

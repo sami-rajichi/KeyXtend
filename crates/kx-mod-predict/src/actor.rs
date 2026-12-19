@@ -3,6 +3,7 @@
 //! that keeps the language in front's pack parsed once per switch.
 
 mod asks;
+mod caret;
 mod lang;
 mod line;
 mod load;
@@ -12,6 +13,7 @@ mod picks;
 mod stats;
 mod store;
 mod typing;
+mod watch;
 
 use crate::days::Days;
 use crate::email::{EmailConfig, Emails, Saved};
@@ -22,15 +24,16 @@ use crate::pack::Pack;
 use crate::score::ScoreConfig;
 use crate::settings::PredictSettings;
 use crate::track::{Show, Tracker};
+use caret::Caret;
 use kx_module_api::ports::{
-    ChipPicked, FieldChange, FieldConfig, FieldKind, FieldRun, FieldWatch, LayoutId, PanelLine,
-    Piece, SealedStore, Suggested, TypingMode, WordPacks, WordsAsk,
+    ChipPicked, FieldChange, FieldKind, FieldRun, LayoutId, PanelLine, Piece, SealedStore,
+    Suggested, TypingMode, WordPacks, WordsAsk,
 };
 use kx_module_api::{Bus, Clock, Redacted, Secret, SettingsHandle};
 use line::Line;
 use stats::Stats;
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 use store::Saves;
 
@@ -38,6 +41,7 @@ pub use load::OTHER_LANGUAGE;
 use notes::Notes;
 pub use stats::STOPPED_LINE;
 pub use store::{ASIDE_SUFFIX, EMAILS_BLOB, aside_blob, emails_blob, learned_blob};
+pub use watch::watch;
 
 /// A message for the actor, from the bus, the box or the module.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -65,6 +69,8 @@ pub enum Msg {
     PressesAsk,
     /// Focus moved.
     Focus(FieldChange),
+    /// The caret of the box with focus moved.
+    Caret,
     /// The keyboard tells the line it aims at.
     Line(PanelLine),
     /// The notebook's emails, which replace the last set.
@@ -104,23 +110,6 @@ pub struct Ports {
     pub field: Option<Box<dyn FieldRun>>,
 }
 
-/// Starts a watch of the focused box with `cfg` that tells `tx`; `None`, logged, when the platform refuses.
-pub fn watch(
-    field: &dyn FieldWatch,
-    cfg: FieldConfig,
-    tx: &Sender<Msg>,
-) -> Option<Box<dyn FieldRun>> {
-    let tx = tx.clone();
-    let tell = Box::new(move |change| {
-        // Only a stopped actor misses this, and its watch goes with it.
-        let _ = tx.send(Msg::Focus(change));
-    });
-    field
-        .watch(cfg, tell)
-        .inspect_err(|error| tracing::warn!(%error, "the focused box cannot be watched"))
-        .ok()
-}
-
 /// The prediction module's runtime: one per start, on its own thread.
 #[allow(
     clippy::struct_excessive_bools,
@@ -147,6 +136,8 @@ pub struct Actor {
     /// What the lane follows: the app's box, or the panel's line the keyboard tells.
     line: Line,
     tracker: Tracker,
+    /// The moves of its caret that no piece explains.
+    caret: Caret,
     learner: Option<Learner>,
     /// The known emails, and whether they are loaded: only while prediction is on, or while a refused save keeps them.
     emails: Emails,
@@ -197,6 +188,7 @@ impl Actor {
             mode: TypingMode::default(),
             line: Line::default(),
             tracker: Tracker::new(settings.track_config()),
+            caret: Caret::new(Duration::from_millis(settings.caret_ms.into())),
             learner: None,
             emails: Emails::default(),
             emails_loaded: false,
@@ -249,7 +241,7 @@ impl Actor {
             if flow != Flow::Go {
                 return flow;
             }
-            self.tick();
+            self.tick(seed);
         }
     }
 
@@ -268,6 +260,10 @@ impl Actor {
                 false
             }
             Msg::Focus(change) => self.focus(seed, change),
+            Msg::Caret => {
+                self.caret_moved();
+                false
+            }
             Msg::Line(line) => self.heard_line(seed, line),
             Msg::Saved(emails) => self.notebook(emails),
             // The ui tells the room again at each ask, so only a change starts a new round.
@@ -283,11 +279,12 @@ impl Actor {
         Flow::Go
     }
 
-    /// How long the loop waits for a message before it ticks: until the next save is due, else, or while learning is
-    /// paused, no limit.
+    /// How long the loop waits for a message before it ticks: until a moved caret has rested or the next save is due,
+    /// which none is while learning is paused; else no limit.
     #[must_use]
     pub fn wait(&self) -> Option<Duration> {
         let now = self.ports.clock.now();
-        self.learns().then(|| self.saves.next(now)).flatten()
+        let save = self.learns().then(|| self.saves.next(now)).flatten();
+        [self.caret.next(now), save].into_iter().flatten().min()
     }
 }

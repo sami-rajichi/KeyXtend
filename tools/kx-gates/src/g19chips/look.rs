@@ -97,6 +97,7 @@ mod tests {
             last,
             caret: None,
             screen: Screen::default(),
+            unplaced: false,
         }
     }
 

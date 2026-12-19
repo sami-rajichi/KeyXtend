@@ -1,0 +1,101 @@
+# How the layouts and the typing read a keymap xkbcommon compiled (P15).
+
+# The real modifiers a key's level depends on, by xkbcommon's names (xkbcommon.h, XKB_MOD_NAME_*): Shift, Caps Lock, and
+# the third level that ISO_Level3_Shift (AltGr) sets.
+[mods]
+shift = "Shift"
+lock = "Lock"
+level3 = "Mod5"
+
+# The keysyms of the keys that hold Shift and the third level, and of Caps Lock, as xkeyboard-config binds them (xkbcommon-keysyms.h).
+[keys]
+shift = [0xffe1, 0xffe2] # Shift_L, Shift_R
+level3 = [0xfe03] # ISO_Level3_Shift
+caps = 0xffe5 # Caps_Lock
+
+# The names compiled when X11 names none: xkeyboard-config's own defaults.
+[defaults]
+rules = "evdev"
+model = "pc105"
+
+# Ligatures a keysym types as one presentation form (Arabic lam-alef, U+FEF5 to U+FEFC), spelled as the two letters
+# Windows' Arabic layout types for that key, so the app and word suggestions get plain letters.
+[spelled]
+"\uFEF5" = "\u0644\u0622"
+"\uFEF6" = "\u0644\u0622"
+"\uFEF7" = "\u0644\u0623"
+"\uFEF8" = "\u0644\u0623"
+"\uFEF9" = "\u0644\u0625"
+"\uFEFA" = "\u0644\u0625"
+"\uFEFB" = "\u0644\u0627"
+"\uFEFC" = "\u0644\u0627"
+
+# Dead keysyms: the spacing character each shows, as Windows shows a dead key's own one, and what it types before Space
+# under X11's stock Compose table (`en_US.UTF-8/Compose`), then the accented letters of Western Europe it types, each
+# over its letter in the line below. Another dead keysym shows nothing and is never typed so.
+[[dead]]
+sym = 0xfe50 # dead_grave
+ch = "`"
+space = "`"
+typed   = "ÀÈÌÒÙàèìòù"
+letters = "AEIOUaeiou"
+[[dead]]
+sym = 0xfe51 # dead_acute
+ch = "´"
+space = "'"
+typed   = "ÁÉÍÓÚÝáéíóúý"
+letters = "AEIOUYaeiouy"
+[[dead]]
+sym = 0xfe52 # dead_circumflex
+ch = "^"
+space = "^"
+typed   = "ÂÊÎÔÛâêîôû"
+letters = "AEIOUaeiou"
+[[dead]]
+sym = 0xfe53 # dead_tilde
+ch = "~"
+space = "~"
+typed   = "ÃÑÕãñõ"
+letters = "ANOano"
+[[dead]]
+sym = 0xfe54 # dead_macron
+ch = "¯"
+space = "¯"
+[[dead]]
+sym = 0xfe55 # dead_breve
+ch = "˘"
+space = "˘"
+[[dead]]
+sym = 0xfe56 # dead_abovedot
+ch = "˙"
+space = "˙"
+[[dead]]
+sym = 0xfe57 # dead_diaeresis
+ch = "¨"
+space = '"'
+typed   = "ÄËÏÖÜŸäëïöüÿ"
+letters = "AEIOUYaeiouy"
+[[dead]]
+sym = 0xfe58 # dead_abovering
+ch = "˚"
+space = "°"
+typed   = "Åå"
+letters = "Aa"
+[[dead]]
+sym = 0xfe59 # dead_doubleacute
+ch = "˝"
+space = "˝"
+[[dead]]
+sym = 0xfe5a # dead_caron
+ch = "ˇ"
+space = "ˇ"
+[[dead]]
+sym = 0xfe5b # dead_cedilla
+ch = "¸"
+space = "¸"
+typed   = "Çç"
+letters = "Cc"
+[[dead]]
+sym = 0xfe5c # dead_ogonek
+ch = "˛"
+space = "˛"

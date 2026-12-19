@@ -38,15 +38,16 @@ impl Kernel {
                 self.slots[at].held = Some(held);
                 self.step(at, Step::Started)
             }
-            Err(why) => {
-                self.fail(at, &why);
+            Err((key, why)) => {
+                self.fail_as(at, key, &why);
                 false
             }
         }
     }
 
-    /// Runs module `at`'s `start` over the registry; on failure its setup is rolled back.
-    fn run_start(&mut self, at: usize) -> Result<Held, String> {
+    /// Runs module `at`'s `start` over the registry; on failure its setup is rolled back, and it gives the notice's key
+    /// and why.
+    fn run_start(&mut self, at: usize) -> Result<Held, (&'static str, String)> {
         let slot = &mut self.slots[at];
         let (manifest, id) = (slot.manifest, slot.manifest.id);
         let grants = Grants::new(manifest, &self.policy);
@@ -64,8 +65,8 @@ impl Kernel {
         let held = host.into_held();
         let why = match run {
             Ok(Ok(())) => return Ok(held),
-            Ok(Err(error)) => loggable(&error),
-            Err(_) => PANICKED.to_owned(),
+            Ok(Err(error)) => (notice_of(&error), loggable(&error)),
+            Err(_) => (keys::MODULE_FAILED, PANICKED.to_owned()),
         };
         release(&mut self.registry, id, held);
         Err(why)
@@ -73,12 +74,17 @@ impl Kernel {
 
     /// Marks module `at` `Failed`, logs one warning and tells the user; the rest keep running.
     pub(super) fn fail(&mut self, at: usize, why: &dyn Display) {
+        self.fail_as(at, keys::MODULE_FAILED, why);
+    }
+
+    /// As `fail`, telling the user with notice `key`.
+    fn fail_as(&mut self, at: usize, key: &'static str, why: &dyn Display) {
         if !self.step(at, Step::Fail) {
             return;
         }
         let id = self.slots[at].manifest.id;
         tracing::warn!(module = %id, error = %why, "module failed");
-        self.notify(Notice::about(keys::MODULE_FAILED, id));
+        self.notify(Notice::about(key, id));
     }
 
     /// Stops module `at`: its handlers leave the bus, its `stop` runs contained, then its services go.
@@ -119,6 +125,14 @@ impl Kernel {
     pub(super) fn active(&self, id: ModuleId) -> Option<usize> {
         let at = self.find(id)?;
         (self.slots[at].state == ModuleState::Active).then_some(at)
+    }
+}
+
+/// The key of the notice that tells `error`.
+fn notice_of(error: &ModuleError) -> &'static str {
+    match error {
+        ModuleError::Locked => keys::MODULE_LOCKED,
+        _ => keys::MODULE_FAILED,
     }
 }
 

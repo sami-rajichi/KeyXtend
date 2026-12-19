@@ -19,7 +19,7 @@ pub use layer::{
 pub use pad::{PadState, SCROLL_OFF_TIP, pad_state};
 pub use paint::{DIM, PREP, Paint, REC, paint};
 pub use power::POWER_OFF_TIP;
-pub use role::{FILL_OFF_TIP, PREP_NAME};
+pub use role::{FILL_OFF_TIP, PREP_NAME, SNIP_OFF_TIP, VOICE_OFF_TIP};
 
 use crate::geom::{Area, KeyBox};
 use crate::langkey::{LangView, lang_view, lone};

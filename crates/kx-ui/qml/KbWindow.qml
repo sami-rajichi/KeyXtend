@@ -2,6 +2,8 @@
 // click-through shadow; it never takes focus (ADR-0013). Bound: delegates take data only from modelData and index.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
+import "units.js" as Units
 
 Window {
     id: win
@@ -43,8 +45,8 @@ Window {
     // The plate's mover while the plate is drawn, and whether a live resize runs: its shadow then draws nothing.
     readonly property var mover: body.item ? body.item.mover : null
     readonly property bool resizing: !!body.item && body.item.resizing
-    // The window's display scale, as its heal keeps it (Rescale).
-    readonly property real ratio: rescale.ratio
+    // The core's pixels to a Qt unit on the window's screen, at the scale its heal keeps (Rescale).
+    readonly property real ratio: Units.scale(rescale.ratio)
     // The held key's beat, which repeating keys press, let go and leave.
     readonly property alias hold: beat
     // When a pressed key acts against the frame that shows it pressed.
@@ -84,7 +86,7 @@ Window {
         { x: board.plate.w - overhang, y: board.plate.h - overhang, w: corner, h: corner }
     ] : []
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: res.tr("window.keyboard")
     visible: false
     color: "transparent"
@@ -206,7 +208,7 @@ Window {
     // Cuts the window to `boxes`, so clicks around the keyboard reach the app below; a hidden window waits for `shown`.
     function reshape() {
         if (visible && ready)
-            keyboard.shape(title, JSON.stringify(boxes), rescale.ratio);
+            keyboard.shape(title, JSON.stringify(boxes), ratio);
     }
     // Guards our shown windows (Guard), with our window `top` in front if given; a tip hides first, or it would lift too.
     function guardRun(top) {

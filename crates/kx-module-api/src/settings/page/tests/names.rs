@@ -60,6 +60,7 @@ fn each_act_and_sub_page_reads_by_its_snake_case_name() {
         "voice_panel",
         "snip_panel",
         "settings_folder",
+        "quit",
     ];
     assert_eq!(read::<Action>(&acts), Action::ALL);
     let subs = [

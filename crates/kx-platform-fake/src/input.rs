@@ -23,6 +23,7 @@ pub struct FakeInjector {
     error: Mutex<Option<InjectError>>,
     target: Mutex<Option<String>>,
     window: Mutex<Option<u64>>,
+    lacks: Mutex<String>,
 }
 
 impl FakeInjector {
@@ -58,6 +59,11 @@ impl FakeInjector {
         *lock(&self.window) = window;
     }
 
+    /// Has no key for each character of `chars`, so a text with one is `Unmappable`.
+    pub fn set_lacks(&self, chars: &str) {
+        chars.clone_into(&mut lock(&self.lacks));
+    }
+
     fn record(&self, stroke: Stroke) -> Result<(), InjectError> {
         if let Some(error) = *lock(&self.error) {
             return Err(error);
@@ -77,7 +83,15 @@ impl InputInjector for FakeInjector {
     }
 
     fn text(&self, text: &Redacted<String>, route: TextRoute) -> Result<(), InjectError> {
+        if !self.types(text, route) {
+            return Err(InjectError::Unmappable);
+        }
         self.record(Stroke::Text(text.clone(), route))
+    }
+
+    fn types(&self, text: &Redacted<String>, _: TextRoute) -> bool {
+        let lacks = lock(&self.lacks);
+        !text.expose().chars().any(|c| lacks.contains(c))
     }
 
     fn target_app(&self) -> Option<String> {
@@ -115,6 +129,18 @@ mod tests {
             Stroke::Text(secret(), TextRoute::Keys),
         ];
         assert_eq!(fake.strokes(), want);
+    }
+
+    #[test]
+    fn a_character_it_lacks_is_unmappable_and_told_ahead() {
+        let fake = FakeInjector::new();
+        fake.set_lacks("2");
+        assert!(!fake.types(&secret(), TextRoute::Unicode));
+        let went = fake.text(&secret(), TextRoute::Unicode);
+        assert_eq!(went, Err(InjectError::Unmappable));
+        assert!(fake.strokes().is_empty());
+        fake.set_lacks("");
+        assert!(fake.types(&secret(), TextRoute::Unicode));
     }
 
     #[test]

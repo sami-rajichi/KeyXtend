@@ -10,12 +10,13 @@ pub mod keys;
 mod langs;
 mod lists;
 mod parts;
+mod said;
 mod settings;
 mod space;
 mod voice;
 
-pub use cloud::{Said, SaidPart};
 pub(crate) use compose::clean;
+pub use said::{Said, SaidPart};
 pub use settings::{aside_key, line_key, row_key, spelled};
 pub use space::{SpacePiece, SpaceView};
 pub use voice::SetText;

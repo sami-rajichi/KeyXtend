@@ -99,21 +99,21 @@ impl Actor {
         self.publish(&PasteAsk { round });
     }
 
-    /// The keyboard's answer to the lent paste: the asker hears it at once, and the clipboard goes back after the gap,
-    /// as even a paste not all sent may still be read. False when the answer is not the lend's.
+    /// The keyboard's answer to the lent paste: the gap is timed, then the asker hears it, as it may act at once, and
+    /// the clipboard goes back after the gap, as even a paste not all sent may still be read. False when not the lend's.
     pub(super) fn lend_pasted(&mut self, pasted: Pasted) -> bool {
         let ours = matches!(self.lent, Lend::Asked { round, .. } if round == pasted.round);
         if !ours {
             return false;
         }
         if let Lend::Asked { asker, back, .. } = mem::take(&mut self.lent) {
-            self.answer(asker, pasted.ok);
             let until = self
                 .ports
                 .clock
                 .now()
                 .saturating_add(self.settings.paste_gap());
             self.lent = Lend::Gap { back, until };
+            self.answer(asker, pasted.ok);
         }
         true
     }

@@ -1,7 +1,7 @@
 //! The `Settings` object: the Settings window's view as JSON, the theme cards' pictures, its title and header names,
-//! its clicks, opening and closing with the focus given back, where it opens and where it was moved, the writes that
-//! wait, and its taskbar icon (`cpp/winicon.h`). It takes the hub's Settings wakes as it starts and tells QML on the Qt
-//! thread, so make one, at the app's root.
+//! its clicks, opening and closing with the focus given back, where it opens, how big, and where it was moved, the
+//! slots a page holds, the writes that wait, and its taskbar icon (`cpp/winicon.h`). It takes the hub's Settings wakes
+//! as it starts and tells QML on the Qt thread, so make one, at the app's root.
 
 use super::{hub, keyboard_box, qs};
 use crate::hub::{Hub, NO_WAIT, NULL, SettingsWake, json};
@@ -76,10 +76,14 @@ pub mod qobject {
         #[qinvokable]
         fn minimised(&self);
 
-        /// Where a `w` by `h` window opens beside keyboard box `over` (JSON, null while it hides), JSON `{x, y}` in
-        /// physical pixels, or null with no screen.
+        /// Where a `w` by `h` window opens beside keyboard box `over` (JSON, null while it hides) and its size there,
+        /// JSON `{x, y}` in physical pixels and `{w, h}` in Qt units, or null with no screen.
         #[qinvokable]
         fn place(&self, over: &QString, w: f64, h: f64) -> QString;
+
+        /// The page has `room` Qt units for its rows and a note's band is `band` high; gives the slots a page holds now.
+        #[qinvokable]
+        fn fit(&self, room: f64, band: f64) -> i32;
 
         /// The user moved the window to physical (`x`, `y`).
         #[qinvokable]
@@ -186,6 +190,11 @@ impl qobject::Settings {
         qs(&json(
             &self.with(None, |hub| hub.settings_place(over, w, h)),
         ))
+    }
+
+    fn fit(&self, room: f64, band: f64) -> i32 {
+        let per = self.with(1, |h| h.settings_fit(room, band));
+        i32::try_from(per).unwrap_or(i32::MAX)
     }
 
     fn moved(&self, x: i32, y: i32) {

@@ -11,6 +11,7 @@ use super::parts::{
     CHUNK_CHECK, Formats, Kind, PNG_END, PNG_SIGNATURE, blank, crlf, png_end, text_of,
 };
 use super::*;
+use kx_platform::clip::facts;
 
 #[cfg(windows)]
 mod app;
@@ -203,6 +204,24 @@ fn a_path_on_a_drive_that_is_not_there_is_away_not_gone() {
     };
     let path = PathBuf::from(format!(r"{free}:\kx-test\gone.txt"));
     assert_eq!(facts(&Redacted::new(vec![path])), [FileFact::Away]);
+}
+
+#[cfg(windows)]
+#[test]
+fn a_real_junction_on_the_way_is_unchecked_and_never_followed() {
+    let dir = kx_test_support::tempdir::TempDir::new("clip-junction").unwrap();
+    let real = dir.path().join("real");
+    std::fs::create_dir(&real).unwrap();
+    std::fs::write(real.join("a.txt"), b"abc").unwrap();
+    let link = dir.path().join("link");
+    crate::testlinks::junction(&link, &real);
+    let paths = Redacted::new(vec![link.clone(), link.join("a.txt"), real.join("a.txt")]);
+    let want = [FileFact::Unchecked, FileFact::Unchecked, FileFact::Size(3)];
+    assert_eq!(
+        facts(&paths),
+        want,
+        "itself, through it, then the real file"
+    );
 }
 
 /// A drive letter no drive uses now; `None` when every letter is taken.

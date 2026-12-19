@@ -40,7 +40,7 @@ fn each_required_list_must_not_be_empty() {
 }
 
 /// Each list of the tidy config, by name.
-fn lists(c: &mut TidyConfig) -> [(&'static str, &mut Vec<String>); 12] {
+fn lists(c: &mut TidyConfig) -> [(&'static str, &mut Vec<String>); 13] {
     [
         ("extensions", &mut c.extensions),
         ("scan_dirs", &mut c.scan_dirs),
@@ -54,6 +54,7 @@ fn lists(c: &mut TidyConfig) -> [(&'static str, &mut Vec<String>); 12] {
         ("spawn_extensions", &mut c.spawn_extensions),
         ("banned_spawns", &mut c.banned_spawns),
         ("build_scripts", &mut c.build_scripts),
+        ("spawn_allowed", &mut c.spawn_allowed),
     ]
 }
 
@@ -193,7 +194,7 @@ fn tidy_config_rejects_unknown_field() {
         "max_file_lines": 400, "warn_file_lines": 300,
         "extensions": [], "scan_dirs": [], "skip_dirs": [],
         "app_dir": "apps", "tool_dir": "tools", "build_tool": "xtask",
-        "module_prefix": "kx-mod-", "platform_prefix": "kx-platform-",
+        "module_prefix": "kx-mod-", "platform_prefix": "kx-platform-", "platform_shared": ["kx-platform-shared"],
         "module_allowed": [], "app": "keyxtend",
         "banned_network": [], "banned_media": [], "banned_features": {},
         "build_only_features": {}, "unsafe_attr": "x",
@@ -279,5 +280,15 @@ fn the_text_folder_and_kind_are_plain_names() {
         config.text_ext = ext.to_string();
         let refused = Err(ConfigError::NotPlain("text_ext"));
         assert_eq!(config.validate(), refused, "{ext}");
+    }
+}
+
+#[test]
+fn a_file_allowed_to_spawn_outside_the_workspace_is_rejected() {
+    for bad in ["../x.rs", "/x.rs", "C:/x.rs", "crates/./x.rs"] {
+        let mut config = tidy();
+        config.spawn_allowed.push(bad.to_string());
+        let want = Err(ConfigError::NotRelative("spawn_allowed"));
+        assert_eq!(config.validate(), want, "{bad}");
     }
 }

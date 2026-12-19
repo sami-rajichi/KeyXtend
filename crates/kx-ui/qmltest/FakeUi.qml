@@ -201,9 +201,8 @@ FakeClipUi {
     function moreText(n) {
         return more[n] !== undefined ? more[n] : String(n);
     }
-    // Fluent fills the page and the count into `page.of`, whose variables the fixture shows as `{$name}`.
     function pageText(at, count) {
-        return text("page.of").replace("{$at}", at).replace("{$count}", count);
+        return Board.pageOf(said.texts)(at, count);
     }
     // The same for the shortcuts layer's page, which readers hear after the Next key's name.
     function layerPageText(page, pages) {

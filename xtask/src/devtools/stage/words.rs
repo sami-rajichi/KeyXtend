@@ -2,7 +2,6 @@
 //! `cargo xtask words` writes to into `PACK_DIR` beside the program; the check refuses a stage missing any of them.
 
 use std::collections::BTreeSet;
-use std::ffi::OsStr;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
@@ -30,20 +29,20 @@ impl Words {
     }
 }
 
-/// The copies into `PACK_DIR`: the index, each pack it lists and the credits.
-pub(crate) fn plan(words: &Words) -> Result<Vec<Copy>, DevError> {
+/// The copies into `PACK_DIR` in the programs' folder `bin`: the index, each pack it lists and the credits.
+pub(crate) fn plan(words: &Words, bin: &Path) -> Result<Vec<Copy>, DevError> {
     let names = names(&words.dir, &words.credits, &words.dir)?;
     let copy = |name: String| Copy {
         from: words.dir.join(&name),
-        to: Path::new(PACK_DIR).join(name),
+        to: bin.join(PACK_DIR).join(name),
     };
     Ok(names.into_iter().map(copy).collect())
 }
 
-/// Checks the staged packs folder: its index reads, each pack it lists and every credit is there, and nothing else is.
-/// Names match exactly, as the platform opens them, so a case variant is refused on any disk.
-pub(crate) fn check(stage: &Path, credits: &[String]) -> Result<(), DevError> {
-    let (dir, shown) = (stage.join(PACK_DIR), Path::new(PACK_DIR));
+/// Checks the packs folder in the programs' folder `bin`: its index reads, each pack it lists and every credit is
+/// there, and nothing else is. Names match exactly, as the platform opens them, so a case variant is refused anywhere.
+pub(crate) fn check(bin: &Path, credits: &[String]) -> Result<(), DevError> {
+    let (dir, shown) = (bin.join(PACK_DIR), Path::new(PACK_DIR));
     let want = names(&dir, credits, shown)?;
     if let Some(gone) = want.iter().find(|n| !dir.join(n).is_file()) {
         return Err(StageError::NoWords(paths::text(&shown.join(gone))).into());
@@ -56,10 +55,11 @@ pub(crate) fn check(stage: &Path, credits: &[String]) -> Result<(), DevError> {
     }
 }
 
-/// True when the stage-relative `file` lies in `PACK_DIR`, named exactly as `check` reads it.
-pub(crate) fn inside(file: &Path) -> bool {
-    let mut parts = file.iter();
-    parts.next() == Some(OsStr::new(PACK_DIR)) && parts.next().is_some()
+/// True when the stage-relative `file` lies in `PACK_DIR` in the programs' folder `bin`, named exactly as `check` reads
+/// it.
+pub(crate) fn inside(file: &Path, bin: &Path) -> bool {
+    let rest = file.strip_prefix(bin.join(PACK_DIR));
+    rest.is_ok_and(|rest| rest.file_name().is_some())
 }
 
 /// The files a packs folder `dir` holds: the index, each pack it lists, then `credits`; a refusal names them under

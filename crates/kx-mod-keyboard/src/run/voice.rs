@@ -6,7 +6,7 @@
 use super::checks::reached;
 use super::{Io, Part, Typing};
 use crate::plan::text_route;
-use kx_module_api::ports::{Piece, TextAsk, TextDone};
+use kx_module_api::ports::{InjectError, Piece, TextAsk, TextDone};
 use kx_module_api::{Redacted, Secret, Zeroizing, is_hidden};
 use std::fmt;
 use std::time::Duration;
@@ -55,6 +55,8 @@ pub struct Text {
     any: bool,
     /// Nothing was refused or stopped.
     ok: bool,
+    /// A character had no key, so its piece never went.
+    lacks: bool,
     /// The keys sent so far: one more sent by anyone else stops it, as that key may have moved the caret.
     keys: u64,
 }
@@ -78,6 +80,7 @@ impl Text {
             round: self.round,
             count: self.count,
             ok: self.ok,
+            lacks: self.lacks,
         }
     }
 
@@ -128,6 +131,7 @@ impl Typing {
             count: 0,
             any: false,
             ok: true,
+            lacks: false,
             keys: self.sent,
         })
     }
@@ -184,6 +188,7 @@ impl Typing {
         let by = text_route(&self.apps, || io.injector.target_app());
         let went = io.injector.text(&copy, by);
         drop(Zeroizing::new(copy.into_inner()));
+        text.lacks = went == Err(InjectError::Unmappable);
         let any = reached(went);
         if any {
             text.count = text.count.saturating_add(chars);

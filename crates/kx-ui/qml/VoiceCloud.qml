@@ -1,6 +1,7 @@
 // A service on the Cloud page (mock-up cloudPage()): one tick, its name with the Untested tag beside it over its free
-// allowance or what the Custom row asks for, then the warning and where it stands, Off among them. Its sealed key's
-// Remove key is in the footer, for the ticked row (owner, 2026-11-21); with cloud services off the page lists none.
+// allowance or what the Custom row asks for, then the warning and where it stands, Off among them; these move up
+// beside its name where its line does not fit beside them (P15). Its sealed key's Remove key is in the footer, for the
+// ticked row (owner, 2026-11-21); with cloud services off the page lists none.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -15,6 +16,7 @@ VoiceRow {
     line: entry ? entry.line : ""
     tag: entry && entry.tag ? entry.tag : ""
     takes: live
+    lift: true
     onClicked: host.send(host.names.acts.row, "", place)
 
     Repeater {

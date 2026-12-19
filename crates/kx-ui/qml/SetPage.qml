@@ -1,14 +1,13 @@
-// A Settings page (mock-up .page): its heading with Back, the section's icon and name and Advanced, the rows of the page
-// shown in `rows` slots, padded so the footer never moves, and the footer. Arabic reads each text from the right in its
-// place; the heading's parts read in the language's order, as the header's line does (settings-scene.js rd()).
+// A Settings page (mock-up .page): its heading (SetPageHead), the rows of the page shown in `rows` slots, padded so the
+// footer never moves, and the footer. Arabic reads each text from the right in its place.
 pragma ComponentBehavior: Bound
 import QtQuick
 
 Item {
     id: page
 
-    // The look, the fonts and icons, the window's view (null before the desk), the slots a page holds
-    // (`[ui] page_rows`) and whether buttons show their tips, which Translate into's strip follows.
+    // The look, the fonts and icons, the window's view (null before the desk), the slots a page holds as the hub pages
+    // them, and whether buttons show their tips, which Translate into's strip follows.
     required property var lk
     required property var res
     required property var view
@@ -33,12 +32,8 @@ Item {
     readonly property var p: lk.palette
     readonly property SetNames names: SetNames {}
     readonly property bool ar: !!view && view.rtl
-    // The Advanced page or a sub-page shows Back and its own name after the section's.
-    readonly property bool deep: !!view && (view.advanced || !!view.sub)
-    readonly property string crumb: !view ? "" : view.sub ? view.sub.name : view.advanced ? view.names.advanced : ""
-    // The lit rail button, whose icon the tile shows, so both read one field.
-    readonly property var lit: view ? view.rail.find(r => r.on) || null : null
-    // A note's band under its row (.intro.dim): one line and its padding, which the page's slots leave room for.
+    // A note's band under its row (.intro.dim): one line and its padding, which the page's slots leave room for. The
+    // window tells the hub it and the rows' room, which the hub pages by (P15).
     readonly property real band: notes.height + 2 * pg.aside_px[1]
     readonly property int asides: view ? view.rows.filter(r => !!r.aside).length : 0
     // The slots the page's rows take, as the hub says.
@@ -72,90 +67,13 @@ Item {
     }
 
     // The heading (.ph): Back, the section's tile, its name and the crumb, and Advanced at the end.
-    Item {
-        id: head
+    SetPageHead {
         width: parent.width
         height: page.pg.head_px[0] - page.pg.head_px[1]
-        PageKey {
-            id: back
-            visible: page.deep
-            icon: page.lk.icons.settings.back
-            text: page.view ? page.view.names.back : ""
-            onClicked: page.acted(page.names.acts.back, "", "", 0)
-        }
-        Rectangle {
-            id: tile
-            x: back.visible ? back.width + page.pg.head_px[2] : 0
-            anchors.verticalCenter: parent.verticalCenter
-            width: page.pg.tile_px[0]
-            height: width
-            radius: page.lk.look.key_radius_px
-            color: page.p.pop_bg
-            border.width: page.lk.shape.line.px
-            border.color: page.p.pop_line
-            Icon {
-                anchors.centerIn: parent
-                icon: page.lit ? page.lk.icons.settings.sections[page.lit.icon] || "" : ""
-                base: page.res.icons
-                ext: page.res.ext
-                px: page.pg.tile_px[1]
-                tint: page.p.ring
-            }
-        }
-        // The name, then the crumb's chevron and words (.ph h2): one block after the tile, as wide as its parts, read
-        // from the right inside it in Arabic.
-        Item {
-            id: line
-            readonly property real gap: page.pg.heading_px[2]
-            readonly property real crumbs: page.crumb ? 2 * gap + chev.width + sub.width : 0
-            readonly property real room: (more.visible ? more.x - page.pg.head_px[2] : head.width) - x
-            x: tile.x + tile.width + page.pg.head_px[2]
-            width: Math.max(0, Math.min(name.implicitWidth + crumbs, room))
-            height: parent.height
-            LongLabel {
-                id: name
-                anchors.verticalCenter: parent.verticalCenter
-                x: page.ar ? line.width - width : 0
-                width: Math.max(0, Math.min(implicitWidth, line.width - line.crumbs))
-                text: page.view ? page.view.title : ""
-                elide: Text.ElideRight
-                font.family: page.res.fam.ui
-                font.pixelSize: page.pg.heading_px[0] * (page.ar ? page.lk.look.arabic_scale : 1)
-                font.weight: page.pg.heading_weight
-                color: page.p.pop_ink
-            }
-            Icon {
-                id: chev
-                anchors.verticalCenter: parent.verticalCenter
-                visible: page.crumb !== ""
-                x: page.ar ? name.x - line.gap - width : name.width + line.gap
-                mirror: page.ar
-                icon: page.lk.icons.settings.crumb
-                base: page.res.icons
-                ext: page.res.ext
-                px: page.pg.heading_px[1]
-                tint: page.p.legend_2_plate
-            }
-            LongLabel {
-                id: sub
-                anchors.verticalCenter: parent.verticalCenter
-                visible: page.crumb !== ""
-                x: page.ar ? chev.x - line.gap - width : chev.x + chev.width + line.gap
-                text: page.crumb
-                font.family: page.res.fam.ui
-                font.pixelSize: page.pg.heading_px[1] * (page.ar ? page.lk.look.arabic_scale : 1)
-                font.weight: page.pg.label_weight
-                color: page.p.pop_ink
-            }
-        }
-        PageKey {
-            id: more
-            anchors.right: parent.right
-            visible: !!page.view && page.view.hasAdvanced && !page.deep
-            icon: page.lk.icons.settings.advanced
-            text: page.view ? page.view.names.advanced : ""
-            onClicked: page.acted(page.names.acts.advanced, "", "", 0)
-        }
+        lk: page.lk
+        res: page.res
+        view: page.view
+        onActed: (kind, owner, key, arg) => page.acted(kind, owner, key, arg)
     }
     // The rows (.rows), each as many slots high as the hub says, and its note's band; a row drawn as cards takes more
     // than one slot.
@@ -210,6 +128,7 @@ Item {
             view: page.parted
             ar: page.ar
             board: page.board
+            slot: page.slot
             onActed: (kind, owner, key, arg) => page.acted(kind, owner, key, arg)
         }
     }
@@ -276,20 +195,6 @@ Item {
         id: notes
         font.family: page.res.fam.ui
         font.pixelSize: page.pg.aside_px[0] * (page.ar ? page.lk.look.arabic_scale : 1)
-    }
-    // Back or Advanced (.pbtn): a keycap with its icon and word.
-    component PageKey: SetKey {
-        anchors.verticalCenter: parent.verticalCenter
-        width: implicitWidth
-        height: page.pg.button_px[0]
-        lk: page.lk
-        res: page.res
-        pad: page.pg.button_px[1]
-        padEnd: page.pg.button_px[2]
-        gap: page.pg.button_px[3]
-        textPx: page.pg.button_px[4]
-        iconPx: page.pg.button_px[5]
-        ar: page.ar
     }
     // A footer action (.abtn) in the page's look.
     component FootKey: SetFootKey {

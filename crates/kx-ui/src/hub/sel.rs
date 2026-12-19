@@ -12,6 +12,7 @@ pub(super) use view::{Cap, caps};
 
 use super::unread::Unread;
 use super::{Hub, NULL, Wake, bus, json};
+use crate::geom::screen_near;
 use crate::i18n::keys::sel_chip_id;
 use crate::ui_module::MANIFEST;
 use kx_module_api::ports::{
@@ -51,7 +52,7 @@ struct Kept {
 
 impl Kept {
     /// The strip `view` shows, its keycaps in `SelChip::ALL`'s order and once each (ADR-0020); none for `Hidden`, no
-    /// chips, an unknown screen or boxes that make no sense.
+    /// chips, or a strip by the text whose screen is unknown or whose boxes make no sense.
     fn of(view: ChipsView) -> Option<Self> {
         let ChipsView::Shown {
             round,
@@ -68,7 +69,7 @@ impl Kept {
             .into_iter()
             .filter(|c| chips.contains(c))
             .collect();
-        let shows = !chips.is_empty() && place::sane(&spot);
+        let shows = !chips.is_empty() && (spot.board || place::sane(&spot));
         shows.then_some(Self {
             round,
             chips,
@@ -108,15 +109,22 @@ impl Hub {
         kept.map_or_else(|| NULL.to_owned(), |k| json(&view::of(&k, &self.i18n())))
     }
 
-    /// The top-left, in physical pixels, of the strip of round `round` that QML measured `w` by `h` physical pixels for
-    /// a keyboard at `size`: the theme's `[chips]` gap for that size from its line, clear of `clear` (our windows'
-    /// boxes) when there is room, on its work area. `None` for another round, no strip, a size that is not above 0 or
-    /// a strip that does not fit that work area.
+    /// The top-left, in physical pixels, of the strip of round `round` that QML measured `w` by `h` for a keyboard at
+    /// `size`: the theme's `[chips]` gap from its line, or from the first of `clear` (our windows' boxes) above the
+    /// rest when its app hides its place, clear of them when there is room, on its work area. `None` for another
+    /// round, no strip, a size not above 0, an empty first box for a strip by the keyboard, or no room.
     #[must_use]
     pub fn sel_at(&self, round: i64, w: i32, h: i32, size: f64, clear: &[Rect]) -> Option<Point> {
         let spot = self.sel().strip.as_ref().filter(|k| k.is(round))?.spot;
+        let board = spot.board;
+        let spot = if board { self.by_board(clear)? } else { spot };
         let gap = (size > 0.0).then(|| self.themes.shape.chips.gap(size))?;
         let gap = physical(gap, spot.screen.dpi);
+        let spot = if board {
+            place::over(spot, w, h, gap, clear)
+        } else {
+            spot
+        };
         place::at(&spot, w, h, gap, clear)
     }
 
@@ -149,6 +157,24 @@ impl Hub {
             .strip
             .take_if(|k| k.is(round) && k.acted.is_some());
         drop(gone);
+    }
+
+    /// Where a strip whose app hides its place goes: by the first box QML lists, the keyboard's or else the bubble's,
+    /// on the screen nearest its middle; nowhere when that box is empty, as neither shows (ADR-0099).
+    fn by_board(&self, clear: &[Rect]) -> Option<StripSpot> {
+        let near = *clear.first().filter(|r| r.w > 0 && r.h > 0)?;
+        let middle = Point {
+            x: near.x.saturating_add(near.w / 2),
+            y: near.y.saturating_add(near.h / 2),
+        };
+        let screens = self.ports.screens.work_areas();
+        let screen = *screen_near(middle, &screens)?;
+        Some(StripSpot {
+            first: near,
+            last: near,
+            screen,
+            board: true,
+        })
     }
 
     /// Tells the keyboard's place, and again while the mode changed meanwhile, so the last place told is the mode now.

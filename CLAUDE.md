@@ -28,7 +28,7 @@ This is **KeyXtend**, the eXtended keyboard: an accessible on-screen keyboard, w
 2. **Short and clear.**
    - Names are short and meaningful.
    - Comments, doc strings, log messages and UI texts are one or two sentences, never paragraphs.
-   - Files stay small: aim for ≤ 300 lines. At 400, split the file. Functions stay ≤ 40 lines.
+   - Files stay small: aim for ≤ 300 lines. At 400, split the file. Functions stay ≤ 40 lines. Translation files (`.ftl`) are exempt (owner, 2026-12-18).
 3. **Review every file.** Before any commit, run the `kx-review` skill on every changed file. It checks design pattern, correctness, tests, security, the no-hardcode rule and the size rule.
 4. **Work log.**
    - Every implemented feature or fixed issue adds one entry to `docs/WORKLOG.md`.

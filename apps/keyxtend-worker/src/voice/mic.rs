@@ -1,7 +1,7 @@
-//! The sound source: the default microphone through `cpal` on Windows, or a fake in tests. It hands each chunk to the
-//! job's feed on its own thread, and dropping the open source closes the microphone.
+//! The sound source: the default microphone through `cpal` (WASAPI on Windows, ALSA on Linux), or a fake in tests. It
+//! hands each chunk to the job's feed on its own thread, and dropping the open source closes the microphone.
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod live;
 
 use super::Feed;
@@ -37,15 +37,15 @@ pub trait Source {
 /// The default microphone.
 pub struct Mic;
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 impl Source for Mic {
     fn open(&mut self, feed: Feed) -> Result<Opened, VoiceFault> {
         live::open(feed)
     }
 }
 
-/// Other systems get their microphone in P15; until then none is found.
-#[cfg(not(windows))]
+/// macOS gets its microphone after a hands-on test there; until then none is found.
+#[cfg(not(any(windows, target_os = "linux")))]
 impl Source for Mic {
     fn open(&mut self, _: Feed) -> Result<Opened, VoiceFault> {
         Err(VoiceFault::NoMic)

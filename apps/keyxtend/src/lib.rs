@@ -1,6 +1,7 @@
 //! The app without Qt: the command line, the one running copy, the quiet panic hook, the log, the hidden run, the
 //! words', the clipboard history's, Quick-fill's, voice typing's and Snip's folders, Snip's ports, and the kernel with
-//! every module over the hub the UI shares. `main.rs` adds the Windows adapter and Qt's loop.
+//! every module over the hub the UI shares, and `os`, the system's adapter as the boot uses it.
+//! `main.rs` adds Qt's loop.
 
 #![forbid(unsafe_code)]
 
@@ -24,6 +25,7 @@ pub mod hidden;
 #[cfg(debug_assertions)]
 pub mod layouts_debug;
 pub mod log;
+pub mod os;
 #[cfg(feature = "gate-voice")]
 pub mod played;
 pub mod quiet;

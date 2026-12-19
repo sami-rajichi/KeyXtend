@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 
 use super::*;
-use crate::clip::gather::{Found, gather};
+use kx_platform::clip::{Found, gather};
 
 /// A made-up clipboard: each format with its size and part, and the formats fetched so far.
 struct Fake {

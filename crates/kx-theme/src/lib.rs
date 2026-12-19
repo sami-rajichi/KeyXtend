@@ -11,6 +11,7 @@ pub mod contrast;
 pub mod drawn;
 mod extras;
 mod hc;
+mod hosts;
 mod icons;
 mod look;
 mod mode;
@@ -26,6 +27,7 @@ mod view;
 pub use accent::{accent_fill, with_accent};
 pub use common::Common;
 pub use hc::{contrast_common, contrast_palette, hover_line};
+pub use hosts::HostFonts;
 pub use icons::{
     BarIcons, ChipsIcons, ClipIcons, DpadIcons, FillIcons, Icons, LangIcons, LayerIcons,
     NoticeIcons, PageIcons, SettingsIcons, SettingsListIcons, SnipIcons, TrayIcons, VoiceIcons,
@@ -44,6 +46,7 @@ pub use shape::{
 pub use theme::Theme;
 pub use view::{LookChoice, LookView, look_view, reach};
 
+use kx_module_api::HostOs;
 use thiserror::Error;
 
 /// Name of the motion file, for errors.
@@ -148,6 +151,15 @@ impl Themes {
             motion,
             icons,
         })
+    }
+
+    /// The themes as `host` draws them: each look takes that system's own fonts.
+    #[must_use]
+    pub fn on(mut self, host: HostOs) -> Self {
+        for t in &mut self.list {
+            t.look.on(host);
+        }
+        self
     }
 
     /// The theme with id `id`, if there is one.

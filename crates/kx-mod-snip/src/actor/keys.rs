@@ -60,11 +60,13 @@ impl Actor {
     pub(super) fn picking(&self, picking: crate::flow::Picking) -> Option<Picking> {
         let frozen = self.flow.frozen()?;
         let screen = part::screen(frozen.pointer, &frozen.screens).or(frozen.screens.first())?;
-        let video = |key| matches!(key, BarKey::VideoRegion | BarKey::VideoFull);
-        let keys = BarKey::ALL.iter().map(|&key| {
-            let dim = if video(key) { self.video_dim() } else { None };
-            cap(key, key == picking.way, dim)
-        });
+        let dim = |key| match key {
+            BarKey::VideoRegion | BarKey::VideoFull => self.video_dim(),
+            BarKey::Window => frozen.windows.is_empty().then_some(Dim::NoWindow),
+            BarKey::Region | BarKey::Full | BarKey::Settings | BarKey::Close => None,
+        };
+        let keys = BarKey::ALL.iter();
+        let keys = keys.map(|&key| cap(key, key == picking.way, dim(key)));
         let windows = (picking.way == BarKey::Window).then(|| frozen.windows.clone());
         Some(Picking {
             screen: screen.rect(),

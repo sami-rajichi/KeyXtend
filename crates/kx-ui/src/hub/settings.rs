@@ -33,6 +33,7 @@ mod write;
 pub use features::FeatureRefused;
 #[cfg(feature = "qt")]
 pub(crate) use found::APP_ICONS;
+pub use place::SettingsAt;
 pub use ticks::Ticks;
 
 use super::unread::Unread;
@@ -104,6 +105,8 @@ struct State {
     starting: Vec<(ModuleId, ModuleId)>,
     /// What the last Add (n) left out; the apps list says so until the next click or close.
     left_out: Option<apps::LeftOut>,
+    /// What the page last said fits.
+    fit: Option<place::Fit>,
 }
 
 impl Hub {
@@ -258,16 +261,6 @@ impl Hub {
         if let Some(waker) = waker {
             waker(what);
         }
-    }
-
-    /// How rows fill a page: `[ui] page_rows` slots, a choice's cards taking the span the window draws them with too;
-    /// Arrange's tiles fill the theme's grid.
-    fn room(&self) -> pages::Room {
-        let shape = &self.themes.shape.settings;
-        let span = usize::from(shape.cards.span);
-        let per = self.lock().settings.page_rows;
-        let tiles = shape.tiles.per_page();
-        pages::Room { per, span, tiles }
     }
 
     fn window(&self) -> MutexGuard<'_, State> {

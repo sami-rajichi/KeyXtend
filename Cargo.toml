@@ -1,6 +1,6 @@
 [workspace]
 # New crates are listed here by name when created (see kx-new-module).
-members = ["apps/keyxtend", "apps/keyxtend-worker", "crates/kx-crypto", "crates/kx-ipc", "crates/kx-kernel", "crates/kx-mod-clipboard", "crates/kx-mod-keyboard", "crates/kx-mod-layouts", "crates/kx-mod-mouse", "crates/kx-mod-power", "crates/kx-mod-predict", "crates/kx-mod-scroll", "crates/kx-mod-selection", "crates/kx-mod-snip", "crates/kx-mod-vault", "crates/kx-mod-voice", "crates/kx-module-api", "crates/kx-platform", "crates/kx-platform-fake", "crates/kx-platform-net", "crates/kx-platform-record", "crates/kx-platform-windows", "crates/kx-settings", "crates/kx-test-support", "crates/kx-theme", "crates/kx-ui", "tools/kx-gates", "tools/kx-target-window", "tools/kx-test-icons", "xtask"]
+members = ["apps/keyxtend", "apps/keyxtend-worker", "crates/kx-crypto", "crates/kx-ipc", "crates/kx-kernel", "crates/kx-mod-clipboard", "crates/kx-mod-keyboard", "crates/kx-mod-layouts", "crates/kx-mod-mouse", "crates/kx-mod-power", "crates/kx-mod-predict", "crates/kx-mod-scroll", "crates/kx-mod-selection", "crates/kx-mod-snip", "crates/kx-mod-vault", "crates/kx-mod-voice", "crates/kx-module-api", "crates/kx-platform", "crates/kx-platform-fake", "crates/kx-platform-linux", "crates/kx-platform-macos", "crates/kx-platform-net", "crates/kx-platform-record", "crates/kx-platform-unix", "crates/kx-platform-windows", "crates/kx-settings", "crates/kx-test-support", "crates/kx-theme", "crates/kx-ui", "tools/kx-gates", "tools/kx-target-window", "tools/kx-test-icons", "xtask"]
 # The spike has its own workspace; excluding it keeps Cargo from taking this file as the root of a spike crate.
 exclude = ["spike"]
 resolver = "3"
@@ -66,6 +66,54 @@ cxx = "1.0.202"
 cxx-qt = "=0.10.0"
 cxx-qt-lib = { version = "=0.10.0", features = ["qt_gui", "qt_qml"] }
 cxx-qt-build = "=0.10.0"
+# The Linux adapter (P15), on Linux alone: the C library's local time and heap trim, and safe system calls for the
+# one-copy socket, the stuck copy's end and the disk room.
+libc = "0.2.189"
+rustix = { version = "1.1.6", features = ["event", "fs", "net", "process"] }
+# A model file's fingerprint (ADR-0043) on Linux, and the worker's fetch check and form boundary: one release, no
+# default features.
+sha2 = { version = "0.11.1", default-features = false }
+# The worker's HTTPS on Linux and macOS (P15, ADR-0102): TLS 1.2 and 1.3 on AWS-LC, the system's trusted certificates,
+# and the parser of HTTP/1.1 heads. A TLS fix reaches users only with ours, so `cargo audit` watches them.
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys"] }
+httparse = { version = "1.10.1", default-features = false }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
+# Linux typing on Wayland (P15, ADR-0075): the RemoteDesktop portal's keyboard session on zbus's own async-io runtime,
+# and the pure-Rust EIS client that sends its keys. ashpd 0.14.3's `remote_desktop` reads a type from `screencast`, so it
+# does not build without it; no screen is ever cast.
+ashpd = { version = "0.14.3", default-features = false, features = ["async-io", "file_chooser", "remote_desktop", "screencast", "screenshot"] }
+reis = { version = "0.7.1", default-features = false }
+# The Wayland thread's bounded portal steps and its end with the last handle: the timer and socket watch of the async-io
+# runtime oo7 already brings.
+async-io = "2.6.0"
+# The Secret Service that keeps the Linux key guard's wrap key: pure-Rust crypto, on zbus's own async-io runtime.
+oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
+# The Linux window guard and screens over X11 (P15, ADR-0074): the pure-Rust connection, no libxcb; each crate turns on
+# the extensions it needs.
+x11rb = { version = "0.14.0", default-features = false }
+# KDE's clipboard on Wayland (P15): the pure-Rust Wayland client and the staging protocols' `ext-data-control-v1`,
+# which lets a client see and set the clipboard without focus.
+wayland-client = { version = "0.31.15", default-features = false }
+wayland-protocols = { version = "0.32.13", default-features = false, features = ["client", "staging"] }
+# The Linux speaker (P15, ADR-0103): PulseAudio's protocol in Rust, over the user's own socket, which PipeWire serves
+# too.
+pulseaudio = "0.3.2"
+# The macOS adapter (P15), on macOS alone: Apple's own frameworks through the objc2 family, which Core Audio already
+# brings; each crate turns on the headers it needs.
+block2 = "0.6.2"
+dispatch2 = { version = "0.3.1", default-features = false, features = ["std", "block2"] }
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false }
+objc2-core-foundation = { version = "0.3.2", default-features = false }
+objc2-core-graphics = { version = "0.3.2", default-features = false }
+objc2-foundation = { version = "0.3.2", default-features = false }
+# The Linux layouts and typing (P15): each layout's keys compiled from its XKB names by the system's libxkbcommon.
+xkbcommon = { version = "0.9.0", default-features = false }
+# D-Bus for the Linux layouts' list and switch and the file manager (P15), on zbus's own runtime, as oo7 runs it.
+zbus = { version = "6.6.0", default-features = false, features = ["default-rt"] }
+# The `Stream` trait of zbus's own message streams, which the Linux tray and look watch poll (P15).
+futures-core = { version = "0.3.34", default-features = false }
 
 [workspace.metadata.tidy]
 # A source file over this many lines fails tidy.
@@ -88,6 +136,8 @@ build_tool = "xtask"
 module_prefix = "kx-mod-"
 # Crate-name prefix for platform adapters.
 platform_prefix = "kx-platform-"
+# What the Linux and macOS adapters share (ADR-0081): a platform adapter may depend on it, no other crate more than on one.
+platform_shared = ["kx-platform-unix"]
 # The only workspace crates a module may depend on.
 module_allowed = ["kx-module-api"]
 # The uiAccess app that the network and media bans protect.
@@ -98,7 +148,7 @@ banned_network = ["reqwest", "hyper", "ureq", "rustls", "native-tls", "kx-platfo
 # PNG (ADR-0034), the vault worker alone opens boxes and KeePass files (ADR-0038), and the `voice` job alone hears the
 # microphone and runs the speech engine (ADR-0042); the worker alone records the screen, encodes video and shows the
 # system's file dialogs (P12).
-banned_media = ["image", "symphonia", "hound", "lopdf", "ffmpeg-next", "gstreamer", "png", "fdeflate", "age", "keepass", "cpal", "transcribe-cpp", "transcribe-cpp-sys", "transcribe-cpp-types", "kx-platform-record"]
+banned_media = ["image", "symphonia", "hound", "lopdf", "ffmpeg-next", "gstreamer", "png", "fdeflate", "age", "keepass", "cpal", "alsa", "transcribe-cpp", "transcribe-cpp-sys", "transcribe-cpp-types", "kx-platform-record"]
 # Crate features no package may turn on (tidy D6): toml's `unbounded` lifts the nesting limit that keeps a settings file from overflowing the stack.
 banned_features = { toml = ["unbounded"] }
 # Crate features only builds, tests and tools may turn on (tidy D7): kx-theme's `files` reads the assets folder and parses
@@ -129,6 +179,9 @@ spawn_extensions = ["rs", "h", "hpp", "cpp", "cc", "cxx"]
 banned_spawns = ["std::process::Command", "QProcess"]
 # Build scripts, as paths inside their package; like tests and the test tools, they may start processes.
 build_scripts = ["build.rs", "qtbuild.rs"]
+# Product files, from the workspace root, that may each start one system program, for the reason given: the Linux
+# mouse hook's one-time setup runs the system's own password window, which the worker's spawner forbids (ADR-0100).
+spawn_allowed = ["crates/kx-platform-linux/src/pointer/rule.rs"]
 # The worker's jobs kept apart (ADR-0042 decision 3, ADR-0047 decision 1, ADR-0056, tidy F5): no file of a module, its
 # `.rs` file or its folder, names these crates, so the `voice`, `record` and `pick` jobs never reach the network, the
 # `voice` job never records the screen, the `record` job never runs the engine, the `pick` job never hears the
@@ -238,35 +291,53 @@ max_mb = 80
 qmake_env = "QMAKE"
 # The only Qt version the stage takes: the one THIRD_PARTY.md reviewed.
 qt_version = "6.11.2"
-# Qt libraries, from Qt's bin folder, staged beside the program; the stage check proves something imports each one.
-libs = ["Qt6Core.dll", "Qt6Gui.dll", "Qt6Network.dll", "Qt6OpenGL.dll", "Qt6Qml.dll", "Qt6QmlMeta.dll", "Qt6QmlModels.dll", "Qt6QmlWorkerScript.dll", "Qt6Quick.dll", "Qt6QuickEffects.dll", "Qt6QuickShapes.dll", "Qt6Svg.dll"]
-# Qt plugins, from Qt's plugins folder, staged in the same subfolders beside the program.
-plugins = ["platforms/qwindows.dll", "imageformats/qsvg.dll"]
-# Qt QML module files, from Qt's qml folder, staged in `qml_dir`. Measured: QtQml, Models and WorkerScript register
-# from libraries Qt Quick loads, so of theirs only QtQml's qmldir ships, which QtQuick's qmldir imports.
-qml = ["QtQml/qmldir", "QtQuick/qmldir", "QtQuick/qtquick2plugin.dll", "QtQuick/Effects/qmldir", "QtQuick/Effects/effectsplugin.dll", "QtQuick/Shapes/qmldir", "QtQuick/Shapes/qmlshapesplugin.dll"]
-# Folder beside the program for Qt's QML modules; kx-ui pins the same one (the app's agree test).
+# Folder, under the stage, for Qt's QML modules: beside the program on Windows, where kx-ui pins it (the app's agree
+# test), and under Qt's prefix on Linux, where Qt finds it (the stage checks).
 qml_dir = "qml"
 # Folders the stage check refuses anywhere: TLS, network-information and QML debugging plugins (ADR-0004).
 banned = ["tls", "networkinformation", "qmltooling"]
-# Qt's network library ships only because Qt Qml and Qt Quick import it (ADR-0013); any other importer is refused (ADR-0004).
-network = { lib = "Qt6Network.dll", by = ["Qt6Qml.dll", "Qt6Quick.dll"] }
-# Name prefixes of Windows API sets, which the loader maps without searching any folder.
-api_sets = ["api-ms-", "ext-ms-"]
-# Windows' system folder, under the folder `devtools.shell_root_env` names; an import found there resolves.
-system_dir = "System32"
 # The flag only the app's gate-only build (`gate-input`) takes; the check refuses a program holding its text. The app's agree test pins it.
 gate_flag = "--sim-input"
-# The worker's features in the stage build: the graphics-card part (ADR-0044), whose build needs the Vulkan SDK. Never
-# the gate's feature; config validation refuses it.
-worker_features = ["card"]
 # The worker's gate-only feature. The flag only it and the app's `gate-voice` build take is kx-ipc's `SOUND_FLAG`
 # (`voice --sound <file.wav>`), written once there; the check refuses any staged or signed program holding its text.
 worker_gate = { feature = "gate" }
 # The word packs (ADR-0032) need no key here: the index, each pack it lists and the credits go from the folder that
 # xtask/words.toml names (`[text] out`, `[credits]`) into kx-module-api's `PACK_DIR`, which the check refuses incomplete.
 
-[workspace.metadata.stage.engine]
+[workspace.metadata.stage.voice]
+# The voice files (ADR-0044): kx-platform's detector and check clips (`speech::{DETECTOR, CLIPS}`) go from this folder,
+# under the workspace root, into its `VOICE_FILES` folder beside the worker. The app's agree test checks they are here.
+from = "assets/voice"
+# The licence and credit files that ship beside them (THIRD_PARTY.md: Silero VAD, FLEURS).
+notices = ["LICENSE", "NOTICE", "LICENSE-CLIPS.txt", "README.md"]
+
+[workspace.metadata.stage.windows]
+# Windows' programs and libraries are PE files: an import loads from the program's folder, an API set or System32.
+format = "pe"
+# qmake's key for Qt's DLL folder, which Windows keeps with Qt's programs; no layout, so every file sits beside ours.
+libs_from = "QT_INSTALL_BINS"
+# Qt libraries staged beside the program; the stage check proves something imports each one.
+libs = ["Qt6Core.dll", "Qt6Gui.dll", "Qt6Network.dll", "Qt6OpenGL.dll", "Qt6Qml.dll", "Qt6QmlMeta.dll", "Qt6QmlModels.dll", "Qt6QmlWorkerScript.dll", "Qt6Quick.dll", "Qt6QuickEffects.dll", "Qt6QuickShapes.dll", "Qt6Svg.dll"]
+# Qt plugins, from Qt's plugins folder, staged in the same subfolders beside the program.
+plugins = ["platforms/qwindows.dll", "imageformats/qsvg.dll"]
+# Qt QML module files, from Qt's qml folder, staged in `qml_dir`. Measured: QtQml, Models and WorkerScript register
+# from libraries Qt Quick loads, so of theirs only QtQml's qmldir ships, which QtQuick's qmldir imports.
+qml = ["QtQml/qmldir", "QtQuick/qmldir", "QtQuick/qtquick2plugin.dll", "QtQuick/Effects/qmldir", "QtQuick/Effects/effectsplugin.dll", "QtQuick/Shapes/qmldir", "QtQuick/Shapes/qmlshapesplugin.dll"]
+# Qt's network library ships only because Qt Qml and Qt Quick import it (ADR-0013); any other importer is refused (ADR-0004).
+network = { lib = "Qt6Network.dll", by = ["Qt6Qml.dll", "Qt6Quick.dll"] }
+# Name prefixes of Windows API sets, which the loader maps without searching any folder.
+api_sets = ["api-ms-", "ext-ms-"]
+# Windows' system folder, under the folder `devtools.shell_root_env` names; an import found there resolves.
+system_dir = "System32"
+# The worker with its speech engine and voice files ("engine"), and the word packs, ship beside the app for the modules
+# here; the app's agree test holds both to kx-platform-windows' `ships.toml`.
+worker = "engine"
+words = true
+
+[workspace.metadata.stage.windows.engine]
+# The worker's features beyond its defaults: the graphics-card part (ADR-0044), whose build needs the Vulkan SDK. Never
+# the gate's feature; config validation refuses it.
+features = ["card"]
 # The speech engine's parts (ADR-0044), from the worker's release build, staged beside it. The worker imports these.
 linked = ["transcribe.dll", "ggml.dll", "ggml-base.dll"]
 # The engine loads these from the worker's own folder at run time, so the import walk starts at each.
@@ -276,12 +347,83 @@ floor = "ggml-cpu-x64.dll"
 # The Vulkan loader comes with the graphics driver and is never staged; only the card part may import it.
 driver = { lib = "vulkan-1.dll", by = ["ggml-vulkan.dll"] }
 
-[workspace.metadata.stage.voice]
-# The voice files (ADR-0044): kx-platform's detector and check clips (`speech::{DETECTOR, CLIPS}`) go from this folder,
-# under the workspace root, into its `VOICE_FILES` folder beside the worker. The app's agree test checks they are here.
-from = "assets/voice"
-# The licence and credit files that ship beside them (THIRD_PARTY.md: Silero VAD, FLEURS).
-notices = ["LICENSE", "NOTICE", "LICENSE-CLIPS.txt", "README.md"]
+[workspace.metadata.stage.linux]
+# Linux's programs and libraries are ELF files: a needed library loads from the file's own RUNPATH folders, which must
+# start at its own folder (`$ORIGIN`) and stay inside the stage, or from the system, as `system` lists.
+format = "elf"
+# qmake's key for Qt's library folder.
+libs_from = "QT_INSTALL_LIBS"
+# Qt's own layout, mirrored, so Qt's RUNPATHs work unpatched and Qt finds its plugins and `qml_dir` under the prefix it
+# reads from libQt6Core's place; the app's release build links `bin` to `lib` (its build script).
+layout = { bin = "bin", lib = "lib", plugins = "plugins" }
+# Qt libraries staged in `lib`, Windows' twelve plus the D-Bus library Qt Gui needs, the X11 platform's own and the
+# Unicode (ICU 73) libraries Qt bundles, as Ubuntu 24.04 has ICU 74; the stage check proves something needs each.
+libs = ["libQt6Core.so.6", "libQt6DBus.so.6", "libQt6Gui.so.6", "libQt6Network.so.6", "libQt6OpenGL.so.6", "libQt6Qml.so.6", "libQt6QmlMeta.so.6", "libQt6QmlModels.so.6", "libQt6QmlWorkerScript.so.6", "libQt6Quick.so.6", "libQt6QuickEffects.so.6", "libQt6QuickShapes.so.6", "libQt6Svg.so.6", "libQt6XcbQpa.so.6", "libicudata.so.73", "libicui18n.so.73", "libicuuc.so.73"]
+# Qt plugins, staged in the same subfolders of `plugins`: X11 (ADR-0074) with both of its OpenGL ways, GLX first and
+# EGL as Qt's fallback, as Qt Quick draws with OpenGL, and the SVG images.
+plugins = ["platforms/libqxcb.so", "xcbglintegrations/libqxcb-glx-integration.so", "xcbglintegrations/libqxcb-egl-integration.so", "imageformats/libqsvg.so"]
+# Qt QML module files, staged in `qml_dir`: Windows' list with Linux's plugin names.
+qml = ["QtQml/qmldir", "QtQuick/qmldir", "QtQuick/libqtquick2plugin.so", "QtQuick/Effects/qmldir", "QtQuick/Effects/libeffectsplugin.so", "QtQuick/Shapes/qmldir", "QtQuick/Shapes/libqmlshapesplugin.so"]
+# Qt's Linux files name every library their link takes, so each Qt Quick library and QML plugin needs the network
+# library too; any other importer is refused (ADR-0004).
+network = { lib = "libQt6Network.so.6", by = ["libQt6Qml.so.6", "libQt6QmlMeta.so.6", "libQt6QmlModels.so.6", "libQt6QmlWorkerScript.so.6", "libQt6Quick.so.6", "libQt6QuickEffects.so.6", "libQt6QuickShapes.so.6", "libqtquick2plugin.so", "libeffectsplugin.so", "libqmlshapesplugin.so"] }
+# The system libraries the staged files need, each with the Ubuntu 24.04 package that brings it, which a .deb depends on.
+system = [
+    "ld-linux-x86-64.so.2", # libc6
+    "libc.so.6", # libc6
+    "libdl.so.2", # libc6
+    "libm.so.6", # libc6
+    "libpthread.so.0", # libc6
+    "libresolv.so.2", # libc6
+    "libgcc_s.so.1", # libgcc-s1
+    "libstdc++.so.6", # libstdc++6
+    "libglib-2.0.so.0", # libglib2.0-0t64
+    "libgthread-2.0.so.0", # libglib2.0-0t64
+    "libz.so.1", # zlib1g
+    "libzstd.so.1", # libzstd1
+    "libbrotlidec.so.1", # libbrotli1
+    "libgssapi_krb5.so.2", # libgssapi-krb5-2
+    "libdbus-1.so.3", # libdbus-1-3
+    "libfontconfig.so.1", # libfontconfig1
+    "libfreetype.so.6", # libfreetype6
+    "libEGL.so.1", # libegl1
+    "libGL.so.1", # libgl1
+    "libX11.so.6", # libx11-6
+    "libX11-xcb.so.1", # libx11-xcb1
+    "libxkbcommon.so.0", # libxkbcommon0
+    "libxkbcommon-x11.so.0", # libxkbcommon-x11-0
+    "libxcb.so.1", # libxcb1
+    "libxcb-cursor.so.0", # libxcb-cursor0
+    "libxcb-glx.so.0", # libxcb-glx0
+    "libxcb-icccm.so.4", # libxcb-icccm4
+    "libxcb-image.so.0", # libxcb-image0
+    "libxcb-keysyms.so.1", # libxcb-keysyms1
+    "libxcb-randr.so.0", # libxcb-randr0
+    "libxcb-render.so.0", # libxcb-render0
+    "libxcb-render-util.so.0", # libxcb-render-util0
+    "libxcb-shape.so.0", # libxcb-shape0
+    "libxcb-shm.so.0", # libxcb-shm0
+    "libxcb-sync.so.1", # libxcb-sync1
+    "libxcb-util.so.1", # libxcb-util1
+    "libxcb-xfixes.so.0", # libxcb-xfixes0
+    "libxcb-xkb.so.1", # libxcb-xkb1
+    "libasound.so.2", # libasound2t64
+]
+# The worker with its speech engine on the processor and the voice files ("engine", ADR-0101), and the word packs; the
+# app's agree test holds both to kx-platform-linux's `ships.toml`.
+worker = "engine"
+words = true
+
+[workspace.metadata.stage.linux.engine]
+# The worker's defaults alone: the processor parts, as no test PC can check a graphics-card part (ADR-0101).
+features = []
+# The parts the worker needs, by the names the loader asks for; the worker's build copies them beside it (ADR-0101).
+linked = ["libtranscribe.so.0.6", "libggml.so.1", "libggml-base.so.1"]
+# The processor variants the engine loads from the worker's own folder at run time, so the import walk starts at each:
+# the same nine as on Windows, as the five more a Linux build makes would fill the download budget.
+loaded = ["libggml-cpu-alderlake.so", "libggml-cpu-cannonlake.so", "libggml-cpu-cascadelake.so", "libggml-cpu-haswell.so", "libggml-cpu-icelake.so", "libggml-cpu-sandybridge.so", "libggml-cpu-skylakex.so", "libggml-cpu-sse42.so", "libggml-cpu-x64.so"]
+# The processor part every x64 machine runs; the stage must hold it.
+floor = "libggml-cpu-x64.so"
 
 [workspace.metadata.sounds]
 # The sound recipes, variant jitter and resampler that `cargo xtask sounds` reads, under the workspace root.

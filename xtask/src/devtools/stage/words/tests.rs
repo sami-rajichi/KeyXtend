@@ -36,6 +36,11 @@ fn stage(label: &str) -> TempDir {
     dir
 }
 
+/// The programs' folder of a stage that keeps its program at its root, as Windows' does.
+fn root() -> &'static Path {
+    Path::new("")
+}
+
 /// The refusal `check` gives `stage`, if any.
 fn refusal(stage: &TempDir) -> Option<StageError> {
     match check(stage.path(), &credits()) {
@@ -127,16 +132,18 @@ fn the_plan_copies_the_index_each_listed_pack_and_the_credits_into_the_packs_fol
         dir: dir.path().to_path_buf(),
         credits: credits(),
     };
-    let names = [PACK_INDEX, "en.kxw", "fr.kxw"].map(String::from);
-    let want: Vec<Copy> = names
-        .into_iter()
-        .chain(credits())
-        .map(|n| Copy {
-            from: dir.path().join(&n),
-            to: Path::new(PACK_DIR).join(n),
-        })
-        .collect();
-    assert_eq!(plan(&words), Ok(want));
+    for bin in [root(), Path::new("bin")] {
+        let names = [PACK_INDEX, "en.kxw", "fr.kxw"].map(String::from);
+        let want: Vec<Copy> = names
+            .into_iter()
+            .chain(credits())
+            .map(|n| Copy {
+                from: dir.path().join(&n),
+                to: bin.join(PACK_DIR).join(n),
+            })
+            .collect();
+        assert_eq!(plan(&words, bin), Ok(want));
+    }
 }
 
 #[test]
@@ -147,7 +154,7 @@ fn a_source_without_its_index_names_the_folder() {
         credits: credits(),
     };
     let missing = StageError::NoWords(paths::text(&dir.path().join(PACK_INDEX)));
-    assert_eq!(plan(&words), Err(missing.into()));
+    assert_eq!(plan(&words, root()), Err(missing.into()));
 }
 
 #[test]
@@ -159,9 +166,9 @@ fn the_words_manifest_names_the_assets_folder_and_the_three_credit_files() {
 
 #[test]
 fn every_file_the_plan_takes_from_the_committed_packs_is_there_named_exactly() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let words = Words::load(&root).unwrap();
-    let files = plan(&words).unwrap();
+    let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let words = Words::load(&workspace).unwrap();
+    let files = plan(&words, root()).unwrap();
     assert!(
         files
             .iter()
@@ -180,12 +187,17 @@ fn every_file_the_plan_takes_from_the_committed_packs_is_there_named_exactly() {
 
 #[test]
 fn only_files_in_the_packs_folder_are_left_to_this_check() {
-    let inside_of = |rel: &str| inside(&Path::new(rel).join("x.txt"));
+    let inside_of = |rel: &str| inside(&Path::new(rel).join("x.txt"), root());
     let variant = PACK_DIR.to_uppercase();
     assert_ne!(variant, PACK_DIR);
     assert!(inside_of(PACK_DIR) && !inside_of(&variant));
-    assert!(!inside(Path::new(PACK_DIR)) && !inside_of("qml") && !inside_of(""));
-    assert!(!inside(&Path::new("qml").join(PACK_DIR).join("x")));
+    assert!(!inside(Path::new(PACK_DIR), root()) && !inside_of("qml") && !inside_of(""));
+    let (qml, pack) = (Path::new("qml"), Path::new(PACK_DIR).join("x"));
+    assert!(!inside(&qml.join(&pack), root()));
+    // Where the programs have a folder of their own, the packs lie in it and nowhere else.
+    let bin = Path::new("bin");
+    assert!(inside(&bin.join(&pack), bin));
+    assert!(!inside(&pack, bin) && !inside(&qml.join(&pack), bin));
 }
 
 /// The stage check on `stage`, with the program beside its packs and every import found.

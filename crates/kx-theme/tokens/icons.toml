@@ -25,12 +25,12 @@ fill = "key-round"
 settings = "settings-2"
 power = "power"
 
-# The system key's icon by host name (ADR-0065): our own drawing of the Windows logo, the command sign Apple keyboards
-# print, and none on the free desktops, whose key shows its word. No vendor's logo is drawn.
+# The system key's icon by host name (ADR-0065, ADR-0078): our own drawings of the Windows logo and of a penguin, as
+# Linux keyboards print one; none on macOS, whose key shows "cmd". No vendor's logo is drawn.
 [system_key]
 windows = "win-logo"
-macos = "command"
-linux = ""
+macos = ""
+linux = "penguin"
 
 # The shortcuts layer's keys by shortcut id (owner, 2026-10-23; mock-up sideShortcuts); F1 to F12 show their name.
 [shortcuts]

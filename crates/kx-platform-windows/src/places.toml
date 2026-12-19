@@ -1,18 +1,6 @@
 # Where the backup box may live on Windows (ADR-0038 decision 7), compiled in; each number names its constant in
-# winnt.h, WinBase.h or winerror.h. Cloud folders come from environment variables, known paths and drive labels only,
+# winnt.h, WinBase.h or winerror.h. The limits and temp names are `kx-platform`'s `places.toml`. Cloud folders come from environment variables, known paths and drive labels only,
 # never from a cloud app's own files (ADR-0004).
-
-# The most entries a folder list gives.
-max_listed = 1000
-# The most subfolders a find looks in per place.
-max_subfolders = 500
-
-# Each write's own temp file: the box's file name, then the process id and a count, each after the gap.
-temp_start = "~"
-temp_gap = "-"
-temp_end = ".tmp"
-# Another process's temp file this much older than now is a crash's leftover, which a write deletes.
-temp_stale_s = 3600
 
 # A drive's name when it has a label, as Explorer shows it; `{drive}` is its letter, such as `E:`.
 labelled = "{label} ({drive})"

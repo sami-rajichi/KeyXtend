@@ -31,7 +31,8 @@ pub(crate) fn d1_module_isolation(ws: &Workspace) -> Vec<Violation> {
     violations
 }
 
-/// D2: only the app and the test tools may depend on a module or a platform adapter; the build tool, on a module.
+/// D2: only the app and the test tools may depend on a module or a platform adapter; the build tool, on a module; an
+/// adapter, on a platform crate the adapters share.
 ///
 /// Modules are skipped, because D1 already covers every workspace dependency they have.
 pub(crate) fn d2_app_only_platform_and_module(ws: &Workspace) -> Vec<Violation> {
@@ -46,7 +47,8 @@ pub(crate) fn d2_app_only_platform_and_module(ws: &Workspace) -> Vec<Violation> 
                 if !build_tool {
                     violations.push(d2_violation(package, name, "module"));
                 }
-            } else if name.starts_with(ws.tidy.platform_prefix.as_str()) {
+            } else if is_platform(name, ws) && !(is_platform(&package.name, ws) && shared(name, ws))
+            {
                 violations.push(d2_violation(package, name, "platform adapter"));
             }
         }
@@ -65,6 +67,16 @@ fn d2_violation(package: &Package, dep_name: &str, kind: &str) -> Violation {
         ),
         severity: Severity::Error,
     }
+}
+
+/// True if crate `name` is a platform adapter or what adapters share: it starts with `platform_prefix`.
+fn is_platform(name: &str, ws: &Workspace) -> bool {
+    name.starts_with(ws.tidy.platform_prefix.as_str())
+}
+
+/// True if platform crate `name` is one the adapters share.
+fn shared(name: &str, ws: &Workspace) -> bool {
+    ws.tidy.platform_shared.iter().any(|s| s == name)
 }
 
 /// True if `package` is a feature module: its name starts with `module_prefix`.

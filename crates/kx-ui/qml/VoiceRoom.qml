@@ -29,22 +29,20 @@ Item {
         px: room.sh[2] * room.s
         tint: room.lk.palette.pop_muted
     }
-    Label {
+    VoiceSaid {
         id: line
         anchors.left: glyph.right
         anchors.leftMargin: room.gap
         anchors.right: acts.left
         anchors.rightMargin: room.gap
         anchors.verticalCenter: parent.verticalCenter
-        text: room.shown ? room.shown.text : ""
-        elide: Text.ElideMiddle
-        horizontalAlignment: room.host.ar ? Text.AlignRight : Text.AlignLeft
-        font.family: room.host.res.fam.ui
-        font.pixelSize: room.sh[1] * room.s * (room.host.ar ? room.lk.look.arabic_scale : 1)
-        color: room.lk.palette.pop_muted
-        Accessible.ignored: false
+        host: room.host
+        parts: room.shown ? room.shown.parts : []
+        single: true
+        px: room.sh[1] * room.s * (room.host.ar ? room.lk.look.arabic_scale : 1)
+        ink: room.lk.palette.pop_muted
         Accessible.role: Accessible.StaticText
-        Accessible.name: text
+        Accessible.name: room.shown ? room.shown.text : ""
     }
     Row {
         id: acts

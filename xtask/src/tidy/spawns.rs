@@ -85,14 +85,17 @@ fn sources(dir: &Path, ws: &Workspace) -> Vec<Source> {
     paths.into_iter().filter_map(source).collect()
 }
 
-/// The files and folders of the package in `dir` that may start processes: tests, test modules and build scripts.
+/// The files and folders of the package in `dir` that may start processes: tests, test modules, build scripts and
+/// the product files the manifest allows.
 fn shields(dir: &Path, sources: &[Source], ws: &Workspace) -> Vec<PathBuf> {
     let scripts = ws.tidy.build_scripts.iter().map(|s| dir.join(s));
+    let allowed = ws.tidy.spawn_allowed.iter().map(|f| ws.root_dir.join(f));
     let mods = sources.iter().flat_map(|s| {
         let names = s.mods.names.iter().filter(|n| !built(sources, s, n));
         names.flat_map(move |n| test_paths(&s.path, n))
     });
-    scripts.chain(mods).chain([dir.join(TESTS_DIR)]).collect()
+    let shields = scripts.chain(allowed).chain(mods);
+    shields.chain([dir.join(TESTS_DIR)]).collect()
 }
 
 /// True when a file other than `file` whose child modules share its folder, as `lib.rs` does beside `main.rs`,

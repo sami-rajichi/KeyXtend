@@ -49,13 +49,14 @@ fn the_defaults_validate_and_hold_the_agreed_values() {
     assert_eq!(s.translate_chars, 1000);
     assert_eq!(
         (
+            s.click_ms,
             s.settle_ms,
             s.read_ms,
             s.looks_per_s,
             s.consent_s,
             s.edit_ms
         ),
-        (120, 250, 10, 30, 5000)
+        (600, 120, 250, 10, 30, 5000)
     );
 }
 
@@ -64,6 +65,7 @@ fn each_range_takes_its_ends_and_refuses_past_them() {
     let bounds = [
         ("caret_s", ends(&CARET_S)),
         ("translate_chars", ends(&TRANSLATE_CHARS)),
+        ("click_ms", ends(&CLICK_MS)),
         ("settle_ms", ends(&SETTLE_MS)),
         ("read_ms", ends(&READ_MS)),
         ("looks_per_s", ends(&LOOKS_PER_S)),
@@ -82,6 +84,7 @@ fn the_plans_ranges_hold() {
     assert_eq!((CARET_S, CONSENT_S), (2..=30, 5..=120));
     assert_eq!(TRANSLATE_CHARS, 50..=5000);
     assert_eq!(EDIT_MS, 1000..=30_000, "the design's edit_ms range");
+    assert_eq!(CLICK_MS, 100..=2000);
     assert_eq!(
         (SETTLE_MS, READ_MS, LOOKS_PER_S),
         (30..=1000, 50..=2000, 1..=30)

@@ -19,11 +19,12 @@ use kx_module_api::ports::{
 };
 use kx_module_api::{Bus, Event, Redacted, Zeroizing};
 use kx_platform_fake::{RunLog, ShelfCall, SpeechCall, WriteKind};
-use std::path::Path;
+use kx_test_support::paths::{native, native_path};
 use std::sync::mpsc::Receiver;
 
-/// The models folder the tests set.
+/// The models folder the tests set, and its drive's root, as Windows writes them (`native`).
 const MODELS: &str = r"D:\KeyXtend\models";
+const ROOT: &str = r"D:\";
 /// The Dictation key.
 const MIC: &str = "mic";
 /// The language the tests dictate in, the rig's first layout.
@@ -37,12 +38,12 @@ const KEPT: &str = "kept";
 fn rig() -> Rig {
     let rig = Rig::new();
     rig.files.set_drives(vec![Drive {
-        root: Redacted::new(r"D:\".into()),
+        root: Redacted::new(native_path(ROOT)),
         name: Redacted::new("D:".into()),
         free: 900_000 * MB,
     }]);
     let row = table().unwrap().default_for(ENGLISH).unwrap();
-    let file = Path::new(MODELS).join(&row.file);
+    let file = native_path(MODELS).join(&row.file);
     rig.files.add_file(&file, row.bytes, row.print);
     rig.field.focus(FieldKind::Text);
     rig
@@ -60,7 +61,8 @@ fn tap_mic(boot: &Boot) {
 /// Starts `boot` and points voice typing at the models folder, with `insert` as its way in.
 fn start(boot: &mut Boot, insert: &str) {
     boot.start().unwrap();
-    for (key, value) in [("models_dir", MODELS), ("insert", insert)] {
+    let models = native(MODELS);
+    for (key, value) in [("models_dir", models.as_str()), ("insert", insert)] {
         let value = toml::Value::String(value.into());
         boot.kernel
             .set_setting(kx_mod_voice::ID, key, value)
@@ -148,11 +150,11 @@ fn the_voice_module_watches_the_session_while_it_runs_and_quit_lets_it_go() {
     boot.start().unwrap();
     assert_eq!(boot.kernel.state(kx_mod_voice::ID), Some(Active));
     assert!(
-        rig.session.watching(),
+        rig.session.wait_watching(WAIT),
         "a lock or a sleep stops a dictation"
     );
     boot.kernel.stop_all();
-    assert!(!rig.session.watching());
+    assert!(rig.session.wait_let_go(WAIT));
 }
 
 #[test]

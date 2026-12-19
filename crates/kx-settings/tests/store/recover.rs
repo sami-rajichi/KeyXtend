@@ -42,18 +42,19 @@ fn the_file_notice_comes_before_the_section_notices() {
     assert_eq!(report.notices, expected);
 }
 
-/// A file nested far past toml's limit is damaged: a later copy peeks nothing and a load restores the previous copy.
+/// A file nested far past toml's limit is damaged: a peek and a load both take the previous copy.
 #[test]
 fn a_file_nested_too_deep_counts_as_damaged() {
     const DEPTH: usize = 10_000;
+    const PREVIOUS: &str = "[hold]\nmax_ms = 900\n";
     let deep = format!(
         "[hold]\nmax_ms = {}1{}\n",
         "[".repeat(DEPTH),
         "]".repeat(DEPTH)
     );
     let (_dir, files) = with_file("deep", &deep);
-    fs::write(&files.previous, "[hold]\nmax_ms = 900\n").unwrap();
-    assert_eq!(kx_settings::peek(&files), None);
+    fs::write(&files.previous, PREVIOUS).unwrap();
+    assert_eq!(kx_settings::peek(&files), Some(PREVIOUS.parse().unwrap()));
     let (store, report) = open(&files);
     assert_eq!(report.notices, vec![Notice::plain(keys::SETTINGS_RESTORED)]);
     assert_eq!(store.get(HOLD), Some(&defaults_with("max_ms = 900")));
@@ -70,6 +71,11 @@ fn a_locked_file_runs_on_defaults_and_is_never_written() {
     let (_dir, files) = with_file("locked", main);
     fs::write(&files.previous, previous).unwrap();
     let held = kx_test_support::lock::hold(&files.settings).unwrap();
+    assert_eq!(
+        kx_settings::peek(&files),
+        None,
+        "a peek restores nothing either"
+    );
     let (mut store, report) = open(&files);
     assert_eq!(report.notices, vec![Notice::plain(keys::SETTINGS_LOCKED)]);
     assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)), "no restore");

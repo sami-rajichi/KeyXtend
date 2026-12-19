@@ -1,12 +1,13 @@
 //! Paste at once (`insert` = "paste", owner 2026-11-17): a text goes to the clipboard history, which pastes it and puts
 //! the clipboard back, and an erase goes to the typer first. A refusal, or no answer within `paste_ms`, types the text
-//! and drops a late answer, so it goes in once.
+//! and drops a late answer, so it goes in once. What is left of a typed text at a character no key types goes the same
+//! way, and is never typed again.
 
 use std::collections::VecDeque;
 use std::mem;
 
 use kx_module_api::ports::{ClipText, PasteText, TextAsk, TextDone, TextPasted};
-use kx_module_api::{Mono, Redacted, Zeroizing};
+use kx_module_api::{Mono, Redacted, Secret, Zeroizing};
 
 use super::Actor;
 use super::typing::Source;
@@ -17,6 +18,8 @@ struct Asked {
     round: u32,
     source: Source,
     ask: TextAsk,
+    /// How many characters the keyboard typed before this rest of a text; `None` for a whole one.
+    typed: Option<u32>,
     since: Mono,
 }
 
@@ -38,7 +41,7 @@ impl Actor {
             return self.type_text(source, ask);
         }
         if ask.erase == 0 {
-            return self.ask_paste(source, ask);
+            return self.ask_paste(source, ask, None);
         }
         let erase = TextAsk {
             round: ask.round,
@@ -60,15 +63,24 @@ impl Actor {
             return self.type_text(source, ask);
         }
         if ok {
-            return self.ask_paste(source, ask);
+            return self.ask_paste(source, ask, None);
         }
-        if let Source::Flow(round) = source {
-            let (count, ok) = (0, false);
-            self.step(In::Typed(TextDone { round, count, ok }));
-        }
+        self.went(source, 0, false);
     }
 
-    /// The clipboard history's answer: a pasted text counts as typed in full, one it refused is typed now.
+    /// Pastes `rest`, what is left of a text after the `typed` characters the keyboard had keys for.
+    pub(super) fn paste_rest(&mut self, source: Source, rest: Secret, typed: u32) {
+        let ask = TextAsk {
+            round: 0,
+            erase: 0,
+            text: rest,
+            gap_ms: 0,
+        };
+        self.ask_paste(source, ask, Some(typed));
+    }
+
+    /// The clipboard history's answer: a pasted text counts as typed in full, one it refused is typed now unless it is
+    /// a rest.
     pub(super) fn pasted(&mut self, done: TextPasted) {
         let asked = &mut self.pasting.asked;
         let Some(asked) =
@@ -77,15 +89,31 @@ impl Actor {
             return;
         };
         if !done.ok {
-            tracing::info!("the clipboard history did not paste a text, so it is typed");
-            return self.type_text(asked.source, asked.ask);
+            tracing::info!("the clipboard history did not paste a text");
+            return self.unpasted(asked);
         }
-        if let Source::Flow(round) = asked.source {
-            let count = u32::try_from(asked.ask.text.expose().chars().count()).unwrap_or(u32::MAX);
+        let count = u32::try_from(asked.ask.text.expose().chars().count()).unwrap_or(u32::MAX);
+        let typed = asked.typed.unwrap_or_default();
+        self.went(asked.source, count.saturating_add(typed), true);
+    }
+
+    /// A text that was not pasted: typed now, but a rest ends where the keyboard stopped, as it has no key for it.
+    fn unpasted(&mut self, asked: Asked) {
+        match asked.typed {
+            Some(typed) => self.went(asked.source, typed, false),
+            None => self.type_text(asked.source, asked.ask),
+        }
+    }
+
+    /// Tells the flow, when it asked, how many characters went in and whether all did.
+    fn went(&mut self, source: Source, count: u32, ok: bool) {
+        if let Source::Flow(round) = source {
+            let lacks = false;
             self.step(In::Typed(TextDone {
                 round,
                 count,
-                ok: true,
+                ok,
+                lacks,
             }));
         }
     }
@@ -104,8 +132,8 @@ impl Actor {
             let Some(asked) = self.pasting.asked.pop_front() else {
                 return;
             };
-            tracing::warn!("the clipboard history did not answer a paste in time, so it is typed");
-            self.type_text(asked.source, asked.ask);
+            tracing::warn!("the clipboard history did not answer a paste in time");
+            self.unpasted(asked);
         }
         if let Some((round, _)) = self.pasting.take.filter(|(_, since)| late(*since, take)) {
             self.pasting.take = None;
@@ -124,8 +152,9 @@ impl Actor {
         [text, take].into_iter().flatten().min()
     }
 
-    /// Hands `ask`'s text to the clipboard history under a round of its own, noted before the bus hears it.
-    fn ask_paste(&mut self, source: Source, ask: TextAsk) {
+    /// Hands `ask`'s text to the clipboard history under a round of its own, noted before the bus hears it; `typed` as
+    /// in `Asked`.
+    fn ask_paste(&mut self, source: Source, ask: TextAsk, typed: Option<u32>) {
         let round = self.pasting.last.wrapping_add(1);
         self.pasting.last = round;
         let paste = PasteText {
@@ -138,6 +167,7 @@ impl Actor {
             round,
             source,
             ask,
+            typed,
             since,
         });
         tracing::debug!("a text went to the clipboard history to paste");

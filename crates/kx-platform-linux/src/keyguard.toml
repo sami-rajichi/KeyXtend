@@ -1,0 +1,32 @@
+# The data keys' guard on Linux (P15): one Secret Service item holds the wrap key that seals each sealed store's data
+# key. The item is made in the collection below, never the collection itself, as making one asks the user.
+
+# The collection's alias: the user's login keyring.
+collection = "default"
+# The item's name, as a password manager lists it.
+label = "KeyXtend data key"
+# Bound into every wrapped key; changing it makes every wrapped key unreadable.
+aad = "KeyXtend sealed data key"
+# The bus's answers that mean no Secret Service runs.
+no_service = [
+    "org.freedesktop.DBus.Error.ServiceUnknown",
+    "org.freedesktop.DBus.Error.NameHasNoOwner",
+]
+# The longest a caller waits for the Secret Service, and each bus call's limit.
+wait_ms = 2000
+# How long a Secret Service that let a wait run out is left alone, so a hung one costs start-up one wait.
+rest_ms = 10000
+
+# The attributes that find the item; no other item has them.
+[attributes]
+"xdg:schema" = "app.keyxtend.WrapKey"
+application = "KeyXtend"
+
+# The spare (ADR-0097): where the key store is missing or locked, a wrap key in a file only this user can read stands in,
+# in the data folder's own folder. It is written whole to the draft, then linked to its name.
+[spare]
+file = "wrap.key"
+draft = "wrap.new"
+# This user's alone.
+dir_mode = 0o700
+file_mode = 0o600

@@ -54,6 +54,23 @@ fn the_start_up_span_runs_from_the_start_line_to_the_next_guard_line() {
 }
 
 #[test]
+fn a_span_since_a_time_skips_an_earlier_runs_lines() {
+    let earlier = LOG.replace("2026-10-01T18:29:2", "2026-10-01T18:28:2");
+    let both = format!("{earlier}{LOG}");
+    let start = stamp_us(LOG).unwrap();
+    let got = span_since_us(&both, start, "KeyXtend started", "windows guarded")
+        .expect("this run's lines");
+    assert_eq!(got.0, start);
+    assert!((ms_between(got.0, got.1) - 1074.263).abs() < 1e-9);
+    let after = start + 1;
+    assert_eq!(
+        span_since_us(&both, after, "KeyXtend started", "windows guarded"),
+        None,
+        "a start before the time"
+    );
+}
+
+#[test]
 fn a_budget_passes_only_when_measured_and_within_its_limit() {
     assert!(Part::at_most("start_ms", Some(500.0), 500.0).pass);
     assert!(!Part::at_most("start_ms", Some(500.1), 500.0).pass);
@@ -78,6 +95,7 @@ fn idle_cpu_is_a_share_of_one_core_whatever_the_pc_has() {
     assert_eq!(core_pct(1.0, 0.0), None, "no time measured");
 }
 
+#[cfg(windows)]
 #[test]
 fn a_press_may_take_its_frames_plus_one_screen_copy() {
     let got = lit_within_ms(165.0, 2.0, &[3.0, 1.0, 2.0]).expect("a budget");

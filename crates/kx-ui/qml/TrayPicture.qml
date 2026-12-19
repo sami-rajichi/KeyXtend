@@ -1,6 +1,7 @@
 // Draws the tray icon's picture in the theme (a badge in the badge colours with the keyboard glyph) and hands it to the
 // Ui object. The window is see-through and click-through and never takes focus; it shows only while it is grabbed.
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: pic
@@ -21,8 +22,11 @@ Window {
     property bool busy: false
     property bool again: false
 
-    // Draws the picture again and hands it over, as when the look changes; a draw asked during a grab follows it.
+    // Draws the picture again and hands it over, as when the look changes; a draw asked during a grab follows it. A
+    // system with no tray answers 0 pixels, so nothing is drawn.
     function draw() {
+        if (ui.trayPx() <= 0)
+            return;
         if (busy) {
             again = true;
             return;
@@ -51,7 +55,7 @@ Window {
 
     onDprChanged: draw()
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Floats.free
     color: "transparent"
     opacity: 0
     visible: false

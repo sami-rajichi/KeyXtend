@@ -15,6 +15,7 @@ All fonts are SIL OFL-1.1 and ship unmodified.
 
 - `icons/lucide/`: 119 icons from Lucide 1.48.0 (`lucide-static`), https://lucide.dev, unmodified: the keys, the shortcuts layer, the panels, the top bar, Snip and Settings. ISC, and MIT for the ones derived from Feather; both texts are in `LICENSE`.
 - `icons/win-logo.svg`: KeyXtend's own drawing of the Windows key legend, all rights reserved like the code. Windows and its logo are Microsoft trademarks; used only to label the Windows key.
+- `icons/penguin.svg`: KeyXtend's own penguin for the Linux system key (ADR-0078), all rights reserved like the code. It is not Larry Ewing's Tux image.
 
 ## Sounds
 

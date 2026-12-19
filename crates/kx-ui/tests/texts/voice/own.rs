@@ -1,6 +1,7 @@
 //! A card's fact with a service's own words (ADR-0022, ADR-0047): the words stay a part of their own with no bidi
 //! mark, and end the sentence after a colon with no quote mark, so each part reads whole in every language. The order
-//! check reads each Arabic cloud line's Latin runs left to right, from `runs`.
+//! check reads each Arabic cloud line's Latin runs left to right, from `runs`. The models folder's path is such a
+//! part too, as one that starts with a slash loses its place inside an Arabic line.
 
 use crate::{CONTROLS, all, lang};
 use kx_module_api::ports::{Fact, FactArg, FactValue};
@@ -8,7 +9,7 @@ use kx_ui::I18n;
 use kx_ui::i18n::keys::vars::SITE;
 use kx_ui::i18n::keys::{
     FACT_KEEPS, FACT_WARN, VOICE_ADDRESS_HINT, VOICE_ADDRESS_HINT_OWN, VOICE_CUSTOM_LINE,
-    VOICE_KEY_LINK,
+    VOICE_FOLDER, VOICE_FOLDER_OFFER, VOICE_KEY_LINK,
 };
 use serde_json::{Value, json};
 
@@ -76,6 +77,31 @@ fn a_services_own_words_end_the_sentence_after_a_colon_with_no_quote_mark() {
                 said.text
             );
         }
+    }
+}
+
+/// A models folder with no drive letter, and its free room.
+const FOLDER: &str = "/home/user/KeyXtend/models";
+const FREE: u64 = 24_800_000_000;
+
+#[test]
+fn the_models_folders_path_is_its_own_part_and_ends_the_question() {
+    for t in all() {
+        let tag = t.lang().tag;
+        let free = t.voice_size(FREE);
+        let line = t.voice_folder(VOICE_FOLDER, FOLDER, FREE);
+        let [lead, path, rest] = &line.parts[..] else {
+            panic!("{tag}: {:?}", line.parts);
+        };
+        assert_eq!((path.text.as_str(), path.own), (FOLDER, true), "{tag}");
+        assert!(!lead.own && !rest.own, "{tag}");
+        assert!(rest.text.contains(&free), "{tag}: {}", rest.text);
+        let asks = t.voice_folder(VOICE_FOLDER_OFFER, FOLDER, FREE);
+        let [ask, path] = &asks.parts[..] else {
+            panic!("{tag}: {:?}", asks.parts);
+        };
+        assert_eq!((path.text.as_str(), path.own), (FOLDER, true), "{tag}");
+        assert!(!ask.own && ask.text.contains(&free), "{tag}: {}", ask.text);
     }
 }
 

@@ -1,0 +1,78 @@
+# The X11 names and numbers the window guard and the screens use (P15, ADR-0074), by their names in the EWMH and
+# ICCCM specifications. X11's own predefined atoms (WM_NAME, WM_HINTS, WM_TRANSIENT_FOR, WM_CLIENT_MACHINE, CARDINAL)
+# come from x11rb.
+
+[atoms]
+# A window manager runs while the root names its check window; it lists the hints it supports.
+check = "_NET_SUPPORTING_WM_CHECK"
+supported = "_NET_SUPPORTED"
+# The managed windows, bottom to top, and the one that has the focus.
+stacking = "_NET_CLIENT_LIST_STACKING"
+active = "_NET_ACTIVE_WINDOW"
+# The requests the guard sends the window manager.
+restack = "_NET_RESTACK_WINDOW"
+state = "_NET_WM_STATE"
+# A minimised window, which the focus never goes back to.
+hidden = "_NET_WM_STATE_HIDDEN"
+kind = "_NET_WM_WINDOW_TYPE"
+# The process that made a window, and its UTF-8 title.
+pid = "_NET_WM_PID"
+name = "_NET_WM_NAME"
+# The desktop a window is on, the frame a window manager draws around one, and the shadow GTK's apps draw in their own.
+on_desktop = "_NET_WM_DESKTOP"
+frame = "_NET_FRAME_EXTENTS"
+shadow = "_GTK_FRAME_EXTENTS"
+# The work area of each desktop, and the desktop shown.
+workarea = "_NET_WORKAREA"
+desktop = "_NET_CURRENT_DESKTOP"
+# Mutter's hint that it publishes a work area per monitor (GTK's `_gdk_x11_screen_get_monitor_work_area`).
+gtk_workareas = "_GTK_WORKAREAS"
+# ICCCM: the protocols a window takes part in; without WM_TAKE_FOCUS, an input hint of false means no focus at all.
+protocols = "WM_PROTOCOLS"
+take_focus = "WM_TAKE_FOCUS"
+# The X resources, which hold the desktop's DPI.
+resources = "RESOURCE_MANAGER"
+
+# The states every guarded window keeps: on top, off the taskbar and the pager, and on every desktop (ADR-0074).
+keep = ["_NET_WM_STATE_ABOVE", "_NET_WM_STATE_SKIP_TASKBAR", "_NET_WM_STATE_SKIP_PAGER", "_NET_WM_STATE_STICKY"]
+# Window types the focus never goes back to: panels and the desktop itself.
+untypable = ["_NET_WM_WINDOW_TYPE_DOCK", "_NET_WM_WINDOW_TYPE_DESKTOP"]
+# Windows in a layer above ours, which the guard never tries to pass: the active full-screen window, notifications
+# and on-screen displays (Mutter `stack.c`, KWin `belongsToLayer`).
+higher_states = ["_NET_WM_STATE_FULLSCREEN"]
+higher_kinds = [
+    "_NET_WM_WINDOW_TYPE_NOTIFICATION",
+    "_KDE_NET_WM_WINDOW_TYPE_ON_SCREEN_DISPLAY",
+    "_KDE_NET_WM_WINDOW_TYPE_CRITICAL_NOTIFICATION",
+]
+
+[ewmh]
+# A request's source: 2 is a pager or another direct user action. Mutter honours _NET_RESTACK_WINDOW only from it.
+source = 2
+# _NET_WM_STATE's action that adds a state.
+add = 1
+# The desktop number of a window that is on every one.
+every = 0xFFFFFFFF
+
+[icccm]
+# WM_HINTS holds 9 fields; flag 1 says its second field, the input hint, is set.
+hints_len = 9
+input_flag = 1
+
+[resources]
+# The line that holds the desktop's DPI, read as Qt's xcb plugin reads it.
+dpi = "Xft.dpi:\t"
+
+[gtk]
+# A desktop's per-monitor work areas, named by the desktop's number after this (Mutter `set_workspace_work_area_hint`).
+workareas = "_GTK_WORKAREAS_D"
+
+[limits]
+# The most 32-bit units one property read takes; the X resources and the stacking list fit well within it.
+read_longs = 65536
+
+[codes]
+# The refusal code when the X server is gone or never answered, as it gives no X error code then.
+lost = -1
+# X's BadWindow: the window was destroyed meanwhile.
+gone = 3

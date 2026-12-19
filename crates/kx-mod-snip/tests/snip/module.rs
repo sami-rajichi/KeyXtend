@@ -120,7 +120,7 @@ fn the_snip_key_lights_the_key_and_freezes_and_the_stop_ends_the_snip() {
     assert_eq!(freeze.caps().len(), 1, "the key froze the screens");
     host.held.clear();
     module.stop();
-    wait_for(&lit, &SnipLit::Off);
+    wait_for(&lit, &SnipLit::Gone);
     wait_for(&aside, &SnipAside::Back);
 }
 
@@ -134,7 +134,7 @@ impl Calendar for Broken {
 }
 
 #[test]
-fn a_panic_on_the_actors_thread_closes_the_windows_darkens_the_key_and_tells_the_user() {
+fn a_panic_on_the_actors_thread_closes_the_windows_dims_the_key_and_tells_the_user() {
     let (mut host, mut module) = (host(&freezer()), SnipModule::new());
     host.services
         .extend([stored::<CalendarKey>(Arc::new(Broken))]);
@@ -153,7 +153,7 @@ fn a_panic_on_the_actors_thread_closes_the_windows_darkens_the_key_and_tells_the
     };
     bus.publish(&stepped).unwrap();
     wait_for(&aside, &SnipAside::Back);
-    wait_for(&lit, &SnipLit::Off);
+    wait_for(&lit, &SnipLit::Gone);
     wait_until(&views, |v| v.0.stage == SnipStage::Idle);
     let told = notices.recv_timeout(WAIT).unwrap();
     assert_eq!((told.key, told.module), (keys::MODULE_FAILED, Some(ID)));

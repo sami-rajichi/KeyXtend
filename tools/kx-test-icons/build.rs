@@ -33,6 +33,9 @@ const QT_MODULES: [&str; 3] = ["Gui", "Qml", "Quick"];
 const DEFINES: [&str; 2] = ["QT_PLUGIN", "QT_NO_DEBUG"];
 /// Links all of the C++, so the entry points moc writes reach the DLL.
 const WHOLE: &str = "+whole-archive";
+/// Off Windows a Rust library exports only Rust's symbols, so moc's entry point takes this second name and
+/// `src/lib.rs` exports it under Qt's own.
+const ENTRY: (&str, &str) = ("qt_plugin_instance", "kx_qt_plugin_instance");
 /// MSVC switches that stop the DLL's link, and its test binary's, writing an import library, which nothing links and
 /// the linker announces.
 const NO_IMPORT_LIB: [&str; 2] = ["/NOIMPLIB", "/NOEXP"];
@@ -53,12 +56,16 @@ fn main() {
         .include_dir(names)
         .cpp_file(PLUGIN)
         .cpp_file(format!("{KX_UI_CPP}/{SHADOWS_H}"));
+    let windows = std::env::var_os("CARGO_CFG_WINDOWS").is_some();
     // SAFETY: the closure only adds macros and a link modifier to cxx-qt-build's C++ build, which keeps its own
     // files and flags.
     let builder = unsafe {
         builder.cc_builder(|cc| {
             for name in DEFINES {
                 cc.define(name, None);
+            }
+            if !windows {
+                cc.define(ENTRY.0, Some(ENTRY.1));
             }
             cc.link_lib_modifier(WHOLE);
         })

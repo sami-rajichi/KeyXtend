@@ -192,6 +192,11 @@ pub trait Clipboard: Send + Sync {
     /// # Errors
     /// `Marked`, with nothing read, when such a marker is there; otherwise as `text`.
     fn unmarked_text(&self, wait: ClipWait, max_chars: usize) -> Result<Option<Secret>, ClipError>;
+
+    /// True only when the clipboard surely holds nothing at all, not even a picture; false when that cannot be told.
+    fn empty(&self) -> bool {
+        false
+    }
 }
 
 /// Sets the system clipboard; the platform provides it.

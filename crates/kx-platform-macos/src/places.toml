@@ -1,0 +1,62 @@
+# Where the backup box may live on macOS (ADR-0038 decision 7). The limits and temp names are `kx-platform`'s
+# `places.toml`.
+
+# The variable that holds the user's home folder, which leads the folder list, and the main disk's root, which ends it.
+home = "HOME"
+root = "/"
+# The folder macOS mounts every other disk in, beside a link to the main one under its own name.
+volumes = "/Volumes"
+
+# The cloud folders at their first choice, in the order offered: below the folder `env` names, `parts`, shown as `name`.
+# Each is asked by its path only, never through the app's own files (ADR-0004). The accounts below come after them.
+[[cloud]]
+name = "iCloud Drive"
+env = "HOME"
+parts = ["Library", "Mobile Documents", "com~apple~CloudDocs"]
+
+[[cloud]]
+name = "Dropbox"
+env = "HOME"
+parts = ["Dropbox"]
+
+[[cloud]]
+name = "OneDrive"
+env = "HOME"
+parts = ["OneDrive"]
+
+[[cloud]]
+name = "Nextcloud"
+env = "HOME"
+parts = ["Nextcloud"]
+
+[[cloud]]
+name = "MEGA"
+env = "HOME"
+parts = ["MEGA"]
+
+# Since macOS 12 each cloud app keeps a folder per account in one place, its name followed by the account's.
+[accounts]
+parts = ["Library", "CloudStorage"]
+
+# How an app's folders start, the name shown, and the folder inside that takes files, where it is not the top one:
+# Google Drive's own name for it in English, French and Arabic.
+[[accounts.app]]
+start = "GoogleDrive-"
+name = "Google Drive"
+inside = ["My Drive", "Mon Drive", "ملفاتي"]
+
+[[accounts.app]]
+start = "Dropbox"
+name = "Dropbox"
+
+[[accounts.app]]
+start = "OneDrive-"
+name = "OneDrive"
+
+[[accounts.app]]
+start = "Box-"
+name = "Box"
+
+[[accounts.app]]
+start = "ProtonDrive-"
+name = "Proton Drive"

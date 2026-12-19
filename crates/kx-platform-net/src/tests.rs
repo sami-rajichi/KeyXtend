@@ -1,13 +1,16 @@
 //! The crate's tests: addresses, host lists, ranges, the redirect and resume rules over the fake, calls with headers,
-//! and the fault map. None touches the network or sleeps; a stall is a scripted quiet the fake weighs against the wait.
+//! the fault map and the HTTP/1.1 part. None touches the network or sleeps; a stall is a scripted quiet the fake weighs
+//! against the wait.
 
 mod call;
 mod faults;
 mod follow;
 mod hosts;
+pub(crate) mod local;
 mod range;
 mod sweep;
 mod target;
+mod wire;
 
 use crate::{Answer, NetError};
 use std::borrow::Cow;

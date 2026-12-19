@@ -52,6 +52,8 @@ const _: () = assert!(
 const SECOND_UI: &str = "second Ui";
 /// An adapter no PC has, so no device can be made on it, as when the pinned one is gone.
 pub(crate) const GONE: u32 = 99;
+/// Only Direct3D makes its device on the pinned adapter, so only on Windows does a gone one fail a try.
+pub(crate) const PINS: bool = cfg!(windows);
 /// DXGI's first adapter, which every PC with a graphics adapter has.
 pub(crate) const FIRST: u32 = 0;
 /// How many ticks a step may take, as `tryVerify` waits in the Qt Quick tests.
@@ -122,7 +124,7 @@ impl Rig {
             esc: Arc::new(FakeEscWatch::new()),
             apps: Arc::new(FakeOpenApps::default()),
         };
-        let (hub, _requests) = Hub::new(ports, HostOs::Windows).map_err(|e| e.to_string())?;
+        let (hub, _requests) = Hub::new(ports, HostOs::current()).map_err(|e| e.to_string())?;
         let mut rig = Self {
             hub,
             face: Arc::new(Face::new(f64::from(board::row()))?),
@@ -225,7 +227,7 @@ pub(crate) fn ticks_ms(n: usize) -> u64 {
 /// sharing turned off, the fallback and the End.
 pub(crate) fn run() -> Outcome {
     let lines = Lines::install().ok_or("a log capture was set already")?;
-    if !kx_ui::pin_drawing() || !kx_ui::pin_gc() || !kx_ui::pin_adapter(GONE) {
+    if !kx_ui::pin_drawing() || !kx_ui::pin_gc() || (PINS && !kx_ui::pin_adapter(GONE)) {
         return Err("a drawing, garbage collection or adapter variable was not set".into());
     }
     let mut rig = Rig::new(lines)?;
@@ -235,7 +237,7 @@ pub(crate) fn run() -> Outcome {
     let mut app = QGuiApplication::new();
     let mut tick = ticker()?;
     let mut shell = Shell::open(None, PICK).ok_or("the root QML did not load")?;
-    if kx_ui::qt_sees(kx_ui::ADAPTER_VAR) {
+    if PINS && kx_ui::qt_sees(kx_ui::ADAPTER_VAR) {
         return Err("the pin to a gone adapter stayed".into());
     }
     checks::shared(&mut app, &shell, &rig)?;

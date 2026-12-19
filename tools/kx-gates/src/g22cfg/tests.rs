@@ -189,7 +189,7 @@ fn the_staged_edges_read_the_stage_the_root_manifest_names() {
         s["app"].as_str().unwrap()
     );
     assert_eq!(g.stage, want);
-    let engine = &s["engine"];
+    let engine = &s["windows"]["engine"];
     assert_eq!(g.floor_part, engine["floor"].as_str().unwrap());
     let by = engine["driver"]["by"].as_array().unwrap();
     assert!(

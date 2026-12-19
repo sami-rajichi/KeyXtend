@@ -1,8 +1,11 @@
 // The Qt Quick tests' QML plugin: each test's engine gets kx-ui's icon provider (tint.h) over the icons laid out
-// beside the plugin, and its soft shadows' adopter (shadows.h), so the tests draw as the app does.
+// beside the plugin, and its soft shadows' adopter (shadows.h), so the tests draw as the app does; the application's
+// font is one the system has, as a real platform's is.
 #pragma once
 
 #include <QtCore/QString>
+#include <QtGui/QFontDatabase>
+#include <QtGui/QGuiApplication>
 #include <QtQml/QQmlEngine>
 #include <QtQml/QQmlExtensionPlugin>
 #include <QtQml/qqml.h>
@@ -21,6 +24,7 @@ public:
     void registerTypes(const char *uri) override
     {
         qmlRegisterModule(uri, 1, 0);
+        ownFont();
     }
 
     // Serves the icons in the folder beside the plugin, where a refused icon warns and fails its test, and the adopter.
@@ -31,5 +35,19 @@ public:
         engine->addImageProvider(QStringLiteral(KX_ICON_PROVIDER),
                                  new kxui::TintIcons(root, QStringLiteral(KX_ICON_EXT), refused));
         kxui::serve_shadows(*engine);
+    }
+
+private:
+    // Offscreen's theme names "Sans Serif", which Core Text lacks, and Qt asks for it at the first text, so macOS warns.
+    // Where the system lacks it, the family is the font database's own: offscreen's theme has no title font.
+    static void ownFont()
+    {
+        const QStringList have = QFontDatabase::families();
+        QFont font = QGuiApplication::font();
+        const QString own = QFontDatabase::systemFont(QFontDatabase::TitleFont).family();
+        if (have.contains(font.family()) || !have.contains(own))
+            return;
+        font.setFamily(own);
+        QGuiApplication::setFont(font);
     }
 };

@@ -46,12 +46,12 @@ fn every_icon_the_board_and_the_layer_draw_resolves_or_its_key_has_a_label() {
     assert!(texts.contains(&sc("f5")), "F5 shows its text");
     assert!(resolves(&icons, CURRENT_ICON), "the list's tick");
     let system = |os: HostOs| os.key_icon(SYSTEM_KEY);
-    for os in [HostOs::Windows, HostOs::MacOs] {
+    for os in [HostOs::Windows, HostOs::Linux] {
         assert!(drawn.contains(&system(os)), "{os:?}'s system key sign");
     }
     assert!(
-        texts.contains(&system(HostOs::Linux)),
-        "Super shows its word"
+        texts.contains(&system(HostOs::MacOs)),
+        "macOS's system key shows its word (ADR-0078)"
     );
 }
 

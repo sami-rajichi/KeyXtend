@@ -1,5 +1,6 @@
 //! Theme tests against the shipped `themes/*.toml`.
 
+mod hosts;
 use super::*;
 use crate::Themes;
 use crate::contrast::{contrast, luminance};

@@ -34,45 +34,35 @@ mod stop;
 mod vault;
 mod voice;
 
-use keyxtend::boot::{Boot, modules};
+use keyxtend::boot::Boot;
 use keyxtend::drain;
-use keyxtend::hidden::Run;
 use keyxtend::log::open;
 use kx_kernel::KernelSettings;
 use kx_module_api::ModuleId;
 use kx_module_api::ModuleState::{Active, Pending};
 use kx_module_api::ports::{FaceAction, KeyId};
+use kx_platform::ships::MODULES;
 use kx_ui::{Request, Wake};
 use rig::{Rig, char_key, watch};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, mpsc};
 
-/// The modules the app ships, in the order it adds them.
-const SHIPPED: [ModuleId; 12] = [
-    kx_mod_layouts::ID,
-    kx_mod_keyboard::ID,
-    kx_mod_mouse::ID,
-    kx_mod_scroll::ID,
-    kx_mod_power::ID,
-    kx_mod_predict::ID,
-    kx_mod_clipboard::ID,
-    kx_mod_vault::ID,
-    kx_mod_selection::ID,
-    kx_mod_voice::ID,
-    kx_mod_snip::ID,
-    kx_ui::ID,
-];
 /// The home row's first letter key: `a` in English, `q` in French.
 const A_KEY: u16 = 0x1E;
 /// What JSON says for nothing.
 const NULL: &str = "null";
 
-#[test]
-fn the_app_ships_layouts_keyboard_mouse_scroll_power_predict_clipboard_vault_selection_voice_snip_and_ui()
- {
-    let boot = Rig::new().load();
-    let shipped = modules(&boot.hub, &Run::Normal);
-    let ids: Vec<ModuleId> = shipped.iter().map(|m| m.manifest().id).collect();
-    assert_eq!(ids, SHIPPED);
+/// The modules the app ships, in the order it adds them: every module it knows, then the UI.
+fn shipped_ids() -> Vec<ModuleId> {
+    [&MODULES[..], &[kx_ui::ID]].concat()
+}
+
+/// The folder `cargo xtask words` writes the packs to: `xtask/words.toml`'s `[text] out`, under the workspace root.
+fn words_out() -> PathBuf {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let manifest = std::fs::read_to_string(root.join("xtask/words.toml")).unwrap();
+    let manifest: toml::Table = manifest.parse().unwrap();
+    root.join(manifest["text"]["out"].as_str().unwrap())
 }
 
 #[test]
@@ -80,13 +70,13 @@ fn every_module_starts_types_and_stops_when_the_user_quits() {
     let rig = Rig::new();
     let mut boot = rig.load();
     assert!(
-        SHIPPED
+        shipped_ids()
             .iter()
             .all(|&id| boot.kernel.state(id) == Some(Pending))
     );
     boot.start().unwrap();
     assert!(
-        SHIPPED
+        shipped_ids()
             .iter()
             .all(|&id| boot.kernel.state(id) == Some(Active))
     );

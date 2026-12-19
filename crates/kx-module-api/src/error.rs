@@ -87,6 +87,9 @@ pub enum ModuleError {
     /// The module's settings were unusable.
     #[error(transparent)]
     Settings(#[from] SettingsError),
+    /// The OS did not unlock the module's saved data; a later try may work.
+    #[error("its saved data is locked")]
+    Locked,
     /// The module's own start failed; the reason is a short fixed text and never holds user data.
     #[error("start failed: {0}")]
     Start(&'static str),

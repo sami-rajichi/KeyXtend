@@ -16,6 +16,7 @@ use kx_mod_keyboard::view::{
 };
 use kx_module_api::HostOs;
 use kx_module_api::ports::{Fact, FactValue};
+use kx_platform::ships::Ships;
 use kx_theme::assets::{MARK_CIRCLE, MARKS};
 use kx_ui::i18n::keys::{
     COMBO_JOIN, COMBO_THEN, KEYS_TIP, LABEL, LANG_KEY, LAYER_PAGE, MODULE, VOICE_PREPARING,
@@ -100,7 +101,7 @@ fn every_mark_the_face_names_is_one_the_mark_fonts_are_checked_for_on_their_circ
 #[test]
 fn every_shipped_module_and_the_kernel_have_a_name() {
     let (hub, _requests) = Hub::new(ports(tray()), HostOs::Windows).unwrap();
-    let ids = modules(&hub, &Run::Normal)
+    let ids = modules(&hub, &Run::Normal, &Ships::every())
         .into_iter()
         .map(|m| m.manifest().id)
         .chain([KERNEL]);

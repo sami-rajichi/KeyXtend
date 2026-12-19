@@ -91,6 +91,18 @@ Item {
             verify(!(s.app.ask.flags & Qt.WindowStaysOnTopHint), "and its shadow");
         }
 
+        function test_on_x11_no_manager_holds_them_and_they_hide_behind_a_system_dialog() {
+            const s = make("ask-edit", "en");
+            const all = [s.q, s.app.ask, s.app.editor, s.app.editor.editor];
+            s.app.free = Qt.BypassWindowManagerHint;
+            verify(all.every(w => w.flags & Qt.BypassWindowManagerHint), "unmanaged");
+            tryVerify(() => all.every(w => w.visible), 2000, "no dialog, so they show");
+            s.snip.page = Kit.view("ask-edit", { low: true });
+            tryVerify(() => all.every(w => !w.visible), 2000, "the dialog's turn");
+            s.snip.page = Kit.view("ask-edit");
+            tryVerify(() => all.every(w => w.visible), 2000, "and they come back");
+        }
+
         function test_over_the_strip_it_sits_on_the_part_and_a_dimmed_save_says_why() {
             for (const tag of Kit.langs) {
                 const s = make("ask-strip", tag);

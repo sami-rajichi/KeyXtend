@@ -44,6 +44,17 @@ fn a_runs_notes_are_told_as_the_ports_with_the_jobs_peak_as_its_memory() {
 }
 
 #[test]
+fn a_system_without_a_microphone_refuses_before_any_worker_starts() {
+    let script = Script::default();
+    let turns = Turns(Arc::new((vec![script.clone()], AtomicUsize::new(0))));
+    let clock = Arc::new(Hands::default());
+    let speech = WorkerSpeech::new(turns, clock, assets(), Arc::new(Quiet));
+    let opened = speech.open(ask(Some(FILE_A)), ear().0);
+    assert_eq!(opened.err(), Some(SpeechError::NoMic));
+    assert!(script.calls().is_empty());
+}
+
+#[test]
 fn threads_zero_are_the_real_cores_and_more_are_capped_before_the_ask() {
     let (script, _, speech) = solo();
     for (asked, sent) in [(0, CORES), (2, 2), (u8::MAX, CORES)] {

@@ -1,0 +1,3 @@
+# Qt's platform on Linux (ADR-0074): every window goes through X11, natively or through Xwayland.
+var = "QT_QPA_PLATFORM"
+platform = "xcb"

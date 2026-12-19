@@ -1,0 +1,102 @@
+# The accessibility bus (P15, ADR-0086), over which Linux apps tell what box has the focus, what it is and what it
+# holds, as screen readers hear it. The names are AT-SPI 2's own, from at-spi2-core's `xml` folder.
+
+# How long joining it may take, in milliseconds; the first join may start its launcher.
+join_ms = 5000
+
+# Where the session gives the accessibility bus's own address.
+[address]
+bus = "org.a11y.Bus"
+path = "/org/a11y/bus"
+interface = "org.a11y.Bus"
+method = "GetAddress"
+
+# The switch on that same object that Firefox and Qt look at before they tell anything.
+[switch]
+interface = "org.a11y.Status"
+name = "IsEnabled"
+
+# Who apps ask which events anyone wants.
+[registry]
+bus = "org.a11y.atspi.Registry"
+path = "/org/a11y/atspi/registry"
+interface = "org.a11y.atspi.Registry"
+method = "RegisterEvent"
+
+# An element that took the focus, a window that stopped being the one in front, a box that may be written from now on or
+# no more, as an editor's once its file is loaded, and a caret that moved, which says where to and holds no text: what the
+# registry is asked for, and how the signal then comes.
+[focus]
+ask = "object:state-changed:focused"
+interface = "org.a11y.atspi.Event.Object"
+member = "StateChanged"
+detail = "focused"
+
+[left]
+ask = "window:deactivate"
+interface = "org.a11y.atspi.Event.Window"
+member = "Deactivate"
+
+[turned]
+ask = "object:state-changed:editable"
+interface = "org.a11y.atspi.Event.Object"
+member = "StateChanged"
+detail = "editable"
+
+[caret]
+ask = "object:text-caret-moved"
+interface = "org.a11y.atspi.Event.Object"
+member = "TextCaretMoved"
+
+# A selection that changed, which the selection chips hear (ADR-0099); the field watch never asks it.
+[selected]
+ask = "object:text-selection-changed"
+interface = "org.a11y.atspi.Event.Object"
+member = "TextSelectionChanged"
+
+# What an element is, by `AtspiRole` and `AtspiStateType` in atspi-constants.h.
+[element]
+interface = "org.a11y.atspi.Accessible"
+role = "GetRole"
+states = "GetState"
+
+# What a box holds. Places in it are counted in characters.
+[text]
+interface = "org.a11y.atspi.Text"
+caret = "CaretOffset"
+read = "GetText"
+selections = "GetNSelections"
+selection = "GetSelection"
+# The boxes of a range and of one character, each with the coordinates asked for.
+range = "GetRangeExtents"
+char = "GetCharacterExtents"
+
+# Where boxes are counted from, by `AtspiCoordType`: on Wayland an app knows its window alone.
+[coords]
+screen = 0 # ATSPI_COORD_TYPE_SCREEN
+window = 1 # ATSPI_COORD_TYPE_WINDOW
+
+[roles]
+password = 40 # ATSPI_ROLE_PASSWORD_TEXT
+# Boxes that hold text even when their state forgets to say they are editable.
+text = [
+    61, # ATSPI_ROLE_TEXT
+    79, # ATSPI_ROLE_ENTRY
+]
+# Terminals: the field watch never reads them, as a password prompt looks like any other text; the chips offer no Cut.
+terminal = [
+    60, # ATSPI_ROLE_TERMINAL
+]
+
+[states]
+editable = 7 # ATSPI_STATE_EDITABLE
+focused = 12 # ATSPI_STATE_FOCUSED
+lines = 17 # ATSPI_STATE_MULTI_LINE
+read_only = 43 # ATSPI_STATE_READ_ONLY
+
+# What a box that hides its text shows in place of each character: such a box of one line is a password box, though GTK
+# gives it that role only when the app used its password entry.
+[hidden]
+marks = "•●∙*"
+# How many characters of a box are looked at for them.
+look = 8

@@ -44,7 +44,10 @@ Item {
             const key = item.topColour !== undefined && item.hovered !== undefined;
             const chip = item.chip !== undefined && item.acted !== undefined;
             const well = [...item.children].some(c => c.cursorVisible !== undefined);
-            const tip = !!item.parent && item.parent.caps !== undefined && item.parent.tip === item;
+            let band = item.parent;
+            while (band && band.caps === undefined)
+                band = band.parent;
+            const tip = !!band && band.tip === item;
             if (key || chip || well || tip)
                 return found;
             if (isText(item))

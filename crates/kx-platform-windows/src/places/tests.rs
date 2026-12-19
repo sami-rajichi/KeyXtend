@@ -1,6 +1,5 @@
-//! The places on Windows, held to the port over temp trees: the cloud folders found, the drives, the folder list, finds,
-//! capped reads, writes in one step by any number of writers, missing and full places, the data folder refused, and
-//! the disk dialogs off.
+//! The places on Windows, held to the port over temp trees: what only Windows does, such as junctions, hidden and
+//! system entries, drive names, share modes and the disk dialogs off, and the shared rules over its real files.
 
 use std::fs;
 use std::path::Path;
@@ -9,6 +8,7 @@ use kx_module_api::Redacted;
 use kx_module_api::ports::{Place, PlaceKind, Places, box_file};
 
 use super::table;
+use kx_platform::places::Rules;
 use tree::Tree;
 
 mod disk;
@@ -22,6 +22,11 @@ mod tree;
 /// The shipped table.
 fn shipped() -> &'static table::Table {
     table().unwrap()
+}
+
+/// The temp file name of write `n` of process `pid`.
+fn temp_name(pid: u32, n: u64) -> String {
+    Rules::shipped().unwrap().temp_name(pid, n)
 }
 
 /// A place of `kind` named `name` at `path`.

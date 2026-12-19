@@ -1,11 +1,11 @@
-//! The stage's settings from `[workspace.metadata.stage]`, and the checks that keep them plain and complete.
-
-use std::path::Path;
+//! The stage's settings from `[workspace.metadata.stage]`, and the checks that keep them plain and complete: the keys
+//! every system shares here, each system's files and loader rules in its own table (`os.rs`).
 
 use serde::Deserialize;
 
-use super::check;
+use super::StageError;
 use super::engine::Engine;
+use super::os::{Host, OsStage};
 use super::voice::Voice;
 use crate::config::ConfigError;
 use crate::devtools::config::first_failing;
@@ -27,32 +27,24 @@ pub(crate) struct StageConfig {
     pub qmake_env: String,
     /// The only Qt version the stage takes.
     pub qt_version: String,
-    /// Qt libraries, from Qt's bin folder, staged beside the program.
-    pub libs: Vec<String>,
-    /// Qt plugins, from Qt's plugins folder, staged in the same subfolders.
-    pub plugins: Vec<String>,
-    /// Qt QML module files, from Qt's qml folder, staged in `qml_dir`.
-    pub qml: Vec<String>,
-    /// Folder beside the program that holds Qt's QML modules.
+    /// Folder, under the stage, that holds Qt's QML modules.
     pub qml_dir: String,
     /// Folder names the stage must never hold.
     pub banned: Vec<String>,
-    /// Qt's network library and the only staged libraries allowed to import it.
-    pub network: Network,
-    /// Name prefixes of Windows API sets, which never load from a folder.
-    pub api_sets: Vec<String>,
-    /// Windows' system folder, under the Windows folder.
-    pub system_dir: String,
     /// The gate-only build's flag; the check refuses a program that holds its text.
     pub gate_flag: String,
-    /// The worker's features in the stage build, which never hold the gate's.
-    pub worker_features: Vec<String>,
     /// The worker's gate-only feature; the check refuses a program holding the sound flag only it takes.
     pub worker_gate: Gate,
-    /// The speech engine's parts, staged beside the worker (ADR-0044).
-    pub engine: Engine,
     /// The voice files, staged in the platform's folder beside the worker (ADR-0044).
     pub voice: Voice,
+    /// Windows' files and loader rules.
+    pub windows: OsStage,
+    /// Linux's files and loader rules.
+    pub linux: OsStage,
+    /// The system whose table the stage runs with: the one xtask is built for, unless a test picks another; none
+    /// where no table exists.
+    #[serde(skip, default = "Host::here")]
+    pub host: Option<Host>,
 }
 
 /// A gate-only feature; its flag is kx-ipc's `SOUND_FLAG`, so it is written once.
@@ -63,19 +55,9 @@ pub(crate) struct Gate {
     pub feature: String,
 }
 
-/// Qt's network library and its allowed importers.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Network {
-    /// The library's file name.
-    pub lib: String,
-    /// The staged libraries, beside the program, that may import it.
-    pub by: Vec<String>,
-}
-
 impl StageConfig {
-    /// Rejects a zero cap, empty lists, names or paths that are not plain, network names missing from `libs`, a worker
-    /// built with its gate, and a bad engine or voice section.
+    /// Rejects a zero cap, empty lists, names or paths that are not plain, a worker built with its gate, and a bad
+    /// system table, engine or voice section.
     pub(crate) fn validate(&self) -> Result<(), ConfigError> {
         if self.max_mb == 0 {
             return Err(ConfigError::ZeroValue("max_mb"));
@@ -90,73 +72,42 @@ impl StageConfig {
             ("app", &self.app),
             ("worker", &self.worker),
             ("qml_dir", &self.qml_dir),
-            ("network", &self.network.lib),
         ];
         first_failing(&names, paths::is_plain_name, ConfigError::NotPlain)?;
-        let rel = [("out_dir", &self.out_dir), ("system_dir", &self.system_dir)];
+        let rel = [("out_dir", &self.out_dir)];
         first_failing(&rel, paths::is_relative_plain, ConfigError::NotRelative)?;
-        self.check_lists()?;
-        self.check_network()?;
+        each(
+            "banned",
+            &self.banned,
+            paths::is_plain_name,
+            ConfigError::NotPlain,
+        )?;
+        self.windows.validate()?;
+        self.linux.validate()?;
         self.check_worker()?;
-        self.engine.validate()?;
         self.voice.validate()
     }
 
-    /// The worker's features must be named and never hold the gate's, which must be named.
+    /// The gate's feature must be named, and no system's engine may build the worker with it.
     fn check_worker(&self) -> Result<(), ConfigError> {
         const GATE: &str = "worker_gate";
         let gate = [(GATE, &self.worker_gate.feature)];
         first_failing(&gate, |v| !v.trim().is_empty(), ConfigError::EmptyValue)?;
-        let named = |v: &str| !v.trim().is_empty();
-        each(
-            "worker_features",
-            &self.worker_features,
-            named,
-            ConfigError::BlankEntry,
-        )?;
-        if self.worker_features.contains(&self.worker_gate.feature) {
-            return Err(ConfigError::Same("worker_features", GATE));
+        let engines = [&self.windows, &self.linux].map(|os| os.engine.as_ref());
+        let gated = |e: &Engine| e.features.contains(&self.worker_gate.feature);
+        if engines.into_iter().flatten().any(gated) {
+            return Err(ConfigError::Same("features", GATE));
         }
         Ok(())
     }
 
-    /// The network library and its importers must be in `libs`, so a rename there cannot leave the guard idle.
-    fn check_network(&self) -> Result<(), ConfigError> {
-        let listed = |name: &String| self.libs.iter().any(|l| check::key(l) == check::key(name));
-        let mut names = std::iter::once(&self.network.lib).chain(&self.network.by);
-        if names.all(listed) {
-            Ok(())
-        } else {
-            Err(ConfigError::NotListed("network", "libs"))
+    /// The table of the system the stage runs for, or `NoTable` for a system without one.
+    pub(crate) fn os(&self) -> Result<&OsStage, StageError> {
+        match self.host {
+            Some(Host::Windows) => Ok(&self.windows),
+            Some(Host::Linux) => Ok(&self.linux),
+            None => Err(StageError::NoTable),
         }
-    }
-
-    /// Every list must hold values: plain names, relative paths or, for the API sets, any text. Libraries and
-    /// plugins must be `.dll` files, since the check reads only those.
-    fn check_lists(&self) -> Result<(), ConfigError> {
-        let names = [
-            ("libs", &self.libs),
-            ("banned", &self.banned),
-            ("network", &self.network.by),
-        ];
-        for (name, list) in names {
-            each(name, list, paths::is_plain_name, ConfigError::NotPlain)?;
-        }
-        let rel = [("plugins", &self.plugins), ("qml", &self.qml)];
-        for (name, list) in rel {
-            each(
-                name,
-                list,
-                paths::is_relative_plain,
-                ConfigError::NotRelative,
-            )?;
-        }
-        let not_lib = |name: &'static str| ConfigError::NotType(name, check::LIB_EXT);
-        for (name, list) in [("libs", &self.libs), ("plugins", &self.plugins)] {
-            each(name, list, |v| check::is_lib(Path::new(v)), not_lib)?;
-        }
-        let filled = |v: &str| !v.trim().is_empty();
-        each("api_sets", &self.api_sets, filled, ConfigError::EmptyValue)
     }
 
     /// Every gate-only flag no staged or signed program may hold: the app's own, and the sound flag its voice gate

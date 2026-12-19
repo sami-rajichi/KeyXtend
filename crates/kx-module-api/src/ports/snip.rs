@@ -117,7 +117,9 @@ impl Event for SnipAside {
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SnipLit {
-    /// Unlit: before the module speaks, and once a capture ends.
+    /// No light: the module does not run, so the key does nothing.
+    Gone,
+    /// Unlit: no capture runs.
     #[default]
     Off,
     /// Lit: a capture runs.

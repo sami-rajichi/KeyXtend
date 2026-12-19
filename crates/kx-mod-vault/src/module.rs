@@ -27,7 +27,6 @@ use crate::{ID, MANIFEST};
 const THREAD: &str = "kx-vault";
 /// Why the start failed, as short fixed texts with no user data.
 const NO_THREAD: &str = "the vault thread did not start";
-const LOCKED: &str = "the notebook could not be unlocked";
 const NEWER: &str = "the notebook was saved by a newer version";
 const BACKUP_NEWER: &str = "the backup state was saved by a newer version";
 const NO_LOAD: &str = "the notebook could not be read";
@@ -150,7 +149,7 @@ fn refuse(error: StoreError, newer: &'static str) -> ModuleError {
     tracing::warn!(%error, "the vault's state did not load");
     match error {
         StoreError::Newer => ModuleError::Start(newer),
-        StoreError::Sealed(SealedError::Locked) => ModuleError::Start(LOCKED),
+        StoreError::Sealed(SealedError::Locked) => ModuleError::Locked,
         StoreError::Sealed(_) | StoreError::Held => ModuleError::Start(NO_LOAD),
     }
 }

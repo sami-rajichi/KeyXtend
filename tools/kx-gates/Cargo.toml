@@ -18,6 +18,7 @@ default = []
 voice = ["dep:kx-ipc", "dep:kx-crypto"]
 
 [dependencies]
+kx-module-api = { path = "../../crates/kx-module-api" }
 kx-test-support = { path = "../../crates/kx-test-support" }
 kx-target-window = { path = "../../tools/kx-target-window" }
 serde.workspace = true
@@ -28,7 +29,6 @@ toml.workspace = true
 [target.'cfg(windows)'.dependencies]
 # The sound flag the gate worker and the voice gate build take, written once in kx-ipc; only `voice` turns it on.
 kx-ipc = { path = "../../crates/kx-ipc", optional = true }
-kx-module-api = { path = "../../crates/kx-module-api" }
 # The sealed shelf's file names (`KEY_FILE`, `SEALED_EXT`), which G22's cloud line copies a sealed key by; it never
 # opens one, and names no key guard. Only `voice` turns it on.
 kx-crypto = { path = "../../crates/kx-crypto", optional = true }
@@ -95,6 +95,10 @@ windows = { workspace = true, features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+# G8 on Linux watches the X display for the keyboard's first window, and reads its input shape.
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { workspace = true, features = ["shape"] }
 
 [dev-dependencies]
 # Property tests for the parsers of what the browser shows.

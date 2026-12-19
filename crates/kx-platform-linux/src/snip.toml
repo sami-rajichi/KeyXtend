@@ -1,0 +1,38 @@
+# Snip on Linux (P15, ADR-0089): how a freeze gets its pixels, from the X server itself on X11 and from the Screenshot
+# portal on Wayland, and the system's Save and folder dialogs.
+
+# How long a freeze waits before it looks, in milliseconds, so the window manager has drawn the screen without our
+# windows: X11 keeps none out of a capture, so they hide for one, and KWin fades a window out.
+settle_ms = 250
+
+[portal]
+# The longest wait for a portal call that answers at once, in milliseconds.
+wait_ms = 2000
+# The longest wait for a screenshot, in seconds: the first one asks the user whether KeyXtend may take any.
+shot_s = 120
+# The name the dialogs' title bar shows.
+title = "KeyXtend"
+# The file kinds' names as the dialogs' filters match them, by extension.
+glob = "*."
+
+# The media worker that reads the portal's PNG file, as our own process reads none (ADR-0004).
+[picture]
+deadline_ms = 10000
+idle_s = 1
+memory_mb = 512
+# The largest file and the largest bitmap, in MB, as the worker's frames carry: two screens of 2560 by 1440, or one of
+# 3840 by 2160.
+most_mb = 64
+restart_ms = 1000
+restart_max_ms = 60000
+
+# The refusal codes, as the portal gives no numbers.
+[codes]
+# No session bus, no portal, or no answer in time.
+lost = -1
+# The user or the system said no.
+refused = -3
+# The portal's file is not a picture we can read.
+unread = -4
+# The X server draws in a pixel layout of another kind.
+pixels = -5

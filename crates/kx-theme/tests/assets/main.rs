@@ -12,11 +12,12 @@ mod table;
 
 use std::path::{Path, PathBuf};
 
-use kx_theme::Themes;
+use kx_module_api::HostOs;
 use kx_theme::assets::{
-    FONT_DIR, ICON_EXT, ICON_PROVIDER, ICONS_AT, MARK_CIRCLE, MARKS, SYSTEM_FONTS, bundle,
-    font_files, icon_file, icon_url, is_font,
+    FONT_DIR, FontFiles, ICON_EXT, ICON_PROVIDER, ICONS_AT, MARK_CIRCLE, MARKS, bundle, font_files,
+    icon_file, icon_url, is_font,
 };
+use kx_theme::{Look, Themes};
 use std::collections::BTreeSet;
 
 /// The repo's `assets/` folder.
@@ -29,6 +30,27 @@ const SYSTEM_MARK_FONTS: [(&str, &str); 1] = [(
     "Segoe UI",
     "Windows 11's Segoe UI holds U+25CC, U+064B to U+0652 and U+0670",
 )];
+
+/// The direction marks ADR-0022 weighs, LRM and RLM: a text holding one makes Qt look for a font that has it.
+const DIRECTION_MARKS: [char; 2] = ['\u{200E}', '\u{200F}'];
+/// Native's theme id.
+const NATIVE: &str = "native";
+
+/// Every theme's look as `host` draws it.
+fn looks_on(host: HostOs) -> Vec<Look> {
+    let themes = Themes::shipped().expect("tokens load").on(host).list;
+    themes.into_iter().map(|t| t.look).collect()
+}
+
+/// Every theme's look on every system, as each draws it.
+fn looks() -> Vec<Look> {
+    HostOs::ALL.into_iter().flat_map(looks_on).collect()
+}
+
+/// The font table.
+fn table() -> FontFiles {
+    FontFiles::shipped().expect("the font table loads")
+}
 
 /// The bytes of every bundled font file that names itself `family`.
 fn files_of(family: &str) -> Vec<Vec<u8>> {
@@ -62,26 +84,23 @@ fn the_font_list_holds_only_font_files_from_every_family() {
 }
 
 #[test]
-fn every_font_a_theme_names_is_bundled_or_ships_with_windows() {
-    let t = Themes::shipped().expect("tokens load");
-    let bundled = bundled_families();
+fn every_font_a_theme_names_on_a_system_is_bundled_or_ships_with_that_system() {
+    let (bundled, table) = (bundled_families(), table());
     let mut checked = 0;
-    for th in &t.list {
-        let fonts = [
-            &th.look.latin_fonts,
-            &th.look.arabic_fonts,
-            &th.look.mark_fonts,
-        ];
-        for family in fonts.into_iter().flatten() {
-            if SYSTEM_FONTS.contains(&family.as_str()) {
-                continue;
+    for host in HostOs::ALL {
+        for look in looks_on(host) {
+            let fonts = [&look.latin_fonts, &look.arabic_fonts, &look.mark_fonts];
+            for family in fonts.into_iter().flatten() {
+                if table.ships(host, family) {
+                    continue;
+                }
+                let (id, on) = (&look.id, host.name());
+                assert!(
+                    bundled.contains(family),
+                    "{id} on {on}: no font file names itself {family}"
+                );
+                checked += 1;
             }
-            let id = &th.look.id;
-            assert!(
-                bundled.contains(family),
-                "{id}: no font file names itself {family}"
-            );
-            checked += 1;
         }
     }
     assert!(checked > 0, "the check reached the bundled fonts");
@@ -89,14 +108,13 @@ fn every_font_a_theme_names_is_bundled_or_ships_with_windows() {
 
 #[test]
 fn every_mark_font_a_theme_names_draws_the_dotted_circle_and_each_mark() {
-    let t = Themes::shipped().expect("tokens load");
     let wanted: Vec<char> = std::iter::once(MARK_CIRCLE)
         .chain(MARKS.into_iter().flatten())
         .collect();
     let mut checked = 0;
-    for th in &t.list {
-        let id = &th.look.id;
-        for family in &th.look.mark_fonts {
+    for look in looks() {
+        let id = &look.id;
+        for family in &look.mark_fonts {
             if SYSTEM_MARK_FONTS.iter().any(|(f, _)| f == family) {
                 continue;
             }
@@ -144,6 +162,33 @@ fn the_circle_check_reads_real_fonts_rubik_lacking_it_and_noto_holding_it() {
     }
     let noto = files_of("Noto Sans Arabic");
     assert!(!noto.is_empty() && noto.iter().all(|f| cmap::maps(f, MARK_CIRCLE)));
+}
+
+// ADR-0022 and ADR-0079: Native on Linux draws Arabic in IBM Plex Sans Arabic, which lacks LRM and RLM as ET66's does;
+// Noto Sans Arabic, its next family and macOS' mark font, holds them.
+#[test]
+fn the_direction_mark_check_reads_real_fonts_plex_arabic_lacking_them_and_noto_holding_them() {
+    let has = |f: &Vec<u8>| DIRECTION_MARKS.iter().all(|&c| cmap::maps(f, c));
+    let lacks = |f: &Vec<u8>| DIRECTION_MARKS.iter().all(|&c| !cmap::maps(f, c));
+    let linux = looks_on(HostOs::Linux);
+    let native = linux
+        .iter()
+        .find(|l| l.id == NATIVE)
+        .expect("Native is shipped");
+    assert_eq!(
+        native.arabic_fonts,
+        ["IBM Plex Sans Arabic", "Noto Sans Arabic"]
+    );
+    let plex = files_of(&native.arabic_fonts[0]);
+    assert!(
+        !plex.is_empty() && plex.iter().all(lacks),
+        "Plex has no LRM or RLM"
+    );
+    let noto = files_of(&native.arabic_fonts[1]);
+    assert!(
+        !noto.is_empty() && noto.iter().all(has),
+        "Noto Sans Arabic has both"
+    );
 }
 
 #[test]

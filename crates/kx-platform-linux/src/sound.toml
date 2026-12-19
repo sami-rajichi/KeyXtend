@@ -1,0 +1,12 @@
+# The speaker on Linux (P15, ADR-0103): our clips are mixed here and sent to the sound service over PulseAudio's
+# protocol, which PipeWire serves too.
+
+# The name the service's volume window shows, and the role that puts our sounds under the system's own sounds.
+name = "KeyXtend"
+role = "event"
+# The samples a second we mix at; a clip at another rate is resampled.
+rate = 48000
+# How much sound waits in the service, in milliseconds: a click during another one starts this late at most.
+buffer_ms = 30
+# The longest wait for the service's answer, in milliseconds.
+wait_ms = 1000

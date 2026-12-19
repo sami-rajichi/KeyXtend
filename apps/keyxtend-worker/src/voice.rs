@@ -62,7 +62,7 @@ pub enum Event {
     Ask(VoiceAsk<'static>),
     /// A chunk from the source.
     #[cfg_attr(
-        not(any(test, windows, feature = "gate")),
+        not(any(test, windows, target_os = "linux", feature = "gate")),
         expect(dead_code, reason = "only the microphone and the gate send sound")
     )]
     Sound {
@@ -73,7 +73,7 @@ pub enum Event {
     },
     /// The source stopped by itself.
     #[cfg_attr(
-        not(any(test, windows, feature = "gate")),
+        not(any(test, windows, target_os = "linux", feature = "gate")),
         expect(dead_code, reason = "only the microphone and the gate stop alone")
     )]
     Lost {
@@ -99,12 +99,12 @@ pub enum Event {
 #[derive(Clone)]
 pub struct Feed {
     #[cfg_attr(
-        not(any(test, windows, feature = "gate")),
+        not(any(test, windows, target_os = "linux", feature = "gate")),
         expect(dead_code, reason = "only the microphone and the gate feed the job")
     )]
     tx: Sender<Event>,
     #[cfg_attr(
-        not(any(test, windows, feature = "gate")),
+        not(any(test, windows, target_os = "linux", feature = "gate")),
         expect(dead_code, reason = "only the microphone and the gate feed the job")
     )]
     epoch: u64,
@@ -126,7 +126,7 @@ impl Feed {
 
     /// Hands over one chunk of interleaved samples as the source gave them; past the limit it is dropped and wiped.
     #[cfg_attr(
-        not(any(test, windows, feature = "gate")),
+        not(any(test, windows, target_os = "linux", feature = "gate")),
         expect(dead_code, reason = "only the microphone and the gate feed the job")
     )]
     pub fn sound(&self, chunk: Buf<f32>) {
@@ -144,7 +144,7 @@ impl Feed {
 
     /// Says the source stopped by itself, and why.
     #[cfg_attr(
-        not(any(test, windows, feature = "gate")),
+        not(any(test, windows, target_os = "linux", feature = "gate")),
         expect(dead_code, reason = "only the microphone and the gate feed the job")
     )]
     pub fn lost(&self, fault: VoiceFault) {

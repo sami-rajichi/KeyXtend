@@ -30,3 +30,31 @@ pub trait KeyGuard: Send + Sync {
     /// `Unavailable` without the key service, `Refused` when `wrapped` is not this user's.
     fn unwrap(&self, wrapped: &[u8]) -> Result<Zeroizing<Vec<u8>>, GuardError>;
 }
+
+/// No key service on this system yet: no key is wrapped or unwrapped, so nothing sealed reads or saves.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoKeyGuard;
+
+impl KeyGuard for NoKeyGuard {
+    fn wrap(&self, _: &[u8]) -> Result<Vec<u8>, GuardError> {
+        Err(GuardError::Unavailable)
+    }
+
+    fn unwrap(&self, _: &[u8]) -> Result<Zeroizing<Vec<u8>>, GuardError> {
+        Err(GuardError::Unavailable)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_key_guard_wraps_and_unwraps_nothing() {
+        assert_eq!(NoKeyGuard.wrap(b"key"), Err(GuardError::Unavailable));
+        assert_eq!(
+            NoKeyGuard.unwrap(b"wrapped").err(),
+            Some(GuardError::Unavailable)
+        );
+    }
+}

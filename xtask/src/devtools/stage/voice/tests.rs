@@ -32,12 +32,14 @@ fn the_folder_is_relative_and_the_notices_plain_names() {
 fn the_detector_the_clips_in_order_and_the_notices_go_beside_the_worker() {
     let (voice, root) = (stage_config().voice, Path::new("ws"));
     let from = paths::join_rel(root.to_path_buf(), &voice.from);
-    let copy = |name: String| Copy {
-        from: from.join(&name),
-        to: Path::new(VOICE_FILES).join(name),
-    };
-    let want: Vec<Copy> = names().into_iter().map(copy).collect();
-    assert_eq!(plan(&voice, root), want);
+    for bin in [Path::new(""), Path::new("bin")] {
+        let copy = |name: String| Copy {
+            from: from.join(&name),
+            to: bin.join(VOICE_FILES).join(name),
+        };
+        let want: Vec<Copy> = names().into_iter().map(copy).collect();
+        assert_eq!(plan(&voice, root, bin), want, "{bin:?}");
+    }
 }
 
 #[test]
@@ -57,9 +59,18 @@ fn a_stage_missing_a_voice_file_is_refused_and_one_holding_all_passes() {
 }
 
 #[test]
-fn only_files_in_the_voice_folder_count_as_voice_files() {
-    assert!(inside(&Path::new(VOICE_FILES).join(DETECTOR)));
-    assert!(!inside(Path::new(VOICE_FILES)), "the folder alone");
-    assert!(!inside(Path::new(DETECTOR)), "beside the program");
-    assert!(!inside(&Path::new("qml").join(VOICE_FILES).join(DETECTOR)));
+fn only_files_in_the_voice_folder_beside_the_worker_count_as_voice_files() {
+    let (root, bin) = (Path::new(""), Path::new("bin"));
+    assert!(inside(&Path::new(VOICE_FILES).join(DETECTOR), root));
+    assert!(inside(&bin.join(VOICE_FILES).join(DETECTOR), bin));
+    assert!(
+        !inside(&Path::new(VOICE_FILES).join(DETECTOR), bin),
+        "off the worker's folder"
+    );
+    assert!(!inside(Path::new(VOICE_FILES), root), "the folder alone");
+    assert!(!inside(Path::new(DETECTOR), root), "beside the program");
+    assert!(!inside(
+        &Path::new("qml").join(VOICE_FILES).join(DETECTOR),
+        root
+    ));
 }

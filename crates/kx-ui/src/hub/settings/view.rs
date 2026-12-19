@@ -108,7 +108,7 @@ pub(super) fn of(cx: &Cx<'_>, owners: &[OwnerSection], s: &State) -> View {
     let (t, spot) = (cx.t, &s.spot);
     let placed = pages::rows(owners, spot.section, spot.advanced);
     let items = Items::of(owners, s, cx.known);
-    let (all, page) = paged(spot, &placed, items, cx.room);
+    let (all, page) = paged(spot, &placed, items, cx.room, t);
     let on = all.get(page).cloned().unwrap_or_default();
     let arrange = arrange::view(cx, owners, s, on.clone());
     let mut listed = held::view(cx, owners, s, on.clone());
@@ -179,21 +179,26 @@ impl Items {
 }
 
 /// The pages of the list at `spot` as `room` fills them, each the range of its items, and the page shown, which stays
-/// within them; a feature takes one slot, and a tile one of the grid's places.
+/// within them; a row with a note in `t`'s words takes its band's slots too, a feature one slot, and a tile one place.
 #[must_use]
 pub(super) fn paged(
     spot: &Spot,
     placed: &[Placed<'_>],
     items: Items,
     room: Room,
+    t: &I18n,
 ) -> (Vec<Range<usize>>, usize) {
+    let filled = |p: &Placed<'_>| {
+        let noted = t.set_aside(p.row.section, &p.row.key).is_some();
+        room.filled(p.row, noted)
+    };
     let (sizes, per): (Vec<usize>, usize) = match spot.sub.as_ref().map(|o| o.sub) {
         Some(SubPage::Features) => (vec![1; items.features], room.per),
         Some(SubPage::Arrange) => (vec![1; items.tiles], room.tiles),
         Some(SubPage::Apps | SubPage::Endings) => (vec![1; items.list], room.per),
-        Some(SubPage::Translate) => (vec![1; items.langs], room.per),
+        Some(SubPage::Translate) => (vec![1; items.langs], room.langs),
         Some(_) => (Vec::new(), room.per),
-        None => (placed.iter().map(|p| room.slots(p.row)).collect(), room.per),
+        None => (placed.iter().map(filled).collect(), room.per),
     };
     let all = pages::split(&sizes, per);
     let page = spot.page.min(all.len().saturating_sub(1));

@@ -1,10 +1,21 @@
 name: Qt
-description: Installs the Qt that the stage settings pin, and sets QMAKE and PATH as a developer does for a Qt build.
+description: Installs the Qt that the stage settings pin, with the system packages a Linux build needs, and sets QMAKE and PATH as a developer does for a Qt build.
+
+inputs:
+  linux-packages:
+    description: The Linux packages the build needs beyond the runner's own; OpenGL's for Qt's `-lGL`, the EGL and fontconfig libraries QtGui loads, and xkbcommon's, which QtGui loads and kx-platform-linux links; Ubuntu Sans, which the Native theme's Linux rows in the Quick tests draw with; Xvfb with setxkbmap and the XKB data, for the live X11 tests; Qt's X11 platform libraries with Mesa's software OpenGL, for the shared graphics device's test; and ALSA's headers, for the voice worker's microphone.
+    default: >-
+      libgl-dev libegl1 libxkbcommon-dev libfontconfig1 fonts-ubuntu xvfb x11-xkb-utils xkb-data
+      libxcb-cursor0 libxcb-glx0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0
+      libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxkbcommon-x11-0 libgl1-mesa-dri libasound2-dev
 
 outputs:
   version:
     description: The Qt version, from `qt_version` in the root Cargo.toml's `[workspace.metadata.stage]`.
     value: ${{ steps.pin.outputs.version }}
+  libs:
+    description: Qt's library folder, which the test steps hand the loader (LD_LIBRARY_PATH on Linux, DYLD_FRAMEWORK_PATH on macOS) so their programs find Qt.
+    value: ${{ steps.paths.outputs.libs }}
 
 runs:
   using: composite
@@ -16,11 +27,22 @@ runs:
         $meta = cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json
         "version=$($meta.metadata.stage.qt_version)" >> $env:GITHUB_OUTPUT
 
+    - if: runner.os == 'Linux'
+      shell: bash
+      env:
+        APT_PACKAGES: ${{ inputs.linux-packages }}
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends $APT_PACKAGES
+
     - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
       with:
         version: ${{ steps.pin.outputs.version }}
-        arch: win64_msvc2022_64
+        # aqtinstall's desktop build for each system; macOS's `clang_64` is universal and lands in a `macos` folder.
+        arch: ${{ runner.os == 'Windows' && 'win64_msvc2022_64' || runner.os == 'macOS' && 'clang_64' || 'linux_gcc_64' }}
         cache: true
+        # The step before installs Linux's packages, so the action's own longer list stays out.
+        install-deps: false
         # The next step sets only what a developer sets, so no Qt plugin or import path leaks into the tests.
         set-env: false
         # The aqtinstall commit THIRD_PARTY.md reviewed, which installed the dev Qt, and the py7zr version it needs.
@@ -29,12 +51,16 @@ runs:
         py7zrversion: ==1.1.3
 
     # QMAKE names Qt for cxx-qt, `cargo xtask stage` and the agree test, and Qt's bin folder leads PATH for its DLLs
-    # and tools. The action puts Qt in `$RUNNER_WORKSPACE/Qt` by default.
-    - shell: pwsh
+    # and tools. Qt's library folder is only an output, as LD_LIBRARY_PATH or DYLD_FRAMEWORK_PATH would reach every
+    # program. The action puts Qt in `$RUNNER_WORKSPACE/Qt`.
+    - id: paths
+      shell: pwsh
       env:
         QT_VERSION: ${{ steps.pin.outputs.version }}
       run: |
-        $qmake = @(Get-ChildItem "$env:RUNNER_WORKSPACE/Qt/$env:QT_VERSION/*/bin/qmake.exe")
+        $name = if ($IsWindows) { 'qmake.exe' } else { 'qmake' }
+        $qmake = @(Get-ChildItem "$env:RUNNER_WORKSPACE/Qt/$env:QT_VERSION/*/bin/$name")
         if ($qmake.Count -ne 1) { throw "expected one qmake for Qt $env:QT_VERSION, found $($qmake.Count)" }
         "QMAKE=$($qmake[0].FullName)" >> $env:GITHUB_ENV
         $qmake[0].DirectoryName >> $env:GITHUB_PATH
+        "libs=$(& $qmake[0].FullName -query QT_INSTALL_LIBS)" >> $env:GITHUB_OUTPUT

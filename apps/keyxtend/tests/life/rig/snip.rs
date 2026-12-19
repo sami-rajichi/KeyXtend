@@ -1,4 +1,4 @@
-//! Snip's fakes for the app: one small frozen screen, and a Snips folder in memory at its place under the data folder,
+//! Snip's fakes for the app: one small frozen screen with one window, and a Snips folder in memory at its place under the data folder,
 //! or none, each with the recorder, the dialogs and the player over it. The app's own `Ports::of` picks one for the
 //! run, one seal backs the recorders, and a fake Esc watch stands for the hand's Esc.
 
@@ -12,7 +12,7 @@ use kx_module_api::ports::{
 use kx_platform::{Platform, snip_dirs};
 use kx_platform_fake::{
     FakeEscWatch, FakeFileAsk, FakeMediaOpen, FakePlatform, FakeRecorder, FakeScreenFreeze,
-    FakeSnipFolder,
+    FakeSnipFolder, Seen,
 };
 use std::sync::Arc;
 
@@ -73,9 +73,11 @@ impl Snips {
         let (snips, unsaved) = snip_dirs(platform.dirs().data_dir().path());
         let (snips, unsaved) = (FolderPath::new(snips), FolderPath::new(unsaved));
         let folder = FakeSnipFolder::new(Arc::clone(&clock), snips.unwrap(), unsaved.unwrap());
+        let freeze = FakeScreenFreeze::new(vec![(SCREEN, BASE_DPI)], POINTER);
+        freeze.set_windows(vec![(SCREEN, Seen::Shown)]);
         let seal = MicSeal::new();
         Self {
-            freeze: FakeScreenFreeze::new(vec![(SCREEN, BASE_DPI)], POINTER),
+            freeze,
             normal: Kit::new(folder, &seal),
             hidden: Kit::new(FakeSnipFolder::hidden(clock), &seal),
             seal,

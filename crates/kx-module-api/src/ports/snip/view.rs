@@ -119,6 +119,8 @@ listed! {
         NoSound,
         /// The drive holds less than `min_free_mb`.
         DiskLow,
+        /// No window was found to pick, as on a system that names none to us.
+        NoWindow,
     }
 }
 

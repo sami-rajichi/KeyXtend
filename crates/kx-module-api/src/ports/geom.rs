@@ -3,7 +3,7 @@
 
 mod anchor;
 
-pub use anchor::{Strip, anchor};
+pub use anchor::{Strip, anchor, overlaps};
 
 use serde::de::{self, Deserializer, Unexpected, Visitor};
 use serde::{Deserialize, Serialize};

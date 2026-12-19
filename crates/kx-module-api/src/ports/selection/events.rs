@@ -74,6 +74,8 @@ pub struct StripSpot {
     pub last: Rect,
     /// The screen that holds them: the strip stays on its work area, sized for its DPI.
     pub screen: Screen,
+    /// The app hides where its text is: the strip sits by the keyboard, or its bubble, and the boxes are unused.
+    pub board: bool,
 }
 
 /// Shows the screen, and the boxes as redacted.
@@ -83,6 +85,7 @@ impl fmt::Debug for StripSpot {
             .field("first", &Redacted::new(self.first))
             .field("last", &Redacted::new(self.last))
             .field("screen", &self.screen)
+            .field("board", &self.board)
             .finish()
     }
 }

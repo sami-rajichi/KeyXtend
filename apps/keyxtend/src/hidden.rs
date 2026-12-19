@@ -87,7 +87,8 @@ impl Run {
         matches!(self, Self::Hidden { .. })
     }
 
-    /// The user's settings file in `files`, read without changing it, for the single-copy reach; none when hidden.
+    /// The table a load of `files` starts from, read without changing it, for the single-copy reach and Qt's start;
+    /// none when hidden.
     #[must_use]
     pub fn peek(&self, files: &Files) -> Option<toml::Table> {
         if self.is_hidden() { None } else { peek(files) }

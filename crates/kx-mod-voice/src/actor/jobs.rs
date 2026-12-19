@@ -39,6 +39,7 @@ impl Actor {
     pub(super) fn answer(&mut self, back: Back) {
         match back {
             Back::Note { lane, note } => self.noted(lane, note),
+            Back::Watched(run) => self.watched(run),
             Back::Opened { lane, run } => self.opened(lane, run),
             Back::Called { lane, run, answer } => self.called(lane, run, answer),
             Back::Devices(devices) => self.devices(devices),

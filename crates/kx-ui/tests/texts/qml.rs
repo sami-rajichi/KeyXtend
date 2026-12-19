@@ -15,7 +15,7 @@ use kx_platform_fake::{
 use kx_test_support::golden::assert_golden;
 use kx_test_support::host::FakeHost;
 use kx_test_support::tempdir::TempDir;
-use kx_theme::assets::{ICON_EXT, SYSTEM_FONTS, bundle, icon_url};
+use kx_theme::assets::{FontFiles, ICON_EXT, bundle, icon_url};
 use kx_ui::i18n::keys::VOICE_PREPARING;
 use kx_ui::{Hub, I18n, MANIFEST, UiPorts, UiSettings};
 use serde_json::{Map, Value};
@@ -198,10 +198,13 @@ pub fn spaces() -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// The bundled assets as `Ui.assets()` names them, the fonts relative to where they are laid out, that place, the font
-/// families Windows ships, which the tests' font rule may skip, and `ARABIC_BLOCKS` as first and last code points.
+/// The bundled assets as `Ui.assets()` names them, the fonts relative to where they are laid out, that place, every
+/// system's own font families, which the tests' font rule may skip as any system's row may draw, and `ARABIC_BLOCKS` as
+/// first and last code points.
 fn assets() -> String {
     let b = bundle(&crate_path(ASSETS)).expect("the bundle is found");
+    let table = FontFiles::shipped().expect("the font table loads");
+    let system: Vec<&String> = HostOs::ALL.iter().flat_map(|h| table.system(*h)).collect();
     let fonts: Vec<&str> = b.fonts.iter().map(|f| f.name.as_str()).collect();
     let assets = serde_json::json!({ "icons": icon_url(), "ext": ICON_EXT, "fonts": fonts });
     // The Qt Quick tests sit one folder below this crate.
@@ -212,7 +215,7 @@ fn assets() -> String {
         "{HEAD}{}{}{}{}{}",
         var("root", &root, false),
         var("assets", &assets, true),
-        var("system", &serde_json::json!(SYSTEM_FONTS), false),
+        var("system", &serde_json::json!(system), false),
         var("pictures", &Value::String(PICTURES_QML.into()), false),
         var("arabic", &serde_json::json!(arabic), false)
     )
@@ -241,6 +244,7 @@ fn the_qml_fixtures_match_the_hub_texts_and_face() {
     let order = var("texts", &crate::filled::order(), true);
     written.push(fixture("order.js".into(), &format!("{HEAD}{order}")));
     // Each view below is checked by its own test, so blessing one touches no other fixture.
+    written.push(crate::hostrow::FILE.into());
     written.push(crate::clipview::FILE.into());
     written.push(crate::fillview::FILE.into());
     written.push(crate::selview::FILE.into());

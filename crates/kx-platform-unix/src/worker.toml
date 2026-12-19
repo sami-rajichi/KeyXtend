@@ -1,0 +1,34 @@
+# How the worker program starts on Linux and macOS (ADR-0004, ADR-0044).
+
+# The program, beside ours.
+program = "keyxtend-worker"
+# Where a closed stream goes.
+null = "/dev/null"
+
+# The only variables of ours it inherits: the user's folders and language, the temporary folder, and how the sound
+# server and the desktop's dialogs are reached.
+keep = [
+    "HOME",
+    "USER",
+    "LOGNAME",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "TMPDIR",
+    "XDG_RUNTIME_DIR",
+    "XDG_CACHE_HOME",
+    "PULSE_SERVER",
+    "DBUS_SESSION_BUS_ADDRESS",
+]
+# The search path, which the worker gets as the system's folders alone, never ours.
+path = { name = "PATH", value = "/usr/bin:/bin" }
+# Starts no kept name may have: the loaders' own, the memory allocator's, the engine's and the Vulkan loader's.
+banned = ["LD_", "DYLD_", "GLIBC_", "MALLOC_", "GGML_", "TRANSCRIBE_", "VK_"]
+
+# Where Linux tells a process's rights and its most memory: a line each in this file of its `/proc` folder, the second
+# in KiB.
+[proc]
+root = "/proc"
+status = "status"
+reduced = "NoNewPrivs:"
+peak = "VmHWM:"

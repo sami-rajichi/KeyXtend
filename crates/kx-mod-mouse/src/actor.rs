@@ -242,16 +242,23 @@ impl Actor {
         }
     }
 
-    /// The hook did not start, so the modes stay off. A mode the user `expected` on tells them, and they can press
-    /// its key again; a quiet start (latches, scrolling or presses) warns once per streak of failures.
+    /// The hook did not start, so the modes stay off: a mode the user `expected` on tells them, and only it asks for a
+    /// system setup the hook needs. A quiet start (latches, scrolling or presses) warns once per streak of failures.
     fn refused(&mut self, error: HookError, expected: bool) {
         if expected || !self.failing {
             tracing::warn!(%error, "mouse hook did not start");
         }
         self.failing = true;
-        if expected {
-            self.publish(&Notice::about(keys::MOUSE_HOOK_FAILED, ID));
+        if !expected {
+            return;
         }
+        let key = if error == HookError::Setup {
+            self.hook.setup();
+            keys::MOUSE_HOOK_SETUP
+        } else {
+            keys::MOUSE_HOOK_FAILED
+        };
+        self.publish(&Notice::about(key, ID));
     }
 
     /// The host gave up run `run`'s engine after a panic: if that is the live run, it goes, both modes turn off for this

@@ -16,6 +16,7 @@ Item {
     Component { id: snipC; FakeSnip {} }
     Component { id: winC; FakeWin {} }
     Component { id: appC; SnipApp {} }
+    Component { id: spyC; SignalSpy {} }
 
     TestCase {
         name: "snipstack"
@@ -95,6 +96,19 @@ Item {
                 verify(!s.ed.full && s.z.above(s.ed.editor, s.ed), "restored, still over its shadow");
                 compare(moved, 0, "neither window changes its flags or shows again");
                 verify(s.ed.editor.visible && s.ed.visible && s.ed.drawn, "both still show, the shadow drawn");
+            }
+        }
+
+        // KDE on X11 or Wayland takes in a new window of ours only once it drew, after it was laid, so a new stage asks
+        // the keyboard's guard to lift ours once more; elsewhere the system keeps the order it was given.
+        function test_on_x11_a_new_stage_asks_the_guard_once() {
+            for (const x11 of [true, false]) {
+                const s = make();
+                s.app.free = x11 ? Qt.BypassWindowManagerHint : 0;
+                const spy = createTemporaryObject(spyC, root, { target: s.app, signalName: "landed" });
+                go(s, "edit", 1);
+                go(s, "edit", 2);
+                compare(spy.count, x11 ? 1 : 0, x11 ? "once a stage, on X11" : "never elsewhere");
             }
         }
     }

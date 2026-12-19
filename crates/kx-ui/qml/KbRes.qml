@@ -13,6 +13,8 @@ QtObject {
             ext: assets.ext,
             tr: key => ui.text(key),
             tray: key => ui.trayText(key),
+            // A pager's number, such as `1 of 3`, from the page shown (from 1) and how many.
+            pageOf: (at, count) => ui.pageText(at, count),
             bar: id => ui.nameOf("bar", id),
             // A control's UI Automation id is its text key, such as `bar.close`, the same in every language.
             uid: (group, id) => group + "." + id,

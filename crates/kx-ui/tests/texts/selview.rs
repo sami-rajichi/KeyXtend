@@ -61,6 +61,7 @@ fn views(tag: &str) -> Value {
         first: LINE,
         last: LINE,
         screen,
+        board: false,
     };
     let shown = (1..).zip(KINDS).map(|(round, (name, acted, legend, to))| {
         let chips = SelChip::ALL.to_vec();

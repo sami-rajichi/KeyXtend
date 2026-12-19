@@ -3,6 +3,8 @@
 // takes a click or the focus (ADR-0013) and keeps one size, as a resize stalls Qt's frames, so a read only moves it.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
+import "units.js" as Units
 
 Window {
     id: over
@@ -50,7 +52,7 @@ Window {
     // with its shadow's room.
     readonly property rect frame: place(ring.busy ? ringBox() : null, at ? badgeBox() : null)
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Floats.free
     transientParent: null
     title: res.tr("window.pointer")
     color: "transparent"
@@ -112,7 +114,7 @@ Window {
     function area(r) {
         const c = spots.logical(r.x, r.y);
         const sc = spots.screenOf(r.x, r.y, true);
-        const d = sc ? sc.devicePixelRatio : 1;
+        const d = sc ? Units.scale(sc.devicePixelRatio) : 1;
         return Qt.rect(c.x, c.y, r.w / d, r.h / d);
     }
     // Whether Qt point `p` is over one of our shown windows, each cut to its `boxes` where it has them, as the keyboard.

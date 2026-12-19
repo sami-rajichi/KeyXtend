@@ -65,12 +65,14 @@ impl Typing {
     }
 
     /// The picked word of `erase` Backspaces, then `text`, when it may go: refused while a shortcut latch is on or a
-    /// dead key waits, for a hidden mark (`is_hidden`), past `text_cap`, or when it asks for nothing. Only this
-    /// start's state counts, so a latch clicked during the word neither stops it nor is spent by it; a key sent then,
-    /// a dead key too, stops it.
+    /// dead key waits, for a hidden mark (`is_hidden`) or a character no key types, past `text_cap`, or when it asks
+    /// for nothing. Only this start's state counts, so a latch clicked during the word neither stops it nor is spent by
+    /// it; a key sent then, a dead key too, stops it.
     #[must_use]
     pub fn word(&self, io: &Io<'_>, erase: u16, text: &Redacted<String>) -> Option<Word> {
-        self.takes(io, erase, text.expose()).then(|| Word {
+        let by = || text_route(&self.apps, || io.injector.target_app());
+        let can = self.takes(io, erase, text.expose()) && io.injector.types(text, by());
+        can.then(|| Word {
             erase,
             text: Some(text.clone()),
             then: self.latches.clone(),

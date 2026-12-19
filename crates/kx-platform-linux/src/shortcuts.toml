@@ -1,0 +1,102 @@
+# Each shortcut id with its steps, sent in order: a step names keys from `keynames.toml`, the last tapped and the others
+# held. `on` names its desktops (all when absent). `any` lists chords that ask the same: the first the layout types is sent.
+# `foreign` goes instead of the steps on its desktops while the layout in use has not their last letter, as Arabic: an
+# app of GTK 4 finds no letter of another layout while Shift is held, on a real keyboard either.
+# `call` uses no keys: `files` asks the file manager over D-Bus, `monitor` starts the system monitor.
+#
+# The clipboard-history chord by the same names, the key last: KDE's Klipper opens on Meta+V. GNOME has none, and its
+# Super+V shows the notifications, so the keyboard leaves that chord alone there.
+history = { keys = ["win", "v"], on = ["kde"] }
+# What Copy and Paste send while a terminal is in front: there Ctrl+C stops a program, and Ctrl+V pastes nothing.
+terminal = { copy = "copy-term", paste = "paste-term" }
+# How long joining the session bus, and each call on it, may take.
+bus_timeout_ms = 500
+shortcuts = [
+    { id = "copy", steps = [["ctrl", "c"]] },
+    { id = "paste", steps = [["ctrl", "v"]] },
+    { id = "cut", steps = [["ctrl", "x"]] },
+    # GNOME's terminals' and Konsole's own copy and paste; VTE, inside GNOME's, takes Insert too.
+    { id = "copy-term", steps = [["ctrl", "shift", "c"]], foreign = { keys = ["ctrl", "insert"], on = ["gnome"] } },
+    { id = "paste-term", steps = [["ctrl", "shift", "v"]], foreign = { keys = ["ctrl", "shift", "insert"], on = ["gnome"] } },
+    { id = "select-all", steps = [["ctrl", "a"]] },
+    { id = "undo", steps = [["ctrl", "z"]] },
+    # GNOME's and KDE's standard redo; not every app takes Ctrl+Y.
+    { id = "redo", steps = [["ctrl", "shift", "z"]], foreign = { keys = ["ctrl", "y"], on = ["gnome"] } },
+    { id = "copy-all", steps = [["ctrl", "a"], ["ctrl", "c"]] },
+    { id = "cut-all", steps = [["ctrl", "a"], ["ctrl", "x"]] },
+    { id = "delete-all", steps = [["ctrl", "a"], ["del"]] },
+    { id = "find", steps = [["ctrl", "f"]] },
+    { id = "save", steps = [["ctrl", "s"]] },
+    { id = "print", steps = [["ctrl", "p"]] },
+    # IBus's emoji picker on GNOME takes either chord, by its character in the layout in use. French types no bare ".",
+    # and Arabic neither, which X11 then lends a keycode (`any`).
+    { id = "emoji", any = [["win", "period"], ["win", "semicolon"]], on = ["gnome"] },
+    # KDE reads a chord in the first layout on X11 but in the one in use on Wayland, so its Emoji Selector is called.
+    { id = "emoji", call = "emoji", on = ["kde"] },
+    { id = "emoji", any = [["win", "period"]], on = ["other"] },
+    # Both switch straight to the last app once Alt goes up.
+    { id = "switch-app", steps = [["alt", "tab"]] },
+    # KWin's Peek at Desktop; GNOME binds no key to it.
+    { id = "show-desktop", steps = [["win", "d"]], on = ["kde"] },
+    { id = "file-explorer", call = "files" },
+    # GNOME's and KDE's screen lock.
+    { id = "lock-pc", steps = [["win", "l"]], on = ["gnome", "kde"] },
+    # Plasma 6's System Monitor; GNOME binds no key to one, so its program is started.
+    { id = "task-manager", steps = [["win", "esc"]], on = ["kde"] },
+    { id = "task-manager", call = "monitor", on = ["gnome"] },
+    { id = "close-window", steps = [["alt", "f4"]] },
+    { id = "new-tab", steps = [["ctrl", "t"]] },
+    { id = "close-tab", steps = [["ctrl", "w"]] },
+    { id = "reopen-tab", steps = [["ctrl", "shift", "t"]] },
+    { id = "refresh", steps = [["f5"]] },
+    # The number pad's keys: one place in every layout.
+    { id = "zoom-in", steps = [["ctrl", "numplus"]] },
+    { id = "zoom-out", steps = [["ctrl", "numminus"]] },
+    { id = "f1", steps = [["f1"]] },
+    { id = "f2", steps = [["f2"]] },
+    { id = "f3", steps = [["f3"]] },
+    { id = "f4", steps = [["f4"]] },
+    { id = "f5", steps = [["f5"]] },
+    { id = "f6", steps = [["f6"]] },
+    { id = "f7", steps = [["f7"]] },
+    { id = "f8", steps = [["f8"]] },
+    { id = "f9", steps = [["f9"]] },
+    { id = "f10", steps = [["f10"]] },
+    { id = "f11", steps = [["f11"]] },
+    { id = "f12", steps = [["f12"]] },
+]
+
+# The file manager's D-Bus interface (freedesktop.org's FileManager1, which Nautilus, Dolphin and others own): it shows
+# the home folder by its `file` URI.
+[files]
+home = "HOME"
+[files.ask]
+bus = "org.freedesktop.FileManager1"
+path = "/org/freedesktop/FileManager1"
+interface = "org.freedesktop.FileManager1"
+method = "ShowFolders"
+
+# GNOME's system monitors, the first installed one started: System Monitor, and Resources, which newer releases have. The
+# user's systemd starts it, as GNOME has it start apps, so we start no process; the unit takes a number at `{}` and is
+# forgotten once the program ends.
+[monitor]
+programs = ["/usr/bin/gnome-system-monitor", "/usr/bin/resources"]
+unit = "app-keyxtend-monitor@{}.service"
+mode = "fail"
+exec = "ExecStart"
+collect = "CollectMode"
+collected = "inactive-or-failed"
+[monitor.ask]
+bus = "org.freedesktop.systemd1"
+path = "/org/freedesktop/systemd1"
+interface = "org.freedesktop.systemd1.Manager"
+method = "StartTransientUnit"
+
+# KDE's global shortcuts service runs the Emoji Selector's action by its name, as Meta+. does.
+[emoji]
+shortcut = "_launch"
+[emoji.ask]
+bus = "org.kde.kglobalaccel"
+path = "/component/org_kde_plasma_emojier_desktop"
+interface = "org.kde.kglobalaccel.Component"
+method = "invokeShortcut"

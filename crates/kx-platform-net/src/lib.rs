@@ -1,6 +1,6 @@
 //! Worker-only HTTPS requests (ADR-0004, ADR-0043 decision 8, ADR-0047 decision 6): the OS-neutral `Http` port with
-//! its redirect, range, header and fault rules, and `WinHttp`, its `WinHTTP` adapter. The uiAccess app never depends on
-//! this crate.
+//! its redirect, range, header and fault rules, and its adapters: `WinHttp` on Windows, `TlsHttp` on Linux and macOS
+//! (ADR-0102). The uiAccess app never depends on this crate.
 
 // Backstop to the workspace lint: each unsafe block in the adapter still needs its own scoped allow.
 #![deny(unsafe_code)]
@@ -12,13 +12,19 @@ pub mod fake;
 mod follow;
 mod range;
 mod target;
+#[cfg(unix)]
+mod tls;
 #[cfg(windows)]
 mod win;
+#[cfg(any(unix, test))]
+mod wire;
 
 pub use call::{Call, Field, SEND_CHUNK, Verb};
 pub use error::NetError;
 pub use range::Span;
 pub use target::Target;
+#[cfg(unix)]
+pub use tls::TlsHttp;
 #[cfg(windows)]
 pub use win::WinHttp;
 

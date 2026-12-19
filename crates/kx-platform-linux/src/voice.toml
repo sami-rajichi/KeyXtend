@@ -1,0 +1,28 @@
+# Voice typing's hosts on Linux (P15, ADR-0101): where the kernel tells the processor's real cores and the memory, and
+# where models may be kept.
+
+[cores]
+# Each processor's folder below `dir` starts with `prefix` and a number; its `topology` names the package and core it
+# sits on, so two threads of one core count once.
+dir = "/sys/devices/system/cpu"
+prefix = "cpu"
+package = "topology/physical_package_id"
+core = "topology/core_id"
+
+[memory]
+# proc_meminfo(5): `name: value kB` lines, `sep` after the name; all of it, and what a new program may take without
+# swapping.
+file = "/proc/meminfo"
+sep = ":"
+total = "MemTotal"
+free = "MemAvailable"
+# The unit the values are in, and the kibibytes in a mebibyte.
+unit = "kB"
+per_mb = 1024
+
+[models]
+# The drives are the backup box's places (`places.toml`): the home folder and the local disks mounted by hand.
+# A file or folder whose name starts with this is hidden, which a scan skips.
+hidden = "."
+# The rights of a models folder this host makes: its owner's alone.
+mode = 0o700

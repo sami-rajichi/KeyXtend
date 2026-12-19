@@ -21,12 +21,12 @@ struct Log {
 }
 
 /// The log, the live watch's callback, kept apart so a note tells with the log unlocked, and the signal each watch
-/// gives. Whoever takes both locks takes `tell` first.
+/// gives as it starts and stops. Whoever takes both locks takes `tell` first.
 #[derive(Default)]
 struct Shared {
     log: Mutex<Log>,
     tell: Mutex<Option<Tell>>,
-    watched: Condvar,
+    changed: Condvar,
 }
 
 /// A session watch shared by its clones: a second watch takes the notes from the first, and a `tell` runs under the
@@ -71,11 +71,22 @@ impl FakeSessionWatch {
     /// Waits up to `within` until a watch is held, so a test never sleeps; true when one is.
     #[must_use]
     pub fn wait_watching(&self, within: Duration) -> bool {
+        self.wait_until(within, true)
+    }
+
+    /// Waits up to `within` until no watch is held; true when none is.
+    #[must_use]
+    pub fn wait_let_go(&self, within: Duration) -> bool {
+        self.wait_until(within, false)
+    }
+
+    /// Waits up to `within` until a watch is held, or none is as `held` says; true when it came to that.
+    fn wait_until(&self, within: Duration, held: bool) -> bool {
         let log = lock(&self.shared.log);
-        let held = |l: &mut Log| l.watches <= l.stops;
-        let waited = self.shared.watched.wait_timeout_while(log, within, held);
+        let other = |l: &mut Log| (l.watches > l.stops) != held;
+        let waited = self.shared.changed.wait_timeout_while(log, within, other);
         let (log, _) = waited.unwrap_or_else(PoisonError::into_inner);
-        log.watches > log.stops
+        (log.watches > log.stops) == held
     }
 }
 
@@ -101,7 +112,7 @@ impl SessionWatch for FakeSessionWatch {
         let id = log.watches;
         log.live = id;
         *slot = Some(tell);
-        self.shared.watched.notify_all();
+        self.shared.changed.notify_all();
         let shared = Arc::clone(&self.shared);
         Ok(Box::new(FakeSessionRun { shared, id }))
     }
@@ -121,6 +132,7 @@ impl Drop for FakeSessionRun {
         let mut slot = lock(&self.shared.tell);
         let mut log = lock(&self.shared.log);
         log.stops += 1;
+        self.shared.changed.notify_all();
         let live = log.live == self.id;
         if live {
             log.live = 0;

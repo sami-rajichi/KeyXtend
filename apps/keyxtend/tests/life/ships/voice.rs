@@ -10,7 +10,7 @@ use super::folder::OPENERS;
 use super::sel::linkers;
 use super::{asking, defaults, features, holders, reached};
 use crate::rig::{APP, Rig};
-use keyxtend::boot::{Services, modules};
+use keyxtend::boot::Services;
 use keyxtend::hidden::Run;
 use kx_module_api::ports::{
     CloudSpeech, CloudSpeechKey, ModelFiles, ModelFilesKey, SealedShelf, SessionWatch,
@@ -28,7 +28,7 @@ const GATES: [ModuleId; 2] = [kx_mod_keyboard::ID, kx_ui::ID];
 
 /// Every shipped module's id.
 fn shipped() -> BTreeSet<ModuleId> {
-    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
+    let shipped = Rig::shipped();
     shipped.iter().map(|m| m.manifest().id).collect()
 }
 

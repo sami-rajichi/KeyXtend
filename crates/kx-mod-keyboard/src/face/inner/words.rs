@@ -15,6 +15,8 @@ pub(in crate::face) enum WordTo {
     App(Word),
     /// Into this panel's search line, as its keys.
     Line(Panel),
+    /// Nowhere, as the layout in front has no key for one of its characters.
+    Lacks,
     /// Nowhere: its target no longer matches the aim, or typing refused it.
     Nowhere,
 }
@@ -30,14 +32,14 @@ impl Inner {
     /// for the app only while no line is aimed at.
     pub(in crate::face) fn word_to(&mut self, word: &TypeWord, clicks: u64) -> WordTo {
         self.settle_aim(clicks);
-        let to = if word.line {
-            self.line_word(word.erase, &word.text).map(WordTo::Line)
+        if word.line {
+            let panel = self.line_word(word.erase, &word.text);
+            panel.map_or(WordTo::Nowhere, WordTo::Line)
         } else if matches!(self.aimed_line(), PanelLine::None) {
-            self.start_word(word.erase, &word.text).map(WordTo::App)
+            self.start_word(word.erase, &word.text)
         } else {
-            None
-        };
-        to.unwrap_or(WordTo::Nowhere)
+            WordTo::Nowhere
+        }
     }
 
     /// The panel that takes a word of `erase` Backspaces, then `text`, for its search line, by the rules of a word for
@@ -57,15 +59,18 @@ impl Inner {
         Some(panel)
     }
 
-    /// A picked word of `erase` Backspaces, then `text`, while the module runs, no fill waits and typing takes it.
-    fn start_word(&self, erase: u16, text: &Redacted<String>) -> Option<Word> {
-        if !self.running || self.filling() {
-            return None;
-        }
+    /// Where a picked word of `erase` Backspaces, then `text`, for the app goes: only while the module runs, no fill
+    /// waits and typing takes it.
+    fn start_word(&self, erase: u16, text: &Redacted<String>) -> WordTo {
         let table = self.ports.layouts.current();
         let cells = self.layer.cells();
-        self.typing
-            .word(&self.ports.io(&table, &cells), erase, text)
+        let io = self.ports.io(&table, &cells);
+        let free = self.running && !self.filling();
+        if !free || !self.typing.takes(&io, erase, text.expose()) {
+            return WordTo::Nowhere;
+        }
+        let word = self.typing.word(&io, erase, text);
+        word.map_or(WordTo::Lacks, WordTo::App)
     }
 
     /// Sends `word`'s next part while the module runs and nothing `stop`s it, else ends it; the next relabel redraws the

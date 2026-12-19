@@ -1,6 +1,7 @@
 // A click-through window that draws another window's outer shadow; the window it owns stays just above it.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: glow
@@ -22,6 +23,10 @@ Window {
     property Window shadowed: null
     // The shadowed window has drawn a frame since it last showed.
     property bool drawn: false
+    // The flag of an unmanaged window on X11, 0 elsewhere, and whether this window has come on screen there: GNOME may
+    // draw such windows in the order they came, so the shadowed one comes just after (ADR-0092).
+    property int free: Floats.free
+    property bool up: false
     // The shadowed box inside this window, for the tests.
     readonly property alias shade: shade
     // Flags for a window it owns: the shadow's own, its no-focus flag kept, with only click-through dropped. They
@@ -33,7 +38,7 @@ Window {
     readonly property int left: Math.floor(box.x - m)
     readonly property int top: Math.floor(box.y - m)
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | free
     // Every shadow's one title, by which a capture's shields keep it out with the window it shadows.
     title: res ? res.tr("window.shadow") : ""
     color: "transparent"
@@ -54,11 +59,20 @@ Window {
             value: false
         }
     }
-    // The shadowed window shows in the turn its owner does, so Qt never puts its show off to a later turn.
+    function rise() {
+        up = visible;
+    }
+    onVisibleChanged: {
+        if (!visible)
+            up = false;
+        else if (free)
+            Qt.callLater(rise);
+    }
+    // The shadowed window shows in the turn its owner does, so Qt never puts its show off to a later turn, but on X11.
     Binding {
         target: glow.shadowed
         property: "visible"
-        value: glow.visible
+        value: glow.visible && (glow.up || !glow.free)
         when: glow.shadowed !== null
     }
     // Each show waits for a new frame; a stale frame of a hidden window never counts.

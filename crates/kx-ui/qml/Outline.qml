@@ -4,6 +4,7 @@
 // buffers (ADR-0029).
 pragma ComponentBehavior: Bound
 import QtQuick
+import "units.js" as Units
 
 QtObject {
     id: outline
@@ -89,12 +90,12 @@ QtObject {
         if (parts.length === 0)
             return null;
         const p = parts.reduce((a, b) => b.w * b.h > a.w * a.h ? b : a);
-        const [sc, d] = [p.sc, p.sc.devicePixelRatio];
+        const [sc, d] = [p.sc, Units.scale(p.sc.devicePixelRatio)];
         return Qt.rect(sc.virtualX + (p.x - sc.virtualX) / d, sc.virtualY + (p.y - sc.virtualY) / d, p.w / d, p.h / d);
     }
     // The part of physical box `r` on screen `sc`, in physical pixels; Qt keeps a screen's corner unscaled.
     function part(r, sc) {
-        const d = sc.devicePixelRatio;
+        const d = Units.scale(sc.devicePixelRatio);
         const [x, y] = [Math.max(r.x, sc.virtualX), Math.max(r.y, sc.virtualY)];
         const right = Math.min(r.x + r.w, sc.virtualX + sc.width * d);
         const bottom = Math.min(r.y + r.h, sc.virtualY + sc.height * d);

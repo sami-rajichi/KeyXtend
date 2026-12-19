@@ -1,13 +1,13 @@
 //! G8's pass rules: each spec §10 budget against what the run measured, the log's start-up span, the idle share of
-//! one core and the highlight's frame budget.
-#![cfg(windows)]
+//! one core and the highlight's frame budget. G8 on Linux takes them too.
+#![cfg(any(windows, target_os = "linux"))]
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use kx_module_api::{MS_PER_S, US_PER_S};
+use kx_module_api::{MS_PER_S, US_PER_MS, US_PER_S};
+#[cfg(windows)]
+use kx_test_support::pct::{P50, percentile};
 use serde::Serialize;
-
-use crate::stats::{P50, US_PER_MS, percentile};
 
 /// Seconds in one day.
 const SECS_PER_DAY: i64 = 86_400;
@@ -108,6 +108,14 @@ pub fn span_us(log: &str, start: &str, end: &str) -> Option<(i64, i64)> {
     Some((first, last))
 }
 
+/// As `span_us`, over only the lines stamped at or after `since_us`, so an earlier run's lines never count.
+#[cfg(any(target_os = "linux", test))]
+pub fn span_since_us(log: &str, since_us: i64, start: &str, end: &str) -> Option<(i64, i64)> {
+    let late = |l: &&str| stamp_us(l).is_some_and(|at| at >= since_us);
+    let lines: Vec<&str> = log.lines().filter(late).collect();
+    span_us(&lines.join("\n"), start, end)
+}
+
 /// `d` in ms.
 pub fn ms(d: Duration) -> f64 {
     d.as_secs_f64() * f64::from(MS_PER_S)
@@ -116,7 +124,7 @@ pub fn ms(d: Duration) -> f64 {
 /// Milliseconds between two microsecond stamps.
 #[allow(clippy::cast_precision_loss, reason = "Spans are far below 2^53 µs.")]
 pub fn ms_between(from_us: i64, to_us: i64) -> f64 {
-    (to_us - from_us) as f64 / US_PER_MS
+    (to_us - from_us) as f64 / f64::from(US_PER_MS)
 }
 
 /// CPU used, in percent of one core: `cpu_ms` of work over `wall_ms` of time; none when no time passed.
@@ -126,6 +134,7 @@ pub fn core_pct(cpu_ms: f64, wall_ms: f64) -> Option<f64> {
 
 /// The longest a press may take to light its key: `frames` frames at `hz`, plus the median screen copy, which every
 /// look at the key costs; none without a refresh rate or a copy.
+#[cfg(windows)]
 pub fn lit_within_ms(hz: f64, frames: f64, copy_ms: &[f64]) -> Option<f64> {
     let mut copies = copy_ms.to_vec();
     copies.sort_by(f64::total_cmp);

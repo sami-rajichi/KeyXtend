@@ -17,6 +17,7 @@ mod files;
 mod fill;
 mod filled;
 mod fillview;
+mod hostrow;
 mod hosts;
 mod lanes;
 mod lights;

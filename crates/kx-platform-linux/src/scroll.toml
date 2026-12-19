@@ -1,0 +1,24 @@
+# Scrolling another app's window on Linux (P15, ADR-0083): no X11 or Wayland call scrolls a window from afar, so the
+# pointer goes to the target, turns the wheel there and comes back, all in one write.
+
+[wheel]
+# The lines one notch of the wheel turns, as GTK, Qt and the browsers count them.
+lines = 3.0
+# The most notches one turn sends, so a late tick never jumps far.
+most = 10
+# How near the place the pointer came back to, in X11's pixels, an entry on the keyboard is still our own trip's.
+back_px = 2
+
+# X11's wheel buttons, in the order the X Input extension's documentation gives them.
+[buttons]
+up = 4
+down = 5
+left = 6
+right = 7
+
+# How far one notch turns the EIS wheel, in its 120ths of a notch; down and right are above zero, as in Wayland.
+[eis]
+step = 120
+# The hair the wheel moves before its notches over an X11 app, in pixels: such an app takes the first turn after the
+# pointer came as where its wheel starts (X Input 2), so a lone notch would be lost. Mutter sends nothing under 0.04.
+nudge = 0.1

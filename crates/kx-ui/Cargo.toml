@@ -54,11 +54,9 @@ kx-test-support = { path = "../kx-test-support" }
 kx-mod-voice = { path = "../kx-mod-voice" }
 # The endings fixture reads the predict module's own limit on email endings.
 kx-mod-predict = { path = "../kx-mod-predict" }
-proptest.workspace = true
-
-# The Qt Quick tests' QML plugin, which the texts test lays out beside the icons (Windows, where they run).
-[target.'cfg(windows)'.dev-dependencies]
+# The Qt Quick tests' QML plugin, which the texts test lays out beside the icons.
 kx-test-icons = { path = "../../tools/kx-test-icons" }
+proptest.workspace = true
 
 # Loads the root QML file; Qt wants its app object on the main thread, so it runs without the harness.
 [[test]]

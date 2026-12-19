@@ -169,11 +169,11 @@ fn the_editor_has_eleven_tools_and_six_inks_in_the_mock_ups_order() {
 
 #[test]
 fn a_key_dims_only_for_a_reason_the_spec_names() {
-    use Dim::{Bare, DiskLow, Hidden, MicRefused, NoMic, NoSound, NoVideo};
-    assert_eq!(
-        Dim::ALL,
-        [Hidden, Bare, NoVideo, NoMic, MicRefused, NoSound, DiskLow]
-    );
+    use Dim::{Bare, DiskLow, Hidden, MicRefused, NoMic, NoSound, NoVideo, NoWindow};
+    let reasons = [
+        Hidden, Bare, NoVideo, NoMic, MicRefused, NoSound, DiskLow, NoWindow,
+    ];
+    assert_eq!(Dim::ALL, reasons);
     let notes = SnipNote::ALL.len();
     assert_eq!(
         notes, 16,

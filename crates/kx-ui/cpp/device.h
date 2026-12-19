@@ -14,6 +14,11 @@
 #include <QtQuick/QQuickGraphicsDevice>
 #include <QtQuick/QQuickWindow>
 #include <rhi/qrhi.h>
+#if defined(Q_OS_LINUX)
+#include <QtGui/QOffscreenSurface>
+#include <QtGui/QSurfaceFormat>
+#include <rhi/qrhi_platform.h>
+#endif
 
 #include "kx-ui-build.h"
 #include "watch.h"
@@ -29,7 +34,11 @@ namespace kxui {
 class Device : public QObject
 {
 public:
-    explicit Device(QRhi *rhi) : shared(rhi) { QCoreApplication::instance()->installEventFilter(this); }
+    // Takes `rhi`, and `surface`, the one OpenGL draws on between windows, which must outlive it.
+    explicit Device(QRhi *rhi, QSurface *surface = nullptr) : fallback(surface), shared(rhi)
+    {
+        QCoreApplication::instance()->installEventFilter(this);
+    }
 
     // The app drops every window first, so no window draws on the QRhi this deletes.
     ~Device() override
@@ -121,6 +130,8 @@ private:
         return shared->isDeviceLost();
     }
 
+    // Declared first, so it is deleted after the QRhi that draws on it.
+    std::unique_ptr<QSurface> fallback;
     std::unique_ptr<QRhi> shared;
     std::atomic<bool> offThread{false};
     std::atomic<bool> found{false};
@@ -130,7 +141,7 @@ private:
 };
 
 // A device on the adapter Qt's variables pin; null before Qt's app object exists, off its thread, or when Direct3D 11
-// makes none. Other systems share none yet.
+// makes none. Linux shares one OpenGL context, see-through as our windows are; macOS shares none yet.
 inline std::unique_ptr<Device> device_new()
 {
 #if defined(Q_OS_WIN)
@@ -139,6 +150,18 @@ inline std::unique_ptr<Device> device_new()
     QRhiD3D11InitParams params;
     QRhi *rhi = QRhi::create(QRhi::D3D11, &params);
     return rhi ? std::make_unique<Device>(rhi) : nullptr;
+#elif defined(Q_OS_LINUX)
+    if (!on_app_thread())
+        return nullptr;
+    // The alpha bits Qt Quick asks for a see-through window.
+    constexpr int alpha_bits = 8;
+    QRhiGles2InitParams params;
+    params.format = QSurfaceFormat::defaultFormat();
+    params.format.setAlphaBufferSize(alpha_bits);
+    std::unique_ptr<QSurface> surface(QRhiGles2InitParams::newFallbackSurface(params.format));
+    params.fallbackSurface = surface.get();
+    QRhi *rhi = QRhi::create(QRhi::OpenGLES2, &params);
+    return rhi ? std::make_unique<Device>(rhi, surface.release()) : nullptr;
 #else
     return nullptr;
 #endif

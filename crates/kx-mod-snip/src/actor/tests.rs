@@ -81,6 +81,7 @@ fn the_stop_ends_a_snip_and_nothing_is_handled_after_it() {
     rig.send(Msg::Quit);
     assert_eq!(rig.stage(), SnipStage::Idle);
     assert_eq!(rig.told_line(), None);
+    assert_eq!(rig.heard().last(), Some(&Heard::Lit(SnipLit::Gone)));
     let told = rig.heard().len();
     rig.key();
     assert_eq!(rig.heard().len(), told, "a stopped actor tells nothing");

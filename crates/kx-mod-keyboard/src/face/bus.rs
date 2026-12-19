@@ -171,9 +171,8 @@ impl Face {
     }
 
     /// Forgets the mouse, scroll, power, clipboard, vault, voice and snip modules' states, as each may have changed
-    /// unheard while the keyboard was down: their keys and the pad dim, every panel and Snip's windows count as shut,
-    /// the history chord as unwanted and the Dictation and Snip keys as unlit until told again; the next live peek also
-    /// tells a pointer that left.
+    /// unheard while the keyboard was down: their keys and the pad dim, every panel and Snip's windows count as shut and
+    /// the history chord as unwanted until told again; the next live peek also tells a pointer that left.
     fn forget(&self) {
         {
             let mut inner = self.lock();
@@ -185,7 +184,7 @@ impl Face {
             inner.panel_shut(Panel::Voice);
             inner.heard_fill(FillLive::OFF);
             inner.heard_history(false);
-            inner.heard_voice(VoiceLit::Off);
+            inner.heard_voice(VoiceLit::Gone);
         }
         self.pour();
         self.peek_again();

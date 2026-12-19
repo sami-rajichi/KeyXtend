@@ -21,6 +21,10 @@ const WINDOW_ROOT: &str = "Window {";
 const FLAGS: &str = "flags:";
 /// The flag the guard needs there (kx-platform-windows `window`).
 const ON_TOP: &str = "Qt.WindowStaysOnTopHint";
+/// What Snip's windows add to their flags, and where it says they stay on top until the system's dialog shows.
+const SNIPS: &str = "snips.over";
+const SNIP_APP: &str = "SnipApp.qml";
+const OVER: &str = "readonly property int over: (low ? 0 : Qt.WindowStaysOnTopHint)";
 /// A window file the check must find, so a broken root reader cannot pass it.
 const KEYBOARD: &str = "KbWindow.qml";
 /// The one window of ours that takes the focus: a normal window, never on top, owned by none.
@@ -62,11 +66,14 @@ fn each_window_title_names_one_kind_of_window_in_every_language() {
 #[test]
 fn every_window_file_but_settings_starts_on_top() {
     let mut found = Vec::new();
-    for (name, text) in qml_files() {
+    let files = qml_files();
+    let snips = files.iter().find(|(n, _)| n == SNIP_APP);
+    assert!(snips.is_some_and(|(_, t)| t.contains(OVER)), "{SNIP_APP}");
+    for (name, text) in files {
         if root(&text) != Some(WINDOW_ROOT) || name == SETTINGS {
             continue;
         }
-        let on_top = flags(&text).is_some_and(|l| l.contains(ON_TOP));
+        let on_top = flags(&text).is_some_and(|l| l.contains(ON_TOP) || l.contains(SNIPS));
         assert!(on_top, "{name} starts on top");
         found.push(name);
     }

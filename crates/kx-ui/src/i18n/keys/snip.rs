@@ -150,6 +150,7 @@ ids! {
         MicRefused => "mic-refused",
         NoSound => "no-sound",
         DiskLow => "disk-low",
+        NoWindow => "no-window",
     }
     /// A note's id.
     snip_note_id(SnipNote) {

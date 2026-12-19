@@ -265,6 +265,7 @@ impl Rig {
             round,
             count,
             ok: true,
+            lacks: false,
         }))
     }
 

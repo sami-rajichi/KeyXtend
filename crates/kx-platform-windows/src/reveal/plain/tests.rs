@@ -57,8 +57,7 @@ impl Fake {
     }
 }
 
-impl Plain for Fake {
-    type Shell = ();
+impl Disk for Fake {
     type Hold = Held;
 
     fn local(&self, folder: &Path) -> bool {
@@ -78,6 +77,10 @@ impl Plain for Fake {
             odd => Err(odd),
         }
     }
+}
+
+impl Plain for Fake {
+    type Shell = ();
 
     fn shell(&self) -> Result<(), i32> {
         self.log.borrow_mut().push("shell".into());

@@ -113,6 +113,7 @@ fn sends(bus: &Bus) -> [Result<(), EventError>; 11] {
             round: 2,
             count: 5,
             ok: true,
+            lacks: false,
         }),
         bus.publish(&VoiceLineKey(PanelKey::Enter)),
         bus.publish(&VoiceLine(Some(PanelLine::Private))),

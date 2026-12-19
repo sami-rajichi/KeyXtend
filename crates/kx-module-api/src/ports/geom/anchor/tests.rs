@@ -215,3 +215,11 @@ proptest! {
         prop_assert!(!covers(at, line));
     }
 }
+
+#[test]
+fn two_boxes_overlap_only_when_they_share_a_pixel() {
+    let a = r(0, 0, 10, 10);
+    assert!(overlaps(a, r(9, 9, 20, 20)));
+    assert!(!overlaps(a, r(10, 0, 20, 10)), "edge to edge");
+    assert!(!overlaps(a, r(5, 5, 5, 8)), "an empty box");
+}

@@ -58,6 +58,12 @@ impl SelSettings {
         Duration::from_secs(self.caret_s.into())
     }
 
+    /// How long after a click a moved caret is still that click's.
+    #[must_use]
+    pub fn click(&self) -> Duration {
+        Duration::from_millis(self.click_ms.into())
+    }
+
     /// How long a Translate question waits for its answer.
     #[must_use]
     pub fn consent(&self) -> Duration {

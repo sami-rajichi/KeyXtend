@@ -7,6 +7,7 @@
 
 #if defined(KX_UI_PROBES)
 
+#include <QtCore/QDeadlineTimer>
 #include <QtCore/QLatin1String>
 #include <QtGui/QPlatformSurfaceEvent>
 #include <QtGui/QScreen>
@@ -34,6 +35,21 @@ inline bool native_shown(QWindow *window)
 #else
     return window->isExposed();
 #endif
+}
+
+// How long a probe waits, off Windows, for the system to expose a window after its show.
+constexpr int native_show_wait_ms = 1000;
+
+// True once `window`'s native window is on screen after its show: at once on Windows, else after Qt's loop hears the
+// system expose it, within `native_show_wait_ms`. Debug only.
+inline bool native_showed(QWindow *window)
+{
+#if !defined(_WIN32)
+    const QDeadlineTimer deadline(native_show_wait_ms);
+    while (!native_shown(window) && !deadline.hasExpired())
+        QCoreApplication::processEvents();
+#endif
+    return native_shown(window);
 }
 
 // True when `upper` lies in front of `lower` in Windows' own stack; elsewhere, as offscreen, no stack exists to read.
@@ -75,7 +91,7 @@ inline bool show_watched(rust::Str title, rust::Fn<void(rust::Str)> shown)
         early = made && !native_shown(seen);
     });
     window.show();
-    const bool after = native_shown(&window);
+    const bool after = native_showed(&window);
     window.hide();
     return early && after;
 }

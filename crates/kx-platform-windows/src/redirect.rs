@@ -7,10 +7,11 @@ mod disk;
 mod tests;
 
 use std::fmt::Write as _;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use kx_platform::mirror::{self, Mirrors};
+use kx_platform::places::one_name;
 use kx_platform::ui::{Hidden, HiddenCopy, HiddenError, Probe};
 use serde::Deserialize;
 use thiserror::Error;
@@ -98,16 +99,6 @@ impl Table {
         }
         Ok(name)
     }
-}
-
-/// What Windows reads as a separator or a drive, refused everywhere so a table means the same on every system.
-const NOT_IN_A_NAME: [char; 2] = ['\\', ':'];
-
-/// Whether `name` is one plain name, with no separator, drive or `..`.
-pub(crate) fn one_name(name: &str) -> bool {
-    let mut parts = Path::new(name).components();
-    !name.contains(NOT_IN_A_NAME)
-        && matches!((parts.next(), parts.next()), (Some(Component::Normal(n)), None) if n == name)
 }
 
 /// The hidden-run port on Windows: the probe and the copies in each package's private copy of the local app-data

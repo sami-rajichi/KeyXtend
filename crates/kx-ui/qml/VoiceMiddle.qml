@@ -53,6 +53,8 @@ Item {
         arabic: !!said && said.arabic
         masked: !!said && said.masked
         note: !said && !!told && !!told.text
+        // A long note with no acts under it may take their height, which the panel keeps room for (P15).
+        spare: note && mid.host.acts.length === 0 ? mid.host.room.actsUnder(mid.host.room.button) : 0
         line: !!said && !!told ? told.text || "" : ""
     }
 }

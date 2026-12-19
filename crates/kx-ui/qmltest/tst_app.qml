@@ -85,6 +85,18 @@ Item {
             compare(app.ui.calls.filter(c => c === "quit"), ["quit"], "Quit asks the app");
         }
 
+        // The menu's Dictation and Snip rows follow their keys: dim while the module does not run, live once it does.
+        function test_the_menus_dictation_and_snip_rows_follow_their_keys() {
+            const app = make();
+            verify(app.menu.voiceOff && app.menu.snipOff, "neither module runs in the fixture");
+            const st = JSON.parse(JSON.stringify(Face.states.en));
+            for (const id of ["mic", "snip"])
+                st.keys[id] = Object.assign({}, st.keys[id], { dim: false, tip: null });
+            app.keyboard.state = st;
+            app.face.redraw(JSON.stringify({ state: true }));
+            tryVerify(() => !app.menu.voiceOff && !app.menu.snipOff, 2000, "both rows come back");
+        }
+
         function test_a_second_click_on_the_icon_closes_it() {
             const app = make();
             open(app);

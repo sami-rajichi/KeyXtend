@@ -3,7 +3,8 @@
 //! theme's files first and a wake drops the old ones after, so no text asks Qt for a family it lacks.
 
 use super::Hub;
-use kx_theme::assets::{FontFiles, SYSTEM_FONTS};
+use kx_module_api::HostOs;
+use kx_theme::assets::FontFiles;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{MutexGuard, PoisonError};
 
@@ -74,6 +75,7 @@ impl Hub {
             book: book.as_mut(),
             loaded: &mut *loaded,
             kept: BTreeMap::new(),
+            host: self.host,
             failed,
         };
         let mut now = false;
@@ -114,22 +116,23 @@ impl Hub {
     }
 }
 
-/// One load's pick: the book, the files loaded before it, the files it keeps for the theme, and the families whose
-/// files did not load.
+/// One load's pick: the book, the files loaded before it, the files it keeps for the theme, the system it runs on, and
+/// the families whose files did not load.
 struct Picker<'a> {
     book: &'a mut dyn FontBook,
     loaded: &'a mut BTreeMap<String, i32>,
     kept: BTreeMap<String, i32>,
+    host: HostOs,
     failed: &'a mut BTreeSet<String>,
 }
 
 impl Picker<'_> {
-    /// Keeps the first family of `list` that Windows ships, or whose bundled files all load, moving its files out of
-    /// `loaded` or loading them; a family whose file did not load warns once, joins `failed`, and the next one is
-    /// tried. True when it loaded a file.
+    /// Keeps the first family of `list` that the running system ships, or whose bundled files all load, moving its
+    /// files out of `loaded` or loading them; a family whose file did not load warns once, joins `failed`, and the next
+    /// one is tried. True when it loaded a file.
     fn pick(&mut self, list: &[String], table: &FontFiles) -> bool {
         for family in list {
-            if SYSTEM_FONTS.contains(&family.as_str()) {
+            if table.ships(self.host, family) {
                 return false;
             }
             if self.failed.contains(family) {

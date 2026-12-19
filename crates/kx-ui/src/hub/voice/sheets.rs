@@ -9,13 +9,13 @@ use super::cloud::{self, Lead};
 use super::panel::{Cx, FOLDERS, Page, Sheet};
 use super::parts::{Button, Hint, TOP_BEST, Tone, Top, word};
 use crate::I18n;
-use crate::i18n::clean;
-use crate::i18n::keys::vars::{DONE, FREE, LANG, NEED, PATH, TOTAL};
+use crate::i18n::keys::vars::{DONE, FREE, LANG, NEED, TOTAL};
 use crate::i18n::keys::{
     VOICE_BAND, VOICE_BEST, VOICE_CLOUD_OFF, VOICE_DELETE_FILE, VOICE_DRIVES, VOICE_FOLDER,
     VOICE_FOLDER_OFFER, VOICE_FOLDERS, VOICE_GOT, VOICE_MARK, VOICE_PAUSED, VOICE_SLOW,
     VOICE_UNFIT, VOICE_UNTESTED, VoiceMark, cloud_band_id, fetch_button_id, mark_id,
 };
+use crate::i18n::{Said, clean};
 use kx_module_api::ports::{
     CloudBand, CloudRow, FetchButton, FetchState, FolderLine, FolderList, ModelRow, ModelState,
     ModelsSheet, PanelButton, VoiceTab,
@@ -43,7 +43,8 @@ pub(super) struct Fetch {
 /// The models folder line, with Change and Open.
 #[derive(Serialize)]
 pub(super) struct Room {
-    text: String,
+    #[serde(flatten)]
+    line: Said,
     buttons: Vec<Button>,
 }
 
@@ -54,7 +55,7 @@ pub(super) fn models(cx: &Cx<'_>, m: &ModelsSheet) -> Page {
     let lang = || (LANG, cx.lang());
     let rows = m.rows.iter().enumerate().map(|(at, r)| row(t, r, at));
     let room = m.folder.as_ref().map(|f| Room {
-        text: folder(t, VOICE_FOLDER, f),
+        line: folder(t, VOICE_FOLDER, f),
         buttons: vec![cx.button(PanelButton::Change), cx.button(PanelButton::Open)],
     });
     let slow = || Lead::new(t.voice_with(VOICE_SLOW, &[lang()]), cloud::to_cloud(cx));
@@ -78,18 +79,23 @@ pub(super) fn models(cx: &Cx<'_>, m: &ModelsSheet) -> Page {
         Top::new(TOP_BEST, text, Some(clean(b)))
     });
     if let Some(offer) = &m.offer {
-        page.line = Some(folder(t, VOICE_FOLDER_OFFER, offer));
+        let ask = folder(t, VOICE_FOLDER_OFFER, offer);
+        (page.line, page.parts) = (Some(ask.text), ask.parts);
         page.foot = cx.ask(Tone::Primary);
     } else {
-        let delete = cx.button_as(PanelButton::Delete, VOICE_DELETE_FILE);
-        let used = cx.button(PanelButton::Use).tone(Tone::Primary);
-        page.foot = vec![
-            delete.tone(Tone::Danger),
-            cx.button(PanelButton::Download),
-            used,
-        ];
+        page.foot = models_foot(cx);
     }
     page
+}
+
+/// The Models page's buttons: Delete, Download and Use.
+fn models_foot(cx: &Cx<'_>) -> Vec<Button> {
+    let delete = cx.button_as(PanelButton::Delete, VOICE_DELETE_FILE);
+    vec![
+        delete.tone(Tone::Danger),
+        cx.button(PanelButton::Download),
+        cx.button(PanelButton::Use).tone(Tone::Primary),
+    ]
 }
 
 /// The cloud band `b`, with its button to the Cloud page.
@@ -183,10 +189,9 @@ fn progress(t: &I18n, f: FetchState) -> String {
     )
 }
 
-/// Folder line `key` for `f`: its path and its drive's free room.
-fn folder(t: &I18n, key: &str, f: &FolderLine) -> String {
-    let args = [(PATH, clean(f.path.expose())), (FREE, t.voice_size(f.free))];
-    t.voice_with(key, &args)
+/// Folder line `key` for `f`: its path, drawn apart, and its drive's free room.
+fn folder(t: &I18n, key: &str, f: &FolderLine) -> Said {
+    t.voice_folder(key, f.path.expose(), f.free)
 }
 
 /// The folder list: the drives or a folder's subfolders, then Use this folder.

@@ -61,6 +61,7 @@ snip =
     .dim-mic-refused = The system's privacy settings block the microphone.
     .dim-no-sound = No sound device was found.
     .dim-disk-low = The drive is almost full.
+    .dim-no-window = No window was found to capture. Use Region instead.
     .note-too-big = The screens are too large to snip at once.
     .note-freeze-failed = The system didn't let Snip capture the screen.
     .note-disk-low = The drive is almost full, so recording can't start or go on. Any video already recorded is kept.

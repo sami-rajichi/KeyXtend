@@ -3,8 +3,6 @@
 
 use super::holders;
 use crate::rig::Rig;
-use keyxtend::boot::modules;
-use keyxtend::hidden::Run;
 use kx_module_api::{Capability, ModuleId};
 use std::collections::BTreeSet;
 
@@ -16,7 +14,7 @@ fn only_the_ui_holds_edit_settings() {
 
 #[test]
 fn only_the_ui_the_keyboard_and_the_layouts_are_essential() {
-    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
+    let shipped = Rig::shipped();
     let manifests = shipped.iter().map(|m| m.manifest());
     let essential: BTreeSet<ModuleId> = manifests.filter(|m| m.essential).map(|m| m.id).collect();
     let want = BTreeSet::from([kx_ui::ID, kx_mod_keyboard::ID, kx_mod_layouts::ID]);

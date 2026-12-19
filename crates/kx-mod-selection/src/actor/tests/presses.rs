@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use kx_module_api::ports::{ChipsView, SelChip, SelKind};
+use kx_module_api::ports::{ChipsView, Piece, SelChip, SelKind};
 
 use super::super::Msg;
 use super::rig::Rig;
@@ -16,6 +16,11 @@ const TICK: Duration = Duration::from_micros(1);
 /// How long the caret's Paste stays by default.
 fn stay() -> Duration {
     SelSettings::from_defaults().unwrap().caret()
+}
+
+/// How long after a click a moved caret is still that click's.
+fn late() -> Duration {
+    SelSettings::from_defaults().unwrap().click()
 }
 
 #[test]
@@ -129,8 +134,34 @@ fn the_caret_paste_ends_on_a_press_or_a_caret_move() {
     rig.send(Msg::Pressed(false));
     assert_eq!(rig.view(), ChipsView::Hidden);
     let mut rig = pasting(50);
+    rig.advance(late());
     rig.change(caret(60));
     assert_eq!(rig.view(), ChipsView::Hidden);
+}
+
+#[test]
+fn a_caret_an_app_moves_late_is_still_the_clicks_and_takes_its_paste_along() {
+    let mut rig = pasting(50);
+    rig.advance(late().saturating_sub(TICK));
+    rig.change(caret(90));
+    assert_eq!(
+        rig.shown().1,
+        [SelChip::Paste],
+        "the app took the click late"
+    );
+    rig.advance(TICK);
+    rig.change(caret(95));
+    assert_eq!(rig.view(), ChipsView::Hidden, "the hand moved it later");
+}
+
+#[test]
+fn a_key_or_a_press_on_our_windows_ends_what_is_still_the_clicks() {
+    for end in [Msg::typed(&Piece::Break), Msg::Pressed(true)] {
+        let mut rig = pasting(50);
+        rig.send(end);
+        rig.change(caret(90));
+        assert_eq!(rig.view(), ChipsView::Hidden);
+    }
 }
 
 #[test]

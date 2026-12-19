@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use kx_module_api::ports::{
-    FieldKind, FieldWatch, PasteText, SessionWatch, SpeechNote, SpeechStage, TextAsk, TextDone,
-    TextPasted, VoiceAct, VoiceBar, VoiceClick, VoiceLit, VoicePage,
+    FieldKind, FieldWatch, PasteText, SpeechNote, SpeechStage, TextAsk, TextDone, TextPasted,
+    VoiceAct, VoiceBar, VoiceClick, VoiceLit, VoicePage,
 };
 use kx_module_api::{Bus, ModuleCx, Redacted, Subscription, Zeroizing};
 use kx_platform_fake::SpeechCall;
@@ -178,6 +178,7 @@ impl Rig {
             round: ask.round,
             count,
             ok: true,
+            lacks: false,
         };
         self.send(Msg::Typed(done));
     }
@@ -263,7 +264,7 @@ impl Rig {
     }
 }
 
-/// The ports over `fake`, the watches started with their tells into `tx`, and a typer keeping its texts in `asks`.
+/// The ports over `fake`, the box's watch started with its tell into `tx`, and a typer keeping its texts in `asks`.
 fn ports(
     fake: &Fakes,
     host: &mut FakeHost,
@@ -271,12 +272,11 @@ fn ports(
     tx: Sender<Msg>,
     asks: &Arc<Mutex<Vec<TextAsk>>>,
 ) -> Ports {
-    let (to_field, to_session) = (tx.clone(), tx.clone());
+    let to_field = tx.clone();
     let field = fake.field.watch(
         settings.field_config(),
         Box::new(move |c| drop(to_field.send(Msg::Field(c)))),
     );
-    let session = (fake.session).watch(Box::new(move |n| drop(to_session.send(Msg::Session(n)))));
     Ports {
         bus: ModuleCx::new(host).bus(),
         clock: Arc::new(fake.clock.clone()),
@@ -289,7 +289,7 @@ fn ports(
         cloud: Some(Arc::new(fake.cloud.clone())),
         link: Some(Arc::clone(&fake.link) as _),
         field: field.ok(),
-        session: session.ok(),
+        session: Arc::new(fake.session.clone()),
         handle: host.handle(),
         back: tx,
         spawn: in_place,

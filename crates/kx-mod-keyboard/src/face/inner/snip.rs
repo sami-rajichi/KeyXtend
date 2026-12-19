@@ -7,7 +7,6 @@ use crate::panel::Panel;
 use kx_module_api::ports::{FaceReply, PanelLine, SnipLit};
 
 /// What the snip module last told, a click on its key, and whether the windows hold the place.
-#[derive(Default)]
 pub(super) struct Snip {
     /// The line Snip's windows show; `None` while none takes keys.
     line: Option<PanelLine>,
@@ -19,11 +18,23 @@ pub(super) struct Snip {
     place: bool,
 }
 
+impl Default for Snip {
+    /// Nothing told yet, so the module does not run.
+    fn default() -> Self {
+        Self {
+            line: None,
+            lit: SnipLit::Gone,
+            asked: None,
+            place: false,
+        }
+    }
+}
+
 impl Inner {
     /// The snip module tells the key's light; the ui's wake reads a change at once, else the next relabel does. A
     /// capture that ended drops a click whose line never came, such as one that ended a countdown.
     pub(in crate::face) fn heard_snip_lit(&mut self, lit: SnipLit) {
-        if lit == SnipLit::Off {
+        if lit != SnipLit::On {
             self.snip.asked = None;
         }
         if self.snip.lit != lit {
@@ -35,6 +46,11 @@ impl Inner {
     /// The Snip key's light, for the state.
     pub(super) fn snip_lit(&self) -> SnipLit {
         self.snip.lit
+    }
+
+    /// The snip module runs, so a click on its key reaches it.
+    pub(in crate::face) fn snip_live(&self) -> bool {
+        self.snip.lit != SnipLit::Gone
     }
 
     /// A click on the Snip key, with `clicks` outside clicks heard so far: a line that shows takes the keys now, else
@@ -118,7 +134,7 @@ impl Inner {
 
     /// Forgets what the snip module told, as it may have changed unheard while the keyboard was down.
     pub(in crate::face) fn forget_snip(&mut self) {
-        self.heard_snip_lit(SnipLit::Off);
+        self.heard_snip_lit(SnipLit::Gone);
         self.heard_snip(None);
     }
 }

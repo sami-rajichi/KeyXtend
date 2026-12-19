@@ -32,6 +32,8 @@ struct Log {
     /// were asked and the last one's cap.
     text: Option<Zeroizing<String>>,
     marked: bool,
+    /// The system says the clipboard holds nothing at all.
+    empty: bool,
     take_fail: Option<ClipError>,
     takes: usize,
     take_cap: Option<usize>,
@@ -146,6 +148,11 @@ impl FakeClipboard {
         self.hold(text, true);
     }
 
+    /// Has the system say the clipboard holds nothing at all, or leave that untold, as at first.
+    pub fn set_empty(&self, empty: bool) {
+        lock(&self.shared.log).empty = empty;
+    }
+
     /// Holds `text`, `marked` or not.
     fn hold(&self, text: Option<&str>, marked: bool) {
         let mut log = lock(&self.shared.log);
@@ -238,6 +245,10 @@ impl Clipboard for FakeClipboard {
         }
         drop(log);
         self.text(wait, max_chars)
+    }
+
+    fn empty(&self) -> bool {
+        lock(&self.shared.log).empty
     }
 }
 

@@ -204,6 +204,8 @@ QtObject {
     readonly property string window: "window"
     readonly property var whole: ["full", "video-full"]
     readonly property var switches: ["mic", "sound"]
+    // The Snip key's id in the keyboard's state.
+    readonly property string key: "snip"
     readonly property string mic: "mic"
     readonly property string record: "record"
     readonly property string play: "play"

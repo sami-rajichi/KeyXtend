@@ -8,7 +8,7 @@ use super::folder::OPENERS;
 use super::voice::held;
 use super::{asking, defaults, features, holders, reached};
 use crate::rig::{APP, Rig};
-use keyxtend::boot::{Services, modules};
+use keyxtend::boot::Services;
 use keyxtend::hidden::Run;
 use keyxtend::snip::Ports;
 use kx_module_api::ports::{
@@ -31,7 +31,7 @@ fn snip() -> BTreeSet<ModuleId> {
 #[test]
 fn mod_snip_is_a_default_feature_and_the_default_build_ships_it() {
     assert!(defaults(&features()).contains(&SNIP_FEATURE));
-    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
+    let shipped = Rig::shipped();
     assert!(shipped.iter().any(|m| m.manifest().id == kx_mod_snip::ID));
 }
 

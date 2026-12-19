@@ -1,5 +1,5 @@
-//! The host and the history chord over the whole app (ADR-0065): a macOS load draws the system key with macOS's sign,
-//! and the platform's chord reaches the clipboard's history switch as keycaps.
+//! The host and the history chord over the whole app (ADR-0065): a macOS load names macOS's system key, which shows its
+//! word "cmd" (ADR-0078), and the platform's chord reaches the clipboard's history switch as keycaps.
 
 use crate::rig::Rig;
 use keyxtend::hidden::Run;
@@ -37,6 +37,9 @@ fn a_macos_load_draws_its_system_key_and_the_platforms_chord() {
     let row = rows.iter().find(|r| r["key"] == ROW).unwrap();
     let caps = row["chord"]["caps"].as_array().unwrap();
     let labels: Vec<&str> = caps.iter().filter_map(|c| c["label"].as_str()).collect();
-    assert_eq!(labels, ["command", "V"]);
-    assert_eq!(caps[0]["icon"], "command", "macOS's command sign");
+    assert_eq!(labels, ["cmd", "V"]);
+    assert!(
+        caps[0].get("icon").is_none(),
+        "the word, no icon (ADR-0078)"
+    );
 }

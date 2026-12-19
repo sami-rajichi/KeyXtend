@@ -32,5 +32,7 @@ domains = ["gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "icloud.com"]
 read_ms = 150
 # The longest text one read takes before the cursor, in characters.
 read_chars = 1024
+# How long a text cursor that moved without our keys rests before the box is read again, in ms.
+caret_ms = 200
 # Changed learned words and emails are saved this many seconds after the first change, and at stop.
 save_s = 30

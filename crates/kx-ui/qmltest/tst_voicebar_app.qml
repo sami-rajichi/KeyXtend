@@ -7,6 +7,7 @@ import QtTest
 import "../qml"
 import "board.js" as Board
 import "fixtures/voice.js" as Voice
+import "fixtures/face.js" as Face
 import "fixtures/ui-ar.js" as Ar
 import "../../kx-theme/fixtures/look-native-light.js" as N
 
@@ -105,6 +106,12 @@ Item {
 
         function test_the_trays_dictation_row_opens_the_panel() {
             const a = make();
+            // The voice module runs, so the keyboard lights its key and the row acts.
+            const st = JSON.parse(JSON.stringify(Face.states.en));
+            st.keys.mic = Object.assign({}, st.keys.mic, { dim: false, tip: null });
+            a.keyboard.state = st;
+            a.face.redraw(JSON.stringify({ state: true }));
+            tryVerify(() => !a.menu.voiceOff, 2000, "the row is live");
             a.menu.toggle(300, 500);
             verify(waitForPolish(a.menu), "laid out");
             const row = Board.all(a.menu.contentItem, o => o.Accessible.role === Accessible.MenuItem && o.part === "voice")[0];

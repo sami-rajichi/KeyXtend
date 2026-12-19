@@ -26,7 +26,7 @@ Glow {
 
     lk: snips.lk
     res: snips.res
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | snips.over
     box: Qt.rect(win.x, win.y, win.width, win.height)
     radius: lk.look.window_radius_px
     follow: card

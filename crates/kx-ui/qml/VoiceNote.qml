@@ -17,6 +17,8 @@ Item {
     property bool arabic: false
     property bool masked: false
     property bool note: false
+    // The height past a text's lines that the words may fill with more of them (P15).
+    property real spare: 0
     property string line: ""
 
     // The words and the hint line, for the tests.
@@ -26,6 +28,7 @@ Item {
     readonly property real scale: ar ? lk.look.arabic_scale : 1
     // A note's line reads in the keyboard's language; a text in its own.
     readonly property bool rightward: note ? ar : rtl
+    readonly property int lines: lk.shape.voice.text_lines + Math.floor(spare / Math.ceil(lineM.height))
     readonly property real pad: note ? 0 : cap.words_pad_px * s
 
     implicitHeight: column.height + 2 * pad
@@ -40,7 +43,7 @@ Item {
             width: parent.width
             text: n.text
             wrapMode: Text.Wrap
-            maximumLineCount: n.lk.shape.voice.text_lines
+            maximumLineCount: n.lines
             elide: Text.ElideRight
             horizontalAlignment: n.rightward ? Text.AlignRight : Text.AlignLeft
             font.family: n.note ? n.res.fam.ui : (n.arabic ? n.res.fam.arabic : n.res.fam.latin)
@@ -62,6 +65,12 @@ Item {
             font.pixelSize: n.lk.shape.panel.hint_px[0] * n.s * n.scale
             color: n.lk.palette.pop_muted
         }
+    }
+
+    // A line of the words, as their label draws them.
+    FontMetrics {
+        id: lineM
+        font: words.font
     }
 
     // A note's line takes the notice's size in the keyboard's font; a text its own font's words size.

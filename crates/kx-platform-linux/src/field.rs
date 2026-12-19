@@ -1,0 +1,149 @@
+//! The focused box on Linux (P15, ADR-0033, ADR-0086): its kind on each focus change, its caret's moves, and at most a
+//! few words before its caret on ask, never in a password box, a terminal or a box of unknown kind. The run is
+//! `kx_platform::field`'s; this side only says which element has the focus and reads it.
+
+mod boxes;
+mod read;
+
+use crate::a11y::{Ears, Heard, Last, Node, Tree, Wants, retaken};
+use crate::x11::lock;
+use boxes::{Boxes, Front};
+use kx_module_api::ports::{
+    FieldChange, FieldConfig, FieldEnds, FieldError, FieldRead, FieldRun, FieldWatch,
+};
+use kx_platform::field::{Job, Probe, Reader, Shared, Tell, serve, spawn};
+use std::process;
+use std::sync::Arc;
+use std::sync::mpsc::Receiver;
+use std::time::{Duration, Instant};
+
+/// The name of the thread that hears focus changes and caret moves.
+const EARS: &str = "kx-field-ears";
+
+/// The focused-box watch over the accessibility bus.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LinuxFieldWatch;
+
+impl FieldWatch for LinuxFieldWatch {
+    fn watch(&self, cfg: FieldConfig, tell: Tell) -> Result<Box<dyn FieldRun>, FieldError> {
+        let me = process::id();
+        spawn(cfg, tell, move |inbox, shared, cfg| {
+            work(me, inbox, shared, cfg);
+        })
+    }
+}
+
+/// Reads the box heard last, never more than `chars` characters at once.
+struct Read {
+    boxes: Boxes,
+    last: Last,
+    chars: u16,
+}
+
+impl Probe for Read {
+    type El = Option<Node>;
+
+    fn ours(&self, el: &Option<Node>) -> bool {
+        self.boxes.ours(el)
+    }
+
+    fn change(&self, el: &Option<Node>) -> FieldChange {
+        self.boxes.change(el)
+    }
+}
+
+impl Reader for Read {
+    fn focused(&self) -> Result<Option<Node>, FieldError> {
+        Ok(lock(&self.last).clone())
+    }
+
+    fn before_cursor(
+        &self,
+        el: &Option<Node>,
+        max_words: u8,
+        by: Instant,
+    ) -> Result<FieldRead, FieldError> {
+        let kind = self.boxes.kind(el.as_ref());
+        let text = match el.as_ref().filter(|_| kind.reads()) {
+            Some(node) => read::before(&self.boxes.tree, node, max_words, self.chars, by)?,
+            None => None,
+        };
+        Ok(FieldRead { kind, text })
+    }
+
+    fn ends_with(
+        &self,
+        el: &Option<Node>,
+        text: &str,
+        by: Instant,
+    ) -> Result<FieldEnds, FieldError> {
+        let kind = self.boxes.kind(el.as_ref());
+        match el.as_ref().filter(|_| kind.reads()) {
+            Some(node) => read::ends(&self.boxes.tree, node, kind, text, by),
+            None => Ok(FieldEnds::new(kind, Some(false))),
+        }
+    }
+}
+
+/// The watch thread's body for process `me`: the accessibility bus and the ears, then each read in turn until the run
+/// drops.
+fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) {
+    let wait = Duration::from_millis(cfg.read_ms.into());
+    let (Some(ask), Some(tell)) = (Tree::join(wait), Tree::join(wait)) else {
+        return shared.fail("no accessibility bus answered");
+    };
+    let last = Last::default();
+    let (theirs, kept) = (Arc::clone(shared), Arc::clone(&last));
+    let front = Front::new(Boxes::new(tell, me));
+    let hear = move |heard: Heard| {
+        let tree = &front.boxes.tree;
+        let back = retaken(&kept, &heard, |n| tree.facts(n).focused(tree.t));
+        let Some(tells) = follow(&kept, heard, back) else {
+            return;
+        };
+        let el = lock(&kept).clone();
+        match tells {
+            Tells::Box => theirs.moved(&front, &el),
+            Tells::Caret => theirs.caret(&front, &el),
+        }
+    };
+    let Some(_ears) = Ears::start(EARS, Wants::Field, hear) else {
+        return shared.fail("the accessibility bus tells no focus");
+    };
+    let reader = Read {
+        boxes: Boxes::new(ask, me),
+        last,
+        chars: cfg.read_chars,
+    };
+    for job in inbox {
+        serve(&reader, job);
+    }
+}
+
+/// What a thing heard says of the box with the focus.
+enum Tells {
+    /// Another box has it, or none, or its box turned into another kind.
+    Box,
+    /// Its caret moved.
+    Caret,
+}
+
+/// Keeps what was `heard` as the element with the focus, and says what it tells; `None` when an app left, or moved a
+/// caret, whose element has not the focus, unless its box is `back` in it. A page may hold the caret in a part of its
+/// box, so the app alone is compared.
+fn follow(last: &Last, heard: Heard, back: bool) -> Option<Tells> {
+    let mut last = lock(last);
+    let its = |app: &str| last.as_ref().is_some_and(|n| n.app == app);
+    match heard {
+        Heard::Focus(node) => *last = Some(node),
+        Heard::Caret(node) if back => *last = Some(node),
+        Heard::Turned(node) if last.as_ref() == Some(&node) => {}
+        Heard::Left(app) if its(&app) => *last = None,
+        Heard::Caret(node) if its(&node.app) => return Some(Tells::Caret),
+        Heard::Turned(_) | Heard::Left(_) | Heard::Caret(_) | Heard::Selected(_) => return None,
+    }
+    Some(Tells::Box)
+}
+
+#[cfg(test)]
+mod tests;
