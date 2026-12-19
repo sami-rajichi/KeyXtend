@@ -53,6 +53,27 @@ fn an_unplaced_strip_sits_above_the_keyboard_centred_on_it() {
 }
 
 #[test]
+fn an_unplaced_strip_stays_above_a_keyboard_moved_up_and_goes_below_one_at_the_top() {
+    let rig = Rig::new();
+    rig.screens.set_areas(vec![screen(BASE_DPI)]);
+    let (bus, _sent, _subs) = heard(&rig);
+    bus.publish(&strip(1, by_board(), None, Legend::Both))
+        .unwrap();
+    let least = H + gap(BASE_DPI);
+    for y in [AREA.h / 2, AREA.y + least] {
+        let kb = Rect { y, ..keyboard() };
+        let at = rig.hub.sel_at(1, W, H, S, &[kb]).unwrap();
+        assert_eq!(at.y, y - least, "room above and below");
+    }
+    let top = Rect {
+        y: AREA.y + least - 1,
+        ..keyboard()
+    };
+    let at = rig.hub.sel_at(1, W, H, S, &[top]).unwrap();
+    assert_eq!(at.y, top.y + top.h + gap(BASE_DPI), "no room above");
+}
+
+#[test]
 fn an_unplaced_strip_takes_the_scale_of_the_keyboards_screen() {
     let rig = Rig::new();
     let side = Screen {

@@ -69,6 +69,7 @@ fn sel(id: u64, kind: SelKind, y: i32) -> SelSpot {
         caret: None,
         screen: screen(),
         unplaced: false,
+        offset: None,
     }
 }
 

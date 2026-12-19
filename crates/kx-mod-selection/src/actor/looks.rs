@@ -24,10 +24,17 @@ impl Actor {
         self.step(input);
     }
 
-    /// A press on our windows (true) or in another app, which hides the strip; any press ends the edit's swallow.
+    /// Looks as the watch told a change, which is still the last click's when the app took that click late.
+    pub(super) fn wake(&mut self) {
+        let now = self.ports.clock.now();
+        self.look(self.clicked.is_some_and(|until| now < until));
+    }
+
+    /// A press on our windows (true) or in another app, which hides the strip; any press ends the edit's swallow and
+    /// what was still the last click's.
     pub(super) fn pressed(&mut self, ours: bool) {
         self.press = Some(ours);
-        self.swallow = false;
+        (self.swallow, self.clicked) = (false, None);
         if !ours {
             self.step(Input::Press);
         }
@@ -40,6 +47,8 @@ impl Actor {
         if self.carrying || !began_out {
             return;
         }
+        let now = self.ports.clock.now();
+        self.clicked = Some(now.saturating_add(self.settings.click()));
         self.look(true);
     }
 
@@ -49,6 +58,7 @@ impl Actor {
         if std::mem::take(&mut self.swallow) && broke {
             return;
         }
+        self.clicked = None;
         self.step(Input::Key);
         if broke {
             self.step(Input::Lost);
@@ -58,5 +68,6 @@ impl Actor {
 
 /// True for a bare caret in a box that takes a paste.
 fn bare(spot: &SelSpot) -> bool {
-    spot.kind == SelKind::Editable && !spot.selected && spot.caret.is_some()
+    let told = spot.caret.is_some() || spot.offset.is_some();
+    spot.kind == SelKind::Editable && !spot.selected && told
 }

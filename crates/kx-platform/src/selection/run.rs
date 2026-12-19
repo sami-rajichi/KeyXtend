@@ -159,6 +159,7 @@ impl Run {
             caret: None,
             screen: Screen::default(),
             unplaced: false,
+            offset: None,
         };
         Self {
             shared,

@@ -1,5 +1,5 @@
-//! A selection whose app hides where it is on the screen (ADR-0099): its strip sits by the keyboard, while one with no
-//! box and no such word, or a bare caret there, shows none.
+//! An app that hides where its text is on the screen (ADR-0099, ADR-0106): the strip of its selection, and Paste at its
+//! caret, sit by the keyboard, while one with no box and no such word shows none.
 
 use super::*;
 
@@ -34,14 +34,35 @@ fn a_selection_with_no_box_and_no_such_word_shows_nothing() {
     assert_eq!(rig.step(look(spot)), None);
 }
 
-#[test]
-fn a_bare_caret_whose_app_hides_its_place_shows_no_paste() {
-    let mut rig = Rig::new();
-    let spot = SelSpot {
+/// A bare caret `offset` characters into box 1 of an app that hides its place.
+fn hidden_caret(offset: i32) -> SelSpot {
+    SelSpot {
         selected: false,
+        unplaced: false,
+        offset: Some(offset),
         ..unplaced(1, SelKind::Editable)
+    }
+}
+
+#[test]
+fn a_click_at_a_caret_whose_app_hides_its_place_shows_paste_by_the_keyboard() {
+    let mut rig = Rig::new();
+    let (_, chips, spot) = shown(rig.step(click(hidden_caret(3))));
+    assert!(spot.board && chips == [Paste], "{spot:?} {chips:?}");
+    assert_eq!(rig.step(look(hidden_caret(3))), None, "the same caret");
+    let moved = rig.step(look(hidden_caret(4)));
+    assert_eq!(moved, Some(ChipsView::Hidden), "the caret moved");
+}
+
+#[test]
+fn a_hidden_caret_shows_paste_only_after_a_click_and_when_the_app_tells_it() {
+    let mut rig = Rig::new();
+    assert_eq!(rig.step(look(hidden_caret(3))), None, "no click");
+    let untold = SelSpot {
+        offset: None,
+        ..hidden_caret(3)
     };
-    assert_eq!(rig.step(click(spot)), None);
+    assert_eq!(rig.step(click(untold)), None, "no caret told");
 }
 
 #[test]

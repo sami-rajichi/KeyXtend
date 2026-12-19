@@ -15,12 +15,18 @@ pub(super) fn sane(spot: &StripSpot) -> bool {
     known && upright(spot.first) && upright(spot.last) && touches(spot.last, screen.rect)
 }
 
-/// The top-left of a `w` by `h` strip by `spot`, `gap` from its line and clear of `clear` when there is room; `None`
-/// when it does not fit the work area.
+/// The top-left of a `w` by `h` strip by `spot`, `gap` from its line and clear of `clear` when there is room; one by
+/// the keyboard goes above it while there is room (owner, 2026-12-18). `None` when it does not fit the work area.
 pub(super) fn at(spot: &StripSpot, w: i32, h: i32, gap: i32, clear: &[Rect]) -> Option<Point> {
     let area = spot.screen.rect;
     let fits = (LEAST_PX..=area.w).contains(&w) && (LEAST_PX..=area.h).contains(&h);
-    fits.then(|| anchor(spot.first, spot.last, Strip { w, h, gap }, area, clear))
+    let above = Rect {
+        h: spot.first.y.saturating_sub(area.y),
+        ..area
+    };
+    let room = spot.board && above.h >= h.saturating_add(gap);
+    let on = if room { above } else { area };
+    fits.then(|| anchor(spot.first, spot.last, Strip { w, h, gap }, on, clear))
 }
 
 /// `spot` by the keyboard, raised over each of our boxes in `clear` that a `w` by `h` strip above it would cover, such

@@ -80,6 +80,7 @@ impl SelRun for OneRun {
             caret: None,
             screen: SCREEN,
             unplaced: false,
+            offset: None,
         })
     }
 

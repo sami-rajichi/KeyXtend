@@ -59,6 +59,7 @@ impl Default for Log {
             caret: None,
             screen: Screen::default(),
             unplaced: false,
+            offset: None,
         };
         Self {
             spot,

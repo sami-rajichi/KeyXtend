@@ -183,6 +183,7 @@ fn spot(kind: SelKind) -> SelSpot {
         caret: None,
         screen: Screen::default(),
         unplaced: false,
+        offset: None,
     }
 }
 

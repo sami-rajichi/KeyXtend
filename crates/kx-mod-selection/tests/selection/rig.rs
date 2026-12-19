@@ -185,5 +185,6 @@ pub fn sel(kind: SelKind) -> SelSpot {
             primary: true,
         },
         unplaced: false,
+        offset: None,
     }
 }

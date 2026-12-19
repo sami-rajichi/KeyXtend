@@ -51,8 +51,9 @@ fn rect() -> impl Strategy<Value = Rect> {
 fn spot() -> impl Strategy<Value = SelSpot> {
     let kind = select(SelKind::ALL.to_vec());
     let boxes = (option::of(rect()), option::of(rect()), option::of(rect()));
-    (0..BOXES, kind, any::<bool>(), boxes).prop_map(
-        |(box_id, kind, selected, (first, last, caret))| SelSpot {
+    let hidden = (any::<bool>(), option::of(0..2_i32));
+    (0..BOXES, kind, any::<bool>(), boxes, hidden).prop_map(
+        |(box_id, kind, selected, (first, last, caret), (unplaced, offset))| SelSpot {
             box_id,
             kind,
             selected,
@@ -60,7 +61,8 @@ fn spot() -> impl Strategy<Value = SelSpot> {
             last,
             caret,
             screen: Screen::default(),
-            unplaced: false,
+            unplaced,
+            offset,
         },
     )
 }

@@ -23,10 +23,11 @@ const MAIN: &[Expected<'static>] = &[(
 )];
 /// The owner's Hide picks, Ask before Translate again, which stays on its own question, and `translate_chars`, which
 /// the design leaves out.
-const ABSENT: [&str; 8] = [
+const ABSENT: [&str; 9] = [
     "look",
     "translate_ok",
     "translate_chars",
+    "click_ms",
     "settle_ms",
     "read_ms",
     "looks_per_s",

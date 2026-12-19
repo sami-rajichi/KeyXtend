@@ -96,7 +96,9 @@ impl SelProbe for LinSel {
             (spot.first, spot.last) = self.lines(node, from, to, by);
             spot.unplaced = spot.first.is_none();
         } else {
-            spot.caret = self.caret(node, by);
+            let at = tree.caret(node).ok().flatten();
+            spot.caret = at.and_then(|at| self.caret(node, at, by));
+            spot.offset = at.filter(|_| spot.caret.is_none());
         }
         spot.screen = self.screen(spot.last.or(spot.caret));
         Ok(spot)
@@ -161,10 +163,9 @@ impl LinSel {
         (Some(first), Some(last))
     }
 
-    /// The box of `node`'s caret; `None` when it has none or it cannot be trusted.
-    fn caret(&self, node: &Node, by: Instant) -> Option<Rect> {
+    /// The box of `node`'s caret `at` a character; `None` when it has none or it cannot be trusted.
+    fn caret(&self, node: &Node, at: i32, by: Instant) -> Option<Rect> {
         let tree = &self.whose.tree;
-        let at = tree.caret(node).ok().flatten()?;
         late(by).ok()?;
         let own = self.placed(|o| tree.char(node, at, o));
         let before = || {
@@ -193,6 +194,7 @@ fn blank(box_id: u64, kind: SelKind) -> SelSpot {
         caret: None,
         screen: Screen::default(),
         unplaced: false,
+        offset: None,
     }
 }
 

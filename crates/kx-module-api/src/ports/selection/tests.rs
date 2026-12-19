@@ -41,6 +41,7 @@ fn spot() -> SelSpot {
             primary: true,
         },
         unplaced: false,
+        offset: None,
     }
 }
 

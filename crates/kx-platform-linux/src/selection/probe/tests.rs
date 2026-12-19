@@ -210,10 +210,30 @@ fn a_bare_caret_shows_its_box() {
     let spot = run.look().unwrap();
     assert!(!spot.selected && spot.first.is_none());
     assert_eq!(spot.caret, Some(on_screen(3, 1)));
+    assert_eq!(spot.offset, None, "its box tells it apart");
     assert_eq!(
         run.read(spot.box_id, 4).unwrap().expose(),
         "",
         "nothing selected"
+    );
+}
+
+#[test]
+#[ignore = "needs a session bus of its own: run under dbus-run-session"]
+fn a_caret_with_no_screen_place_tells_its_place_in_the_text() {
+    let app = App::new(ENTRY, "hello", false);
+    let (mut run, told) = watch(true);
+    lock(&app.held).caret = 3;
+    app.focuses();
+    told.recv_timeout(LONG).unwrap();
+    let spot = run.look().unwrap();
+    assert_eq!((spot.caret, spot.offset), (None, Some(3)));
+    app.selects(1, 4);
+    told.recv_timeout(LONG).unwrap();
+    let spot = run.look().unwrap();
+    assert!(
+        spot.selected && spot.offset.is_none(),
+        "a selection is no caret"
     );
 }
 
