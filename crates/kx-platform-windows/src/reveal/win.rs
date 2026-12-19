@@ -11,7 +11,7 @@ use windows::Win32::Storage::FileSystem::{
     FILE_LIST_DIRECTORY, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE,
 };
 
-use super::plain::{Found, Plain, found, show_plain};
+use super::plain::{Disk, Found, Plain, found, show_plain};
 use super::{Os, show};
 use crate::explorer::{Explorer, bstr};
 use crate::places::fixed_drives;
@@ -57,8 +57,7 @@ impl Os for Win32 {
     }
 }
 
-impl Plain for Win32 {
-    type Shell = Explorer;
+impl Disk for Win32 {
     type Hold = File;
 
     fn local(&self, folder: &Path) -> bool {
@@ -90,6 +89,10 @@ impl Plain for Win32 {
             odd => Err(odd),
         }
     }
+}
+
+impl Plain for Win32 {
+    type Shell = Explorer;
 
     fn shell(&self) -> Result<Explorer, i32> {
         Explorer::find()

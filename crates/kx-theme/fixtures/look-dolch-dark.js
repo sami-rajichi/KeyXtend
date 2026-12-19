@@ -511,6 +511,11 @@ var lk = {
         880.0,
         560.0
       ],
+      "least_px": [
+        640.0,
+        400.0
+      ],
+      "edge_px": 8.0,
       "head_px": 46.0,
       "head_pad_px": [
         10.0,
@@ -576,6 +581,7 @@ var lk = {
           74.0,
           6.0
         ],
+        "slot_least_px": 48.0,
         "row_px": [
           16.0,
           12.0,
@@ -1812,8 +1818,8 @@ var lk = {
       "zoom-out": "a-arrow-down"
     },
     "system_key": {
-      "linux": "",
-      "macos": "command",
+      "linux": "penguin",
+      "macos": "",
       "windows": "win-logo"
     },
     "layer": {
@@ -2196,6 +2202,7 @@ var lk = {
       },
       "acts": {
         "backup": "arrow-up-right",
+        "quit": "power",
         "reset_size": "rotate-ccw",
         "settings_folder": "folder-open",
         "snip_panel": "arrow-up-right",
@@ -2247,3 +2254,6 @@ var lk = {
   "margin": 50.0,
   "badge_margin": 13.0
 };
+var host = { windows: "windows", osx: "macos" }[Qt.platform.os] || "linux";
+Object.assign(lk.look, (lk.look.hosts || {})[host]);
+delete lk.look.hosts;

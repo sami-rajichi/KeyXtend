@@ -17,6 +17,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 pub use kit::Kit;
+#[cfg(windows)]
+pub(crate) use kit::guarded;
 pub use kx_platform::{SNIP_DIR, UNSAVED_DIR};
 pub use sealed::Sealed;
 
@@ -30,8 +32,9 @@ pub fn unsaved(dirs: &AppDirs) -> PathBuf {
     snip_dirs(dirs.data_dir().path()).1
 }
 
-/// Makes the Snips folder under `dirs`' data folder by `guarded`, and its unsaved part inside, which takes its rights;
-/// a hidden run makes none (ADR-0037), and a folder already there keeps its rights. The error's kind when one failed.
+/// Makes the Snips folder under `dirs`' data folder by `guarded`, and its unsaved part inside, which only the owner
+/// reaches through it. A hidden run makes none (ADR-0037), a folder already there keeps its rights, and a failure gives
+/// its error kind.
 #[must_use]
 pub fn make(run: &Run, dirs: &AppDirs, guarded: Guarded) -> Option<ErrorKind> {
     if run.is_hidden() {

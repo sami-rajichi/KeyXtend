@@ -33,6 +33,8 @@ Item {
     // The note shown: the click-only one, else the page's.
     readonly property bool keyed: clickOnly && !view.readOnly
     readonly property string said: keyed ? view.clickOnly || "" : view.note
+    // Whether the note's words fit its lines beside its icon; else the icon gives them its room (P15).
+    readonly property bool marked: !fit.truncated
 
     height: pg.foot_px[0]
 
@@ -47,6 +49,7 @@ Item {
         spacing: f.pg.note_px[2]
         Icon {
             id: mark
+            visible: f.marked
             anchors.verticalCenter: parent.verticalCenter
             icon: f.keyed ? f.lk.icons.settings.click_only : f.view.readOnly ? f.lk.icons.settings.newer
                 : f.view.noteIcon || f.lk.icons.settings.applies
@@ -55,21 +58,20 @@ Item {
             px: f.pg.note_px[1]
             tint: f.p.legend_2_plate
         }
-        LongLabel {
+        Note {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, f.room - mark.width - parent.spacing)
-            text: f.said
-            wrapMode: Text.Wrap
-            maximumLineCount: f.pg.hint_lines
-            elide: Text.ElideRight
-            horizontalAlignment: f.ar ? Text.AlignRight : Text.AlignLeft
-            font.family: f.res.fam.ui
-            font.pixelSize: f.pg.note_px[0] * (f.ar ? f.lk.look.arabic_scale : 1)
+            width: Math.max(0, f.room - (f.marked ? mark.width + parent.spacing : 0))
             color: f.p.legend_2_plate
             Accessible.ignored: false
             Accessible.role: Accessible.StaticText
             Accessible.name: text
         }
+    }
+    // The note's words as they set beside its icon, unseen and unheard.
+    Note {
+        id: fit
+        visible: false
+        width: Math.max(0, f.room - mark.width - f.pg.note_px[2])
     }
     // The pager (.pager), centred under the page: Back, the page number and on, never beside the rail.
     Row {
@@ -113,6 +115,16 @@ Item {
         spacing: f.gap
     }
 
+    // The note's words (.note) on two lines at most.
+    component Note: LongLabel {
+        text: f.said
+        wrapMode: Text.Wrap
+        maximumLineCount: f.pg.hint_lines
+        elide: Text.ElideRight
+        horizontalAlignment: f.ar ? Text.AlignRight : Text.AlignLeft
+        font.family: f.res.fam.ui
+        font.pixelSize: f.pg.note_px[0] * (f.ar ? f.lk.look.arabic_scale : 1)
+    }
     // A page button (.pgb): a keycap with its chevron alone, named for readers.
     component Turn: SetKey {
         anchors.verticalCenter: parent.verticalCenter

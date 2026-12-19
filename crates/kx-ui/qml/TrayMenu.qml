@@ -3,6 +3,7 @@
 // click on the icon, a press on our windows or a new front window.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: menu
@@ -16,6 +17,9 @@ Window {
     required property int graceMs
     property var now: () => Date.now()
     property real openedAt: 0
+    // Dictation's or Snip's module does not run, as its dimmed key shows: its row is dim, says so and does nothing.
+    property bool voiceOff: false
+    property bool snipOff: false
 
     // An item was picked; the menu has closed.
     signal showKeyboard
@@ -31,7 +35,7 @@ Window {
     readonly property var sh: lk.shape.menu
     readonly property var p: lk.palette
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: res.tray("window.menu")
     color: "transparent"
     visible: false
@@ -107,14 +111,16 @@ Window {
             MenuItem {
                 id: voiceItem
                 part: "voice"
-                text: menu.res.tray("tray.voice")
+                off: menu.voiceOff
+                text: menu.res.tray(off ? "tip.voice-off" : "tray.voice")
                 onClicked: menu.picked(menu.openVoice)
             }
             // Opens the Snip panel, showing a hidden keyboard first.
             MenuItem {
                 id: snipItem
                 part: "snip"
-                text: menu.res.tray("tray.snip")
+                off: menu.snipOff
+                text: menu.res.tray(off ? "tip.snip-off" : "tray.snip")
                 onClicked: menu.picked(menu.openSnip)
             }
             // Opens the Settings window, or brings it forward; the keyboard stays as it is.
@@ -150,10 +156,13 @@ Window {
         id: it
         required property string part
         required property string text
+        // Its module does not run: dimmed, and readers hear it as unavailable.
+        property bool off: false
         signal clicked
         readonly property bool hot: area.containsMouse
         // Hover text sits on pop_hover, which is Highlight in high contrast, so it takes sel_ink there.
-        readonly property color ink: hot ? menu.lk.sel_ink : menu.p.pop_ink
+        readonly property color ink: off ? menu.p.dim_ink : hot ? menu.lk.sel_ink : menu.p.pop_ink
+        enabled: !off
         width: parent ? parent.width : 0
         implicitWidth: row.implicitWidth + 2 * menu.sh.item_pad_px[1]
         height: row.implicitHeight + 2 * menu.sh.item_pad_px[0]

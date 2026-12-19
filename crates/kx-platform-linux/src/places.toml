@@ -1,0 +1,44 @@
+# Where the backup box may live on Linux (ADR-0038 decision 7). The limits and temp names are `kx-platform`'s
+# `places.toml`.
+
+# The variable that holds the user's home folder, which leads the folder list, and the folder all others lie in, which
+# ends it.
+home = "HOME"
+root = "/"
+
+# Where desktops put a stick or a disk the user plugs in (udisks2's own folders); these are suggested.
+removable = ["/media", "/run/media"]
+# Where a person puts other disks by hand, which lead the folder list alone.
+fixed = ["/mnt"]
+
+# The cloud apps' own folders at their first choice, in the order offered: below the folder `env` names, `parts`, shown
+# as `name`. Each is asked by its path only, never through the app's own files (ADR-0004).
+[[cloud]]
+name = "Dropbox"
+env = "HOME"
+parts = ["Dropbox"]
+
+[[cloud]]
+name = "OneDrive"
+env = "HOME"
+parts = ["OneDrive"]
+
+[[cloud]]
+name = "Nextcloud"
+env = "HOME"
+parts = ["Nextcloud"]
+
+[[cloud]]
+name = "ownCloud"
+env = "HOME"
+parts = ["ownCloud"]
+
+[[cloud]]
+name = "MEGA"
+env = "HOME"
+parts = ["MEGA"]
+
+[[cloud]]
+name = "MEGA"
+env = "HOME"
+parts = ["MEGAsync"]

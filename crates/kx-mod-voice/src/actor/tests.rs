@@ -15,6 +15,7 @@ mod compare;
 mod fakes;
 mod faults;
 mod key;
+mod lacks;
 mod logs;
 mod mark;
 mod panel;
@@ -86,7 +87,7 @@ fn the_start_deletes_a_left_files_part_and_keeps_the_rest() {
 }
 
 #[test]
-fn the_stop_closes_the_microphone_hides_the_bar_and_drops_the_watches() {
+fn the_stop_closes_the_microphone_hides_the_bar_dims_the_key_and_drops_the_watches() {
     let mut rig = Rig::new();
     rig.listen();
     rig.send(Msg::Quit);
@@ -94,7 +95,7 @@ fn the_stop_closes_the_microphone_hides_the_bar_and_drops_the_watches() {
     assert!(run.closed && !run.held, "the recording is wiped");
     assert_eq!(
         (rig.bar(), rig.lits().last()),
-        (VoiceBar::Hidden, Some(&VoiceLit::Off))
+        (VoiceBar::Hidden, Some(&VoiceLit::Gone))
     );
     assert!(!rig.fake.field.watching() && !rig.fake.session.watching());
 }

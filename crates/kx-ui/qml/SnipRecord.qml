@@ -27,7 +27,7 @@ Glow {
     readonly property bool shows: !!rec && snips.up(n.stages.record, n.capture.record)
 
     title: res.tr("window.snip-record")
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | snips.over
     lk: snips.lk
     res: snips.res
     box: Qt.rect(win.x, win.y, win.width, win.height)

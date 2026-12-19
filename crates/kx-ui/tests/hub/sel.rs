@@ -7,6 +7,7 @@ mod board;
 mod gate;
 mod place;
 mod props;
+mod unplaced;
 mod view;
 
 use crate::Rig;
@@ -91,6 +92,7 @@ pub fn spot(x: i32, y: i32, dpi: u32) -> StripSpot {
         first: line(x, y),
         last: line(x, y),
         screen: screen(dpi),
+        board: false,
     }
 }
 

@@ -72,76 +72,86 @@ Rectangle {
         }
     }
 
-    // The strip on its plate (.strip), with room above it for the tip; left to right in every language (ADR-0020).
-    Rectangle {
-        id: plate
-        readonly property real pad: band.lk.shape.chips.pad_px
+    // The strip and its tip as they will look, shrunk whole into a band too narrow for them, as a picture (P15).
+    Item {
+        id: strip
+        // A picture, which may shrink, unlike text elsewhere.
+        readonly property bool picture: true
         x: words.x + words.width + band.g.band_px[1]
-        y: (band.height - band.g.strip_px[1] - height) / 2 + band.g.strip_px[1]
-        width: row.width + 2 * pad
-        height: row.height + 2 * pad
-        radius: band.lk.look.window_radius_px
-        color: band.p.plate
-        border.width: band.lk.contrast ? band.lk.shape.line.px : 0
-        border.color: band.p.pop_line
-        Row {
-            id: row
-            x: plate.pad
-            y: plate.pad
-            layoutDirection: Qt.LeftToRight
-            Repeater {
-                id: keys
-                model: band.caps
-                delegate: SelKey {
-                    required property var modelData
-                    chip: modelData
-                    acted: false
-                    live: false
-                    icons: true
-                    words: true
-                    lk: band.lk
-                    res: band.res
-                    s: 1
-                    row: band.g.strip_px[0] + band.lk.look.gap_px
-                    ar: band.ar
-                    Accessible.ignored: true
+        width: plate.width
+        height: band.height
+        transformOrigin: Item.Left
+        scale: Math.min(1, Math.max(0, band.width - x - band.g.band_px[2]) / Math.max(1, width))
+        // The strip on its plate (.strip), with room above it for the tip; left to right in every language (ADR-0020).
+        Rectangle {
+            id: plate
+            readonly property real pad: band.lk.shape.chips.pad_px
+            y: (band.height - band.g.strip_px[1] - height) / 2 + band.g.strip_px[1]
+            width: row.width + 2 * pad
+            height: row.height + 2 * pad
+            radius: band.lk.look.window_radius_px
+            color: band.p.plate
+            border.width: band.lk.contrast ? band.lk.shape.line.px : 0
+            border.color: band.p.pop_line
+            Row {
+                id: row
+                x: plate.pad
+                y: plate.pad
+                layoutDirection: Qt.LeftToRight
+                Repeater {
+                    id: keys
+                    model: band.caps
+                    delegate: SelKey {
+                        required property var modelData
+                        chip: modelData
+                        acted: false
+                        live: false
+                        icons: true
+                        words: true
+                        lk: band.lk
+                        res: band.res
+                        s: 1
+                        row: band.g.strip_px[0] + band.lk.look.gap_px
+                        ar: band.ar
+                        Accessible.ignored: true
+                    }
                 }
             }
         }
-    }
 
-    // Translate's tip (.tipb): ending where its keycap ends, over it, its arrow pointing down at it; a target with no
-    // name has none, nor does any while tips are off, as the live keycap shows it.
-    Rectangle {
-        id: tip
-        readonly property Item at: band.aimed
-        visible: band.tips && !!at && !!at.chip.tip
-        x: at ? plate.x + row.x + at.x + at.width - at.inset - width : 0
-        y: at ? plate.y + row.y + at.inset - band.g.tip_px[4] - height : 0
-        width: said.implicitWidth + 2 * band.g.tip_px[1]
-        height: said.implicitHeight + 2 * band.g.tip_px[0]
-        radius: band.g.tip_px[2]
-        color: band.p.pop_ink
-        // A tip, so its words keep curves as every tip's do.
-        Label {
-            id: said
-            anchors.centerIn: parent
-            text: tip.at ? tip.at.chip.tip : ""
-            font.family: band.res.fam.ui
-            font.pixelSize: band.g.tip_px[3] * band.wordScale
-            color: band.p.pop_bg
-        }
-        Shape {
-            readonly property real arrow: band.g.tip_px[5]
-            x: tip.width - band.g.tip_px[6] - 2 * arrow
-            y: tip.height
-            width: 2 * arrow
-            height: arrow
-            ShapePath {
-                strokeWidth: -1
-                fillColor: band.p.pop_ink
-                PathPolyline {
-                    path: [Qt.point(0, 0), Qt.point(2 * band.g.tip_px[5], 0), Qt.point(band.g.tip_px[5], band.g.tip_px[5]), Qt.point(0, 0)]
+        // Translate's tip (.tipb): ending where its keycap ends, over it, its arrow pointing down at it; a target with no
+        // name has none, nor does any while tips are off, as the live keycap shows it.
+        Rectangle {
+            id: tip
+            readonly property Item at: band.aimed
+            visible: band.tips && !!at && !!at.chip.tip
+            x: at ? plate.x + row.x + at.x + at.width - at.inset - width : 0
+            y: at ? plate.y + row.y + at.inset - band.g.tip_px[4] - height : 0
+            width: said.implicitWidth + 2 * band.g.tip_px[1]
+            height: said.implicitHeight + 2 * band.g.tip_px[0]
+            radius: band.g.tip_px[2]
+            color: band.p.pop_ink
+            // A tip, so its words keep curves as every tip's do.
+            Label {
+                id: said
+                anchors.centerIn: parent
+                text: tip.at ? tip.at.chip.tip : ""
+                font.family: band.res.fam.ui
+                font.pixelSize: band.g.tip_px[3] * band.wordScale
+                color: band.p.pop_bg
+            }
+            Shape {
+                readonly property real arrow: band.g.tip_px[5]
+                x: tip.width - band.g.tip_px[6] - 2 * arrow
+                y: tip.height
+                width: 2 * arrow
+                height: arrow
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: band.p.pop_ink
+                    PathPolyline {
+                        path: [Qt.point(0, 0), Qt.point(2 * band.g.tip_px[5], 0), Qt.point(band.g.tip_px[5], band.g.tip_px[5]), Qt.point(0, 0)]
+                    }
                 }
             }
         }

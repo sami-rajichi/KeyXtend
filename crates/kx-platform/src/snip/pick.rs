@@ -1,6 +1,6 @@
-//! `FileAsk` over the worker's `pick` job (ADR-0056 decision 6): the system's Save and folder dialogs run outside our
-//! process, one at a time on the `kx-pick` session thread, its worker granted the foreground before each and held to
-//! the ask's `PickLimits`. Each answer is checked again with `PickAsk::check`, and refused in the unsaved part.
+//! `FileAsk` over the system's Save and folder dialogs, which run outside our process (ADR-0056 decision 6): each answer
+//! is checked with `PickAsk::check` and refused in the unsaved part. Windows shows them in the worker's `pick` job, one
+//! at a time on the `kx-pick` session thread, its worker granted the foreground before each and held to `PickLimits`.
 
 mod save;
 
@@ -50,35 +50,31 @@ impl From<Lost> for AskError {
     }
 }
 
-/// The system's dialogs in the worker `S` starts; a Save answer writes beside `folder`'s unsaved part.
-pub struct WorkerFileAsk<S: Spawner<PickFrames>> {
+/// Shows the system's own dialogs outside our process.
+pub trait Dialogs: Send + Sync {
+    /// Shows the dialog `ask` asks for, held to `limits`, and answers the path chosen, or `None` on Cancel.
+    ///
+    /// # Errors
+    /// As `FileAsk`'s; the caller checks the limits before and the path after.
+    fn show(&self, ask: PickAsk<'static>, limits: &PickLimits)
+    -> Result<Option<PathBuf>, AskError>;
+}
+
+/// The system's dialogs in the worker `S` starts.
+pub struct WorkerDialogs<S: Spawner<PickFrames>> {
     spawner: Arc<S>,
     clock: Arc<dyn Clock>,
     /// Opened by the first ask, as only an ask brings the limits.
     session: OnceLock<Session<S, PickFrames>>,
-    folder: Arc<dyn SnipFolder>,
 }
 
-impl<S: Spawner<PickFrames>> WorkerFileAsk<S> {
-    /// Dialogs over `spawner` on `clock`'s time, whose Save answers copy videos from `folder`'s unsaved part.
-    #[must_use]
-    pub fn new(spawner: S, clock: Arc<dyn Clock>, folder: Arc<dyn SnipFolder>) -> Self {
-        Self {
-            spawner: Arc::new(spawner),
-            clock,
-            session: OnceLock::new(),
-            folder,
-        }
-    }
-
-    /// Shows the dialog `ask` asks for in a job held to `limits`, which a worker started otherwise first leaves, and
-    /// answers the path chosen, checked, or `None` on Cancel.
+impl<S: Spawner<PickFrames>> Dialogs for WorkerDialogs<S> {
+    /// A worker started under other limits ends first.
     fn show(
         &self,
         ask: PickAsk<'static>,
         limits: &PickLimits,
     ) -> Result<Option<PathBuf>, AskError> {
-        limits.check()?;
         let (times, launch) = (times(limits), Launch::pick(limits.job_mb));
         let session = self.session.get_or_init(|| {
             let (spawner, clock) = (Arc::clone(&self.spawner), Arc::clone(&self.clock));
@@ -93,7 +89,37 @@ impl<S: Spawner<PickFrames>> WorkerFileAsk<S> {
     }
 }
 
-impl<S: Spawner<PickFrames>> FileAsk for WorkerFileAsk<S> {
+/// `FileAsk` over dialogs `D`; a Save answer writes beside `folder`'s unsaved part.
+pub struct CheckedFileAsk<D> {
+    dialogs: D,
+    folder: Arc<dyn SnipFolder>,
+}
+
+/// `FileAsk` over the worker's dialogs.
+pub type WorkerFileAsk<S> = CheckedFileAsk<WorkerDialogs<S>>;
+
+impl<D> CheckedFileAsk<D> {
+    /// `dialogs`, whose Save answers copy videos from `folder`'s unsaved part.
+    #[must_use]
+    pub const fn over(dialogs: D, folder: Arc<dyn SnipFolder>) -> Self {
+        Self { dialogs, folder }
+    }
+}
+
+impl<S: Spawner<PickFrames>> WorkerFileAsk<S> {
+    /// Dialogs over `spawner` on `clock`'s time, whose Save answers copy videos from `folder`'s unsaved part.
+    #[must_use]
+    pub fn new(spawner: S, clock: Arc<dyn Clock>, folder: Arc<dyn SnipFolder>) -> Self {
+        let dialogs = WorkerDialogs {
+            spawner: Arc::new(spawner),
+            clock,
+            session: OnceLock::new(),
+        };
+        Self::over(dialogs, folder)
+    }
+}
+
+impl<D: Dialogs> FileAsk for CheckedFileAsk<D> {
     fn save(
         &self,
         proposed: &SnipFile,
@@ -107,10 +133,9 @@ impl<S: Spawner<PickFrames>> FileAsk for WorkerFileAsk<S> {
             name,
             kind,
         };
-        let Some(chosen) = self.show(ask, limits)? else {
+        let Some(chosen) = self.ask(&ask, limits)? else {
             return Ok(None);
         };
-        self.outside(&chosen)?;
         let file = SnipFile::new(chosen, proposed.kind()).ok_or(AskError::BadPath)?;
         Ok(Some(Box::new(DiskSaveTo::new(
             file,
@@ -124,18 +149,29 @@ impl<S: Spawner<PickFrames>> FileAsk for WorkerFileAsk<S> {
             id: 0,
             at: Cow::Owned(at),
         };
-        let chosen = self.show(ask, limits)?;
-        let Some(chosen) = chosen else {
-            return Ok(None);
-        };
-        self.outside(&chosen)?;
-        FolderPath::new(chosen)
-            .map(Some)
-            .map_err(|_| AskError::BadPath)
+        let chosen = self.ask(&ask, limits)?;
+        let folder = chosen.map(FolderPath::new).transpose();
+        folder.map_err(|_| AskError::BadPath)
     }
 }
 
-impl<S: Spawner<PickFrames>> WorkerFileAsk<S> {
+impl<D: Dialogs> CheckedFileAsk<D> {
+    /// The path chosen in the dialog `ask` asks for, checked, or `None` on Cancel.
+    fn ask(
+        &self,
+        ask: &PickAsk<'static>,
+        limits: &PickLimits,
+    ) -> Result<Option<PathBuf>, AskError> {
+        limits.check()?;
+        let Some(chosen) = self.dialogs.show(ask.clone(), limits)? else {
+            return Ok(None);
+        };
+        let path = chosen.to_str().ok_or(AskError::BadPath)?;
+        ask.check(path).map_err(|_| AskError::BadPath)?;
+        self.outside(&chosen)?;
+        Ok(Some(chosen))
+    }
+
     /// Refuses a place that is the unsaved part or lies in it, as each start's sweep deletes what is there.
     fn outside(&self, chosen: &Path) -> Result<(), AskError> {
         let unsaved = unsaved_part(&*self.folder);

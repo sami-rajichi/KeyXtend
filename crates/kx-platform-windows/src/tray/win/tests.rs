@@ -139,6 +139,22 @@ fn an_icon_the_taskbar_still_holds_is_changed_when_it_restarts() {
 }
 
 #[test]
+fn a_call_is_answered_by_the_refusals_it_was_made_under() {
+    let (shell, tray, _) = rig("answered");
+    shell.refuse(&[NIM_ADD]);
+    shell.hold(Some(NIM_ADD));
+    let _icon = tray.show(&image(), "t", Box::new(|_| {})).unwrap();
+    assert_eq!(shell.wait(1).0, [NIM_ADD.0]);
+    shell.refuse(&[]);
+    shell.hold(None);
+    assert_eq!(
+        shell.wait(2).0,
+        [NIM_MODIFY.0, NIM_SETVERSION.0],
+        "refused, though seen before the refusal ended"
+    );
+}
+
+#[test]
 fn a_change_the_taskbar_refuses_is_shown_when_it_restarts() {
     let (shell, tray, class) = rig("refused");
     let icon = tray.show(&image(), "t", Box::new(|_| {})).unwrap();

@@ -109,7 +109,7 @@ impl Hardware for Box8 {
     }
 }
 
-/// A system that tells no memory and no driver.
+/// A system that tells no memory and no driver, and has no microphone.
 struct Quiet;
 
 impl Hardware for Quiet {
@@ -123,6 +123,10 @@ impl Hardware for Quiet {
 
     fn driver(&self, _: &str) -> Option<String> {
         None
+    }
+
+    fn mic(&self) -> bool {
+        false
     }
 }
 

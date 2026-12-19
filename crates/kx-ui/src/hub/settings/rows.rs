@@ -112,7 +112,7 @@ pub(super) fn row(cx: &Cx<'_>, placed: Placed<'_>) -> RowView {
         shown: controls::shown(&parts),
         live: placed.page.live(placed.row, &values),
         reason: reason(cx.t, placed, &values),
-        read_only: placed.owner.state == SectionState::Newer,
+        read_only: locked(placed),
         action: action(&row.control),
         note: refused(cx, placed, &values),
         chord: example(cx, &row),
@@ -155,6 +155,13 @@ const fn action(control: &Control) -> Option<Action> {
         Control::Button(act) => Some(*act),
         _ => None,
     }
+}
+
+/// True when a newer version saved `placed`'s section, so its row reads only (plan edge 4); Quit changes no setting, so
+/// it still quits there (P15).
+fn locked(placed: Placed<'_>) -> bool {
+    let quits = action(&placed.row.control) == Some(Action::Quit);
+    placed.owner.state == SectionState::Newer && !quits
 }
 
 /// Why `placed`'s row is not live: the switch above it to turn on, by its name; `None` when it is live or no row of its

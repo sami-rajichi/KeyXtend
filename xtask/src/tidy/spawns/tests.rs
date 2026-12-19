@@ -195,6 +195,22 @@ fn build_scripts_at_the_package_root_may_spawn() {
 }
 
 #[test]
+fn only_a_product_file_the_manifest_names_may_spawn() {
+    let root = TempDir::new("f4-allowed");
+    for rel in ["src/setup.rs", "src/lib.rs"] {
+        let path = root.path().join("crates/kx-lib").join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, SPAWN).unwrap();
+    }
+    let mut ws = WorkspaceBuilder::new()
+        .root(root.path().to_path_buf())
+        .member("kx-lib", "crates", vec![])
+        .build();
+    ws.tidy.spawn_allowed = vec!["crates/kx-lib/src/setup.rs".to_string()];
+    assert_eq!(places(&f4_no_spawn(&ws)), at("src/lib.rs", &[1, 2]));
+}
+
+#[test]
 fn packages_outside_the_spawn_folders_are_not_read() {
     assert_eq!(f4_in("tools", &[("src/main.rs", SPAWN)]), vec![]);
 }

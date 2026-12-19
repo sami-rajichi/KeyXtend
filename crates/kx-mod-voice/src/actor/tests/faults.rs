@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use kx_module_api::SecretBytes;
 use kx_module_api::ports::{
-    BarHint, CheckAsk, CheckDone, Device, FactsAsk, JobLimits, ModelFacts, SessionNote, Speech,
-    SpeechAsk, SpeechError, SpeechNote, SpeechRun, VoiceBar, VoiceLit,
+    BarHint, CheckAsk, CheckDone, Device, FactsAsk, JobLimits, ModelFacts, SessionError,
+    SessionNote, Speech, SpeechAsk, SpeechError, SpeechNote, SpeechRun, VoiceBar, VoiceLit,
 };
 use kx_platform_fake::{FakeSpeech, SpeechCall};
 
@@ -197,4 +197,22 @@ fn a_lock_stops_the_dictation_and_wipes_the_recording() {
         (rig.bar(), rig.lits().last()),
         (VoiceBar::Hidden, Some(&VoiceLit::Off))
     );
+}
+
+#[test]
+fn a_watch_refused_at_the_start_starts_with_the_next_dictation_and_then_stops_it() {
+    let mut rig = Rig::build(|fake, _| fake.session.fail_watch(SessionError::Unavailable));
+    assert!(!rig.fake.session.watching(), "the system gave none yet");
+    rig.listen();
+    assert!(rig.fake.session.tell(SessionNote::Locked));
+    rig.pump();
+    let run = &rig.fake.speech.runs()[0];
+    assert!(run.closed && !run.held);
+}
+
+#[test]
+fn a_running_watch_is_not_started_again() {
+    let mut rig = Rig::new();
+    rig.listen();
+    assert_eq!(rig.fake.session.watches(), 1);
 }

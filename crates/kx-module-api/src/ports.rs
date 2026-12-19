@@ -98,7 +98,7 @@ pub use fill::{
     LabelCount, LabelValue, NoteCounts, PageNote, PasswordAsk, PasswordSheet, Pick, PlaceRow,
     RowButton, Sheet, Spot, Typing, VaultEmails,
 };
-pub use geom::{BASE_DPI, Corner, Point, Rect, Screen, Strip, anchor, physical};
+pub use geom::{BASE_DPI, Corner, Point, Rect, Screen, Strip, anchor, overlaps, physical};
 pub use input::{InjectError, InputInjector, InputInjectorKey, Scan, TextRoute};
 pub use layout::{KeyChars, LangFacts, LayoutId, LayoutSource, LayoutSourceKey, Slot, SwitchError};
 pub use layouts::{LangLabel, LayoutAsk, LayoutChanged, LayoutTable, Layouts, LayoutsKey, step_to};

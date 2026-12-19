@@ -122,6 +122,8 @@ pub(crate) struct Actor {
     code: String,
     /// Where the last press landed (true on our windows), until its release.
     press: Option<bool>,
+    /// The last click in another app, until that app answered it, as it may take the click late.
+    clicked: Option<looks::Click>,
     /// Grab carries a press, so a release is no look.
     carrying: bool,
     /// The keyboard's one break after our own edit is still to come.
@@ -146,6 +148,7 @@ impl Actor {
             site,
             code: code.unwrap_or_default(),
             press: None,
+            clicked: None,
             carrying: false,
             swallow: false,
             busy: Vec::new(),
@@ -186,7 +189,7 @@ impl Actor {
             return;
         }
         match msg {
-            Msg::Wake => self.look(false),
+            Msg::Wake => self.wake(),
             Msg::Pressed(ours) => self.pressed(ours),
             Msg::Released(ours) => self.released(ours),
             Msg::Typed(broke) => self.typed(broke),

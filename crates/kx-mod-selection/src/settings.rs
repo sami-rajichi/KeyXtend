@@ -17,6 +17,8 @@ use crate::link::{Sites, sites, tag_ok};
 pub const CARET_S: RangeInclusive<u32> = 2..=30;
 /// The most characters Translate sends; each site may take fewer.
 pub const TRANSLATE_CHARS: RangeInclusive<u16> = 50..=5_000;
+/// How long after a click the caret's first move is still that click's, in ms.
+pub const CLICK_MS: RangeInclusive<u32> = 100..=2_000;
 /// The wait after a change before a look, in ms.
 pub const SETTLE_MS: RangeInclusive<u32> = 30..=1_000;
 /// The longest one look or read may take, in ms.
@@ -102,6 +104,8 @@ pub struct SelSettings {
     pub translate_chars: u16,
     /// The user said yes to sending selected text to the site.
     pub translate_ok: bool,
+    /// How long after a click the caret's first move is still that click's, as an app may take the click late, in ms.
+    pub click_ms: u32,
     /// The wait after a change before a look, in ms.
     pub settle_ms: u32,
     /// The longest one look or read may take, in ms.
@@ -127,6 +131,7 @@ impl SelSettings {
     fn check_ranges(&self) -> Result<(), SettingsError> {
         within("caret_s", self.caret_s, &CARET_S)?;
         within("translate_chars", self.translate_chars, &TRANSLATE_CHARS)?;
+        within("click_ms", self.click_ms, &CLICK_MS)?;
         within("settle_ms", self.settle_ms, &SETTLE_MS)?;
         within("read_ms", self.read_ms, &READ_MS)?;
         within("looks_per_s", self.looks_per_s, &LOOKS_PER_S)?;

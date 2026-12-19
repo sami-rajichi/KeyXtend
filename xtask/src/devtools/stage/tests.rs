@@ -14,7 +14,8 @@ fn qt() -> QtDirs {
     let root = std::env::temp_dir().join("qt");
     QtDirs {
         version: "6.11.2".to_string(),
-        bins: root.join("bin"),
+        prefix: root.clone(),
+        libs: root.join("bin"),
         plugins: root.join("plugins"),
         qml: root.join("qml"),
     }
@@ -44,7 +45,7 @@ fn names_must_be_plain() {
         Err(ConfigError::NotPlain("worker"))
     );
     assert_eq!(
-        invalid(|c| c.libs = vec!["bin/Qt6Core.dll".to_string()]),
+        invalid(|c| c.windows.libs = vec!["bin/Qt6Core.dll".to_string()]),
         Err(ConfigError::NotPlain("libs"))
     );
     assert_eq!(
@@ -60,11 +61,11 @@ fn folders_must_be_relative_and_plain() {
         Err(ConfigError::NotRelative("out_dir"))
     );
     assert_eq!(
-        invalid(|c| c.plugins = vec!["../platforms/q.dll".to_string()]),
+        invalid(|c| c.windows.plugins = vec!["../platforms/q.dll".to_string()]),
         Err(ConfigError::NotRelative("plugins"))
     );
     assert_eq!(
-        invalid(|c| c.qml = vec!["C:/qml/qmldir".to_string()]),
+        invalid(|c| c.windows.qml = vec!["C:/qml/qmldir".to_string()]),
         Err(ConfigError::NotRelative("qml"))
     );
 }
@@ -72,7 +73,7 @@ fn folders_must_be_relative_and_plain() {
 #[test]
 fn required_lists_must_not_be_empty() {
     assert_eq!(
-        invalid(|c| c.libs.clear()),
+        invalid(|c| c.windows.libs.clear()),
         Err(ConfigError::EmptyList("libs"))
     );
     assert_eq!(
@@ -80,7 +81,7 @@ fn required_lists_must_not_be_empty() {
         Err(ConfigError::EmptyList("banned"))
     );
     assert_eq!(
-        invalid(|c| c.api_sets = vec![" ".to_string()]),
+        invalid(|c| c.windows.api_sets = vec![" ".to_string()]),
         Err(ConfigError::EmptyValue("api_sets"))
     );
 }
@@ -108,15 +109,15 @@ fn the_gate_flag_must_be_named() {
 #[test]
 fn the_network_library_and_its_importers_must_be_plain_names() {
     assert_eq!(
-        invalid(|c| c.network.lib = "bin/Qt6Network.dll".to_string()),
+        invalid(|c| c.windows.network.lib = "bin/Qt6Network.dll".to_string()),
         Err(ConfigError::NotPlain("network"))
     );
     assert_eq!(
-        invalid(|c| c.network.by.clear()),
+        invalid(|c| c.windows.network.by.clear()),
         Err(ConfigError::EmptyList("network"))
     );
     assert_eq!(
-        invalid(|c| c.network.by = vec!["../Qt6Qml.dll".to_string()]),
+        invalid(|c| c.windows.network.by = vec!["../Qt6Qml.dll".to_string()]),
         Err(ConfigError::NotPlain("network"))
     );
 }
@@ -125,11 +126,11 @@ fn the_network_library_and_its_importers_must_be_plain_names() {
 fn the_network_library_and_its_importers_must_be_staged_libraries() {
     let unlisted = Err(ConfigError::NotListed("network", "libs"));
     assert_eq!(
-        invalid(|c| c.network.lib = "Qt6Net.dll".to_string()),
+        invalid(|c| c.windows.network.lib = "Qt6Net.dll".to_string()),
         unlisted
     );
     assert_eq!(
-        invalid(|c| c.network.by.push("Qt6Gui.dll".to_string())),
+        invalid(|c| c.windows.network.by.push("Qt6Gui.dll".to_string())),
         unlisted
     );
 }
@@ -137,21 +138,23 @@ fn the_network_library_and_its_importers_must_be_staged_libraries() {
 #[test]
 fn libraries_and_plugins_must_be_dlls() {
     assert_eq!(
-        invalid(|c| c.libs.push("helper.exe".to_string())),
-        Err(ConfigError::NotType("libs", check::LIB_EXT))
+        invalid(|c| c.windows.libs.push("helper.exe".to_string())),
+        Err(ConfigError::NotType("libs", pe::LIB_EXT))
     );
     assert_eq!(
-        invalid(|c| c.plugins = vec!["platforms/qwindows".to_string()]),
-        Err(ConfigError::NotType("plugins", check::LIB_EXT))
+        invalid(|c| c.windows.plugins = vec!["platforms/qwindows".to_string()]),
+        Err(ConfigError::NotType("plugins", pe::LIB_EXT))
     );
-    assert_eq!(invalid(|c| c.libs.push("Qt6Svg.DLL".to_string())), Ok(()));
+    assert!(invalid(|c| c.windows.libs.push("Qt6Svg.DLL".into())).is_ok());
 }
 
 #[test]
 fn load_reads_the_section() {
     let json =
         serde_json::json!({ "workspace_root": "/ws", "metadata": { "stage": stage_json() } });
-    assert_eq!(load(&json.to_string()).unwrap(), config());
+    let mut here = config();
+    here.host = Host::here();
+    assert_eq!(load(&json.to_string()).unwrap(), here);
 }
 
 #[test]
@@ -189,7 +192,7 @@ fn the_plan_puts_the_program_worker_libraries_plugins_and_qml_in_place() {
     let rel = |p: &str| paths::join_rel(PathBuf::new(), p);
     let copy = |from: PathBuf, to: &str| Copy { from, to: rel(to) };
     let built = |exe: &str| copy(release.join(exe), exe);
-    let lib = |l: &str| copy(q.bins.join(l), l);
+    let lib = |l: &str| copy(q.libs.join(l), l);
     let qml = |q_rel: &str, to: &str| copy(paths::join_rel(q.qml.clone(), q_rel), to);
     let expected = vec![
         built(&c.program()),
@@ -208,7 +211,7 @@ fn the_plan_puts_the_program_worker_libraries_plugins_and_qml_in_place() {
             "qml/QtQuick/qtquick2plugin.dll",
         ),
     ];
-    assert_eq!(plan(&c, &q, &release), expected);
+    assert_eq!(plan(&c, &q, &release), Ok(expected));
 }
 
 #[test]

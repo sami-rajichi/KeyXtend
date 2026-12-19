@@ -34,6 +34,11 @@ mod qt {
     /// qmake's key for Qt's header folder: `rhi/qrhi.h` sits under `<headers>/QtGui/<version>/QtGui`.
     const HEADERS_KEY: &str = "QT_INSTALL_HEADERS";
     const GUI: &str = "QtGui";
+    /// qmake's key for Qt's library folder. A framework Qt, as macOS's is, keeps those headers in
+    /// `<libs>/QtGui.framework/Headers` instead, the folder qt-build-utils reads.
+    const LIBS_KEY: &str = "QT_INSTALL_LIBS";
+    const FRAMEWORK_EXT: &str = "framework";
+    const FRAMEWORK_HEADERS: &str = "Headers";
     /// The hand-written C++ the bridges include, and the build-kind header's own folder under `OUT_DIR`, with the macro
     /// a debug build defines in it to turn on the test-only probes (ADR-0021).
     const CPP: &str = "cpp";
@@ -121,13 +126,19 @@ mod qt {
         );
     }
 
-    /// Qt's versioned `QtGui` header folder, which holds the graphics device's `rhi/qrhi.h` (ADR-0021); an error when
-    /// Qt is not the version the workspace pins.
+    /// Qt's versioned `QtGui` header folder, which holds the graphics device's `rhi/qrhi.h` (ADR-0021), in a plain or a
+    /// framework Qt; an error when Qt is not the version the workspace pins.
     fn rhi_headers() -> Result<PathBuf, String> {
         let qmake = qtbuild::qmake();
         let version = qtbuild::pinned_version(&qmake)?;
-        let headers = PathBuf::from(qtbuild::query(&qmake, HEADERS_KEY)?);
-        Ok(headers.join(GUI).join(version).join(GUI))
+        let libs = PathBuf::from(qtbuild::query(&qmake, LIBS_KEY)?);
+        let framework = libs.join(format!("{GUI}.{FRAMEWORK_EXT}"));
+        let gui = if framework.is_dir() {
+            framework.join(FRAMEWORK_HEADERS)
+        } else {
+            PathBuf::from(qtbuild::query(&qmake, HEADERS_KEY)?).join(GUI)
+        };
+        Ok(gui.join(version).join(GUI))
     }
 
     /// Writes the build-kind header, which defines `PROBES` only with debug assertions, and gives its folder.

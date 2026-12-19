@@ -6,7 +6,7 @@ use std::sync::mpsc::Sender;
 
 use kx_module_api::ports::{
     Calendar, ClipboardWriter, CloudSpeech, FieldRun, FolderReveal, ModelFiles, SealedShelf,
-    SessionRun, Speech, WebLink,
+    SessionWatch, Speech, WebLink,
 };
 use kx_module_api::{Bus, Clock, SettingsHandle};
 
@@ -42,8 +42,8 @@ pub(crate) struct Ports {
     pub link: Option<Arc<dyn WebLink>>,
     /// The focused box's watch, dropped at the stop.
     pub field: Option<Box<dyn FieldRun>>,
-    /// The session's watch, dropped at the stop.
-    pub session: Option<Box<dyn SessionRun>>,
+    /// Watches the session for a lock or a sleep.
+    pub session: Arc<dyn SessionWatch>,
     /// The module's own settings, for the panel's writes.
     pub handle: SettingsHandle,
     /// The actor's own inbox, where each job sends its answer.

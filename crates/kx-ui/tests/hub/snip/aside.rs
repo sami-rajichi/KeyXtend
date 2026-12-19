@@ -6,6 +6,7 @@ use super::{Heard, heard, idle, picking, screens, strip};
 use crate::Rig;
 use kx_module_api::ports::{Keep, SnipAside, SnipClick, SnipNote, SnipStage};
 use kx_platform::ui::UiError;
+use kx_platform_fake::GuardCall;
 use kx_ui::i18n::keys::{TRAY_WINDOWS, WINDOW_BUBBLE, WINDOW_KEYBOARD, WINDOWS};
 use kx_ui::{Mode, Wake};
 use serde_json::{Value, json};
@@ -240,6 +241,9 @@ fn a_bubble_that_cannot_be_kept_out_hides_with_the_keyboard() {
     heard.aside(SnipAside::Bubble);
     settle(&rig);
     assert_eq!(mode(&rig)["aside"], json!("hidden"), "never in a video");
+    let asked = rig.guard.calls().into_iter();
+    let asked = asked.filter(|c| matches!(c, GuardCall::Shield(_, true)));
+    assert_eq!(asked.count(), 1, "the first refusal is enough");
     rig.guard.set_shield_error(None);
     end(&rig, &heard);
     assert_eq!(mode(&rig)["aside"], json!(null));

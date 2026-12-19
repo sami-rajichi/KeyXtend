@@ -46,13 +46,15 @@ voice = "mic"
 snip = "scissors"
 system = "blocks"
 
-# A button row's keycap, by its act: putting the size back, the settings folder, and the panels it opens (.go).
+# A button row's keycap, by its act: putting the size back, the settings folder, the panels it opens (.go), and Quit's
+# power, as the tray's.
 [settings.acts]
 reset_size = "rotate-ccw"
 backup = "arrow-up-right"
 voice_panel = "arrow-up-right"
 snip_panel = "arrow-up-right"
 settings_folder = "folder-open"
+quit = "power"
 
 # The lists (settings-pages.js appsView, appsAddView, emailsView, lineView): an app whose window shows no icon of its
 # own, an ending's tile, a ticked row's check, Remove, Add and Cancel; the typed line's check as it passes and as it

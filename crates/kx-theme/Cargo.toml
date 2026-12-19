@@ -17,6 +17,8 @@ workspace = true
 files = []
 
 [dependencies]
+# The systems Native's fonts follow (`HostOs`), as kx-platform's ports name them.
+kx-module-api = { path = "../kx-module-api" }
 # The system look port (`SysLook`): dark mode, the accent, high-contrast colours and animations; and the speaker's clip
 # layout and rates (`Clip`, `Clip::RATES`).
 kx-platform = { path = "../kx-platform" }

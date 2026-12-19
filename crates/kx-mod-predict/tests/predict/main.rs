@@ -8,6 +8,7 @@
 
 mod blind;
 mod boxes;
+mod caret;
 mod emails;
 mod held;
 mod lane;

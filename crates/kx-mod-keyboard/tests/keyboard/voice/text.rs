@@ -3,13 +3,13 @@
 //! prediction one break before its answer, and is refused whole when it holds a hidden mark, a dead key waits, a fill
 //! waits or the module is stopped.
 
-use super::{BREAK, Mic, done, erase_gap, ms};
+use super::{BREAK, Heard, Mic, done, erase_gap, ms};
 use crate::fill::{GAP, login};
 use crate::held::{A, times};
 use crate::told::BKSP;
 use crate::typing::{tap, text, unicode};
 use kx_module_api::Module;
-use kx_module_api::ports::{FillType, TextRoute};
+use kx_module_api::ports::{FillType, TextDone, TextRoute};
 use std::thread;
 
 /// The French dead `^`.
@@ -46,6 +46,24 @@ fn with_no_erase_gap_the_backspaces_go_at_once_whatever_the_asks_gap() {
     let waits = m.b.rig.fakes.pause.waits();
     let gap = ms(u64::from(GAP_MS));
     assert_eq!(waits, [(me, gap)], "between the letters only");
+}
+
+#[test]
+fn a_text_stops_before_a_character_no_key_types_and_says_so() {
+    for (gap, typed) in [(GAP_MS, 4), (0, 0)] {
+        let m = Mic::quiet(None);
+        m.b.rig.fakes.injector.set_lacks("œ");
+        m.ask(4, 0, "le cœur", gap);
+        let want = ["l", "e", " ", "c"].map(unicode);
+        assert_eq!(m.b.rig.fakes.injector.strokes(), want[..typed]);
+        let answer = TextDone {
+            round: 4,
+            count: u32::try_from(typed).unwrap(),
+            ok: false,
+            lacks: true,
+        };
+        assert_eq!(m.heard().last(), Some(&Heard::Done(answer)));
+    }
 }
 
 #[test]

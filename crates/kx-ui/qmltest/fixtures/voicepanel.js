@@ -8084,6 +8084,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "مجلد النماذج: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 غيغابايت متوفرة"
+              }
+            ],
             "text": "مجلد النماذج: D:\\KeyXtend\\models · 222 غيغابايت متوفرة"
           },
           "rows": [
@@ -8732,6 +8746,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "مجلد النماذج: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 غيغابايت متوفرة"
+              }
+            ],
             "text": "مجلد النماذج: D:\\KeyXtend\\models · 222 غيغابايت متوفرة"
           },
           "rows": [
@@ -8846,13 +8874,23 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "هل تُحفَظ النماذج في D:\\KeyXtend\\models؟ المتوفر 222 غيغابايت.",
+        "line": "هل تُحفَظ النماذج هنا؟ المتوفر 222 غيغابايت. D:\\KeyXtend\\models",
         "note": null,
         "page": "models",
         "pages": {
           "at": 0,
           "count": 1
         },
+        "parts": [
+          {
+            "own": false,
+            "text": "هل تُحفَظ النماذج هنا؟ المتوفر 222 غيغابايت. "
+          },
+          {
+            "own": true,
+            "text": "D:\\KeyXtend\\models"
+          }
+        ],
         "sheet": {
           "band": null,
           "find": {
@@ -9110,6 +9148,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "مجلد النماذج: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 غيغابايت متوفرة"
+              }
+            ],
             "text": "مجلد النماذج: D:\\KeyXtend\\models · 222 غيغابايت متوفرة"
           },
           "rows": [
@@ -9289,6 +9341,20 @@ var views = {
                 "label": "فتح",
                 "on": true,
                 "tone": "plain"
+              }
+            ],
+            "parts": [
+              {
+                "own": false,
+                "text": "مجلد النماذج: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 غيغابايت متوفرة"
               }
             ],
             "text": "مجلد النماذج: D:\\KeyXtend\\models · 222 غيغابايت متوفرة"
@@ -9506,6 +9572,20 @@ var views = {
                 "label": "فتح",
                 "on": true,
                 "tone": "plain"
+              }
+            ],
+            "parts": [
+              {
+                "own": false,
+                "text": "مجلد النماذج: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 غيغابايت متوفرة"
               }
             ],
             "text": "مجلد النماذج: D:\\KeyXtend\\models · 222 غيغابايت متوفرة"
@@ -20779,6 +20859,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Models folder: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 GB free"
+              }
+            ],
             "text": "Models folder: D:\\KeyXtend\\models · 222 GB free"
           },
           "rows": [
@@ -21427,6 +21521,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Models folder: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 GB free"
+              }
+            ],
             "text": "Models folder: D:\\KeyXtend\\models · 222 GB free"
           },
           "rows": [
@@ -21541,13 +21649,23 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Keep models in D:\\KeyXtend\\models? 222 GB free.",
+        "line": "Keep models here? 222 GB free. D:\\KeyXtend\\models",
         "note": null,
         "page": "models",
         "pages": {
           "at": 0,
           "count": 1
         },
+        "parts": [
+          {
+            "own": false,
+            "text": "Keep models here? 222 GB free. "
+          },
+          {
+            "own": true,
+            "text": "D:\\KeyXtend\\models"
+          }
+        ],
         "sheet": {
           "band": null,
           "find": {
@@ -21805,6 +21923,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Models folder: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 GB free"
+              }
+            ],
             "text": "Models folder: D:\\KeyXtend\\models · 222 GB free"
           },
           "rows": [
@@ -21984,6 +22116,20 @@ var views = {
                 "label": "Open",
                 "on": true,
                 "tone": "plain"
+              }
+            ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Models folder: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 GB free"
               }
             ],
             "text": "Models folder: D:\\KeyXtend\\models · 222 GB free"
@@ -22201,6 +22347,20 @@ var views = {
                 "label": "Open",
                 "on": true,
                 "tone": "plain"
+              }
+            ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Models folder: "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 GB free"
               }
             ],
             "text": "Models folder: D:\\KeyXtend\\models · 222 GB free"
@@ -33474,6 +33634,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Dossier des modèles : "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 Go libres"
+              }
+            ],
             "text": "Dossier des modèles : D:\\KeyXtend\\models · 222 Go libres"
           },
           "rows": [
@@ -34122,6 +34296,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Dossier des modèles : "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 Go libres"
+              }
+            ],
             "text": "Dossier des modèles : D:\\KeyXtend\\models · 222 Go libres"
           },
           "rows": [
@@ -34236,13 +34424,23 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Garder les modèles dans D:\\KeyXtend\\models ? 222 Go libres.",
+        "line": "Garder les modèles ici ? 222 Go libres. D:\\KeyXtend\\models",
         "note": null,
         "page": "models",
         "pages": {
           "at": 0,
           "count": 1
         },
+        "parts": [
+          {
+            "own": false,
+            "text": "Garder les modèles ici ? 222 Go libres. "
+          },
+          {
+            "own": true,
+            "text": "D:\\KeyXtend\\models"
+          }
+        ],
         "sheet": {
           "band": null,
           "find": {
@@ -34500,6 +34698,20 @@ var views = {
                 "tone": "plain"
               }
             ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Dossier des modèles : "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 Go libres"
+              }
+            ],
             "text": "Dossier des modèles : D:\\KeyXtend\\models · 222 Go libres"
           },
           "rows": [
@@ -34679,6 +34891,20 @@ var views = {
                 "label": "Ouvrir",
                 "on": true,
                 "tone": "plain"
+              }
+            ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Dossier des modèles : "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 Go libres"
               }
             ],
             "text": "Dossier des modèles : D:\\KeyXtend\\models · 222 Go libres"
@@ -34896,6 +35122,20 @@ var views = {
                 "label": "Ouvrir",
                 "on": true,
                 "tone": "plain"
+              }
+            ],
+            "parts": [
+              {
+                "own": false,
+                "text": "Dossier des modèles : "
+              },
+              {
+                "own": true,
+                "text": "D:\\KeyXtend\\models"
+              },
+              {
+                "own": false,
+                "text": " · 222 Go libres"
               }
             ],
             "text": "Dossier des modèles : D:\\KeyXtend\\models · 222 Go libres"

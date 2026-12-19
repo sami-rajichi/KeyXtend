@@ -1,0 +1,14 @@
+# The power dialog on macOS (P15): the one the power button shows, with Restart, Sleep, Cancel and Shut Down. Only the
+# user answers it, though macOS shuts down by itself after about a minute without an answer.
+
+# Who shows it, and the Apple event that asks for it (AERegistry.h, `kCoreEventClass` and `kAEShowShutdownDialog`). Its
+# neighbours `shut`, `rest` and `rlgo` act at once and must never be here.
+target = "com.apple.loginwindow"
+class = "aevt"
+event = "rsdn"
+
+# The longest the send may take, in seconds. It may open macOS' own question whether we may ask this of the target.
+wait_s = 30.0
+
+# The code of no such program (MacErrors.h, `procNotFound`); any other means macOS or the user said no.
+no_target = -600

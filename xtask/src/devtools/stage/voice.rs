@@ -1,5 +1,6 @@
-//! The voice files in the stage (ADR-0044): the detector and the check clips the platform names, then their notices, go
-//! from the workspace's voice folder into the platform's folder beside the worker; the check refuses a stage missing any.
+//! The voice files in the stage (ADR-0044, ADR-0101): the detector and the check clips the platform names, then their
+//! notices, go from the workspace's voice folder into the platform's folder beside the worker; the check refuses a stage
+//! missing any.
 
 use std::ffi::OsStr;
 use std::path::Path;
@@ -44,31 +45,35 @@ impl Voice {
     }
 }
 
-/// The copies of every voice file from its folder under the workspace `root` into `VOICE_FILES`.
-pub(crate) fn plan(voice: &Voice, root: &Path) -> Vec<Copy> {
+/// The copies of every voice file from its folder under the workspace `root` into `VOICE_FILES` in the programs'
+/// folder `bin`, beside the worker.
+pub(crate) fn plan(voice: &Voice, root: &Path, bin: &Path) -> Vec<Copy> {
     let from = paths::join_rel(root.to_path_buf(), &voice.from);
     let copy = |name: String| Copy {
         from: from.join(&name),
-        to: Path::new(VOICE_FILES).join(name),
+        to: bin.join(VOICE_FILES).join(name),
     };
     voice.names().into_iter().map(copy).collect()
 }
 
-/// Refuses `stage` when its voice folder lacks any file `plan` stages, naming the first.
-pub(crate) fn check(stage: &Path, voice: &Voice) -> Result<(), DevError> {
+/// Refuses the programs' folder `bin` of a stage when its voice folder lacks any file `plan` stages, naming the first.
+pub(crate) fn check(bin: &Path, voice: &Voice) -> Result<(), DevError> {
     let mut files = voice
         .names()
         .into_iter()
         .map(|n| Path::new(VOICE_FILES).join(n));
-    match files.find(|f| !stage.join(f).is_file()) {
+    match files.find(|f| !bin.join(f).is_file()) {
         Some(gone) => Err(StageError::NoVoice(paths::text(&gone)).into()),
         None => Ok(()),
     }
 }
 
-/// True when the stage-relative `file` lies in `VOICE_FILES`.
-pub(crate) fn inside(file: &Path) -> bool {
-    let mut parts = file.iter();
+/// True when the stage-relative `file` lies in `VOICE_FILES` in the programs' folder `bin`.
+pub(crate) fn inside(file: &Path, bin: &Path) -> bool {
+    let Ok(rest) = file.strip_prefix(bin) else {
+        return false;
+    };
+    let mut parts = rest.iter();
     parts.next() == Some(OsStr::new(VOICE_FILES)) && parts.next().is_some()
 }
 

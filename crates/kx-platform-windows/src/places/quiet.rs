@@ -1,8 +1,6 @@
 //! Windows' disk dialogs off on this thread while a place is touched, so an empty card reader never pops "There is no
 //! disk in the drive" over the app in front.
 
-#[cfg(test)]
-use std::cell::Cell;
 use std::marker::PhantomData;
 
 use windows::Win32::System::Diagnostics::Debug::{
@@ -10,14 +8,8 @@ use windows::Win32::System::Diagnostics::Debug::{
     THREAD_ERROR_MODE,
 };
 
-#[cfg(test)]
-thread_local! {
-    /// The error mode this thread last touched a place under, for the tests that prove each call touches it quiet.
-    static TOUCHED: Cell<Option<u32>> = const { Cell::new(None) };
-}
-
 /// Keeps the disk dialogs off on this thread until it drops, then gives the thread its mode back.
-pub(super) struct Quiet {
+pub struct Quiet {
     /// The mode the thread had; `None` when Windows refused the change, so there is nothing to give back.
     old: Option<THREAD_ERROR_MODE>,
     /// Not `Send`: the error mode belongs to the thread that set it.
@@ -54,18 +46,6 @@ impl Drop for Quiet {
 pub(super) fn mode() -> u32 {
     // SAFETY: takes nothing and only returns this thread's mode.
     unsafe { GetThreadErrorMode() }
-}
-
-/// Marks a touch of a place's folder or file; a test build notes this thread's error mode then.
-pub(super) fn touch() {
-    #[cfg(test)]
-    TOUCHED.with(|t| t.set(Some(mode())));
-}
-
-/// The error mode this thread last touched a place under, forgetting it, for tests.
-#[cfg(test)]
-pub(super) fn touched() -> Option<u32> {
-    TOUCHED.with(Cell::take)
 }
 
 /// Sets this thread's error mode to `mode`, for tests.

@@ -5,6 +5,8 @@
 // windows over the frozen screens once those are up, which then go under every other window of ours.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
+import "units.js" as Units
 
 QtObject {
     id: snips
@@ -46,6 +48,12 @@ QtObject {
     readonly property SnipNames names: SnipNames {}
     // The system's Save or folder dialog sits in front, so Snip's windows leave the top.
     readonly property bool low: !!view && view.low
+    // X11's flag for windows no window manager holds, 0 elsewhere (floats.js); tests give it.
+    property int free: Floats.free
+    // What each of Snip's windows adds to its flags.
+    readonly property int over: (low ? 0 : Qt.WindowStaysOnTopHint) | free
+    // On X11 such windows lie above any dialog, so they hide while the system's own is in front.
+    readonly property bool away: low && free !== 0
     // The frozen screens' title, which the hub lays them under our other windows by (ADR-0059).
     readonly property string screenTitle: lk ? res.tr("window.snip-screen") : ""
     readonly property var sh: lk ? lk.shape.snip : null
@@ -54,6 +62,9 @@ QtObject {
     // The dark behind Snip's white words (size tag, hint, countdown); opaque in high contrast (drawn/snip.rs).
     readonly property color tag: lk && lk.contrast ? Qt.rgba(tagged.r, tagged.g, tagged.b, 1) : tagged
     readonly property color tagged: lk ? lk.common.snip_tag : "transparent"
+    // A new stage's windows showed on X11, where KDE takes a window in only once it drew, after it was laid: the
+    // keyboard's guard lifts ours once more, so the stage shows over its frozen screens at once.
+    signal landed
     // A click on key `id` of `kind` on this view, with a step's sign or a caret in `arg`.
     function act(kind, id, arg) {
         clicked = Date.now();
@@ -69,9 +80,9 @@ QtObject {
     function hidden(id) {
         return !!view && view.hide.indexOf(id) >= 0;
     }
-    // Whether capture window `id` of stage `st` shows: its stage is up and its shield held.
+    // Whether capture window `id` of stage `st` shows: its stage is up, its shield held and no dialog needs the room.
     function up(st, id) {
-        return stage === st && shown === st && !hidden(id);
+        return stage === st && shown === st && !hidden(id) && !away;
     }
     // Key `cap`'s icon from its window's `map`: a sound switch shows its own while off.
     function iconOf(cap, map) {
@@ -84,7 +95,7 @@ QtObject {
     function box(r) {
         const at = spots.logical(r.x, r.y);
         const sc = spots.screenOf(r.x, r.y, true);
-        const d = sc ? sc.devicePixelRatio : 1;
+        const d = sc ? Units.scale(sc.devicePixelRatio) : 1;
         return Qt.rect(at.x, at.y, r.w / d, r.h / d);
     }
     // Reads the view; a snip that starts gets the theme's sizes first, and an editor that opens gets them at the scale
@@ -120,8 +131,11 @@ QtObject {
     }
     // The new stage's windows show, then the frozen screens go under them and every other window of ours (ADR-0059).
     function show() {
+        const fresh = shown !== stage;
         shown = stage;
         order();
+        if (fresh && free !== 0)
+            landed();
     }
     function order() {
         if (snip)

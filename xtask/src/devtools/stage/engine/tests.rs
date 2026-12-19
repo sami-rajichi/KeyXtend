@@ -1,19 +1,30 @@
-//! The engine's settings stay plain and complete, its parts go from the release folder to beside the program, and a
-//! stage without the processor part every machine runs is refused.
+//! The engine's settings stay plain and complete for their system, its parts go from the release folder to beside the
+//! worker, and a stage without the processor part every machine runs is refused.
 
 use super::*;
-use crate::test_support::{TempDir, stage_config};
+use crate::devtools::stage::planned;
+use crate::test_support::{TempDir, linux_speaking, stage_config};
+use kx_platform::speech::{DETECTOR, VOICE_FILES};
 
-/// The error `validate` gives after `change` is applied to the test engine.
+/// The test Windows engine.
+fn windows() -> Engine {
+    stage_config().windows.engine.unwrap()
+}
+
+/// The error `validate` gives after `change` is applied to the test Windows engine.
 fn invalid(change: impl FnOnce(&mut Engine)) -> Result<(), ConfigError> {
-    let mut engine = stage_config().engine;
+    let mut engine = windows();
     change(&mut engine);
-    engine.validate()
+    engine.validate(Format::Pe)
 }
 
 #[test]
-fn the_test_engine_passes() {
-    assert_eq!(stage_config().engine.validate(), Ok(()));
+fn the_test_engines_pass_for_their_own_system_only() {
+    assert_eq!(windows().validate(Format::Pe), Ok(()));
+    let linux = linux_speaking().linux.engine.unwrap();
+    assert_eq!(linux.validate(Format::Elf), Ok(()), "no card, no driver");
+    let not_so = Err(ConfigError::NotType("linked", Format::Elf.ext()));
+    assert_eq!(windows().validate(Format::Elf), not_so);
 }
 
 #[test]
@@ -31,7 +42,7 @@ fn parts_are_plain_library_names_in_lists_that_hold_some() {
         invalid(|e| e.linked = bad("x/ggml.dll")),
         Err(ConfigError::NotPlain("linked"))
     );
-    let not_lib = Err(ConfigError::NotType("loaded", check::LIB_EXT));
+    let not_lib = Err(ConfigError::NotType("loaded", Format::Pe.ext()));
     assert_eq!(invalid(|e| e.loaded.push("ggml.exe".to_string())), not_lib);
 }
 
@@ -50,39 +61,48 @@ fn the_floor_is_one_of_the_loaded_parts() {
 
 #[test]
 fn the_driver_is_a_plain_name_only_staged_parts_may_import() {
-    let driver = |change: fn(&mut Engine)| invalid(change);
+    let driver = |change: fn(&mut Driver)| invalid(|e| change(e.driver.as_mut().unwrap()));
     assert_eq!(
-        driver(|e| e.driver.lib = "../vulkan-1.dll".to_string()),
+        driver(|d| d.lib = "../vulkan-1.dll".to_string()),
         Err(ConfigError::NotPlain("driver"))
     );
     assert_eq!(
-        driver(|e| e.driver.by.clear()),
+        driver(|d| d.by.clear()),
         Err(ConfigError::EmptyList("driver"))
     );
-    let stranger = driver(|e| e.driver.by.push("Qt6Gui.dll".to_string()));
+    let stranger = driver(|d| d.by.push("Qt6Gui.dll".to_string()));
     assert_eq!(stranger, Err(ConfigError::NotListed("driver", "engine")));
 }
 
 #[test]
-fn every_part_goes_from_the_release_folder_to_beside_the_program() {
-    let (engine, release) = (stage_config().engine, Path::new("rel"));
-    let copy = |name: &str| Copy {
-        from: release.join(name),
-        to: PathBuf::from(name),
+fn every_part_goes_from_the_release_folder_to_beside_the_worker() {
+    let release = Path::new("rel");
+    let copies = |names: &[&str], bin: &Path| -> Vec<Copy> {
+        let copy = |name: &&str| Copy {
+            from: release.join(name),
+            to: bin.join(name),
+        };
+        names.iter().map(copy).collect()
     };
-    let want = [
+    let parts = [
         "transcribe.dll",
         "ggml.dll",
         "ggml-cpu-x64.dll",
         "ggml-vulkan.dll",
-    ]
-    .map(copy);
-    assert_eq!(plan(&engine, release), want);
+    ];
+    assert_eq!(
+        plan(&windows(), release, Path::new("")),
+        copies(&parts, Path::new(""))
+    );
+    let linux = linux_speaking().linux.engine.unwrap();
+    let parts = ["libtranscribe.so.0.6", "libggml.so.1", "libggml-cpu-x64.so"];
+    let bin = Path::new("bin");
+    assert_eq!(plan(&linux, release, bin), copies(&parts, bin));
 }
 
 #[test]
 fn a_stage_without_the_floor_part_is_refused() {
-    let (dir, engine) = (TempDir::new("engine-floor"), stage_config().engine);
+    let (dir, engine) = (TempDir::new("engine-floor"), windows());
     let want = Err(DevError::Stage(StageError::NoFloor(engine.floor.clone())));
     assert_eq!(check(dir.path(), &engine), want);
     std::fs::write(dir.path().join(&engine.floor), b"").unwrap();
@@ -90,39 +110,61 @@ fn a_stage_without_the_floor_part_is_refused() {
 }
 
 #[test]
-fn only_the_card_part_may_import_the_driver() {
-    let driver = stage_config().engine.driver;
+fn only_the_card_part_beside_the_worker_may_import_the_driver() {
+    let driver = windows().driver.unwrap();
     let imports = ["KERNEL32.dll".to_string(), "VULKAN-1.DLL".to_string()];
-    assert_eq!(
-        guard(Path::new("ggml-vulkan.dll"), &imports, &driver),
-        Ok(())
-    );
-    let by = |file: &str| guard(Path::new(file), &imports, &driver);
-    for file in [
-        "ggml-base.dll",
-        "keyxtend-worker.exe",
-        "voice/ggml-vulkan.dll",
-    ] {
+    let by = |file: &str, bin: &str| guard(Path::new(file), &imports, &driver, Path::new(bin));
+    assert_eq!(by("ggml-vulkan.dll", ""), Ok(()));
+    assert_eq!(by("bin/ggml-vulkan.dll", "bin"), Ok(()));
+    let refused = [
+        ("ggml-base.dll", ""),
+        ("keyxtend-worker.exe", ""),
+        ("voice/ggml-vulkan.dll", ""),
+        ("ggml-vulkan.dll", "bin"),
+    ];
+    for (file, bin) in refused {
         let lib = imports[1].clone();
         let want = Err(DevError::Stage(StageError::DriverImport {
             by: paths::text(Path::new(file)),
             lib,
         }));
-        assert_eq!(by(file), want, "{file}");
+        assert_eq!(by(file, bin), want, "{file} with the worker in {bin:?}");
     }
 }
 
 #[test]
-fn the_stage_list_holds_every_part_beside_the_program_and_every_voice_file_in_its_folder() {
-    let listed = crate::devtools::stage::planned(&stage_config());
-    let parts = [
-        "transcribe.dll",
-        "ggml.dll",
-        "ggml-cpu-x64.dll",
-        "ggml-vulkan.dll",
-    ]
-    .map(PathBuf::from);
-    assert!(parts.iter().all(|p| listed.contains(p)), "{listed:?}");
-    let voice = Path::new(kx_platform::speech::VOICE_FILES).join(kx_platform::speech::DETECTOR);
-    assert!(listed.contains(&voice), "{listed:?}");
+fn the_stage_list_holds_every_part_and_the_voice_files_beside_the_worker() {
+    let cases = [
+        (
+            stage_config(),
+            "",
+            vec!["transcribe.dll", "ggml-vulkan.dll"],
+        ),
+        (
+            linux_speaking(),
+            "bin",
+            vec!["libtranscribe.so.0.6", "libggml-cpu-x64.so"],
+        ),
+    ];
+    for (config, bin, parts) in cases {
+        let (listed, bin) = (planned(&config).unwrap(), Path::new(bin));
+        assert!(
+            parts.iter().all(|p| listed.contains(&bin.join(p))),
+            "{listed:?}"
+        );
+        let voice = bin.join(VOICE_FILES).join(DETECTOR);
+        assert!(listed.contains(&voice), "{listed:?}");
+    }
+}
+
+#[test]
+fn the_projects_stage_settings_pass_with_an_engine_for_each_system() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let text = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    let manifest: toml::Table = text.parse().unwrap();
+    let stage = manifest["workspace"]["metadata"]["stage"].clone();
+    let config: crate::devtools::stage::StageConfig = stage.try_into().unwrap();
+    assert_eq!(config.validate(), Ok(()));
+    let engines = [&config.windows, &config.linux].map(|os| os.engine.as_ref());
+    assert!(engines.iter().all(Option::is_some), "{engines:?}");
 }

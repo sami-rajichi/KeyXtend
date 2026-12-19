@@ -1,0 +1,43 @@
+name: Mac
+
+# The live Mac test, started by hand from GitHub's Actions page: it starts the app on the runner's own screen beside a plain
+# app, clicks its keys and checks what arrived (tools/mac-live). CI's `macos` job runs every other check.
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new run cancels the one before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  live:
+    name: live (macos-26)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - id: qt
+        uses: ./.github/actions/qt
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: qt-${{ steps.qt.outputs.version }}
+      - run: cargo build -p keyxtend --locked
+      - run: tools/mac-live/run.sh target/debug target/mac-live
+        timeout-minutes: 20
+        env:
+          FRAMEWORKS: ${{ steps.qt.outputs.libs }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-live
+          path: target/mac-live/*.png
+          retention-days: 3

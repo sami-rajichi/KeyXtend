@@ -67,6 +67,7 @@ fn each_section_and_act_shows_the_mock_ups_icon() {
         ("voice_panel", "arrow-up-right"),
         ("snip_panel", "arrow-up-right"),
         ("settings_folder", "folder-open"),
+        ("quit", "power"),
     ];
     for (act, icon) in acts {
         assert_eq!(s.acts.get(act).map(String::as_str), Some(icon), "{act}");

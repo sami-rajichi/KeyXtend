@@ -79,6 +79,8 @@ impl SelRun for OneRun {
             last: Some(LINE),
             caret: None,
             screen: SCREEN,
+            unplaced: false,
+            offset: None,
         })
     }
 
@@ -135,6 +137,7 @@ fn shown() -> ChipsView {
             first: LINE,
             last: LINE,
             screen: SCREEN,
+            board: false,
         },
         acted: None,
         legend: Legend::Icons,

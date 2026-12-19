@@ -28,6 +28,7 @@ struct Log {
     stats: HookStats,
     fail: Option<HookError>,
     starts: usize,
+    setups: usize,
     stops: usize,
     wakes: usize,
     /// A run is held, from its start until the module drops it, even once its engine is given up.
@@ -84,6 +85,12 @@ impl FakePointerHook {
     /// Refuses the next start that finds no live run with `error`.
     pub fn fail_next(&self, error: HookError) {
         lock(&self.shared.log).fail = Some(error);
+    }
+
+    /// How many times the module asked for the system setup.
+    #[must_use]
+    pub fn setups(&self) -> usize {
+        lock(&self.shared.log).setups
     }
 
     /// Makes every run's `stats` return `stats`.
@@ -222,6 +229,11 @@ impl PointerHook for FakePointerHook {
         *slot = Some(engine);
         let shared = Arc::clone(&self.shared);
         Ok(Box::new(FakeRun { shared }))
+    }
+
+    /// Only counts, as no fake system needs a setup.
+    fn setup(&self) {
+        lock(&self.shared.log).setups += 1;
     }
 }
 

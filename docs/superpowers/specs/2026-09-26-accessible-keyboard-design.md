@@ -289,8 +289,10 @@ Measured on the development PC and in weak mode (2 cores at a low CPU rate, 4 GB
 |---|---|
 | Download size, without voice models | ≤ 80 MB (owner's limit, 2026-09-26) |
 | Main process memory, idle | v1 ≤ 130 MB private working set and ≤ 170 MB private commit (ADR-0070); goal ≤ 100 MB and ≤ 140 MB (ADR-0021, owner, 2026-10-10) |
+| Main process memory, idle, on Linux | v1 ≤ 150 MB private memory (ADR-0096); commit and the goals as above |
 | Memory after 8 hours of use | No growth; G8's churn judges its last 20 of 40 rounds (ADR-0070) |
 | Cold start to visible keyboard | v1 ≤ 800 ms (ADR-0070); goal ≤ 500 ms |
+| Cold start to visible keyboard, on Linux | v1 ≤ 1000 ms (ADR-0096); goal as above |
 | Key click to key highlight | Median within the next frame (≤ 2 frames) and slowest one refresh later (≤ 3 frames), as Windows' On-Screen Keyboard (ADR-0025, owner, 2026-10-12) |
 | Key click to character in target app | ≤ 30 ms |
 | Animations | No dropped frames (PresentMon) |

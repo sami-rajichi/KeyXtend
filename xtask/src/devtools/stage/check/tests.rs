@@ -4,6 +4,7 @@ use std::path::PathBuf;
 mod budget;
 mod engine;
 mod gate;
+mod linux;
 mod listed;
 
 use super::*;
@@ -224,8 +225,11 @@ fn a_library_only_a_plugin_imports_is_used() {
         ("imageformats/qsvg.dll", &["Qt6Svg.dll"]),
     ]);
     let mut config = settings();
-    config.libs.push("Qt6Svg.dll".to_string());
-    config.plugins.push("imageformats/qsvg.dll".to_string());
+    config.windows.libs.push("Qt6Svg.dll".to_string());
+    config
+        .windows
+        .plugins
+        .push("imageformats/qsvg.dll".to_string());
     assert!(stage.check_with(&config).is_ok());
 }
 

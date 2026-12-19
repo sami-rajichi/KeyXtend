@@ -20,7 +20,7 @@ Window {
     property int draws: 0
     readonly property rect part: cn ? snips.box(cn.part) : Qt.rect(0, 0, 0, 0)
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | snips.over
     title: res.tr("window.snip-count")
     color: "transparent"
     visible: !!cn && snips.up(n.stages.count, n.capture.count)

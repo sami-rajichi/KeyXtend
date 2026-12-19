@@ -1,0 +1,17 @@
+# The graphical session, read once at start (P15): the variables that name it and the values they hold.
+
+# XDG_SESSION_TYPE names the display server, as systemd-logind sets it: this value marks Wayland, and any other value
+# names X11. With no session type, the display variables below decide.
+type_var = "XDG_SESSION_TYPE"
+wayland = "wayland"
+# A Wayland compositor's socket; with no session type it marks a Wayland session.
+wayland_var = "WAYLAND_DISPLAY"
+# The X11 display every window of ours uses: the X server's own, or Xwayland's on Wayland (ADR-0074).
+display_var = "DISPLAY"
+
+# XDG_CURRENT_DESKTOP lists desktop names split by colons, as "ubuntu:GNOME"; the first known name wins. The names
+# are the ones the freedesktop.org menu specification registers.
+desktop_var = "XDG_CURRENT_DESKTOP"
+desktop_split = ":"
+gnome = ["GNOME"]
+kde = ["KDE"]

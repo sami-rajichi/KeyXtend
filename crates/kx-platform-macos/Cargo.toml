@@ -1,0 +1,41 @@
+[package]
+name = "kx-platform-macos"
+description = "The macOS adapter (P15): typing, layouts, shortcuts, the window guard, screens, tray, look and links over Apple's frameworks; every other port is absent until a hands-on check on a real Mac."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kx-crypto = { path = "../kx-crypto" }
+kx-module-api = { path = "../kx-module-api" }
+kx-platform = { path = "../kx-platform" }
+# The data keys' guard and the scroll run, whose rules Linux shares.
+kx-platform-unix = { path = "../kx-platform-unix" }
+# The adapter tables are TOML read into checked structs, as the other adapters' are.
+serde.workspace = true
+toml.workspace = true
+# The adapter logs why a call failed, never what it read or typed.
+tracing.workspace = true
+
+# Apple's frameworks, on macOS alone, through the objc2 family's generated bindings.
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+dispatch2.workspace = true
+libc.workspace = true
+objc2.workspace = true
+objc2-app-kit = { workspace = true, features = ["std", "block2", "libc", "objc2-core-foundation", "objc2-core-graphics", "NSAccessibility", "NSAppearance", "NSApplication", "NSBitmapImageRep", "NSButton", "NSCell", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSPanel", "NSPasteboard", "NSPasteboardItem", "NSResponder", "NSRunningApplication", "NSScreen", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace"] }
+objc2-core-foundation = { workspace = true, features = ["std", "CFArray", "CFBase", "CFData", "CFDictionary", "CFNumber", "CFRunLoop", "CFString", "CFCGTypes"] }
+objc2-core-graphics = { workspace = true, features = ["std", "CGDirectDisplay", "CGError", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGWindow", "CGWindowLevel", "bitflags", "libc"] }
+objc2-foundation = { workspace = true, features = ["std", "block2", "objc2-core-foundation", "bitflags", "NSAppleEventDescriptor", "NSArray", "NSBundle", "NSData", "NSDate", "NSDictionary", "NSDistributedNotificationCenter", "NSError", "NSGeometry", "NSLocale", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSString", "NSThread", "NSURL", "NSUserDefaults", "NSValue"] }
+# The disks, by safe system calls.
+rustix.workspace = true
+
+[dev-dependencies]
+kx-test-support = { path = "../kx-test-support" }
+proptest.workspace = true

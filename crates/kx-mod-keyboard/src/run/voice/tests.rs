@@ -19,6 +19,7 @@ fn text(t: &str, step: usize) -> Text {
         count: 0,
         any: false,
         ok: true,
+        lacks: false,
         keys: 0,
     }
 }

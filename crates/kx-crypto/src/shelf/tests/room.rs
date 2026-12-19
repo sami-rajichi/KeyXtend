@@ -52,3 +52,12 @@ fn free_asks_only_the_drive_and_lists_no_folder() {
         "no drive name, no walk"
     );
 }
+
+#[test]
+fn no_disk_room_reads_no_drive() {
+    let here = std::env::temp_dir();
+    let kinds = [NoDiskRoom.free(&here).err(), NoDiskRoom.drive(&here).err()];
+    let unsupported =
+        |e: &Option<io::Error>| e.as_ref().map(io::Error::kind) == Some(io::ErrorKind::Unsupported);
+    assert!(kinds.iter().all(unsupported));
+}

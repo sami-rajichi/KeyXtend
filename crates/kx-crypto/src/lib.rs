@@ -17,11 +17,11 @@ mod testing;
 
 pub use consts::{KEY_FILE, KEY_LEN, SEALED_EXT};
 pub use files::SealedFiles;
-pub use guard::{GuardError, KeyGuard};
+pub use guard::{GuardError, KeyGuard, NoKeyGuard};
 pub use memory::{MemoryShelf, MemoryStore};
 pub use random::OsRandom;
 pub use seal::{CryptoError, open, seal};
-pub use shelf::{DiskRoom, SealedShelfFiles};
+pub use shelf::{DiskRoom, NoDiskRoom, SealedShelfFiles};
 pub use zeroize::Zeroizing;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};

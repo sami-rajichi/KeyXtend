@@ -78,20 +78,25 @@ pub enum SaveError {
     },
 }
 
+/// The previous copy's table, which a load and a peek both take when the settings file is missing or damaged.
+fn previous(files: &Files) -> Option<toml::Table> {
+    read_table(&files.previous).ok()
+}
+
 /// What to use when the settings file gave nothing: the previous copy, else an empty table.
 fn fallback(files: &Files, damaged: bool) -> Loaded {
-    let (table, outcome, notices) = match read_table(&files.previous) {
-        Ok(table) => (
+    let (table, outcome, notices) = match previous(files) {
+        Some(table) => (
             table,
             Outcome::Restored,
             vec![Notice::plain(keys::SETTINGS_RESTORED)],
         ),
-        Err(_) if damaged => (
+        None if damaged => (
             toml::Table::new(),
             Outcome::Defaults,
             vec![Notice::plain(keys::SETTINGS_DEFAULTS)],
         ),
-        Err(_) => (toml::Table::new(), Outcome::Fresh, Vec::new()),
+        None => (toml::Table::new(), Outcome::Fresh, Vec::new()),
     };
     Loaded {
         table,
@@ -100,11 +105,15 @@ fn fallback(files: &Files, damaged: bool) -> Loaded {
     }
 }
 
-/// The settings file's table as it is, for a later copy of the app that must not change it: nothing when it is
-/// missing, held, too big or damaged. It never repairs, moves or writes a file.
+/// The table a load would start from, read without changing any file: the settings file, else the previous copy when
+/// it is missing or damaged, and nothing when another program holds it.
 #[must_use]
 pub fn peek(files: &Files) -> Option<toml::Table> {
-    read_table(&files.settings).ok()
+    match read_table(&files.settings) {
+        Ok(table) => Some(table),
+        Err(Problem::Locked) => None,
+        Err(Problem::Missing | Problem::Damaged) => previous(files),
+    }
 }
 
 /// Module `id`'s section of a peeked settings table `file`, read as the store reads it, for a later copy of the app:

@@ -1,5 +1,6 @@
-//! The default microphone through `cpal` (WASAPI), moved from the spike: its default format, each callback's samples
-//! as floats in a wiped buffer, and its errors as the job's fixed faults, never the library's words.
+//! The default microphone through `cpal` (WASAPI on Windows, ALSA on Linux), moved from the spike: its default
+//! format, each callback's samples as floats in a wiped buffer, and its errors as the job's fixed faults, never the
+//! library's words.
 
 use super::{Format, Opened};
 use crate::voice::Feed;

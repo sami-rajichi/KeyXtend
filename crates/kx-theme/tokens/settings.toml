@@ -4,6 +4,10 @@
 [settings]
 # The window (WIN w, h).
 size_px = [880.0, 560.0]
+# The least window; on a smaller work area it takes this size from the work area's start.
+least_px = [640.0, 400.0]
+# The room the window keeps from each edge of the work area when it is cut to fit.
+edge_px = 8.0
 # The header (.wh): height (--hd), padding at the start and end, and the gap between its parts.
 head_px = 46.0
 head_pad_px = [10.0, 6.0]
@@ -40,12 +44,14 @@ tile_px = [32.0, 16.0]
 button_px = [34.0, 10.0, 13.0, 7.0, 12.5, 16.0]
 # A row (--slot, --sgap): height, and the gap between rows.
 slot_px = [74.0, 6.0]
+# A row's least height: a page holds fewer rows than `[ui] page_rows` before its rows go under it.
+slot_least_px = 48.0
 # A row's padding at the start and end, and the gap to its control (.row).
 row_px = [16.0, 12.0, 14.0]
 # A row's label and hint (.lb b, .lb small): sizes and the gap between them; the label's weight, a crumb's too.
 label_px = [13.5, 11.5, 3.0]
 label_weight = 500
-# A hint keeps two lines at most (.lb small).
+# The lines a hint keeps at most (.lb small); a row's texts take what its slot holds.
 hint_lines = 2
 # The footer (.pf): height, the room over it (padding-top) and the gap between its parts.
 foot_px = [48.0, 8.0, 8.0]

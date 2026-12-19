@@ -35,7 +35,7 @@ const PAGE: &str = concat!(
 );
 
 /// The level spec with a page.
-static PAGED_SPEC: SettingsSpec = SettingsSpec {
+pub static PAGED_SPEC: SettingsSpec = SettingsSpec {
     page: PAGE,
     ..LEVEL_SPEC
 };

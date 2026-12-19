@@ -4,3 +4,8 @@ xtask = "run --locked --package xtask --"
 [env]
 # MSVC reads C++ sources in the ANSI code page unless told UTF-8; Qt's generated QML code is UTF-8 (kx-ui).
 CXXFLAGS_x86_64_pc_windows_msvc = "/utf-8"
+
+[target.x86_64-unknown-linux-gnu]
+# Links with Rust's own lld, as rustc does by default; naming it keeps cxx-qt from picking gold, which loses its
+# initializers in kx-ui's tests.
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]

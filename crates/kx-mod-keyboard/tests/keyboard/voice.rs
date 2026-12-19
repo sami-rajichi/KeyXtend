@@ -15,7 +15,7 @@ mod text;
 
 use crate::assist::{Bench, ear};
 use crate::rig::STATE;
-use kx_mod_keyboard::view::PREP_NAME;
+use kx_mod_keyboard::view::{PREP_NAME, VOICE_OFF_TIP};
 use kx_mod_keyboard::{BoardSpec, KeyboardSettings, Role};
 use kx_module_api::ports::{
     FaceAction, FaceReply, Piece, TextAsk, TextDone, Typed, VoiceAsk, VoiceKey, VoiceLit,
@@ -64,9 +64,10 @@ impl Mic {
         Self { b, heard }
     }
 
-    /// The module with `change`, with what it said at start already taken.
+    /// The module with `change` beside a voice module that runs, with what was said at start already taken.
     pub fn quiet(change: Option<(&str, toml::Value)>) -> Self {
         let m = Self::new(change);
+        m.lit(VoiceLit::Off);
         m.heard();
         m.b.said();
         m
@@ -110,7 +111,12 @@ pub fn ask(round: u32, erase: u32, t: &str, gap_ms: u16) -> TextAsk {
 
 /// The answer to round `round`: `count` characters typed, and whether all of it went.
 pub fn done(round: u32, count: u32, ok: bool) -> Heard {
-    Heard::Done(TextDone { round, count, ok })
+    Heard::Done(TextDone {
+        round,
+        count,
+        ok,
+        lacks: false,
+    })
 }
 
 /// The one break word prediction hears for a text.
@@ -129,6 +135,12 @@ pub fn erase_gap() -> Duration {
 /// The key unlit: a side key's own paint.
 fn unlit() -> Value {
     json!({ "lit": "off", "spoken": null, "on": false, "dim": false, "paint": ["key_act", "legend_act", "key_mod"] })
+}
+
+/// The key while the voice module does not run: dimmed, and its tip says so.
+fn gone(m: &Mic) -> bool {
+    let k = m.b.key(MIC);
+    k["dim"] == true && k["tip"] == VOICE_OFF_TIP && k["on"] == false
 }
 
 /// The key lit while the microphone is open: the theme's recording tokens.
@@ -172,10 +184,19 @@ fn a_click_sends_voice_key_and_keeps_every_latch() {
 }
 
 #[test]
-fn the_keyboard_starts_unlit_and_asks_the_voice_module_for_the_light() {
+fn the_key_is_dim_and_does_nothing_until_the_module_speaks_and_once_it_stopped() {
     let m = Mic::new(None);
-    assert_eq!(m.heard(), [Heard::Ask]);
+    assert_eq!(m.heard(), [Heard::Ask], "for the light");
+    assert!(gone(&m), "unheard");
+    m.b.rig.tap(MIC).unwrap();
+    assert_eq!(m.heard(), [], "no dictation asked");
+    m.lit(VoiceLit::Off);
     assert_eq!(m.light(), unlit());
+    assert_eq!(m.b.key(MIC)["tip"], Value::Null);
+    m.lit(VoiceLit::Gone);
+    assert!(gone(&m), "stopped");
+    m.b.rig.tap(MIC).unwrap();
+    assert_eq!(m.heard(), [], "nor now");
 }
 
 #[test]
@@ -211,7 +232,7 @@ fn a_restart_forgets_the_light_and_asks_again() {
     m.lit(VoiceLit::Prep);
     m.b.rig.restart(None);
     assert_eq!(m.heard(), [Heard::Ask]);
-    assert_eq!(m.light(), unlit());
+    assert!(gone(&m), "unheard since, so dim");
 }
 
 #[test]

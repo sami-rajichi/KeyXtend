@@ -1,0 +1,14 @@
+# The modules KeyXtend offers on Windows (P15): a module joins only after its hands-on check here, and every one has.
+modules = [
+    "layouts",
+    "keyboard",
+    "mouse",
+    "scroll",
+    "power",
+    "predict",
+    "clipboard",
+    "vault",
+    "selection",
+    "voice",
+    "snip",
+]

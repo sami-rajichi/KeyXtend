@@ -40,6 +40,8 @@ fn spot() -> SelSpot {
             dpi: 144,
             primary: true,
         },
+        unplaced: false,
+        offset: None,
     }
 }
 

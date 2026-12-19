@@ -1,0 +1,2 @@
+# Folders for the owner alone on Unix (P15): read, write and enter for the owner, nothing for anyone else.
+folder_mode = 0o700

@@ -3,9 +3,9 @@
 //! shields none, a refused shield hides ours, and the tray's Snip row shows no keyboard that a capture hides.
 
 use super::aside::{mode, ours, settle, shielded};
-use super::{Heard, heard};
+use super::{Heard, heard, idle, page, picking, rect, screens, strip};
 use crate::Rig;
-use kx_module_api::ports::{SnipAside, SnipClick};
+use kx_module_api::ports::{Countdown, Part, SnipAside, SnipClick, SnipStage};
 use kx_platform::ui::UiError;
 use kx_platform_fake::GuardCall;
 use kx_ui::i18n::keys::{WINDOW_CLIP, WINDOW_KEYBOARD};
@@ -98,6 +98,43 @@ fn a_refused_shield_on_a_window_shown_later_hides_ours() {
     assert_eq!(mode(&rig)["aside"], json!("hidden"), "never in a video");
     settle(&rig);
     assert_eq!(rig.wakes(), [], "its own wake settles it once");
+}
+
+#[test]
+fn a_bubble_hidden_for_a_refused_shield_comes_back_once_the_screens_froze() {
+    let rig = Rig::new();
+    let heard = heard(&rig);
+    heard.shown(&rig, picking(1, screens()));
+    rig.guard.set_shield_error(Some(UiError::Refused(5)));
+    aside(&rig, &heard, SnipAside::Bubble);
+    assert_eq!(mode(&rig)["aside"], json!("hidden"), "an older snip's view");
+    rig.wakes();
+    heard.shown(&rig, idle(2));
+    assert_eq!(rig.wakes(), [], "not frozen yet");
+    heard.shown(&rig, picking(3, screens()));
+    assert_eq!(rig.wakes(), [Wake::Aside]);
+    assert_eq!(mode(&rig)["aside"], json!("bubble"), "the picture is taken");
+    let from = rig.guard.calls().len();
+    settle(&rig);
+    rig.hub.aside_window(&clip(&rig));
+    assert_eq!(since(&rig, from), [], "asked once an aside");
+    heard.shown(&rig, strip(4));
+    assert_eq!(rig.wakes(), [], "as it was");
+}
+
+#[test]
+fn a_countdown_hides_a_bubble_whose_shield_was_refused() {
+    let rig = Rig::new();
+    let heard = heard(&rig);
+    rig.guard.set_shield_error(Some(UiError::Refused(5)));
+    aside(&rig, &heard, SnipAside::Bubble);
+    heard.shown(&rig, picking(1, screens()));
+    rig.wakes();
+    let part = Part::new(rect(1, 1, 4, 3)).unwrap();
+    let count = SnipStage::Count(Countdown { part, left_s: 3 });
+    heard.shown(&rig, page(2, screens(), count));
+    assert_eq!(rig.wakes(), [Wake::Aside]);
+    assert_eq!(mode(&rig)["aside"], json!("hidden"), "never in a video");
 }
 
 #[test]

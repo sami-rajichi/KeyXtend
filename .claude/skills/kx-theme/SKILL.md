@@ -12,7 +12,8 @@ description: Use when adding or changing a KeyXtend keyboard theme or any colour
   - `icons.toml`: the icon each part shows (Lucide files in `assets/icons/lucide/`), joined with `panels_icons.toml`,
     `snip_icons.toml` and `settings_icons.toml`;
   - `sounds.toml`: the sound format, how the speaker plays, and each event's files (in `assets/sounds/`);
-  - `font_files.toml`: each bundled font family's files (in `assets/fonts/`, ADR-0021).
+  - `font_files.toml`: each bundled font family's files (in `assets/fonts/`, ADR-0021) and each system's own families
+    (ADR-0079).
 - The reference values are in `design/keyboard-style-lab.html`, in the CSS blocks `[data-style=...][data-mode=...]`. Cite the mock-up line in the token's comment.
 - QML reads tokens only through the look object; it never writes a colour, size or time itself.
 - After a token change, run `cargo test -p kx-theme` with `KX_BLESS=1` to rewrite the QML look fixtures.

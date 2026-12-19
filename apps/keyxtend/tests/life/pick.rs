@@ -2,7 +2,8 @@
 //! was typed and types the rest of the word through the keyboard, even after the keyboard's mode, Quick-fill's emails
 //! and the layout were told again unchanged, and the word is learned and sealed at Quit.
 
-use crate::rig::{Rig, WAIT, char_key, hear, words_out};
+use crate::rig::{Rig, WAIT, char_key, hear};
+use crate::words_out;
 use keyxtend::boot::Boot;
 use keyxtend::drain;
 use kx_mod_keyboard::BoardSpec;

@@ -3,6 +3,7 @@
 // QuickFill object with the round it was drawn from, and never takes focus (ADR-0013).
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: box
@@ -100,7 +101,7 @@ Window {
         return { key: r.name.text, icon: names.placeIcon(lk.icons.fill, r.kind), title: r.name, hint: hint, buttons: r.buttons.map(b => Object.assign({}, b, extra)) };
     }
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: view.words.window
     color: "transparent"
     visible: false

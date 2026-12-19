@@ -39,6 +39,9 @@ Loader {
         hush: host.app.aside.hidden
         // A view at rest frees them on the loop's next pass, once the read that brought it has returned.
         onViewChanged: if (host.names.rests(view)) Qt.callLater(host.drop)
+        // The editor comes back on top once the system's dialog closes, so a guard run puts the keyboard over it again.
+        onLowChanged: if (!low) host.app.face.guardQuiet()
+        onLanded: host.app.face.guardQuiet()
     }
     onLoaded: item.read()
     // Windows made again mid-snip, as after a lost graphics device, show it at once.

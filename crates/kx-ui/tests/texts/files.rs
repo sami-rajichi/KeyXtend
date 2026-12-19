@@ -37,7 +37,7 @@ const MODULES: [&str; 11] = [
 /// The language key's designs, `[keyboard] lang_key` values; the app checks the real list too.
 const DESIGNS: [&str; 3] = ["carousel", "cycle", "list"];
 /// Keys the keyboard view names beside its board ids.
-const VIEW_KEYS: [&str; 11] = [
+const VIEW_KEYS: [&str; 13] = [
     "key.dpad",
     "key.empty",
     "key.layer-next",
@@ -47,6 +47,8 @@ const VIEW_KEYS: [&str; 11] = [
     "tip.no-shortcuts",
     "tip.power-off",
     "tip.fill-off",
+    "tip.voice-off",
+    "tip.snip-off",
     "tip.rclick",
     "tip.grab",
 ];

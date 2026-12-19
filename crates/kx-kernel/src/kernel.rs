@@ -113,6 +113,8 @@ pub struct Kernel {
     store: Shared,
     /// The Settings desk it serves, over the same store, showing the features it posts.
     desk: Arc<Desk>,
+    /// The settings rows the desk leaves out, as they do nothing on this system.
+    hidden: BTreeSet<(ModuleId, String)>,
     /// The modules kept off in a run that reads and saves no settings file; `None` in a normal run.
     fresh: Option<Vec<ModuleId>>,
     phase: Phase,
@@ -134,6 +136,7 @@ impl Kernel {
             platform_ids: BTreeSet::new(),
             slots: Vec::new(),
             plan: order::plan(&[], &BTreeSet::new()),
+            hidden: BTreeSet::new(),
             fresh: None,
             phase: Phase::Setup,
         };
@@ -149,6 +152,16 @@ impl Kernel {
     pub fn fresh(&mut self, off: &[ModuleId]) -> Result<(), KernelError> {
         self.expect(Phase::Setup)?;
         self.fresh = Some(off.to_vec());
+        Ok(())
+    }
+
+    /// Leaves `owner`'s row `key` out of Settings, as it does nothing on this system; its value is kept.
+    ///
+    /// # Errors
+    /// `WrongPhase` after setup, as the pages are read once.
+    pub fn hide_row(&mut self, owner: ModuleId, key: &str) -> Result<(), KernelError> {
+        self.expect(Phase::Setup)?;
+        self.hidden.insert((owner, key.to_owned()));
         Ok(())
     }
 

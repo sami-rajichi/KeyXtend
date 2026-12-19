@@ -12,9 +12,12 @@ pub use cap::{fits, screen_bytes};
 pub use folder::{DiskSnips, Room};
 pub(crate) use folder::{save_fault, unsaved_part};
 pub use offer::{Looks, Seen, offered};
-pub use pick::WorkerFileAsk;
+pub use pick::{CheckedFileAsk, Dialogs, WorkerFileAsk};
 pub use play::playable;
 pub use record::{Kit, WorkerRecorder};
+
+/// What a dialog is asked, and the checks of its answer.
+pub use kx_ipc::PickAsk;
 
 use kx_module_api::ports::{
     FreezeError, Frozen, FrozenScreen, Part, Point, Rect, ScreenFreeze, ShotCap,

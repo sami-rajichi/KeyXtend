@@ -32,6 +32,11 @@ Item {
     // The ring's and the empty tick box's colour; lit rows sit on pop_hover or pop_sel, Highlight in high contrast.
     readonly property color mark: (hot || (on && lk.contrast)) ? lk.sel_ink : p.ring
     readonly property real gap: pn.row_gap_px * s
+    // The meta line, and the pin and expires chip at the end.
+    readonly property alias metaText: meta
+    readonly property alias trail: trail
+    // Whether the pin and chip moved up beside the title, as the meta line would not fit beside them (P15).
+    readonly property bool lifted: trail.width > 0 && meta.implicitWidth > texts.width
 
     // The tick the slot showed last, so a new view knows whether it is new.
     property var lastTick: null
@@ -114,25 +119,34 @@ Item {
             }
         }
         Column {
+            id: texts
             anchors.left: lead.right
             anchors.leftMargin: r.gap
             anchors.right: trail.left
             anchors.rightMargin: trail.width > 0 ? r.gap : 0
             anchors.verticalCenter: parent.verticalCenter
             // The first two lines, with an ellipsis when longer; user text, so its direction is the hub's.
-            LongLabel {
+            Item {
+                id: head
                 width: parent.width
-                text: r.filled ? r.entry.title : ""
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                horizontalAlignment: r.filled && r.entry.rtl ? Text.AlignRight : Text.AlignLeft
-                font.family: r.ar ? r.res.fam.arabic : r.res.fam.latin
-                font.pixelSize: r.pn.row_text_px[r.ar ? 1 : 0] * r.s
-                color: r.lit ? r.lk.sel_ink : r.p.pop_ink
+                height: Math.max(title.height, r.lifted ? trail.height : 0)
+                LongLabel {
+                    id: title
+                    width: parent.width
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: r.filled ? r.entry.title : ""
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    horizontalAlignment: r.filled && r.entry.rtl ? Text.AlignRight : Text.AlignLeft
+                    font.family: r.ar ? r.res.fam.arabic : r.res.fam.latin
+                    font.pixelSize: r.pn.row_text_px[r.ar ? 1 : 0] * r.s
+                    color: r.lit ? r.lk.sel_ink : r.p.pop_ink
+                }
             }
             Label {
-                width: parent.width
+                id: meta
+                width: parent.width + (r.lifted ? r.gap + trail.width : 0)
                 topPadding: r.pn.hint_px[1] * r.s
                 text: r.filled ? r.entry.meta : ""
                 elide: Text.ElideRight
@@ -145,7 +159,8 @@ Item {
             id: trail
             anchors.right: parent.right
             anchors.rightMargin: r.pn.row_px[2] * r.s
-            anchors.verticalCenter: parent.verticalCenter
+            // Centred in the row, or beside the title once lifted.
+            y: r.lifted ? texts.y + (head.height - height) / 2 : (parent.height - height) / 2
             spacing: r.gap
             Icon {
                 visible: r.filled && r.entry.pinned

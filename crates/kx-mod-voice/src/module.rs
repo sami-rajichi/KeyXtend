@@ -9,9 +9,9 @@ use std::thread::{self, JoinHandle};
 use kx_module_api::ports::{
     CalendarKey, ClipTaken, ClipboardWriterKey, CloudSpeechKey, FieldRun, FieldWatchKey,
     FolderRevealKey, LayoutChanged, ModelFilesKey, PointerPressed, PressAsker, PressesAsk,
-    PressesWanted, SessionRun, SessionWatchKey, SpeechKey, TextDone, TextPasted, Typed, VoiceAct,
-    VoiceAsk, VoiceBar, VoiceClose, VoiceKey, VoiceLine, VoiceLineKey, VoiceLit, VoiceOpen,
-    VoicePage, VoiceShelfKey, VoiceView, WebLinkKey,
+    PressesWanted, SessionWatchKey, SpeechKey, TextDone, TextPasted, Typed, VoiceAct, VoiceAsk,
+    VoiceBar, VoiceClose, VoiceKey, VoiceLine, VoiceLineKey, VoiceLit, VoiceOpen, VoicePage,
+    VoiceShelfKey, VoiceView, WebLinkKey,
 };
 use kx_module_api::{
     Bus, Event, EventError, Manifest, Module, ModuleCx, ModuleError, Notice, NoticeArg, args, keys,
@@ -85,10 +85,16 @@ impl Module for VoiceModule {
         relays(cx, &tx)?;
         let bus = cx.bus();
         let actor = Actor::new(ports, settings.clone(), self.hidden);
+        // The key works from now on: a click waits in the inbox, and whatever the actor tells comes after this.
+        // The module holds the event's capability, or its start would have failed.
+        let _ = cx.bus().publish(&VoiceLit::Off);
         let thread = thread::Builder::new()
             .name(THREAD.to_owned())
             .spawn(move || run_actor(actor, &inbox, &bus, &settings))
-            .map_err(|_| ModuleError::Start(NO_THREAD))?;
+            .map_err(|_| {
+                let _ = cx.bus().publish(&VoiceLit::Gone);
+                ModuleError::Start(NO_THREAD)
+            })?;
         self.run = Some((tx, thread));
         Ok(())
     }
@@ -146,7 +152,7 @@ fn keep(kept: &mut toml::Table, key: &str, value: Option<toml::Value>) {
     }
 }
 
-/// The actor's ports: every service through the manifest's gates, the watches telling the inbox, and the typer.
+/// The actor's ports: every service through the manifest's gates, the box's watch telling the inbox, and the typer.
 fn ports(
     cx: &mut ModuleCx<'_>,
     settings: &VoiceSettings,
@@ -167,7 +173,7 @@ fn ports(
     let link = link.inspect_err(|error| tracing::warn!(%error, "links cannot be opened"));
     let link = link.ok();
     let field = field_watch(cx, settings, tx)?;
-    let session = session_watch(cx, tx)?;
+    let session = cx.service::<SessionWatchKey>()?;
     let typist = typer(cx.bus()).ok_or(ModuleError::Start(NO_TYPER))?;
     Ok(Ports {
         bus: cx.bus(),
@@ -204,20 +210,7 @@ fn field_watch(
     Ok(run.ok())
 }
 
-/// The session's watch, whose tell only posts its note; `None`, logged by kind, when it is refused.
-fn session_watch(
-    cx: &ModuleCx<'_>,
-    tx: &Sender<Msg>,
-) -> Result<Option<Box<dyn SessionRun>>, ModuleError> {
-    let watch = cx.service::<SessionWatchKey>()?;
-    let tx = tx.clone();
-    let tell = Box::new(move |note| drop(tx.send(Msg::Session(note))));
-    let run = watch.watch(tell);
-    let run = run.inspect_err(|error| tracing::warn!(%error, "the session cannot be watched"));
-    Ok(run.ok())
-}
-
-/// Shows no bar, a dark key and no panel line, as an idle or failed module does.
+/// Shows no bar, a dimmed key and no panel line, as an idle or failed module does.
 fn hide(bus: &Bus, settings: &VoiceSettings) {
     let page = VoicePage {
         round: HIDDEN_ROUND,
@@ -229,11 +222,11 @@ fn hide(bus: &Bus, settings: &VoiceSettings) {
     };
     // The module holds `Voice`, which these events need, or its start would have failed.
     let _ = bus.publish(&VoiceView::new(page));
-    let _ = bus.publish(&VoiceLit::Off);
+    let _ = bus.publish(&VoiceLit::Gone);
     let _ = bus.publish(&VoiceLine(None));
 }
 
-/// The actor's thread. A panic there hides the bar, darkens the key, lets presses go and tells the user; the runs it
+/// The actor's thread. A panic there hides the bar, dims the key, lets presses go and tells the user; the runs it
 /// held closed as it unwound, and then `halt` logs it.
 fn run_actor(actor: Actor, inbox: &Receiver<Msg>, bus: &Bus, settings: &VoiceSettings) {
     if let Err(panic) = catch_unwind(AssertUnwindSafe(|| actor.run(inbox))) {

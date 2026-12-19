@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use kx_module_api::ports::{
     CardId, CheckDone, ClipTaken, CloudFault, CloudNote, Device, FetchNote, FieldChange,
     Fingerprint, FolderError, LayoutChanged, ModelError, ModelFacts, PanelKey, SessionNote,
-    SpeechError, SpeechNote, TextDone, TextPasted, VoiceAct,
+    SessionRun, SpeechError, SpeechNote, TextDone, TextPasted, VoiceAct,
 };
 
 use super::ask::Wired;
@@ -74,6 +74,8 @@ pub(crate) enum Back {
         /// What the call gave.
         answer: Result<Answer, SpeechError>,
     },
+    /// The session's watch runs.
+    Watched(Box<dyn SessionRun>),
     /// The devices as read.
     Devices(Result<Vec<Device>, SpeechError>),
     /// An other file's facts, by its fingerprint.

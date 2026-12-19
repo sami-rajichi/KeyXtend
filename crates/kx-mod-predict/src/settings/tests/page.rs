@@ -18,7 +18,7 @@ const ADVANCED: &[Expected<'static>] = &[(
     ],
 )];
 /// The owner's Hide picks.
-const ABSENT: [&str; 9] = [
+const ABSENT: [&str; 10] = [
     "max_words",
     "max_chains",
     "learn_weight",
@@ -27,6 +27,7 @@ const ABSENT: [&str; 9] = [
     "max_word",
     "read_ms",
     "read_chars",
+    "caret_ms",
     "save_s",
 ];
 

@@ -16,6 +16,14 @@ section = "system"
 order = 20
 action = "settings_folder"
 
+# Quit on every system, as some desktops show no tray (P15).
+[[rows]]
+key = "quit"
+kind = "button"
+section = "system"
+order = 25
+action = "quit"
+
 [[rows]]
 key = "log_level"
 kind = "choice"

@@ -60,6 +60,20 @@ Item {
             app.snip.page = Kit.view("record");
             tryVerify(() => app.snips.item.record.bar.visible, 2000, "the record bar shows");
         }
+        // The editor comes back above all of ours once the system's dialog closes, so one quiet guard run puts the
+        // keyboard over it again.
+        function test_the_keyboard_goes_over_the_editor_again_once_the_system_dialog_closes() {
+            const app = make();
+            const guards = () => app.keyboard.calls.filter(c => c === "guard").length;
+            tryVerify(() => guards() > 0, 2000, "the keyboard's own run");
+            app.snip.page = Kit.view("edit", { round: 1 });
+            tryVerify(() => app.snips.item.editor.editor.visible, 2000, "the editor shows");
+            const before = guards();
+            app.snip.page = Kit.view("edit-low", { round: 2 });
+            compare(guards(), before, "none while the dialog is in front");
+            app.snip.page = Kit.view("edit", { round: 3 });
+            tryVerify(() => guards() === before + 1, 2000, "one run once it closed");
+        }
         // The hub hands over notice `id`.
         function notify(app, id) {
             app.ui.notices = [{ id: id, text: "Notice " + id, retry: false }];
@@ -273,6 +287,28 @@ Item {
             verify(!panel.pane.visible && !panel.visible, "it hides with its shadow while Hidden lasts");
             aside(app, null);
             tryVerify(() => panel.pane.visible && panel.visible, 2000, "and comes back");
+        }
+
+        // Where the system keeps no window out of a capture, Bubble reads as Hidden until the screens are frozen.
+        function test_a_bubble_hidden_for_the_freeze_shows_once_it_is_done() {
+            const app = make();
+            for (const mode of [{}, { away: true, minimised: true }]) {
+                aside(app, "hidden", mode);
+                verify(ours(app).every(w => !w.visible), "nothing of ours in the picture");
+                aside(app, "bubble", mode);
+                verify(app.bubble.visible && !app.face.visible, "the bubble shows");
+                app.bubble.clicked();
+                verify(app.face.visible, "one click brings the keyboard back to type a name");
+                aside(app, null);
+            }
+        }
+        function test_a_closed_keyboard_stays_closed_once_the_freeze_is_done() {
+            const app = make();
+            app.away = true;
+            app.follow();
+            aside(app, "hidden", { away: true });
+            aside(app, "bubble", { away: true });
+            verify(!app.bubble.visible && !app.face.visible, "still closed");
         }
 
         function test_the_end_of_hidden_brings_back_a_minimised_keyboard_as_its_bubble() {

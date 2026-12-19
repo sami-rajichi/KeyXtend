@@ -1,8 +1,11 @@
 //! A theme's shape and type, shared by both modes: radii, gaps, fonts, glows, how caps are built, the D-pad's colours
 //! and the Settings parts' shadows.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
+use crate::hosts::HostFonts;
 use crate::palette::{Palette, Shadow};
 use crate::rgba::Rgba;
 use crate::theme::FONT_WEIGHTS;
@@ -199,6 +202,10 @@ pub struct Look {
     pub mark_fonts: Vec<String>,
     /// The first Latin font's ascent, descent and cap height as shares of its size: where legends sit on a cap.
     pub font_metrics: [f32; 3],
+    /// The fonts, metrics and key word size other systems draw this look with, by `HostOs` name; the ones above are
+    /// Windows'.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub hosts: BTreeMap<String, HostFonts>,
     /// Glow around a lit LED.
     pub led_glow_px: f32,
     /// Glow around a locked key, in the `on` colour; 0 for none.
@@ -218,7 +225,7 @@ pub struct Look {
 
 impl Look {
     /// Refuses shares outside 0 to 1, an odd weight, an accent on sculpted caps, a label spill past the skirt, odd font
-    /// metrics, a bar room with no warning or hint line, and D-pad names that `p` lacks.
+    /// metrics on any system, a bar room with no warning or hint line, and D-pad names that `p` lacks.
     pub(crate) fn check(&self, p: &Palette) -> Result<(), String> {
         if !FONT_WEIGHTS.contains(&self.legend_weight) {
             let (w, lo, hi) = (self.legend_weight, FONT_WEIGHTS.start(), FONT_WEIGHTS.end());
@@ -232,27 +239,24 @@ impl Look {
             return Err("sculpted caps keep their skirt colours, so accent must be false".into());
         }
         self.cap.check_spill()?;
-        self.check_metrics()?;
+        check_metrics(self.font_metrics)?;
+        self.check_hosts()?;
         if self.room_lines.contains(&0) {
             let n = self.room_lines;
             return Err(format!("room_lines {n:?} must be 1 or more each"));
         }
         self.dpad.resolve(p).map(|_| ())
     }
+}
 
-    /// Font metrics are shares of 0 to `METRIC_MAX`, with the cap height no taller than the ascent.
-    fn check_metrics(&self) -> Result<(), String> {
-        let [ascent, _, cap] = self.font_metrics;
-        let shares = self
-            .font_metrics
-            .iter()
-            .all(|m| (0.0..=METRIC_MAX).contains(m));
-        if shares && cap <= ascent {
-            return Ok(());
-        }
-        let m = self.font_metrics;
-        Err(format!(
-            "font_metrics {m:?} must be 0 to {METRIC_MAX}, with the cap height at most the ascent"
-        ))
+/// Font metrics are shares of 0 to `METRIC_MAX`, with the cap height no taller than the ascent.
+pub(crate) fn check_metrics(m: [f32; 3]) -> Result<(), String> {
+    let [ascent, _, cap] = m;
+    let shares = m.iter().all(|x| (0.0..=METRIC_MAX).contains(x));
+    if shares && cap <= ascent {
+        return Ok(());
     }
+    Err(format!(
+        "font_metrics {m:?} must be 0 to {METRIC_MAX}, with the cap height at most the ascent"
+    ))
 }

@@ -4,10 +4,12 @@
 
 mod apps;
 mod cap;
+mod command;
 mod esc;
 mod guard;
 mod hidden;
 mod memory;
+mod qt;
 mod reveal;
 mod sound;
 mod tray;
@@ -18,6 +20,7 @@ pub use esc::{EscWatch, OnEsc};
 pub use guard::{FocusToken, Watched, WindowGuard};
 pub use hidden::{Hidden, HiddenCopy, HiddenError, Probe};
 pub use memory::Memory;
+pub use qt::QtVars;
 pub use reveal::{Reveal, RevealError};
 pub use sound::{Clip, ClipId, Speaker, SpeakerConfig, level};
 pub use tray::{BadImage, OnTray, Tray, TrayEvent, TrayIcon, TrayImage};
@@ -227,6 +230,11 @@ pub trait Instance: Send + Sync {
     /// # Errors
     /// `NoWindow` when no such copy is ending or the OS will not let this one end it.
     fn end_stuck(&self, wait: Duration) -> Result<(), UiError>;
+
+    /// True when a later copy can find the running one; a system that cannot refuses each named command instead.
+    fn reaches(&self) -> bool {
+        true
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,50 @@
+# Folders and links on Linux (P15): the XDG OpenURI portal (version 5) opens them in the user's own file manager and
+# browser, which run as the user's programs, never as our children. A folder goes as a descriptor held open with
+# OpenFile, which opens the folder itself; OpenDirectory would open the folder around it, and OpenURI takes no file
+# URI (xdg-desktop-portal's OpenURI documentation).
+
+# The longest wait for the portal's answer, in milliseconds.
+wait_ms = 2000
+# The bus's answers that mean no portal runs, or one too old for the call.
+no_portal = [
+    "org.freedesktop.DBus.Error.ServiceUnknown",
+    "org.freedesktop.DBus.Error.NameHasNoOwner",
+    "org.freedesktop.DBus.Error.UnknownMethod",
+    "org.freedesktop.DBus.Error.UnknownInterface",
+]
+# The disks the folder reveal refuses (ADR-0062), by their file system's magic number from `statfs` (linux/magic.h):
+# network ones, one a program serves (FUSE: sshfs, GVfs, rclone), and the formats of sticks, cards and discs, as
+# Windows refuses network, removable and optical drives.
+away = [
+    0x6969,     # NFS
+    0x517B,     # SMB
+    0xFF534D42, # CIFS
+    0xFE534D42, # SMB2
+    0x5346414F, # AFS
+    0x6B414653, # kAFS
+    0x73757245, # Coda
+    0x564C,     # NCP
+    0x00C36400, # Ceph
+    0x01021997, # 9P
+    0x65735546, # FUSE
+    0x4D44,     # FAT (vfat)
+    0x2011BAB0, # exFAT
+    0x9660,     # ISO 9660
+    0x15013346, # UDF
+]
+
+[portal]
+bus = "org.freedesktop.portal.Desktop"
+path = "/org/freedesktop/portal/desktop"
+interface = "org.freedesktop.portal.OpenURI"
+# OpenURI(s parent_window, s uri, a{sv} options) and OpenFile(s parent_window, h fd, a{sv} options) each answer a
+# request's path once the portal took the ask.
+uri = "OpenURI"
+file = "OpenFile"
+# The parent window: none, as our windows never take the focus.
+parent = ""
+
+[codes]
+# The refusal codes, as D-Bus gives no numbers: no session bus or no answer within `wait_ms`, and the portal saying no.
+lost = -1
+refused = -3

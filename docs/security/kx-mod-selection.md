@@ -1,7 +1,7 @@
 # Security note: kx-mod-selection
 
 - **Owner:** product owner
-- **Last review:** 2026-12-10 (P13 final review: `langs.toml`, the question's picks and `Site::target`, reached only by a listed code, against the code); 2026-11-20 (P11 part 2, task 23: the `OpenLink` row names the voice module, which holds it for a cloud card's link, against its manifest; ADR-0047); 2026-11-08 (P10 Task 10 security check, its first fix round and the Task 17 fix round: the actor, the module and Translate's consent, against the code)
+- **Last review:** 2026-12-10 (P13 final review: `langs.toml`, the question's picks and `Site::target`, reached only by a listed code, against the code); 2026-11-20 (P11 part 2, task 23: the `OpenLink` row names the voice module, which holds it for a cloud card's link, against its manifest; ADR-0047); 2026-11-08 (P10 Task 10 security check, its first fix round and the Task 17 fix round: the actor, the module and Translate's consent, against the code); 2026-12-19 (a click's late caret and its place in the text, ADR-0106, from the code)
 - **Status:** Reviewed
 - **Scope:** `crates/kx-mod-selection`: the manifest, the pure rules (`chips`, `strip`, `link`, `settings`), the actor on its `kx-selection` thread, and the short `kx-selection-open` thread each Translate opens. It runs inside the uiAccess `keyxtend` process and reaches the OS only through the `SelectionWatch` and `WebLink` ports (ADR-0041).
 
@@ -54,7 +54,7 @@ The module keeps no history, writes no other file and logs no text, link or box.
   - `sites.toml` is compiled in; the settings are validated, and a bad value goes back to its default (`tests/selection/settings.rs`). `translate_ok` is Accepted below.
 - **Logging / repudiation:** the module logs fixed texts and error kinds only: a refused watch (`module.rs:127`), an unsaved consent, a failed read, a failed open and a panicked open (`actor/translate.rs:106`, `:168`, `:183`, `:187`), and a panicked actor (`module.rs:52`). `SelError` and `LinkError` print fixed texts with no box or link; `WriteError` logs its kind.
   - Test: `a_failed_read_open_or_save_logs_no_text_link_or_box` captures every line and finds no text, link scheme or box row. The inbox never holds typed text (`a_typed_piece_reaches_the_inbox_only_as_whether_it_was_a_break`).
-- **Information disclosure:** no text is read before a click, and only Translate reads, after the user's one yes; Copy, Cut and Paste read nothing, and the caret Paste asks only the clipboard's formats (`a_click_at_a_bare_caret_shows_paste_when_the_clipboard_holds_anything`).
+- **Information disclosure:** no text is read before a click, and only Translate reads, after the user's one yes; Copy, Cut and Paste read nothing, and the caret Paste asks only the clipboard's formats (`a_click_at_a_bare_caret_shows_paste_when_the_clipboard_holds_anything`). On Linux a look may tell the caret's place in the text as a number, never the text (ADR-0106).
   - A `Closed` box (a password box, our own windows) shows no strip and is never read (`a_terminal_never_shows_cut_and_a_closed_box_shows_nothing_and_is_never_read`).
   - The text goes only to the site the user agreed to, by name, in their own browser; nothing goes to the network from this process.
 - **Denial of service (an over-long or hostile selection, a hung app):**

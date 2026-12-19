@@ -33,7 +33,7 @@ transcribe-cpp = { workspace = true, optional = true }
 kx-platform-net = { path = "../../crates/kx-platform-net" }
 # The fetch job's SHA-256 check and the speech job's form boundary: the same release `keepass` already builds into
 # this program, so no new crate.
-sha2 = { version = "0.11.1", default-features = false }
+sha2.workspace = true
 # The speech job reads a service's JSON reply (ADR-0047): `serde_json` 1.0.151, checked on 2026-11-17 and already in
 # the app, with `serde`, its own dependency.
 serde.workspace = true
@@ -44,9 +44,8 @@ base64 = "0.23.1"
 # The record job's recorder and re-timed copies, and the pick job's Save and folder dialogs (ADR-0056); tidy D4 keeps
 # the crate out of the app.
 kx-platform-record = { path = "../../crates/kx-platform-record" }
-
-# The voice job's microphone; other systems build without it until P15, as Linux needs ALSA's headers for it.
-[target.'cfg(windows)'.dependencies]
+# The voice job's microphone: WASAPI on Windows, ALSA on Linux, whose headers CI installs; macOS waits for a hands-on test.
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
 cpal.workspace = true
 
 # The manifest that runs the worker as its caller, never with uiAccess.

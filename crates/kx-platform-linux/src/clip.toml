@@ -1,0 +1,50 @@
+# X11's clipboard (P15, ICCCM 2 and the freedesktop.org clipboard conventions), which Xwayland shares with GNOME's
+# Wayland apps. Targets are tried in the order listed, and every one is offered when we copy.
+
+[x11]
+selection = "CLIPBOARD"
+targets = "TARGETS"
+# A large transfer sent in pieces, and several targets asked for at once.
+incr = "INCR"
+multiple = "MULTIPLE"
+pairs = "ATOM_PAIR"
+# Targets that tell of a copy and are none of its content.
+protocol = ["TARGETS", "MULTIPLE", "TIMESTAMP", "SAVE_TARGETS"]
+
+[targets]
+text = ["UTF8_STRING", "text/plain;charset=utf-8", "text/plain"]
+html = ["text/html"]
+rtf = ["text/rtf", "application/rtf", "text/richtext"]
+png = ["image/png"]
+files = ["text/uri-list"]
+# The file managers' own list: a word that says copy, then one URI a line.
+file_list = "x-special/gnome-copied-files"
+copy_word = "copy"
+
+[marks]
+# Password managers ask clipboard tools to leave a copy out by this target holding this word (KeePassXC, KDE's Klipper).
+hint = "x-kde-passwordManagerHint"
+secret = "secret"
+# Our own: this run's token on each hidden write (ADR-0073), and a lent paste's text, which is never written back.
+own = "application/x-keyxtend-own"
+own_bytes = 16
+lent = "application/x-keyxtend-lent"
+
+[limits]
+# How long an app may take to answer one request or send one piece, in milliseconds.
+reply_ms = 2000
+# The most bytes one answer or piece holds; a larger content goes in pieces.
+piece = 1048576
+# The most large transfers of ours that may be under way at once; past it the oldest is dropped.
+sends = 16
+
+[app]
+# The longest app name kept, in characters.
+name_chars = 80
+
+[wayland]
+# KDE's clipboard on Wayland (ADR-0098): the newest versions of the seat and of `ext_data_control_manager_v1` we speak.
+seat = 1
+manager = 1
+# The most mime names one copy may offer that are kept; the rest are never read.
+most_mimes = 64

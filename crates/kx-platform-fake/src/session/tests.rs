@@ -45,7 +45,7 @@ fn a_note_with_no_watch_is_heard_by_none() {
     assert!(!fake.tell(SessionNote::Locked));
     let (run, heard) = watched(&fake);
     drop(run);
-    assert!(!fake.watching());
+    assert!(!fake.watching() && fake.wait_let_go(WITHIN));
     assert!(
         !fake.tell(SessionNote::Sleeping),
         "a dropped watch hears no more"

@@ -1,6 +1,6 @@
 # kx-mod-selection
 
-The selection chips (P10, ADR-0041): selected text in another app shows Copy, Cut, Paste and Translate keycaps by its last line, and a click into an editable box shows Paste by the caret. Only Translate reads the text, once at a click after one consent, to open the chosen site's page in the user's browser; the keyboard sends every edit's keys.
+The selection chips (P10, ADR-0041): selected text in another app shows Copy, Cut, Paste and Translate keycaps by its last line, and a click into an editable box shows Paste by the caret, or by the keyboard when the app hides where it is (ADR-0106). Only Translate reads the text, once at a click after one consent, to open the chosen site's page in the user's browser; the keyboard sends every edit's keys.
 
 The crate holds the module's pure rules: which keycaps show (`chips`), the strip's show and hide state machine on `Mono` time (`Strip`), the Translate link (`Site::link`, `Site::target`), the compiled-in site table (`sites.toml`) and language table (`langs.toml`). `SelectionModule::default()` runs them on the `kx-selection` thread: it looks when the watch tells a change or a click ends outside, asks the keyboard for each edit, and opens Translate's page on a short `kx-selection-open` thread.
 
@@ -39,6 +39,7 @@ The strip machine owns every show rule, the minimised and tray ones too (from `B
 | `translate_site` | "google" | an id in `sites.toml` | The translate site. |
 | `translate_chars` | 1000 | 50–5000, within the site's limit | The most characters Translate sends. |
 | `translate_ok` | false | | The user said yes to sending selected text to the site. |
+| `click_ms` | 600 | 100–2000 | How long after a click the caret's first move is still that click's, as an app may take the click late; a later move is the user's. |
 | `settle_ms` | 120 | 30–1000 | The wait after a change before a look. |
 | `read_ms` | 250 | 50–2000 | The longest one look or read may take. |
 | `looks_per_s` | 10 | 1–30 | The most looks in one second. |

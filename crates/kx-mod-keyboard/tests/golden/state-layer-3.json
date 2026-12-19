@@ -1547,7 +1547,7 @@
     },
     "mic": {
       "blank": null,
-      "dim": false,
+      "dim": true,
       "lit": "off",
       "main": "",
       "main_ar": false,
@@ -1556,9 +1556,9 @@
       "name": "",
       "on": false,
       "paint": {
-        "fill": "key_act",
-        "ink": "legend_act",
-        "skirt": "key_mod"
+        "fill": "dim",
+        "ink": "dim_ink",
+        "skirt": "dim"
       },
       "second": "",
       "second_ar": false,
@@ -1567,7 +1567,7 @@
       "third": "",
       "third_ar": false,
       "third_mark": false,
-      "tip": null
+      "tip": "tip.voice-off"
     },
     "power": {
       "blank": null,
@@ -2027,7 +2027,7 @@
     },
     "snip": {
       "blank": null,
-      "dim": false,
+      "dim": true,
       "lit": "off",
       "main": "",
       "main_ar": false,
@@ -2036,9 +2036,9 @@
       "name": "",
       "on": false,
       "paint": {
-        "fill": "key_act",
-        "ink": "legend_act",
-        "skirt": "key_mod"
+        "fill": "dim",
+        "ink": "dim_ink",
+        "skirt": "dim"
       },
       "second": "",
       "second_ar": false,
@@ -2047,7 +2047,7 @@
       "third": "",
       "third_ar": false,
       "third_mark": false,
-      "tip": null
+      "tip": "tip.snip-off"
     },
     "space": {
       "blank": null,

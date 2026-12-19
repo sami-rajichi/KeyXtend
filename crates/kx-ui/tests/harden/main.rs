@@ -8,6 +8,7 @@ use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QStringList};
 use kx_test_support::tempdir::TempDir;
 use kx_ui::FrameLog;
 use std::env;
+use std::env::consts::{DLL_PREFIX, DLL_SUFFIX};
 use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use std::pin::Pin;
 use std::process::{Command, ExitCode};
@@ -33,9 +34,18 @@ const ALIASES: [(&str, &str); 2] = [
 ];
 /// The variable naming Qt's `qmake`, two folders above Qt's own plugins.
 const QMAKE: &str = "QMAKE";
-/// Qt's plugin folder, and the platform plugin Qt needs to start, inside it.
+/// Qt's plugin folder, and the platform plugin Qt needs to start, in its folder: Windows' own, else offscreen, as a
+/// Linux runner has no display.
 const PLUGINS: &str = "plugins";
-const PLATFORM: [&str; 2] = ["platforms", "qwindows.dll"];
+#[cfg(windows)]
+const PLATFORM: [&str; 2] = ["platforms", "qwindows"];
+#[cfg(not(windows))]
+const PLATFORM: [&str; 2] = ["platforms", "qoffscreen"];
+/// The child's arguments that pick that plugin, as the clear drops `QT_QPA_PLATFORM`; Qt picks Windows' own alone.
+#[cfg(windows)]
+const PLATFORM_ARGS: [&str; 0] = [];
+#[cfg(not(windows))]
+const PLATFORM_ARGS: [&str; 2] = ["-platform", "offscreen"];
 
 type Outcome = Result<(), String>;
 
@@ -65,11 +75,13 @@ fn qt_plugins() -> Result<PathBuf, String> {
 fn parent() -> Outcome {
     let planted = TempDir::new("planted").map_err(|e| e.to_string())?;
     let pinned = TempDir::new("pinned").map_err(|e| e.to_string())?;
-    let [folder, plugin] = PLATFORM;
+    let [folder, name] = PLATFORM;
+    let plugin = format!("{DLL_PREFIX}{name}{DLL_SUFFIX}");
     std::fs::create_dir(pinned.path().join(folder)).map_err(|e| e.to_string())?;
-    let from = qt_plugins()?.join(folder).join(plugin);
-    std::fs::copy(from, pinned.path().join(folder).join(plugin)).map_err(|e| e.to_string())?;
+    let from = qt_plugins()?.join(folder).join(&plugin);
+    std::fs::copy(from, pinned.path().join(folder).join(&plugin)).map_err(|e| e.to_string())?;
     let mut run = Command::new(env::current_exe().map_err(|e| e.to_string())?);
+    run.args(PLATFORM_ARGS);
     run.env(CHILD, planted.path()).env(PINNED, pinned.path());
     for (name, value) in vars::FROM_OUTSIDE {
         run.env(name, value);
@@ -119,7 +131,10 @@ fn wide() -> Vec<&'static str> {
 /// Clears Qt's variables, pins its plugins, starts Qt, and checks its plugin and import paths.
 fn child(planted: &Path, pinned: &Path) -> Outcome {
     let (before, wide_before) = (seen(), wide());
-    let cleared = kx_ui::harden_qt(Some(pinned));
+    let kx_ui::Cleared {
+        gone: cleared,
+        left,
+    } = kx_ui::harden_qt(Some(pinned));
     let after = seen();
     eprintln!("Qt's narrow view before harden_qt: {before:?}; after: {after:?}");
     if wide_before.len() != PLANTED.len() || !wide().is_empty() {
@@ -128,9 +143,9 @@ fn child(planted: &Path, pinned: &Path) -> Outcome {
             wide()
         ));
     }
-    if cleared < PLANTED.len() || PLANTED.iter().any(|v| env::var_os(v).is_some()) {
+    if cleared < PLANTED.len() || left > 0 || PLANTED.iter().any(|v| env::var_os(v).is_some()) {
         return Err(format!(
-            "{cleared} Qt variables were cleared, and some are still set"
+            "{cleared} Qt variables were cleared, and {left} are still set"
         ));
     }
     if after.iter().any(|(_, set)| *set) {
@@ -174,10 +189,15 @@ fn imports(mut e: Pin<&mut QQmlApplicationEngine>, planted: &Path) -> Outcome {
         ));
     }
     let dir = TempDir::new("app").map_err(|e| e.to_string())?;
-    kx_ui::pin_imports(e.as_mut(), dir.path());
     let qml = dir.path().join(kx_ui::QML_DIR);
+    // Off Windows, Qt drops an import folder that is missing, so the app's own folder is made, as the stage makes it.
+    if !cfg!(windows) {
+        std::fs::create_dir(&qml).map_err(|e| e.to_string())?;
+    }
+    kx_ui::pin_imports(e.as_mut(), dir.path());
     let imports = items(&e.import_path_list());
-    let want = slashed(&qml);
+    // Qt keeps a folder that exists at its real path, as macOS's temp folder lies behind the `/var` link.
+    let want = slashed(&std::fs::canonicalize(&qml).unwrap_or(qml));
     if imports.len() != 2 || !imports[0].starts_with("qrc:") || imports[1].to_lowercase() != want {
         return Err(format!(
             "pinned imports are {imports:?}, not the resources and {want}"

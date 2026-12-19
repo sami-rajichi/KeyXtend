@@ -8,6 +8,7 @@ use super::ranges::Check;
 use super::rows::shown_values;
 use super::sources;
 use super::view::{Items, paged};
+use crate::I18n;
 use crate::hub::Hub;
 use kx_module_api::page::{Choices, Control};
 use kx_module_api::ports::{OwnerSection, SectionState};
@@ -52,7 +53,7 @@ impl Hub {
     /// Moves the window as `act` asks; false when it cannot go there. Arrange's ticks and saved line, and the typed
     /// line's text, go with their page.
     fn settings_go(&self, act: Act, owner: &str, key: &str) -> bool {
-        let (room, known) = (self.room(), self.shortcuts());
+        let (room, known, t) = (self.room(), self.shortcuts(), self.i18n());
         let mut s = self.window();
         let Some(desk) = s.desk.clone() else {
             return false;
@@ -61,7 +62,14 @@ impl Hub {
         let state = &mut *s;
         let items = Items::of(&owners, state, &known);
         let before = state.spot.sub.clone();
-        let moved = go(&mut state.spot, act, &owners, items, room, (owner, key));
+        let moved = go(
+            &mut state.spot,
+            act,
+            &owners,
+            (items, room),
+            (owner, key),
+            &t,
+        );
         if moved && state.spot.sub != before {
             state.ticks.clear();
             state.typed.clear();
@@ -134,14 +142,14 @@ impl Hub {
 }
 
 /// Moves `spot` as `act` asks, opening the sub-page of row `at` (its owner and key) or turning the page of its rows or
-/// `items` as `room` fills them; false when it cannot go there.
+/// items as `fill`'s room holds them, its notes in `t`'s words; false when it cannot go there.
 fn go(
     spot: &mut Spot,
     act: Act,
     owners: &[OwnerSection],
-    items: Items,
-    room: Room,
+    fill: (Items, Room),
     at: (&str, &str),
+    t: &I18n,
 ) -> bool {
     match act {
         Act::Section(section) => {
@@ -165,18 +173,24 @@ fn go(
             None if spot.advanced => (spot.advanced, spot.page) = (false, 0),
             None => return false,
         },
-        Act::Page(back) => return turned(spot, owners, items, room, back),
+        Act::Page(back) => return turned(spot, owners, fill, back, t),
         Act::Open => return opened(spot, owners, at.0, at.1),
         _ => return false,
     }
     true
 }
 
-/// Turns `spot`'s list a page, `back` or on, its rows or `items` filling pages as `room` holds them; false past either
-/// end.
-fn turned(spot: &mut Spot, owners: &[OwnerSection], items: Items, room: Room, back: bool) -> bool {
+/// Turns `spot`'s list a page, `back` or on, its rows or `items` filling pages as `room` holds them, its notes in
+/// `t`'s words; false past either end.
+fn turned(
+    spot: &mut Spot,
+    owners: &[OwnerSection],
+    (items, room): (Items, Room),
+    back: bool,
+    t: &I18n,
+) -> bool {
     let placed = pages::rows(owners, spot.section, spot.advanced);
-    let (all, at) = paged(spot, &placed, items, room);
+    let (all, at) = paged(spot, &placed, items, room, t);
     let count = all.len();
     let to = if back {
         at.checked_sub(1)

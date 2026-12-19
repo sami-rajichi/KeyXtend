@@ -292,6 +292,8 @@ mod fill;
 mod pad;
 /// The Settings window's frame, header and rail.
 mod settings;
+/// The Settings window's least size, its room from the work area's edges and a row's least height.
+mod settings_fit;
 /// Arrange shortcuts' tiles and Keyboard parts' preview.
 mod settings_parts;
 /// Snip's capture windows and the editor's steps.

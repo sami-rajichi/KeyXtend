@@ -13,7 +13,8 @@ KeyXtend is view only, all rights reserved, and is sold as a closed app (ADR-003
    - LGPL only as a separate, replaceable library, reviewed; the app's licence must let users replace it and reverse engineer to debug that (LGPL-3.0 §4, LGPL-2.1 §6);
    - CC-BY-4.0 and CC-BY-SA-4.0 for **data files** only, shipped as separate files with attribution;
    - OpenMDW-1.1 for model files the user downloads, never shipped (owner, 2026-11-14);
-   - Qt's bundled parts, checked against Qt's SBOM: permissive notice licences inside Qt are accepted (owner, 2026-09-29) and recorded per DLL with their credits; copyleft-only parts are still refused.
+   - Qt's bundled parts, checked against Qt's SBOM: permissive notice licences inside Qt are accepted (owner, 2026-09-29) and recorded per DLL with their credits; copyleft-only parts are still refused;
+   - HPND and its "sell" variant, the permissive notice licences of X11's and Wayland's protocol files, with the notice kept in the credits (owner, 2026-12-18).
 3. **Refuse:**
    - any GPL or AGPL (for example Vosk ar-linto); a dual licence is fine when we take its permissive side;
    - "community", non-commercial, research-only or custom model licences (for example Moonshine Arabic tiny/base);

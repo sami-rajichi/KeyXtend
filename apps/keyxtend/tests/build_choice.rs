@@ -1,5 +1,6 @@
 //! The build script's choice: only a release build without a gate-only feature asks for uiAccess, so the gate test
-//! builds run unsigned and can never hold it; every release build opens no console.
+//! builds run unsigned and can never hold it; every release build opens no console, and a Linux release program gets
+//! the RUNPATH the stage's Linux layout needs.
 
 #[path = "../build/choice.rs"]
 mod choice;
@@ -49,4 +50,22 @@ fn the_variables_read_are_cargos_for_the_apps_gate_features() {
         assert!(features.contains_key(gate), "{gate}");
     }
     assert_eq!(choice::GATE_VARS.to_vec(), vars);
+}
+
+/// The root manifest, which lays out the stage.
+const ROOT_MANIFEST: &str = include_str!("../../../Cargo.toml");
+/// A system that links no RUNPATH.
+const WINDOWS: &str = "windows";
+
+#[test]
+fn a_linux_release_program_finds_qt_by_the_stages_layout() {
+    assert!(choice::links_runpath(choice::RELEASE, choice::LINUX));
+    assert!(!choice::links_runpath(DEBUG, choice::LINUX));
+    assert!(!choice::links_runpath(choice::RELEASE, WINDOWS));
+    let path = choice::runpath(ROOT_MANIFEST);
+    assert_eq!(path.as_deref(), Ok("$ORIGIN/../lib"));
+    assert!(
+        choice::runpath("").is_err(),
+        "a manifest without the layout fails the build"
+    );
 }

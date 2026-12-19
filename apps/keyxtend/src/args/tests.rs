@@ -19,18 +19,18 @@ fn nothing_or_show_shows_and_quit_quits() {
 
 #[test]
 fn each_flag_reads_back_as_its_command() {
-    for command in COMMANDS {
-        assert_eq!(parse([OsString::from(flag(command))]), Ok(hand(command)));
+    for command in Command::ALL {
+        assert_eq!(parse([OsString::from(command.flag())]), Ok(hand(command)));
     }
-    assert_eq!(flag(Command::Show), "--show");
-    assert_eq!(flag(Command::Quit), "--quit");
+    assert_eq!(Command::Show.flag(), "--show");
+    assert_eq!(Command::Quit.flag(), "--quit");
 }
 
 #[test]
 fn every_command_has_a_flag() {
-    // Exhaustive on purpose: a new command stops this test building until `COMMANDS` lists it.
+    // Exhaustive on purpose: a new command stops this test building until `Command::ALL` lists it.
     let listed = |c: Command| match c {
-        Command::Show | Command::Quit => COMMANDS.contains(&c),
+        Command::Show | Command::Quit => Command::ALL.contains(&c),
     };
     assert!(listed(Command::Show) && listed(Command::Quit));
 }
@@ -176,4 +176,11 @@ fn read_gives_the_command_and_the_flags_beside_it() {
         assert_eq!(command, Command::Show);
         assert_eq!(flags.clip, Some(std::path::PathBuf::from(CLIP)));
     }
+}
+
+#[test]
+fn read_says_whether_the_command_line_named_its_command() {
+    let named = |list: &[&str]| read(args(list)).expect("reads").1.named;
+    assert!(!named(&[]), "a plain start");
+    assert!(named(&["--show"]) && named(&["--quit"]));
 }

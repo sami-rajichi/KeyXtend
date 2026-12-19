@@ -4,6 +4,7 @@
 // (ADR-0013).
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: box
@@ -64,7 +65,7 @@ Window {
     }
 
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     color: "transparent"
     visible: false
     // Whole units up, as a window's size is whole.

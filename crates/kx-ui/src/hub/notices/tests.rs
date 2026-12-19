@@ -38,6 +38,14 @@ fn notices_show_once_in_order_with_their_text() {
 }
 
 #[test]
+fn a_module_whose_data_is_locked_can_be_tried_again() {
+    let locked = Notice::about(keys::MODULE_LOCKED, KEYBOARD);
+    assert_eq!(retry_of(&locked), Some(KEYBOARD));
+    let other = Notice::about(keys::SETTINGS_NEWER, KEYBOARD);
+    assert_eq!(retry_of(&other), None);
+}
+
+#[test]
 fn the_same_notice_waits_or_shows_only_once() {
     let mut n = Notices::default();
     assert!(n.push(failed()));

@@ -4,6 +4,7 @@
 // never focus, playing the start and stop sounds and telling the module when the pointer is over it.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: bar
@@ -59,7 +60,7 @@ Window {
     // A note the service's own pages settle: its acts under the line, Open service last (design/voice-cloud.js .cna).
     readonly property var acts: shown && shown.acts ? shown.acts : []
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: view ? view.words.window : ""
     color: "transparent"
     visible: false

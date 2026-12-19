@@ -4,6 +4,7 @@ use crate::rebuild::watched;
 use crate::rig::{FIRST, GUARDED, Outcome, QUIET, Rig, TRAY_AT, ticks, wait};
 use cxx::UniquePtr;
 use cxx_qt_lib::QGuiApplication;
+use kx_module_api::HostOs;
 use kx_theme::Themes;
 use kx_theme::assets::FontFiles;
 use kx_ui::i18n::keys::WINDOW_KEYBOARD;
@@ -133,7 +134,9 @@ fn elsewhere(rig: &Rig) -> Outcome {
 /// pages go back once; going back drops those fonts and gives back once more. Nothing went back at idle before, and a
 /// wake that keeps the look drops and gives back nothing.
 pub(crate) fn relooked(app: &mut UniquePtr<QGuiApplication>, rig: &mut Rig) -> Outcome {
-    let themes = Themes::shipped().map_err(|e| e.to_string())?;
+    let themes = Themes::shipped()
+        .map_err(|e| e.to_string())?
+        .on(HostOs::current());
     let look = &themes.find(THEMES[0]).ok_or("no such theme")?.look;
     let arabic = look.arabic_fonts.first().ok_or("no Arabic family")?;
     let (was, before) = (rig.hub.settings(), released());
@@ -226,13 +229,15 @@ fn switch(rig: &mut Rig, id: &str) -> bool {
 }
 
 /// Qt's font list takes each theme's bundled fonts from the compiled-in resources and drops the others: after each
-/// switch it has the theme's first Arabic family, which QML picks for Arabic text, and no bundled family the theme
-/// does not name, unless Windows has it too.
+/// switch it has the theme's first Arabic family on this system, which QML picks for Arabic text, and no bundled
+/// family the theme does not name, unless the system has it too.
 pub(crate) fn fonts(rig: &mut Rig) -> Outcome {
-    let themes = Themes::shipped().map_err(|e| e.to_string())?;
+    let themes = Themes::shipped()
+        .map_err(|e| e.to_string())?
+        .on(HostOs::current());
     let files = FontFiles::shipped().map_err(|e| e.to_string())?;
     let _ = switch(rig, THEMES[THEMES.len() - 1]);
-    let windows = font_families();
+    let system = font_families();
     for id in THEMES {
         let look = &themes.find(id).ok_or("no such theme")?.look;
         let lists = [&look.latin_fonts, &look.arabic_fonts, &look.mark_fonts];
@@ -244,7 +249,7 @@ pub(crate) fn fonts(rig: &mut Rig) -> Outcome {
         let has = |f: &str| qt.iter().any(|q| q == f);
         let stray: Vec<&str> = files
             .families()
-            .filter(|f| !named(f) && !windows.iter().any(|w| w == f) && has(f))
+            .filter(|f| !named(f) && !system.iter().any(|w| w == f) && has(f))
             .collect();
         let arabic = look.arabic_fonts.first().ok_or("no Arabic family")?;
         if !has(arabic) || !stray.is_empty() {

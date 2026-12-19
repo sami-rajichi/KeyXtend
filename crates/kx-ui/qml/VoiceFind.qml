@@ -43,7 +43,10 @@ Column {
         return out;
     }
     // The pager's width: two square buttons round the page count.
-    readonly property real pagerW: (2 * lk.shape.clip.button_px[0] + pn.page_px[0] + 2 * pn.pager_gap_px) * s
+    readonly property real pagerW: (2 * lk.shape.clip.button_px[0] + 2 * pn.pager_gap_px) * s + countW
+    // The page count's width: the theme's, or the widest count the chips can page to, as its label draws it (P15).
+    readonly property real countW: Math.max(pn.page_px[0] * s, host.ui
+        ? Math.ceil(countM.advanceWidth(host.res.pageOf(seek.chips.length, seek.chips.length))) : 0)
     // The chip page a turn showed, or -1 for the one holding the chosen chip.
     property int turned: -1
     readonly property int held: Math.max(0, pages.findIndex(p => p.indexOf(seek.chip) >= 0))
@@ -142,8 +145,8 @@ Column {
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                width: find.pn.page_px[0] * find.s
-                text: pager.visible && find.host.ui ? find.host.ui.pageText(find.at + 1, find.pages.length) : ""
+                width: find.countW
+                text: pager.visible && find.host.ui ? find.host.res.pageOf(find.at + 1, find.pages.length) : ""
                 horizontalAlignment: Text.AlignHCenter
                 font.family: find.host.res.fam.ui
                 font.pixelSize: find.pn.count_px * find.s
@@ -161,6 +164,15 @@ Column {
                 uid: find.host.res.uid(find.host.names.group, find.host.names.ids.chipOn)
             }
         }
+    }
+
+    // A line of the page count, unhinted as its label draws it.
+    FontMetrics {
+        id: countM
+        font.hintingPreference: Font.PreferNoHinting
+        font.family: find.host.res.fam.ui
+        font.pixelSize: find.pn.count_px * find.s
+        font.weight: find.pn.count_weight
     }
 
     // A square button with its icon alone, which turns the chip page by `by` with the key sound, as panel presses make.

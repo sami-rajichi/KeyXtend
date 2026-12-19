@@ -1,11 +1,10 @@
-//! What makes Snip's ports: the Windows adapter in the app, the fakes in its tests. `Ports::of` picks the folder for
-//! the run, so the app and its tests share that choice.
+//! What makes Snip's ports: the system's adapter in the app (`os::NoKit` where it has none), the fakes in its tests.
+//! `Ports::of` picks the folder for the run, so the app and its tests share it; `guarded` makes the Snips folder.
 
 use super::Guarded;
 use kx_module_api::ports::{FileAsk, MediaOpen, MicSeal, Recorder, ScreenFreeze, SnipFolder};
+#[cfg(windows)]
 use kx_platform_windows::WindowsPlatform;
-use std::io;
-use std::path::Path;
 use std::sync::Arc;
 
 /// The platform's makers of Snip's ports; each port but the freeze works over the folder it is given.
@@ -24,6 +23,7 @@ pub trait Kit {
     fn guarded(&self) -> Guarded;
 }
 
+#[cfg(windows)]
 impl Kit for WindowsPlatform {
     fn freeze(&self) -> Arc<dyn ScreenFreeze> {
         self.screen_freeze()
@@ -52,13 +52,7 @@ impl Kit for WindowsPlatform {
 
 /// Makes `folder`, whose parent exists, with the models folder's maker: protected, the user and the system alone.
 #[cfg(windows)]
-pub(super) fn guarded(folder: &Path) -> io::Result<()> {
+pub(crate) fn guarded(folder: &std::path::Path) -> std::io::Result<()> {
     use kx_platform::models::Disk;
     kx_platform_windows::WinDisk.make_guarded(folder)
-}
-
-/// Makes `folder`, whose parent exists; other systems have no Windows rights to set.
-#[cfg(not(windows))]
-pub(super) fn guarded(folder: &Path) -> io::Result<()> {
-    std::fs::create_dir(folder)
 }

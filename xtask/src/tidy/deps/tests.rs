@@ -107,6 +107,19 @@ fn platform_depending_on_another_platform_is_a_d2_error() {
 }
 
 #[test]
+fn only_a_platform_adapter_may_depend_on_what_the_adapters_share() {
+    let shared = || vec![dep("kx-platform-shared", DependencyKind::Normal)];
+    let ws = WorkspaceBuilder::new()
+        .member("kx-platform-a", "crates", shared())
+        .member("kx-lib", "crates", shared())
+        .member("kx-platform-shared", "crates", vec![])
+        .build();
+    let violations = d2_app_only_platform_and_module(&ws);
+    assert_eq!(violations.len(), 1);
+    assert_eq!(violations[0].place, "kx-lib");
+}
+
+#[test]
 fn platform_depending_on_the_platform_ports_crate_is_not_a_d2_violation() {
     // `kx-platform` has no trailing dash, so it does not match `platform_prefix`.
     let ws = WorkspaceBuilder::new()

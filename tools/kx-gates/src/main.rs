@@ -97,6 +97,8 @@ mod g8frames;
 mod g8hook;
 mod g8host;
 mod g8lang;
+mod g8lincfg;
+mod g8linux;
 mod g8lit;
 mod g8loss;
 mod g8parts;
@@ -151,6 +153,7 @@ mod probe;
 mod probecfg;
 mod probetext;
 mod proc;
+mod procfs;
 mod product;
 mod readback;
 mod rng;
@@ -180,7 +183,7 @@ use std::process::ExitCode;
 
 /// What the tool says on any other system.
 #[cfg(not(windows))]
-const WINDOWS_ONLY: &str = "kx-gates runs only on Windows.";
+const WINDOWS_ONLY: &str = "kx-gates runs only on Windows, but for `g8 linux` on Linux.";
 
 /// Stops apps we start from inheriting our stdin, stdout and stderr, so they cannot hold a pipe open.
 #[cfg(windows)]
@@ -231,6 +234,13 @@ fn main() -> ExitCode {
 
 #[cfg(not(windows))]
 fn main() -> ExitCode {
+    #[cfg(target_os = "linux")]
+    if std::env::args()
+        .skip(1)
+        .eq(g8linux::COMMAND.map(String::from))
+    {
+        return g8linux::main();
+    }
     eprintln!("{WINDOWS_ONLY}");
     ExitCode::FAILURE
 }

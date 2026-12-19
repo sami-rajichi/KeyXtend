@@ -39,9 +39,11 @@ Cargo.toml               virtual workspace; internal crates use version 0.0.0
 rust-toolchain.toml      pinned stable toolchain
 deny.toml                cargo-deny: licences, advisories, bans, sources
 apps/
-  keyxtend/              composition root: picks the platform adapter and the enabled modules (one Cargo feature per
-                         module); the command line, one running copy (it ends on Quit, ADR-0067), the log, the panic
-                         hook and Qt's hardened start;
+  keyxtend/              composition root: picks the system's adapter through the `os::Os` trait, where each
+                         `os/<system>.rs` names every provider (the absent port where a system has none yet), and the
+                         enabled modules the adapter's `ships.toml` offers (one Cargo feature per module; P15), less
+                         the settings rows it hides (ADR-0105); the command line, one running copy (it ends on Quit,
+                         ADR-0067), the log, the panic hook and Qt's hardened start; the data folder, owner-only on Unix (`kx_platform::owned`);
                          the packs' folders and the sealed store's folder (`words.rs`, P7); the clipboard history's
                          folder, made at boot (`clip.rs`, P8); the notebook's folder (`vault.rs`, P9); the probe before
                          the log and the settings, and a hidden run's memory stores and banner, with the questions
@@ -94,7 +96,15 @@ crates/
                          session thread and vault frames) and `mirror` (P9: the probe's steps, the copies list and the
                          checked delete, over an adapter's `MirrorDisk`), and `selection` (P10: the watch's `kx-select`
                          thread, its settle wait, look cap and read deadline, over a `SelProbe`); and the voice hosts
-                         (`worker/stream`, `speech`, `models` and `cloud`; P11)
+                         (`worker/stream`, `speech`, `models` and `cloud`; P11); `speaker` (the speaker's thread, voice pool and idle
+                         stop, over an adapter's `Os`: ADR-0103); and, for every adapter (P15),
+                         `SteadyClock`, `HomeTable` (the per-user folder a Unix adapter's `dirs.toml` names; Windows
+                         has none) with `DirsError` keeping each cause, `PlainPlatform` (a clock and those folders),
+                         `owned` (Unix owner-only folders, the mode from `owned.toml`), `ships` (the modules a system
+                         offers, each id checked, the core required), `absent` (each port's "not on this system"
+                         answer), `clip` (which of a copy's formats are read, its marks, caps and notes), `places` (the
+                         backup folders' rules), `snip` (the freeze, the dialogs' checked answers) and `ui::Command`'s
+                         words and command-line flags
   kx-platform-windows/  the only crate that may call Win32/WinRT: input, hooks, UIA, windows, look, tray, sound, the
                          scroll target (`scroll`), the shortcuts (`WinShortcuts`, from the `shortcuts.toml` and
                          `keynames.toml` tables), the power dialog (`WinPower`), the box watch (`WinFieldWatch`, kinds
@@ -115,8 +125,26 @@ crates/
                          front window, noted by the tray's front-window hook and the layout reader, and the open apps
                          with their windows' icons (`WinApps`; P13, ADR-0064); a stuck copy's end, aimed by the pure
                          `instance::aim` (P13, ADR-0067)
-  kx-platform-macos/    (P15)
-  kx-platform-linux/    X11 + Wayland portals (P15)
+  kx-platform-macos/    macOS adapter (P15) over the `objc2` bindings: clock, Application Support folder, `ships.toml`
+                         with the core modules; typing and shortcuts posted with Core Graphics over each input source's
+                         characters (TIS, `UCKeyTranslate`), our panels in the assistive-tools level, screens in points
+                         (the core's pixels there), the menu-bar icon, look, links and Finder; AppKit and TIS are asked
+                         on the main thread (`mainloop`); the focused box through `ax` (ADR-0088), the login keychain's
+                         wrap key (ADR-0087), the clipboard by its change count (ADR-0090), the scroll pad, the power
+                         dialog and the backup places; key codes, keymaps and plans are pure and tested everywhere
+  kx-platform-linux/    Linux adapter (P15): clock, XDG data home, `ships.toml` with the core modules; the session
+                         and Qt's `xcb` pin, the X11 window guard and screens (ADR-0074), our no-focus windows unmanaged
+                         (ADR-0080); typing, shortcuts and layouts over one xkbcommon keymap, sent by XTest on X11
+                         or the portal's EIS on Wayland, whose link comes back at the next key (ADR-0075, ADR-0093);
+                         the tray (StatusNotifierItem), look, links and folders over D-Bus portals; the key guard
+                         (Secret Service), memory, disk room; the clipboard on X11's selection (ADR-0084), the focused
+                         box over AT-SPI (ADR-0086), the scroll trip (ADR-0083) and Snip by the X server or the
+                         Screenshot portal (ADR-0089); one order of our windows (`x11/{place,floor}`, ADR-0092);
+                         voice typing's hosts (`voice`, ADR-0101), logind's lock and sleep (`away`) and the sounds over the sound
+                         service's protocol (`sound`, ADR-0103)
+  kx-platform-unix/     what the Linux and macOS adapters share (P15): one running copy on a lock file and a Unix
+                         socket, owner-only folders opened without links, the local calendar, the mapped word packs
+                         and the worker's start (ADR-0085), the data keys' guard (`keyguard`) and the scroll run
   kx-platform-fake/     deterministic fake for tests (records injected input, fake clock, golden layout tables, a
                          layouts service, the UI ports and the speaker); `FakePointerHook` runs an engine on the test's
                          thread, and its `let_go` and `give_up` act as the real host does; `FakeScrollTarget` answers
@@ -130,8 +158,9 @@ crates/
                          boxes, places, hidden runs and random bytes (P9); `FakeSelectionWatch` and `FakeWebLink`
                          script spots and reads and record links (P10); the voice fakes (P11); kx-module-api's
                          contract test uses it too
-  kx-platform-net/      worker-only HTTPS (WinHTTP): the `fetch` job's downloads and the `speech-net` job's POSTs, which
-                         follow no redirect; `keyxtend` must never depend on it (P11)
+  kx-platform-net/      worker-only HTTPS (WinHTTP on Windows, rustls on Linux and macOS, ADR-0102): the `fetch` job's
+                         downloads and the `speech-net` job's POSTs, which follow no redirect; `keyxtend` must never
+                         depend on it (P11)
   kx-platform-record/   worker-only screen recording, re-timed copies and the system's file dialogs (the `record` and
                          `pick` jobs, `record.toml`); `keyxtend` must never depend on it (P12, ADR-0056)
   kx-ui/                qml/ (views and parts), src/bridges/ (cxx-qt objects), the `ui` module and its hub, and the
@@ -211,7 +240,8 @@ crates/
                          (DPAPI/Keychain/Secret Service); `SealedFiles` backs the `SealedStore` port (P7), and
                          `SealedShelfFiles` the `SealedShelf` port: folders of blobs under a root with its own
                          key, each tag naming the folder (P8); `MemoryStore` and `MemoryShelf` for a hidden run
-                         (ADR-0037) and `OsRandom` for the `Random` port (P9)
+                         (ADR-0037) and `OsRandom` for the `Random` port (P9); `NoKeyGuard` and `NoDiskRoom`, the
+                         key guard and disk room of a system that has none yet (P15)
   kx-test-support/      shared test helpers, golden files, the fake kernel host for module tests; it
                          depends on kx-settings, whose key names its fake settings sink checks as the store does
 tools/
@@ -229,7 +259,8 @@ tools/
                          Settings window, `[g7]`, G8's language part, `[g8_lang]`, and Settings' Look section,
                          `[settings_look]`); uses spike-core
                          widely until its gates are aimed at the product;
-                         `capture-layouts` writes the fake's golden layout tables from the layouts installed on the PC
+                         `capture-layouts` writes the fake's golden layout tables from the layouts installed on the PC;
+                         on Linux it runs only `g8 linux`, from kx-gates-linux.toml and `[g8]`'s limits (ADR-0070)
   kx-target-window/      test window that logs every character it receives (CI); a library plus a binary; reads
                          kx-target-window.toml; times its log with the QPC clock from kx-platform-windows;
                          `--layout` switches the session to an installed layout and puts the previous one back
@@ -245,7 +276,8 @@ assets/                  fonts, icons and sounds with their licences, compiled i
 spike/                   tested P1 code, moved out phase by phase (ADR-0014, docs/spike-move-map.md)
 xtask/                   cargo xtask: tidy (architecture rules), dco (sign-off check), licences, dist (stub until P14),
                          stage (the release app with its Qt files, the word packs, and the worker with its engine parts
-                         and voice files), dev-cert / dev-install / check-uiaccess (uiAccess test builds), sounds
+                         and voice files; one table per system, PE imports on Windows and ELF RUNPATHs in Qt's own
+                         layout on Linux, P15), dev-cert / dev-install / check-uiaccess (uiAccess test builds), sounds
                          (recipes, import, join; format and RIFF walker from kx-theme), words (P7: source hashes in
                          `words.toml`, wordfreq lists checked against the Hunspell dictionaries; packs from
                          kx-mod-predict's writer, the index, the meter), sign, sbom (P14)
@@ -266,14 +298,14 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 ## Invariants (enforced by `cargo xtask tidy` in CI)
 
 1. `kx-mod-*` crates depend only on `kx-module-api` and pure utility crates. They never depend on each other, on `kx-kernel`, or on any `kx-platform-*`.
-2. Only `apps/*` choose platform adapters and modules. The never-shipped test tools in `tools/` may use both, and `xtask` (`build_tool`) may use a module: `cargo xtask words` writes the packs with kx-mod-predict's writer (tidy D2).
+2. Only `apps/*` choose platform adapters and modules; an adapter may build on `kx-platform-unix`, which Linux and macOS share (`platform_shared`, ADR-0081). The never-shipped test tools in `tools/` may use both, and `xtask` (`build_tool`) may use a module: `cargo xtask words` writes the packs with kx-mod-predict's writer (tidy D2).
 3. Only `kx-platform-*` crates may contain `unsafe`. Every other crate has `#![forbid(unsafe_code)]`. Every `unsafe` block has a `// SAFETY:` comment.
    - Two narrow exceptions: the cxx-qt bridge blocks in `kx-ui/src/bridges/` (ADR-0013), and the never-shipped test tools in `tools/` (ADR-0014).
    - These use `#![deny(unsafe_code)]` with a scoped allow instead of `forbid`. Tidy enforces this for `tools/` and for `kx-ui`, where rule F3 refuses `unsafe` outside `src/bridges/` and any block without a `// SAFETY:` comment.
 4. The `keyxtend` app has **no HTTP/TLS dependency**. `cargo tree -p keyxtend` must not contain `reqwest`, `hyper`, `ureq`, `rustls`, `native-tls` or `kx-platform-net`, which only the worker's `fetch` and `speech-net` jobs use (ADR-0042, ADR-0047), never its `record` and `pick` jobs (ADR-0056).
 5. The `keyxtend` app never decodes untrusted images, audio or documents. Those crates may appear only in `keyxtend-worker`.
    - The worker is the only PNG and DIB decoder and the only reader of backup boxes and KeePass files, and tidy D4 (`banned_media`) keeps `png`, `fdeflate`, `age` and `keepass` out of the app's tree (ADR-0034, ADR-0038).
-   - The worker's `voice` job hears the microphone for dictation and alone runs the speech engine, so D4 keeps `cpal`, `transcribe-cpp` and `transcribe-cpp-sys` out of the app's tree too (ADR-0042).
+   - The worker's `voice` job hears the microphone for dictation and alone runs the speech engine, so D4 keeps `cpal`, `alsa`, `transcribe-cpp` and `transcribe-cpp-sys` out of the app's tree too (ADR-0042).
    - The app freezes the screen as raw pixels and decodes no file. The worker's `record` job alone records the screen, hears sound for a video and loads the video encoders, and its `pick` job alone shows the system's file dialogs, so D4 keeps `kx-platform-record` out of the app's tree (ADR-0056).
 6. No module logs typed text, learned words, emails, clipboard content, secrets or transcripts. Such values travel as `Redacted<T>`.
 7. Every new dependency passes `cargo deny check` (licences that allow a closed, sold app: ADR-0030 and `deny.toml`) and is recorded in `THIRD_PARTY.md` if it ships data, fonts, models or icons.
@@ -297,7 +329,8 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 - Windows sets `KX_LIVE_CLIPBOARD=1`, so the adapter's live clipboard tests run there; elsewhere they are ignored, as they overwrite the real clipboard (`ci_opts_in_to_these_tests` pins the line).
 - Windows also lints and tests the gate-only builds in steps of their own: the app's `gate-input` and `gate-voice`, the adapter's `sim-input`, the worker's `gate` and kx-gates' `voice`; the stage then refuses their flags (ADR-0027). It installs the pinned Vulkan SDK for the staged worker's card part.
 - Windows also lints the app with the scroll module's feature off, so the scroll module stays optional.
-- Linux leaves out the app and builds `kx-ui` without Qt until P15 (ADR-0016), and the worker without its default speech engine (ADR-0044).
+- Linux builds and tests everything with Qt, the worker with its processor engine and its microphone included, and kx-ui also without Qt, runs the Qt Quick tests offscreen and checks the stage (P15, ADR-0101).
+- macOS (Apple silicon, `macos-26`) builds and tests everything with Qt, the app over `kx-platform-macos` and the worker with its processor engine included, and runs the Qt Quick tests offscreen (P15, G15's build half). Each job's package lists name every workspace package once (`.github/actions/packages`).
 
 ## Cross-cutting patterns
 

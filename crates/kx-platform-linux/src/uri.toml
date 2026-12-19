@@ -1,0 +1,6 @@
+# How a file is named to other apps (P15): the `file` URI of RFC 8089, each byte outside the letters, digits and `keep`
+# written as %XX.
+scheme = "file://"
+keep = "-._~/"
+# The one host name that also means this computer.
+local = "localhost"

@@ -1,0 +1,47 @@
+# The system look on Linux (P15): the XDG settings portal's appearance keys (xdg-desktop-portal's Settings, version 2),
+# read at start and followed through its change signal, and the locale variables that name the display language.
+
+# The longest wait for the portal, in milliseconds: each bus call, and the watch's start.
+wait_ms = 500
+
+[portal]
+bus = "org.freedesktop.portal.Desktop"
+path = "/org/freedesktop/portal/desktop"
+interface = "org.freedesktop.portal.Settings"
+# ReadAll(as namespaces) answers a{sa{sv}}; SettingChanged(s namespace, s key, v value) tells each change.
+read_all = "ReadAll"
+changed = "SettingChanged"
+namespace = "org.freedesktop.appearance"
+
+# The keys read. The `contrast` key is not: libadwaita's higher contrast keeps its colours and only strengthens edges
+# and dimmed text (`_colors.scss`, `prefers-contrast: more`), so it names no system colours for `SysLook::contrast`.
+[keys]
+# u: 0 no preference, 1 prefer dark, 2 prefer light; any other value means no preference.
+scheme = "color-scheme"
+# (ddd): sRGB, each part in [0, 1]; a part out of range means no accent.
+accent = "accent-color"
+# u: 0 no preference, 1 reduced motion.
+motion = "reduced-motion"
+
+[values]
+# The color-scheme value that asks for dark.
+dark = 1
+# The reduced-motion value that turns animations off.
+reduced = 1
+
+[locale]
+# The variables gettext reads for message texts, in its order; LANGUAGE may list several, split by `list`, the first
+# winning.
+vars = ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
+list = ":"
+# A locale reads language_TERRITORY.codeset@modifier (POSIX): `region` joins the language and its territory, and the
+# tag ends at any of `ends`. A BCP-47 tag joins them with `joiner` instead (RFC 5646).
+region = "_"
+joiner = "-"
+ends = [".", "@"]
+# The C locale names no language.
+plain = ["C", "POSIX"]
+
+[codes]
+# The look watch's refusal codes, as D-Bus gives no numbers: no session bus or no answer within `wait_ms`.
+lost = -1

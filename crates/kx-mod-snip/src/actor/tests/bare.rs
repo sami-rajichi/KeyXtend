@@ -1,6 +1,6 @@
-//! A capture window the ui could not keep out of captures (`SnipClick::Bare`): both video ways and Record dim after a
-//! hidden run's reason, a countdown ends, a recording stops and keeps its video, each with a note saying why, and a new
-//! actor learns it again.
+//! The capture bar's dimmed ways: Window where no window can be picked, and what a capture window the ui could not keep
+//! out of captures (`SnipClick::Bare`) changes: both video ways and Record dim after a hidden run's reason, a countdown
+//! ends, a recording stops and keeps its video, each with a note saying why, and a new actor learns it again.
 
 use kx_module_api::ports::{
     BarKey, Dim, Gear, Keycap, RecordFacts, SnipClick, SnipNote, SnipStage, StripKey,
@@ -43,6 +43,19 @@ fn bare_dims_both_video_ways_and_record_and_a_dimmed_record_does_nothing() {
     rig.act(SnipClick::Strip(StripKey::Close));
     rig.key();
     assert_eq!(bar(&rig), video(Dim::Bare), "kept for the next snip");
+}
+
+#[test]
+fn the_window_way_dims_where_no_window_can_be_picked() {
+    let mut rig = Rig::build(|fake, _| fake.freeze.set_windows(Vec::new()));
+    rig.key();
+    assert_eq!(bar(&rig), [(BarKey::Window, Dim::NoWindow)]);
+    rig.act(SnipClick::Bar(BarKey::Window));
+    let SnipStage::Pick(picking) = rig.stage() else {
+        panic!("still picking");
+    };
+    let on = picking.keys.iter().find(|k| k.on).map(|k| k.key);
+    assert_eq!(on, Some(BarKey::Region), "a dimmed way is not picked");
 }
 
 #[test]

@@ -6,7 +6,7 @@ use crate::rig::{Rig, failed, saved_level};
 use crate::samples::{Alpha, Beta, Gamma, LEVEL_KEY, LEVEL_SPEC, NEW_LEVEL, sample};
 use kx_kernel::{KERNEL, KernelError, Phase};
 use kx_module_api::ModuleState::{Active, Failed, Starting, Stopped};
-use kx_module_api::{ModuleId, ServiceKey};
+use kx_module_api::{ModuleId, Notice, ServiceKey, keys};
 use kx_settings::FILE_HEADER;
 use std::fs;
 use toml::Value;
@@ -64,6 +64,18 @@ fn try_again_on_a_dependent_restarts_what_waited_behind_it() {
     b.set(Mode::Succeed);
     rig.kernel.retry(B).unwrap();
     assert!(all_active(&rig, &[A, B, C, D]), "{:?}", rig.moves());
+}
+
+#[test]
+fn locked_data_has_a_notice_of_its_own_and_try_again_starts_the_module() {
+    let (mut rig, a) = (Rig::new(), Switch::new(Mode::Locked));
+    rig.add(sample(A).switch(&a));
+    let told = rig.kernel.boot().unwrap();
+    assert_eq!(told, [Notice::about(keys::MODULE_LOCKED, A)]);
+    assert_eq!(rig.state(A), Some(Failed));
+    a.set(Mode::Succeed);
+    rig.kernel.retry(A).unwrap();
+    assert_eq!(rig.state(A), Some(Active));
 }
 
 #[test]

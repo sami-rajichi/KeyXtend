@@ -3,6 +3,7 @@
 // the round it was drawn from, and never takes focus (ADR-0013).
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: box
@@ -110,7 +111,7 @@ Window {
             send(names.acts.wheel, "", by);
     }
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: view.window
     color: "transparent"
     visible: false

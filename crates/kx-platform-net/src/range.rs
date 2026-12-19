@@ -7,8 +7,10 @@ use crate::{Head, NetError};
 pub(crate) const OK: u16 = 200;
 /// HTTP's partial answer, to a `Range` request.
 pub(crate) const PARTIAL: u16 = 206;
-/// The start of the header line a resume sends, before its unit.
-const RANGE: &str = "Range: ";
+/// The header a resume sends.
+pub(crate) const RANGE: &str = "Range";
+/// Between a header's name and its value.
+const IS: &str = ": ";
 /// Between the unit and the first byte asked.
 const EQUALS: char = '=';
 /// Ends a header line.
@@ -33,7 +35,12 @@ pub struct Span {
     pub total: Option<u64>,
 }
 
-/// The header line that asks for the file from byte `from` on; none for 0, which asks for the whole file.
+/// The `RANGE` value that asks for the file from byte `from` on; none for 0, which asks for the whole file.
+pub(crate) fn range_value(from: u64) -> Option<String> {
+    (from > 0).then(|| format!("{UNIT}{EQUALS}{from}{DASH}"))
+}
+
+/// `range_value` as the whole header line `WinHTTP` takes.
 #[cfg_attr(
     not(windows),
     allow(
@@ -42,7 +49,7 @@ pub struct Span {
     )
 )]
 pub(crate) fn range_header(from: u64) -> Option<String> {
-    (from > 0).then(|| format!("{RANGE}{UNIT}{EQUALS}{from}{DASH}{CRLF}"))
+    range_value(from).map(|value| format!("{RANGE}{IS}{value}{CRLF}"))
 }
 
 /// The span `text` names, as in `bytes 4-9/10` or `bytes 4-9/*`; none for anything else.

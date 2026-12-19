@@ -1,6 +1,6 @@
 # Each bundled font family and its files under assets/fonts/ (ADR-0021). The app loads a family's files only while the
-# theme shown names it, and drops them on a theme switch. Windows' own families (assets.rs SYSTEM_FONTS) have no files,
-# so Native's Segoe UI is not listed.
+# theme shown names it, and drops them on a theme switch.
+[files]
 "IBM Plex Sans" = ["ibmplexsans/IBMPlexSans[wdth,wght].ttf"]
 "IBM Plex Sans Arabic" = [
     "ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf",
@@ -9,3 +9,10 @@
 ]
 "Noto Sans Arabic" = ["notosansarabic/NotoSansArabic[wdth,wght].ttf"]
 "Rubik" = ["rubik/Rubik[wght].ttf"]
+
+# The families each system ships, by its `HostOs` name, so they have no files: Windows 11's UI fonts, the free
+# desktops' and macOS' (native.toml's rows). A theme on one system names its own row's families or bundled ones.
+[system]
+windows = ["Segoe UI Variable Text", "Segoe UI"]
+macos = [".AppleSystemUIFont"]
+linux = ["Ubuntu Sans", "Adwaita Sans", "Noto Sans", "Cantarell"]

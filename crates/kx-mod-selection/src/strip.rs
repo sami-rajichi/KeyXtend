@@ -3,6 +3,7 @@
 //! old strip does nothing.
 
 mod input;
+mod place;
 
 pub use input::{Board, Input, Pick, StripConfig};
 
@@ -10,6 +11,7 @@ use kx_module_api::Mono;
 use kx_module_api::ports::{ChipsView, Legend, SelChip, SelKind, SelSpot, StripSpot};
 
 use crate::chips::{At, chips};
+use place::{by_caret, lines};
 
 /// A strip to show, before it has a round.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -59,9 +61,9 @@ impl Live {
 /// The caret's Paste while it lasts; its box shows in `Debug` only as redacted.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 struct Caret {
-    /// The editable box clicked into.
-    box_id: u64,
-    /// The caret's box, twice, and its screen.
+    /// The look that found it in the editable box clicked into.
+    seen: SelSpot,
+    /// Where its Paste goes.
     spot: StripSpot,
     /// When it ends.
     until: Mono,
@@ -70,8 +72,8 @@ struct Caret {
 impl Caret {
     /// True while `spot` shows the same bare caret in the same editable box.
     fn holds(&self, spot: &SelSpot) -> bool {
-        let same = spot.box_id == self.box_id && spot.caret == Some(self.spot.first);
-        same && spot.kind == SelKind::Editable && !spot.selected
+        let what = |s: &SelSpot| (s.box_id, s.caret, s.offset);
+        what(spot) == what(&self.seen) && spot.kind == SelKind::Editable && !spot.selected
     }
 }
 
@@ -140,6 +142,12 @@ impl Strip {
         self.caret.map(|c| c.until)
     }
 
+    /// The last look, until one fails, a press or a key after an act.
+    #[must_use]
+    pub const fn last(&self) -> Option<SelSpot> {
+        self.last
+    }
+
     /// Translate opens in `code` from now on; the next strip carries it.
     pub fn retarget(&mut self, code: &str) {
         self.cfg.to = Some(code.to_owned());
@@ -181,13 +189,9 @@ impl Strip {
         let pastes = !chips(&self.cfg.rules, spot.kind, At::Caret { clip }).is_empty();
         if click && pastes && !spot.selected {
             let until = now.saturating_add(self.cfg.caret);
-            self.caret = spot.caret.map(|at| Caret {
-                box_id: spot.box_id,
-                spot: StripSpot {
-                    first: at,
-                    last: at,
-                    screen: spot.screen,
-                },
+            self.caret = by_caret(&spot).map(|at| Caret {
+                seen: spot,
+                spot: at,
                 until,
             });
         }
@@ -258,24 +262,12 @@ impl Strip {
             (!at.is_empty()).then_some(Draft {
                 chips: at,
                 spot: caret.spot,
-                box_id: caret.box_id,
+                box_id: caret.seen.box_id,
                 kind: SelKind::Editable,
                 legend,
             })
         })
     }
-}
-
-/// Where the strip of `spot`'s selection goes; `None` with no text or no line box. One box told serves as both.
-fn lines(spot: SelSpot) -> Option<StripSpot> {
-    let first = spot.first.or(spot.last)?;
-    let last = spot.last.or(spot.first)?;
-    let line = StripSpot {
-        first,
-        last,
-        screen: spot.screen,
-    };
-    spot.selected.then_some(line)
 }
 
 #[cfg(test)]

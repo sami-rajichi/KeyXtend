@@ -1,6 +1,6 @@
-//! The backup box's places on Windows (ADR-0038 decision 7): the cloud folders `places.toml` finds, the removable
-//! drives Windows lists, the folder list, the boxes found in the places, and writes in one step. The table, the
-//! drive names and the path rules are pure, `win` serves the port, and no path is ever logged or printed.
+//! The backup box's places on Windows (ADR-0038 decision 7), under the port every system shares
+//! (`kx_platform::places`): the cloud folders `places.toml` finds, the drives Windows lists, what hides an entry and
+//! what an error code means. The table is pure, `win` asks Windows, and no path is ever logged or printed.
 #![cfg_attr(
     not(windows),
     allow(
@@ -12,11 +12,6 @@
 #[cfg(windows)]
 mod drives;
 #[cfg(windows)]
-mod file;
-#[cfg(windows)]
-mod list;
-mod paths;
-#[cfg(windows)]
 mod quiet;
 mod table;
 #[cfg(test)]
@@ -25,15 +20,15 @@ mod tests;
 #[cfg(windows)]
 mod win;
 
-use std::path::PathBuf;
 use std::sync::LazyLock;
 
-use kx_module_api::Redacted;
-use kx_module_api::ports::{Place, PlaceError, PlaceKind};
-
+#[cfg(windows)]
+use kx_module_api::ports::PlaceKind;
+#[cfg(windows)]
+use std::path::PathBuf;
 use table::{Table, TableError};
 #[cfg(windows)]
-pub use win::WinPlaces;
+pub use win::{WinHost, WinPlaces};
 
 /// The places table, compiled in so it is never read from disk.
 const TABLE: &str = include_str!("places.toml");
@@ -47,46 +42,22 @@ static SHIPPED: LazyLock<Result<Table, TableError>> = LazyLock::new(|| {
     parsed
 });
 
-/// The shipped table. One that does not parse suggests and finds nothing, and every other call is `Io`.
-fn table() -> Result<&'static Table, PlaceError> {
-    SHIPPED.as_ref().map_err(|_| PlaceError::Io)
-}
-
-/// A drive Windows lists, of a type the table keeps. It has no `Debug`, as a label may name the user.
-#[derive(Clone)]
-struct Drive {
-    /// `Removable` or `Drive`, from its type.
-    kind: PlaceKind,
-    /// Whether it is a network drive, which only the folder list touches.
-    remote: bool,
-    /// Its root, such as `E:\`.
-    root: PathBuf,
-    /// Its volume label; empty when it has none.
-    label: String,
-}
-
-impl Drive {
-    /// The drive as a place, named by its letter and label.
-    fn place(&self, table: &Table) -> Place {
-        Place {
-            kind: self.kind,
-            name: Redacted::new(table.drive_name(&self.root, &self.label)),
-            path: Redacted::new(self.root.clone()),
-        }
-    }
+/// The shipped table; without one no drive or cloud folder is known and every entry hides.
+fn table() -> Option<&'static Table> {
+    SHIPPED.as_ref().ok()
 }
 
 /// The fixed drives there now, A to Z, each with its root and its name as the folder list shows it; none when the
 /// table does not parse.
 #[cfg(windows)]
 pub(crate) fn fixed_drives() -> Vec<(PathBuf, String)> {
-    let Ok(table) = table() else {
+    let Some(table) = table() else {
         return Vec::new();
     };
     let fixed = drives::live(table)
         .into_iter()
         .filter(|d| d.kind == PlaceKind::Drive && !d.remote);
-    let named = |d: Drive| {
+    let named = |d: kx_platform::places::Drive| {
         let name = table.drive_name(&d.root, &d.label);
         (d.root, name)
     };
@@ -95,8 +66,5 @@ pub(crate) fn fixed_drives() -> Vec<(PathBuf, String)> {
 
 /// True for file attributes the table hides, such as hidden or system; an unreadable table hides everything.
 pub(crate) fn hides(attributes: u32) -> bool {
-    match table() {
-        Ok(t) => t.hides(attributes),
-        Err(_) => true,
-    }
+    table().is_none_or(|t| t.hides(attributes))
 }

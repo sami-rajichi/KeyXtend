@@ -17,8 +17,10 @@ Item {
     height: 100
 
     // The tray menu speaks the system's language, through `tray`.
+    // The system's own font, which every host has, so no missing family sends Qt looking for one.
+    readonly property string sys: Qt.application.font.family
     readonly property var res: ({
-        fam: { latin: "Segoe UI", arabic: "Segoe UI", mark: "Segoe UI", ui: "Segoe UI", tray: "Segoe UI" },
+        fam: { latin: root.sys, arabic: root.sys, mark: root.sys, ui: root.sys, tray: root.sys },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
         tray: k => En.texts[k] !== undefined ? En.texts[k] : k
@@ -115,6 +117,25 @@ Item {
             compare(asked, [["show", false], ["voice", false], ["snip", false], ["settings", false], ["quit", false]], "closed before it asks");
         }
 
+        // A module that does not run dims its row, as its key, which says so and asks for nothing.
+        function test_a_row_whose_module_does_not_run_is_dim_says_so_and_asks_nothing() {
+            const [menu] = makeMenu(null, { voiceOff: true, snipOff: true });
+            const asked = [];
+            menu.openVoice.connect(() => asked.push("voice"));
+            menu.openSnip.connect(() => asked.push("snip"));
+            compare(items(menu).map(o => o.Accessible.name), [En.texts["tray.show"], En.texts["tip.voice-off"], En.texts["tip.snip-off"], En.texts["tray.settings"], En.texts["tray.quit"]]);
+            menu.toggle(300, 500);
+            verify(waitForPolish(menu), "laid out");
+            for (const off of [items(menu)[1], items(menu)[2]]) {
+                verify(!off.enabled, "readers hear it as unavailable");
+                const label = all(off, o => o.font !== undefined && o.text === off.text)[0];
+                compare(label.color, Qt.color(N.lk.palette.dim_ink));
+                mouseClick(off);
+            }
+            verify(menu.visible, "an off row keeps the menu open");
+            compare(asked, []);
+        }
+
         function test_a_long_translation_widens_the_menu() {
             const ui = createTemporaryObject(uiC, root);
             const long = "Show the keyboard again, please";
@@ -182,6 +203,15 @@ Item {
             rescale.ratio = rescale.ratio * 2;
             tryVerify(() => ui.calls.indexOf("trayShow") >= 0, 5000, "drawn again for the new scale");
             tryVerify(() => !pic.visible, 2000, "hidden again");
+        }
+
+        // A system with no tray answers 0 pixels: nothing is drawn, shown or handed over, and nothing is logged.
+        function test_no_tray_draws_no_picture() {
+            const ui = createTemporaryObject(uiC, root, { trayPixels: 0 });
+            const pic = createTemporaryObject(picC, root, { ui: ui, lk: N.lk, res: root.res });
+            pic.draw();
+            verify(!pic.visible && !pic.busy, "nothing shown or grabbed");
+            compare(ui.calls.indexOf("trayShow"), -1, "nothing handed over");
         }
 
         function test_a_draw_asked_during_a_grab_follows_it() {

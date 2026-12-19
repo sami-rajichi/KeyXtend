@@ -1,0 +1,5 @@
+# Where Linux keeps per-user app data (the XDG Base Directory spec): `XDG_DATA_HOME` when it is absolute, else
+# `.local/share` in the home folder.
+home = "HOME"
+own = "XDG_DATA_HOME"
+in_home = [".local", "share"]

@@ -70,6 +70,7 @@ function resOf(lk, ui) {
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
         tr: k => ui.texts[k] !== undefined ? ui.texts[k] : k,
+        pageOf: pageOf(ui.texts),
         bar: id => id,
         dpad: id => id,
         uid: (group, id) => group + "." + id,
@@ -77,6 +78,11 @@ function resOf(lk, ui) {
         spaceView: spaceViewOf(ui),
         noteTip: (name, note) => name + "\n" + note
     };
+}
+
+// A pager's number in the fixture's texts, whose `page.of` shows its variables as `{$name}`.
+function pageOf(texts) {
+    return (at, count) => texts["page.of"].replace("{$at}", at).replace("{$count}", count);
 }
 
 // Loads every bundled font, from where the texts test lays them out, under `parent`; see `loaded`.

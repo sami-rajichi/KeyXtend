@@ -1,0 +1,16 @@
+# Scrolling another app's window on macOS (P15, ADR-0091): no system call scrolls a window from afar, so the pointer goes
+# to the target, turns the wheel there and comes back, all in one go.
+
+[wheel]
+# One turn of the wheel here, in lines: a small part of one, so a slow scroll moves smoothly, as on a trackpad.
+lines = 0.25
+# The most turns sent at once, so a late tick never jumps far.
+most = 120
+# The pointer's place comes from other apps alone, so no way back of our own is ever heard.
+back_px = 0
+
+[turn]
+# How far one turn scrolls, in points: a quarter of a 16-point line.
+points = 4
+# The highest layer whose windows are targets: apps' own, their panels and dialogs, but not the Dock or the menu bar.
+top_layer = 8

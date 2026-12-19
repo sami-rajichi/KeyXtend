@@ -61,6 +61,12 @@ pub struct SelSpot {
     pub caret: Option<Rect>,
     /// The screen that holds the selection or the caret: its work area and its DPI.
     pub screen: Screen,
+    /// The app told a selection but hides where it is on the screen, as Wayland apps do, so its strip sits by the
+    /// keyboard; only Linux sets it (ADR-0099).
+    pub unplaced: bool,
+    /// The caret's place in its text, in characters, when the app hides its box, so one caret differs from another;
+    /// only Linux sets it (ADR-0106).
+    pub offset: Option<i32>,
 }
 
 /// Shows the box's id, kind and flag and the screen, and only whether each box is known.
@@ -74,6 +80,8 @@ impl fmt::Debug for SelSpot {
             .field("last", &self.last.map(Redacted::new))
             .field("caret", &self.caret.map(Redacted::new))
             .field("screen", &self.screen)
+            .field("unplaced", &self.unplaced)
+            .field("offset", &self.offset.map(Redacted::new))
             .finish()
     }
 }

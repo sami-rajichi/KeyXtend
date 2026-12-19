@@ -165,6 +165,7 @@ fn a_text_the_keyboard_could_not_type_stays_with_copy() {
         round,
         count: 0,
         ok: false,
+        lacks: false,
     }));
     let shown = shown_text(&rig);
     assert_eq!(shown.hint, Some(BarHint::NoField));

@@ -4,6 +4,7 @@
 
 use super::Actor;
 use crate::email::Emails;
+use crate::pack::Pack;
 use kx_module_api::ports::{BlobName, SealedError, fits_iso};
 use kx_module_api::{Mono, Redacted, keys};
 use std::collections::BTreeMap;
@@ -132,8 +133,12 @@ impl Actor {
         }
     }
 
-    /// Purges on a new day, then saves each blob whose time has come; nothing while learning is paused.
-    pub fn tick(&mut self) {
+    /// Reads the box with the open `seed` when its caret moved and has rested. Then, unless learning is paused, purges on a
+    /// new day and saves each blob whose time has come.
+    pub fn tick(&mut self, seed: Option<&Pack<'_>>) {
+        if self.caret_rested(seed) {
+            self.tell(seed);
+        }
         if !self.learns() {
             return;
         }

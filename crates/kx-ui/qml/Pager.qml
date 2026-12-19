@@ -5,8 +5,8 @@ import QtQuick
 Column {
     id: pager
 
-    // The page shown (from 0) and how many; whether Back and Next can act; the app's Ui object for the page number;
-    // the look, fonts, icons and texts, and size.
+    // The page shown (from 0) and how many; whether Back and Next can act; the app's Ui object, gone first from a
+    // torn-down panel; the look, the fonts, icons and texts, which a new language renews, and size.
     required property int page
     required property int pages
     required property bool canBack
@@ -43,7 +43,7 @@ Column {
     }
     Label {
         width: pager.pn.page_px[0] * pager.s
-        text: pager.shows && pager.counted && pager.ui ? pager.ui.pageText(pager.page + 1, pager.pages) : ""
+        text: pager.shows && pager.counted && pager.ui ? pager.res.pageOf(pager.page + 1, pager.pages) : ""
         font.family: pager.res.fam.ui
         font.pixelSize: pager.pn.count_px * pager.s
         font.weight: pager.pn.count_weight

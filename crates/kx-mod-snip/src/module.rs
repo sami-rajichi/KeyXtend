@@ -66,10 +66,16 @@ impl Module for SnipModule {
         relays(cx, &tx)?;
         let bus = cx.bus();
         let actor = Actor::new(ports, settings);
+        // The key works from now on: a click waits in the inbox, and whatever the actor tells comes after this.
+        // The module holds the event's capability, or its start would have failed.
+        let _ = cx.bus().publish(&SnipLit::Off);
         let thread = thread::Builder::new()
             .name(THREAD.to_owned())
             .spawn(move || run_actor(actor, &inbox, &bus))
-            .map_err(|_| ModuleError::Start(NO_THREAD))?;
+            .map_err(|_| {
+                let _ = cx.bus().publish(&SnipLit::Gone);
+                ModuleError::Start(NO_THREAD)
+            })?;
         self.run = Some((tx, thread));
         Ok(())
     }
@@ -113,7 +119,7 @@ fn ports(
 }
 
 /// The actor's thread. A panic there drops the actor, whose runs are cancelled and their videos deleted, then closes the
-/// windows, darkens the key, brings the keyboard back and tells the user; `halt` logs it.
+/// windows, dims the key, brings the keyboard back and tells the user; `halt` logs it.
 fn run_actor(actor: Actor, inbox: &Receiver<Msg>, bus: &Bus) {
     if let Err(panic) = catch_unwind(AssertUnwindSafe(|| actor.run(inbox))) {
         let page = SnipPage {
@@ -127,7 +133,7 @@ fn run_actor(actor: Actor, inbox: &Receiver<Msg>, bus: &Bus) {
         };
         // The module holds `Snip`, which these events need, or its start would have failed.
         let _ = bus.publish(&SnipView::new(page));
-        let _ = bus.publish(&SnipLit::Off);
+        let _ = bus.publish(&SnipLit::Gone);
         let _ = bus.publish(&SnipAside::Back);
         let _ = bus.publish(&SnipLine(None));
         let _ = bus.publish(&Notice::about(keys::MODULE_FAILED, ID));

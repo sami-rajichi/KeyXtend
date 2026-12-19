@@ -131,6 +131,12 @@ pub trait FieldRun: Send {
     /// # Errors
     /// `TimedOut` when the look takes too long, `Refused` when the OS refuses, `Unavailable` when nothing can look.
     fn look(&mut self) -> Result<Option<FieldChange>, FieldError>;
+
+    /// From now on also tells `moved` each move of the caret in the box with focus, our own keys' echoes too, on any
+    /// thread and with no text. It tells none where presses elsewhere are told instead.
+    fn hear_caret(&mut self, moved: Box<dyn Fn() + Send>) {
+        drop(moved);
+    }
 }
 
 /// Watches the focused box in other apps; the platform provides it.

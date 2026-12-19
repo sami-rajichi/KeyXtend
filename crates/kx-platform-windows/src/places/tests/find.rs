@@ -2,8 +2,6 @@
 //! copies too, in each suggested place's top level and one level down, newest first.
 
 use super::*;
-use crate::places::table::Table;
-use crate::places::{TABLE, list};
 use crate::testlinks::junction;
 use kx_module_api::ports::Found;
 use std::path::PathBuf;
@@ -66,19 +64,6 @@ fn find_skips_other_names_unmarked_boxes_and_boxes_too_deep_elsewhere_or_linked(
     plant(&behind.join(box_file()), &boxed(b"x"), 1);
     junction(&cloud.join("Linked"), &behind);
     assert_eq!(tree.places().find(), []);
-}
-
-#[test]
-fn find_looks_in_no_more_subfolders_than_its_own_limit() {
-    let (_tree, onedrive, _) = two_places("places-find-cap");
-    for sub in ["a", "b", "c"] {
-        plant(&at(&onedrive).join(sub).join(box_file()), &boxed(b"x"), 1);
-    }
-    let mut table = Table::parse(TABLE).unwrap();
-    table.max_subfolders = 2;
-    // The folder list's limit plays no part in a find.
-    table.max_listed = 1;
-    assert_eq!(list::boxes(&onedrive, &table).len(), 2);
 }
 
 #[test]

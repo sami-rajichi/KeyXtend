@@ -41,9 +41,14 @@ impl Hub {
 
 /// The capture windows QML keeps hidden on `page`: those `bare` of their shield, while a countdown or recording runs.
 pub(super) fn hidden(page: &SnipPage, bare: &[&'static str]) -> Vec<&'static str> {
-    let live = matches!(page.stage, SnipStage::Count(_) | SnipStage::Record(_));
+    let live = records(page);
     CAPTURE
         .into_iter()
         .filter(|w| live && bare.contains(w))
         .collect()
+}
+
+/// True while a countdown or recording runs on `page`, so the live screen is what is captured.
+pub(in crate::hub) fn records(page: &SnipPage) -> bool {
+    matches!(page.stage, SnipStage::Count(_) | SnipStage::Record(_))
 }

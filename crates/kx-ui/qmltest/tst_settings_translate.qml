@@ -161,14 +161,20 @@ Item {
         function test_a_full_page_of_the_most_rows_fits_data() {
             return Kit.langs.map(t => ({ tag: t }));
         }
-        // With `[ui] page_rows` at its top, the rows shrink to share the room under the band, and their words with them.
+        // With `[ui] page_rows` at its top, a page holds only the languages that fit under the band at a slot's least
+        // height, as the hub pages them (P15), so no row shrinks its words.
         function test_a_full_page_of_the_most_rows_fits(data) {
             const [win] = opened(data.tag, undefined, Lists.rows);
             const v = fix(data.tag, "chosen");
+            const [pg, gap] = [win.sh.page, win.sh.lists.row_px[1]];
+            tryVerify(() => win.page.room > 0, 2000, "laid out");
+            const fit = Math.floor((win.page.room - win.sh.langs.band_px[0]) / (pg.slot_least_px + gap));
+            verify(fit < Lists.rows, "fewer than page_rows fit: " + fit);
             const rs = Fix.views[data.tag].pages.reduce((all, p) => all.concat(p.translate.rows), []);
-            v.translate.rows = rs.slice(0, Lists.rows);
+            v.translate.rows = rs.slice(0, fit);
             show(win, v);
-            compare(rows(win).length, Lists.rows);
+            compare(rows(win).length, fit);
+            compare(rows(win).filter(r => r.height < pg.slot_least_px - pg.fit_px).length, 0, "rows at a slot's least");
             compare(cut(win), [], "no text cut");
             compare(spilled(win), [], "rows clear of the footer, words inside them");
         }

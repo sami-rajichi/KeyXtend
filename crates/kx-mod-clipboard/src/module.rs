@@ -27,7 +27,6 @@ const THREAD: &str = "kx-clip";
 /// Why the start failed, as short fixed texts with no user data.
 const NO_THREAD: &str = "a clipboard thread did not start";
 const NO_WATCH: &str = "the clipboard cannot be watched";
-const LOCKED: &str = "the clipboard history could not be unlocked";
 const NEWER: &str = "the clipboard history was saved by a newer version";
 const NO_LOAD: &str = "the clipboard history could not be read";
 
@@ -171,7 +170,7 @@ fn refuse(error: StoreError) -> ModuleError {
     tracing::warn!(%error, "the clipboard history did not load");
     match error {
         StoreError::Newer => ModuleError::Start(NEWER),
-        StoreError::Shelf(SealedError::Locked) => ModuleError::Start(LOCKED),
+        StoreError::Shelf(SealedError::Locked) => ModuleError::Locked,
         StoreError::Shelf(_) => ModuleError::Start(NO_LOAD),
     }
 }

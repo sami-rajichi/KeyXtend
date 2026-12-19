@@ -7,6 +7,7 @@ mod hands;
 mod media;
 mod net;
 mod pick;
+mod pipe;
 mod record;
 mod vault;
 pub mod voice;
@@ -21,6 +22,7 @@ pub use voice::VoiceAct;
 
 use super::{Frames, Heard, Launch, SpawnError, Spawner, Split, Worker};
 use kx_ipc::{CLEAN_EXIT, FetchAsk, IpcError, NetAsk, PickAsk, RecordAsk, VaultAsk, VoiceAsk};
+use pipe::Pipe;
 use std::collections::VecDeque;
 use std::fmt::Debug;
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -82,14 +84,10 @@ struct Log<F: Faked> {
     tries: usize,
     launches: Vec<Launch>,
     calls: Vec<Call>,
-    /// How the live worker quit, if it did; a worker that quit reads as closed.
-    exit: Option<u32>,
-    /// The id of the ask that waits for its reply.
-    asked: Option<u32>,
     /// Hears each call, for a test on another thread.
     tell: Option<Sender<Call>>,
-    /// The live worker's notes, once a stream took them; dropping it closes them.
-    tap: Option<Sender<Frame<F>>>,
+    /// The live worker's pipe: the last one started.
+    live: Pipe<F>,
     /// The most memory each worker's job took, as the system would tell it.
     peak: Option<u32>,
     /// Holds the worker's next ask until it hears or closes, as a worker that stopped reading does.
@@ -107,10 +105,8 @@ impl<F: Faked> Default for Script<F> {
             tries: 0,
             launches: Vec::new(),
             calls: Vec::new(),
-            exit: None,
-            asked: None,
             tell: None,
-            tap: None,
+            live: Pipe::default(),
             peak: None,
             hold: None,
         })))
@@ -135,16 +131,19 @@ impl<F: Faked> Script<F> {
 
     /// Makes the live worker quit with `code`, as if it died between asks; its notes close.
     pub fn quit(&self, code: u32) {
-        let mut log = self.log();
-        log.exit = Some(code);
-        log.tap = None;
+        self.live().quit(code);
     }
 
     /// Sends `frame` from the live streamed worker on its own, with no ask.
     pub fn say(&self, frame: Frame<F>) {
-        if let Some(tap) = &self.log().tap {
+        if let Some(tap) = &self.live().ends().tap {
             let _ = tap.send(frame);
         }
+    }
+
+    /// The live worker's pipe, taken so the script's lock is not held with it.
+    fn live(&self) -> Pipe<F> {
+        self.log().live.clone()
     }
 
     /// Refuses the next `n` starts.
@@ -195,16 +194,18 @@ impl<F: Faked> Script<F> {
         log.calls.push(call);
     }
 
-    /// Sends the next act's frames for ask `id` to a streamed worker's notes; a worker that is not streamed waits for
-    /// its `reply` instead.
-    fn play(&self, id: u32) {
-        let mut log = self.log();
-        let Some(tap) = log.tap.clone() else {
+    /// The next act, or the job's usual one.
+    fn next_act(&self) -> F::Act {
+        self.log().acts.pop_front().unwrap_or_else(F::usual)
+    }
+
+    /// Sends the next act's frames for ask `id` to the notes of the streamed worker on `pipe`; a worker that is not
+    /// streamed waits for its `reply` instead.
+    fn play(&self, pipe: &Pipe<F>, id: u32) {
+        let Some(tap) = pipe.ends().tap.clone() else {
             return;
         };
-        let act = log.acts.pop_front().unwrap_or_else(F::usual);
-        drop(log);
-        for frame in F::play(act, id) {
+        for frame in F::play(self.next_act(), id) {
             let _ = tap.send(frame);
         }
     }
@@ -221,14 +222,13 @@ impl<F: Faked> Spawner<F> for Script<F> {
             return Err(SpawnError::Missing);
         }
         log.launches.push(launch.clone());
-        log.exit = None;
-        log.tap = None;
-        Ok(FakeWorker(self.clone()))
+        log.live = Pipe::default();
+        Ok(FakeWorker(self.clone(), log.live.clone()))
     }
 }
 
-/// One scripted worker.
-pub struct FakeWorker<F: Faked>(Script<F>);
+/// One scripted worker, on its own pipe.
+pub struct FakeWorker<F: Faked>(Script<F>, Pipe<F>);
 
 impl<F: Faked> Worker<F> for FakeWorker<F> {
     fn send(&mut self, ask: F::Ask) {
@@ -237,34 +237,35 @@ impl<F: Faked> Worker<F> for FakeWorker<F> {
             let _ = gate.recv();
         }
         if let Some((id, call)) = F::note(ask) {
-            self.0.log().asked = Some(id);
+            self.1.ends().asked = Some(id);
             self.0.record(call);
-            self.0.play(id);
+            self.0.play(&self.1, id);
         } else {
-            self.0.quit(u32::from(CLEAN_EXIT));
+            self.1.quit(u32::from(CLEAN_EXIT));
             self.0.record(Call::Bye);
         }
     }
 
     fn reply(&mut self, within: Duration) -> Heard<F::Reply> {
         self.0.record(Call::Reply { within });
-        let mut log = self.0.log();
-        let id = log.asked.take().unwrap_or_default();
-        if log.exit.is_some() {
+        let (id, exit) = {
+            let mut ends = self.1.ends();
+            (ends.asked.take().unwrap_or_default(), ends.exit)
+        };
+        if exit.is_some() {
             return Heard::Frame(Err(IpcError::Closed));
         }
-        let act = log.acts.pop_front().unwrap_or_else(F::usual);
-        F::answer(act, id)
+        F::answer(self.0.next_act(), id)
     }
 
     fn end(&mut self) {
-        self.0.log().tap = None;
+        self.1.ends().tap = None;
         self.0.record(Call::End);
     }
 
     fn code(&mut self, within: Duration) -> Option<u32> {
         self.0.record(Call::Code { within });
-        self.0.log().exit
+        self.1.ends().exit
     }
 
     fn peak_mb(&mut self) -> Option<u32> {
@@ -280,7 +281,9 @@ impl<F: Faked> Worker<F> for FakeWorker<F> {
 impl<F: Faked> Split<F> for FakeWorker<F> {
     fn notes(&mut self) -> Receiver<Frame<F>> {
         let (tap, notes) = mpsc::channel();
-        self.0.log().tap = Some(tap);
+        self.1.ends().tap = Some(tap);
         notes
     }
 }
+
+mod tests;

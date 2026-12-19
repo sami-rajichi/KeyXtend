@@ -84,8 +84,15 @@ pub trait InputInjector: Send + Sync {
     /// Types `text` by `route`.
     ///
     /// # Errors
-    /// `Refused` when the OS drops events, `Unmappable` when the Keys route has no key for a character.
+    /// `Refused` when the OS drops events, `Unmappable` when `route` has no key for a character, as Keys may and as
+    /// Wayland may by any route.
     fn text(&self, text: &Redacted<String>, route: TextRoute) -> Result<(), InjectError>;
+
+    /// False when `text` by `route` would be `Unmappable` now, so nothing is erased for a text that cannot follow; true
+    /// where that is never so or cannot be told.
+    fn types(&self, _text: &Redacted<String>, _route: TextRoute) -> bool {
+        true
+    }
 
     /// The file name of the app in front, such as `Notepad.exe`, in the case the OS gives, so the
     /// `key_apps` setting matches it without case. On Windows every UWP app reports `ApplicationFrameHost.exe`.

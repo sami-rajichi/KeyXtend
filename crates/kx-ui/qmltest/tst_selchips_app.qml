@@ -145,6 +145,29 @@ Item {
             verify(strip.visible);
         }
 
+        // With neither the keyboard nor the bubble shown, the first box is empty, so a strip whose app hides its place sits
+        // nowhere rather than by another window.
+        function test_it_lists_an_empty_first_box_with_no_keyboard_or_bubble() {
+            const a = make();
+            show(a, view("both"));
+            a.hide(false);
+            const first = () => JSON.stringify(a.ui.selAsks[a.ui.selAsks.length - 1].clear[0]);
+            tryVerify(() => first() === JSON.stringify({ x: 0, y: 0, w: 0, h: 0 }), 2000, "an empty first box");
+        }
+
+        // A notice shows above the keyboard, where a strip whose app hides its place goes, so the strip keeps clear of it.
+        function test_it_keeps_clear_of_a_shown_notice() {
+            const a = make();
+            show(a, view("both"));
+            a.ui.notices = [{ id: 1, text: "Notice 1", retry: false }];
+            a.ui.noticesWaiting();
+            tryVerify(() => a.notice.visible, 2000, "the banner shows");
+            const n = a.notice;
+            const box = JSON.stringify(physical(a, n.x, n.y, n.width, n.height));
+            const clear = () => a.ui.selAsks[a.ui.selAsks.length - 1].clear.map(b => JSON.stringify(b));
+            tryVerify(() => clear().includes(box), 2000, "the banner's box");
+        }
+
         // A keyboard that moves places the strip again, clear of its new box; new settings read the hub again.
         function test_it_follows_the_keyboard_and_reads_again_on_new_settings() {
             const a = make();

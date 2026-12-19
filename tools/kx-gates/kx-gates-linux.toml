@@ -1,0 +1,22 @@
+# G8 on Linux (P15, ADR-0070, ADR-0096): the copy it starts, how it is ended, and its own start and memory limits; its
+# other limits and waits are [g8]'s in kx-gates-p3.toml, read from the same folder.
+[g8linux]
+# The unpacked app folder's program; a relative path starts at this file's folder.
+program = "../keyxtend/bin/keyxtend"
+# The argument that ends a running copy, and the longest wait for its end, in ms.
+quit = "--quit"
+quit_wait_ms = 5000
+# The product's log in the user's data folder: XDG_DATA_HOME, else HOME with home_data.
+data_env = "XDG_DATA_HOME"
+home_env = "HOME"
+home_data = [".local", "share"]
+log = ["KeyXtend", "logs", "keyxtend.log"]
+# Where the kernel shows processes, and its clock ticks a second (USER_HZ, as `getconf CLK_TCK` says).
+proc = "/proc"
+ticks_per_s = 100
+# The session's variables the result names, so each reading says where it was taken.
+about = ["XDG_CURRENT_DESKTOP", "XDG_SESSION_TYPE"]
+# Linux's own limits (owner, 2026-12-18, ADR-0096), in place of [g8]'s: the longest cold start in ms and idle memory in
+# MB, as spec §10's Linux rows say. Commit and idle CPU stay [g8]'s.
+start_ms = 1000.0
+memory_mb = 150.0

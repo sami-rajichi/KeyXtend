@@ -2,7 +2,9 @@
 //! does, so the user always has a way out; at rest, during a countdown or a recording, in the editor, or with a system
 //! dialog in front it does nothing, so that Esc is the app's or the dialog's.
 
-use kx_module_api::ports::{BarKey, FolderKey, SnipAside, SnipClick, SnipLit, SnipStage, StripKey};
+use kx_module_api::ports::{
+    BarKey, FolderKey, PanelKey, PanelLine, SnipAside, SnipClick, SnipLit, SnipStage, StripKey,
+};
 
 use super::super::Msg;
 use super::rig::{Heard, Rig, held};
@@ -86,6 +88,21 @@ fn while_a_system_dialog_shows_over_frozen_screens_the_esc_is_the_dialogs() {
     );
     assert!(matches!(rig.stage(), SnipStage::Pick(_)));
     rig.drain();
+}
+
+#[test]
+fn while_a_system_dialog_shows_the_keys_are_the_dialogs_so_a_name_can_be_typed() {
+    let mut rig = Rig::new();
+    rig.snap();
+    rig.actor.ports.spawn = held;
+    rig.act(SnipClick::Strip(StripKey::Save));
+    assert!(rig.page().dialog, "the Save dialog shows");
+    assert_eq!(rig.told_line(), None);
+    rig.line(PanelKey::Esc);
+    assert!(rig.page().ask.is_none(), "Esc went to the dialog");
+    rig.drain();
+    assert!(!rig.page().dialog);
+    assert_eq!(rig.told_line(), Some(PanelLine::None), "the strip again");
 }
 
 #[test]

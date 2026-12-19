@@ -1,6 +1,7 @@
 //! Texts for the keyboard: each goes to one typer thread of its own, as a `TextAsk` holds the publishing thread for the
 //! whole text, so one text is in flight at a time. Each gets the typer's own round, which maps the keyboard's answer
-//! back to the flow, or to Paste at once after its erase; History's texts get no answer there.
+//! back to the flow, or to Paste at once after its erase; History's texts get no answer there. What is left at a
+//! character no key types is pasted.
 
 use std::collections::VecDeque;
 use std::sync::Arc;
@@ -8,8 +9,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 
-use kx_module_api::Bus;
 use kx_module_api::ports::{TextAsk, TextDone};
+use kx_module_api::{Bus, Redacted, Secret, Zeroizing};
 
 use super::Actor;
 use crate::flow::In;
@@ -33,11 +34,18 @@ pub(super) enum Source {
     Erase,
 }
 
-/// The texts handed to the typer and not yet answered, oldest first, by the typer's round.
+/// A text handed to the typer: the typer's round, who asked, and the text, kept for what may be left of it.
+struct Sent {
+    round: u32,
+    source: Source,
+    text: Secret,
+}
+
+/// The texts handed to the typer and not yet answered, oldest first.
 #[derive(Default)]
 pub(super) struct Typing {
     last: u32,
-    asked: VecDeque<(u32, Source)>,
+    asked: VecDeque<Sent>,
 }
 
 impl Actor {
@@ -64,7 +72,12 @@ impl Actor {
     pub(super) fn type_text(&mut self, source: Source, mut ask: TextAsk) {
         let round = self.typing.last.wrapping_add(1);
         self.typing.last = round;
-        self.typing.asked.push_back((round, source));
+        let text = ask.text.clone();
+        self.typing.asked.push_back(Sent {
+            round,
+            source,
+            text,
+        });
         ask.round = round;
         tracing::debug!("{TYPED_LINE}");
         if !(self.ports.typist)(ask) {
@@ -72,11 +85,13 @@ impl Actor {
                 round,
                 count: 0,
                 ok: false,
+                lacks: false,
             });
         }
     }
 
-    /// The keyboard's answer, to the flow under the flow's round; the texts asked before it get none now.
+    /// The keyboard's answer, to the flow under the flow's round; the texts asked before it get none now. What is left
+    /// at a character it has no key for is pasted, but never into a password box.
     pub(super) fn typed(&mut self, done: TextDone) {
         if !done.ok {
             tracing::warn!(
@@ -85,16 +100,32 @@ impl Actor {
             );
         }
         let asked = &mut self.typing.asked;
-        let Some(at) = asked.iter().position(|(round, _)| *round == done.round) else {
+        let Some(at) = asked.iter().position(|s| s.round == done.round) else {
             return;
         };
-        let last = asked.drain(..=at).next_back();
-        match last {
-            Some((_, Source::Flow(round))) => self.step(In::Typed(TextDone { round, ..done })),
-            Some((_, Source::Erase)) => self.erased(done.ok),
-            _ => {}
+        let Some(sent) = asked.drain(..=at).next_back() else {
+            return;
+        };
+        let rest = rest(&sent.text, done.count);
+        if done.lacks && !rest.expose().is_empty() && !self.flow.password() {
+            return self.paste_rest(sent.source, rest, done.count);
+        }
+        match sent.source {
+            Source::Flow(round) => self.step(In::Typed(TextDone { round, ..done })),
+            Source::Erase => self.erased(done.ok),
+            Source::History => {}
         }
     }
+}
+
+/// What is left of `text` after its first `typed` characters.
+fn rest(text: &Secret, typed: u32) -> Secret {
+    let (text, typed) = (text.expose(), usize::try_from(typed).unwrap_or(usize::MAX));
+    let at = text
+        .char_indices()
+        .nth(typed)
+        .map_or(text.len(), |(i, _)| i);
+    Redacted::new(Zeroizing::new(text[at..].to_owned()))
 }
 
 /// The actor's end of the typer's queue; dropping it, as the actor stops, tells the typer to type nothing more.

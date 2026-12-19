@@ -55,6 +55,7 @@ fn bounds() -> Vec<(&'static str, (i64, i64))> {
         ("min_start", ends(&MIN_START)),
         ("read_ms", ends(&READ_MS)),
         ("read_chars", ends(&READ_CHARS)),
+        ("caret_ms", ends(&CARET_MS)),
         ("save_s", ends(&SAVE_S)),
     ]
 }
@@ -80,6 +81,7 @@ fn the_defaults_validate_and_hold_the_agreed_values() {
     ];
     assert_eq!(s.domains, domains);
     assert_eq!((s.read_ms, s.read_chars, s.save_s), (150, 1024, 30));
+    assert_eq!(s.caret_ms, 200);
 }
 
 #[test]

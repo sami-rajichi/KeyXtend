@@ -2,6 +2,7 @@
 // picked, or a note for a moment, such as why a video stopped; at the top centre of its screen when no bar shows. It lets
 // every click through and never takes focus.
 import QtQuick
+import "units.js" as Units
 
 Window {
     id: hint
@@ -22,7 +23,7 @@ Window {
     // The live stage's screen as last seen, so a note right after a snip ends, as Bare's after a countdown, stays there.
     property var seen: null
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | (snips.low ? 0 : Qt.WindowStaysOnTopHint)
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | snips.over
     title: res.tr("window.snip-hint")
     color: "transparent"
     visible: said.length > 0 && snips.up(snips.stage, n.capture.hint)
@@ -66,7 +67,7 @@ Window {
     }
     // Screen `sc`'s box in physical pixels, null for none; Qt keeps each screen's corner unscaled, its size in Qt units.
     function boxOf(sc) {
-        const d = sc ? sc.devicePixelRatio : 1;
+        const d = sc ? Units.scale(sc.devicePixelRatio) : 1;
         return sc ? { x: sc.virtualX, y: sc.virtualY, w: sc.width * d, h: sc.height * d } : null;
     }
 

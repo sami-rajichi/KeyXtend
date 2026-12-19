@@ -2,10 +2,12 @@
 
 use super::*;
 use crate::SettingsError;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::cell::Cell;
 
-/// How many times `asked` ran.
-static ASKED: AtomicUsize = AtomicUsize::new(0);
+thread_local! {
+    /// How many times `asked` ran on this thread, so tests running side by side never count each other's asks.
+    static ASKED: Cell<usize> = const { Cell::new(0) };
+}
 
 /// A value and its name.
 fn offer(value: &str, name: &str) -> Offer {
@@ -17,7 +19,7 @@ fn offer(value: &str, name: &str) -> Offer {
 
 /// An owner's lists: one site and two languages, no themes.
 fn asked(source: ChoiceSource) -> Vec<Offer> {
-    ASKED.fetch_add(1, Ordering::Relaxed);
+    ASKED.set(ASKED.get() + 1);
     match source {
         ChoiceSource::Sites => vec![offer("google", "Google Translate")],
         ChoiceSource::Langs => vec![offer("fr", "Français"), offer("ar", "العربية")],
@@ -48,12 +50,9 @@ fn an_owner_without_offers_lists_nothing_for_any_source() {
 
 #[test]
 fn each_source_lists_its_owners_offers_in_order_each_asked_once() {
-    let before = ASKED.load(Ordering::Relaxed);
+    let before = ASKED.get();
     let offered = Offered::of(&spec(Some(asked)));
-    assert_eq!(
-        ASKED.load(Ordering::Relaxed) - before,
-        ChoiceSource::ALL.len()
-    );
+    assert_eq!(ASKED.get() - before, ChoiceSource::ALL.len());
     assert_eq!(
         offered.get(ChoiceSource::Sites),
         [offer("google", "Google Translate")]

@@ -52,6 +52,11 @@ pub trait Hardware: Send + Sync {
 
     /// The driver version of the card the system names `name`, as the engine names it; `None` when unknown.
     fn driver(&self, name: &str) -> Option<String>;
+
+    /// False when the system knows it has no microphone; opening one tells the rest.
+    fn mic(&self) -> bool {
+        true
+    }
 }
 
 /// What every run and job of one speech host share.
@@ -139,6 +144,9 @@ impl<S: Spawner<VoiceFrames, Worker: Split<VoiceFrames>>> WorkerSpeech<S> {
 impl<S: Spawner<VoiceFrames, Worker: Split<VoiceFrames>>> Speech for WorkerSpeech<S> {
     fn open(&self, ask: SpeechAsk, tell: Tell) -> Result<Box<dyn SpeechRun>, SpeechError> {
         ask.check()?;
+        if !self.shared.hardware.mic() {
+            return Err(SpeechError::NoMic);
+        }
         let run = WorkerRun::open(Arc::clone(&self.shared), &ask, tell)?;
         Ok(Box::new(run))
     }

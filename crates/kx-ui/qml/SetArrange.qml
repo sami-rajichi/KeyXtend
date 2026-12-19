@@ -36,6 +36,9 @@ Item {
     readonly property real gridY: intro.height + pg.slot_px[1]
     readonly property real cellW: (width - (cols - 1) * t.gap_px) / cols
     readonly property real cellH: (height - gridY - (rows - 1) * t.gap_px) / rows
+    // The lines a name gets under its icon: `hint_lines`, fewer in a short cell, one at least; text never shrinks (P15).
+    readonly property int lines: Math.max(1, Math.min(pg.hint_lines,
+        Math.floor((cellH - 2 * t.tile_px[0] - t.tile_px[2] - t.tile_px[1]) / nameM.height)))
 
     // The line (.intro), or once saved its check and the bolder line (.intro.ok).
     Row {
@@ -67,6 +70,13 @@ Item {
             Accessible.role: Accessible.StaticText
             Accessible.name: text
         }
+    }
+    // A line of a tile's name.
+    FontMetrics {
+        id: nameM
+        font.family: arr.res.fam.ui
+        font.pixelSize: arr.t.tile_px[3] * arr.wordScale
+        font.weight: arr.lk.look.legend_weight
     }
     // The tiles in the grid's cells, left to right in every language; readers hear each as ticked or not.
     Repeater {
@@ -108,7 +118,7 @@ Item {
                     width: parent.width
                     text: cell.tile.name
                     wrapMode: Text.Wrap
-                    maximumLineCount: arr.pg.hint_lines
+                    maximumLineCount: arr.lines
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
                     font.family: arr.res.fam.ui

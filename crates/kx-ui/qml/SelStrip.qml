@@ -1,5 +1,5 @@
 // The selection strip over its shadow, as App shows it: not owned by the keyboard's shadow, so it shows while the
-// keyboard is minimised, and placed clear of the keyboard, its bubble and the open panels.
+// keyboard is minimised, and placed clear of the keyboard, its bubble, the notice and the open panels.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -31,13 +31,16 @@ Glow {
         const key = board ? board.keys.find(k => !k.side && k.kind === "char") : null;
         return key ? key.h : 0;
     }
-    // The shown keyboard's plate, then each other shown window of ours, in whole physical pixels.
+    // The shown keyboard's plate, else the bubble, else an empty box, then each other shown window of ours, in whole
+    // physical pixels; a strip whose app hides its place sits by the first, and nowhere by an empty one (ADR-0099).
     function boxes() {
         const f = face;
         const panes = [f.panel ? f.panel.list : null, f.clips ? f.clips.pane : null, f.fills ? f.fills.pane : null];
-        const shown = [app.bubble].concat(panes).filter(w => !!w && w.visible);
+        const shown = [app.bubble, app.notice].concat(panes).filter(w => !!w && w.visible);
         const others = shown.map(w => boxOf(w.x, w.y, w.width, w.height));
-        return f.visible ? [boxOf(f.at.x, f.at.y, f.drawn.width, f.drawn.height)].concat(others) : others;
+        const bubble = !!app.bubble && app.bubble.visible;
+        const first = f.visible ? [boxOf(f.at.x, f.at.y, f.drawn.width, f.drawn.height)] : bubble ? [] : [{ x: 0, y: 0, w: 0, h: 0 }];
+        return first.concat(others);
     }
     // The Qt box at (`x`, `y`), `w` by `h`, in physical pixels on the screen that holds it.
     function boxOf(x, y, w, h) {

@@ -55,10 +55,14 @@ struct State {
     dead: bool,
 }
 
-/// What the focus handler and the run share: the state, and the callback until the run drops.
+/// The module's callback for each move of the caret.
+type Moved = Box<dyn Fn() + Send>;
+
+/// What the focus handler and the run share: the state, and the callbacks until the run drops.
 pub struct Shared {
     state: Mutex<State>,
     tell: Mutex<Option<Tell>>,
+    moved: Mutex<Option<Moved>>,
 }
 
 impl Shared {
@@ -73,6 +77,15 @@ impl Shared {
     pub fn first<P: Probe>(&self, probe: &P, el: &P::El) {
         if !probe.ours(el) {
             self.tell_if(probe.change(el), |state| state.count == 0);
+        }
+    }
+
+    /// Tells that the caret moved in box `el`, which has the focus, unless it is ours; only to a run that asked.
+    pub fn caret<P: Probe>(&self, probe: &P, el: &P::El) {
+        if let Some(moved) = lock(&self.moved).as_ref()
+            && !probe.ours(el)
+        {
+            moved();
         }
     }
 
@@ -125,9 +138,9 @@ impl Shared {
         lock(&self.state).dead
     }
 
-    /// Lets go of the callback, so nothing is told or kept from now on.
+    /// Lets go of the callbacks, so nothing is told or kept from now on.
     fn stop(&self) {
-        let gone = lock(&self.tell).take();
+        let gone = (lock(&self.tell).take(), lock(&self.moved).take());
         drop(gone);
     }
 }
@@ -153,6 +166,7 @@ where
     let shared = Arc::new(Shared {
         state: Mutex::new(state),
         tell: Mutex::new(Some(tell)),
+        moved: Mutex::default(),
     });
     let (jobs, inbox) = mpsc::channel();
     let theirs = Arc::clone(&shared);
@@ -245,6 +259,10 @@ impl FieldRun for Run {
             return Err(FieldError::Unavailable);
         }
         self.ask(|reply, by| Ask::Look { by, reply })
+    }
+
+    fn hear_caret(&mut self, moved: Moved) {
+        *lock(&self.shared.moved) = Some(moved);
     }
 }
 

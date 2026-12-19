@@ -30,8 +30,8 @@ pub use bridges::device::Device;
 pub use bridges::frames::FrameLog;
 #[cfg(feature = "qt")]
 pub use bridges::harden::{
-    ADAPTER_VAR, QML_DIR, drawing_pinned, harden_qt, pin_adapter, pin_drawing, pin_gc, pin_imports,
-    pin_timing, qt_reads, qt_sees, swap_interval_set,
+    ADAPTER_VAR, Cleared, QML_DIR, drawing_pinned, harden_qt, pin_adapter, pin_drawing, pin_gc,
+    pin_imports, pin_timing, pin_vars, qt_reads, qt_sees, swap_interval_set,
 };
 #[cfg(feature = "qt")]
 pub use bridges::install;
@@ -60,9 +60,9 @@ pub use churn::{caps_flipped, flip_caps};
 pub use geom::{Area, Fitted};
 pub use hub::{
     Answers, Drawn, EditorAt, FeatureRefused, FillWaker, FontBook, Hub, HubError, Mode, NoticePick,
-    Redraw, Request, Resize, SettingsWake, SettingsWaker, Shown, SnipCounted, SnipOpened, SnipWake,
-    SnipWaker, Ticks, UiPorts, VoiceWake, VoiceWaker, Wake, Waker, asks, clip_acts, fill_acts,
-    settings_acts, settings_lists, snip_acts, voice_acts,
+    Redraw, Request, Resize, SettingsAt, SettingsWake, SettingsWaker, Shown, SnipCounted,
+    SnipOpened, SnipWake, SnipWaker, Ticks, UiPorts, VoiceWake, VoiceWaker, Wake, Waker, asks,
+    clip_acts, fill_acts, settings_acts, settings_lists, snip_acts, voice_acts,
 };
 pub use i18n::{AUTO, I18n, LANGS, Lang, find, os_lang, pick, spoken};
 pub use settings::{BAR_HIDE, Backdrop, BarPart, PressFrame, SPEC, UiSettings, freed};

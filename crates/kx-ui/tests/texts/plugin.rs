@@ -11,15 +11,12 @@ const PLUGIN: &str = "kx_test_icons";
 /// The file through which the Quick tests' folder loads it, under this crate.
 const QMLDIR: &str = "qmltest/qmldir";
 
-/// Copies the plugin, built beside this test, into `mirror`; only on Windows, where it is built and the Quick tests
-/// run.
+/// Copies the plugin, built beside this test, into `mirror`.
 pub fn lay_out(mirror: &Path) {
-    if cfg!(windows) {
-        let name = format!("{DLL_PREFIX}{PLUGIN}{DLL_SUFFIX}");
-        let exe = std::env::current_exe().expect("the test's own path");
-        std::fs::copy(exe.with_file_name(&name), mirror.join(&name))
-            .expect("the icon plugin is laid out");
-    }
+    let name = format!("{DLL_PREFIX}{PLUGIN}{DLL_SUFFIX}");
+    let exe = std::env::current_exe().expect("the test's own path");
+    std::fs::copy(exe.with_file_name(&name), mirror.join(&name))
+        .expect("the icon plugin is laid out");
 }
 
 #[test]

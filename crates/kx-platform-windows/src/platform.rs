@@ -26,9 +26,9 @@ use crate::hook::Source;
 use crate::voice::{WinDisk, WinHardware};
 use crate::{
     PlatformError, QpcClock, WinCalendar, WinClipboard, WinClipboardWriter, WinFieldWatch,
-    WinFolderReveal, WinInjector, WinKeyGuard, WinLayouts, WinPackDisk, WinPlaces, WinPointerHook,
-    WinPower, WinScroll, WinSelectionWatch, WinSessionWatch, WinShortcuts, WinSpawner, WinWebLink,
-    WinWordPacks, dirs,
+    WinFolderReveal, WinHost, WinInjector, WinKeyGuard, WinLayouts, WinPackDisk, WinPlaces,
+    WinPointerHook, WinPower, WinScroll, WinSelectionWatch, WinSessionWatch, WinShortcuts,
+    WinSpawner, WinWebLink, WinWordPacks, dirs,
 };
 
 /// The Windows `Platform`: the QPC clock and the program and per-user folders.
@@ -233,7 +233,7 @@ impl Platform for WindowsPlatform {
 
 /// The places for `dirs`, refusing the data folder this run uses: `data` beside the program when portable.
 fn places(dirs: &AppDirs) -> WinPlaces {
-    WinPlaces::new(dirs.data_dir().path().to_path_buf())
+    WinPlaces::new(WinHost::new(), dirs.data_dir().path().to_path_buf())
 }
 
 #[cfg(test)]

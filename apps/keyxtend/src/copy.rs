@@ -2,9 +2,7 @@
 //! to the running one, trying again for a while. It waits for one that is ending, ends it once stuck past the wait,
 //! then runs itself, while Quit with no copy running starts nothing.
 
-use kx_module_api::SettingsError;
 use kx_platform::ui::{Claim, Command, Instance, Running, UiError};
-use kx_settings::peek_section;
 use kx_ui::UiSettings;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -24,16 +22,6 @@ pub struct Reach {
 }
 
 impl Reach {
-    /// The reach the `[ui]` section of the user's settings `file` gives, read without changing it; the defaults when
-    /// there is no file or the section does not check.
-    ///
-    /// # Errors
-    /// When the compiled-in `[ui]` defaults do not read.
-    pub fn from_file(file: Option<&toml::Table>) -> Result<Self, SettingsError> {
-        let settings = peek_section::<UiSettings>(file, kx_ui::ID, &kx_ui::SPEC)?;
-        Ok(Self::of(&settings))
-    }
-
     /// The reach `settings` give (`[ui] send_tries`, `send_wait_ms`, `end_wait_ms` and `kill_wait_ms`).
     #[must_use]
     pub fn of(settings: &UiSettings) -> Self {
@@ -67,6 +55,27 @@ pub enum Start {
     Done,
     /// Another copy holds the session but never took the command, for the reason given.
     Unanswered(UiError),
+    /// The command line named a command, but this system cannot reach a running copy, so it would act blind.
+    Blind,
+}
+
+/// Why a named command was refused on a system that cannot reach a running copy, for standard error and the log.
+pub const BLIND: &str =
+    "this system cannot reach a running copy yet, so only a start with no argument works";
+
+/// As [`start`], but a command the command line `named` is refused where the system cannot reach a running copy;
+/// a plain start still runs there.
+pub fn begin(
+    instance: &dyn Instance,
+    command: Command,
+    named: bool,
+    reach: Reach,
+    pause: impl FnMut(Duration),
+) -> Start {
+    if named && !instance.reaches() {
+        return Start::Blind;
+    }
+    start(instance, command, reach, pause)
 }
 
 /// Claims the session for `command`, or hands it to the copy that holds it, claiming again first on each try, `pause`

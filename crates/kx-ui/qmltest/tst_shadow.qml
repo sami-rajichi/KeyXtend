@@ -20,6 +20,25 @@ Item {
         }
     }
 
+    // A shadow and the window it owns, as Snip's are, on X11 while `free` is set.
+    Component {
+        id: pairC
+        Glow {
+            id: pair
+            lk: null
+            res: null
+            box: Qt.rect(20, 20, 40, 20)
+            radius: 0
+            shadowed: win
+            Window {
+                id: win
+                flags: pair.owns
+                width: 40
+                height: 20
+            }
+        }
+    }
+
     TestCase {
         name: "shadow"
         when: windowShown
@@ -112,6 +131,23 @@ Item {
             }
             tryVerify(() => a.kbGlow.shade.visible, 2000);
             around(a);
+        }
+
+        function test_a_shadowed_window_shows_with_its_shadow_but_just_after_it_on_x11() {
+            for (const free of [0, Qt.BypassWindowManagerHint]) {
+                const pair = createTemporaryObject(pairC, root, { free: free });
+                for (let i = 0; i < 2; i++) {
+                    pair.visible = true;
+                    compare(pair.shadowed.visible, !free, "in the same turn, round " + i);
+                    tryVerify(() => pair.shadowed.visible, 2000, "round " + i);
+                    pair.visible = false;
+                    verify(!pair.shadowed.visible, "gone at once");
+                }
+                pair.visible = true;
+                pair.visible = false;
+                wait(0);
+                verify(!pair.shadowed.visible, "a show taken back shows nothing");
+            }
         }
     }
 }

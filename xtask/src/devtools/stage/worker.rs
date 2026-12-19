@@ -5,6 +5,7 @@
 use std::path::Path;
 
 use super::check::refuse_gate;
+use super::os::OsStage;
 use super::{StageConfig, StageError};
 use crate::devtools::DevError;
 use crate::devtools::check::manifest_value;
@@ -16,15 +17,22 @@ const TAG_OPEN: char = '<';
 const WIDE: usize = size_of::<u16>();
 /// Cargo's flag that turns on a package's features, and what it joins them with.
 const FEATURES: [&str; 2] = ["--features", ","];
+/// Cargo's flag that leaves a package's default features out.
+const PLAIN: &str = "--no-default-features";
 
-/// Cargo's arguments, after the package, that build the worker with its stage features.
-pub(crate) fn build_args(config: &StageConfig) -> Vec<String> {
+/// Cargo's arguments, after the package, that build the worker as `os` ships it: with its engine's features beyond the
+/// defaults, or plain.
+pub(crate) fn build_args(os: &OsStage) -> Vec<String> {
     let [flag, join] = FEATURES;
-    vec![flag.to_string(), config.worker_features.join(join)]
+    match os.speaking() {
+        None => vec![PLAIN.to_string()],
+        Some(e) if e.features.is_empty() => Vec::new(),
+        Some(e) => vec![flag.to_string(), e.features.join(join)],
+    }
 }
 
-/// Refuses `stage` when the worker program is missing, holds its gate flag, or when any element of its manifest, in
-/// UTF-8 or UTF-16LE, asks for uiAccess as `devtools` names it, in any letter case.
+/// Refuses the programs' folder `stage` when the worker program is missing, holds its gate flag, or when any element of
+/// its manifest, in UTF-8 or UTF-16LE, asks for uiAccess as `devtools` names it, in any letter case.
 pub(crate) fn check(
     stage: &Path,
     config: &StageConfig,
@@ -72,7 +80,8 @@ fn asks(piece: &str, devtools: &DevToolsConfig) -> bool {
 mod tests {
     use super::*;
     use crate::config::ConfigError;
-    use crate::test_support::{TempDir, devtools_config, stage_config};
+    use crate::devtools::stage::WorkerPart;
+    use crate::test_support::{TempDir, devtools_config, linux_speaking, stage_config};
 
     /// A worker manifest's level element, asking for uiAccess as `value` says.
     fn level(value: &str) -> String {
@@ -157,13 +166,17 @@ mod tests {
     }
 
     #[test]
-    fn the_worker_builds_with_its_features_and_never_the_gate() {
-        assert_eq!(build_args(&stage_config()), ["--features", "card"]);
-        let mut gated = stage_config();
-        gated
-            .worker_features
-            .push(gated.worker_gate.feature.clone());
-        let mixed = Err(ConfigError::Same("worker_features", "worker_gate"));
+    fn the_worker_builds_with_its_systems_features_and_never_the_gate() {
+        let args = |config: StageConfig| build_args(config.os().unwrap());
+        assert_eq!(args(stage_config()), ["--features", "card"]);
+        assert!(args(linux_speaking()).is_empty(), "its defaults alone");
+        let mut plain = stage_config();
+        plain.windows.worker = WorkerPart::Plain;
+        assert_eq!(args(plain), ["--no-default-features"]);
+        let mut gated = linux_speaking();
+        let gate = gated.worker_gate.feature.clone();
+        gated.linux.engine.as_mut().unwrap().features.push(gate);
+        let mixed = Err(ConfigError::Same("features", "worker_gate"));
         assert_eq!(gated.validate(), mixed);
     }
 
@@ -180,13 +193,12 @@ mod tests {
             invalid(|c| c.worker_gate.feature = " ".to_string()),
             unnamed
         );
-        let blank = Err(ConfigError::BlankEntry("worker_features"));
-        assert_eq!(
-            invalid(|c| c.worker_features = vec![" ".to_string()]),
-            blank
-        );
-        let none = Err(ConfigError::EmptyList("worker_features"));
-        assert_eq!(invalid(|c| c.worker_features.clear()), none);
+        let blank = Err(ConfigError::BlankEntry("features"));
+        let engine = |c: &mut StageConfig| {
+            c.windows.engine.as_mut().unwrap().features = vec![" ".to_string()];
+        };
+        assert_eq!(invalid(engine), blank);
+        assert_eq!(linux_speaking().validate(), Ok(()), "no features");
     }
 
     #[test]

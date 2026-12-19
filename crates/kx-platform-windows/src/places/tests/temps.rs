@@ -38,11 +38,11 @@ fn two_writers_in_one_folder_always_leave_one_writers_whole_box() {
 fn a_write_sweeps_another_processs_old_temp_and_keeps_fresh_ones_its_own_and_strangers() {
     let tree = Tree::new("places-sweep");
     let folder = tree.make("OneDrive");
-    let (t, me) = (shipped(), std::process::id());
+    let me = std::process::id();
     let other = me.wrapping_add(1);
-    let stale = folder.join(t.temp_name(other, 0));
-    let fresh = folder.join(t.temp_name(other, 1));
-    let mine = folder.join(t.temp_name(me, u64::MAX));
+    let stale = folder.join(temp_name(other, 0));
+    let fresh = folder.join(temp_name(other, 1));
+    let mine = folder.join(temp_name(me, u64::MAX));
     let stranger = folder.join("~notes.tmp");
     // A second after the Unix epoch is older than any limit; `fresh` is written now.
     for old in [&stale, &mine, &stranger] {

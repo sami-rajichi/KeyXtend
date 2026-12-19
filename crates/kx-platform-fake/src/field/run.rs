@@ -7,7 +7,7 @@ use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun, last_words,
     read_end,
 };
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 /// A live fake watch; dropping it stops the watch and its tells.
 pub(super) struct FakeRun {
@@ -75,15 +75,24 @@ impl FieldRun for FakeRun {
             box_id: log.box_id,
         }))
     }
+
+    fn hear_caret(&mut self, moved: Box<dyn Fn() + Send>) {
+        lock(&self.shared.moves).push((self.id, moved));
+    }
+}
+
+/// Takes the callback of watch `id` out of `of`, so it drops with the list unlocked.
+fn take<T>(of: &Mutex<Vec<(usize, T)>>, id: usize) -> Option<T> {
+    let mut of = lock(of);
+    let at = of.iter().position(|(n, _)| *n == id)?;
+    Some(of.remove(at).1)
 }
 
 impl Drop for FakeRun {
     fn drop(&mut self) {
         lock(&self.shared.log).stops += 1;
-        let mut tells = lock(&self.shared.tells);
-        let gone = tells.iter().position(|(id, _)| *id == self.id);
-        let gone = gone.map(|at| tells.remove(at));
-        drop(tells);
-        drop(gone);
+        let tells = take(&self.shared.tells, self.id);
+        let moves = take(&self.shared.moves, self.id);
+        drop((tells, moves));
     }
 }

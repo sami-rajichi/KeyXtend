@@ -57,13 +57,16 @@ Item {
                         font.pixelSize: card.hintPx
                         color: card.p.pop_muted
                     }
-                    Parts {
+                    VoiceSaid {
                         id: words
                         anchors.left: key.right
                         anchors.leftMargin: card.gap
                         anchors.right: parent.right
+                        host: card.host
                         parts: fact.modelData.value.parts
-                        warn: fact.modelData.warn
+                        px: card.pn.row_text_px[card.host.ar ? 1 : 0] * card.s
+                        weight: fact.modelData.warn ? card.pn.count_weight : Font.Normal
+                        ink: fact.modelData.warn ? card.p.warn_ink : card.p.pop_ink
                     }
                 }
             }
@@ -95,27 +98,6 @@ Item {
         host: card.host
     }
 
-    // A sentence in parts, a service's own words apart from the rest (ADR-0022), from the right in Arabic.
-    component Parts: Flow {
-        id: flow
-        property var parts: []
-        property bool warn: false
-        layoutDirection: card.host.ar ? Qt.RightToLeft : Qt.LeftToRight
-        Repeater {
-            model: flow.parts
-            delegate: Label {
-                required property var modelData
-                width: Math.min(implicitWidth, flow.width)
-                text: modelData.text
-                wrapMode: Text.Wrap
-                horizontalAlignment: card.host.ar ? Text.AlignRight : Text.AlignLeft
-                font.family: card.host.res.fam.ui
-                font.pixelSize: card.pn.row_text_px[card.host.ar ? 1 : 0] * card.s
-                font.weight: flow.warn ? card.pn.count_weight : Font.Normal
-                color: flow.warn ? card.p.warn_ink : card.p.pop_ink
-            }
-        }
-    }
     // A muted line under the facts with its icon and a button at its end; with words after it, all of it warns.
     component Note: Item {
         id: note

@@ -62,6 +62,7 @@ snip =
     .dim-mic-refused = Les paramètres de confidentialité du système bloquent le micro.
     .dim-no-sound = Aucun appareil audio n’a été trouvé.
     .dim-disk-low = Le disque est presque plein.
+    .dim-no-window = Aucune fenêtre à capturer n’a été trouvée. Utilisez plutôt Zone.
     .note-too-big = Les écrans sont trop grands pour être capturés en une fois.
     .note-freeze-failed = Le système n’a pas permis de capturer l’écran.
     .note-disk-low = Le disque est presque plein, donc l’enregistrement ne peut ni démarrer ni continuer. La vidéo déjà enregistrée est conservée.

@@ -1,6 +1,6 @@
-//! The app before Qt: the hub first, with the clipboard history's folder, the Snips folder, then the kernel with the
-//! platform's services and every shipped module, readied for a normal or a hidden run. The hub hears the kernel's bus
-//! before the settings load, so no notice is missed; the app opens its log between load and start.
+//! The app before Qt: the hub first, with the clipboard history's and Snip's folders where they ship, then the kernel
+//! with the platform's services and every shipped module, readied for a normal or a hidden run. The hub hears the
+//! kernel's bus before the settings load, so no notice is missed; the app opens its log between load and start.
 
 use crate::hidden::Run;
 use crate::snip;
@@ -15,13 +15,17 @@ use kx_module_api::ports::{
     SessionWatchKey, Shortcuts, ShortcutsKey, Speech, SpeechKey, VaultStoreKey, VoiceShelfKey,
     WebLink, WebLinkKey, WordPacks, WordPacksKey,
 };
-use kx_module_api::{HostOs, Module, Subscription};
-use kx_platform::Platform;
+use kx_module_api::{HostOs, Module, ModuleId, Subscription};
+use kx_platform::ships::{CLIPBOARD, SNIP, Ships};
+use kx_platform::{AppDirs, Platform};
 use kx_ui::{Hub, Request, UiModule, UiPorts};
 use std::error::Error;
 use std::io::ErrorKind;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
+
+/// The clipboard history's settings row for the system's history shortcut, which does nothing where there is none.
+const HISTORY_ROW: &str = "history_key";
 
 /// Why the app could not boot, for the log.
 pub type BootError = Box<dyn Error + Send + Sync>;
@@ -84,23 +88,34 @@ pub struct Services {
     pub snip: snip::Ports,
 }
 
-/// The modules this build ships for `run`; the `ui` module feeds `hub`, and the keyboard shows the hub's host.
+/// Makes the clipboard history's folder and hands it to the hub, unless `run` is hidden; why it could not be made.
+fn clip_dir(hub: &Hub, run: &Run, dirs: &AppDirs) -> Option<ErrorKind> {
+    let folder = crate::clip::folder(dirs);
+    let missed = run.make_dir(&folder);
+    if !run.is_hidden() {
+        hub.set_clip_folder(folder);
+    }
+    missed
+}
+
+/// The modules this build ships for `run` of those the system `ships`; the `ui` module feeds `hub`, and the keyboard
+/// shows the hub's host.
 #[must_use]
-pub fn modules(hub: &Arc<Hub>, run: &Run) -> Vec<Box<dyn Module>> {
-    let mut list = picked(run, hub.host());
+pub fn modules(hub: &Arc<Hub>, run: &Run, ships: &Ships) -> Vec<Box<dyn Module>> {
+    let mut list = picked(run, hub.host(), ships);
     list.push(Box::new(UiModule::new(Arc::clone(hub))));
     list
 }
 
-/// The modules the build's features pick (one feature per module), the keyboard showing `host`'s keys; voice typing
-/// keeps nothing when `run` is hidden (ADR-0037).
+/// The modules the build's features pick (one feature per module) that the system `ships`, the keyboard showing
+/// `host`'s keys; voice typing keeps nothing when `run` is hidden (ADR-0037).
 #[allow(
     unused_mut,
     unused_variables,
     clippy::vec_init_then_push,
     reason = "each push sits behind its module's feature, and a build may turn them all off"
 )]
-fn picked(run: &Run, host: HostOs) -> Vec<Box<dyn Module>> {
+fn picked(run: &Run, host: HostOs, ships: &Ships) -> Vec<Box<dyn Module>> {
     let mut list: Vec<Box<dyn Module>> = Vec::new();
     #[cfg(feature = "mod-layouts")]
     list.push(Box::new(kx_mod_layouts::LayoutsModule));
@@ -128,6 +143,7 @@ fn picked(run: &Run, host: HostOs) -> Vec<Box<dyn Module>> {
     }));
     #[cfg(feature = "mod-snip")]
     list.push(Box::new(kx_mod_snip::SnipModule::new()));
+    list.retain(|m| ships.offers(m.manifest().id));
     list
 }
 
@@ -193,10 +209,9 @@ pub struct Boot {
 }
 
 impl Boot {
-    /// Makes the hub on `host` before any window with the history chord's keys, makes the history's folder under
-    /// `platform`'s data folder and hands both to the hub, the data folder for Open my settings folder, and makes the
-    /// Snips folder with its unsaved part, unless `run` is hidden; readies the kernel for `run`, adds `services` and
-    /// every module, and loads the settings; nothing starts.
+    /// Makes the hub on `host` with the history chord's keys and the data folder, and the folders of the shipped
+    /// clipboard history and Snip unless `run` is hidden. Then readies the kernel for `run` with `services` and every
+    /// module the system `ships`, hides the settings rows that do nothing there, and loads the settings; nothing starts.
     ///
     /// # Errors
     /// When the hub's compiled-in data is broken, or the kernel or its bus refuses a step.
@@ -206,22 +221,29 @@ impl Boot {
         ports: UiPorts,
         run: &Run,
         host: HostOs,
+        ships: &Ships,
     ) -> Result<Self, BootError> {
         let (hub, requests) = Hub::new(ports, host)?;
-        hub.set_history_chord(services.shortcuts.history_keys());
-        let folder = crate::clip::folder(platform.dirs());
-        let no_clip_dir = run.make_dir(&folder);
+        let chord = services.shortcuts.history_keys();
+        let no_chord = chord.is_none().then_some((CLIPBOARD, HISTORY_ROW));
+        hub.set_history_chord(chord);
         if !run.is_hidden() {
-            hub.set_clip_folder(folder);
             hub.set_settings_folder(platform.dirs().data_dir().path().to_path_buf());
         }
-        let no_snip_dir = snip::make(run, platform.dirs(), services.snip.guarded);
-        let modules = modules(&hub, run);
+        let modules = modules(&hub, run, ships);
+        let shipped = |id: ModuleId| modules.iter().any(|m| m.manifest().id == id);
+        let no_clip_dir = shipped(CLIPBOARD).then(|| clip_dir(&hub, run, platform.dirs()));
+        let no_snip_dir =
+            shipped(SNIP).then(|| snip::make(run, platform.dirs(), services.snip.guarded));
+        let (no_clip_dir, no_snip_dir) = (no_clip_dir.flatten(), no_snip_dir.flatten());
         let mut kernel = Kernel::new(platform, policy(&modules));
         run.ready(&mut kernel, &hub)?;
         provide(&mut kernel, services)?;
         for module in modules {
             kernel.add(module)?;
+        }
+        for (owner, key) in ships.hides().chain(no_chord) {
+            kernel.hide_row(owner, key)?;
         }
         let heard = hub.listen(&kernel.bus())?;
         kernel.load()?;

@@ -41,7 +41,7 @@ fn a_system_error_keeps_its_code() {
 fn a_system_without_dialogs_shows_none() {
     let dialogs = LiveDialogs;
     let none = Err(Unshown {
-        code: super::none::NOT_BUILT,
+        code: kx_ipc::NOT_BUILT,
     });
     assert_eq!(dialogs.save("/home", "snip.png", FileKind::Png), none);
     assert_eq!(dialogs.folder("/home"), none);

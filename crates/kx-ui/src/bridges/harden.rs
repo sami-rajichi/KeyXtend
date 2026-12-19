@@ -19,9 +19,9 @@ pub const ADAPTER_VAR: &str = "QT_D3D_ADAPTER_INDEX";
 
 #[cxx_qt::bridge]
 mod ffi {
-    // SAFETY: `harden.h` declares exactly these functions with these types; QStringList is cxx-qt-lib's binding. On
-    // Windows the C runtime and Win32 lock their environments for each write. `narrow_names` reads without the lock,
-    // but only in `harden_qt`, before Qt starts; the adapter pins of a device rebuild write later, on the GUI thread.
+    // SAFETY: `harden.h` declares exactly these functions with these types; QStringList is cxx-qt-lib's binding. Each
+    // environment write comes before the app starts another thread, but a device rebuild's adapter pin on Windows,
+    // whose C runtime and Win32 lock each write.
     unsafe extern "C++" {
         include!("kx-ui/cpp/harden.h");
         include!("cxx-qt-lib/qstringlist.h");
@@ -71,24 +71,31 @@ mod ffi {
     }
 }
 
+/// What `harden_qt` did to Qt's variables, for the app to log once its log is open.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct Cleared {
+    /// The variables that went.
+    pub gone: usize,
+    /// The variables still set.
+    pub left: usize,
+}
+
 /// Clears every variable Qt may read, by the narrow names Qt reads, and turns off Qt Quick's shader cache on disk;
-/// with `plugins`, Qt loads plugins only from that folder. Call it before Qt's app object exists, on Windows, where
-/// both environments are locked and no thread of the app writes them; it says how many variables went.
-pub fn harden_qt(plugins: Option<&Path>) -> usize {
+/// with `plugins`, Qt loads plugins only from that folder. Call it before the app starts any other thread, as Linux's
+/// environment has no lock, then the pins.
+#[must_use]
+pub fn harden_qt(plugins: Option<&Path>) -> Cleared {
     let names = ffi::narrow_names();
-    let cleared = qt_names(&names)
+    let gone = qt_names(&names)
         .into_iter()
         .filter(|n| ffi::unset_env(n))
         .count();
     let left = qt_names(&ffi::narrow_names()).len();
-    if left > 0 {
-        tracing::warn!(left, "some Qt variables could not be cleared");
-    }
     ffi::no_shader_cache();
     if let Some(dir) = plugins {
         ffi::set_library_paths(&list([text(dir)]));
     }
-    cleared
+    Cleared { gone, left }
 }
 
 /// Has Qt draw on adapter `index`, its place in DXGI's adapter list; call it after `harden_qt`, which clears the
@@ -102,18 +109,20 @@ pub fn pin_adapter(index: u32) -> bool {
 /// False when one could not be set.
 #[must_use]
 pub fn pin_drawing() -> bool {
-    set_all(&DRAW_VARS)
+    pin_vars(&DRAW_VARS)
 }
 
 /// Sets every variable of `GC_VARS` where Qt reads it; call it after `harden_qt` and before Qt's app object exists.
 /// False when one could not be set.
 #[must_use]
 pub fn pin_gc() -> bool {
-    set_all(&GC_VARS)
+    pin_vars(&GC_VARS)
 }
 
-/// Sets every variable of `vars` where Qt reads it, each even when an earlier one failed; false when one failed.
-fn set_all<V: AsRef<str>>(vars: &[(&str, V)]) -> bool {
+/// Sets every variable of `vars` where Qt reads it, each even when an earlier one failed, as the system's own ones;
+/// call it after `harden_qt` and before Qt's app object exists. False when one failed.
+#[must_use]
+pub fn pin_vars<V: AsRef<str>>(vars: &[(&str, V)]) -> bool {
     let failed = vars
         .iter()
         .filter(|(name, value)| !ffi::set_env(name, value.as_ref()));
@@ -125,7 +134,7 @@ fn set_all<V: AsRef<str>>(vars: &[(&str, V)]) -> bool {
 #[must_use]
 pub fn pin_timing(s: &UiSettings) -> bool {
     ffi::set_swap_interval(swap_interval(s));
-    set_all(&timing_vars(s))
+    pin_vars(&timing_vars(s))
 }
 
 /// The swap interval a new Qt Quick window asks for, as `pin_timing` set it.

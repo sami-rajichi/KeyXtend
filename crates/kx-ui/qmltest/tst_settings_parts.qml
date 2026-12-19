@@ -124,6 +124,12 @@ Item {
                 show(win, fix(data.tag, name));
                 fits(win, data.tag + " " + name);
             }
+            // A wider font's note (P15), here half as long again, wraps to a hint's lines and keeps its words.
+            const v = fix(data.tag, "parts"), pv = v.parts.preview;
+            const words = pv.note.split(" ");
+            pv.note += " " + words.slice(0, words.length / 2).join(" ");
+            show(win, v);
+            fits(win, data.tag + " long note");
         }
 
         // The preview draws a size letter per preset the keyboard has, in the keyboard's font, and lights the one now.

@@ -19,6 +19,7 @@ use kx_module_api::{
     Capability, Manifest, Module, ModuleCx, ModuleError, ModuleId, ModuleState, ServiceId,
     ServiceKey,
 };
+use kx_platform::ships::Ships;
 use kx_platform_fake::{
     FakeFieldWatch, FakePointerHook, FakePowerDialog, FakeScrollTarget, FakeSealedStore,
 };
@@ -32,6 +33,7 @@ mod desk;
 mod folder;
 mod sel;
 mod snip;
+mod table;
 mod tree;
 mod vault;
 mod voice;
@@ -92,7 +94,7 @@ impl<K: ServiceKey> Module for Probe<K> {
 
 /// The shipped modules under whose id a probe gets `service` from the platform, with the app's grants.
 fn reached<K: ServiceKey>(rig: &Rig, service: &Arc<K::Api>) -> BTreeSet<ModuleId> {
-    let shipped = modules(&rig.load().hub, &Run::Normal);
+    let shipped = modules(&rig.load().hub, &Run::Normal, &Ships::every());
     let grants = policy(&shipped);
     let gets = |id: ModuleId| {
         let mut kernel = Kernel::new(rig.platform(), grants.clone());
@@ -137,7 +139,7 @@ fn every_module_feature_is_on_by_default_the_scroll_and_power_ones_too() {
 #[test]
 fn mod_predict_is_a_default_feature_and_the_default_build_ships_predict() {
     assert!(defaults(&features()).contains(&PREDICT_FEATURE));
-    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
+    let shipped = Rig::shipped();
     assert!(
         shipped
             .iter()
@@ -224,7 +226,7 @@ fn read_focused_text_goes_only_to_the_keyboard_predict_selection_voice_and_the_u
 
 /// The shipped modules whose manifest declares `cap`, in any order.
 fn holders(cap: Capability) -> BTreeSet<ModuleId> {
-    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
+    let shipped = Rig::shipped();
     let declares = |m: &&Manifest| m.capabilities.contains(&cap);
     shipped
         .iter()
@@ -236,7 +238,7 @@ fn holders(cap: Capability) -> BTreeSet<ModuleId> {
 
 /// The shipped modules whose manifest asks for any of `keys`.
 fn asking(keys: &[ServiceId]) -> BTreeSet<ModuleId> {
-    let shipped = modules(&Rig::new().load().hub, &Run::Normal);
+    let shipped = Rig::shipped();
     let asks = |id: &ServiceId| keys.contains(id);
     let manifests = shipped.iter().map(|m| m.manifest());
     manifests

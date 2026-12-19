@@ -25,6 +25,8 @@ Item {
     property real padEnd: pad
     property real gap: 0
     property bool ar: false
+    // Whether its word shows beside its icon; a narrow place shows the icon alone, and readers still hear its name.
+    property bool worded: true
     // Its reader role, whether readers hear it as ticked or not, and whether they hear it at all: a row that is one
     // button carries the name, so its keycap is skipped.
     property int role: Accessible.Button
@@ -51,9 +53,11 @@ Item {
     // A pressed cap's ink in high contrast, else a lit segment's card ink, a lit cap's on ink or the legend.
     readonly property color ink: down && p.press_ink ? p.press_ink : lit && sunk ? p.pop_ink : lit ? p.on_ink
         : danger ? p.danger_ink : p.legend
-    readonly property real need: (icon ? iconPx : 0) + (icon && text ? gap : 0) + (text ? word.implicitWidth : 0)
+    // Its word drawn, and its width with its word, which a narrow place weighs before it shows the icon alone.
+    readonly property bool written: text !== "" && (worded || icon === "")
+    readonly property real wide: across(text !== "")
 
-    implicitWidth: Math.ceil(need + pad + padEnd)
+    implicitWidth: across(written)
     enabled: can
     opacity: can || sunk ? 1 : lk.shape.panel.off_share
     Accessible.ignored: !heard
@@ -63,6 +67,11 @@ Item {
     Accessible.checkable: checkable
     Accessible.checked: checkable && lit
     Accessible.onPressAction: if (k.can) k.clicked()
+
+    // Its width between its paddings: its icon and, when `w`, its word.
+    function across(w) {
+        return Math.ceil((icon ? iconPx : 0) + (w ? (icon ? gap : 0) + word.implicitWidth : 0) + pad + padEnd);
+    }
 
     KeyCap {
         id: cap
@@ -122,7 +131,7 @@ Item {
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: (k.pad - k.padEnd) / 2
         anchors.verticalCenterOffset: -k.lift
-        spacing: k.icon && k.text ? k.gap : 0
+        spacing: k.icon && k.written ? k.gap : 0
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             visible: k.icon !== ""
@@ -135,7 +144,7 @@ Item {
         LongLabel {
             id: word
             anchors.verticalCenter: parent.verticalCenter
-            visible: k.text !== ""
+            visible: k.written
             text: k.text
             font.family: k.res.fam.ui
             font.pixelSize: k.textPx * (k.ar ? k.look.arabic_scale : 1)

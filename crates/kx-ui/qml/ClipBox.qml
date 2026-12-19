@@ -3,6 +3,7 @@
 // its size as views change, sends each click to the hub as `Ui.clipAct` and never takes focus (ADR-0013).
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: box
@@ -70,7 +71,7 @@ Window {
             act(names.acts.wheel, by);
     }
 
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: view.words.window
     color: "transparent"
     visible: false

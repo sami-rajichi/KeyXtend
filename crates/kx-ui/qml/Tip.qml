@@ -1,6 +1,7 @@
 // A tooltip with a button's name, and for a dimmed one when it comes, after a short hover; it never takes focus and
 // lets clicks through.
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: tip
@@ -28,7 +29,7 @@ Window {
         return Qt.rect(sc.virtualX, sc.virtualY, sc.width, sc.height);
     }
 
-    flags: Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+    flags: Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Floats.free
     title: res.tr("window.tip")
     color: "transparent"
     visible: false

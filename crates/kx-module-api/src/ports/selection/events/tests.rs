@@ -149,6 +149,7 @@ fn shown() -> ChipsView {
             first: LINE,
             last: LINE,
             screen,
+            board: false,
         },
         acted: Some(SelChip::Copy),
         legend: Legend::Words,

@@ -20,6 +20,10 @@ pub use parts::{SettingsPreview, SettingsTiles};
 pub struct SettingsShape {
     /// The window: width, height.
     pub size_px: [f32; 2],
+    /// The least window, which a smaller work area gets from its start: width, height.
+    pub least_px: [f32; 2],
+    /// The room the window keeps from each edge of the work area when it is cut to fit.
+    pub edge_px: f32,
     /// The header's height.
     pub head_px: f32,
     /// The header's padding: start, end.
@@ -67,6 +71,7 @@ impl SettingsShape {
     /// here, on the page, in a control, on a card, a tile, the preview or a list.
     pub(super) fn check(&self) -> Result<(), String> {
         self.check_frame()?;
+        self.check_fit()?;
         self.page.check()?;
         self.controls.check()?;
         self.cards.check()?;
@@ -110,5 +115,22 @@ impl SettingsShape {
             ("settings.rail_icon_px", self.rail_icon_px[1]),
         ];
         bad_size(&drawn, &gaps)
+    }
+
+    /// The least window and the room from the work area's edges, as `check` refuses them: a least size of 0 or less,
+    /// or past the window's, and a room below 0.
+    fn check_fit(&self) -> Result<(), String> {
+        let least = self.least_px;
+        let drawn = [
+            ("settings.least_px", least[0]),
+            ("settings.least_px", least[1]),
+        ];
+        bad_size(&drawn, &[("settings.edge_px", self.edge_px)])?;
+        if least.iter().zip(self.size_px).any(|(l, s)| *l > s) {
+            return Err(format!(
+                "shape: settings.least_px {least:?} must not pass settings.size_px"
+            ));
+        }
+        Ok(())
     }
 }

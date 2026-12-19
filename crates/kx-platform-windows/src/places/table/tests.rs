@@ -1,18 +1,11 @@
-//! The places table: the shipped one parses into Windows' own numbers, a broken one is refused, and temp names, drive
-//! types, drive names, attributes and error codes read as the port wants.
+//! The places table: the shipped one parses into Windows' own numbers, a broken one is refused, and drive types, drive
+//! names, attributes and error codes read as the port wants.
 
 use super::*;
 use crate::places::TABLE;
-use crate::redirect::one_name;
 
 /// A small good table, whose lines `with` swaps.
 const GOOD: &str = r#"
-max_listed = 3
-max_subfolders = 2
-temp_start = "~"
-temp_gap = "-"
-temp_end = ".tmp"
-temp_stale_s = 60
 labelled = "{label} ({drive})"
 hidden = [2]
 [drives]
@@ -41,37 +34,8 @@ fn shipped() -> Table {
 }
 
 #[test]
-fn the_shipped_table_parses_with_its_limits_set() {
-    let t = shipped();
-    assert!(t.max_listed > 0 && t.max_subfolders > 0 && t.temp_stale_s > 0);
-    assert!(!t.cloud.is_empty());
-}
-
-#[test]
-fn each_write_gets_its_own_temp_name_which_names_its_process_and_is_no_box() {
-    let t = shipped();
-    let names = [t.temp_name(7, 0), t.temp_name(7, 1), t.temp_name(8, 0)];
-    assert!(names[0] != names[1] && names[0] != names[2] && names[1] != names[2]);
-    for name in &names {
-        assert!(
-            one_name(name) && !is_box_name(name) && *name != box_file(),
-            "{name}"
-        );
-    }
-    assert_eq!(t.temp_owner(&names[0]), Some(7));
-    assert_eq!(t.temp_owner(&names[2]), Some(8));
-    let widest = t.temp_name(u32::MAX, u64::MAX);
-    assert_eq!(t.temp_owner(&widest), Some(u32::MAX));
-    let others = [
-        box_file(),
-        format!("~{}.tmp", box_file()),
-        names[0].replace('7', "x"),
-        names[0].replacen(&t.temp_end, "", 1),
-        format!("a{}", names[0]),
-    ];
-    for other in others {
-        assert_eq!(t.temp_owner(&other), None, "{other}");
-    }
+fn the_shipped_table_parses_with_its_cloud_folders() {
+    assert!(!shipped().cloud.is_empty());
 }
 
 #[test]
@@ -80,13 +44,6 @@ fn a_table_with_an_empty_value_a_path_or_no_single_base_is_refused() {
     let label = with("env = \"CLOUD\"", "label = \"Cloud\"");
     assert!(Table::parse(&label).is_ok(), "a labelled drive is a base");
     let bad = [
-        with("max_listed = 3", "max_listed = 0"),
-        with("max_subfolders = 2", "max_subfolders = 0"),
-        with("temp_stale_s = 60", "temp_stale_s = 0"),
-        with("temp_gap = \"-\"", "temp_gap = \"\""),
-        with("temp_gap = \"-\"", "temp_gap = \"1\""),
-        with("temp_end = \".tmp\"", "temp_end = \".kxbox\""),
-        with("temp_end = \".tmp\"", "temp_end = \"/x\""),
         with("labelled = \"{label} ({drive})\"", "labelled = \"{label}\""),
         with("hidden = [2]", "hidden = []"),
         with("removable = [2]", "removable = []"),
@@ -156,14 +113,6 @@ fn windows_errors_become_the_port_errors_and_any_other_is_io() {
         assert_eq!(of(code), want, "{code}");
     }
     assert_eq!(t.error(&io::Error::other("no code")), PlaceError::Io);
-}
-
-#[test]
-fn a_call_keeps_only_the_errors_it_may_return() {
-    let read = [PlaceError::Missing];
-    assert_eq!(only(PlaceError::Missing, &read), PlaceError::Missing);
-    assert_eq!(only(PlaceError::ReadOnly, &read), PlaceError::Io);
-    assert_eq!(only(PlaceError::Full, &read), PlaceError::Io);
 }
 
 #[cfg(windows)]

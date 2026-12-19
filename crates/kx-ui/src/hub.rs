@@ -45,7 +45,7 @@ pub use requests::Request;
 #[cfg(feature = "qt")]
 pub(crate) use settings::{APP_ICONS, NO_WAIT};
 pub use settings::{
-    FeatureRefused, SettingsWake, SettingsWaker, Ticks, acts as settings_acts,
+    FeatureRefused, SettingsAt, SettingsWake, SettingsWaker, Ticks, acts as settings_acts,
     lists as settings_lists,
 };
 #[cfg(feature = "qt")]
@@ -169,7 +169,7 @@ impl Hub {
     /// `HubError` when the embedded defaults or theme tokens are broken.
     pub fn new(ports: UiPorts, host: HostOs) -> Result<(Arc<Self>, Receiver<Request>), HubError> {
         let (settings, (requests, drain)) = (UiSettings::from_defaults()?, mpsc::channel());
-        let (themes, font_files) = (Themes::shipped()?, FontFiles::shipped()?);
+        let (themes, font_files) = (Themes::shipped()?.on(host), FontFiles::shipped()?);
         let sounds = sound::Sounds::new(&*ports.speaker, settings.sound_idle_ms);
         let live = Live::new(settings, &ports, host, requests);
         let hub = Self {

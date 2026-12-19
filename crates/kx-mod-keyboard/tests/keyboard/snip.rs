@@ -14,6 +14,7 @@ mod lines;
 use crate::assist::{Bench, ear};
 use crate::rig::STATE;
 use kx_mod_keyboard::BoardSpec;
+use kx_mod_keyboard::view::SNIP_OFF_TIP;
 use kx_module_api::ports::{FaceAction, FaceReply, SnipAsk, SnipLit, SnipStart};
 use kx_module_api::{Bus, Subscription};
 use serde_json::{Value, json};
@@ -54,9 +55,10 @@ impl Snips {
         Self { b, heard }
     }
 
-    /// The module, with what it said at start already taken.
+    /// The module beside a snip module that runs, with what was said at start already taken.
     fn quiet() -> Self {
         let s = Self::after(|_| Vec::new());
+        s.b.send(&SnipLit::Off);
         s.heard();
         s
     }
@@ -84,6 +86,28 @@ fn dark() -> Value {
 /// The key lit while a capture runs: a turned-on side key's paint, never the Dictation key's red.
 fn lit() -> Value {
     json!({ "on": true, "dim": false, "lit": "off", "paint": ["on", "on_ink", "on"] })
+}
+
+/// The key while the snip module does not run: dimmed, and its tip says so.
+fn gone(s: &Snips) -> bool {
+    let k = s.b.key(SNIP);
+    k["dim"] == true && k["tip"] == SNIP_OFF_TIP && k["on"] == false
+}
+
+#[test]
+fn the_key_is_dim_and_does_nothing_until_the_module_speaks_and_once_it_stopped() {
+    let s = Snips::after(|_| Vec::new());
+    s.heard();
+    assert!(gone(&s), "unheard");
+    s.b.rig.tap(SNIP).unwrap();
+    assert_eq!(s.heard(), [], "no capture asked");
+    s.b.send(&SnipLit::Off);
+    assert_eq!(s.light(), dark());
+    assert_eq!(s.b.key(SNIP)["tip"], Value::Null);
+    s.b.send(&SnipLit::Gone);
+    assert!(gone(&s), "stopped");
+    s.b.rig.tap(SNIP).unwrap();
+    assert_eq!(s.heard(), [], "nor now");
 }
 
 #[test]
@@ -146,12 +170,12 @@ fn a_new_light_is_in_the_state_at_once_and_only_on_the_snip_key() {
 }
 
 #[test]
-fn the_key_starts_dark_and_a_restart_forgets_its_light() {
+fn a_restart_forgets_the_light() {
     let mut s = Snips::quiet();
     assert_eq!(s.light(), dark());
     s.b.send(&SnipLit::On);
     s.b.rig.restart(None);
-    assert_eq!(s.light(), dark(), "unheard since, so dark");
+    assert!(gone(&s), "unheard since, so dim");
 }
 
 #[test]
