@@ -5,6 +5,7 @@
 import QtQuick
 import QtTest
 import "../qml"
+import "board.js" as Board
 import "setkit.js" as Kit
 import "clipkit.js" as Clip
 import "fixtures/settings.js" as Fix
@@ -239,6 +240,24 @@ Item {
             win.display.desktopAvailableHeight = 1000;
             tryVerify(() => asked() > before, 2000, "a moved taskbar asks");
             tryCompare(win, "height", sizes[2].h, 2000, "the new size");
+        }
+
+        // An X11 desktop maximises a window that may take another size, GNOME a big one as it opens; held, it may not.
+        // Checked before its first show, as the offscreen platform warns of a shown window's bounds.
+        function test_held_it_is_its_own_size_alone() {
+            const settings = createTemporaryObject(setC, root, { lang: "en", spotJson: JSON.stringify(cut) });
+            const kb = createTemporaryObject(kbC, root, { pointer: null });
+            const res = Board.resOf(N.lk, En);
+            const win = createTemporaryObject(winC, root, { settings: settings, keyboard: kb, lk: N.lk, res: res, pollMs: 10, pageRows: En.settings.pageRows, tips: false, held: false });
+            const bounds = () => [win.minimumWidth, win.maximumWidth, win.minimumHeight, win.maximumHeight];
+            win.place();
+            const free = bounds();
+            verify(free[0] < cut.w && free[1] > cut.w && free[2] < cut.h && free[3] > cut.h, "free: " + free);
+            win.held = true;
+            compare(bounds(), [cut.w, cut.w, cut.h, cut.h], "held at its size");
+            settings.spotJson = JSON.stringify(sizes[2]);
+            win.place();
+            compare(bounds(), [sizes[2].w, sizes[2].w, sizes[2].h, sizes[2].h], "and at its new one");
         }
 
         // Edge 2: a move to another screen of the same size asks the hub again, as that screen's work area may differ.

@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-19 19:38 — P15: Linux desktops no longer maximise Settings
+GNOME maximises a new window that covers over 80 % of the free space, so on a small scaled screen Settings opened maximised, and a later scale change drew it cut off. Settings now says its size is fixed on X11 (`floats.js`, `SettingsWindow.qml`), so no desktop maximises it; Windows is untouched. Opening, a scale change while it shows, minimise and restore were checked on GNOME (X11) and KDE (Wayland). The X11 sessions of both now pass at 150 % too, which ends gate G16.
+
 ## 2026-12-19 19:08 — P15: the keyboard stays whole when KDE's screen scale changes
 After a new scale KDE left half the keyboard off the screen, and a restarted one had only the top-left corner. KWin leaves unmanaged windows where they lay until they move, and writes the free area still in the old scale. The guard now moves each of our windows a pixel and back (`x11/nudge.rs`), and the area is read in the right scale (`x11/settle.rs`). Both were seen at 100, 125 and 150 % in the KDE test PC; each new test failed without its fix.
 

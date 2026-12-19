@@ -4,6 +4,7 @@
 // its maker (SettingsHost) makes it at the first ask and keeps it.
 pragma ComponentBehavior: Bound
 import QtQuick
+import "floats.js" as Floats
 
 Window {
     id: win
@@ -29,6 +30,8 @@ Window {
     property real wide: sh.size_px[0]
     property real tall: sh.size_px[1]
     property bool stale: false
+    // Whether it says its size is fixed, so no window manager maximises it; a test sets it.
+    property bool held: Floats.managed
     // The screen it follows, which tests stand in for: a change to the screens, which one it is, its size or the work
     // area (words, so only a new value counts) fits the window again (edge 2), unless it was placed for that area.
     property var display: screen
@@ -190,6 +193,13 @@ Window {
         shut();
     }
 
+    Binding {
+        when: win.held
+        win.minimumWidth: win.wide
+        win.maximumWidth: win.wide
+        win.minimumHeight: win.tall
+        win.maximumHeight: win.tall
+    }
     // Keeps the size above across display scale changes, and fits it again on a new scale.
     Rescale {
         id: rescale
