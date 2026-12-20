@@ -40,7 +40,7 @@ jobs:
       - run: rustup toolchain install
       - id: qt
         uses: ./.github/actions/qt
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # cxx-qt builds against Qt, so a new Qt starts a new cache.
           key: qt-${{ steps.qt.outputs.version }}
@@ -122,7 +122,7 @@ jobs:
           lists: ${{ env.PACKAGES }}
       - id: qt
         uses: ./.github/actions/qt
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # cxx-qt builds against Qt, so a new Qt starts a new cache.
           key: qt-${{ steps.qt.outputs.version }}
@@ -205,7 +205,7 @@ jobs:
           lists: ${{ env.PACKAGES }}
       - id: qt
         uses: ./.github/actions/qt
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # cxx-qt builds against Qt, so a new Qt starts a new cache.
           key: qt-${{ steps.qt.outputs.version }}
@@ -237,7 +237,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
-      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-deny@0.20.2,cargo-audit@0.22.2
       - run: cargo deny --locked check
