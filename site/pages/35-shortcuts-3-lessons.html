@@ -1,0 +1,84 @@
+<!-- Shortcuts and Power: the lessons done with keys of the keyboard alone. -->
+<section class="page flow lesson" data-page="shortcuts-copy" id="{{ $lang }}-shortcuts-copy" aria-labelledby="{{ $lang }}-shortcuts-copy-name">
+<div class="what alone">
+<h2 id="{{ $lang }}-shortcuts-copy-name">{{ shortcuts-copy.name }}</h2>
+<p>{{ shortcuts-copy.what }}</p>
+</div>
+<div class="steps">
+<div class="part tall">
+<figure class="shot">
+{{ @shot shortcuts-copy-key shortcuts-copy.key }}
+<b class="spot" data-put="key" data-step="2" data-at="{{ @mark shortcuts-copy-key copy }}"></b>
+<b class="spot" data-put="key" data-step="4" data-at="{{ @mark shortcuts-copy-key paste }}"></b>
+</figure>
+<ol>
+<li data-told="words">{{ shortcuts-copy.one }}</li>
+<li>{{ shortcuts-copy.two }}</li>
+<li data-told="words">{{ shortcuts-copy.three }}</li>
+<li>{{ shortcuts-copy.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-mark="#{{ $lang }}-mouse-text"><b>{{ shortcuts-copy.mark-name }}</b> {{ shortcuts-copy.mark }}</p>
+<p><b>{{ shortcuts-copy.undo-name }}</b> {{ shortcuts-copy.undo }}</p>
+<p><b>{{ shortcuts-copy.all-name }}</b> {{ shortcuts-copy.all }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="shortcuts-switch" id="{{ $lang }}-shortcuts-switch" aria-labelledby="{{ $lang }}-shortcuts-switch-name">
+<div class="what">
+<h2 id="{{ $lang }}-shortcuts-switch-name">{{ shortcuts-switch.name }}</h2>
+<p>{{ shortcuts-switch.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot shortcuts-next shortcuts-switch.next }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark shortcuts-next next }}"></b>
+</figure>
+<ol>
+<li>{{ shortcuts-switch.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot shortcuts-switch-key shortcuts-switch.key }}
+<b class="spot" data-put="key" data-step="2" data-at="{{ @mark shortcuts-switch-key switch-app }}"></b>
+</figure>
+<ol start="2">
+<li>{{ shortcuts-switch.two }}</li>
+<li data-told="words">{{ shortcuts-switch.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ shortcuts-switch.desk-name }}</b> {{ shortcuts-switch.desk }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="shortcuts-power" id="{{ $lang }}-shortcuts-power" aria-labelledby="{{ $lang }}-shortcuts-power-name">
+<div class="what">
+<h2 id="{{ $lang }}-shortcuts-power-name">{{ shortcuts-power.name }}</h2>
+<p>{{ shortcuts-power.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot shortcuts-power-key shortcuts-power.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark shortcuts-power-key power }}"></b>
+</figure>
+<ol>
+<li>{{ shortcuts-power.one }}</li>
+</ol>
+</div>
+<ol start="2">
+<li data-told="words">{{ shortcuts-power.two }}</li>
+<li data-told="words">{{ shortcuts-power.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ shortcuts-power.careful }}</p>
+<p link-off="#{{ $lang }}-mouse-off"><b>{{ shortcuts-power.off-name }}</b> {{ shortcuts-power.off }}</p>
+</div>
+</section>

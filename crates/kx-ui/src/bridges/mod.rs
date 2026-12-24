@@ -22,6 +22,7 @@ mod settings;
 pub mod shadows;
 mod snip;
 pub mod snips;
+pub mod still;
 pub mod tint;
 mod ui;
 mod voice;

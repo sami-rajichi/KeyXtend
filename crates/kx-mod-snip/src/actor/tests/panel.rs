@@ -207,8 +207,8 @@ fn a_hidden_run_has_no_folder_to_show_or_change() {
     rig.act(SnipClick::Open);
     rig.act(SnipClick::Folder(FolderKey::Open));
     rig.act(SnipClick::Folder(FolderKey::Change));
-    assert!(rig.fake.reveal.shown().is_empty());
-    assert!(rig.fake.dialogs.folders().is_empty());
+    assert_eq!(rig.fake.reveal.shown(), []);
+    assert_eq!(rig.fake.dialogs.folders(), []);
     let Some(SnipSheet::Capture(capture)) = rig.page().panel else {
         panic!("the Capture page shows");
     };

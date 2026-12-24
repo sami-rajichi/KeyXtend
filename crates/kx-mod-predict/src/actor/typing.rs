@@ -17,6 +17,7 @@ impl Actor {
         if !self.line.is_app() {
             return false;
         }
+        self.nudge();
         self.menu.key();
         self.hold = false;
         let (landed, saved) = (self.landed(piece), self.echoed(piece));
@@ -49,26 +50,28 @@ impl Actor {
 
     /// Focus moved: leaving the box learns its open email, unless the watch already sees another kind of box, which
     /// drops the token. A new box, or the same one turned into another kind, clears the blind mark, resets the tracker and is
-    /// read when it is a text box.
+    /// read when it is a text box; the same box told again as it was changes nothing.
     pub(super) fn focus(&mut self, seed: Option<&Pack<'_>>, change: FieldChange) -> bool {
         if !self.line.is_app() {
             self.note_box(change);
             return false;
         }
-        let turned = change.kind != self.kind && !self.tracker.leaves(change);
-        if turned || self.tracker.leaves(change) {
-            self.keep_email();
-            self.blind = false;
-            self.caret.lost();
+        let left = self.tracker.leaves(change);
+        if !left && change.kind == self.kind {
+            return false;
         }
+        self.stats.boxes += 1;
+        self.keep_email();
+        self.blind = false;
+        self.caret.lost();
         self.kind = change.kind;
         self.menu.key();
         self.hold = false;
         self.domain = None;
-        let told = if turned {
-            self.tracker.reset()
-        } else {
+        let told = if left {
             self.tracker.focus(change)
+        } else {
+            self.tracker.reset()
         };
         if self.following() {
             self.act(seed, told);
@@ -81,10 +84,21 @@ impl Actor {
     /// A press outside our windows, or a caret that moved without our keys, learns the open email, then ends the word and
     /// reads the box again.
     pub(super) fn clicked(&mut self, seed: Option<&Pack<'_>>) -> bool {
+        self.stats.clicks += 1;
+        self.nudge();
         self.menu.key();
         self.keep_email();
         self.end_word(seed);
         true
+    }
+
+    /// The user acted, so the watch looks once more at a box the system did not name; never with prediction off.
+    fn nudge(&mut self) {
+        if self.settings.on
+            && let Some(run) = self.ports.field.as_mut()
+        {
+            run.nudge();
+        }
     }
 
     /// Learns the open token's email, told once, when learning: the user left it, or a domain chip completed it. A box

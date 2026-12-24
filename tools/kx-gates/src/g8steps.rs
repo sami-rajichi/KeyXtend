@@ -91,8 +91,7 @@ pub fn growth(
         .collect();
     let order: Vec<Step> = changes
         .first()
-        .map(|r| r.iter().map(|&(s, _)| s).collect())
-        .unwrap_or_default();
+        .map_or_default(|r| r.iter().map(|&(s, _)| s).collect());
     let of = |step| -> Vec<Memory> {
         let made = |r: &Vec<(Step, Memory)>| r.iter().find(|(s, _)| *s == step).map(|&(_, m)| m);
         changes.iter().filter_map(made).collect()

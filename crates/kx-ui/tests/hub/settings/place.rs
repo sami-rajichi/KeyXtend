@@ -82,6 +82,17 @@ fn with_no_saved_place_it_opens_in_the_middle_of_the_keyboards_work_area() {
 }
 
 #[test]
+fn given_a_width_it_opens_so_wide_but_never_under_its_least_and_at_its_usual_height() {
+    let rig = Rig::new();
+    rig.screens.set_areas(vec![main_screen()]);
+    for (asked, opens) in [(700.0, 700.0), (640.0, 640.0), (100.0, 640.0)] {
+        rig.hub.settings_width(asked);
+        let f = frame(&rig, None).expect("a screen");
+        assert_eq!((f.w, f.h), (opens, SIZE.1), "asked for {asked}");
+    }
+}
+
+#[test]
 fn a_saved_place_holds_when_the_whole_window_fits_there() {
     let (rig, _face, _host) = Rig::with_face();
     rig.screens.set_areas(vec![main_screen()]);

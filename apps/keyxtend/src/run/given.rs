@@ -3,11 +3,12 @@
 
 use super::{ExitCode, fail};
 use crate::qt::Prepared;
-use keyxtend::UI_ACCESS;
+use keyxtend::PINNED;
 use keyxtend::args::Flags;
 use keyxtend::copy::{self, Reach, Start};
 use keyxtend::hidden::Probed;
 use keyxtend::os::{Os, OsPlatform};
+use keyxtend::signin;
 use kx_module_api::SettingsError;
 use kx_platform::Platform;
 use kx_platform::ui::{Claim, Command};
@@ -16,12 +17,29 @@ use kx_ui::UiSettings;
 use std::path::Path;
 use std::thread;
 
-/// The `[ui]` settings the `probed` run peeks in `files`, as the store will load them, for the single-copy reach and
-/// Qt's start; the defaults when hidden.
+/// Qt's own scale factor over the screen's scale, which the harden clears and only the gate build sets again.
+#[cfg(feature = "gate-input")]
+const SCALE_VAR: &str = "QT_SCALE_FACTOR";
+
+/// The `[ui]` settings the `probed` run peeks in `files`, for the single-copy reach and Qt's start, unless this copy
+/// ends here: the system's sign-in entry started it, as `flags` say, and the person turned that off (ADR-0110).
 ///
 /// # Errors
-/// When the compiled-in `[ui]` defaults do not read.
-pub(super) fn peek_ui(probed: &Probed, files: &Files) -> Result<UiSettings, SettingsError> {
+/// The code the app ends with: success when the person turned the start off, else a broken compiled-in default's.
+pub(super) fn peeked(
+    probed: &Probed,
+    files: &Files,
+    flags: &Flags,
+) -> Result<UiSettings, ExitCode> {
+    match signin::leaves(flags.sign_in, &probed.run, files) {
+        Ok(false) => peek_ui(probed, files).map_err(|e| fail(&e)),
+        Ok(true) => Err(ExitCode::SUCCESS),
+        Err(e) => Err(fail(&e)),
+    }
+}
+
+/// The `[ui]` settings the `probed` run peeks in `files`, as the store will load them; the defaults when hidden.
+fn peek_ui(probed: &Probed, files: &Files) -> Result<UiSettings, SettingsError> {
     let peeked = probed.run.peek(files);
     peek_section::<UiSettings>(peeked.as_ref(), kx_ui::ID, &kx_ui::SPEC)
 }
@@ -46,8 +64,8 @@ pub(super) fn claimed(
     }
 }
 
-/// What this copy runs with: the command line's flags, the data folder's probe, the folder Qt loads from in the
-/// uiAccess build, and Qt's prepared environment.
+/// What this copy runs with: the command line's flags, the data folder's probe, the folder Qt loads from in a
+/// pinned build, and Qt's prepared environment.
 pub(super) struct Given<'a> {
     pub flags: &'a Flags,
     pub probed: &'a Probed,
@@ -64,13 +82,25 @@ impl<'a> Given<'a> {
         platform: &'a OsPlatform,
         ui: UiSettings,
     ) -> Self {
-        let pinned = UI_ACCESS.then(|| platform.dirs().exe_dir.as_path());
+        let pinned = PINNED.then(|| platform.dirs().exe_dir.as_path());
         let qt = crate::qt::prepare(pinned, OsPlatform::gpu, ui);
+        #[cfg(feature = "gate-input")]
+        enlarge(flags.filmed.as_ref().map(|f| f.percent));
         Self {
             flags,
             probed,
             pinned,
             qt,
         }
+    }
+}
+
+/// Has Qt draw everything at `percent` of its usual size, when given, for the book's pictures. The tool that takes them
+/// measures the keys, so a factor that did not take is told there.
+#[cfg(feature = "gate-input")]
+fn enlarge(percent: Option<u32>) {
+    if let Some(percent) = percent {
+        let factor = f64::from(percent) / 100.0;
+        let _ = kx_ui::pin_vars(&[(SCALE_VAR, factor.to_string())]);
     }
 }

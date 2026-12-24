@@ -69,6 +69,7 @@ function resOf(lk, ui) {
         fam: { latin: latin, arabic: arabic, mark: pick(lk.look.mark_fonts), ui: ui.lang.rtl ? arabic : latin },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
+        art: Assets.assets.art,
         tr: k => ui.texts[k] !== undefined ? ui.texts[k] : k,
         pageOf: pageOf(ui.texts),
         bar: id => id,

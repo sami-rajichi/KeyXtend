@@ -188,9 +188,7 @@ fn accepted(table: &Table, key: &str, value: Value) -> Option<Value> {
 
 /// The defaults as a table of values.
 fn defaults() -> Table {
-    VoiceSettings::from_defaults()
-        .map(|s| values(&s))
-        .unwrap_or_default()
+    VoiceSettings::from_defaults().map_or_default(|s| values(&s))
 }
 
 /// A switch's state: a flag, or a text that is not empty, as `type_suffix`.

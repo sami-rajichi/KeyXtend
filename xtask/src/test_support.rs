@@ -73,6 +73,14 @@ fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(ToString::to_string).collect()
 }
 
+/// The one system name that a user text may not say under a plain key.
+fn windows_word() -> HostWord {
+    HostWord {
+        word: "Windows".to_string(),
+        suffix: "-windows".to_string(),
+    }
+}
+
 /// A trimmed copy of the project's tidy config: the same limits, prefixes and app, but shorter lists.
 pub(crate) fn tidy_config() -> TidyConfig {
     TidyConfig {
@@ -108,10 +116,10 @@ pub(crate) fn tidy_config() -> TidyConfig {
         apart: Vec::new(),
         text_dir: "i18n".to_string(),
         text_ext: "ftl".to_string(),
-        host_words: vec![HostWord {
-            word: "Windows".to_string(),
-            suffix: "-windows".to_string(),
-        }],
+        host_words: vec![windows_word()],
+        qml_dirs: strings(&["crates/kx-ui/qml"]),
+        qml_extensions: strings(&["qml", "js"]),
+        name_walks: strings(&["Object.values", "Object.keys", "Object.entries"]),
     }
 }
 
@@ -127,6 +135,7 @@ pub(crate) fn devtools_json() -> serde_json::Value {
         "trust_launcher": "trust-dev-cert.cmd",
         "untrust_launcher": "untrust-dev-cert.cmd",
         "manifest_file": "manifest.xml",
+        "signed_dir": "signed",
         "admin_error_file": "admin-error.txt",
         "scripts_dir": "xtask/scripts",
         "cert_script": "dev-cert.ps1",
@@ -141,9 +150,6 @@ pub(crate) fn devtools_json() -> serde_json::Value {
         "signtool": "signtool.exe",
         "mt": "mt.exe",
         "digest": "SHA256",
-        "ui_access_tag": "requestedExecutionLevel",
-        "ui_access_attr": "uiAccess",
-        "ui_access_on": "true",
         "cancel_code": 1223,
         "fail_code": 1,
         "start_menu_env": "APPDATA",
@@ -170,11 +176,28 @@ pub(crate) fn stage_json() -> serde_json::Value {
         "qt_version": "6.11.2",
         "qml_dir": "qml",
         "banned": ["tls", "networkinformation", "qmltooling"],
+        "banned_ext": ["qml", "js", "mjs"],
         "gate_flag": "--sim-input",
         "worker_gate": { "feature": "gate" },
         "voice": { "from": "assets/voice", "notices": ["LICENSE"] },
+        "private": private_json(),
         "windows": windows_json(),
         "linux": linux_json()
+    })
+}
+
+/// The test names of the building PC's folders, with a C++ flag for every system this runs on.
+fn private_json() -> serde_json::Value {
+    let vars = ["CFLAGS", "CXXFLAGS"];
+    let flag = serde_json::json!({ "flag": "-map={from}={to}", "first": false, "vars": vars, "spaces": false });
+    serde_json::json!({
+        "build_dir": "ship",
+        "home": ["USERPROFILE", "HOME"],
+        "user": ["USERNAME", "USER"],
+        "pc": ["COMPUTERNAME", "HOSTNAME"],
+        "tools": { "cargo": "CARGO_HOME", "rustup": "RUSTUP_HOME" },
+        "words": { "home": "home", "qt": "qt", "root": "keyxtend", "target": "target", "user": "user", "pc": "pc" },
+        "cpp": { "windows": flag, "linux": flag, "macos": flag }
     })
 }
 
@@ -190,6 +213,17 @@ fn windows_json() -> serde_json::Value {
         "network": { "lib": "Qt6Network.dll", "by": ["Qt6Qml.dll", "Qt6Quick.dll"] },
         "api_sets": ["api-ms-", "ext-ms-"],
         "system_dir": "System32",
+        "runtime": {
+            "libs": ["msvcp140.dll", "vcruntime140.dll"],
+            "family": ["msvcp140", "vcruntime140"],
+            "finder_env": "ProgramFiles(x86)",
+            "finder": "Installer/vswhere.exe",
+            "ask": ["-latest", "-property", "installationPath"],
+            "version": "Build/version.txt",
+            "folder": "Redist",
+            "arch": "x64",
+            "set": ["Microsoft.VC", ".CRT"]
+        },
         "worker": "engine",
         "engine": {
             "features": ["card"],
@@ -198,7 +232,8 @@ fn windows_json() -> serde_json::Value {
             "floor": "ggml-cpu-x64.dll",
             "driver": { "lib": "vulkan-1.dll", "by": ["ggml-vulkan.dll"] }
         },
-        "words": true
+        "words": true,
+        "setup": { "package": "keyxtend-setup", "known": ["kernel32.dll", "ntdll.dll"], "delayed": ["crypt32.dll"] }
     })
 }
 
@@ -213,7 +248,9 @@ fn linux_json() -> serde_json::Value {
         "plugins": ["platforms/libqxcb.so"],
         "qml": ["QtQuick/qmldir", "QtQuick/libqtquick2plugin.so"],
         "network": { "lib": "libQt6Network.so.6", "by": ["libQt6Qml.so.6", "libqtquick2plugin.so"] },
-        "system": ["libc.so.6", "libstdc++.so.6"],
+        "system": { "libc.so.6": ["libc6"], "libstdc++.so.6": ["libstdc++6"] },
+        "base": { "name": "Old Linux", "newest": { "GLIBC": "2.35", "GLIBCXX": "3.4.30" },
+            "named": ["GLIBCXX_TUNE_1"] },
         "worker": "none",
         "engine": {
             "linked": ["libtranscribe.so.0.6", "libggml.so.1"],

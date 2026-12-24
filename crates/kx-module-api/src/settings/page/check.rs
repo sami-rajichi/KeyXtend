@@ -106,6 +106,7 @@ impl Row {
         let fits = match &self.control {
             // Keyboard parts flips its key as a switch.
             Control::Switch | Control::Opens(SubPage::Parts) => own()?.is_bool(),
+            Control::Worded { off, on } => own()?.is_str() && off != on,
             Control::Number { walk, .. } => return self.check_walk(walk, own()?, defaults),
             Control::Choice(Choices::Listed(_)) | Control::Chips { .. } => {
                 if self.is_custom(own()?) {
@@ -116,7 +117,7 @@ impl Row {
             Control::Choice(Choices::From(_)) => own().map(|_| true)?,
             Control::Toggles(keys) => return check_flags(&self.key, keys, defaults),
             Control::List(sub) | Control::Opens(sub) if sub.edits_key() => own().map(|_| true)?,
-            Control::List(_) | Control::Opens(_) | Control::Button(_) => true,
+            Control::List(_) | Control::Opens(_) | Control::Button(_) | Control::Text => true,
         };
         if fits {
             Ok(())

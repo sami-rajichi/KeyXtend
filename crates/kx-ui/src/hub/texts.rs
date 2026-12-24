@@ -110,6 +110,23 @@ impl Hub {
         Arc::clone(&self.lock().texts.tray)
     }
 
+    /// Reads the system's display language again, which the tray icon's menu speaks from then on: no system changes it
+    /// while the app runs, but the gate build that is filmed for the book does.
+    pub fn follow_system(&self) {
+        let lang = os_lang(&self.ports.look.ui_language());
+        let new = {
+            let texts = &mut self.lock().texts;
+            let new = lang.tag != texts.tray.lang().tag;
+            if new {
+                texts.tray = Arc::new(I18n::new(lang, texts.tray.host()));
+            }
+            new
+        };
+        if new {
+            self.wake(Wake::Texts);
+        }
+    }
+
     /// The keyboard's language, its size buttons' letters and names, and the tray's language, as JSON for QML.
     #[must_use]
     pub fn lang_json(&self) -> String {
@@ -157,9 +174,17 @@ impl Hub {
         notices.take(texts.keyboard(), &picks)
     }
 
-    /// OK on shown notice `id`: it closes, and one that asks answers No.
+    /// Closes shown notice `id` by no button of its own, as OK and Esc do: one that asks answers No, unless it may be
+    /// skipped, which answers nothing.
     pub fn dismiss(&self, id: u64) {
-        let _ = self.answer(id, false);
+        let mut live = self.lock();
+        let asked = live
+            .notices
+            .close(id)
+            .filter(|n| n.ask.is_some_and(|a| !a.skip));
+        if let Some(notice) = asked {
+            self.answered(live, notice, false, None);
+        }
     }
 
     /// The notices the banner shows, told again in the keyboard's language now, each with the picks it showed.

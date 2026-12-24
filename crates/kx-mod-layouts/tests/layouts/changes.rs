@@ -60,7 +60,7 @@ fn with_nothing_installed_the_table_is_empty_and_requests_fail() {
         fake.remove(id);
     }
     assert!(layouts.refresh());
-    assert!(layouts.list().is_empty());
+    assert_eq!(layouts.list(), []);
     assert_eq!(*layouts.current(), LayoutTable::default());
     assert_eq!(layouts.step(1), Err(SwitchError::NotInstalled));
     fake.add(file(GOLDEN[1]));

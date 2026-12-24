@@ -63,24 +63,16 @@ Item {
                 border.color: fs.p.pop_line
                 Accessible.role: Accessible.Grouping
                 Accessible.name: f.name
+                Accessible.id: fs.res.uid(fs.res.uid(fs.names.ids.row, fs.names.subs.features), f.id)
                 Accessible.description: f.note || f.hint || ""
 
-                Rectangle {
+                SetTile {
                     id: tile
                     x: fs.pg.row_px[0]
                     anchors.verticalCenter: parent.verticalCenter
-                    width: fs.l.tile_px[0]
-                    height: fs.l.tile_px[1]
-                    radius: fs.l.tile_px[2]
-                    color: fs.p.pop_hover
-                    Icon {
-                        anchors.centerIn: parent
-                        icon: card.f.icon
-                        base: fs.res.icons
-                        ext: fs.res.ext
-                        px: fs.l.tile_px[3]
-                        tint: fs.lk.sel_ink
-                    }
+                    lk: fs.lk
+                    res: fs.res
+                    icon: card.f.icon
                 }
                 Column {
                     id: words

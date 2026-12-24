@@ -23,6 +23,8 @@ pub(super) enum Call {
     Start,
     Stop,
     Play(u32, f32),
+    /// A source voice was asked for and not made.
+    NoVoice,
     Warn(Warn, Option<i32>),
 }
 
@@ -36,6 +38,10 @@ pub(super) struct State {
     pub starts: VecDeque<Fault>,
     /// Faults the next mastering voices give; empty means they are made.
     pub masters: VecDeque<Fault>,
+    /// What the next source voices give: made, or a fault; empty means they are made.
+    pub voices: VecDeque<Option<Fault>>,
+    /// The device went, so every call on the engine fails with this fault until another engine is made.
+    pub dead: Option<Fault>,
     /// Faults the next plays give; empty means they play.
     pub plays: VecDeque<Fault>,
     /// Voices still playing.
@@ -100,6 +106,7 @@ impl Os for World {
             let _ = entered.send(());
             let _ = open.recv();
         }
+        self.state().dead = None;
         Ok(self.make(Part::Engine))
     }
 
@@ -111,15 +118,20 @@ impl Os for World {
     fn voice(&self, _: &Handle, _: u32) -> Result<Handle, Fault> {
         let made = {
             let mut state = self.state();
-            state.made += 1;
-            state.made
+            let fault = state.dead.or_else(|| state.voices.pop_front().flatten());
+            state.made += u32::from(fault.is_none());
+            fault.map_or(Ok(state.made), Err)
         };
-        Ok(self.make(Part::Voice(made)))
+        if made.is_err() {
+            self.note(Call::NoVoice);
+        }
+        Ok(self.make(Part::Voice(made?)))
     }
 
     fn start(&self, _: &Handle) -> Result<(), Fault> {
         self.note(Call::Start);
-        let fault = self.state().starts.pop_front();
+        let mut state = self.state();
+        let fault = state.dead.or_else(|| state.starts.pop_front());
         fault.map_or(Ok(()), Err)
     }
 
@@ -134,7 +146,7 @@ impl Os for World {
             let _ = heard.send(());
         }
         let mut state = self.state();
-        if let Some(fault) = state.plays.pop_front() {
+        if let Some(fault) = state.dead.or_else(|| state.plays.pop_front()) {
             return Err(fault);
         }
         state.busy.insert(voice.voice());

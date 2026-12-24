@@ -134,7 +134,7 @@ impl Feed {
         let take = |room: u64| (room > 0).then(|| room.saturating_sub(n));
         if self
             .room
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, take)
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, take)
             .is_ok()
         {
             let epoch = self.epoch;

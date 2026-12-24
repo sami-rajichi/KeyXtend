@@ -1,6 +1,6 @@
 [workspace]
 # New crates are listed here by name when created (see kx-new-module).
-members = ["apps/keyxtend", "apps/keyxtend-worker", "crates/kx-crypto", "crates/kx-ipc", "crates/kx-kernel", "crates/kx-mod-clipboard", "crates/kx-mod-keyboard", "crates/kx-mod-layouts", "crates/kx-mod-mouse", "crates/kx-mod-power", "crates/kx-mod-predict", "crates/kx-mod-scroll", "crates/kx-mod-selection", "crates/kx-mod-snip", "crates/kx-mod-vault", "crates/kx-mod-voice", "crates/kx-module-api", "crates/kx-platform", "crates/kx-platform-fake", "crates/kx-platform-linux", "crates/kx-platform-macos", "crates/kx-platform-net", "crates/kx-platform-record", "crates/kx-platform-unix", "crates/kx-platform-windows", "crates/kx-settings", "crates/kx-test-support", "crates/kx-theme", "crates/kx-ui", "tools/kx-gates", "tools/kx-target-window", "tools/kx-test-icons", "xtask"]
+members = ["apps/keyxtend", "apps/keyxtend-setup", "apps/keyxtend-worker", "crates/kx-crypto", "crates/kx-ipc", "crates/kx-kernel", "crates/kx-mod-clipboard", "crates/kx-mod-keyboard", "crates/kx-mod-layouts", "crates/kx-mod-mouse", "crates/kx-mod-news", "crates/kx-mod-power", "crates/kx-mod-predict", "crates/kx-mod-scroll", "crates/kx-mod-selection", "crates/kx-mod-snip", "crates/kx-mod-vault", "crates/kx-mod-voice", "crates/kx-module-api", "crates/kx-platform", "crates/kx-platform-fake", "crates/kx-platform-linux", "crates/kx-platform-macos", "crates/kx-platform-net", "crates/kx-platform-record", "crates/kx-platform-unix", "crates/kx-platform-windows", "crates/kx-settings", "crates/kx-test-support", "crates/kx-theme", "crates/kx-ui", "tools/kx-gates", "tools/kx-target-window", "tools/kx-test-icons", "xtask"]
 # The spike has its own workspace; excluding it keeps Cargo from taking this file as the root of a spike crate.
 exclude = ["spike"]
 resolver = "3"
@@ -8,7 +8,7 @@ resolver = "3"
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100"
 license-file = "LICENSE"
 publish = false
 repository = "https://github.com/sami-rajichi/KeyXtend"
@@ -34,11 +34,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 proptest = "1"
 thiserror = "2.0.21"
-# The media worker's PNG decoder (ADR-0034 decision 5); tidy bans it from the uiAccess app.
+# The media worker's PNG decoder (ADR-0034 decision 5), which tidy bans from the uiAccess app, and the icon tool's PNGs.
 png = "0.18.1"
+# The icon tool's SVG renderer (P14, `cargo xtask icons`), in xtask alone: no text, system fonts or embedded pictures.
+resvg = { version = "0.51.0", default-features = false }
 # The vault worker's backup box (ADR-0038 decision 6): `age` seals and opens it, and `keepass` reads KeePass files.
-# age's 0.11 line keeps the same file format without 0.12's P-256 parts, whose crypto-bigint has RUSTSEC-2026-0387.
-age = { version = "0.11.5", default-features = false }
+# age's `legacy` is its X25519 keys, which every box holds, so old boxes still open.
+age = { version = "0.13.0", default-features = false, features = ["legacy"] }
 # keepass is pinned: the worker's KDF check walks its exact header reads, so a new version needs that walk rechecked.
 keepass = { version = "=0.17.0", default-features = false }
 # The voice worker's microphone (ADR-0042): WASAPI on Windows; only the `voice` job opens it.
@@ -53,6 +55,8 @@ windows = "0.62.2"
 windows-core = "0.62.2"
 embed-manifest = "1.5.1"
 fluent-bundle = "0.16.0"
+# The parser inside fluent-bundle, for the website's builder in xtask: raise both together, so both read one way.
+fluent-syntax = "0.12.0"
 fluent-langneg = "0.13.1"
 unic-langid = "0.9.6"
 # Sealed files (ADR-0010): RustCrypto's AEAD, OS randomness and wiping secrets from memory.
@@ -61,7 +65,8 @@ getrandom = "0.4.3"
 zeroize = "1.9.1"
 # A panel line's caret steps over whole graphemes, so a base letter and its harakat move as one.
 unicode-segmentation = "1.13.3"
-# Qt through cxx-qt, pinned: every upgrade is reviewed (ADR-0013).
+# Qt through cxx-qt, pinned: every upgrade is reviewed (ADR-0013). Update cxx and cxx-gen (in Cargo.lock) together:
+# their patch numbers must match, or nothing links.
 cxx = "1.0.202"
 cxx-qt = "=0.10.0"
 cxx-qt-lib = { version = "=0.10.0", features = ["qt_gui", "qt_qml"] }
@@ -182,23 +187,30 @@ build_scripts = ["build.rs", "qtbuild.rs"]
 # Product files, from the workspace root, that may each start one system program, for the reason given: the Linux
 # mouse hook's one-time setup runs the system's own password window, which the worker's spawner forbids (ADR-0100).
 spawn_allowed = ["crates/kx-platform-linux/src/pointer/rule.rs"]
-# The worker's jobs kept apart (ADR-0042 decision 3, ADR-0047 decision 1, ADR-0056, tidy F5): no file of a module, its
-# `.rs` file or its folder, names these crates, so the `voice`, `record` and `pick` jobs never reach the network, the
-# `voice` job never records the screen, the `record` job never runs the engine, the `pick` job never hears the
-# microphone or runs the engine, and the `fetch` and `speech-net` jobs never hear the microphone, run the engine or
-# record the screen. F5 reads names only; the worker's `tests/root.rs` keeps each crate unrenamed in its manifest.
+# The worker's jobs kept apart (ADR-0042 decision 3, ADR-0047 decision 1, ADR-0056, ADR-0111, tidy F5): no file of a
+# module, its `.rs` file or its folder, names these crates, so the `voice`, `record` and `pick` jobs never reach the
+# network, the `voice` job never records the screen, the `record` job never runs the engine, the `pick` job never hears
+# the microphone or runs the engine, and the `fetch`, `speech-net` and `news` jobs never hear the microphone, run the
+# engine or record the screen. F5 reads names only; the worker's `tests/root.rs` keeps each crate unrenamed in its
+# manifest.
 apart = [
     { package = "keyxtend-worker", module = "src/voice", banned = ["kx-platform-net", "kx-platform-record"] },
     { package = "keyxtend-worker", module = "src/fetch", banned = ["cpal", "transcribe-cpp", "kx-platform-record"] },
     { package = "keyxtend-worker", module = "src/net", banned = ["cpal", "transcribe-cpp", "kx-platform-record"] },
     { package = "keyxtend-worker", module = "src/record", banned = ["kx-platform-net", "transcribe-cpp"] },
     { package = "keyxtend-worker", module = "src/pick", banned = ["kx-platform-net", "cpal", "transcribe-cpp"] },
+    { package = "keyxtend-worker", module = "src/news", banned = ["cpal", "transcribe-cpp", "kx-platform-record"] },
 ]
 # User texts (tidy F6, ADR-0065): every `.ftl` file under a folder named `i18n`. No message, term or attribute text names
 # a system below unless its key ends in that system's suffix, as a per-host text does; comments are not user texts.
 text_dir = "i18n"
 text_ext = "ftl"
 host_words = [{ word = "Windows", suffix = "-windows" }]
+# The app's QML (tidy F7): no file there makes a list out of an object's names, by a call below or a for-in loop, as the
+# compiled QML sorts them by name and the uncompiled Quick tests do not.
+qml_dirs = ["crates/kx-ui/qml"]
+qml_extensions = ["qml", "js"]
+name_walks = ["Object.values", "Object.keys", "Object.entries"]
 
 [workspace.metadata.dco]
 # Commit trailer that counts as a sign-off.
@@ -225,6 +237,8 @@ trust_launcher = "trust-dev-cert.cmd"
 untrust_launcher = "untrust-dev-cert.cmd"
 # Manifest file extracted by `check-uiaccess`.
 manifest_file = "manifest.xml"
+# Folder, under that one, for the copy of a build folder that `dev-install` signs and installs, then deletes.
+signed_dir = "signed"
 # File where the admin window leaves its error message for the terminal.
 admin_error_file = "admin-error.txt"
 # Folder, under the workspace root, holding the PowerShell scripts.
@@ -253,12 +267,6 @@ signtool = "signtool.exe"
 mt = "mt.exe"
 # Signature digest algorithm.
 digest = "SHA256"
-# Manifest element that holds the uiAccess attribute.
-ui_access_tag = "requestedExecutionLevel"
-# Manifest attribute that grants uiAccess.
-ui_access_attr = "uiAccess"
-# Attribute value that turns uiAccess on.
-ui_access_on = "true"
 # Exit code the admin script returns when the owner cancels the Windows prompt.
 cancel_code = 1223
 # Exit code the admin script returns for any other failure.
@@ -274,6 +282,66 @@ shortcut_script = "dev-shortcut.ps1"
 # Env var naming the user's profile folder; the shortcut must land inside it.
 profile_env = "USERPROFILE"
 
+[workspace.metadata.icons]
+# The assets folder, under the workspace root, whose icon folders hold the drawings (kx-theme's `ICON_DIRS`).
+assets = "assets"
+# The most a colour value (0 to 255) of a made file may differ from a fresh render, as processors may round a blend
+# apart.
+tolerance = 2
+# Each icon `cargo xtask icons` makes: its files' name, and its drawing and small drawing as `icons.toml` names them,
+# which also says below how many pixels the small one serves (`[app] small_below`); `macos` makes the Mac's file too.
+made = [
+    { name = "keyxtend", full = "app.full", small = "app.small", macos = true },
+    { name = "keyxtend-settings", full = "app.gear", small = "app.gear_small" },
+]
+
+[workspace.metadata.icons.windows]
+# Folder, under the workspace root, for each icon's `.ico`.
+out = "packaging/windows"
+# The pixels of each picture inside: the tray's and the taskbar's at 100 to 400 % display scale, then Explorer's; for any
+# other size Windows shrinks the next larger one.
+sizes = [16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 96, 128, 256]
+# Pictures from this size up are PNG inside; smaller ones stay bitmaps, which every Windows program reads.
+png_from = 256
+
+[workspace.metadata.icons.macos]
+# Folder, under the workspace root, for each Mac icon's `.icns`.
+out = "packaging/macos"
+# The sizes of Apple's iconset, in points, each made for a plain and a Retina screen.
+points = [16, 32, 128, 256, 512]
+
+[workspace.metadata.icons.linux]
+# Folder, under the workspace root, laid out as the `hicolor` icon theme: `<n>x<n>/apps/<name>.png` and
+# `scalable/apps/<name>.svg`. The check names every other file in it.
+out = "packaging/linux/icons/hicolor"
+# The pixels of each PNG.
+sizes = [16, 22, 24, 32, 48, 64, 128, 256, 512]
+
+[workspace.metadata.programs]
+# What Windows says of each program, in Explorer's Details and in Task Manager, which each build script links in; the
+# copyright line is LICENSE's and the version the workspace's.
+product = "KeyXtend"
+maker = "Sami Rajichi"
+# The part of the project's page for problems, which the About page and Linux's software centres name.
+problems = "issues"
+# The word LICENSE's copyright line starts with; each program's facts and winget's listing take that line.
+copyright = "Copyright"
+
+[workspace.metadata.programs.keyxtend]
+# The name Task Manager lists it by.
+about = "KeyXtend"
+# The icons it holds, as `[workspace.metadata.icons] made` names them: the program's own, then Settings', which a pin of
+# its taskbar button shows (kx-platform-windows `SETTINGS_ICON`).
+icons = ["keyxtend", "keyxtend-settings"]
+
+[workspace.metadata.programs.keyxtend-worker]
+about = "KeyXtend helper for voice, pictures and files"
+icons = ["keyxtend"]
+
+[workspace.metadata.programs.keyxtend-setup]
+about = "KeyXtend setup helper"
+icons = ["keyxtend"]
+
 [workspace.metadata.stage]
 # The app package `cargo xtask stage` builds in release; its program has the same name.
 app = "keyxtend"
@@ -281,7 +349,8 @@ app = "keyxtend"
 # name, which kx-platform-windows starts (`WORKER_EXE`, the app's agree test), and the stage refuses its manifest if it
 # asks for uiAccess.
 worker = "keyxtend-worker"
-# Folder, under the workspace root, holding the stage; the app's own folder in it is emptied first.
+# Folder, under the workspace root, holding the stage; the app's own folder in it is emptied first, if the list beside it
+# names every file in it.
 out_dir = "target/stage"
 # The download budget (ADR-0012), in MB of 10⁶ bytes: the staged files deflated at words.toml's `[packs] level`, a
 # conservative stand-in for the installer's LZMA2; the installed size answers to `install_max_mb`. Spec §10 sets it; an
@@ -296,6 +365,9 @@ qt_version = "6.11.2"
 qml_dir = "qml"
 # Folders the stage check refuses anywhere: TLS, network-information and QML debugging plugins (ADR-0004).
 banned = ["tls", "networkinformation", "qmltooling"]
+# Extensions the check refuses anywhere, listed or not: QML and script source, which Qt would compile and run, as all
+# of ours is compiled into the program (ADR-0108).
+banned_ext = ["qml", "js", "mjs"]
 # The flag only the app's gate-only build (`gate-input`) takes; the check refuses a program holding its text. The app's agree test pins it.
 gate_flag = "--sim-input"
 # The worker's gate-only feature. The flag only it and the app's `gate-voice` build take is kx-ipc's `SOUND_FLAG`
@@ -303,6 +375,33 @@ gate_flag = "--sim-input"
 worker_gate = { feature = "gate" }
 # The word packs (ADR-0032) need no key here: the index, each pack it lists and the credits go from the folder that
 # xtask/words.toml names (`[text] out`, `[credits]`) into kx-module-api's `PACK_DIR`, which the check refuses incomplete.
+
+[workspace.metadata.stage.private]
+# The programs that ship are built in this folder under cargo's target folder, with flags that write each folder of the
+# building PC as a word; a plain `cargo build` keeps its own folder and flags.
+build_dir = "ship"
+# The env vars that name the building person's home folder (one must be set), their user name and the PC; bash keeps
+# its `HOSTNAME` to itself, so on Linux the PC's name also comes from `pc_file`.
+home = ["USERPROFILE", "HOME"]
+user = ["USERNAME", "USER"]
+pc = ["COMPUTERNAME", "HOSTNAME"]
+pc_file = "/etc/hostname"
+# The env var that names each tool's folder, by the word shipped texts name it by; Qt's comes from `qmake_env`.
+tools = { cargo = "CARGO_HOME", rustup = "RUSTUP_HOME", temp = "TEMP", vulkan = "VULKAN_SDK" }
+# The words for the home, Qt, workspace and target folders, the user name and the PC's name.
+words = { home = "home", qt = "qt", root = "keyxtend", target = "target", user = "user", pc = "pc" }
+# The command that prints the short (8.3) name of the folder it runs in, by system: a home's short name counts as the
+# home. Only Windows keeps such names.
+short = { windows = ["cmd", "/d", "/c", "for", "%I", "in", "(.)", "do", "@echo", "%~sI"] }
+
+[workspace.metadata.stage.private.cpp]
+# The C++ compiler's flag that writes the folder {from} as {to}, or cuts it, by system, the env `vars` it goes in, and
+# `first`, true where the first matching flag counts (MSVC) and false where the last does (GCC, Clang). MSVC reads `CL`
+# itself, quotes included, so a folder with a space keeps its flag (`spaces`), though cargo rebuilds nothing when only
+# `CL` changes; `CFLAGS` split at spaces, so there such a folder gets none and the stage refuses. macOS's is untested.
+windows = { flag = '/d1trimfile:"{from}/"', first = true, vars = ["CL"], spaces = true }
+linux = { flag = "-ffile-prefix-map={from}={to}", first = false, vars = ["CFLAGS", "CXXFLAGS"], spaces = false }
+macos = { flag = "-ffile-prefix-map={from}={to}", first = false, vars = ["CFLAGS", "CXXFLAGS"], spaces = false }
 
 [workspace.metadata.stage.voice]
 # The voice files (ADR-0044): kx-platform's detector and check clips (`speech::{DETECTOR, CLIPS}`) go from this folder,
@@ -329,10 +428,27 @@ network = { lib = "Qt6Network.dll", by = ["Qt6Qml.dll", "Qt6Quick.dll"] }
 api_sets = ["api-ms-", "ext-ms-"]
 # Windows' system folder, under the folder `devtools.shell_root_env` names; an import found there resolves.
 system_dir = "System32"
+# Microsoft's Visual C++ runtime ships beside the program, as its terms allow (THIRD_PARTY.md), so no PC needs it
+# installed; the walk proves something needs each library. It comes from the newest Visual Studio 2022 with C++ tools,
+# whose terms THIRD_PARTY.md records, as Community, Professional or Enterprise (vswhere's own default), which vswhere
+# names from the place Microsoft keeps it at, in the version that Visual Studio itself picks. A library named like
+# `family` is the runtime's and never counts as Windows' own. Microsoft's own words:
+# https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
+runtime = { libs = ["msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll"], family = ["msvcp140", "vcruntime140", "concrt140", "vccorlib140", "vcomp140", "vcamp140"], finder_env = "ProgramFiles(x86)", finder = "Microsoft Visual Studio/Installer/vswhere.exe", ask = ["-latest", "-version", "[17.0,18.0)", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"], version = "VC/Auxiliary/Build/Microsoft.VCRedistVersion.default.txt", folder = "VC/Redist/MSVC", arch = "x64", set = ["Microsoft.VC", ".CRT"] }
 # The worker with its speech engine and voice files ("engine"), and the word packs, ship beside the app for the modules
 # here; the app's agree test holds both to kx-platform-windows' `ships.toml`.
 worker = "engine"
 words = true
+
+[workspace.metadata.stage.windows.setup]
+# The setup helper (ADR-0115), built in release and staged beside the app; the installer runs it as an administrator.
+# The check refuses it if its manifest asks for uiAccess or for no administrator, or if it imports at start a library
+# off `known`.
+package = "keyxtend-setup"
+# Libraries Windows takes from System32 alone, wherever the program sits: KnownDLLs, and ntdll, which every process has.
+known = ["kernel32.dll", "ntdll.dll", "advapi32.dll", "combase.dll", "oleaut32.dll", "shell32.dll"]
+# Libraries the helper loads only at a first call, after it limits the search to System32; its build delay-loads them.
+delayed = ["crypt32.dll", "ncrypt.dll", "wintrust.dll", "mssign32.dll"]
 
 [workspace.metadata.stage.windows.engine]
 # The worker's features beyond its defaults: the graphics-card part (ADR-0044), whose build needs the Vulkan SDK. Never
@@ -367,52 +483,72 @@ qml = ["QtQml/qmldir", "QtQuick/qmldir", "QtQuick/libqtquick2plugin.so", "QtQuic
 # Qt's Linux files name every library their link takes, so each Qt Quick library and QML plugin needs the network
 # library too; any other importer is refused (ADR-0004).
 network = { lib = "libQt6Network.so.6", by = ["libQt6Qml.so.6", "libQt6QmlMeta.so.6", "libQt6QmlModels.so.6", "libQt6QmlWorkerScript.so.6", "libQt6Quick.so.6", "libQt6QuickEffects.so.6", "libQt6QuickShapes.so.6", "libqtquick2plugin.so", "libeffectsplugin.so", "libqmlshapesplugin.so"] }
-# The system libraries the staged files need, each with the Ubuntu 24.04 package that brings it, which a .deb depends on.
-system = [
-    "ld-linux-x86-64.so.2", # libc6
-    "libc.so.6", # libc6
-    "libdl.so.2", # libc6
-    "libm.so.6", # libc6
-    "libpthread.so.0", # libc6
-    "libresolv.so.2", # libc6
-    "libgcc_s.so.1", # libgcc-s1
-    "libstdc++.so.6", # libstdc++6
-    "libglib-2.0.so.0", # libglib2.0-0t64
-    "libgthread-2.0.so.0", # libglib2.0-0t64
-    "libz.so.1", # zlib1g
-    "libzstd.so.1", # libzstd1
-    "libbrotlidec.so.1", # libbrotli1
-    "libgssapi_krb5.so.2", # libgssapi-krb5-2
-    "libdbus-1.so.3", # libdbus-1-3
-    "libfontconfig.so.1", # libfontconfig1
-    "libfreetype.so.6", # libfreetype6
-    "libEGL.so.1", # libegl1
-    "libGL.so.1", # libgl1
-    "libX11.so.6", # libx11-6
-    "libX11-xcb.so.1", # libx11-xcb1
-    "libxkbcommon.so.0", # libxkbcommon0
-    "libxkbcommon-x11.so.0", # libxkbcommon-x11-0
-    "libxcb.so.1", # libxcb1
-    "libxcb-cursor.so.0", # libxcb-cursor0
-    "libxcb-glx.so.0", # libxcb-glx0
-    "libxcb-icccm.so.4", # libxcb-icccm4
-    "libxcb-image.so.0", # libxcb-image0
-    "libxcb-keysyms.so.1", # libxcb-keysyms1
-    "libxcb-randr.so.0", # libxcb-randr0
-    "libxcb-render.so.0", # libxcb-render0
-    "libxcb-render-util.so.0", # libxcb-render-util0
-    "libxcb-shape.so.0", # libxcb-shape0
-    "libxcb-shm.so.0", # libxcb-shm0
-    "libxcb-sync.so.1", # libxcb-sync1
-    "libxcb-util.so.1", # libxcb-util1
-    "libxcb-xfixes.so.0", # libxcb-xfixes0
-    "libxcb-xkb.so.1", # libxcb-xkb1
-    "libasound.so.2", # libasound2t64
-]
+# The oldest Linux it starts on, which also builds it (ADR-0112): a build asks for the versions of the system it is made
+# on, so the check refuses a file that asks for a newer one than this system's C and C++ libraries have. `named`: the
+# versions those libraries offer programs under a word, all but the C library's own GLIBC_PRIVATE.
+base = { name = "Ubuntu 22.04", newest = { GLIBC = "2.35", GLIBCXX = "3.4.30", CXXABI = "1.3.13", GCC = "12.0.0" }, named = ["CXXABI_FLOAT128", "CXXABI_TM_1"] }
+# Where the made icons (`[workspace.metadata.icons.linux]`) and the desktop files go, as desktops look for them under a
+# prefix.
+desktop = { icons = "share/icons/hicolor", entries = "share/applications", files = [
+    "packaging/linux/keyxtend.desktop",
+    "packaging/linux/keyxtend-settings.desktop",
+] }
 # The worker with its speech engine on the processor and the voice files ("engine", ADR-0101), and the word packs; the
 # app's agree test holds both to kx-platform-linux's `ships.toml`.
 worker = "engine"
 words = true
+
+# The libraries the staged files take from the system, each with the package that brings it, which a `.deb` depends on:
+# its newest name first, as Debian 13 and Ubuntu 24.04 renamed two of those that Debian 12 and Ubuntu 22.04 have.
+[workspace.metadata.stage.linux.system]
+"ld-linux-x86-64.so.2" = ["libc6"]
+"libc.so.6" = ["libc6"]
+"libdl.so.2" = ["libc6"]
+"libm.so.6" = ["libc6"]
+"libpthread.so.0" = ["libc6"]
+"libresolv.so.2" = ["libc6"]
+"libgcc_s.so.1" = ["libgcc-s1"]
+"libstdc++.so.6" = ["libstdc++6"]
+"libglib-2.0.so.0" = ["libglib2.0-0t64", "libglib2.0-0"]
+"libgthread-2.0.so.0" = ["libglib2.0-0t64", "libglib2.0-0"]
+"libz.so.1" = ["zlib1g"]
+"libzstd.so.1" = ["libzstd1"]
+"libbrotlidec.so.1" = ["libbrotli1"]
+"libgssapi_krb5.so.2" = ["libgssapi-krb5-2"]
+"libdbus-1.so.3" = ["libdbus-1-3"]
+"libfontconfig.so.1" = ["libfontconfig1"]
+"libfreetype.so.6" = ["libfreetype6"]
+"libEGL.so.1" = ["libegl1"]
+"libGL.so.1" = ["libgl1"]
+"libX11.so.6" = ["libx11-6"]
+"libX11-xcb.so.1" = ["libx11-xcb1"]
+"libxkbcommon.so.0" = ["libxkbcommon0"]
+"libxkbcommon-x11.so.0" = ["libxkbcommon-x11-0"]
+"libxcb.so.1" = ["libxcb1"]
+"libxcb-glx.so.0" = ["libxcb-glx0"]
+"libxcb-randr.so.0" = ["libxcb-randr0"]
+"libxcb-render.so.0" = ["libxcb-render0"]
+"libxcb-shape.so.0" = ["libxcb-shape0"]
+"libxcb-shm.so.0" = ["libxcb-shm0"]
+"libxcb-sync.so.1" = ["libxcb-sync1"]
+"libxcb-xfixes.so.0" = ["libxcb-xfixes0"]
+"libxcb-xkb.so.1" = ["libxcb-xkb1"]
+"libasound.so.2" = ["libasound2t64", "libasound2"]
+
+[workspace.metadata.stage.linux.xcb]
+# X11's helper libraries, which Qt's X11 platform needs and GNOME lacks on most Linuxes (ADR-0112): staged beside Qt's
+# from this folder of the base system, so nobody needs administrator rights to add them. Each is the reviewed file, by
+# its SHA-256 (THIRD_PARTY.md). `libxkbcommon-x11` never joins them: it fills the system's `libxkbcommon`'s own
+# structures, so the two must be of one version.
+from = "/usr/lib/x86_64-linux-gnu"
+
+[workspace.metadata.stage.linux.xcb.libs]
+"libxcb-cursor.so.0" = "729297e66519bdb0df3ac8d5a2950e2e09b1e8d0b9eeea33250fce57a27aafa3"
+"libxcb-icccm.so.4" = "bba23d0d7e19f602113032e351035aa7968514fc85a9f30b152c363f153ccb6a"
+"libxcb-image.so.0" = "2ae417d723f9ad4e68951fa7890c8b50b2a386bee16c4ad5491da24addd67f13"
+"libxcb-keysyms.so.1" = "46afa09b0cce49e33792b8527bc714cf23832c67eb2e436c372fcf5ff708be1d"
+"libxcb-render-util.so.0" = "2a6dd5e6d3062be2874691c93392765f1d9ef224e2097fc22bc73906070de7bb"
+"libxcb-util.so.1" = "d05e3f95b9fdc2264c28f3df6aa735c2942e39d6a7184e42bc092fd637ea6c80"
 
 [workspace.metadata.stage.linux.engine]
 # The worker's defaults alone: the processor parts, as no test PC can check a graphics-card part (ADR-0101).
@@ -425,6 +561,144 @@ loaded = ["libggml-cpu-alderlake.so", "libggml-cpu-cannonlake.so", "libggml-cpu-
 # The processor part every x64 machine runs; the stage must hold it.
 floor = "libggml-cpu-x64.so"
 
+[workspace.metadata.dist]
+# Folder, under the workspace root, for what `cargo xtask dist` makes, and in `make` the files it builds them from. The
+# list beside it names them all, so only a folder these tools filled is ever emptied.
+out_dir = "target/dist"
+# The release tag of a version; the agreement's page for that version is the project's file at this tag.
+tag = "v{version}"
+# A release's file on GitHub, after the project's address, with `{tag}` and `{file}`; winget's listing and the Linux
+# command fetch there.
+download = "releases/download/{tag}/{file}"
+# The user agreement's drafts, one `<language>.md` each, under the workspace root. The installer shows the one in its
+# language, a button opens its page on the project, and the installed and portable copies keep all of them.
+agreement = "packaging/agreement"
+# The languages every package speaks, the first one its fallback (EN, FR and AR only).
+languages = ["en", "fr", "ar"]
+# Where kx-ui's texts give the Settings window's title, which its Start-menu entry takes: the folder of `<language>.ftl`,
+# the message and attribute, and the term that stands for the app's name.
+titles = { dir = "crates/kx-ui/i18n", message = "window", attribute = "settings", term = "-app" }
+
+[workspace.metadata.dist.windows]
+# The installer's script, under the workspace root; `cargo xtask dist windows` gives it every value below.
+script = "packaging/windows/keyxtend.iss"
+# The installer's and the portable zip's names, without their extension.
+installer = "{product}-Setup-{version}"
+portable = "{product}-{version}-portable"
+# The installer's own id, which Windows' list of programs keeps. Never change it, or an update installs a second copy.
+app_id = "D3A62547-AA4E-4CBE-BC42-0E80A7A02366"
+# The switch that gives full powers to an install without questions (`/SILENT`, `/VERYSILENT`, winget).
+full_powers = "/FULLPOWERS"
+# The helper answers "in use" when the program is held for a moment (seen once, likely an antivirus): it tries this many
+# times, this many ms apart.
+helper = { tries = 3, wait_ms = 2000 }
+# The mutex that keeps two installers, or an installer and an uninstaller, apart; each takes it in both namespaces.
+setup_mutex = "KeyXtend.Setup"
+# The oldest Windows the installer accepts, Windows 10 1809 as Qt 6 asks; 1.0 is tested on Windows 11 only.
+oldest = "10.0.17763"
+# The processors it installs on: x64 Windows only, as no Arm PC tested the x64 build.
+arch = "x64os"
+# The made icon of Settings' Start-menu entry, as `[workspace.metadata.programs.keyxtend] icons` lists it.
+settings_icon = "keyxtend-settings"
+# The installer's pictures, from a made icon: the small ones at the top right, at Linux's PNG sizes, and the side one of
+# the first and last pages, centred on a clear canvas twice Inno's area at 100 % (202 x 386 pixels).
+wizard = { icon = "keyxtend", small = [64, 128], side = 256, canvas = [404, 772] }
+# The person removing KeyXtend, at uninstall (ADR-0116): Windows' own record of each session's signed-in person under
+# HKLM, which only Windows writes, and its value naming them; the PC's admin-only list of profiles and the value naming
+# each one's folder; the per-user data folder under it; and the person's own key and value naming that folder, which
+# must agree. Windows does not document the session record, so any doubt keeps the data.
+person = { sessions = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI\SessionData', user = "LoggedOnUserSID", profiles = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList', profile = "ProfileImagePath", local = 'AppData\Local', key = "Volatile Environment", data = "LOCALAPPDATA" }
+# Where Windows lists installed programs, under HKLM, with the values naming an install's folder and version; Inno names
+# its key there by the id and `_is1`.
+uninstall = { key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall', folder = "InstallLocation", version = "DisplayVersion" }
+# The pages for one finger: the wizard's size in percent (Inno takes 100 to 150), and the least width and height of
+# Back, Next and Cancel and height of each row or choice, in pixels at 100 % (about 44 high, as touch targets ask).
+pages = { size = 140, button = [120, 44], row = 44 }
+# The name of the start at sign-in's task, which the installer keeps between updates.
+signin_task = "signin"
+# How often an install or removal runs the program's `--quit`: an older version's first call only asks a running copy to
+# end, and the next waits until it has. Since ADR-0118 one call does both, but for a copy that is still starting.
+quit_calls = 2
+# How Inno packs the installed files.
+compression = "lzma2/max"
+# The message for each code the helper can end with (`sign.toml`'s, and its own 1 and 101), shared by kind; every code
+# but `done` needs one, and each message must be in every language's texts.
+reasons = { not_started = "FailStart", usage = "FailRun", admin = "FailRun", folder = "FailFolder", missing = "FailMissing", in_use = "FailInUse", refused = "FailRefused", key = "FailSign", trust = "FailSign", copy = "FailCopy", sign = "FailSign", check = "FailSign", stop = "FailStop", rust_stop = "FailStop" }
+# The recorder's table, whose `media_dlls` a Windows "N" edition lacks.
+media = "crates/kx-platform-record/src/record.toml"
+# The folder of winget's listing table and texts, which `cargo xtask dist winget` makes its files from (ADR-0109).
+winget = "packaging/windows/winget"
+# Inno Setup (ADR-0012): the one version every build takes, the env var naming its folder, its compiler, its own
+# messages for each language, where CI fetches its installer, by its SHA-256, and its licence, which the installer puts
+# among the notices under this name, as its uninstaller stays there; the parts list names it too.
+inno = { version = "7.1.1", env = "INNO_SETUP", compiler = "ISCC.exe", url = "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe", sha256 = "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0", notice = { part = "Inno Setup's uninstaller", licence = "Inno Setup License", from = "licenses/inno-setup/license.txt", name = "inno-setup.txt" }, messages = { en = "Default.isl", fr = "Languages/French.isl", ar = "Languages/Arabic.isl" } }
+
+[workspace.metadata.dist.linux]
+# The `.deb`'s name (ADR-0112), without its extension, and Debian's word for the processors the stage is built for, its
+# `{arch}`. The package itself is named as the app's program.
+deb = "{product}-{version}-{arch}"
+arch = "amd64"
+# The maker's address that a package must name: GitHub's own for the account, as every commit carries it.
+mail = "59516997+sami-rajichi@users.noreply.github.com"
+# Where the parts go, from the system's root: the stage, the link that makes the program a command, and what the stage
+# keeps for desktops (`[workspace.metadata.stage.linux] desktop`), under `share`.
+root = "opt/keyxtend"
+command = "usr/bin"
+share = "usr"
+# The folder in `root` of the start at sign-in's file, which a link in the PC's autostart folder names: a file there
+# would count as the administrator's own settings, which a removal leaves behind.
+autostart = "share/autostart"
+# The folders of the package's notes and of what software centres say of it.
+notes = "usr/share/doc"
+centre = "usr/share/metainfo"
+# The library whose packages carry the base's version of this family, so an older system refuses the package.
+oldest = { lib = "libc.so.6", family = "GLIBC" }
+# The file a running udev keeps: the package's scripts ask udev only where it is there, so never in a container.
+udev = "/run/udev/control"
+# The maker's name in software centres; KeyXtend's own there is this one, a dot and the product. They never change once
+# published.
+developer = "io.github.sami_rajichi"
+# The texts of the software centres, their file, and the folder of the package's control files, with `@name@` for each
+# value `cargo xtask dist deb` fills in.
+texts = "packaging/linux/texts.toml"
+metainfo = "packaging/linux/metainfo.xml"
+control = "packaging/linux/deb"
+
+[workspace.metadata.dist.linux.install]
+# The one terminal command (ADR-0112). `cargo xtask dist linux` fills each `@name@` of the script in from these tables,
+# its parts, and the texts, which are in every language of the dist table; the website serves the script under its own
+# name.
+script = "packaging/linux/install.sh"
+parts = ["packaging/linux/turn.sh", "packaging/linux/fetch.sh", "packaging/linux/folder.sh"]
+texts = "packaging/linux/install.toml"
+# What the website shows to copy: `sh` reads it, whatever the person's own shell is, and a word after it goes to the script.
+# Debian and Ubuntu have only wget, the others only curl; neither follows a redirect, so nothing leads to plain HTTP. What
+# is no script from its first sign to its last line is told as `{failed}`, a sentence of the texts.
+command = '''sh -c 's=$(if command -v curl >/dev/null; then curl --proto "=https" -fsm {stall} {script}; else wget -qO- --max-redirect=0 -t 1 -T {stall} {script}; fi) || s=; case $s in "#"*"# end") sh -c "$s" {app} "$@";; *) echo "{failed}"; exit 1;; esac' {app}'''
+# The archive of KeyXtend's folder, for a PC without apt or an administrator, without its extension, and `uname -m`'s
+# word for the processors the stage is built for.
+folder = "{product}-{version}-{arch}"
+arch = "x86_64"
+# How xz presses it: by one thread, so the same input gives the same bytes.
+press = "xz -9 -T1"
+# The folder in the person's home that takes the package's `root` as the system's root does, and the one for commands.
+home = ".local"
+commands = ".local/bin"
+# How long, in seconds, apt waits while another install or update runs, a download may stand still, and a removal waits for
+# a running copy that still holds a file.
+wait_s = 120
+stall_s = 30
+hold_s = 5
+
+[workspace.metadata.dist.release]
+# A release (ADR-0120). The folder, under the workspace root, where `cargo xtask release files` gathers one system's files
+# for the workflow to hand on; a list of their fingerprints lies beside it.
+out_dir = "target/release-files"
+# The name of the list of every part a system's packages hold, which `cargo xtask sbom` makes, without its extension.
+sbom = "{product}-{version}-{system}-sbom"
+# The text beside a release's files, with `@name@` for each value; its first line is the release's title.
+notes = "packaging/release/notes.md"
+
 [workspace.metadata.sounds]
 # The sound recipes, variant jitter and resampler that `cargo xtask sounds` reads, under the workspace root.
 recipes = "assets/sounds/recipes.toml"
@@ -432,6 +706,94 @@ recipes = "assets/sounds/recipes.toml"
 format = "crates/kx-theme/tokens/sounds.toml"
 # Folder, under the workspace root, that `cargo xtask sounds render` writes to unless given `--out`.
 out_dir = "target/sounds"
+
+[workspace.metadata.site]
+# The website's sources, under the workspace root: the shell, `pages/`, `styles/`, `scripts/`, `pictures/` and one
+# `text/<language>.ftl` per language of the dist table above. `cargo xtask site` joins them into one file.
+from = "site"
+# Folder, under the workspace root, for the made file, and its name.
+out_dir = "target/site"
+file = "index.html"
+# The most that file may weigh, in MB of 10⁶ bytes. The lessons' screenshots in three languages will fill it, as a picture
+# inside the page takes a third more room than its own file; then the fonts.
+limit_mb = 16
+# The ground the app's pictures are taken on, by day and in the evening. The builder lets the page's own paper through it.
+paper = { day = "#F5F5F5", evening = "#3B332A" }
+# The web addresses the page may lead to, each with what lies under it: `{repository}` is the workspace's and `{website}`
+# the news table's page.
+links = ["{repository}", "{website}"]
+# The folders of a setting's owner, with `{owner}` for its section in the settings file, and the app's folder of
+# `<language>.ftl` files, which the site quotes by their ids and which word a setting's value.
+settings = ["crates/kx-mod-{owner}", "crates/kx-{owner}"]
+app_texts = "crates/kx-ui/i18n"
+# The kinds of file a text may name; any other `name.ending` in a text counts as a web address off the list.
+files = ["deb", "exe", "gif", "html", "json", "mp4", "png", "svg", "toml", "txt", "zip"]
+# The app's sounds that the page plays too, each by its table in the file `[workspace.metadata.sounds]` names as `format`.
+sounds = ["key"]
+# Names the site's scripts may not hold: what loads or sends something, runs text as a script, or keeps a cookie.
+banned = ["EventSource", "Function", "RTCPeerConnection", "SharedWorker", "WebSocket", "WebTransport", "Worker", "XMLHttpRequest", "cookie", "eval", "fetch", "import", "importScripts", "sendBeacon", "serviceWorker"]
+
+[workspace.metadata.site.pictures]
+# Pictures and fonts kept elsewhere in the project, by the name the sources give them: the app's own icon, the fonts, and
+# the small pictures of the sections and of the keys on the desk.
+"icon.svg" = "assets/icons/app/app.svg"
+"rubik.ttf" = "assets/fonts/rubik/Rubik[wght].ttf"
+"plex.ttf" = "assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf"
+"plex-arabic.ttf" = "assets/fonts/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf"
+"plex-arabic-medium.ttf" = "assets/fonts/ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf"
+"windows.svg" = "assets/icons/win-logo.svg"
+"linux.svg" = "assets/icons/penguin.svg"
+"start.svg" = "assets/icons/lucide/power.svg"
+"type.svg" = "assets/icons/lucide/keyboard.svg"
+"mouse.svg" = "assets/icons/lucide/mouse-pointer-click.svg"
+"scroll.svg" = "assets/icons/lucide/mouse.svg"
+"shortcuts.svg" = "assets/icons/lucide/command.svg"
+"words.svg" = "assets/icons/lucide/text-cursor-input.svg"
+"copies.svg" = "assets/icons/lucide/clipboard-list.svg"
+"fill.svg" = "assets/icons/lucide/key-round.svg"
+"selected.svg" = "assets/icons/lucide/text-select.svg"
+"voice.svg" = "assets/icons/lucide/mic.svg"
+"snip.svg" = "assets/icons/lucide/scissors.svg"
+"look.svg" = "assets/icons/lucide/palette.svg"
+"systems.svg" = "assets/icons/lucide/monitor.svg"
+"wrong.svg" = "assets/icons/lucide/circle-alert.svg"
+"about.svg" = "assets/icons/lucide/id-card.svg"
+"download.svg" = "assets/icons/lucide/download.svg"
+"evening.svg" = "assets/icons/lucide/moon.svg"
+"day.svg" = "assets/icons/lucide/sun.svg"
+"quiet.svg" = "assets/icons/lucide/volume-x.svg"
+"sound.svg" = "assets/icons/lucide/volume-2.svg"
+"sheet.svg" = "assets/icons/lucide/file.svg"
+"find.svg" = "assets/icons/lucide/search.svg"
+
+# `cargo xtask site test`, `stills`, `speed` and `stand-ins` open the test page, which is the page with the scripts of
+# `site/tests/` after its own, in a browser of this computer without a window.
+[workspace.metadata.site.browser]
+# Where each system keeps one, the first found is used; `{NAME}` is a folder an environment variable gives. Then the
+# programs' names to look for in the folders of `PATH`.
+places = [
+  "{ProgramFiles(x86)}/Microsoft/Edge/Application/msedge.exe",
+  "{ProgramFiles}/Microsoft/Edge/Application/msedge.exe",
+  "{ProgramFiles}/Google/Chrome/Application/chrome.exe",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+]
+names = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]
+# It draws without the graphics card, as the slowest reader's does, asks nothing and loads nothing for itself.
+flags = ["--disable-gpu", "--hide-scrollbars", "--mute-audio", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--js-flags=--expose-gc"]
+# The folder of all these commands make, apart from the page that is published; the test page's file and the pictures'
+# folder in it; how long one answer may take, in seconds, where all tests of one window are one answer; and how many
+# browsers run the tests side by side.
+dir = "target/book"
+page = "test.html"
+stills = "stills"
+wait_s = 900
+at_once = 3
+
+# `kx-gates shots` films the screen, which an unoptimised build is too slow for. It inherits `dev`, so the build script
+# gives it no uiAccess, which Windows would refuse to start unsigned, and no other build changes.
+[profile.shots]
+inherits = "dev"
+opt-level = 3
 
 # `cargo xtask words` decompresses gigabytes of bzip2 text and checks every word with Hunspell, so these two run
 # optimised in dev builds too. The full pack build still runs best in release, about six times faster.

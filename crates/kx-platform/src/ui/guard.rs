@@ -3,6 +3,7 @@
 
 use super::UiError;
 use kx_module_api::ports::Rect;
+use std::sync::Arc;
 use std::time::Duration;
 
 /// What a request to watch a window's entries found.
@@ -31,6 +32,9 @@ impl FocusToken {
         self.0
     }
 }
+
+/// Hears, on any thread, each new scale of the system that our windows cannot follow in this run.
+pub type OnScale = Arc<dyn Fn() + Send + Sync>;
 
 /// Keeps our windows from taking the focus, and shapes where they take clicks.
 pub trait WindowGuard: Send + Sync {
@@ -110,4 +114,10 @@ pub trait WindowGuard: Send + Sync {
 
     /// Caps lift-backs at `max` within any `window`, pausing them for one window past it (ADR-0064); from any thread.
     fn cap_lifts(&self, max: u32, window: Duration);
+
+    /// Keeps `told` for each new scale that running programs are not told of, as on KDE (P14). Where windows follow
+    /// every scale by themselves there is nothing to tell, which is the default.
+    fn on_scale(&self, told: OnScale) {
+        drop(told);
+    }
 }

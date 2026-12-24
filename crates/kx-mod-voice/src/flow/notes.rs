@@ -178,7 +178,7 @@ impl Flow {
             return;
         };
         let pieces = take.joined();
-        let bytes = take.engine.ready().map(|r| r.bytes).unwrap_or_default();
+        let bytes = take.engine.ready().map_or_default(|r| r.bytes);
         let lang = take.lang.clone();
         self.end_run(false, out);
         if error == SpeechError::NoFile {

@@ -1,6 +1,7 @@
 //! The Settings window through the hub: a fake desk over the real page files, the `[ui]` owner read from the host's
 //! sink, the fake clock, and the requests and wakes the hub gives.
 
+mod about;
 mod apps;
 mod arrange;
 mod buttons;
@@ -11,15 +12,22 @@ mod endings;
 mod features;
 mod fetch;
 mod fit;
+mod folder;
+mod grown;
 mod helpers;
+mod look_now;
 mod looks;
+mod missed;
+mod newer;
 mod off;
 mod parts;
 mod place;
 mod quit;
 mod ranges;
+mod signin;
 mod slots;
 mod starting;
+mod task;
 mod translate;
 mod view;
 mod waits;
@@ -156,35 +164,41 @@ impl SetRig {
 
     /// Row `key` of the page shown.
     pub fn row(&self, key: &str) -> Json {
-        let view = self.view();
-        let rows = view["rows"].as_array().unwrap();
-        let found = rows.iter().find(|r| r["key"] == key);
-        found
-            .unwrap_or_else(|| panic!("no row {key} on {view}"))
-            .clone()
+        row_on(&self.view(), key).unwrap_or_else(|| panic!("no row {key} on {}", self.view()))
     }
 
-    /// Goes to the page that shows row `key`, wherever it sits, and gives it.
+    /// Goes to the page that shows row `key`, wherever it sits, the About page last, and gives it.
     pub fn find(&self, key: &str) -> Json {
         for section in kx_module_api::page::Section::ALL {
             self.go(&kx_ui::i18n::spelled(section));
-            for advanced in [false, true] {
-                if advanced && !self.act(acts::ADVANCED, "", "", 0) {
-                    continue;
-                }
-                loop {
-                    let view = self.view();
-                    let rows = view["rows"].as_array().unwrap();
-                    if let Some(row) = rows.iter().find(|r| r["key"] == key) {
-                        return row.clone();
-                    }
-                    if !self.act(acts::PAGE, "", "", 1) {
-                        break;
-                    }
-                }
+            let main = self.turn_to(key);
+            let advanced = || {
+                let opened = self.act(acts::ADVANCED, "", "", 0);
+                opened.then(|| self.turn_to(key)).flatten()
+            };
+            if let Some(row) = main.or_else(advanced) {
+                return row;
             }
         }
-        panic!("no page shows row {key}")
+        self.go("system");
+        assert!(
+            self.act(acts::OPEN, "kernel", "about", 0),
+            "no page shows row {key}"
+        );
+        self.turn_to(key)
+            .unwrap_or_else(|| panic!("no page shows row {key}"))
+    }
+
+    /// Turns the pages from the one shown to the one that shows row `key`, and gives it.
+    fn turn_to(&self, key: &str) -> Option<Json> {
+        loop {
+            if let Some(row) = row_on(&self.view(), key) {
+                return Some(row);
+            }
+            if !self.act(acts::PAGE, "", "", 1) {
+                return None;
+            }
+        }
     }
 
     /// Moves the clock on by `ms`.
@@ -212,6 +226,13 @@ impl SetRig {
     pub fn apps(&self) -> &FakeOpenApps {
         &self.rig.apps
     }
+}
+
+/// Row `key` of `view`: one of its rows, or Look now on the version's card.
+fn row_on(view: &Json, key: &str) -> Option<Json> {
+    let rows = view["rows"].as_array()?.iter();
+    let look = std::iter::once(&view["about"]["look"]);
+    rows.chain(look).find(|r| r["key"] == key).cloned()
 }
 
 /// The `[ui] apply_ms` default, the quiet before a write.

@@ -216,7 +216,7 @@ mod tests {
         let windows = [4, 1, 2, 3];
         let owner = |w: i32| if w % 2 == 0 { 7 } else { 9 };
         assert_eq!(owned_by(&windows, 7, owner), [4, 2]);
-        assert!(owned_by(&windows, 5, owner).is_empty());
+        assert_eq!(owned_by(&windows, 5, owner), [0; 0]);
     }
 
     fn table(text: &str) -> toml::Table {

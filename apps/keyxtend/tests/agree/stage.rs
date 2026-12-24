@@ -1,6 +1,7 @@
 //! The stage settings in the root `Cargo.toml` name this app, the worker the platform starts, the gate-only flag, the
 //! QML folder kx-ui pins and the folder of the voice files the app names, with their notices, and list each QML module
-//! the app imports with every plugin Qt loads for it, so `cargo xtask stage` ships what the uiAccess build loads.
+//! the app imports with every plugin Qt loads for it, so `cargo xtask stage` ships what a release build loads; the
+//! notices go in the folder the About page opens.
 
 use std::env::consts::{DLL_PREFIX, DLL_SUFFIX};
 
@@ -18,6 +19,15 @@ fn stage() -> toml::Table {
 #[test]
 fn the_stage_puts_qml_modules_where_the_app_pins_them() {
     assert_eq!(stage()["qml_dir"].as_str(), Some(kx_ui::QML_DIR));
+}
+
+/// The table of notices, which names the folder the stage fills beside the program.
+const NOTICES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../xtask/notices.toml");
+
+#[test]
+fn the_stage_puts_the_notices_in_the_folder_about_opens() {
+    let table: toml::Table = std::fs::read_to_string(NOTICES).unwrap().parse().unwrap();
+    assert_eq!(table["folder"].as_str(), Some(kx_platform::LICENCES_DIR));
 }
 
 #[test]

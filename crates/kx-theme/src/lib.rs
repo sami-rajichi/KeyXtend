@@ -29,8 +29,8 @@ pub use common::Common;
 pub use hc::{contrast_common, contrast_palette, hover_line};
 pub use hosts::HostFonts;
 pub use icons::{
-    BarIcons, ChipsIcons, ClipIcons, DpadIcons, FillIcons, Icons, LangIcons, LayerIcons,
-    NoticeIcons, PageIcons, SettingsIcons, SettingsListIcons, SnipIcons, TrayIcons, VoiceIcons,
+    AppIcons, BarIcons, ChipsIcons, ClipIcons, DpadIcons, FillIcons, Icons, LangIcons, LayerIcons,
+    PageIcons, SettingsIcons, SettingsListIcons, SnipIcons, TrayIcons, VoiceIcons,
 };
 pub use look::{Cap, Dpad, DpadRefs, Gradient, Look, SettingsShadows};
 pub use mode::{Mode, ModeChoice, mode_for};
@@ -39,9 +39,9 @@ pub use palette::{Palette, Shadow, Skirt};
 pub use rgba::Rgba;
 pub use ringmove::{RingAmounts, RingMotion};
 pub use shape::{
-    ClipShape, FillShape, MiniFill, MiniKey, SettingsCards, SettingsControls, SettingsLangs,
-    SettingsLists, SettingsPage, SettingsPreview, SettingsShape, SettingsTiles, Shape, SnipShape,
-    VoiceShape,
+    ClipShape, FillShape, MiniFill, MiniKey, SettingsAbout, SettingsCards, SettingsControls,
+    SettingsLangs, SettingsLists, SettingsPage, SettingsPreview, SettingsShape, SettingsTiles,
+    Shape, SnipShape, VoiceShape,
 };
 pub use theme::Theme;
 pub use view::{LookChoice, LookView, look_view, reach};

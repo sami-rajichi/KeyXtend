@@ -145,7 +145,7 @@ fn prediction_off_shows_off_on_any_line_and_holds_no_text() {
             "the app's box; the line was not kept"
         );
         rig.pick(0);
-        assert!(rig.typed_words().is_empty());
+        assert_eq!(rig.typed_words(), []);
     }
 }
 

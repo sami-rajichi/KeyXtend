@@ -46,7 +46,7 @@ fn arguments_keep_the_names_translations_use() {
         (args::MODULE, args::KEYS, args::MORE, args::LANG, args::APP),
         ("module", "keys", "more", "lang", "app")
     );
-    assert_eq!(args::SITE, "site");
+    assert_eq!((args::SITE, args::VERSION), ("site", "version"));
 }
 
 #[test]
@@ -90,6 +90,31 @@ fn the_voice_notices_keep_their_keys_and_are_listed() {
 }
 
 #[test]
+fn the_new_version_notices_keep_their_keys_and_are_listed() {
+    let news = [
+        (keys::NEWS_ASK, "notice.news-ask"),
+        (keys::NEWS_NEWER, "notice.news-newer"),
+        (keys::NEWS_NEWEST, "notice.news-newest"),
+        (keys::NEWS_UNREACHED, "notice.news-unreached"),
+        (keys::NEWS_PAGE_FAILED, "notice.news-page-failed"),
+    ];
+    for (key, id) in news {
+        assert_eq!(key, id);
+        assert!(ALL_KEYS.contains(&key), "{id}");
+    }
+}
+
+#[test]
+fn the_new_version_question_may_close_unanswered_and_its_news_opens_a_page_or_closes() {
+    let ask = NoticeAsk::YES_NO_SKIP;
+    assert_eq!((ask.yes, ask.no), ("button.yes", "button.no"));
+    assert!(ask.skip, "closing it is no answer");
+    let news = NoticeAsk::OPEN_CLOSE;
+    assert_eq!((news.yes, news.no), ("button.open-page", "button.close"));
+    assert!(!news.skip && news.picks.is_none());
+}
+
+#[test]
 fn an_asking_notice_keeps_its_two_answer_keys() {
     let ask = &NoticeAsk::YES_NO;
     assert_eq!((ask.yes, ask.no), ("button.yes", "button.no"));
@@ -122,6 +147,30 @@ fn a_memory_check_asks_check_or_later_and_the_offer_yes_or_later() {
     assert_eq!((check.yes, check.no), ("button.check", "button.later"));
     let offer = NoticeAsk::YES_LATER;
     assert_eq!((offer.yes, offer.no), ("button.yes", "button.later"));
+}
+
+#[test]
+fn a_scale_that_waits_for_the_next_start_offers_quit_or_later() {
+    assert_eq!(keys::SCALE_WAITS, "notice.scale-waits");
+    assert!(ALL_KEYS.contains(&keys::SCALE_WAITS));
+    let ask = NoticeAsk::QUIT_LATER;
+    assert_eq!((ask.yes, ask.no), ("button.quit", "button.later"));
+    assert!(!ask.skip && ask.picks.is_none());
+}
+
+#[test]
+fn the_simple_way_notes_offer_got_it_or_no_more_and_closing_one_only_closes_it() {
+    let notes = [
+        (keys::SIMPLE_INSTALLED, "notice.simple-installed"),
+        (keys::SIMPLE_PORTABLE, "notice.simple-portable"),
+    ];
+    for (key, id) in notes {
+        assert_eq!(key, id);
+        assert!(ALL_KEYS.contains(&key), "{id}");
+    }
+    let ask = NoticeAsk::GOT_IT_NO_MORE;
+    assert_eq!((ask.yes, ask.no), ("button.got-it", "button.no-more"));
+    assert!(ask.skip && ask.picks.is_none(), "closing it is Got it");
 }
 
 #[test]
@@ -172,7 +221,7 @@ fn todays_asks_pick_nothing_and_the_languages_ask_picks_from_the_askers_language
         NoticeAsk::CHECK_LATER,
         NoticeAsk::YES_LATER,
     ];
-    assert!(today.iter().all(|a| a.picks.is_none()));
+    assert!(today.iter().all(|a| a.picks.is_none() && !a.skip));
     let langs = NoticeAsk::LANGS_LATER;
     assert_eq!(langs.picks, Some(crate::page::ChoiceSource::Langs));
     assert_eq!(langs.no, NoticeAsk::YES_LATER.no, "Later, as today");

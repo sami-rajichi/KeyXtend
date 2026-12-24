@@ -265,6 +265,12 @@ fn block_prefix<'a>(line: &'a str, idx: usize, in_block: &mut bool) -> &'a str {
     &line[..idx]
 }
 
+/// True when a scanned folder is on disk, so a rule that then finds no file to read has lost its place.
+pub(super) fn scanned(ws: &Workspace) -> bool {
+    let mut dirs = ws.tidy.scan_dirs.iter();
+    dirs.any(|d| ws.root_dir.join(d).is_dir())
+}
+
 /// `path` relative to `root`, with forward slashes; used as-is if it's not under `root`.
 pub(super) fn relative_place(path: &Path, root: &Path) -> String {
     let rel = path.strip_prefix(root).unwrap_or(path);

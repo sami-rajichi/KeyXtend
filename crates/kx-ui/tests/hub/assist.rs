@@ -145,7 +145,7 @@ fn moves_before_a_read_wake_once_and_a_read_lets_the_next_move_wake() {
 fn moves_while_no_mode_is_on_are_not_kept_and_wake_nothing() {
     let (rig, bus, _subs) = heard();
     bus.publish(&PointerMoved { at: AT }).unwrap();
-    assert!(rig.wakes().is_empty());
+    assert_eq!(rig.wakes(), []);
     assert_eq!(state(&rig)["point"], Value::Null);
 }
 

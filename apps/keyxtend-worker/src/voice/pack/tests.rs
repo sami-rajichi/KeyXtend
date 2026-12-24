@@ -54,7 +54,7 @@ fn a_stretch_past_the_cap_is_cut_at_its_quiet_dips_not_at_the_cap() {
 
 #[test]
 fn nothing_added_is_no_piece() {
-    assert!(Packer::new(0).pieces().is_empty());
+    assert_eq!(Packer::new(0).pieces(), Vec::<Vec<Range<usize>>>::new());
 }
 
 #[test]

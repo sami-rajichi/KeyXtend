@@ -275,7 +275,7 @@ impl KeyboardFace for Bare {
 
 #[test]
 fn a_face_without_a_layer_lists_no_shortcuts_and_a_shortcut_prints_nothing() {
-    assert!(Bare.shortcuts().is_empty());
+    assert_eq!(Bare.shortcuts(), []);
     let copy = FaceShortcut {
         id: crate::ports::ShortcutId::new("copy").unwrap(),
         name: "shortcut.copy".to_owned(),
@@ -286,5 +286,5 @@ fn a_face_without_a_layer_lists_no_shortcuts_and_a_shortcut_prints_nothing() {
 
 #[test]
 fn a_face_without_layouts_names_no_language() {
-    assert!(Bare.langs().is_empty());
+    assert_eq!(Bare.langs(), [""; 0]);
 }

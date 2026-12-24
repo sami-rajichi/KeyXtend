@@ -19,7 +19,7 @@ It provides no service.
 |---|---|
 | `ReadFocusedText` | It gates the selection watch, Translate's one read, and the keyboard's `Typed`, `TypingModeAsk` and `AimedLine`. |
 | `Selection` | It gates the chips' events: `ChipsView`, `ChipAct`, `EditAsk` and `EditDone`. |
-| `OpenLink` | It gates the browser link; only this module holds it. |
+| `OpenLink` | It gates the browser link; the voice module (ADR-0047) and the new-version look (ADR-0111) hold it too. |
 
 It holds no `InjectInput`; it hears the ungated `PointerPressed`, `PointerReleased`, `AssistChanged`, `BoardPlace`, `PressesAsk` and `NoticeAnswered`, and wants presses (`PressesWanted`) while it runs. At start it asks for the keyboard's place (`BoardPlaceAsk`), Grab's state (`AssistAsk`) and the aimed line (`TypingModeAsk`), so any start order works.
 

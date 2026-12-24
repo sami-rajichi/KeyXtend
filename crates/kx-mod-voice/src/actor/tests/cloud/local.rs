@@ -7,7 +7,7 @@ use super::*;
 
 impl Rig {
     /// The newest run writes `text` in one piece, and the keyboard types it.
-    fn writes(&mut self, text: &str) {
+    pub(super) fn writes(&mut self, text: &str) {
         self.tell(SpeechNote::Piece {
             index: 0,
             text: secret(text),
@@ -50,5 +50,5 @@ fn a_pick_moved_to_the_local_model_while_the_service_stays_on_says_it_moved_not_
         table(""),
     )]);
     assert_eq!(rig.bar(), cloud_note(CloudWhy::Moved));
-    assert!(rig.fake.cloud.calls().runs.is_empty());
+    assert_eq!(rig.fake.cloud.calls().runs, []);
 }

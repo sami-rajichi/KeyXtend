@@ -15,7 +15,7 @@ fn the_shipped_file_loads_and_has_every_app() {
         assert!(cfg.app(app).is_ok(), "missing app {app}");
     }
     assert!(cfg.probes.move_steps > 0 && cfg.g6.phase_ms > 0);
-    assert!(!cfg.g25.panel_classes.is_empty());
+    assert_ne!(cfg.g25.panel_classes, [""; 0]);
 }
 
 #[test]

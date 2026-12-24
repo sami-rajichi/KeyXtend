@@ -23,7 +23,7 @@ fn quiet_start() -> VoiceAsk<'static> {
 fn refused_ask(ask: &VoiceAsk, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(ask.write(&mut out), Err(err), "{ask:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 #[test]

@@ -32,7 +32,7 @@ fn a_path_with_no_pen_down_is_ignored() {
     let mut c = with(Tool::Box);
     c.press(pt(1, 1), SAME);
     assert_eq!(c.stroke(&[pt(5, 5)]), Did::Stay, "only a pen lifts");
-    assert!(drawn(&c).is_empty());
+    assert_eq!(drawn(&c), []);
 }
 
 #[test]
@@ -53,7 +53,7 @@ fn shapes_take_a_start_then_an_end() {
             Some(pt(30, 20)),
             "{tool:?} draws on to the pointer"
         );
-        assert!(drawn(&c).is_empty());
+        assert_eq!(drawn(&c), []);
         assert_eq!(c.press(pt(60, 50), SAME), Did::Change);
         assert_eq!(marks(&c), [shape(kind, pt(30, 20), pt(60, 50))]);
     }

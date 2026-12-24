@@ -8,8 +8,13 @@
 mod qt;
 mod run;
 
+use keyxtend::os::{Os, OsPlatform};
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    // First, so no later step can crash with its memory in a report; a refusal never keeps the keyboard from starting.
+    if let Err(e) = OsPlatform::private_crashes() {
+        eprintln!("{e}");
+    }
     run::main()
 }

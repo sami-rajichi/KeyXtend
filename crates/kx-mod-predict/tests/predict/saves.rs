@@ -82,7 +82,7 @@ fn a_bad_byte_form_or_another_languages_file_is_damaged() {
     rig.lang("en");
     rig.focus(FieldKind::Text);
     rig.typed("bon");
-    assert!(rig.words().is_empty());
+    assert_eq!(rig.words(), [""; 0]);
     assert!(rig.notices().contains(&keys::WORDS_DAMAGED));
 }
 

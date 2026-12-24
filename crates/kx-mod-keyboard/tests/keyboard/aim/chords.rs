@@ -65,7 +65,7 @@ fn a_press_with_a_latch_is_the_apps_shortcut_too() {
     q.b.rig.tap("ctrl").unwrap();
     q.b.rig.press("bksp").unwrap();
     assert_eq!(q.strokes(), [chord(0x1D, 0x0E)]);
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
 }
 
 #[test]
@@ -88,7 +88,7 @@ fn shift_leaves_a_nav_key_to_the_panel_and_stays_latched() {
     q.b.rig.tap("shift").unwrap();
     q.b.rig.tap(DELETE.0).unwrap();
     assert_eq!(q.heard(), [Heard::Key(PanelKey::Delete)]);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
     assert!(q.on("shift"), "as it always was");
 }
 

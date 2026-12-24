@@ -1,17 +1,18 @@
-//! The UI ports `WindowsPlatform` hands the UI: the guard, screens, look, backdrops, one running copy, tray, memory,
-//! reveal, hidden-run probe, speaker, the Esc watch and the open apps.
+//! The UI ports `WindowsPlatform` hands the UI: the guard, screens, look, backdrops, one running copy, tray, Settings'
+//! taskbar button, memory, reveal, hidden-run probe, speaker, the Esc watch, the open apps and the start at sign-in.
 
 use std::sync::Arc;
 
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, Speaker, SystemLook,
-    Tray, WindowGuard,
+    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, SignIn, Speaker,
+    SystemLook, TaskButton, Tray, WindowGuard,
 };
 
 use super::WindowsPlatform;
+use crate::task::WinTaskButton;
 use crate::{
     WinApps, WinBackdrop, WinEscWatch, WinGuard, WinHidden, WinInstance, WinLook, WinMemory,
-    WinReveal, WinScreens, WinSpeaker, WinTray,
+    WinReveal, WinScreens, WinSignIn, WinSpeaker, WinTray,
 };
 
 impl WindowsPlatform {
@@ -51,6 +52,12 @@ impl WindowsPlatform {
         Arc::new(WinTray::new())
     }
 
+    /// The Settings window's own button in the taskbar.
+    #[must_use]
+    pub fn task(&self) -> Arc<dyn TaskButton> {
+        Arc::new(WinTaskButton::new(&self.app))
+    }
+
     /// The port that gives the heaps' free pages back to Windows after a look change.
     #[must_use]
     pub fn memory(&self) -> Arc<dyn Memory> {
@@ -85,5 +92,11 @@ impl WindowsPlatform {
     #[must_use]
     pub fn apps(&self) -> Arc<dyn OpenApps> {
         Arc::new(WinApps)
+    }
+
+    /// The start at sign-in of the program that runs now, in this PC's registry (ADR-0110).
+    #[must_use]
+    pub fn sign_in(&self) -> Arc<dyn SignIn> {
+        Arc::new(WinSignIn::current())
     }
 }

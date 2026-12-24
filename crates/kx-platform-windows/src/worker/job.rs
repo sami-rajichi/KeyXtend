@@ -6,8 +6,8 @@ use std::os::windows::io::{FromRawHandle, OwnedHandle};
 use std::thread;
 
 use kx_platform::worker::{
-    FetchFrames, Frames, Launch, MediaFrames, NetFrames, PickFrames, RecordFrames, SpawnError,
-    VaultFrames, VoiceFrames,
+    FetchFrames, Frames, Launch, MediaFrames, NetFrames, NewsFrames, PickFrames, RecordFrames,
+    SpawnError, VaultFrames, VoiceFrames,
 };
 use windows::Win32::Foundation::{ERROR_PROCESS_ABORTED, HANDLE};
 use windows::Win32::System::JobObjects::{
@@ -56,7 +56,7 @@ pub(super) const UI: JOB_OBJECT_UILIMIT = JOB_OBJECT_UILIMIT(
 /// Each job's shared-UI limits by its word on the command line: every job is barred from all of it, as the record
 /// job's capture and the pick job's dialogs proved to need none. Memory comes from each `Launch`, the processor cap
 /// from the spawner's weak mode.
-pub(super) const JOBS_UI: [(&str, JOB_OBJECT_UILIMIT); 7] = [
+pub(super) const JOBS_UI: [(&str, JOB_OBJECT_UILIMIT); 8] = [
     (MediaFrames::JOB, UI),
     (VaultFrames::JOB, UI),
     (VoiceFrames::JOB, UI),
@@ -64,6 +64,7 @@ pub(super) const JOBS_UI: [(&str, JOB_OBJECT_UILIMIT); 7] = [
     (NetFrames::JOB, UI),
     (RecordFrames::JOB, UI),
     (PickFrames::JOB, UI),
+    (NewsFrames::JOB, UI),
 ];
 /// Windows counts a job's processor rate in hundredths of a percent of the whole PC.
 const RATE_PER_PCT: u32 = 100;

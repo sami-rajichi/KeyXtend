@@ -21,11 +21,11 @@ This file is a short map for anyone working on the code, human or agent. For *wh
 │  voice (mic, transcribe.cpp, no network) · fetch (model downloads over HTTPS) ·          │
 │  speech-net (cloud speech over HTTPS, no mic) · media thumbnails and snip PNGs ·         │
 │  record (screen video and sound, no network) · pick (Save and folder dialogs) ·          │
-│  vault (backup boxes, KeePass files) · update check                                      │
+│  vault (backup boxes, KeePass files) · news (which version is the newest)                │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Why the keyboard itself is the uiAccess process:** Windows puts a window in the always-on-top band above the Start menu only if the process that owns the window has uiAccess (ADR-0003). uiAccess processes can also bypass UIPI, so the uiAccess process is kept **small and trusted**:
+**Why the keyboard itself is the uiAccess process:** Windows puts a window in the always-on-top band above the Start menu only if the process that owns the window has uiAccess (ADR-0003). Every release build is the same protected program without uiAccess, which an install turns on in a copy, signed and checked before it takes the program's place (ADR-0108). uiAccess processes can also bypass UIPI, so the uiAccess process is kept **small and trusted**:
 
 - it has no network access;
 - it never parses untrusted images, files or audio.
@@ -43,18 +43,26 @@ apps/
                          `os/<system>.rs` names every provider (the absent port where a system has none yet), and the
                          enabled modules the adapter's `ships.toml` offers (one Cargo feature per module; P15), less
                          the settings rows it hides (ADR-0105); the command line, one running copy (it ends on Quit,
-                         ADR-0067), the log, the panic hook and Qt's hardened start; the data folder, owner-only on Unix (`kx_platform::owned`);
+                         ADR-0067, and a new start ends one that hangs, ADR-0118), the log, the panic hook and Qt's
+                         hardened start; the data folder, owner-only on Unix (`kx_platform::owned`);
                          the packs' folders and the sealed store's folder (`words.rs`, P7); the clipboard history's
                          folder, made at boot (`clip.rs`, P8); the notebook's folder (`vault.rs`, P9); the probe before
                          the log and the settings, and a hidden run's memory stores and banner, with the questions
                          about copies left behind (`hidden.rs`, ADR-0037); voice typing's folders (`voice.rs`, P11);
-                         `gate-input` makes the gate-only test build (`--sim-input`, no uiAccess, refused by the stage
-                         and `dev-install`; ADR-0027), and `gate-voice` the voice one (`played.rs`, P11)
+                         every Windows release build pins where libraries, plugins and QML load from (`PINNED`, ADR-0108);
+                         a copy without the full powers its system could give (`Os::powers`, Windows' uiAccess) shows the
+                         simple way's note once a start, in a build people get (`simple.rs`, `SHIPPED`; P14);
+                         `gate-input` makes the gate-only test build (`--sim-input`, `--scale` and its flags, unpinned,
+                         refused by the stage and `dev-install`; ADR-0027), `gate-voice` a voice one (`played.rs`)
   keyxtend-worker/       worker binary over its stdin and stdout: the `media` job decodes PNG and DIB images into small
                          RGBA pixels, and makes the `CF_DIB` an inserted PNG goes with (P8, ADR-0034); the `vault` job
                          makes padlocks, seals, opens and checks backup boxes and reads KeePass files, with `age` and
                          `keepass` (P9, ADR-0038); the `voice`, `fetch` and `speech-net` jobs (P11); the `record`
-                         and `pick` jobs and the media job's `Encode` (P12, ADR-0056); the update check comes later
+                         and `pick` jobs and the media job's `Encode` (P12, ADR-0056); the
+                         `news` job, which reads the newest version's number from one address (P14, ADR-0111)
+  keyxtend-setup/        the installer's helper, Windows only (P14, ADR-0115): run as an administrator with one switch,
+                         `--sign` gives the keyboard beside it uiAccess with a key kept in memory and a certificate the PC
+                         trusts, `--remove` takes them back; the rules and calls are kx-platform-windows' `sign`
 crates/
   kx-module-api/        Module trait, Manifest, Capability, ports (service traits, the pointer hook's too: ADR-0027,
                          the scroll target's: ADR-0029, `Shortcuts`, gated by `InjectInput`, and `PowerDialog`, by
@@ -79,15 +87,17 @@ crates/
   kx-ipc/               worker frames (P8): asks, replies and their codec, each field and length checked before a
                          buffer grows; no auth, as the pipe is anonymous and only the started worker inherits its ends;
                          the vault job's frames, with secrets in wiped buffers, and the box's facts and caps (P9); the
-                         voice, fetch and net frames, the `[voice]` ranges and the gate's names (P11)
+                         voice, fetch and net frames, the `[voice]` ranges and the gate's names (P11); the news
+                         frames and `AppVersion`, the three-number version (P14)
   kx-platform/          Platform (clock, AppDirs and the data folder rule, `VAULT_DIR`) and the UI ports (WindowGuard,
                          with the entry watch and `lay_under` from P5, `lay_low` and spared titles from P12, and the
                          last front window that is not ours from P13: ADR-0064; EscWatch, the Esc presses we did not
                          send while frozen screens show: ADR-0059; Screens, SystemLook, Backdrop, Instance, Tray:
-                         ADR-0019, Memory: ADR-0023, Speaker: P4, `Reveal`, which shows a folder in the file manager:
-                         P8, `Hidden`, the hidden-run probe and its copies: ADR-0037, and `OpenApps`, the apps open
-                         now: P13); the OS-neutral halves that every adapter shares: `packs` (folder order,
-                         file name, size, over an adapter's `PackDisk`)
+                         ADR-0019, TaskButton, Settings' own button in the taskbar: P14, Memory: ADR-0023, Speaker: P4,
+                         `Reveal`, which shows a folder in the file manager: P8, `Hidden`, the hidden-run probe and its
+                         copies: ADR-0037, `OpenApps`, the apps open now: P13, and `SignIn`, the start at sign-in:
+                         ADR-0110); the OS-neutral halves that every adapter shares: `packs` (folder order, file name,
+                         size, over an adapter's `PackDisk`)
                          and `field` (the watch's run, its `kx-field` thread and read deadline, a dead watch, our own
                          focus keeping the last box, the kind order, over an adapter's `Probe` and `Reader`; P7),
                          `worker` (P8: the one worker host, which starts a job on demand, one ask at a time within a
@@ -123,8 +133,10 @@ crates/
                          (`voice`, `WinSessionWatch`, `WinFolderReveal`; P11); the frozen screens' order
                          (`window::top::lay_low`) and the Esc watch (`WinEscWatch`, `esc`; P12, ADR-0059); the last
                          front window, noted by the tray's front-window hook and the layout reader, and the open apps
-                         with their windows' icons (`WinApps`; P13, ADR-0064); a stuck copy's end, aimed by the pure
-                         `instance::aim` (P13, ADR-0067)
+                         with their windows' icons (`WinApps`; P13, ADR-0064); a hanging copy's end, aimed by the pure
+                         `instance::aim` (ADR-0067, ADR-0118); Settings' taskbar button (`WinTaskButton`) and crash
+                         reports without our memory (`crash`; P14); the setup helper's run (`sign`, its table `sign.toml`, its
+                         rules over a `Pc` and Windows' own `sign::win::Machine`; ADR-0115)
   kx-platform-macos/    macOS adapter (P15) over the `objc2` bindings: clock, Application Support folder, `ships.toml`
                          with the core modules; typing and shortcuts posted with Core Graphics over each input source's
                          characters (TIS, `UCKeyTranslate`), our panels in the assistive-tools level, screens in points
@@ -159,10 +171,11 @@ crates/
                          script spots and reads and record links (P10); the voice fakes (P11); kx-module-api's
                          contract test uses it too
   kx-platform-net/      worker-only HTTPS (WinHTTP on Windows, rustls on Linux and macOS, ADR-0102): the `fetch` job's
-                         downloads and the `speech-net` job's POSTs, which follow no redirect; `keyxtend` must never
-                         depend on it (P11)
+                         downloads, the `speech-net` job's POSTs, which follow no redirect, and the `news` job's look
+                         (P14); `keyxtend` must never depend on it (P11)
   kx-platform-record/   worker-only screen recording, re-timed copies and the system's file dialogs (the `record` and
-                         `pick` jobs, `record.toml`); `keyxtend` must never depend on it (P12, ADR-0056)
+                         `pick` jobs, `record.toml`), and the Windows adapter's `crash` file for the worker (P14); `keyxtend`
+                         must never depend on it (P12, ADR-0056)
   kx-ui/                qml/ (views and parts), src/bridges/ (cxx-qt objects), the `ui` module and its hub, and the
                          EN/FR/AR translations (`i18n/*.ftl`, Fluent, compiled in; ADR-0017), in the keyboard's
                          language, the tray's in the system's (ADR-0020); the `keysTip` and `keysText` bridge calls
@@ -209,6 +222,9 @@ crates/
   kx-mod-power/         the Power key's module: an actor that opens the system's own power dialog over
                          the `PowerDialog` port at each click, each open on a short thread of its own,
                          and tells the keyboard whether it runs; no settings (P6)
+  kx-mod-news/          the new-version look (P14, ADR-0111): an actor that asks once a start, plans a look a week
+                         (`plan`) and tells a newer version, over the `News` and `WebLink` ports; its addresses are
+                         compiled in (`news.toml`); `[news]`
   kx-mod-predict/       word prediction (P7): an actor on its `kx-predict` thread that follows the keyboard's
                          pieces and the focused box, tells the lane, asks the keyboard to type picks (`TypeWord`)
                          and learns, over the tracker (`track`), the scorer (`score`), the learner (`learn`), the
@@ -257,7 +273,7 @@ tools/
                          `boxed`, and the cloud line, `[g22_cloud]`, on sealed keys the local file's `daily_dir`
                          names) and kx-gates-p12.toml (G24 on the product, `[g24]`) and kx-gates-p13.toml (G7 on the
                          Settings window, `[g7]`, G8's language part, `[g8_lang]`, and Settings' Look section,
-                         `[settings_look]`); uses spike-core
+                         `[settings_look]`) and kx-gates-shots*.toml (the book's pictures, `[shots]`); uses spike-core
                          widely until its gates are aimed at the product;
                          `capture-layouts` writes the fake's golden layout tables from the layouts installed on the PC;
                          on Linux it runs only `g8 linux`, from kx-gates-linux.toml and `[g8]`'s limits (ADR-0070)
@@ -272,15 +288,38 @@ tools/
                          the app does
 assets/                  fonts, icons and sounds with their licences, compiled into kx-ui (ADR-0016); the word
                          packs in `words/`, with their licence and credits, ship beside the program (P7); the voice
-                         detector and check clips in `voice/` ship beside the worker (P11)
+                         detector and check clips in `voice/` ship beside the worker (P11); the app's icon in
+                         `icons/app/`
+licenses/                licence texts of shipped parts whose package holds none, and the standard ones by SPDX id (P14)
+packaging/               what each system's package takes: the icons `cargo xtask icons` makes (P14), which both
+                         programs' build scripts link in on Windows and the stage carries on Linux, and Linux's
+                         desktop files for the app and for Settings; the Windows installer's Inno Setup script, its
+                         texts and its CI checks in `windows/`; the `.deb`'s control files in `linux/deb/`, its software
+                         centres' texts beside them, the one command's script and texts in `linux/install.*` with its
+                         parts in `linux/*.sh`, and the checks that prove the stage, the package and the command on
+                         other Linuxes in `linux/ci/` (ADR-0112); the user agreement in `agreement/` (P14, ADR-0116);
+                         and the release's notes and scripts in `release/` (ADR-0120)
+site/                    the website's sources, which `cargo xtask site` joins into one HTML file (P14, ADR-0117): the
+                         shell, `pages/`, `styles/`, `scripts/`, one `text/<language>.ftl` each, and in `tests/` the
+                         page's own tests, stills and times, which only its test page holds
 spike/                   tested P1 code, moved out phase by phase (ADR-0014, docs/spike-move-map.md)
-xtask/                   cargo xtask: tidy (architecture rules), dco (sign-off check), licences, dist (stub until P14),
+xtask/                   cargo xtask: tidy (architecture rules), dco (sign-off check), licences (the licence check and the
+                         notices of every shipped part, from `notices.toml`, P14), dist (Windows' installer and portable
+                         zip, and Linux's `.deb`, folder and one command, from the checked stage, every value from its
+                         table, P14), sbom and release (the list of every shipped part, and the release workflow's
+                         steps, ADR-0120),
                          stage (the release app with its Qt files, the word packs, and the worker with its engine parts
                          and voice files; one table per system, PE imports on Windows and ELF RUNPATHs in Qt's own
-                         layout on Linux, P15), dev-cert / dev-install / check-uiaccess (uiAccess test builds), sounds
+                         layout on Linux, P15, whose files ask for no version its base lacks, P14; it ships the Visual
+                         C++ runtime and the notices, and refuses a file that names the PC that built it, P14),
+                         dev-cert / dev-install / check-uiaccess (test builds with uiAccess turned on by the Windows
+                         adapter's own switch, ADR-0108), sounds
                          (recipes, import, join; format and RIFF walker from kx-theme), words (P7: source hashes in
                          `words.toml`, wordfreq lists checked against the Hunspell dictionaries; packs from
-                         kx-mod-predict's writer, the index, the meter), sign, sbom (P14)
+                         kx-mod-predict's writer, the index, the meter), icons (P14: the `.ico`, `.icns` and Linux
+                         sizes from `assets/icons/app/`, and their check), site (P14: the website from `site/` as one
+                         page that holds its own rules, refused on any fault, and its tests, stills and times in this
+                         PC's own browser without a window, ADR-0117), sign, sbom (P14)
 docs/
   adr/                   architecture decision records (never rewrite; supersede instead)
   architecture/          this file's detail sections, one topic each
@@ -302,7 +341,7 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 3. Only `kx-platform-*` crates may contain `unsafe`. Every other crate has `#![forbid(unsafe_code)]`. Every `unsafe` block has a `// SAFETY:` comment.
    - Two narrow exceptions: the cxx-qt bridge blocks in `kx-ui/src/bridges/` (ADR-0013), and the never-shipped test tools in `tools/` (ADR-0014).
    - These use `#![deny(unsafe_code)]` with a scoped allow instead of `forbid`. Tidy enforces this for `tools/` and for `kx-ui`, where rule F3 refuses `unsafe` outside `src/bridges/` and any block without a `// SAFETY:` comment.
-4. The `keyxtend` app has **no HTTP/TLS dependency**. `cargo tree -p keyxtend` must not contain `reqwest`, `hyper`, `ureq`, `rustls`, `native-tls` or `kx-platform-net`, which only the worker's `fetch` and `speech-net` jobs use (ADR-0042, ADR-0047), never its `record` and `pick` jobs (ADR-0056).
+4. The `keyxtend` app has **no HTTP/TLS dependency**. `cargo tree -p keyxtend` must not contain `reqwest`, `hyper`, `ureq`, `rustls`, `native-tls` or `kx-platform-net`, which only the worker's `fetch`, `speech-net` and `news` jobs use (ADR-0042, ADR-0047, ADR-0111), never its `record` and `pick` jobs (ADR-0056).
 5. The `keyxtend` app never decodes untrusted images, audio or documents. Those crates may appear only in `keyxtend-worker`.
    - The worker is the only PNG and DIB decoder and the only reader of backup boxes and KeePass files, and tidy D4 (`banned_media`) keeps `png`, `fdeflate`, `age` and `keepass` out of the app's tree (ADR-0034, ADR-0038).
    - The worker's `voice` job hears the microphone for dictation and alone runs the speech engine, so D4 keeps `cpal`, `alsa`, `transcribe-cpp` and `transcribe-cpp-sys` out of the app's tree too (ADR-0042).
@@ -322,15 +361,20 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 12. No package turns on a crate feature that `banned_features` in the root `Cargo.toml` lists (tidy D6). Today that is toml's `unbounded`, which lifts the nesting limit that keeps a settings file from overflowing the stack.
 13. Nothing in the app's normal-dependency tree turns on a feature that `build_only_features` lists (tidy D7). Today that is kx-theme's `files` (the asset readers and the WAV reader), which only kx-ui's build and tests and xtask turn on, so the uiAccess app parses no media (invariant 5), and kx-mod-predict's `build` (the pack writer), which only xtask turns on.
 14. Product code in `apps/` and `crates/` starts no process with `std::process::Command` or `QProcess` (tidy F4, `banned_spawns`). A worker starts through the platform's spawner (`WinSpawner`), which lowers its rights and lets it inherit only its pipes; tests, test modules, build scripts and `tools/` may start processes.
-15. The worker's jobs stay apart (tidy F5, `apart`): no file of its `src/voice` names `kx-platform-net` or `kx-platform-record`, none of its `src/record` names `kx-platform-net` or `transcribe-cpp`, none of its `src/fetch` or `src/net` names `cpal`, `transcribe-cpp` or `kx-platform-record`, and none of its `src/pick` names `kx-platform-net`, `cpal` or `transcribe-cpp`. F5 reads names only (`docs/security/keyxtend-worker.md`).
+15. The worker's jobs stay apart (tidy F5, `apart`): no file of its `src/voice` names `kx-platform-net` or `kx-platform-record`, none of its `src/record` names `kx-platform-net` or `transcribe-cpp`, none of its `src/fetch`, `src/net` or `src/news` names `cpal`, `transcribe-cpp` or `kx-platform-record`, and none of its `src/pick` names `kx-platform-net`, `cpal` or `transcribe-cpp`. F5 reads names only (`docs/security/keyxtend-worker.md`).
+16. The app's QML makes no list out of an object's names, by `Object.values`, `Object.keys`, `Object.entries` or a for-in loop (tidy F7, `name_walks`). The compiled QML sorts them by name, while the uncompiled Quick tests keep the source's order; a list is written out as an array.
 
 **CI** (`.github/workflows/ci.yml`):
-- Windows builds and tests everything with Qt, runs the Qt Quick tests and checks the stage.
+- Windows builds and tests everything with Qt and runs the Qt Quick tests.
+- The Windows stage has a job of its own on Windows Server 2022, the release's machine, whose Visual Studio 2022 has the C++ runtime that ships. It installs the pinned Vulkan SDK for the staged worker's card part.
 - Windows sets `KX_LIVE_CLIPBOARD=1`, so the adapter's live clipboard tests run there; elsewhere they are ignored, as they overwrite the real clipboard (`ci_opts_in_to_these_tests` pins the line).
-- Windows also lints and tests the gate-only builds in steps of their own: the app's `gate-input` and `gate-voice`, the adapter's `sim-input`, the worker's `gate` and kx-gates' `voice`; the stage then refuses their flags (ADR-0027). It installs the pinned Vulkan SDK for the staged worker's card part.
+- Windows also lints and tests the gate-only builds in steps of their own: the app's `gate-input` and `gate-voice`, the adapter's `sim-input`, the worker's `gate` and kx-gates' `voice`; the stage refuses their flags (ADR-0027).
 - Windows also lints the app with the scroll module's feature off, so the scroll module stays optional.
-- Linux builds and tests everything with Qt, the worker with its processor engine and its microphone included, and kx-ui also without Qt, runs the Qt Quick tests offscreen and checks the stage (P15, ADR-0101).
+- Linux builds and tests everything with Qt, the worker with its processor engine and its microphone included, and kx-ui also without Qt, and runs the Qt Quick tests offscreen (P15, ADR-0101).
+- The Linux stage has a job of its own in an Ubuntu 22.04 container, the oldest Linux it starts on, and the stage refuses a build that asks for a newer one. It makes the `.deb`, the folder and the one command from it. Fedora, Arch and Debian containers then install, start, update and remove KeyXtend by the one command (`packaging/linux/ci/command.sh`), and the Debian one also by the `.deb` alone (`deb.sh`); both start it with `start.sh` (P14, ADR-0112).
 - macOS (Apple silicon, `macos-26`) builds and tests everything with Qt, the app over `kx-platform-macos` and the worker with its processor engine included, and runs the Qt Quick tests offscreen (P15, G15's build half). Each job's package lists name every workspace package once (`.github/actions/packages`).
+
+**A release** (`.github/workflows/release.yml`, ADR-0120): a pushed version tag builds every file on GitHub's machines, without a cache, and leaves them in a signed draft that only a person publishes. The tests in `xtask/src/dist/release/tests` hold the workflow to the tables and to its rights.
 
 ## Cross-cutting patterns
 
@@ -342,7 +386,7 @@ The module trait, its lifecycle, services, events and settings: [docs/architectu
 - **UI binding (Qt, ADR-0013):** Rust decides and QML only draws and forwards clicks. Each view has one cxx-qt bridge object (`#[qml_element]`): read-only settings as constant properties, state as small properties or JSON it redraws from, and invokables for clicks. Accessible roles and names go on every control from day one.
 - **UI hub (`kx-ui`).** QML makes the bridge objects without arguments, so they reach the app's `Hub` through `kx_ui::install`, set once before QML loads (ADR-0018). Adapter threads wake the Qt thread through cxx-qt's queue, never blocking. Try again and Quit go to the app through a request queue it drains on its own thread; Quit, from the user or a second copy, is the last request, and the queue then ends.
 - **IPC:**
-  - The platform's spawner starts each worker, which inherits only its two anonymous pipe ends. The worker connects to nothing else, except the `fetch` job, which reaches only the HTTPS hosts its models table row lists (ADR-0042), and the `speech-net` job, which reaches only its service row's HTTPS host or the typed Custom host and follows no redirect (ADR-0047).
+  - The platform's spawner starts each worker, which inherits only its two anonymous pipe ends. The worker connects to nothing else, except the `fetch` job, which reaches only the HTTPS hosts its models table row lists (ADR-0042), the `speech-net` job, which reaches only its service row's HTTPS host or the typed Custom host and follows no redirect (ADR-0047), and the `news` job, which reaches only the host of one compiled-in address, after the user's yes or a click on Look now (ADR-0111).
   - If a named pipe is ever needed: user-SID ACL, `first_pipe_instance`, `reject_remote_clients`, and a check of the client's image path and signature.
   - Frames have size limits and every field is checked; one request at a time within a deadline bounds the rate, and a streamed job's notes wait in its pipe once two are unread (`IN_FLIGHT`, ADR-0042). Property tests stand in for fuzzing until the nightly toolchain is allowed (`docs/security/kx-ipc.md`).
 

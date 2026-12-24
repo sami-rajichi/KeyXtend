@@ -87,7 +87,7 @@ fn an_empty_text_is_not_added() {
     for text in ["", "   ", "\u{200f}"] {
         let mut c = typing(text);
         assert_eq!(c.end(), Did::Show, "{text:?}");
-        assert!(drawn(&c).is_empty());
+        assert_eq!(drawn(&c), []);
         assert!(!c.typing());
     }
 }
@@ -140,7 +140,7 @@ fn undo_while_typing_takes_the_text_away_and_redo_brings_it_back() {
     assert!(c.view().undo);
     assert_eq!(c.undo(), Did::Show, "the picture is as before the text");
     assert!(!c.typing());
-    assert!(drawn(&c).is_empty());
+    assert_eq!(drawn(&c), []);
     assert_eq!(c.redo(), Did::Change);
     assert_eq!(marks(&c), [words(pt(30, 40), "Hi", false)]);
 }
@@ -203,7 +203,7 @@ fn undo_while_typing_with_undo_full_keeps_every_step() {
         undone, max,
         "every step before the text can still be taken back"
     );
-    assert!(drawn(&c).is_empty());
+    assert_eq!(drawn(&c), []);
 }
 
 #[test]

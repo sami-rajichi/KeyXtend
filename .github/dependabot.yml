@@ -13,8 +13,8 @@ updates:
       prefix: "build(deps)"
 
   - package-ecosystem: "github-actions"
-    # The workflows, and the local Qt action that pins the Qt installer.
-    directories: ["/", "/.github/actions/qt"]
+    # The workflows, and the local actions, which pin others.
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: "weekly"
     cooldown:

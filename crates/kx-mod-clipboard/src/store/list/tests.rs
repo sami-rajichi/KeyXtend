@@ -32,11 +32,9 @@ fn every_field_round_trips_in_the_folder_place() {
         e
     };
     assert_eq!(list.entries, [pinned(a), b]);
-    assert!(
-        decode(&bytes(0, 0, &[]), Place::Pinned)
-            .unwrap()
-            .entries
-            .is_empty()
+    assert_eq!(
+        decode(&bytes(0, 0, &[]), Place::Pinned).unwrap().entries,
+        []
     );
 }
 

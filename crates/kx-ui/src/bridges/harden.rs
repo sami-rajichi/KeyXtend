@@ -1,9 +1,11 @@
-//! Qt's start, hardened for the uiAccess process: no variable Qt reads survives but the graphics adapter, the drawing
-//! and garbage collection variables and the frame timing and buffer pool the app picks, Qt Quick keeps no shader cache
-//! on disk, and when pinned only the app's own folders give plugins and QML modules.
+//! Qt's start, hardened in every build (ADR-0108): no variable Qt reads survives but the graphics adapter, the drawing,
+//! garbage collection and disk cache variables and the frame timing and buffer pool the app picks, Qt keeps no shader
+//! cache and no compiled QML on disk, and when pinned only the app's own folders give plugins and QML modules.
 
 use crate::UiSettings;
-use crate::harden::{DRAW_VARS, GC_VARS, qt_names, swap_interval, timing_vars};
+use crate::harden::{
+    CACHE_VARS, DRAW_VARS, GC_VARS, SOFTWARE_VARS, qt_names, swap_interval, timing_vars,
+};
 use cxx_qt_lib::{QQmlApplicationEngine, QString, QStringList};
 use std::path::{MAIN_SEPARATOR, Path};
 use std::pin::Pin;
@@ -119,6 +121,20 @@ pub fn pin_gc() -> bool {
     pin_vars(&GC_VARS)
 }
 
+/// Sets every variable of `CACHE_VARS` where Qt reads it; call it after `harden_qt` and before Qt's app object exists.
+/// False when one could not be set.
+#[must_use]
+pub fn pin_cache() -> bool {
+    pin_vars(&CACHE_VARS)
+}
+
+/// Has Qt Quick draw without the graphics card when the `[ui]` settings `s` say so; call it after `harden_qt` and before
+/// Qt's app object exists. False when they do and the variable could not be set.
+#[must_use]
+pub fn pin_software(s: &UiSettings) -> bool {
+    !s.software_drawing || pin_vars(&SOFTWARE_VARS)
+}
+
 /// Sets every variable of `vars` where Qt reads it, each even when an earlier one failed, as the system's own ones;
 /// call it after `harden_qt` and before Qt's app object exists. False when one failed.
 #[must_use]
@@ -147,8 +163,18 @@ pub fn swap_interval_set() -> i32 {
 /// thread.
 #[must_use]
 pub fn drawing_pinned() -> bool {
-    DRAW_VARS
-        .iter()
+    holds(&DRAW_VARS)
+}
+
+/// True when Qt Quick draws every window without the graphics card, as `pin_software` set it.
+#[must_use]
+pub fn drawn_by_software() -> bool {
+    holds(&SOFTWARE_VARS)
+}
+
+/// True when Qt's byte read gives every variable of `vars` its value.
+fn holds(vars: &[(&str, &str)]) -> bool {
+    vars.iter()
         .all(|(name, value)| ffi::qt_value(name) == *value)
 }
 

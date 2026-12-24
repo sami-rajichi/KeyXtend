@@ -16,7 +16,7 @@ pub fn ships() -> Result<Ships, ShipsError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kx_platform::ships::MODULES;
+    use kx_platform::ships::{CLIPBOARD, MODULES};
 
     #[test]
     fn linux_offers_the_core_and_what_was_checked_there() {
@@ -34,6 +34,7 @@ mod tests {
                 "mouse",
                 "scroll",
                 "power",
+                "news",
                 "predict",
                 "clipboard",
                 "vault",
@@ -42,5 +43,11 @@ mod tests {
                 "snip"
             ]
         );
+    }
+
+    #[test]
+    fn linux_hides_the_clears_time_as_no_clear_names_its_app_there() {
+        let ships = ships().unwrap();
+        assert!(ships.hides().any(|r| r == (CLIPBOARD, "clear_follow_s")));
     }
 }

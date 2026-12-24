@@ -171,7 +171,7 @@ fn a_first_aim_that_finds_our_list_turns_it_a_page_and_stops_quietly() {
         let want = [Page(ScrollPage { back }), still(), hidden()];
         assert_eq!(rig.take(), want, "{tap:?}");
         assert_eq!(rig.actor.wait(), None, "{tap:?}");
-        assert!(rig.target.turns().is_empty());
+        assert_eq!(rig.target.turns(), []);
     }
 }
 
@@ -192,7 +192,7 @@ fn taps_on_our_list_turn_it_one_page_each() {
         assert_eq!(rig.take(), [Page(ScrollPage { back })], "{dir:?}");
         assert_eq!(rig.actor.wait(), None, "the pad stays still");
     }
-    assert!(rig.target.turns().is_empty());
+    assert_eq!(rig.target.turns(), []);
 }
 
 #[test]
@@ -212,7 +212,7 @@ fn a_peek_outlines_the_target_without_scrolling() {
         (true, 1),
         "kept"
     );
-    assert!(rig.target.turns().is_empty());
+    assert_eq!(rig.target.turns(), []);
 }
 
 /// A peek at our open list outlines it as ours, so the UI draws around it, and a late ask says so again.

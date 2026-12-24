@@ -161,6 +161,7 @@ mod scroll;
 mod scrolllog;
 mod setlook;
 mod shot;
+mod shots;
 mod simin;
 mod simuser;
 mod stats;
@@ -211,6 +212,7 @@ fn main() -> ExitCode {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     let result = match raw.as_slice() {
         [command, rest @ ..] if command == boxed::COMMAND => boxed::run(rest),
+        [command, rest @ ..] if command == shots::COMMAND => shots::run(rest),
         [command] if command == capture::COMMAND => {
             config::load().and_then(|cfg| capture::run(&cfg.capture))
         }

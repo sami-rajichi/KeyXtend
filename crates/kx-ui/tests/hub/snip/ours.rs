@@ -47,7 +47,7 @@ fn shown_shields_none_of_ours() {
     let _heard = heard(&rig);
     settle(&rig);
     rig.hub.aside_window(&clip(&rig));
-    assert!(shielded(&rig).is_empty());
+    assert_eq!(shielded(&rig), [""; 0]);
 }
 
 #[test]

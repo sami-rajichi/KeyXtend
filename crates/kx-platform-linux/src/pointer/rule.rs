@@ -9,9 +9,18 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
-/// True while the rule is not written yet, so the system must be set up before a refused mouse can open.
+/// What joins the script's steps, so the second runs only once the first is done.
+const THEN: &str = " && ";
+
+/// True while neither the setup nor a package put the rule in its place, so the system must be set up before a refused
+/// mouse can open.
 pub(super) fn needed(s: &Setup) -> bool {
-    !Path::new(&s.rule).exists()
+    ![&s.rule, &s.packaged].iter().any(|f| Path::new(f).exists())
+}
+
+/// The script the administrator's shell runs: it writes the rule, then has udev apply it.
+fn script(s: &Setup) -> String {
+    [s.write.as_str(), &s.apply].join(THEN)
 }
 
 /// Opens the system's password window for the setup, unless one is open already; it returns at once.
@@ -23,7 +32,7 @@ pub(super) fn ask(s: &Setup, asking: &Arc<AtomicBool>) {
         .args([
             &s.shell,
             &s.run,
-            &s.script,
+            &script(s),
             &s.shell,
             &s.lines.join("\n"),
             &s.rule,
@@ -49,5 +58,43 @@ pub(super) fn ask(s: &Setup, asking: &Arc<AtomicBool>) {
     if let Err(e) = thread::Builder::new().name(s.thread.clone()).spawn(waits) {
         asking.store(false, Ordering::Release);
         tracing::warn!(error = %e, "the mouse setup is not waited for");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pointer::TABLE;
+    use kx_test_support::tempdir::TempDir;
+
+    /// The shipped setup with both places of its rule in `dir`.
+    fn placed(dir: &Path) -> Setup {
+        let shipped = &TABLE.as_ref().expect("the shipped table reads").setup;
+        let at = |name: &str| dir.join(name).to_str().unwrap().to_owned();
+        Setup {
+            rule: at("setup.rules"),
+            packaged: at("package.rules"),
+            ..shipped.clone()
+        }
+    }
+
+    #[test]
+    fn the_password_is_asked_only_while_no_rule_is_in_place() {
+        let dir = TempDir::new("rule").unwrap();
+        let s = placed(dir.path());
+        assert!(needed(&s));
+        for file in [&s.packaged, &s.rule] {
+            std::fs::write(file, b"").unwrap();
+            assert!(!needed(&s), "{file}");
+            std::fs::remove_file(file).unwrap();
+        }
+    }
+
+    #[test]
+    fn the_setup_writes_the_rule_then_applies_it() {
+        let s = &TABLE.as_ref().unwrap().setup;
+        assert!(s.write.contains("$1") && s.write.contains("$2"));
+        assert!(!s.apply.contains('$'), "a package runs it with nothing");
+        assert_eq!(script(s), format!("{} && {}", s.write, s.apply));
     }
 }

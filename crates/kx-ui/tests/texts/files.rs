@@ -177,7 +177,9 @@ fn every_theme_bar_button_module_and_design_has_its_name() {
     let themes = Themes::shipped().expect("the tokens load");
     let bar = toml::Table::try_from(&themes.icons.bar).expect("the bar as a table");
     let named = themes.list.iter().map(|t| format!("{THEME}.{}", t.look.id));
-    let named = named.chain(bar.keys().map(|id| format!("{BAR}.{id}")));
+    // The bubble shows the app's own drawing, so it has a name there and no icon.
+    let bar = bar.keys().map(String::as_str).chain(["bubble"]);
+    let named = named.chain(bar.map(|id| format!("{BAR}.{id}")));
     let named = named.chain(MODULES.iter().map(|id| format!("{MODULE}.{id}")));
     let named: Vec<String> = named
         .chain(DESIGNS.iter().map(|id| format!("{LANG_KEY}.{id}")))

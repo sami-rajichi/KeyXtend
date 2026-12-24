@@ -1,0 +1,163 @@
+# The scenes of `kx-gates shots` for the book's chapter on word suggestions: the row over the keys with its words, its menu
+# and its lock. `kx-gates-shots-mouse.toml` says how a scene is written. `pose` is what the test build hears of the box in
+# front, all made up: `before` names the text before its cursor among the languages' words, and `secret = true` makes it a
+# password's. { view = "words-finish" } waits until the row shows exactly the words that the table holds for that view
+# (`crates/kx-ui/qmltest/tst_shown.qml` measures each). No step clicks a word: one types it, and with Forget on, forgets it.
+
+[[scene]]
+name = "words-keyboard"
+zoom = "board"
+pose = { before = "begun" }
+box = { fit = "keyboard", rim = 0.02 }
+steps = [{ until = { view = "words-five" } }, "still"]
+
+[[scene.shot]]
+name = "words-keyboard"
+about = "The whole keyboard with five words in the row over the keys"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.row = { all = ["words.chip-0", "words.chip-4"] }
+
+# The lock's sentence is long, so it is taken at the size of the whole keyboard.
+[[scene]]
+name = "words-lock"
+zoom = "board"
+pose = { secret = true }
+box = { fit = "keyboard", rim = 0.02 }
+steps = [{ until = { view = "words-lock" } }, "still"]
+
+# From the lock on, without the grip before it, so that the sentence is as large as the words of the other pictures.
+[[scene.shot]]
+name = "words-row-lock"
+about = "The row over the keys in a password box: the lock with its sentence, and Quick-fill"
+moment = "end"
+crop = { at = { id = "words.locked" }, point = [0.0, 0.0], put = [8.5, 19], size = [368, 74] }
+scale = 2
+pointer = "none"
+marks.lock = { id = "words.locked" }
+marks.fill = { id = "words.fill" }
+
+# The pointer rests in the room after the first word's last letter.
+[[scene]]
+name = "words-finish"
+zoom = "chips"
+pose = { before = "begun" }
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { until = { view = "words-finish" } },
+    { go = { to = { id = "words.chip-0" }, at = [1.0, 0.65], by = [-7, 0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "words-row-finish"
+about = "Three words that begin like the letters typed, the pointer on the first"
+moment = "end"
+crop = { at = "keyboard", point = [0.0, 0.0], put = [7, 13], size = [368, 74] }
+scale = 2
+marks.row = { grown = { of = { all = ["words.chip-0", "words.chip-2"] }, by = 4 } }
+marks.first = { id = "words.chip-0" }
+
+[[scene]]
+name = "words-next"
+zoom = "chips"
+pose = { before = "after" }
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { until = { view = "words-next" } },
+    { go = { to = { id = "words.chip-0" }, at = [1.0, 0.65], by = [-7, 0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "words-row-next"
+about = "Three guesses for the next word, the pointer on the first"
+moment = "end"
+crop = { at = "keyboard", point = [0.0, 0.0], put = [7, 13], size = [368, 74] }
+scale = 2
+marks.row = { grown = { of = { all = ["words.chip-0", "words.chip-2"] }, by = 4 } }
+marks.first = { id = "words.chip-0" }
+
+[[scene]]
+name = "words-endings"
+zoom = "chips"
+pose = { before = "address" }
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { until = { view = "words-endings" } },
+    { go = { to = { id = "words.chip-0" }, at = [1.0, 0.65], by = [-7, 0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "words-row-endings"
+about = "Two endings of an address after the @ sign, the pointer on the first"
+moment = "end"
+crop = { at = "keyboard", point = [0.0, 0.0], put = [7, 13], size = [368, 74] }
+scale = 2
+marks.row = { grown = { of = { all = ["words.chip-0", "words.chip-1"] }, by = 4 } }
+marks.first = { id = "words.chip-0" }
+
+# After two @ signs, typed as the scene runs, come the addresses known from before; the test build knows our two alone.
+[[scene]]
+name = "words-known"
+zoom = "chips"
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { tell = { into = "box", word = "twice" } },
+    { until = { view = "words-known" } },
+    { go = { to = { id = "words.chip-0" }, at = [1.0, 0.65], by = [-7, 0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "words-row-known"
+about = "Two known addresses after two @ signs, the pointer on the first"
+moment = "end"
+crop = { at = "keyboard", point = [0.0, 0.0], put = [0, 13], size = [368, 74] }
+scale = 2
+marks.row = { grown = { of = { all = ["words.chip-0", "words.chip-1"] }, by = 4 } }
+marks.first = { id = "words.chip-0" }
+
+# Forget and its Cancel stand on the longest row, so both pictures are a little smaller than those above.
+[[scene]]
+name = "words-menu"
+zoom = "chips"
+pose = { before = "begun" }
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { until = { view = "words-finish" } },
+    { click = { to = { id = "words.menu" }, at = [0.5, 0.5] } },
+    { until = { view = "words-menu" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "menu" },
+    { click = { to = { id = "words.menu-forget" }, at = [0.5, 0.5] } },
+    { until = { view = "words-forget" } },
+    { go = { to = { id = "words.chip-0" }, at = [1.0, 0.65], by = [-7, 0] } },
+    "still",
+    { mark = "forget" },
+    { click = { to = { id = "words.cancel" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "words-menu"
+about = "The menu of the suggestions in place of the words"
+moment = { mark = "menu" }
+crop = { at = "keyboard", point = [0.0, 0.0], put = [7, 13], size = [368, 74] }
+scale = 2.5
+pointer = "none"
+marks.forget = { id = "words.menu-forget" }
+marks.pause = { id = "words.menu-pause" }
+marks.off = { id = "words.menu-power" }
+
+[[scene.shot]]
+name = "words-row-forget"
+about = "The words with the sign for forgetting, the pointer on the first, and Cancel"
+moment = { mark = "forget" }
+crop = { at = "keyboard", point = [0.0, 0.0], put = [7, 13], size = [368, 74] }
+scale = 2.5
+marks.row = { grown = { of = { all = ["words.chip-0", "words.chip-2"] }, by = 4 } }
+marks.first = { id = "words.chip-0" }

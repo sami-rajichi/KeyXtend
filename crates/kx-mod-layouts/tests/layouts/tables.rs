@@ -19,8 +19,7 @@ fn showing(name: &str) -> BTreeMap<Scan, KeyChars> {
 /// The text of `scan` in `slot`, or nothing when the table leaves the key out.
 fn text(keys: &BTreeMap<Scan, KeyChars>, scan: u16, slot: Slot) -> String {
     keys.get(&Scan::new(scan))
-        .map(|k| k.get(slot).to_owned())
-        .unwrap_or_default()
+        .map_or_default(|k| k.get(slot).to_owned())
 }
 
 #[test]

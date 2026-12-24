@@ -172,6 +172,10 @@ pub mod qobject {
         #[qinvokable]
         fn keep_mode(&self, away: bool, minimised: bool);
 
+        /// The keyboard or its bubble drew its first frame, or neither shows, so the start is over (ADR-0118).
+        #[qinvokable]
+        fn drew(&self);
+
         /// Asks the app to quit, which stops the modules and then sends `quit_asked`; a gone app ends the UI at once.
         /// False when Quit was asked already, the app is gone, or no hub is installed.
         #[qinvokable]
@@ -205,8 +209,7 @@ pub mod qobject {
         #[qinvokable]
         fn open_folder(&self);
 
-        /// The clipboard panel's windows went a while ago: each shown window drops Qt's cached graphics, then the freed
-        /// memory goes back (ADR-0023).
+        /// The clipboard panel's windows went a while ago: Qt's cached graphics and the freed memory go (ADR-0023).
         #[qinvokable]
         fn give_back(&self);
 

@@ -37,7 +37,7 @@ fn an_edit_the_keyboard_never_answers_hides_its_strip_and_says_so_past_edit_ms()
     rig.act(SelChip::Copy);
     assert_eq!(rig.wait(), Some(edit()), "the loop wakes for it");
     rig.advance(edit().saturating_sub(TICK));
-    assert!(rig.notices().is_empty());
+    assert_eq!(rig.notices(), []);
     rig.shown();
     rig.advance(TICK);
     assert_eq!(rig.view(), ChipsView::Hidden);
@@ -82,7 +82,7 @@ fn an_answer_in_time_ends_the_deadline() {
     rig.answer(true);
     assert_eq!(rig.wait(), None);
     rig.advance(edit());
-    assert!(rig.notices().is_empty());
+    assert_eq!(rig.notices(), []);
 }
 
 #[test]

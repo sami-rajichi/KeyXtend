@@ -149,13 +149,15 @@ fn secure_env_must_list_names() {
 }
 
 #[test]
-fn load_reads_the_section_and_the_root() {
+fn load_reads_the_section_the_root_and_the_target_folder() {
     let json = serde_json::json!({
         "workspace_root": "/ws",
+        "target_directory": "/built",
         "metadata": { "devtools": devtools_json() }
     });
     let setup = load(&json.to_string()).unwrap();
     assert_eq!(setup.root, PathBuf::from("/ws"));
+    assert_eq!(setup.target, PathBuf::from("/built"));
     assert_eq!(setup.config, config());
 }
 
@@ -190,6 +192,7 @@ fn unknown_field_is_rejected() {
 fn a_missing_windows_folder_variable_is_named() {
     let setup = DevSetup {
         root: PathBuf::from("/ws"),
+        target: PathBuf::from("/ws/target"),
         config: config(),
     };
     assert_eq!(
@@ -205,6 +208,7 @@ mod windows {
     fn setup() -> DevSetup {
         DevSetup {
             root: PathBuf::from("D:\\ws"),
+            target: PathBuf::from("D:\\ws\\target"),
             config: config(),
         }
     }
@@ -224,7 +228,10 @@ mod windows {
             _ => Some("relative".to_string()),
         });
         assert_eq!(roots, vec![PathBuf::from("C:\\PF")]);
-        assert!(config().secure_roots(|_| Some(String::new())).is_empty());
+        assert_eq!(
+            config().secure_roots(|_| Some(String::new())),
+            Vec::<PathBuf>::new()
+        );
     }
 
     #[test]

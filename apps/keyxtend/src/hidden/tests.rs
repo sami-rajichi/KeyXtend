@@ -86,12 +86,23 @@ fn a_hidden_probe_names_its_app_and_keeps_the_listed_modules_off() {
         off: KEPT_OFF.to_vec(),
     };
     assert_eq!((got.run, got.error), (want, None));
-    #[cfg(feature = "mod-vault")]
+    #[cfg(all(feature = "mod-vault", feature = "mod-news"))]
     assert_eq!(
         KEPT_OFF,
-        [kx_mod_vault::ID],
-        "Quick-fill never opens its notebook here"
+        [kx_mod_vault::ID, kx_mod_news::ID],
+        "Quick-fill never opens its notebook here, and nothing asks or looks"
     );
+}
+
+#[test]
+fn a_quit_probes_nothing_and_other_commands_probe_as_before() {
+    let port = FakeHidden::new();
+    port.set_probe(Ok(Probe::Normal));
+    let quit = Run::probe_for(Command::Quit, &port, Path::new("data"));
+    assert_eq!((quit.run, quit.error), (Run::Normal, None));
+    assert!(port.probed().is_empty(), "a quit wrote a probe");
+    let _ = Run::probe_for(Command::Show, &port, Path::new("data"));
+    assert_eq!(port.probed(), vec![PathBuf::from("data")]);
 }
 
 #[test]
@@ -142,7 +153,7 @@ fn a_normal_run_reads_its_settings_and_shows_no_banner() {
     assert!(Run::Normal.peek(&bed.files()).is_some());
     let (kernel, hub) = booted(&Run::Normal, &bed);
     assert_eq!(kernel.kernel_settings().unwrap().log_level, LEVEL);
-    assert!(hub.take_notices().is_empty());
+    assert_eq!(hub.take_notices(), []);
 }
 
 #[test]

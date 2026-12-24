@@ -1,12 +1,12 @@
-//! The absent speech, cloud speech, model files and session watch.
+//! The absent speech, cloud speech, model files, new-version look and session watch.
 
 use super::{deaf, folder};
-use crate::absent::{NoCloud, NoModels, NoSession, NoSpeech};
+use crate::absent::{NoCloud, NoModels, NoNews, NoSession, NoSpeech};
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
-    CardId, CardUse, CheckAsk, CloudFault, CloudSpeech, FactsAsk, FetchAsk, Fingerprint, JobLimits,
-    ModelError, ModelFiles, SessionError, SessionWatch, Speech, SpeechAsk, SpeechError,
-    SpeechModel,
+    CardId, CardUse, CheckAsk, CloudFault, CloudSpeech, FactsAsk, FetchAsk, Fingerprint, HttpsUrl,
+    JobLimits, ModelError, ModelFiles, News, NewsAsk, NewsError, SessionError, SessionWatch,
+    Speech, SpeechAsk, SpeechError, SpeechModel,
 };
 use kx_platform_fake::cloud_suite::{ask, key_test};
 
@@ -80,7 +80,7 @@ fn every_speech_ask_finds_no_worker_and_no_clip_shipped() {
         NoSpeech.check(check(), deaf()).err(),
         Some(SpeechError::Gone)
     );
-    assert!(NoSpeech.clips().is_empty());
+    assert_eq!(NoSpeech.clips(), [""; 0]);
 }
 
 #[test]
@@ -105,12 +105,23 @@ fn no_model_file_is_listed_read_written_or_fetched() {
         min_free_mb: 0,
         stall_s: 0,
     };
-    assert!(NoModels.drives().is_empty());
+    assert_eq!(NoModels.drives(), []);
     assert_eq!(NoModels.make(&here), Err(ModelError::Io));
     assert_eq!(NoModels.scan(&here, &[]).err(), Some(ModelError::Io));
     assert_eq!(NoModels.fingerprint(&here).err(), Some(ModelError::Io));
     assert_eq!(NoModels.fetch(fetch, deaf()).err(), Some(ModelError::Gone));
     assert_eq!(NoModels.remove(&here), Err(ModelError::Io));
+}
+
+#[test]
+fn every_look_for_a_new_version_finds_no_worker() {
+    let ask = NewsAsk {
+        address: HttpsUrl::new("https://news.example/newest.json").unwrap(),
+        max_bytes: 0,
+        wait_s: 0,
+        job_mb: 0,
+    };
+    assert_eq!(NoNews.look(&ask), Err(NewsError::Gone));
 }
 
 #[test]

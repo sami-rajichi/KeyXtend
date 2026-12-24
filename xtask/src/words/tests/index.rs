@@ -42,7 +42,7 @@ fn the_build_lists_every_pack_it_wrote() {
     let (dir, _) = built();
     let out = dir.path().join("out");
     let isos = listed(&out);
-    assert!(!isos.is_empty());
+    assert_ne!(isos, [""; 0]);
     for iso in &isos {
         assert!(out.join(pack_file(iso).unwrap()).is_file(), "{iso}");
     }

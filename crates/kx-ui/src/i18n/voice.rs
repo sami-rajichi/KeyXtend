@@ -6,10 +6,11 @@ use super::I18n;
 use super::compose::{FORM_VAR, FRACTION_FORM, clean, count};
 use super::keys::vars::{LANG, TEXT};
 use super::keys::{
-    LANG_IN, LANG_NAME, NUM_DECIMAL, VOICE_GB, VOICE_MB, VOICE_NOTE, VOICE_READ_KIND,
+    LANG_IN, LANG_NAME, NUM_DECIMAL, NUM_GROUP, VOICE_GB, VOICE_MB, VOICE_NOTE, VOICE_READ_KIND,
     VOICE_READ_TEXT, VOICE_SECS, bar_hint_id,
 };
 use fluent_bundle::{FluentArgs, FluentValue};
+use kx_module_api::page::Digits;
 use kx_module_api::ports::{BarHint, Date, Hundredths, VoiceLang};
 use kx_module_api::{MS_PER_S, Zeroizing};
 
@@ -25,8 +26,6 @@ const ONE_PLACE_BELOW_GB: u128 = 100;
 const MEMORY_PLACES: u32 = 1;
 const SECONDS_PLACES: u32 = 1;
 const FACTOR_PLACES: u32 = 2;
-/// The base decimals count in.
-const TEN: u128 = 10;
 /// The variables these texts take.
 const MB_VAR: &str = "mb";
 const GB_VAR: &str = "gb";
@@ -123,7 +122,7 @@ impl I18n {
     #[must_use]
     pub fn voice_size(&self, bytes: u64) -> String {
         let (bytes, gb) = (u128::from(bytes), SI_MB * SI_GB_MB);
-        if round(bytes, SI_MB) < SI_GB_MB {
+        if Digits::round(bytes, SI_MB) < SI_GB_MB {
             return self.with(VOICE_MB, [(MB_VAR, self.decimals(bytes, SI_MB, 0))]);
         }
         let places = match bytes / gb {
@@ -205,21 +204,12 @@ impl I18n {
     /// `num` / `den` rounded to `places` decimals, grouped, with the language's decimal mark; `trim` drops trailing
     /// zeros, and the mark with them.
     pub(super) fn places(&self, num: u128, den: u128, places: u32, trim: bool) -> String {
-        let scale = TEN.pow(places);
-        let scaled = round(num.saturating_mul(scale), den);
-        let whole = self.grouped(scaled / scale);
-        let width = usize::try_from(places).unwrap_or_default();
-        let digits = format!("{:0width$}", scaled % scale);
-        let part = if trim || width == 0 {
-            digits.trim_end_matches('0')
-        } else {
-            &digits
-        };
-        if part.is_empty() {
-            whole
-        } else {
-            format!("{whole}{}{part}", self.text(NUM_DECIMAL))
-        }
+        self.digits(&Digits::of(num, den, places, trim))
+    }
+
+    /// `digits` with the language's marks.
+    pub(super) fn digits(&self, digits: &Digits) -> String {
+        digits.text(&self.text(NUM_DECIMAL), &self.text(NUM_GROUP))
     }
 }
 
@@ -247,11 +237,4 @@ fn put(values: &mut FluentArgs<'static>, args: &[(&'static str, String)]) {
     for (name, value) in args {
         values.set(*name, FluentValue::from(value.clone()));
     }
-}
-
-/// `num` / `den`, rounded half up; 0 for no `den`.
-fn round(num: u128, den: u128) -> u128 {
-    num.saturating_add(den / 2)
-        .checked_div(den)
-        .unwrap_or_default()
 }

@@ -2,6 +2,7 @@
 //! desk, keeps where the window stands and the changes that wait, and wakes its object once per read. A click shows at
 //! once; each owner's changes go as one write after `[ui] apply_ms` of quiet, or at once when the window closes.
 
+mod about;
 pub mod acts;
 mod apps;
 mod arrange;
@@ -15,21 +16,26 @@ mod features;
 mod folder;
 mod found;
 mod front;
+mod grown;
 mod held;
 pub mod lists;
 mod looks;
+mod notes;
 mod pages;
 mod parts;
 mod place;
 mod press;
 mod ranges;
 mod rows;
+mod signin;
 mod sources;
+mod task;
 mod ticks;
 mod translate;
 mod view;
 mod write;
 
+pub use about::{About, Pages};
 pub use features::FeatureRefused;
 #[cfg(feature = "qt")]
 pub(crate) use found::APP_ICONS;
@@ -39,11 +45,12 @@ pub use ticks::Ticks;
 use super::unread::Unread;
 use super::{Hub, NULL, json};
 use debounce::Pending;
-use kx_module_api::ports::{Feature, FolderReveal, KeyName, SettingsDesk};
+use kx_module_api::page::Action;
+use kx_module_api::ports::{Feature, FolderReveal, KeyName, OwnerSection, SettingsDesk};
 use kx_module_api::{Clock, ModuleId};
-use pages::Spot;
+use pages::{Room, Spot};
 use std::path::PathBuf;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use toml::Table;
 
@@ -62,16 +69,19 @@ pub type SettingsWaker = Box<dyn Fn(SettingsWake) + Send + Sync>;
 /// What `settings_wait_ms` gives while no write waits.
 pub(crate) const NO_WAIT: i64 = -1;
 
-/// The window's side of the hub: its state, whether a wake waits for a read, its object's waker, the settings folder
-/// and the history chord's keys the app hands over once, and whether a reveal of the folder is in flight.
+/// The window's side of the hub: its state, whether a wake waits for a read, its object's waker, whether an ask to open
+/// waits for the first one, the settings folder and the history chord's keys the app hands over once, and whether a
+/// folder or a web page is on its way to show.
 #[derive(Default)]
 pub(super) struct Window {
     state: Mutex<State>,
     view: Unread,
     waker: Mutex<Option<Arc<SettingsWaker>>>,
+    asked: AtomicBool,
     folder: OnceLock<PathBuf>,
     chord: OnceLock<Vec<KeyName>>,
     revealing: Arc<AtomicBool>,
+    opening: Arc<AtomicBool>,
 }
 
 /// Where the window stands and what it waits for.
@@ -105,8 +115,19 @@ struct State {
     starting: Vec<(ModuleId, ModuleId)>,
     /// What the last Add (n) left out; the apps list says so until the next click or close.
     left_out: Option<apps::LeftOut>,
-    /// What the page last said fits.
+    /// What the page last said fits, and the rows of the list that shows whose words need more slots than one.
     fit: Option<place::Fit>,
+    grown: Vec<grown::Grown>,
+    /// The width it opens at in place of its usual one, for the book's pictures.
+    width: Option<f64>,
+    /// What the system last said of the start at sign-in.
+    sign_in: signin::Seen,
+    /// The owner of a Look now that waits for its writes to be drained, and whether a look asked for runs.
+    look: Option<ModuleId>,
+    looking: bool,
+    /// What the About page tells, and the act whose page or folder did not open, which its row says until the next click.
+    about: Option<Arc<About>>,
+    missed: Option<Action>,
 }
 
 impl Hub {
@@ -120,9 +141,11 @@ impl Hub {
             s.switched.clear();
             s.starting.clear();
             s.left_out = None;
-            s.features = s.desk.as_ref().map(|d| d.features()).unwrap_or_default();
+            s.missed = None;
+            s.features = s.desk.as_ref().map_or_default(|d| d.features());
         }
         self.settings_ask_apps();
+        self.settings_sign_in_read();
         self.settings_woken();
     }
 
@@ -147,14 +170,26 @@ impl Hub {
     #[must_use]
     pub fn settings_view(&self) -> String {
         self.window.view.read();
+        let view =
+            |cx: &rows::Cx<'_>, owners: &[OwnerSection], s: &State| json(&view::of(cx, owners, s));
+        self.settings_read(view).unwrap_or_else(|| NULL.to_owned())
+    }
+
+    /// What `f` makes of the desk's sections where the window stands; `None` before the desk.
+    fn settings_read<T>(
+        &self,
+        f: impl FnOnce(&rows::Cx<'_>, &[OwnerSection], &State) -> T,
+    ) -> Option<T> {
         let (t, room, known) = (self.i18n(), self.room(), self.shortcuts());
-        let layouts = self.face().map(|f| f.langs()).unwrap_or_default();
+        let layouts = self.face().map_or_default(|f| f.langs());
         let chord = self.history_chord(&t);
         let s = self.window();
-        let Some(desk) = s.desk.clone() else {
-            return NULL.to_owned();
-        };
+        let desk = s.desk.clone()?;
         let owners = desk.sections();
+        let room = Room {
+            grown: &s.grown,
+            ..room
+        };
         let cx = rows::Cx {
             t: &t,
             desk: &*desk,
@@ -167,8 +202,13 @@ impl Hub {
             known: &known,
             layouts: &layouts,
             chord: chord.as_ref(),
+            sign_in: s.sign_in,
+            looking: s.looking,
+            about: s.about.as_ref(),
+            folder: self.window.folder.get().map(PathBuf::as_path),
+            missed: s.missed,
         };
-        json(&view::of(&cx, &owners, &s))
+        Some(f(&cx, &owners, &s))
     }
 
     /// How long until the next write is due, in milliseconds, so QML's timer calls `settings_apply` then; -1 while
@@ -191,7 +231,8 @@ impl Hub {
         self.settings_flush(false);
     }
 
-    /// Registers the Settings object's waker and wakes it if a read waits; a new one replaces the last.
+    /// Registers the Settings object's waker and wakes it if a read or an ask to open waits; a new one replaces the
+    /// last.
     pub fn set_settings_waker(&self, waker: SettingsWaker) {
         let replaced = self.settings_waker().replace(Arc::new(waker)).is_some();
         if replaced {
@@ -199,6 +240,9 @@ impl Hub {
         }
         if self.window.view.waits() {
             self.settings_wake();
+        }
+        if self.window.asked.swap(false, Ordering::AcqRel) {
+            self.settings_call(SettingsWake::Open);
         }
     }
 
@@ -216,15 +260,18 @@ impl Hub {
     }
 
     /// The app drained `owner`'s oldest write, which the kernel `taken` or refused; a refused one's rows keep their
-    /// saved values and say why, and a taken one clears the owner's last refusal.
+    /// saved values and say why, and a taken one clears the owner's last refusal. A Look now that waited for it goes.
     pub fn settings_wrote(&self, owner: ModuleId, taken: bool) {
-        let mut s = self.window();
-        let sent = s.pending.drained(owner);
-        if taken {
-            s.refused = s.refused.take().filter(|(o, _)| *o != owner);
-        } else if let Some(values) = sent {
-            s.refused = Some((owner, values));
+        {
+            let mut s = self.window();
+            let sent = s.pending.drained(owner);
+            if taken {
+                s.refused = s.refused.take().filter(|(o, _)| *o != owner);
+            } else if let Some(values) = sent {
+                s.refused = Some((owner, values));
+            }
         }
+        self.look_after(owner);
     }
 
     /// The app drained a switch or Try again of `module`: a row starting it shows its state again, and a refusal shows
@@ -255,9 +302,15 @@ impl Hub {
         self.settings_call(SettingsWake::View);
     }
 
-    /// Calls the object's waker with `what`, if any, outside the lock.
+    /// Calls the object's waker with `what`, outside the lock; before the first object, an ask to open waits for it.
     pub(in crate::hub) fn settings_call(&self, what: SettingsWake) {
-        let waker = self.settings_waker().clone();
+        let waker = {
+            let waker = self.settings_waker();
+            if waker.is_none() && what == SettingsWake::Open {
+                self.window.asked.store(true, Ordering::Release);
+            }
+            waker.clone()
+        };
         if let Some(waker) = waker {
             waker(what);
         }

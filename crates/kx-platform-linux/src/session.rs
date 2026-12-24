@@ -105,6 +105,24 @@ impl Session {
         });
         Ok(Self { server, desktop })
     }
+
+    /// True when a window of ours surely hears that the pointer left it. An older Xwayland, as Ubuntu 24.04's, tells
+    /// nothing when it goes on to a Wayland app's window.
+    #[must_use]
+    pub fn tells_leave(self) -> bool {
+        self.server == Server::X11
+    }
+}
+
+/// The desktops the variables `var` give name, the session's own first; none when unset.
+pub(crate) fn desktops(var: impl Fn(&str) -> Option<OsString>) -> Vec<String> {
+    let names = SHIPPED.as_ref().and_then(|t| {
+        let names = var(&t.desktop_var)?;
+        let names = names.to_string_lossy();
+        let names = names.split(t.desktop_split.as_str());
+        Some(names.filter(|n| !n.is_empty()).map(str::to_owned).collect())
+    });
+    names.unwrap_or_default()
 }
 
 /// The first desktop the colon-split `names` lists that the table knows; `Other` when none.

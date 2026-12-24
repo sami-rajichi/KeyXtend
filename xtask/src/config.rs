@@ -83,6 +83,12 @@ pub(crate) struct TidyConfig {
     pub text_ext: String,
     /// System names a user text may say only under a key with that system's suffix (tidy F6, ADR-0065).
     pub host_words: Vec<HostWord>,
+    /// Folders of the app's QML (tidy F7).
+    pub qml_dirs: Vec<String>,
+    /// File extensions F7 reads.
+    pub qml_extensions: Vec<String>,
+    /// Calls F7 bans there, as each lists an object's names or values.
+    pub name_walks: Vec<String>,
 }
 
 /// A system's name and the key suffix of the per-host texts that alone may say it (tidy F6).
@@ -146,6 +152,9 @@ impl TidyConfig {
             ("spawn_dirs", &self.spawn_dirs),
             ("spawn_extensions", &self.spawn_extensions),
             ("banned_spawns", &self.banned_spawns),
+            ("qml_dirs", &self.qml_dirs),
+            ("qml_extensions", &self.qml_extensions),
+            ("name_walks", &self.name_walks),
         ];
         if let Some((name, _)) = required.iter().find(|(_, l)| l.is_empty()) {
             return Err(ConfigError::EmptyList(name));
@@ -176,11 +185,12 @@ impl TidyConfig {
         Ok(())
     }
 
-    /// Rejects a build script outside its package and a file allowed to spawn outside the workspace.
+    /// Rejects a build script outside its package, and a file allowed to spawn or a QML folder outside the workspace.
     fn check_paths(&self) -> Result<(), ConfigError> {
         let paths = [
             ("build_scripts", &self.build_scripts),
             ("spawn_allowed", &self.spawn_allowed),
+            ("qml_dirs", &self.qml_dirs),
         ];
         let outside = |l: &&Vec<String>| !l.iter().all(|s| is_relative_plain(s));
         match paths.iter().find(|(_, l)| outside(l)) {
@@ -264,6 +274,8 @@ pub(crate) enum ConfigError {
     NotType(&'static str, &'static str),
     /// A list holds an empty or blank entry.
     BlankEntry(&'static str),
+    /// A value lacks what it must hold, which the second names.
+    Lacks(&'static str, &'static str),
 }
 
 impl fmt::Display for ConfigError {
@@ -281,6 +293,7 @@ impl fmt::Display for ConfigError {
             Self::NotListed(name, list) => write!(f, "{name} must name only entries of {list}"),
             Self::NotType(name, ext) => write!(f, "{name} must hold only .{ext} files"),
             Self::BlankEntry(name) => write!(f, "{name} must hold no blank entry"),
+            Self::Lacks(name, what) => write!(f, "{name} must hold {what}"),
         }
     }
 }

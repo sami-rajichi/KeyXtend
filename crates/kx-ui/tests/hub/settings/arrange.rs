@@ -216,7 +216,7 @@ fn a_section_from_a_newer_version_shows_its_tiles_read_only() {
     assert!(!rig.act(acts::SAVE, OWNER, KEY, 0));
     rig.pass(quiet());
     rig.rig.hub.settings_close();
-    assert!(rig.sent().is_empty());
+    assert_eq!(rig.sent(), []);
 }
 
 #[test]

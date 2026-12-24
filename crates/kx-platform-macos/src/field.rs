@@ -9,7 +9,7 @@ use crate::front;
 use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun, FieldWatch,
 };
-use kx_platform::field::{BoxFacts, Job, Probe, Reader, Shared, Tell, kind, serve, spawn};
+use kx_platform::field::{BoxFacts, Job, Probe, Reader, Shared, Tell, attend, kind, spawn};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::process;
 use std::sync::Arc;
@@ -40,10 +40,13 @@ impl Boxes {
     /// What kind of box `el` is. One whose app tells nothing is unknown, as is any box while some app holds the keyboard
     /// for a password.
     fn kind(&self, el: Option<&Element>) -> FieldKind {
-        let Some(el) = el else {
-            return FieldKind::Unknown;
-        };
-        let facts = self.facts(el).unwrap_or_default();
+        el.map_or(FieldKind::Unknown, |el| {
+            self.named(el, self.facts(el).unwrap_or_default())
+        })
+    }
+
+    /// The kind of `el` by its `facts`.
+    fn named(&self, el: &Element, facts: BoxFacts) -> FieldKind {
         kind(facts, || !el.writes(&self.table.names.value))
     }
 
@@ -79,11 +82,14 @@ impl Probe for Boxes {
         pid.and_then(|pid| u32::try_from(pid).ok()) == Some(process::id())
     }
 
-    fn change(&self, el: &Option<Element>) -> FieldChange {
-        FieldChange {
-            kind: self.kind(el.as_ref()),
-            box_id: el.as_ref().map_or(0, id),
-        }
+    fn change(&self, el: &Option<Element>) -> Option<FieldChange> {
+        let Some(el) = el else {
+            return Some(FieldChange::UNSEEN);
+        };
+        Some(FieldChange {
+            kind: self.named(el, self.facts(el).ok()?),
+            box_id: id(el),
+        })
     }
 }
 
@@ -141,18 +147,12 @@ fn work(inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) {
         chars: cfg.read_chars,
     };
     let theirs = Arc::clone(shared);
-    let look = move |why| {
-        // An app that did not answer tells no box, so what was told before no longer holds.
-        let el = boxes.focused().unwrap_or_default();
-        match why {
-            Rang::Focus => theirs.moved(&boxes, &el),
-            Rang::Caret => theirs.caret(&boxes, &el),
-        }
+    let look = move |why| match why {
+        Rang::Focus => theirs.look(&boxes),
+        Rang::Caret => theirs.caret(&boxes, &boxes.focused().unwrap_or_default()),
     };
     let Ok(_ears) = Ears::start(EARS, look) else {
         return shared.fail("the thread that hears the focus did not start");
     };
-    for job in inbox {
-        serve(&boxes, job);
-    }
+    attend(&boxes, inbox, shared);
 }

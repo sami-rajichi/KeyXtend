@@ -1,4 +1,4 @@
-// Qt's start in the uiAccess process; src/bridges/harden.rs calls these before Qt's app object exists.
+// Qt's hardened start; src/bridges/harden.rs calls these before Qt's app object exists.
 #pragma once
 
 #include <QtCore/QByteArrayView>

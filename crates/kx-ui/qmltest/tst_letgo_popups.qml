@@ -22,6 +22,7 @@ Item {
         fam: { latin: root.sys, arabic: root.sys, mark: root.sys, ui: root.sys, tray: root.sys },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
+        art: Assets.assets.art,
         tr: k => En.texts[k] !== undefined ? En.texts[k] : k,
         tray: k => En.texts[k] !== undefined ? En.texts[k] : k,
         pageOf: Board.pageOf(En.texts),

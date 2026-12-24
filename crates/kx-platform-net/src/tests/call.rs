@@ -97,7 +97,7 @@ fn a_head_that_would_break_is_refused_before_anything_is_sent() {
     }];
     let got = http.deliver(&call(&t, Verb::Post, &fields, b"", &[]));
     assert_eq!(got.err(), Some(NetError::Header), "deliver checks too");
-    assert!(http.called().is_empty());
+    assert_eq!(http.called(), []);
 }
 
 #[test]

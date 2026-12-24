@@ -8,6 +8,9 @@ import "floats.js" as Floats
 Window {
     id: box
 
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
+
     // The app's Ui object (page numbers and the scroll pad's mark), the hub's Voice object, the look, fonts, icons and
     // texts, the size, the panel's view and its round, rows per page, and whether the keyboard speaks Arabic.
     required property var ui

@@ -140,7 +140,7 @@ fn letters_go_to_the_key_line_and_prediction_hears_a_private_line() {
     assert!(l.letter_to_line());
     l.b.rig.tap("enter").unwrap();
     assert_eq!(l.said(), [Said::Key(PanelKey::Enter)]);
-    assert!(l.strokes().is_empty());
+    assert_eq!(l.strokes(), []);
 }
 
 #[test]
@@ -182,7 +182,7 @@ fn on_the_find_lines_search_the_keys_go_to_it_unlearned_and_prediction_reads_it(
         l.b.rig.tap(id).unwrap();
         assert_eq!(l.said(), [Said::Key(key)], "{id}");
     }
-    assert!(l.strokes().is_empty());
+    assert_eq!(l.strokes(), []);
 }
 
 #[test]

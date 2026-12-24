@@ -6,6 +6,9 @@ import QtQuick
 Window {
     id: count
 
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
+
     // Snip's windows.
     required property var snips
 

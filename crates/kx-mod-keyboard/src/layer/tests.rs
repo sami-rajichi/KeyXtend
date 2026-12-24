@@ -49,7 +49,7 @@ fn a_new_layer_is_hidden_on_its_first_page_and_draws_nothing() {
     let l = layer(&[many(0, 3), many(3, 3)]);
     assert!(!l.shown() && l.any());
     assert_eq!((l.page(), l.page_count()), (0, 2));
-    assert!(l.cells().is_empty());
+    assert_eq!(l.cells(), []);
 }
 
 #[test]

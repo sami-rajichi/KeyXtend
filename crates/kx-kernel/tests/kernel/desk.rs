@@ -204,12 +204,12 @@ fn a_section_carries_the_lists_its_owner_offers_and_none_for_an_owner_offering_n
     rig.add(sample(C).settings(&OFFERING_SPEC));
     rig.kernel.boot().unwrap();
     let sections = desk(&got).sections();
-    assert!(sections[1].offers.get(ChoiceSource::Sites).is_empty());
+    assert_eq!(sections[1].offers.get(ChoiceSource::Sites), []);
     assert_eq!(
         sections[2].offers.get(ChoiceSource::Sites),
         site(ChoiceSource::Sites)
     );
-    assert!(sections[2].offers.get(ChoiceSource::Langs).is_empty());
+    assert_eq!(sections[2].offers.get(ChoiceSource::Langs), []);
 }
 
 #[test]

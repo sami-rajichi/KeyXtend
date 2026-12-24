@@ -1,0 +1,3 @@
+# The focused box's watch (P14): the wait before each look it makes by itself after the system named no box, in ms. Once
+# they are used up, only the next letter or click brings one more look, after the first of them.
+again_ms = [100, 400, 1500]

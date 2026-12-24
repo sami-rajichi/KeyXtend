@@ -1,0 +1,21 @@
+<!-- Snip: what works and what does not, then the questions. -->
+<section class="page flow works" data-page="snip-works" id="{{ $lang }}-snip-works" aria-labelledby="{{ $lang }}-snip-works-name">
+<h2 id="{{ $lang }}-snip-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ snip-works.chat }}</dt><dd><b>{{ works.yes }}</b> {{ snip-works.chat-how }}</dd></div>
+<div><dt>{{ snip-works.show }}</dt><dd><b>{{ works.yes }}</b> {{ snip-works.show-how }}</dd></div>
+<div><dt>{{ snip-works.both }}</dt><dd><b>{{ works.yes }}</b> {{ snip-works.both-how }}</dd></div>
+<div><dt>{{ snip-works.cut }}</dt><dd><b>{{ works.no }}</b> {{ snip-works.cut-how }}</dd></div>
+<div link-scroll="#{{ $lang }}-scroll-read"><dt>{{ snip-works.long }}</dt><dd><b>{{ works.no }}</b> {{ snip-works.long-how }}</dd></div>
+<div><dt>{{ snip-works.read }}</dt><dd><b>{{ works.no }}</b> {{ snip-works.read-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="snip-asks" id="{{ $lang }}-snip-asks" aria-labelledby="{{ $lang }}-snip-asks-name">
+<h2 id="{{ $lang }}-snip-asks-name">{{ mouse-asks.name }}</h2>
+<div><h3>{{ snip-asks.where }}</h3><p link-panel="#{{ $lang }}-snip-panel">{{ snip-asks.where-so }}</p></div>
+<div><h3>{{ snip-asks.early }}</h3><p link-copies="#{{ $lang }}-copies">{{ snip-asks.early-so }}</p></div>
+<div><h3>{{ snip-asks.seen }}</h3><p>{{ snip-asks.seen-so }}</p></div>
+<div><h3>{{ snip-asks.sent }}</h3><p>{{ snip-asks.sent-so }}</p></div>
+<div><h3>{{ snip-asks.off }}</h3><p link-off="#{{ $lang }}-mouse-off">{{ snip-asks.off-so }}</p></div>
+</section>

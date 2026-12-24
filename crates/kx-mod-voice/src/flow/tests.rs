@@ -159,7 +159,13 @@ impl Rig {
         let mut rig = Self {
             flow,
             clock,
-            book: Book(book, BTreeMap::new(), BTreeSet::new(), BTreeMap::new()),
+            book: Book(
+                book,
+                BTreeMap::new(),
+                BTreeSet::new(),
+                BTreeMap::new(),
+                true,
+            ),
             take: 0,
             upload: None,
             page: None,

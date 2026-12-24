@@ -1,0 +1,178 @@
+<!-- Mouse: the lessons done with keys of the keyboard alone. -->
+<section class="page flow lesson" data-page="mouse-menu" id="{{ $lang }}-mouse-menu" aria-labelledby="{{ $lang }}-mouse-menu-name">
+<div class="what">
+<h2 id="{{ $lang }}-mouse-menu-name">{{ mouse-menu.name }}</h2>
+<p>{{ mouse-menu.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-rclick-key mouse-menu.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-rclick-key rclick }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-menu.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot mouse-ring mouse-menu.ring }}
+<b class="spot" data-put="over" data-step="2" data-at="{{ @mark mouse-ring file }}"></b>
+<b class="spot" data-put="ring" data-step="3" data-at="{{ @mark mouse-ring ring }}"></b>
+</figure>
+<ol start="2">
+<li>{{ mouse-menu.two }}</li>
+<li>{{ mouse-menu.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="mouse-menu-2" data-with="mouse-menu" id="{{ $lang }}-mouse-menu-2" aria-labelledby="{{ $lang }}-mouse-menu-name">
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-menu-open mouse-menu.open }}
+<b class="spot" data-put="ring" data-step="4" data-at="{{ @mark mouse-menu-open burst }}"></b>
+<b class="spot" data-put="row" data-step="5" data-at="{{ @mark mouse-menu-open open }}"></b>
+</figure>
+<ol start="4">
+<li>{{ mouse-menu.four }}</li>
+<li>{{ mouse-menu.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ mouse-menu.leave-name }}</b> {{ mouse-menu.leave }}</p>
+<p><b>{{ note.good }}</b> {{ mouse-menu.good }}</p>
+<p><b>{{ note.careful }}</b> {{ mouse-menu.careful }}</p>
+<p link-before="#{{ $lang }}-mouse-before"><b>{{ note.linux }}</b> {{ mouse-menu.linux }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="mouse-grab" id="{{ $lang }}-mouse-grab" aria-labelledby="{{ $lang }}-mouse-grab-name">
+<div class="what">
+<h2 id="{{ $lang }}-mouse-grab-name">{{ mouse-grab.name }}</h2>
+<p>{{ mouse-grab.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-grab-key mouse-grab.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-grab-key grab }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-grab.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot mouse-carry mouse-grab.carry }}
+<b class="spot" data-put="over" data-step="2" data-at="{{ @mark mouse-carry from }}"></b>
+<b class="spot" data-put="over" data-step="3" data-at="{{ @mark mouse-carry file }}"></b>
+</figure>
+<ol start="2">
+<li>{{ mouse-grab.two }}</li>
+<li>{{ mouse-grab.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="mouse-grab-2" data-with="mouse-grab" id="{{ $lang }}-mouse-grab-2" aria-labelledby="{{ $lang }}-mouse-grab-name">
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-dropped mouse-grab.dropped }}
+<b class="spot" data-step="4" data-at="{{ @mark mouse-dropped folder }}"></b>
+</figure>
+<ol start="4">
+<li>{{ mouse-grab.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.good }}</b> {{ mouse-grab.good }}</p>
+<p><b>{{ mouse-grab.copy-name }}</b> {{ mouse-grab.copy }}</p>
+<p><b>{{ note.careful }}</b> {{ mouse-grab.careful }}</p>
+<p link-before="#{{ $lang }}-mouse-before"><b>{{ note.linux }}</b> {{ mouse-grab.linux }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="mouse-text" id="{{ $lang }}-mouse-text" aria-labelledby="{{ $lang }}-mouse-text-name">
+<div class="what">
+<h2 id="{{ $lang }}-mouse-text-name">{{ mouse-text.name }}</h2>
+<p>{{ mouse-text.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-grab-key mouse-grab.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-grab-key grab }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-grab.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot mouse-text mouse-text.line }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark mouse-text from }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark mouse-text text }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark mouse-text to }}"></b>
+</figure>
+<ol start="2">
+<li>{{ mouse-text.two }}</li>
+<li>{{ mouse-text.three }}</li>
+<li>{{ mouse-text.four }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="mouse-text-2" data-with="mouse-text" id="{{ $lang }}-mouse-text-2" aria-labelledby="{{ $lang }}-mouse-text-name">
+<div class="notes">
+<p><b>{{ mouse-text.word-name }}</b> {{ mouse-text.word }}</p>
+<p link-selected="#{{ $lang }}-selected"><b>{{ mouse-text.use-name }}</b> {{ mouse-text.use }}</p>
+<p link-scroll="#{{ $lang }}-scroll"><b>{{ mouse-text.long-name }}</b> {{ mouse-text.long }}</p>
+<p link-before="#{{ $lang }}-mouse-before"><b>{{ note.linux }}</b> {{ mouse-grab.linux }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="mouse-several" id="{{ $lang }}-mouse-several" aria-labelledby="{{ $lang }}-mouse-several-name">
+<div class="what">
+<h2 id="{{ $lang }}-mouse-several-name">{{ mouse-several.name }}</h2>
+<p>{{ mouse-several.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-ctrl-key mouse-several.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-ctrl-key ctrl }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-several.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot mouse-files mouse-several.files }}
+<b class="spot" data-put="over" data-step="2" data-at="{{ @mark mouse-files first }}"></b>
+<b class="spot" data-put="over" data-step="3" data-at="{{ @mark mouse-files second }}"></b>
+</figure>
+<ol start="2">
+<li>{{ mouse-several.two }}</li>
+<li>{{ mouse-several.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="mouse-several-2" data-with="mouse-several" id="{{ $lang }}-mouse-several-2" aria-labelledby="{{ $lang }}-mouse-several-name">
+<div class="notes">
+<p><b>{{ mouse-several.more-name }}</b> {{ mouse-several.more }}</p>
+<p><b>{{ mouse-several.row-name }}</b> {{ mouse-several.row }}</p>
+<p><b>{{ note.careful }}</b> {{ mouse-several.careful }}</p>
+<p link-before="#{{ $lang }}-mouse-before"><b>{{ note.linux }}</b> {{ mouse-several.linux }}</p>
+</div>
+</section>

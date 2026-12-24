@@ -15,9 +15,7 @@ impl Panel {
     /// The Summary's shown page in `facts`' language, each model named by its row, or by its file after them.
     pub(super) fn summary_sheet(&mut self, facts: &Facts<'_>) -> (VoiceSheet, Pages) {
         let of = self.text_count(facts);
-        let order = table()
-            .map(|t| t.order(facts.iso()).rows)
-            .unwrap_or_default();
+        let order = table().map_or_default(|t| t.order(facts.iso()).rows);
         let offered = order.iter().map(|r| (r.print, r.name.clone()));
         let own = self.folder.others().filter_map(|f| match f.print {
             Print::Known(print) => Some((print, f.name.clone())),

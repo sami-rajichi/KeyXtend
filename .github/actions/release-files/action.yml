@@ -1,0 +1,41 @@
+name: Release files
+description: Brings a release's files from the jobs that made them, holds each to the fingerprint its own job gave, and lays out what goes on the release's page with its SHA256SUMS (ADR-0120).
+
+inputs:
+  sums:
+    description: The fingerprints, as the making jobs' outputs tell them.
+    required: true
+
+outputs:
+  page:
+    description: The folder of the page's files.
+    value: ${{ steps.join.outputs.page }}
+  kept:
+    description: The files that stay with the run, as a pattern.
+    value: ${{ steps.join.outputs.kept }}
+  windows:
+    description: The folder of Windows' packages.
+    value: ${{ steps.join.outputs.windows }}
+  windows-sbom:
+    description: The list of their parts.
+    value: ${{ steps.join.outputs.windows-sbom }}
+  linux:
+    description: The folder of Linux's packages.
+    value: ${{ steps.join.outputs.linux }}
+  linux-sbom:
+    description: The list of their parts.
+    value: ${{ steps.join.outputs.linux-sbom }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        pattern: release-*
+        merge-multiple: true
+        path: release/files
+    - id: join
+      shell: bash
+      env:
+        SUMS: ${{ inputs.sums }}
+      run: bash packaging/release/ci/join.sh release/files release/page

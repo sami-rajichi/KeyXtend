@@ -46,7 +46,7 @@ pub(in crate::hub) fn caps(chips: &[SelChip], to: Option<&str>, words: bool, t: 
         Cap {
             id,
             done: t.text(&format!("{SEL_DONE}{id}")),
-            badge: to.map(str::to_ascii_uppercase).unwrap_or_default(),
+            badge: to.map_or_default(str::to_ascii_uppercase),
             tip: into.unwrap_or_else(|| if words { String::new() } else { word.clone() }),
             word,
         }

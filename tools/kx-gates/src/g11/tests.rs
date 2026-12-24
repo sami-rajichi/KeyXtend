@@ -112,7 +112,7 @@ fn a_record_from_before_builds_were_kept_is_left_out() {
     let mut old = json!(at(150, [680.0, 205.0]));
     old.as_object_mut().map(|o| o.remove("build"));
     let log = format!("{}\n", json!({ "gate": "G11", "record": old }));
-    assert!(records(&log).is_empty());
+    assert_eq!(records(&log), []);
 }
 
 #[test]

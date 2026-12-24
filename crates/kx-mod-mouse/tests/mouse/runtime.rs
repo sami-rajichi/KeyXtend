@@ -61,7 +61,7 @@ fn a_right_click_toggle_is_saved_and_a_restart_brings_it_back() {
         Heard::AskPresses,
     ];
     assert_eq!(again.take(), told);
-    assert!(again.host.sink.writes().is_empty());
+    assert_eq!(again.host.sink.writes(), []);
 }
 
 #[test]

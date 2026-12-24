@@ -217,7 +217,7 @@ fn the_hands_next_release_lets_the_carried_press_go_so_a_stop_sends_nothing_more
     rig.plan().panic = true;
     rig.world.take();
     rig.host.stop();
-    assert!(sends(&rig.world.take()).is_empty());
+    assert_eq!(sends(&rig.world.take()), Vec::<Vec<PointerAct>>::new());
 }
 
 #[test]

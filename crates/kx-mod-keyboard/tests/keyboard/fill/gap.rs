@@ -78,7 +78,7 @@ fn a_picked_word_or_a_paste_during_the_gap_sends_nothing() {
         line: false,
     });
     q.b.send(&PasteAsk { round: 2 });
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
     assert!(q.b.rig.fakes.shortcuts.sent().is_empty(), "no paste");
     let no = Pasted {
         round: 2,
@@ -96,7 +96,7 @@ fn a_fill_heard_after_the_stop_sends_nothing_and_answers_no() {
     // The kernel drops the handlers before the stop, but one may still be running on the sender's thread.
     q.b.rig.module.stop();
     q.fill(7, vec![line("a")]);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
     assert_eq!(q.heard(), [typed(7, false)]);
     assert!(q.on("ctrl"), "the latches stay as they were");
 }

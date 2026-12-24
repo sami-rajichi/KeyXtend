@@ -1,0 +1,31 @@
+<!-- Clipboard history: its opening, how it works, and the list of its lessons. -->
+<section class="page opening" data-page="copies" id="{{ $lang }}-copies" aria-labelledby="{{ $lang }}-copies-name">
+<i class="key" data-section="copies"></i>
+<h2 id="{{ $lang }}-copies-name">{{ copies.name }}</h2>
+<p class="lead">{{ copies.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="copies-how" id="{{ $lang }}-copies-how" aria-labelledby="{{ $lang }}-copies-how-name">
+<h2 id="{{ $lang }}-copies-how-name">{{ copies-how.name }}</h2>
+<figure class="shot">
+{{ @shot copies-panel copies-how.seen }}
+</figure>
+<p>{{ copies-how.keep }}</p>
+<p>{{ copies-how.use }}</p>
+</section>
+
+<section class="page flow" data-page="copies-list" id="{{ $lang }}-copies-list" aria-labelledby="{{ $lang }}-copies-list-name">
+<h2 id="{{ $lang }}-copies-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-copies-paste">{{ copies-paste.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-several">{{ copies-several.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-find">{{ copies-find.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-look">{{ copies-look.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-pin">{{ copies-pin.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-delete">{{ copies-delete.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-days">{{ copies-days.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-off">{{ copies-off.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-copies-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

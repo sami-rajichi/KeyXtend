@@ -1,8 +1,8 @@
-//! Qt's start in the uiAccess process: Qt variables another program planted reach neither Qt's plugin folders nor the
+//! Qt's hardened start: Qt variables another program planted reach neither Qt's plugin folders nor the
 //! QML import paths, nor Qt's narrow or wide reads, pinned plugins and imports hold only the app's folders and the
-//! compiled-in modules, and only the graphics adapter, the drawing and garbage collection variables and the frame
-//! timing and buffer pool the app picks reach Qt; the frame log starts only once drawing is pinned. The variables must
-//! be set before the process starts, so the test runs itself again, as a child, with them set.
+//! compiled-in modules, and only the graphics adapter, the drawing, garbage collection and QML cache variables and the
+//! frame timing and buffer pool the app picks reach Qt; the frame log starts only once drawing is pinned. The variables
+//! must be set before the process starts, so the test runs itself again, as a child, with them set.
 
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QStringList};
 use kx_test_support::tempdir::TempDir;
@@ -13,12 +13,15 @@ use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use std::pin::Pin;
 use std::process::{Command, ExitCode};
 
+mod cache;
 mod vars;
 
 /// Marks the child run; its value is the folder the parent planted.
 const CHILD: &str = "KX_HARDEN_CHILD";
 /// The folder the child pins Qt's plugins to; it holds a copy of the platform plugin.
 const PINNED: &str = "KX_HARDEN_PINNED";
+/// Marks a second child, which checks Qt's QML cache without the pins.
+const UNPINNED: &str = "KX_HARDEN_UNPINNED";
 /// The variables the child starts with, one in lower case, as Windows ignores case, and a planted adapter.
 const PLANTED: [&str; 4] = [
     "QT_PLUGIN_PATH",
@@ -52,7 +55,8 @@ type Outcome = Result<(), String>;
 fn main() -> ExitCode {
     let outcome = match (env::var_os(CHILD), env::var_os(PINNED)) {
         (Some(planted), Some(pinned)) => child(Path::new(&planted), Path::new(&pinned)),
-        _ => parent(),
+        _ if env::var_os(UNPINNED).is_some() => cache::unpinned(),
+        _ => parent().and_then(|()| again(|run| run.env(UNPINNED, ""))),
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -70,8 +74,7 @@ fn qt_plugins() -> Result<PathBuf, String> {
     Ok(qt.join(PLUGINS))
 }
 
-/// Plants a folder in Qt's variables, pins a folder holding the platform plugin, and runs this binary again; the
-/// child's verdict is the test's.
+/// Plants a folder in Qt's variables, pins a folder holding the platform plugin, and runs this binary again.
 fn parent() -> Outcome {
     let planted = TempDir::new("planted").map_err(|e| e.to_string())?;
     let pinned = TempDir::new("pinned").map_err(|e| e.to_string())?;
@@ -80,16 +83,20 @@ fn parent() -> Outcome {
     std::fs::create_dir(pinned.path().join(folder)).map_err(|e| e.to_string())?;
     let from = qt_plugins()?.join(folder).join(&plugin);
     std::fs::copy(from, pinned.path().join(folder).join(&plugin)).map_err(|e| e.to_string())?;
+    again(|run| {
+        run.env(CHILD, planted.path()).env(PINNED, pinned.path());
+        run.envs(vars::FROM_OUTSIDE);
+        let names = PLANTED.into_iter().chain(ALIASES.map(|(alias, _)| alias));
+        run.envs(names.map(|name| (name, planted.path())))
+    })
+}
+
+/// Runs this binary again as `set` sets it up; its verdict is the test's.
+fn again(set: impl FnOnce(&mut Command) -> &mut Command) -> Outcome {
     let mut run = Command::new(env::current_exe().map_err(|e| e.to_string())?);
-    run.args(PLATFORM_ARGS);
-    run.env(CHILD, planted.path()).env(PINNED, pinned.path());
-    for (name, value) in vars::FROM_OUTSIDE {
-        run.env(name, value);
-    }
-    for name in PLANTED.into_iter().chain(ALIASES.map(|(alias, _)| alias)) {
-        run.env(name, planted.path());
-    }
-    let status = run.status().map_err(|e| e.to_string())?;
+    let status = set(run.args(PLATFORM_ARGS))
+        .status()
+        .map_err(|e| e.to_string())?;
     status
         .success()
         .then_some(())
@@ -155,18 +162,17 @@ fn child(planted: &Path, pinned: &Path) -> Outcome {
         return Err("the frame log started while Qt may draw off the GUI thread".into());
     }
     vars::pin_all()?;
+    let watched = cache::Watched::new()?;
     let app = QGuiApplication::new();
     if FrameLog::start().is_none() {
         return Err("the frame log did not start once drawing was pinned".into());
     }
-    let paths = app
-        .as_ref()
-        .map(QGuiApplication::library_paths)
-        .unwrap_or_default();
+    let paths = app.as_ref().map_or_default(QGuiApplication::library_paths);
     library(&paths, planted, pinned)?;
     let mut engine = QQmlApplicationEngine::new();
     let e = engine.as_mut().ok_or("the engine did not start")?;
-    imports(e, planted)
+    imports(e, planted)?;
+    watched.keeps(0)
 }
 
 /// Qt's plugin folders hold the pinned folder, and neither the planted one nor Qt's own.

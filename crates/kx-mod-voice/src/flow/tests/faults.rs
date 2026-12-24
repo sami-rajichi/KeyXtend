@@ -95,7 +95,7 @@ fn a_death_during_try_again_keeps_the_whole_first_text_in_history() {
         text: secret("bonjour"),
     });
     let out = rig.tell(SpeechNote::Fault(SpeechError::Gone));
-    assert!(kept(&out).is_empty());
+    assert_eq!(kept(&out), []);
     assert_eq!(text(&rig.shown()).as_deref(), Some("bonjour"));
 }
 
@@ -116,7 +116,7 @@ fn a_death_after_the_text_dims_try_again_and_keeps_the_text() {
     let mut rig = Rig::new();
     rig.dictate("bonjour");
     let out = rig.tell(SpeechNote::Fault(SpeechError::Gone));
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     assert!(!rig.flow.can_again());
     assert_eq!(text(&rig.shown()).as_deref(), Some("bonjour"));
 }

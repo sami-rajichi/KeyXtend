@@ -11,8 +11,9 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `ships` | `kx_platform::ships::Ships` | The modules Linux offers, read from `src/ships.toml`. |
 | `session` | `Session` | X11 or Wayland and the desktop, read once from the variables `session.toml` names; no X11 display is a plain error. |
 | `qt` | the app's `qt_vars` step | Qt's platform is `xcb` (`qt.toml`), unless the caller set one; the app sets it through kx-ui before it starts any other thread. |
-| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them; puts each in its place as it shows (ADR-0092), and again after a new scale; notes where the pointer comes onto the keyboard, for the scroll target. |
+| `x11::X11Guard` | `kx_platform::ui::WindowGuard` | Keeps our windows above, sticky, off the taskbar and unfocusable over `x11rb`; lifts them again when a window of their layer covers them; puts each in its place as it shows (ADR-0092), and again after a new scale, which it tells where Qt cannot follow it before its next start, as on KDE (`scale.rs`); notes where the pointer comes onto the keyboard, for the scroll target. |
 | `x11::X11Screens` | `kx_platform::ui::Screens` | Each RandR monitor cut to the work area (Mutter's per-monitor one where published, KWin's read in the right scale), with the `Xft.dpi` scale. |
+| `x11::X11TaskButton` | `kx_platform::ui::TaskButton` | Gives the Settings window the class and desktop file name `keyxtend-settings` (`x11.toml`) before it shows, so a desktop lists it as a program of its own (P14). The icon comes from Qt (`_NET_WM_ICON`). |
 | `disk::LinuxDiskRoom` | `kx_crypto::DiskRoom` | A folder's free bytes through `statvfs`, and its mount point. |
 | `keyguard::LinuxKeyGuard` | `kx_crypto::KeyGuard` | Data keys sealed under a wrap key kept in the Secret Service, or in a private key file while it is missing or locked (ADR-0097). |
 | `memory::LinuxMemory` | `kx_platform::ui::Memory` | glibc's heap trim after a look change. |
@@ -25,6 +26,7 @@ The Linux adapter (P15). The app starts on Linux with the core modules; every wi
 | `look::LinuxLook` | `kx_platform::ui::SystemLook` | Dark or light, the accent and reduced motion from the settings portal's `org.freedesktop.appearance` keys (`look.toml`), followed on the `kx-look` thread; the display language from the locale variables. |
 | `open::{LinuxWebLink, LinuxReveal, LinuxFolderReveal}` | `kx_module_api::ports::WebLink`, `kx_platform::ui::Reveal`, `kx_module_api::ports::FolderReveal` | Links and folders through the OpenURI portal (`open.toml`), never `xdg-open`; a folder goes as an `O_PATH` handle, so the file manager opens the folder itself. Folder reveal follows `kx_platform::folder`'s rule, shared with Windows, and refuses network, FUSE and removable disks. |
 | `power::LinuxPower` | `kx_module_api::ports::PowerDialog` | GNOME's or KDE's own power dialog, asked for over D-Bus (`power.toml`) and answered only by the user; another desktop has none, so the Power key says it did not open. |
+| `signin::LinuxSignIn` | `kx_platform::ui::SignIn` | The start at sign-in (ADR-0110, `signin.toml`): `keyxtend.desktop` in the person's autostart folder over the package's, each desktop's off read and never undone. |
 | `scroll::LinuxScroll` | `kx_module_api::ports::ScrollTarget` | Scrolls the window the user pointed at by a trip of the pointer (ADR-0083, `scroll.toml`): `XTest` on X11, the portal's EIS pointer on Wayland. |
 | `clip::{LinuxClipboard, LinuxClipboardWriter}` | `kx_module_api::ports::{Clipboard, ClipboardWriter}` | The clipboard history's watch, reads and writes over X11's `CLIPBOARD` selection on both systems (ADR-0084, `clip.toml`), on threads of their own (`kx-clip-watch`, `kx-clip-owner`). |
 | `clip::{WaylandClipboard, WaylandClipboardWriter}` | `kx_module_api::ports::{Clipboard, ClipboardWriter}` | The same through Wayland's data control (`ext-data-control-v1`), picked where the compositor offers it, as KDE does (ADR-0098). |
@@ -44,7 +46,7 @@ Under WSL the clipboard's app-name test fails over TCP, where the server knows n
 
 The typing tests also need `setxkbmap`: `xvfb-run -a cargo test -p kx-platform-linux --test xtype -- --ignored`, with the same WSL flags.
 
-The tray, look, open, power, box-watch and selection tests talk to stand-in services on a private bus, one at a time, as CI runs them: `dbus-run-session -- cargo test -p kx-platform-linux --lib -- --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field:: selection::`.
+The tray, look, open, power, box-watch, selection, away and portal-name tests talk to stand-in services on a private bus, one at a time, as CI runs them: `dbus-run-session -- cargo test -p kx-platform-linux --lib -- --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field:: selection:: away:: wayland:: snip:: bus::`.
 
 Wayland typing needs a real GNOME or KDE Wayland session with the RemoteDesktop portal (xdg-desktop-portal 1.17 or later; xdg-desktop-portal-gnome 45 or later, or xdg-desktop-portal-kde 6.1 or later). Its pure parts, the token file and the EIS keymap are tested in the plain run.
 

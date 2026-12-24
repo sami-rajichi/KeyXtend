@@ -50,7 +50,7 @@ mod tests {
             PlacesKey::ID,
         ];
         assert_eq!(MANIFEST.requires, want);
-        assert!(MANIFEST.provides.is_empty());
+        assert_eq!(MANIFEST.provides, []);
         assert_eq!(
             (CalendarKey::CAPABILITY, RandomKey::CAPABILITY),
             (None, None)

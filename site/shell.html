@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- The page around every other: the builder adds the character set, the page's rules, the style and the script. -->
+<html lang="{{ $lang }}" dir="{{ $dir }}">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<link rel="icon" href="{{ @picture icon.svg }}">
+</head>
+<body class="reading">
+<nav aria-label="{{ languages }}">
+<ul>
+{{ @each }}
+<li><a href="#{{ $lang }}" hreflang="{{ $lang }}" lang="{{ $lang }}" dir="{{ $dir }}" data-cap="{{ cap }}">{{ language }}</a></li>
+{{ @end }}
+</ul>
+</nav>
+{{ @each }}
+<article id="{{ $lang }}" lang="{{ $lang }}" dir="{{ $dir }}" data-title="{{ page.title }}">
+{{ @pages }}
+</article>
+{{ @end }}
+<!-- The pictures on the keys, and the three themes' colours, for the script that draws the book. -->
+<div id="signs" hidden>
+<img data-sign="windows" role="presentation" alt="" src="{{ @picture windows.svg }}">
+<img data-sign="linux" role="presentation" alt="" src="{{ @picture linux.svg }}">
+<img data-sign="start" role="presentation" alt="" src="{{ @picture start.svg }}">
+<img data-sign="type" role="presentation" alt="" src="{{ @picture type.svg }}">
+<img data-sign="mouse" role="presentation" alt="" src="{{ @picture mouse.svg }}">
+<img data-sign="scroll" role="presentation" alt="" src="{{ @picture scroll.svg }}">
+<img data-sign="shortcuts" role="presentation" alt="" src="{{ @picture shortcuts.svg }}">
+<img data-sign="words" role="presentation" alt="" src="{{ @picture words.svg }}">
+<img data-sign="copies" role="presentation" alt="" src="{{ @picture copies.svg }}">
+<img data-sign="fill" role="presentation" alt="" src="{{ @picture fill.svg }}">
+<img data-sign="selected" role="presentation" alt="" src="{{ @picture selected.svg }}">
+<img data-sign="voice" role="presentation" alt="" src="{{ @picture voice.svg }}">
+<img data-sign="snip" role="presentation" alt="" src="{{ @picture snip.svg }}">
+<img data-sign="look" role="presentation" alt="" src="{{ @picture look.svg }}">
+<img data-sign="systems" role="presentation" alt="" src="{{ @picture systems.svg }}">
+<img data-sign="wrong" role="presentation" alt="" src="{{ @picture wrong.svg }}">
+<img data-sign="about" role="presentation" alt="" src="{{ @picture about.svg }}">
+<img data-sign="download" role="presentation" alt="" src="{{ @picture download.svg }}">
+<img data-sign="evening" role="presentation" alt="" src="{{ @picture evening.svg }}">
+<img data-sign="day" role="presentation" alt="" src="{{ @picture day.svg }}">
+<img data-sign="quiet" role="presentation" alt="" src="{{ @picture quiet.svg }}">
+<img data-sign="sound" role="presentation" alt="" src="{{ @picture sound.svg }}">
+<img data-sign="sheet" role="presentation" alt="" src="{{ @picture sheet.svg }}">
+<img data-sign="find" role="presentation" alt="" src="{{ @picture find.svg }}">
+</div>
+<script type="application/json" id="colours">{
+"native": {
+"light": {"key": {{ $kx-native-light-key }}, "legend": {{ $kx-native-light-legend }}, "legend2": {{ $kx-native-light-legend_2 }}, "enter": {{ $kx-native-light-enter }}, "enterInk": {{ $kx-native-light-enter_ink }}},
+"dark": {"key": {{ $kx-native-dark-key }}, "legend": {{ $kx-native-dark-legend }}, "legend2": {{ $kx-native-dark-legend_2 }}, "enter": {{ $kx-native-dark-enter }}, "enterInk": {{ $kx-native-dark-enter_ink }}}
+},
+"et66": {
+"light": {"key": {{ $kx-et66-light-key }}, "legend": {{ $kx-et66-light-legend }}, "legend2": {{ $kx-et66-light-legend_2 }}, "enter": {{ $kx-et66-light-enter }}, "enterInk": {{ $kx-et66-light-enter_ink }}, "note": {{ $kx-et66-light-warn }}},
+"dark": {"key": {{ $kx-et66-dark-key }}, "legend": {{ $kx-et66-dark-legend }}, "legend2": {{ $kx-et66-dark-legend_2 }}, "enter": {{ $kx-et66-dark-enter }}, "enterInk": {{ $kx-et66-dark-enter_ink }}}
+},
+"dolch": {
+"light": {"plate": {{ $kx-dolch-light-plate }}, "key": {{ $kx-dolch-light-key }}, "keyMod": {{ $kx-dolch-light-key_mod }}, "legend": {{ $kx-dolch-light-legend }}, "legendMod": {{ $kx-dolch-light-legend_mod }}, "enter": {{ $kx-dolch-light-enter }}, "enterInk": {{ $kx-dolch-light-enter_ink }}, "danger": {{ $kx-dolch-light-danger }}, "dangerInk": {{ $kx-dolch-light-danger_ink }}, "ledOn": {{ $kx-dolch-light-led_on }}, "skirtKey": {{ $kx-dolch-light-skirt-key }}, "skirtKeyMod": {{ $kx-dolch-light-skirt-key_mod }}, "skirtEnter": {{ $kx-dolch-light-skirt-enter }}, "skirtDanger": {{ $kx-dolch-light-skirt-danger }}},
+"dark": {"plate": {{ $kx-dolch-dark-plate }}, "key": {{ $kx-dolch-dark-key }}, "keyMod": {{ $kx-dolch-dark-key_mod }}, "legend": {{ $kx-dolch-dark-legend }}, "legendMod": {{ $kx-dolch-dark-legend_mod }}, "enter": {{ $kx-dolch-dark-enter }}, "enterInk": {{ $kx-dolch-dark-enter_ink }}, "danger": {{ $kx-dolch-dark-danger }}, "dangerInk": {{ $kx-dolch-dark-danger_ink }}, "ledOn": {{ $kx-dolch-dark-led_on }}, "skirtKey": {{ $kx-dolch-dark-skirt-key }}, "skirtKeyMod": {{ $kx-dolch-dark-skirt-key_mod }}, "skirtEnter": {{ $kx-dolch-dark-skirt-enter }}, "skirtDanger": {{ $kx-dolch-dark-skirt-danger }}}
+}
+}</script>
+</body>
+</html>

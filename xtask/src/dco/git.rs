@@ -65,7 +65,7 @@ pub(crate) fn log_in(base: &str, head: &str, dir: Option<&Path>) -> Result<Vec<C
 }
 
 /// A `git` command, run in `dir` when given, with [`REPO_ENV`] removed so `dir` wins.
-fn git_command(dir: Option<&Path>) -> Command {
+pub(crate) fn git_command(dir: Option<&Path>) -> Command {
     let mut command = Command::new(GIT);
     if let Some(dir) = dir {
         command.current_dir(dir);

@@ -9,8 +9,7 @@ use serde_json::Value;
 fn keys(v: &Value) -> Vec<String> {
     let mut all: Vec<String> = v
         .as_object()
-        .map(|o| o.keys().cloned().collect())
-        .unwrap_or_default();
+        .map_or_default(|o| o.keys().cloned().collect());
     all.sort_unstable();
     all
 }

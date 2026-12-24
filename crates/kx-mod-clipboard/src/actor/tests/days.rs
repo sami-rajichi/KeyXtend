@@ -23,7 +23,7 @@ fn media_leaves_after_media_days_and_a_day_past_keep_days_drops_whole() {
     assert_eq!(rig.titles(), ["words"], "media keeps one day");
     rig.set_time(date(2026, 11, 6), 0, 0);
     assert_eq!(rig.titles(), ["words"], "today and the 6 days before");
-    assert!(!rig.names(TODAY).is_empty());
+    assert_ne!(rig.names(TODAY), [""; 0]);
     rig.set_time(date(2026, 11, 7), 0, 0);
     assert!(rig.page().empty);
     assert!(

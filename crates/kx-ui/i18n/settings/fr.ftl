@@ -93,6 +93,7 @@ set-feature =
     .voice = Parler pour écrire.
     .snip = Captures et enregistrements de l’écran.
     .power = La touche Marche/Arrêt : veille, redémarrage, arrêt.
+    .news = Vous prévient quand une version plus récente est disponible.
 
 ## L’en-tête de la fenêtre : sa ligne avant le nom de la section, Réduire, Fermer et la poignée.
 set-window =
@@ -108,12 +109,16 @@ set-chord =
     .join = {" + "}
     .said = { $lead } : { $keys }
 
-## Les notes : celle du pied de page, d’une section plus récente, celle qu’une touche affiche, d’une valeur refusée ou liée, les refus d’une liste et l’état d’une fonction.
+## Les notes : celle du pied de page, d’une section plus récente, celle qu’une touche affiche, d’une valeur refusée ou liée, les refus d’une liste, l’état d’une fonction et un dossier qui ne s’est pas ouvert.
 set-note =
     .applies = Les modifications s’appliquent tout de suite.
     .newer = Enregistrés par une version plus récente de { -app } : lecture seule.
     .click-only = Tout se fait au clic : flèches, Entrée et Échap sont sans effet ici.
     .refused = Inchangé : cette valeur a été refusée.
+    .sign-in-off = Désactivé dans les applications au démarrage du bureau. Réactivez-le là-bas.
+    .sign-in-off-windows = Désactivé dans le système. Pour l’activer : Paramètres, Applications, Démarrage.
+    .sign-in-off-macos = Désactivé dans le système. Pour l’activer : Réglages Système, Général, Ouverture.
+    .sign-in-refused = Le système n’a pas laissé { -app } vérifier ou changer ce réglage.
     .above = Reste au-dessus de « { $row } »
     .below = Reste en dessous de « { $row } »
     .under = S’active avec « { $row } ».
@@ -132,6 +137,19 @@ set-note =
     .waits-off = En attente de la fonction « { $module } », qui est désactivée. Activez-la d’abord.
     .switch-refused = Inchangée : son activation ou sa désactivation a été refusée.
     .starting = Démarrage de « { $module } »…
+    .looking = Recherche en cours…
+    .folder = Le dossier { $folder } ne s’est pas ouvert.
+
+## À propos : la version, ou qu’elle n’est pas encore publiée, cette ligne avec ce que fait Rechercher maintenant, la note
+## du pied de page, et une page que le navigateur n’a pas ouverte, comme les lecteurs l’entendent sur sa ligne et comme le
+## pied de page le dit.
+set-about =
+    .version = Version { $version }
+    .unreleased = Version de développement { $version }
+    .said = { $version } · { $note }
+    .browser = Ouverture dans votre navigateur.
+    .missed = { $address } ne s’est pas ouvert dans le navigateur.
+    .failed = La page ne s’est pas ouverte.
 
 ## Les unités d’une valeur, par les noms d’unité de la page, et une plage de sa plus petite à sa plus grande valeur.
 set-unit =

@@ -106,7 +106,7 @@ fn nothing_is_laid_with_no_frozen_screen_or_a_dialog_in_front() {
         dialog(4),
     ] {
         heard.shown(&rig, shown);
-        assert!(ordered(&rig).is_empty());
+        assert_eq!(ordered(&rig), []);
     }
 }
 
@@ -117,7 +117,7 @@ fn a_refusal_warns_once_per_snip_and_frozen_screens_not_made_yet_are_quiet() {
     let title = screen(&rig);
     heard.shown(&rig, picking(1, screens()));
     rig.guard.set_error(Some(UiError::NoWindow));
-    assert!(warnings_of(|| rig.hub.snip_order(&title)).is_empty());
+    assert_eq!(warnings_of(|| rig.hub.snip_order(&title)), [""; 0]);
     rig.guard.set_error(Some(UiError::Refused(5)));
     let twice = || {
         rig.hub.snip_order(&title);

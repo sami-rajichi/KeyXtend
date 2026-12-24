@@ -70,7 +70,7 @@ impl SettingsDesk for Posted {
     fn try_values(&self, owner: ModuleId, changes: &Table) -> Result<(), SettingsError> {
         self.desk.try_values(owner, changes)?;
         let found = self.sections().into_iter().find(|o| o.owner == owner);
-        let mut values = found.map(|o| o.values).unwrap_or_default();
+        let mut values = found.map_or_default(|o| o.values);
         values.extend(changes.clone());
         let ok = (self.rule)(owner, &values);
         ok.then_some(())

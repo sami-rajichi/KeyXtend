@@ -30,8 +30,11 @@ pub(crate) trait Os {
     /// Sends `events` in one batch and returns how many the OS took.
     fn send(&self, events: &[KeyEvent]) -> usize;
 
-    /// The layout of the window with the keyboard in the app in front; `None` with no app in front.
+    /// The layout of the window that gets the keys sent now, ours included; `None` with no app in front.
     fn layout(&self) -> Option<LayoutId>;
+
+    /// The layout the keyboard shows, of the app the user types in, never ours (ADR-0064); `None` with no such app.
+    fn shown(&self) -> Option<LayoutId>;
 
     /// The calling thread's own layout, the keyboard's: shortcuts map their keys with it when no app is in front.
     fn own_layout(&self) -> LayoutId;
@@ -102,7 +105,7 @@ pub(crate) fn type_text<O: Os>(
     deliver(os, &events)
 }
 
-/// The key presses that type `text` in the layout of the app in front; `Unmappable` when a character has no key.
+/// The key presses that type `text` in the layout of the window that gets them; `Unmappable` when a character has no key.
 fn keys_events<O: Os>(os: &O, text: &str) -> Result<Vec<KeyEvent>, InjectError> {
     if text.is_empty() {
         return Ok(Vec::new());

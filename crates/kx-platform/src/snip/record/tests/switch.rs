@@ -98,7 +98,7 @@ fn a_switch_waiting_when_the_run_ends_is_settled_gone_by_the_runs_last_note() {
         "edge 9: kept, and said"
     );
     assert_eq!(run.mic(None), Err(RecordError::Gone), "no run to switch");
-    assert!(rig.folder.removes().is_empty());
+    assert_eq!(rig.folder.removes(), []);
 }
 
 #[test]

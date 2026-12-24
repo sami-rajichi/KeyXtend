@@ -87,7 +87,7 @@ fn a_bad_key_drops_alone_named_by_its_code_or_by_the_section() {
 #[test]
 fn a_kept_name_loses_its_hidden_marks_and_a_second_read_drops_nothing() {
     let mut s = with(&[("ar", "\u{2067}ع\u{2069}"), ("fr", "\u{200e}Fr")]);
-    assert!(s.drop_bad().is_empty());
+    assert_eq!(s.drop_bad(), [""; 0]);
     assert_eq!(s.short, with(&[("ar", "ع"), ("fr", "Fr")]).short);
-    assert!(s.drop_bad().is_empty());
+    assert_eq!(s.drop_bad(), [""; 0]);
 }

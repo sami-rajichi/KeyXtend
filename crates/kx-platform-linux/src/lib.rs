@@ -34,6 +34,7 @@ pub mod selection;
 pub mod session;
 mod ships;
 pub mod shortcuts;
+pub mod signin;
 pub mod snip;
 pub mod sound;
 #[cfg(test)]

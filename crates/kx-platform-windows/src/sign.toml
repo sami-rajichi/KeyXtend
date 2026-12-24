@@ -1,0 +1,43 @@
+# The installer's helper (ADR-0108, ADR-0115), compiled in: its one switch, its files, the key and the certificate it
+# makes, and the code it ends with for each outcome, which the installer turns into a message.
+
+[switch]
+# Sign the installed program with full powers, or remove what any run added.
+sign = "--sign"
+remove = "--remove"
+
+[files]
+# The program it signs, in the helper's own folder, and the copy that takes its place once signed and checked.
+program = "keyxtend.exe"
+copy = "keyxtend.exe.signing"
+# The most bytes of the program it reads, 1 GiB, far above any build of ours.
+most_bytes = 1073741824
+
+[key]
+# An RSA key of this many bits, made for one run and never stored.
+bits = 3072
+
+[certificate]
+# Its name, and the mark that stands beside it in the PC's trusted list; a removal takes only a certificate with both.
+subject = "CN=KeyXtend on this PC"
+mark = "KeyXtend on this PC"
+# Its lifetime around the moment it is made, in years: from long before, so a clock that falls back still trusts it, to
+# long after, as the signature holds no time and must outlast the PC.
+years_before = 25
+years_after = 100
+
+[codes]
+# What the helper ends with; 1 stays for a helper that did not start, and 101 for Rust's own stop.
+done = 0
+usage = 2
+admin = 3
+folder = 4
+missing = 5
+in_use = 6
+refused = 7
+key = 8
+trust = 9
+copy = 10
+sign = 11
+check = 12
+stop = 13

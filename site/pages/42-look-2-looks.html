@@ -1,0 +1,131 @@
+<!-- Look: choosing one of the looks, each shown by day and at night, and the size. -->
+<section class="page flow lesson" data-page="look-theme" id="{{ $lang }}-look-theme" aria-labelledby="{{ $lang }}-look-theme-name">
+<div class="what">
+<h2 id="{{ $lang }}-look-theme-name">{{ look-theme.name }}</h2>
+<p>{{ look-theme.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot look-line-look look-theme.line }}
+<b class="spot" data-step="2" data-at="{{ @mark look-line-look line }}"></b>
+</figure>
+<ol start="2">
+<li>{{ look-theme.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-cards look-theme.cards }}
+<b class="spot" data-put="foot" data-step="3" data-at="{{ @mark look-cards native }}"></b>
+</figure>
+<ol start="3">
+<li>{{ look-theme.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="look-theme-2" data-with="look-theme" id="{{ $lang }}-look-theme-2" aria-labelledby="{{ $lang }}-look-theme-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot look-native-light look-theme.native-light }}
+</figure>
+<p>{{ look-theme.native }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-et66-light look-theme.et66-light }}
+</figure>
+<p>{{ look-theme.et66 }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-dolch-light look-theme.dolch-light }}
+</figure>
+<p>{{ look-theme.dolch }}</p>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="look-theme-3" data-with="look-theme" id="{{ $lang }}-look-theme-3" aria-labelledby="{{ $lang }}-look-theme-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot look-native-dark look-theme.native-dark }}
+</figure>
+<p>{{ look-theme.native-too }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-et66-dark look-theme.et66-dark }}
+</figure>
+<p>{{ look-theme.et66-too }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-dolch-dark look-theme.dolch-dark }}
+</figure>
+<p>{{ look-theme.dolch-too }}</p>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="look-size" id="{{ $lang }}-look-size" aria-labelledby="{{ $lang }}-look-size-name">
+<div class="what">
+<h2 id="{{ $lang }}-look-size-name">{{ look-size.name }}</h2>
+<p>{{ look-size.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-bar start-bar.seen }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-bar m }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark start-bar bigger }}"></b>
+</figure>
+<ol>
+<li>{{ look-size.one }}</li>
+<li>{{ look-size.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot start-corner start-parts.corner }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark start-corner corner }}"></b>
+</figure>
+<ol start="3">
+<li>{{ look-size.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="look-size-2" data-with="look-size" id="{{ $lang }}-look-size-2" aria-labelledby="{{ $lang }}-look-size-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot look-size-rows look-size.rows }}
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark look-size-rows size }}"></b>
+<b class="spot" data-put="above" data-step="5" data-at="{{ @mark look-size-rows reset }}"></b>
+</figure>
+<ol start="4">
+<li link-open="#{{ $lang }}-look-open">{{ look-size.four }}</li>
+<li>{{ look-size.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.good }}</b> {{ look-size.good }}</p>
+<p><b>{{ look-size.far-name }}</b> {{ look-size.far }}</p>
+</div>
+</section>

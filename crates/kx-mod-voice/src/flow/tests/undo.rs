@@ -175,7 +175,7 @@ fn try_again_needs_a_text_on_the_bar() {
     rig.key();
     rig.speak();
     assert!(!rig.flow.can_again());
-    assert!(calls(&rig.again()).is_empty());
+    assert_eq!(calls(&rig.again()), []);
 }
 
 #[test]
@@ -186,7 +186,7 @@ fn try_again_without_a_model_now_shows_its_note() {
         .0
         .insert("fr".into(), Err(Lack::Missing { bytes: BYTES }));
     let out = rig.again();
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     let hint = BarHint::NoModel {
         lang: french(),
         bytes: BYTES,

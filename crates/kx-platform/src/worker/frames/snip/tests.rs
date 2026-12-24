@@ -86,5 +86,5 @@ fn a_pick_reply_names_its_dialog_and_goodbye_ends_the_job() {
         kind: FileKind::Png,
     };
     PickFrames::write(&save, &mut wire).unwrap();
-    assert!(!wire.is_empty());
+    assert_ne!(wire, b"");
 }

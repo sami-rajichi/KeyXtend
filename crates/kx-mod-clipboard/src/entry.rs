@@ -246,7 +246,7 @@ fn title(text: &str, chars: usize) -> String {
 /// empty ones left out.
 fn search(head: &str, app: Option<&AppRef>, chars: usize) -> String {
     let cut = |s: &str, n: usize| fold_any(&flat(s).take(n).collect::<String>());
-    let app = app.map(|a| cut(&a.name, usize::MAX)).unwrap_or_default();
+    let app = app.map_or_default(|a| cut(&a.name, usize::MAX));
     let pieces = [cut(head, chars), app];
     let full: Vec<&str> = pieces
         .iter()

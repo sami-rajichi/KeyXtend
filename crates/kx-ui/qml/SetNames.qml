@@ -44,7 +44,8 @@ QtObject {
             toggles: "toggles",
             list: "list",
             button: "button",
-            page: "page"
+            page: "page",
+            text: "text"
         })
     // Each way a switch or a choice draws its value.
     readonly property var styles: ({
@@ -62,7 +63,8 @@ QtObject {
         Qt.Key_Escape, Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_PageUp, Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End]
     // The UI Automation ids' groups and the header's and pager's parts, which the gates find in any language
     // (kx-gates-p13.toml); an id is its group, a dot and its part, as `res.uid` joins them. A row's part is its owner
-    // and key, a footer action's its act, and a typed line's field's its sub-page.
+    // and key, or a feature's sub-page and id, a footer action's and Advanced's its act, a typed line's field's its
+    // sub-page.
     readonly property var ids: ({
             rail: "settings.rail",
             theme: "settings.theme",

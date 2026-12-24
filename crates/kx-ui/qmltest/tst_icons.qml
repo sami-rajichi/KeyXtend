@@ -22,6 +22,7 @@ Item {
         fam: { latin: N.lk.look.latin_fonts[0], arabic: N.lk.look.arabic_fonts[0], mark: N.lk.look.mark_fonts[0], ui: N.lk.look.latin_fonts[0] },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
+        art: Assets.assets.art,
         tr: k => En.texts[k] !== undefined ? En.texts[k] : k,
         space: parts => parts.join(" · "),
         spaceView: Board.spaceViewOf(En),

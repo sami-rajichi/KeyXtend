@@ -137,7 +137,7 @@ fn the_layout_source_is_a_port_that_lists_the_installed_layouts() {
     let list = std::thread::spawn(move || layouts.installed())
         .join()
         .unwrap();
-    assert!(!list.is_empty());
+    assert_ne!(list, []);
 }
 
 #[test]

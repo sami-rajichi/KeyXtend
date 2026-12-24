@@ -94,23 +94,39 @@ press_gap_ms = 80
 # The screens and their DPI, which a press tells the engine, are read again after a batch once this old, never at it.
 screens_ms = 2000
 
-# The one-time setup (ADR-0100): the system's own password window runs `script` as the administrator, with the rule's
-# lines as $1 and its file as $2. The rule lets the signed-in user open mice, never keyboards or touchpads, and make
-# copies, as Steam's own rule does for game pads.
+# The one-time setup (ADR-0100), for a copy no package brought: the system's own password window runs `write`, then
+# `apply`, as the administrator, with the rule's lines as $1 and its file as $2. The rule lets the signed-in user open
+# mice, never keyboards or touchpads, and make copies, as Steam's own rule does for game pads.
+# A package brings the same lines at `packaged` and runs `apply` itself (`cargo xtask dist deb`, ADR-0112), so its
+# copies never ask. Its removal takes the rights back from the devices with the mark `tag`, unless another rule still
+# gives them the system's own, `rights`.
+# `apply` loads `uinput` first where it is a module, as on Debian, or udev has no such device to act on. Then it asks
+# for mice and `uinput` alone, by `bind`: a `change` makes X.org take each mouse away and add it again, which ends a
+# drag, and a touchpad asked twice loses its own measure. The rule counts even when the wait for udev is over early.
 [setup]
 prompt = "/usr/bin/pkexec"
 shell = "/bin/sh"
 run = "-c"
 thread = "kx-mouse-setup"
 rule = "/etc/udev/rules.d/70-keyxtend-input.rules"
-script = 'printf "%s\n" "$1" > "$2" && /usr/bin/udevadm control --reload && /usr/bin/udevadm trigger --action=change --subsystem-match=input --subsystem-match=misc && /usr/bin/udevadm settle'
+packaged = "/usr/lib/udev/rules.d/70-keyxtend-input.rules"
+tag = "keyxtend"
+rights = "uaccess"
+write = 'printf "%s\n" "$1" > "$2"'
+apply = '''
+{ /usr/sbin/modprobe -q uinput 2>/dev/null || :; } &&
+/usr/bin/udevadm control --reload &&
+/usr/bin/udevadm trigger --action=bind --subsystem-match=misc --sysname-match=uinput &&
+/usr/bin/udevadm trigger --action=bind --subsystem-match=input --sysname-match='event*' --property-match=ID_INPUT_MOUSE=1 &&
+{ /usr/bin/udevadm settle --timeout=10 || :; }'''
 lines = [
     "# KeyXtend's mouse assist: the signed-in user may open mice and make the copies it speaks through.",
-    'KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"',
-    'SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", ENV{ID_INPUT_KEYBOARD}!="1", ENV{ID_INPUT_TOUCHPAD}!="1", TAG+="uaccess"',
+    'KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess", TAG+="keyxtend"',
+    'SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", ENV{ID_INPUT_KEYBOARD}!="1", ENV{ID_INPUT_TOUCHPAD}!="1", TAG+="uaccess", TAG+="keyxtend"',
 ]
 
-# The codes a start that grabbed no mouse is refused with: the system said no (EACCES), or none is there (ENODEV).
+# The kernel's codes of a mouse that was not had: the system will not let us open it or make its copy (EPERM, EACCES),
+# or it was pulled out meanwhile (ENOENT, ENODEV).
 [refused]
-denied = 13
-none = 19
+denied = [1, 13]
+gone = [2, 19]

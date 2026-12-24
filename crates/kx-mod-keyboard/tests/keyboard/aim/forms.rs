@@ -144,6 +144,6 @@ fn the_clipboards_line_words_are_heard_too() {
     assert_eq!(c.heard(), [clip::text("q")]);
     c.b.send(&ClipLine(PanelLine::None));
     c.b.rig.tap(LETTER).unwrap();
-    assert!(c.heard().is_empty());
+    assert_eq!(c.heard(), []);
     assert_eq!(c.strokes().len(), 1);
 }

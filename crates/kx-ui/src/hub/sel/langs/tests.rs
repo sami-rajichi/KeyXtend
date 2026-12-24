@@ -52,6 +52,6 @@ fn with_no_layouts_or_no_list_the_order_is_the_apps_languages_then_the_list() {
     let list = list();
     let (all, yours) = values(&ordered(&list, &[]));
     assert_eq!(all, ["en", "fr", "ar", "de", "es", "ru", "zh", "tr"]);
-    assert!(yours.is_empty());
-    assert!(ordered(&[], &["en".to_owned()]).is_empty());
+    assert_eq!(yours, [""; 0]);
+    assert_eq!(ordered(&[], &["en".to_owned()]), []);
 }

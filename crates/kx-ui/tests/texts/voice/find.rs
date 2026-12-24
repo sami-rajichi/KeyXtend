@@ -21,7 +21,7 @@ fn the_find_rows_hint_chips_and_their_group_name_read_as_the_mock_up_gives_them(
             ["Search models", "Rechercher un modèle", "ابحث عن نموذج"],
         ),
         (VOICE_CHIP_ALL, ["All", "Tous", "الكل"]),
-        (VOICE_CHIP_PC, ["This PC", "Ce PC", "هذا الحاسوب"]),
+        (VOICE_CHIP_PC, ["This PC", "Ce PC", "هذا الكمبيوتر"]),
         (
             VOICE_FIND_CHIPS,
             [

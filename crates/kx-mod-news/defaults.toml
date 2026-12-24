@@ -1,0 +1,14 @@
+# Whether KeyXtend looks for new versions: "ask" asks once a start, "on" looks, "off" never does.
+look = "ask"
+# Days between two looks.
+every_days = 7
+# Hours before a look that could not read the page is tried again.
+retry_h = 24
+# Seconds of the longest single wait before both clocks are read again, as a wait stands still while the PC sleeps.
+check_s = 3600
+# Seconds without a byte before a look stops.
+wait_s = 15
+# The most memory a look's job may take, in MB.
+job_mb = 256
+# When the last look read the page, in seconds since 1970; 0 is never. KeyXtend writes it itself.
+looked_at = 0

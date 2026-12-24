@@ -81,7 +81,7 @@ fn the_header_comes_first_and_the_status_bar_is_tried_only_at_its_centre() {
     );
     let bare = tries(None, &items, Some(status), INSET);
     assert_eq!(bare.len(), 1, "no header, so its columns count for nothing");
-    assert!(tries(None, &[], None, INSET).is_empty());
+    assert_eq!(tries(None, &[], None, INSET), []);
 }
 
 #[test]

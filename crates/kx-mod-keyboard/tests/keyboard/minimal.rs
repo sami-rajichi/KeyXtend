@@ -65,7 +65,7 @@ fn switching_the_side_block_off_hides_a_shown_layer_and_on_brings_the_usual_keys
     let usual = side(&r);
     r.tap(KEY).unwrap();
     r.restart(Some(off()));
-    assert!(side(&r).is_empty());
+    assert_eq!(side(&r), [""; 0]);
     assert_eq!(r.board()["layer"], false);
     assert_eq!(r.tap("sc-copy"), Err(FaceError::UnknownKey));
     r.restart(None);
@@ -110,7 +110,7 @@ fn a_keyboard_without_the_side_block_turns_off_a_mode_it_hears_on() {
     b.mouse(true, false, GrabState::Armed);
     assert_eq!(b.said(), [Said::Toggle(Toggle::Grab)], "Grab alone");
     b.mouse(true, false, GrabState::Off);
-    assert!(b.said().is_empty());
+    assert_eq!(b.said(), []);
     b.mouse(false, false, GrabState::Off);
     b.mouse(true, true, GrabState::Off);
     assert_eq!(

@@ -1,0 +1,129 @@
+<!-- Type: capitals, signs, another language, and the language key. -->
+<section class="page flow lesson" data-page="type-capitals" id="{{ $lang }}-type-capitals" aria-labelledby="{{ $lang }}-type-capitals-name">
+<div class="what">
+<h2 id="{{ $lang }}-type-capitals-name">{{ type-capitals.name }}</h2>
+<p>{{ type-capitals.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot type-shift start-first.shift }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark type-shift shift }}"></b>
+</figure>
+<ol>
+<li>{{ type-capitals.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot type-capitals type-capitals.board }}
+<b class="spot" data-put="left" data-step="2" data-at="{{ @mark type-capitals main }}"></b>
+</figure>
+<ol start="2">
+<li>{{ type-capitals.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot type-caps type-capitals.caps }}
+<b class="spot" data-put="key" data-step="3" data-at="{{ @mark type-caps caps }}"></b>
+</figure>
+<ol start="3">
+<li>{{ type-capitals.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="type-signs" id="{{ $lang }}-type-signs" aria-labelledby="{{ $lang }}-type-signs-name">
+<div class="what">
+<h2 id="{{ $lang }}-type-signs-name">{{ type-signs.name }}</h2>
+<p>{{ type-signs.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot type-signs type-signs.near }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark type-signs sign }}"></b>
+</figure>
+<ol>
+<li>{{ type-signs.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot type-altgr type-signs.altgr }}
+<b class="spot" data-put="key" data-step="2" data-at="{{ @mark type-altgr altgr }}"></b>
+</figure>
+<ol start="2">
+<li>{{ type-signs.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ type-signs.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ type-signs.marks-name }}</b> {{ type-signs.marks }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="type-language" id="{{ $lang }}-type-language" aria-labelledby="{{ $lang }}-type-language-name">
+<div class="what">
+<h2 id="{{ $lang }}-type-language-name">{{ type-language.name }}</h2>
+<p>{{ type-language.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot type-lang-key type-language.key }}
+<b class="spot" data-put="early" data-step="1" data-at="{{ @mark type-lang-key langNext }}"></b>
+<b class="spot" data-put="late" data-step="2" data-at="{{ @mark type-lang-key langBack }}"></b>
+</figure>
+<ol>
+<li>{{ type-language.one }}</li>
+<li>{{ type-language.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot type-other type-language.board }}
+<b class="spot" data-put="left" data-step="3" data-at="{{ @mark type-other main }}"></b>
+</figure>
+<ol start="3">
+<li>{{ type-language.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ type-language.more-name }}</b> {{ type-language.more }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="type-langkey" id="{{ $lang }}-type-langkey" aria-labelledby="{{ $lang }}-type-langkey-name">
+<div class="what">
+<h2 id="{{ $lang }}-type-langkey-name">{{ type-langkey.name }}</h2>
+<p>{{ type-langkey.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+<li data-told="words">{{ type-langkey.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot type-langkey type-langkey.cards }}
+<b class="spot" data-put="foot" data-step="3" data-at="{{ @mark type-langkey carousel }}"></b>
+</figure>
+<ol start="3">
+<li>{{ type-langkey.three }}</li>
+</ol>
+</div>
+</div>
+</section>

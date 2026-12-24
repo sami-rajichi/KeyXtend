@@ -163,7 +163,7 @@ fn a_read_that_panics_ends_the_job_as_a_failed_stream() {
     let mut out = Vec::new();
     let outcome = run(Bomb, &mut out, parts());
     assert_eq!(outcome, Err(IpcError::Io(ErrorKind::Other)));
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 #[test]

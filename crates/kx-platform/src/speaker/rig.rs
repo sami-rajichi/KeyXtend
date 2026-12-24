@@ -55,9 +55,7 @@ impl<O: Os> Rig<O> {
     /// of the one that started earliest.
     pub(super) fn sound(&mut self, os: &O, at: usize, gain: f32, now: Mono) -> Result<(), Fault> {
         if self.stop_at.is_none() {
-            // After a critical error every call fails with an unnamed code, so a failed start counts as a lost device.
-            os.start(&self.engine)
-                .map_err(|fault| Fault::Lost(fault.code()))?;
+            os.start(&self.engine)?;
             // Running from now, so a play that fails here lets it stop at the next turn.
             self.stop_at = Some(now);
         }

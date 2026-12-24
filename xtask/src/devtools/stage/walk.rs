@@ -1,7 +1,7 @@
 //! The import walk: from the program, the worker with the engine's loaded parts, and every plugin, each library a staged
 //! file needs must be a staged one its loader finds, by the name and folders the loader matches, or one every target
 //! system has; a library in the libraries' folder that nothing reaches is refused. An ELF file's search folders must
-//! start at its own folder (`$ORIGIN`) and stay inside the stage.
+//! start at its own folder (`$ORIGIN`) and stay inside the stage, and it asks for no version its base lacks.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
@@ -23,6 +23,8 @@ pub(crate) struct Links {
     pub runpath: Vec<String>,
     /// Its ELF RPATH folders, which the loader searches only without a RUNPATH.
     pub rpath: Vec<String>,
+    /// The versions it asks its ELF libraries for, such as `GLIBC_2.35`, each once.
+    pub versions: Vec<String>,
 }
 
 impl From<Vec<String>> for Links {
@@ -45,18 +47,25 @@ pub(super) fn walk(
     in_system: impl Fn(&str) -> bool,
 ) -> Result<(), DevError> {
     let os = config.os()?;
-    let (format, importers, bin) = (os.format, os.importers(&config.qml_dir), os.bin());
+    let (format, importers) = (os.format, os.importers(&config.qml_dir));
+    let (bin, lib_dir) = (os.bin(), os.lib_dir());
     let driver = os.speaking().and_then(|e| e.driver.as_ref());
     let found = |lib: &str| {
         is_api_set(lib, &os.api_sets)
-            || os.system.iter().any(|s| format.same(s, lib))
-            || in_system(lib)
+            || os.system.keys().any(|s| format.same(s, lib))
+            || (in_system(lib) && !os.ships_itself(lib))
             || driver.is_some_and(|d| format.same(&d.lib, lib))
     };
     let resolves = |lib: &str| paths::is_plain_name(lib) && found(lib);
     let guarded = |file: &Path| {
         let links = read(&stage.join(file))?;
         guard(file, &links.needed, os, &importers)?;
+        if let Some(base) = &os.base {
+            base.guard(file, &links.versions)?;
+        }
+        if let Some(xcb) = os.xcb.as_ref().filter(|x| !x.holds(file, &lib_dir)) {
+            xcb.guard(&links.needed, &lib_dir, |f| read(&stage.join(f)))?;
+        }
         if let Some(d) = driver {
             engine::guard(file, &links.needed, d, &bin)?;
         }
@@ -113,9 +122,14 @@ fn roots(files: &[PathBuf], config: &StageConfig, os: &OsStage) -> Vec<PathBuf> 
 
 /// The stage folders the loader searches for `file`'s libraries: a PE file's program folder, or an ELF file's RUNPATH,
 /// else its RPATH. Every ELF folder, searched or not, must start at the file's own folder and stay inside the stage.
+/// X11's helper libraries name none; the file that needs them loads them all from the libraries' folder (`xcb.rs`).
 fn search(os: &OsStage, file: &Path, links: &Links) -> Result<Vec<PathBuf>, DevError> {
     if os.format == Format::Pe {
         return Ok(vec![os.bin()]);
+    }
+    let dir = os.lib_dir();
+    if os.xcb.as_ref().is_some_and(|x| x.holds(file, &dir)) {
+        return Ok(vec![dir]);
     }
     let place = |entry: &String| {
         origin(file, entry).ok_or_else(|| {
@@ -175,7 +189,7 @@ fn guard(
 }
 
 /// True if `lib` names a Windows API set by one of `prefixes`.
-fn is_api_set(lib: &str, prefixes: &[String]) -> bool {
+pub(super) fn is_api_set(lib: &str, prefixes: &[String]) -> bool {
     let lib = key(lib);
     prefixes.iter().any(|p| lib.starts_with(&key(p)))
 }

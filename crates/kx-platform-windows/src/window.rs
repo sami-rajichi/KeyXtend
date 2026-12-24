@@ -23,7 +23,7 @@ mod memo;
 #[cfg(windows)]
 mod pages;
 #[cfg(windows)]
-mod prop;
+pub(crate) mod prop;
 #[cfg(windows)]
 mod shape;
 #[cfg(windows)]
@@ -194,7 +194,7 @@ mod rules {
     #[test]
     fn guarding_goes_back_to_front_so_the_front_window_stays_in_front() {
         assert_eq!(guard_order(vec![3, 2, 1], |_| false), vec![1, 2, 3]);
-        assert!(guard_order(Vec::<u8>::new(), |_| true).is_empty());
+        assert_eq!(guard_order(Vec::<u8>::new(), |_| true), b"");
     }
 
     #[test]
@@ -221,7 +221,7 @@ mod rules {
             "the keyboard and its shadow stay guarded"
         );
         assert_eq!(spared(&[(kb, None, false)]), [false], "nothing spared");
-        assert!(spared::<u8>(&[]).is_empty());
+        assert_eq!(spared::<u8>(&[]), [false; 0]);
     }
 
     #[test]

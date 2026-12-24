@@ -1,0 +1,150 @@
+<!-- Dictation: the lessons about the Voice panel, the models, their folder, the history and the choices. -->
+<section class="page flow lesson" data-page="voice-panel" id="{{ $lang }}-voice-panel" aria-labelledby="{{ $lang }}-voice-panel-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-panel-name">{{ voice-panel.name }}</h2>
+<p>{{ voice-panel.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-bar voice-how.listens }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark voice-bar settings }}"></b>
+</figure>
+<ol>
+<li data-told="words">{{ voice-panel.one }}</li>
+<li>{{ voice-panel.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-home voice-panel.home }}
+<b class="spot" data-put="inside" data-step="3" data-at="{{ @mark voice-home row }}"></b>
+<b class="spot" data-put="below" data-step="4" data-at="{{ @mark voice-home next }}"></b>
+</figure>
+<ol start="3">
+<li>{{ voice-panel.three }}</li>
+<li>{{ voice-panel.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-panel.other-name }}</b> {{ voice-panel.other }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-other" id="{{ $lang }}-voice-other" aria-labelledby="{{ $lang }}-voice-other-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-other-name">{{ voice-other.name }}</h2>
+<p>{{ voice-other.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-models voice-other.list }}
+<b class="spot" data-put="inside" data-step="2" data-at="{{ @mark voice-models row }}"></b>
+</figure>
+<ol>
+<li data-told="words" link-panel="#{{ $lang }}-voice-panel">{{ voice-other.one }}</li>
+<li>{{ voice-other.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-models-use voice-other.foot }}
+<b class="spot" data-put="under" data-step="3" data-at="{{ @mark voice-models-use download }}"></b>
+<b class="spot" data-put="under" data-step="4" data-at="{{ @mark voice-models-use use }}"></b>
+</figure>
+<ol start="3">
+<li>{{ voice-other.three }}</li>
+<li>{{ voice-other.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-other.which-name }}</b> {{ voice-other.which }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-folder" id="{{ $lang }}-voice-folder" aria-labelledby="{{ $lang }}-voice-folder-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-folder-name">{{ voice-folder.name }}</h2>
+<p>{{ voice-folder.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-models-folder voice-folder.line }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark voice-models-folder folder }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark voice-models-folder open }}"></b>
+</figure>
+<ol>
+<li link-panel="#{{ $lang }}-voice-panel">{{ voice-folder.one }}</li>
+<li>{{ voice-folder.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-models-delete voice-folder.gone }}
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark voice-models-delete delete }}"></b>
+</figure>
+<ol start="3">
+<li>{{ voice-folder.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-folder.move-name }}</b> {{ voice-folder.move }}</p>
+<p><b>{{ voice-folder.room-name }}</b> {{ voice-folder.room }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-history" id="{{ $lang }}-voice-history" aria-labelledby="{{ $lang }}-voice-history-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-history-name">{{ voice-history.name }}</h2>
+<p>{{ voice-history.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot voice-history voice-history.rows }}
+<b class="spot" data-put="over" data-step="2" data-at="{{ @mark voice-history row }}"></b>
+<b class="spot" data-put="under" data-step="3" data-at="{{ @mark voice-history insert }}"></b>
+<b class="spot" data-put="under" data-step="4" data-at="{{ @mark voice-history pin }}"></b>
+</figure>
+<ol>
+<li data-told="words" link-panel="#{{ $lang }}-voice-panel">{{ voice-history.one }}</li>
+<li>{{ voice-history.two }}</li>
+<li>{{ voice-history.three }}</li>
+<li>{{ voice-history.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-options="#{{ $lang }}-voice-options"><b>{{ voice-history.none-name }}</b> {{ voice-history.none }}</p>
+<p><b>{{ voice-history.missing-name }}</b> {{ voice-history.missing }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-options" id="{{ $lang }}-voice-options" aria-labelledby="{{ $lang }}-voice-options-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-options-name">{{ voice-options.name }}</h2>
+<p>{{ voice-options.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot voice-options voice-options.rows }}
+<b class="spot" data-put="inside" data-step="2" data-at="{{ @mark voice-options switch }}"></b>
+<b class="spot" data-put="inside" data-step="3" data-at="{{ @mark voice-options time }}"></b>
+</figure>
+<ol>
+<li data-told="words" link-panel="#{{ $lang }}-voice-panel">{{ voice-options.one }}</li>
+<li>{{ voice-options.two }}</li>
+<li>{{ voice-options.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-options.long-name }}</b> {{ voice-options.long }}</p>
+</div>
+</section>

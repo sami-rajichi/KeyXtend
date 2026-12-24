@@ -44,7 +44,7 @@ fn a_fresh_folder_reads_as_fresh_and_empty() {
     let got = load(&files);
     assert_eq!(got.outcome, Outcome::Fresh);
     assert!(got.table.is_empty());
-    assert!(got.notices.is_empty());
+    assert_eq!(got.notices, []);
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn save_then_load_gives_main_and_the_same_table() {
     let got = load(&files);
     assert_eq!(got.outcome, Outcome::Main);
     assert_eq!(got.table, table(GOOD));
-    assert!(got.notices.is_empty());
+    assert_eq!(got.notices, []);
 }
 
 #[test]
@@ -185,7 +185,7 @@ fn a_missing_main_with_a_bad_previous_starts_fresh() {
     fs::write(&files.previous, BAD_TOML).unwrap();
     let got = load(&files);
     assert_eq!(got.outcome, Outcome::Fresh);
-    assert!(got.notices.is_empty());
+    assert_eq!(got.notices, []);
 }
 
 #[test]

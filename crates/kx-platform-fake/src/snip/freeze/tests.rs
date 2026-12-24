@@ -64,7 +64,7 @@ fn every_screen_is_frozen_at_its_place_and_scaling_with_the_pointer() {
     let facts: Vec<_> = frozen.screens.iter().map(|s| (s.rect(), s.dpi())).collect();
     assert_eq!(facts, [(MAIN, MAIN_DPI), (LEFT, LEFT_DPI)]);
     assert_eq!(frozen.pointer, POINTER);
-    assert!(frozen.windows.is_empty());
+    assert_eq!(frozen.windows, []);
     let moved = Point { x: -3, y: 0 };
     fake.set_screens(vec![(LEFT, LEFT_DPI)]);
     fake.set_pointer(moved);

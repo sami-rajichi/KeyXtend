@@ -65,7 +65,7 @@ fn edge_8_record_dims_with_a_note_under_min_free_mb() {
         matches!(rig.stage(), SnipStage::Strip(_)),
         "a dimmed Record does nothing"
     );
-    assert!(rig.fake.recorder.starts().is_empty());
+    assert_eq!(rig.fake.recorder.starts(), []);
 }
 
 #[test]
@@ -182,7 +182,7 @@ fn stop_shows_the_videos_length_and_cancel_deletes_it() {
     rig.act(SnipClick::Record(RecKey::Cancel));
     let run = &rig.fake.recorder.runs()[0];
     assert_eq!(run.cancels, 1);
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
     assert_eq!(rig.stage(), SnipStage::Idle);
 }
 
@@ -252,7 +252,7 @@ fn cancel_drops_the_calls_queued_and_acts_once_the_run_is_back() {
         run.heard.iter().all(|h| !h.sound),
         "the sound's call was dropped"
     );
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
 }
 
 // The platform may end a run just before its note stream marks it ended; the fake's run below ends with no ear.
@@ -280,7 +280,7 @@ fn cancel_deletes_a_run_that_ended_before_its_last_note_was_heard_at_once() {
         rig.fake.folder.stored(&file).is_none(),
         "gone now, not at the next start"
     );
-    assert!(rig.fake.leftovers.lock().unwrap().missed.is_empty());
+    assert_eq!(rig.fake.leftovers.lock().unwrap().missed, []);
 }
 
 #[test]
@@ -290,7 +290,7 @@ fn a_call_whose_job_does_not_start_cancels_the_run_and_ends_with_a_note() {
     rig.actor.ports.spawn = refuse;
     rig.act(SnipClick::Record(RecKey::Sound));
     assert_eq!(rig.fake.recorder.runs()[0].cancels, 1);
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
     assert_eq!(rig.stage(), SnipStage::Idle);
     assert_eq!(rig.page().note, Some(SnipNote::RecordFailed));
 }

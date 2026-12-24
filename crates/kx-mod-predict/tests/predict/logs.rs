@@ -110,6 +110,24 @@ fn the_stopped_line_shows_the_words_sent_under_a_name_the_log_prints() {
 }
 
 #[test]
+fn the_stopped_line_counts_what_ended_words() {
+    let lines = lines_of(|| {
+        let mut rig = Rig::new();
+        rig.lang("en");
+        for kind in [FieldKind::Text, FieldKind::None] {
+            rig.focus(kind);
+        }
+        rig.fakes.field.turn(FieldKind::None);
+        rig.told();
+        rig.send(Msg::Pressed(true));
+        rig.send(Msg::Pressed(false));
+        rig.stop();
+    });
+    let stopped = lines.iter().find(|l| l.contains(STOPPED_LINE)).unwrap();
+    assert!(stopped.contains("boxes=2 clicks=1 "), "{stopped}");
+}
+
+#[test]
 fn a_domain_chip_then_a_space_counts_one_email() {
     let lines = lines_of(|| {
         let mut rig = Rig::new();

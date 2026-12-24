@@ -6,6 +6,7 @@ use super::{SetRig, en, id, one, quiet};
 use kx_module_api::HostOs;
 use kx_module_api::WriteError;
 use kx_module_api::page::Section;
+use kx_ui::i18n::keys::{SET_OFF, SET_ON};
 use kx_ui::settings_acts as acts;
 use kx_ui::{Request, Wake};
 use toml::Value;
@@ -41,7 +42,7 @@ fn a_burst_of_steps_shows_at_once_and_writes_once_after_the_quiet() {
     assert_eq!(wait, quiet() - quiet() / 2);
     rig.pass(wait - 1);
     rig.rig.hub.settings_apply();
-    assert!(rig.sent().is_empty());
+    assert_eq!(rig.sent(), []);
     rig.pass(1);
     rig.rig.hub.settings_apply();
     assert_eq!(
@@ -49,6 +50,34 @@ fn a_burst_of_steps_shows_at_once_and_writes_once_after_the_quiet() {
         ("scroll".into(), one("slow", Value::Integer(6)))
     );
     assert_eq!(rig.rig.hub.settings_wait_ms(), -1, "nothing waits");
+}
+
+/// The new-version switch holds a word, whose third reads as off until the user answers (ADR-0111).
+#[test]
+fn a_switch_over_two_words_shows_on_or_off_and_writes_its_words() {
+    let rig = SetRig::new();
+    let t = en();
+    let row = rig.find("look");
+    assert_eq!(
+        (&row["kind"], &row["owner"]),
+        (&"switch".into(), &"news".into())
+    );
+    assert_eq!(row["on"], false, "not answered yet");
+    for (word, on, shown) in [("on", true, SET_ON), ("off", false, SET_OFF)] {
+        assert!(rig.act(acts::FLIP, "news", "look", 0));
+        let row = rig.row("look");
+        assert_eq!(
+            (&row["on"], &row["value"]),
+            (&on.into(), &t.text(shown).into())
+        );
+        rig.pass(quiet());
+        rig.rig.hub.settings_apply();
+        let want = ("news".into(), one("look", Value::from(word)));
+        assert_eq!(written(&rig), want);
+        rig.desk.set(id("news"), "look", Value::from(word));
+        rig.rig.hub.settings_wrote(id("news"), true);
+        rig.rig.hub.settings_drained();
+    }
 }
 
 #[test]
@@ -267,6 +296,6 @@ fn a_bad_click_changes_nothing() {
     assert!(!rig.act(acts::STEP, "nobody", "slow", 1), "no such owner");
     assert!(!rig.act(acts::SECTION, "", "nowhere", 0), "no such section");
     rig.rig.hub.settings_close();
-    assert!(rig.sent().is_empty());
-    assert!(rig.host.sink.writes().is_empty());
+    assert_eq!(rig.sent(), []);
+    assert_eq!(rig.host.sink.writes(), []);
 }

@@ -82,7 +82,7 @@ mod tests {
     fn a_field_taller_in_another_font_keeps_its_place_by_its_middle() {
         let en = seen([r(300, 120, 700, 140)]);
         let ar = seen([r(300, 114, 700, 146)]);
-        assert!(moved(&ids(1), &en, &ar, PX).is_empty());
+        assert_eq!(moved(&ids(1), &en, &ar, PX), [""; 0]);
     }
 
     #[test]

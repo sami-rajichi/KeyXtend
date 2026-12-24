@@ -5,9 +5,15 @@
 mod check;
 mod names;
 mod raw;
+mod shown;
 mod walk;
 
+/// The key of the kernel's switch in Features and system whose state the system's sign-in entry decides with it
+/// (ADR-0110), so the UI shows that state rather than the value alone.
+pub const SIGN_IN: &str = "sign_in";
+
 pub use names::{Action, ChoiceSource, Ends, Section, Style, SubPage, Unit};
+pub use shown::{Digits, Shown, milli};
 
 use crate::SettingsError;
 use serde::Deserialize;
@@ -35,6 +41,8 @@ pub struct Row {
     pub order: u16,
     /// It sits on the section's Advanced page.
     pub advanced: bool,
+    /// The sub-page it sits on in place of the section's own pages, one that `holds_rows`.
+    pub sub: Option<SubPage>,
     /// The switch that makes it live; that switch's own `under` counts too.
     pub under: Option<String>,
     /// Another key of the owner whose limit a dimmed button explains.
@@ -55,6 +63,13 @@ pub struct Row {
 pub enum Control {
     /// On or off.
     Switch,
+    /// On or off over a setting of words, which may hold others: any word but `on` reads as off.
+    Worded {
+        /// The word a flip off writes.
+        off: String,
+        /// The word that reads as on.
+        on: String,
+    },
     /// A number with minus and plus.
     Number {
         /// How minus and plus move it.
@@ -81,6 +96,8 @@ pub enum Control {
     Button(Action),
     /// Opens a sub-page.
     Opens(SubPage),
+    /// Only says something; it has no setting and no control.
+    Text,
 }
 
 /// A choice row's values.

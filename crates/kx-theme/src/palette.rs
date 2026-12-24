@@ -206,7 +206,8 @@ pub struct Palette {
 
 impl Skirt {
     /// The skirt under the key colour called `name`, such as `key_mod`, if one has its own.
-    pub(crate) fn get(&self, name: &str) -> Option<Rgba> {
+    #[must_use]
+    pub fn get(&self, name: &str) -> Option<Rgba> {
         let all = [
             ("key", self.key),
             ("key_mod", self.key_mod),
@@ -293,8 +294,7 @@ impl Palette {
     /// The colour token called `name`, if there is one.
     #[must_use]
     pub fn get(&self, name: &str) -> Option<Rgba> {
-        self.named()
-            .into_iter()
-            .find_map(|(n, c)| (n == name).then_some(c))
+        let mut named = self.named().into_iter();
+        named.find_map(|(n, c)| (n == name).then_some(c))
     }
 }

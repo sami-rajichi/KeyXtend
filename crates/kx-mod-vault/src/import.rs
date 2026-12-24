@@ -61,7 +61,7 @@ impl Key {
         Self {
             kind,
             name: folded(name),
-            user: user.map(|f| folded(f.value.expose())).unwrap_or_default(),
+            user: user.map_or_default(|f| folded(f.value.expose())),
         }
     }
 

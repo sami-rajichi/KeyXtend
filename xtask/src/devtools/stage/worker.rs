@@ -9,7 +9,7 @@ use super::os::OsStage;
 use super::{StageConfig, StageError};
 use crate::devtools::DevError;
 use crate::devtools::check::manifest_value;
-use crate::devtools::config::DevToolsConfig;
+use crate::devtools::uiaccess::{ATTRIBUTE, ELEMENT, ON};
 
 /// What opens an XML element; the program's text is cut at each one, so every element is read.
 const TAG_OPEN: char = '<';
@@ -32,12 +32,8 @@ pub(crate) fn build_args(os: &OsStage) -> Vec<String> {
 }
 
 /// Refuses the programs' folder `stage` when the worker program is missing, holds its gate flag, or when any element of
-/// its manifest, in UTF-8 or UTF-16LE, asks for uiAccess as `devtools` names it, in any letter case.
-pub(crate) fn check(
-    stage: &Path,
-    config: &StageConfig,
-    devtools: &DevToolsConfig,
-) -> Result<(), DevError> {
+/// its manifest, in UTF-8 or UTF-16LE, asks for uiAccess, in any letter case.
+pub(crate) fn check(stage: &Path, config: &StageConfig) -> Result<(), DevError> {
     let name = config.worker_program();
     let path = stage.join(&name);
     if !path.is_file() {
@@ -45,15 +41,16 @@ pub(crate) fn check(
     }
     let bytes = std::fs::read(&path)?;
     refuse_gate(&bytes, &config.gate_flags(), Path::new(&name))?;
-    let texts = renderings(&bytes);
-    if texts
-        .iter()
-        .flat_map(|t| t.split(TAG_OPEN))
-        .any(|piece| asks(piece, devtools))
-    {
+    if asks_anywhere(&bytes) {
         return Err(StageError::WorkerUiAccess(name).into());
     }
     Ok(())
+}
+
+/// True when any element in `bytes`, read in UTF-8 or UTF-16LE, asks for uiAccess, in any letter case.
+pub(super) fn asks_anywhere(bytes: &[u8]) -> bool {
+    let texts = renderings(bytes);
+    texts.iter().flat_map(|t| t.split(TAG_OPEN)).any(asks)
 }
 
 /// `bytes` read as UTF-8, then as UTF-16LE from each byte alignment, so a manifest in either text is seen.
@@ -70,10 +67,10 @@ fn renderings(bytes: &[u8]) -> Vec<String> {
 
 /// True when `piece`, the text after one `<`, is a level element that turns uiAccess on; a comment around it does not
 /// hide it.
-fn asks(piece: &str, devtools: &DevToolsConfig) -> bool {
+fn asks(piece: &str) -> bool {
     let element = format!("{TAG_OPEN}{piece}");
-    let value = manifest_value(&element, &devtools.ui_access_tag, &devtools.ui_access_attr);
-    value.is_some_and(|v| v.trim().eq_ignore_ascii_case(&devtools.ui_access_on))
+    let value = manifest_value(&element, ELEMENT, ATTRIBUTE);
+    value.is_some_and(|v| v.trim().eq_ignore_ascii_case(ON))
 }
 
 #[cfg(test)]
@@ -81,7 +78,7 @@ mod tests {
     use super::*;
     use crate::config::ConfigError;
     use crate::devtools::stage::WorkerPart;
-    use crate::test_support::{TempDir, devtools_config, linux_speaking, stage_config};
+    use crate::test_support::{TempDir, linux_speaking, stage_config};
 
     /// A worker manifest's level element, asking for uiAccess as `value` says.
     fn level(value: &str) -> String {
@@ -97,7 +94,7 @@ mod tests {
 
     /// The refusal `check` gives `dir`, if any.
     fn refusal(dir: &TempDir) -> Option<StageError> {
-        match check(dir.path(), &stage_config(), &devtools_config()) {
+        match check(dir.path(), &stage_config()) {
             Err(DevError::Stage(why)) => Some(why),
             _ => None,
         }
@@ -106,10 +103,7 @@ mod tests {
     #[test]
     fn a_worker_without_ui_access_passes() {
         let dir = stage("worker-pass", level("false").as_bytes());
-        assert_eq!(
-            check(dir.path(), &stage_config(), &devtools_config()),
-            Ok(())
-        );
+        assert_eq!(check(dir.path(), &stage_config()), Ok(()));
     }
 
     #[test]

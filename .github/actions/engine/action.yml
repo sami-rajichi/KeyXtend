@@ -1,0 +1,16 @@
+name: Engine build script
+description: Forgets the speech engine's build fingerprint after a cache restore, so its build script copies the engine's DLLs again.
+
+runs:
+  using: composite
+  steps:
+    # The engine's build script copies its DLLs beside each program, but the cache keeps neither the copies nor a
+    # reason to run it again, so the worker could not start. Forgetting its fingerprint makes it copy them again.
+    - name: Run the engine's build script again
+      shell: pwsh
+      run: |
+        # The stage's builds lie one folder deeper, in target/ship.
+        $prints = Get-Item -Path target/*/build/transcribe-cpp-sys/*/fingerprint, target/*/*/build/transcribe-cpp-sys/*/fingerprint -ErrorAction SilentlyContinue
+        # A cached build without them means the engine's crate was renamed, so this step needs its new name.
+        if ((Test-Path target) -and -not $prints) { '::warning title=Engine build script::no fingerprint to forget' }
+        $prints | Remove-Item -Recurse -Force

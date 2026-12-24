@@ -71,7 +71,7 @@ fn a_parked_services_typed_pick_says_off_at_start_and_with_cloud_off_the_local_m
     let runs = rig.fake.speech.runs();
     assert!(runs[0].ask.model.is_some(), "the local model, ADR-0054");
     assert_eq!(rig.mark(), None, "no cloud mark");
-    assert!(rig.fake.cloud.calls().runs.is_empty());
+    assert_eq!(rig.fake.cloud.calls().runs, []);
 }
 
 #[test]

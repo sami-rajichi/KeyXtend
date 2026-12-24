@@ -33,8 +33,8 @@ impl WinHost {
     /// This session's environment, Windows' drives and their free space.
     #[must_use]
     pub fn new() -> Self {
-        let env = table().map(env).unwrap_or_default();
-        let lister = || table().map(drives::live).unwrap_or_default();
+        let env = table().map_or_default(env);
+        let lister = || table().map_or_default(drives::live);
         Self::at(env, Box::new(lister), Box::new(WinDiskRoom))
     }
 

@@ -1,6 +1,25 @@
-//! The `licences` subcommand: runs cargo-deny's licence check, then lists licences.
+//! The `licences` subcommand: runs cargo-deny's licence check, lists licences, then gathers the notices that ship in
+//! the folder beside the program, which `cargo xtask stage` stages.
+
+mod crates;
+mod gather;
+mod held;
+mod qt;
+mod shown;
+mod table;
+mod texts;
 
 use std::fmt;
+use std::path::Path;
+
+pub(crate) use self::crates::{Crate, TREE};
+pub(crate) use self::gather::{Source, Tree, gather};
+pub(crate) use self::held::{Held, Shipped, Versions, held};
+pub(crate) use self::qt::Inside;
+pub(crate) use self::shown::{Notice, notices};
+pub(crate) use self::table::Table;
+
+use crate::devtools::{DevError, paths, stage};
 
 /// One argument list to run as `cargo <args>`.
 type Step = &'static [&'static str];
@@ -9,7 +28,7 @@ type Step = &'static [&'static str];
 const STEPS: &[Step] = &[&["deny", "check", "licenses"], &["deny", "list"]];
 
 /// Why `cargo xtask licences` failed.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum LicenceError {
     /// A step's process could not be started at all.
     Spawn {
@@ -23,6 +42,15 @@ pub(crate) enum LicenceError {
         /// The step's display name: its arguments joined by spaces.
         step: String,
     },
+    /// The table of notices is wrong.
+    Table(String),
+    /// A part that ships has no licence text.
+    NoText {
+        /// The part.
+        part: String,
+        /// What is missing, and where it was looked for.
+        why: String,
+    },
 }
 
 impl fmt::Display for LicenceError {
@@ -30,8 +58,25 @@ impl fmt::Display for LicenceError {
         match self {
             Self::Spawn { step, reason } => write!(f, "could not run `cargo {step}`: {reason}"),
             Self::Failed { step } => write!(f, "`cargo {step}` failed"),
+            Self::Table(why) => write!(f, "xtask/notices.toml: {why}"),
+            Self::NoText { part, why } => write!(f, "no licence text for {part}: {why}"),
         }
     }
+}
+
+/// The text at the `/`-separated `rel` under `base`, with plain line ends, for `part`; a missing or empty one is refused.
+fn read(part: &str, base: &Path, rel: &str) -> Result<String, LicenceError> {
+    let refused = |why: String| LicenceError::NoText {
+        part: part.to_string(),
+        why,
+    };
+    let bytes = std::fs::read(paths::join_rel(base.to_path_buf(), rel));
+    let bytes = bytes.map_err(|e| refused(format!("{rel}: {e}")))?;
+    let text = String::from_utf8_lossy(&bytes).replace("\r\n", "\n");
+    if text.trim().is_empty() {
+        return Err(refused(format!("{rel} is empty")));
+    }
+    Ok(text)
 }
 
 /// A step's display name: its arguments joined by spaces.
@@ -65,51 +110,13 @@ fn spawn_step(args: &[&str]) -> Result<bool, String> {
         .map_err(|err| err.to_string())
 }
 
-/// Runs `cargo xtask licences`: cargo-deny's licence check, then its dependency list.
-pub(crate) fn run() -> Result<(), LicenceError> {
-    run_steps(spawn_step)
+/// Runs `cargo xtask licences`: cargo-deny's licence check, its dependency list, then the gathering of every notice that
+/// ships.
+pub(crate) fn run() -> Result<(), DevError> {
+    run_steps(spawn_step)?;
+    println!("Notices: {}", paths::text(&stage::notices()?));
+    Ok(())
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn all_steps_succeed_and_run_in_order() {
-        let mut calls: Vec<String> = Vec::new();
-        let result = run_steps(|args| {
-            calls.push(args.join(" "));
-            Ok(true)
-        });
-        assert_eq!(result, Ok(()));
-        assert_eq!(calls, vec!["deny check licenses", "deny list"]);
-    }
-
-    #[test]
-    fn first_step_failing_stops_the_run_before_the_second() {
-        let mut calls: Vec<String> = Vec::new();
-        let result = run_steps(|args| {
-            calls.push(args.join(" "));
-            Ok(false)
-        });
-        assert_eq!(
-            result,
-            Err(LicenceError::Failed {
-                step: "deny check licenses".to_string()
-            })
-        );
-        assert_eq!(calls, vec!["deny check licenses"]);
-    }
-
-    #[test]
-    fn a_step_that_cannot_start_names_itself_in_the_error() {
-        let result = run_steps(|_| Err("no such file".to_string()));
-        assert_eq!(
-            result,
-            Err(LicenceError::Spawn {
-                step: "deny check licenses".to_string(),
-                reason: "no such file".to_string(),
-            })
-        );
-    }
-}
+mod tests;

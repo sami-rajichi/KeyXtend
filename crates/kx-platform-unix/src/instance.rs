@@ -5,6 +5,8 @@
 #[cfg(unix)]
 mod end;
 #[cfg(unix)]
+mod handed;
+#[cfg(unix)]
 mod ids;
 #[cfg(unix)]
 mod listen;
@@ -17,7 +19,7 @@ mod unix;
 pub use unix::UnixInstance;
 
 use kx_module_api::HostOs;
-use kx_platform::ui::{Command, UiError};
+use kx_platform::ui::{Asked, Command, UiError};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -61,6 +63,7 @@ struct Proc {
     root: PathBuf,
     me: String,
     exe: String,
+    gone: String,
 }
 
 /// Why the one-copy check is off for this run; the app then runs as the only copy.
@@ -146,8 +149,8 @@ fn reach_error(kind: ErrorKind, code: Option<i32>) -> UiError {
     }
 }
 
-/// Called with each command a later copy sends.
-type OnCommand = Box<dyn Fn(Command) + Send>;
+/// Called with each command a later copy hands over.
+type OnCommand = Box<dyn Fn(Asked) + Send>;
 /// Where the running copy keeps its listener, shared with the socket's thread.
 type Slot = Arc<Mutex<Option<OnCommand>>>;
 
@@ -156,13 +159,13 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Calls the listener with `command` outside the lock, so it may wait for a thread that calls `listen`. A panic stays
-/// on the socket's thread, and a listener set during the call wins.
-fn heard(slot: &Slot, command: Command) {
+/// Calls the listener with what a later copy `asked` outside the lock, so it may wait for a thread that calls `listen`.
+/// A panic stays on the socket's thread, and a listener set during the call wins.
+fn heard(slot: &Slot, asked: Asked) {
     let Some(on) = lock(slot).take() else {
         return;
     };
-    let _ = catch_unwind(AssertUnwindSafe(|| on(command)));
+    let _ = catch_unwind(AssertUnwindSafe(|| on(asked)));
     let mut now = lock(slot);
     if now.is_none() {
         *now = Some(on);

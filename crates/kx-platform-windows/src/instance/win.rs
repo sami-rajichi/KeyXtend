@@ -5,12 +5,15 @@ use std::cell::OnceCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
 
-use kx_platform::ui::{Claim, Command, Instance, Running, UiError};
+use kx_platform::ui::{Asked, Claim, Command, Handed, Instance, Running, UiError};
 use windows::Win32::Foundation::{
     CloseHandle, GetLastError, HANDLE, HWND, LPARAM, LRESULT, WPARAM,
 };
 use windows::Win32::System::Threading::CreateMutexW;
-use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, HWND_MESSAGE, PostMessageW, WM_APP};
+use windows::Win32::UI::WindowsAndMessaging::{
+    AllowSetForegroundWindow, FindWindowExW, HWND_MESSAGE, PostMessageW, WM_APP, WM_NCCREATE,
+    WM_NCDESTROY,
+};
 use windows::core::PCWSTR;
 
 use super::{Hold, class_name, code, ending_name, from_code, hold_of, mutex_name};
@@ -18,12 +21,15 @@ use crate::hidden::{Hidden, Kind, answer};
 use crate::{lock, refused, wide};
 
 mod end;
+mod handed;
 
-/// The message a later copy posts, with the command's code as its first value.
+use handed::WinHanded;
+
+/// The message a later copy posts, with the command's code as its first value and its process id as the second.
 const COMMAND_MSG: u32 = WM_APP;
 
-/// Called with each command a later copy sends.
-type OnCommand = Box<dyn Fn(Command) + Send>;
+/// Called with each command a later copy hands over.
+type OnCommand = Box<dyn Fn(Asked) + Send>;
 /// Where the running copy keeps its listener, shared with the command window's thread.
 type Slot = Arc<Mutex<Option<OnCommand>>>;
 
@@ -69,18 +75,34 @@ impl Instance for WinInstance {
         unsafe_code,
         reason = "Finds the command window and posts it a number."
     )]
-    fn send(&self, command: Command) -> Result<(), UiError> {
+    fn hand(&self, command: Command) -> Result<Box<dyn Handed>, UiError> {
         let class = PCWSTR(self.class.as_ptr());
         // SAFETY: the class name ends with a null; only message-only windows are searched.
         let window = unsafe { FindWindowExW(Some(HWND_MESSAGE), None, class, PCWSTR::null()) }
             .map_err(|_| UiError::NoWindow)?;
-        let (wparam, lparam) = (WPARAM(code(command)), LPARAM(0));
-        // SAFETY: posts a plain number; nothing points into our memory.
-        unsafe { PostMessageW(Some(window), COMMAND_MSG, wparam, lparam) }.map_err(|e| refused(&e))
+        if command == Command::Settings {
+            let_front(window);
+        }
+        let handed = WinHanded::to(window);
+        let (wparam, lparam) = (WPARAM(code(command)), WinHanded::asker());
+        // SAFETY: posts plain numbers; nothing points into our memory.
+        unsafe { PostMessageW(Some(window), COMMAND_MSG, wparam, lparam) }
+            .map_err(|e| refused(&e))?;
+        Ok(Box::new(handed))
     }
 
     fn end_stuck(&self, wait: std::time::Duration) -> Result<(), UiError> {
         end::end_stuck(&self.ending, wait)
+    }
+}
+
+/// Lets the copy that owns `window` come in front, as Settings takes the focus when it opens (ADR-0064). Microsoft says
+/// a uiAccess copy may do so anyway; a plain build needs this right, which a program the person just started passes on.
+#[allow(unsafe_code, reason = "Passes on the right to come in front.")]
+fn let_front(window: HWND) {
+    if let Some(pid) = end::owner_of(window) {
+        // SAFETY: a plain call that takes a number; refused, Settings opens behind.
+        let _ = unsafe { AllowSetForegroundWindow(pid) };
     }
 }
 
@@ -172,26 +194,37 @@ impl Drop for WinClaim {
     }
 }
 
-/// Hands each known command to the listener; any other message gets Windows' default handling.
+/// Hands each known command to the listener and marks the window as one that answers; any other message gets Windows'
+/// default handling.
 #[allow(unsafe_code, reason = "The window procedure of our command window.")]
 unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    match msg {
+        WM_NCCREATE => handed::mark(hwnd),
+        WM_NCDESTROY => handed::unmark(hwnd),
+        _ => {}
+    }
     if msg != COMMAND_MSG {
         // SAFETY: our own window's message, with its own values.
         return unsafe { answer(hwnd, msg, wparam, lparam) };
     }
-    if let Some(command) = from_code(wparam.0) {
-        SLOT.with(|s| s.get().map(|slot| heard(slot, command)));
+    let answer = handed::answer(hwnd, lparam);
+    match from_code(wparam.0) {
+        Some(command) => {
+            SLOT.with(|s| s.get().map(|slot| heard(slot, Asked { command, answer })));
+        }
+        // A newer version's command: this copy knows none such, but it works, so it says so.
+        None => answer.give(),
     }
     LRESULT::default()
 }
 
-/// Calls the listener with `command` outside the lock, so it may wait for a thread that calls `listen`.
+/// Calls the listener with what a later copy `asked` outside the lock, so it may wait for a thread that calls `listen`.
 /// A panic must not cross into Windows, which would end the program; a listener set during the call wins.
-fn heard(slot: &Slot, command: Command) {
+fn heard(slot: &Slot, asked: Asked) {
     let Some(on) = lock(slot).take() else {
         return;
     };
-    let _ = catch_unwind(AssertUnwindSafe(|| on(command)));
+    let _ = catch_unwind(AssertUnwindSafe(|| on(asked)));
     let mut now = lock(slot);
     if now.is_none() {
         *now = Some(on);

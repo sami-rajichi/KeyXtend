@@ -1,0 +1,51 @@
+# The texts of KeyXtend's winget listing, one table per language of the dist table (EN, FR and AR only): the licence's
+# short name, the one-line and the long description, and the search words. `{id}` stands for the package's id and
+# `{switch}` for the installer's full powers switch. Each command is written whole, so right-to-left text never moves
+# its dashes, and the Arabic description starts with an Arabic word.
+
+[en]
+license = "Free to use and to share unchanged, not to sell or to copy its code"
+short = "A keyboard and a mouse in one, on your screen, all with one click."
+description = """\
+KeyXtend is a keyboard and a mouse in one, on your screen. It is for people who cannot use a keyboard and a \
+mouse with several buttons, or do not want to: the left button is all you need. It writes English, French and Arabic \
+in your apps, suggests words, keeps a clipboard history, fills in saved values, types by voice, takes snips and \
+screen recordings, and right-clicks, drags and scrolls with clicks alone. Nothing you type or say leaves this PC \
+without your yes.\n\
+Installed by winget, KeyXtend runs the simple way, so it stays below the Start menu and cannot type into apps run as \
+administrator. For full powers, install it with winget install --id {id} --interactive and choose them on the \
+installer's own page, or with winget install --id {id} --custom {switch}; once it is installed, the installer from \
+the website, or winget upgrade --interactive when the next version is out, adds them."""
+tags = ["accessibility", "on-screen-keyboard", "virtual-keyboard", "keyboard", "osk", "mouse", "dictation", "voice-typing", "arabic", "french"]
+
+[fr]
+license = "Gratuit, partage sans modification autorisé ; vente et copie du code interdites"
+short = "Un clavier et une souris en un, sur votre écran, le tout d'un simple clic."
+description = """\
+KeyXtend est un clavier et une souris en un, sur votre écran, pour toute personne qui ne peut pas utiliser un clavier \
+et une souris à plusieurs boutons, ou préfère s'en passer : le bouton gauche suffit. Il écrit en anglais, en français \
+et en arabe dans vos applications, propose des mots, garde un historique du presse-papiers, remplit des champs avec \
+des valeurs enregistrées, écrit sous la dictée, fait des captures et des enregistrements d'écran, et fait le clic \
+droit, le glisser et le défilement avec de simples clics. Rien de ce que vous tapez ou dites ne quitte ce PC sans \
+votre accord.\n\
+Installé par winget, KeyXtend fonctionne de la manière simple : il reste sous le menu Démarrer et ne peut rien saisir \
+dans les applications lancées en tant qu'administrateur. Pour les pleins pouvoirs, installez-le avec winget install \
+--id {id} --interactive et choisissez-les sur la page de l'installateur, ou avec winget install --id {id} --custom \
+{switch} ; une fois qu'il est installé, l'installateur du site web, ou winget upgrade --interactive à la sortie de la \
+version suivante, les ajoute."""
+tags = ["accessibilité", "clavier-visuel", "clavier", "souris", "dictée", "saisie-vocale", "arabe", "français"]
+
+[ar]
+license = "مجاني، ولك مشاركته كما هو؛ يُمنع بيعه أو نسخ شيفرته"
+short = "لوحة مفاتيح وماوس معًا على شاشتك، وكل شيء بنقرة واحدة."
+description = """\
+يجمع KeyXtend بين لوحة المفاتيح والماوس على شاشتك، لمن لا يستطيع استخدام لوحة مفاتيح وماوس متعدد الأزرار، أو \
+يفضّل ألا يستخدمهما: يكفيك الزر الأيسر وحده. يكتب بالعربية والإنجليزية \
+والفرنسية في تطبيقاتك، ويقترح الكلمات، ويحتفظ بمحفوظات الحافظة، ويملأ الحقول بالقيم المخزّنة، ويكتب \
+بالإملاء الصوتي، ويلتقط الشاشة ويسجّلها، وينقر بالزر الأيمن ويسحب ويمرّر بالنقرات وحدها. لا يغادر ما تكتبه أو \
+تقوله هذا الكمبيوتر إلا بموافقتك.\n\
+عند التثبيت عبر winget يعمل KeyXtend بالطريقة البسيطة، فيبقى تحت قائمة «ابدأ» ولا يستطيع الكتابة في التطبيقات التي \
+تعمل بصلاحيات المسؤول. وللحصول على الصلاحيات الكاملة، ثبّته بالأمر winget install --id {id} --interactive واخترها \
+في صفحة المثبّت نفسها، أو بالأمر winget install --id {id} --custom {switch}؛ وبعد تثبيته، يضيفها المثبّت من الموقع \
+الإلكتروني، أو الأمر winget upgrade --interactive عند صدور الإصدار التالي."""
+tags = ["إمكانية-الوصول", "لوحة-مفاتيح-على-الشاشة", "لوحة-مفاتيح", "الماوس", "الإملاء", "الكتابة-بالصوت", "العربية"]

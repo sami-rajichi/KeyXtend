@@ -10,9 +10,7 @@ use super::later::{Later, Out};
 use super::place::{Place, Scale};
 use super::stats::Stats;
 use kx_module_api::Mono;
-use kx_module_api::ports::{
-    Button, HookError, Point, PointerAct, PointerEngine, PointerEvent, Scan,
-};
+use kx_module_api::ports::{Button, Point, PointerAct, PointerEngine, PointerEvent, Scan};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::time::Duration;
@@ -300,15 +298,6 @@ impl<D: Desk> Host<D> {
     fn give_up(&mut self) {
         let engine = self.engine.take();
         let _ = catch_unwind(AssertUnwindSafe(move || drop(engine)));
-    }
-}
-
-/// Why a start grabbed no mouse: the setup is due while the system refused, the system refused, or none is there.
-pub(super) const fn refusal(t: &Table, denied: bool, setup_due: bool) -> HookError {
-    match (denied, setup_due) {
-        (true, true) => HookError::Setup,
-        (true, false) => HookError::Refused(t.refused.denied),
-        (false, _) => HookError::Refused(t.refused.none),
     }
 }
 

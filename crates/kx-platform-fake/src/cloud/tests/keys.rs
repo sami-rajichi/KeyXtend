@@ -32,7 +32,7 @@ fn a_key_test_is_checked_by_its_own_rule() {
         ..key_test()
     };
     assert_eq!(fake.test(odd), Err(CloudFault::Range("key")));
-    assert!(fake.calls().tests.is_empty());
+    assert_eq!(fake.calls().tests, []);
 }
 
 #[test]

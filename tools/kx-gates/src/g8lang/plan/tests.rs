@@ -26,8 +26,8 @@ fn thirty_switches_go_round_en_fr_ar_marking_each_languages_first() {
 
 #[test]
 fn a_plan_with_no_language_switches_nothing() {
-    assert!(plan(0, 30).is_empty());
-    assert!(plan(3, 0).is_empty());
+    assert_eq!(plan(0, 30), []);
+    assert_eq!(plan(3, 0), []);
 }
 
 /// A session that types in the layout last asked, counting how often the layout in front is read.

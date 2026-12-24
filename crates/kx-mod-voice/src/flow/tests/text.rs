@@ -177,7 +177,7 @@ fn a_hidden_run_types_and_keeps_nothing() {
     let mut rig = Rig::with(keeping(), true);
     let out = rig.dictate("bonjour");
     assert!(ask(&out).is_some());
-    assert!(kept(&out).is_empty());
+    assert_eq!(kept(&out), []);
     assert!(!out.iter().any(|o| matches!(o, Out::Count(_))));
     assert!(!calls(&out).contains(&RunCall::Keep));
     assert_eq!(text(&rig.shown()).as_deref(), Some("bonjour"));

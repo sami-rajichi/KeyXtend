@@ -2,6 +2,12 @@ name: Qt
 description: Installs the Qt that the stage settings pin, with the system packages a Linux build needs, and sets QMAKE and PATH as a developer does for a Qt build.
 
 inputs:
+  fresh:
+    description: For a release, `true`. Qt then comes from its own server alone, never from a cache, by Python packages that `requirements.txt` pins by their hashes.
+    default: "false"
+  aqt:
+    description: The aqtinstall commit THIRD_PARTY.md reviewed, which installed the dev Qt.
+    default: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
   linux-packages:
     description: The Linux packages the build needs beyond the runner's own; OpenGL's for Qt's `-lGL`, the EGL and fontconfig libraries QtGui loads, and xkbcommon's, which QtGui loads and kx-platform-linux links; Ubuntu Sans, which the Native theme's Linux rows in the Quick tests draw with; Xvfb with setxkbmap and the XKB data, for the live X11 tests; Qt's X11 platform libraries with Mesa's software OpenGL, for the shared graphics device's test; and ALSA's headers, for the voice worker's microphone.
     default: >-
@@ -15,51 +21,110 @@ outputs:
     value: ${{ steps.pin.outputs.version }}
   libs:
     description: Qt's library folder, which the test steps hand the loader (LD_LIBRARY_PATH on Linux, DYLD_FRAMEWORK_PATH on macOS) so their programs find Qt.
-    value: ${{ steps.paths.outputs.libs }}
+    value: ${{ steps.windows.outputs.libs || steps.paths.outputs.libs }}
 
 runs:
   using: composite
   steps:
-    # The stage settings are the one place that pins Qt's version.
+    # The stage settings are the one place that pins Qt's version. Bash runs this everywhere, as the Linux stage's
+    # container has no PowerShell.
     - id: pin
-      shell: pwsh
+      shell: bash
       run: |
-        $meta = cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json
-        "version=$($meta.metadata.stage.qt_version)" >> $env:GITHUB_OUTPUT
+        meta=$(cargo metadata --no-deps --format-version 1 --locked)
+        version=$(grep -o '"qt_version":"[^"]*"' <<< "$meta" | cut -d '"' -f 4)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        # aqtinstall's desktop build for each system; macOS's `clang_64` is universal and lands in a `macos` folder.
+        case $RUNNER_OS in
+          Windows) set -- windows win64_msvc2022_64 ;;
+          macOS) set -- mac clang_64 ;;
+          *) set -- linux linux_gcc_64 ;;
+        esac
+        echo "host=$1" >> "$GITHUB_OUTPUT"
+        echo "arch=$2" >> "$GITHUB_OUTPUT"
+        echo "py7zr=$(sed -n 's/^py7zr\(==[^ ]*\).*/\1/p' "$GITHUB_ACTION_PATH/requirements.txt")" >> "$GITHUB_OUTPUT"
 
+    # GitHub's machines need sudo for this; a container runs as root and has none.
     - if: runner.os == 'Linux'
       shell: bash
       env:
         APT_PACKAGES: ${{ inputs.linux-packages }}
       run: |
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends $APT_PACKAGES
+        sudo=$(command -v sudo || true)
+        $sudo apt-get update
+        $sudo apt-get install -y --no-install-recommends $APT_PACKAGES
 
-    - uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+    - if: inputs.fresh != 'true'
+      uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
       with:
         version: ${{ steps.pin.outputs.version }}
-        # aqtinstall's desktop build for each system; macOS's `clang_64` is universal and lands in a `macos` folder.
-        arch: ${{ runner.os == 'Windows' && 'win64_msvc2022_64' || runner.os == 'macOS' && 'clang_64' || 'linux_gcc_64' }}
+        arch: ${{ steps.pin.outputs.arch }}
         cache: true
         # The step before installs Linux's packages, so the action's own longer list stays out.
         install-deps: false
         # The next step sets only what a developer sets, so no Qt plugin or import path leaks into the tests.
         set-env: false
-        # The aqtinstall commit THIRD_PARTY.md reviewed, which installed the dev Qt, and the py7zr version it needs.
-        # Upstream's py7zr ==1.1.0 is a Bad7zFile workaround; 076e165 asks py7zr>=1.1.3; setup-python's >=3.14.0 is a floor.
-        aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
-        py7zrversion: ==1.1.3
+        # The py7zr version it needs: upstream's ==1.1.0 is a Bad7zFile workaround, and this commit asks >=1.1.3. The
+        # action's own setup-python >=3.14.0 is a floor.
+        aqtsource: ${{ inputs.aqt }}
+        py7zrversion: ${{ steps.pin.outputs.py7zr }}
+
+    # From Python 3.14 on, aqtinstall tells Qt 6.11.2's archives from zip files; an older one may take one for the other.
+    - id: python
+      if: inputs.fresh == 'true'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: 3.14.11
+        update-environment: false
+
+    # The packages come into an environment of their own, whose pip is Python's own, each by its hash and never built
+    # here. aqtinstall itself is one commit, built with those packages alone; it checks every archive against Qt's server.
+    - if: inputs.fresh == 'true'
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        AQT: ${{ inputs.aqt }}
+        QT_HOST: ${{ steps.pin.outputs.host }}
+        QT_VERSION: ${{ steps.pin.outputs.version }}
+        QT_ARCH: ${{ steps.pin.outputs.arch }}
+        PIP_NO_CACHE_DIR: "1"
+        PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      run: |
+        "$PYTHON" -m venv "$RUNNER_TEMP/aqt"
+        for python in "$RUNNER_TEMP"/aqt/bin/python "$RUNNER_TEMP"/aqt/Scripts/python.exe; do
+          [ ! -x "$python" ] || break
+        done
+        "$python" -m pip install --require-hashes --only-binary :all: -r "$GITHUB_ACTION_PATH/requirements.txt"
+        "$python" -m pip install --no-index --no-deps --no-build-isolation "$AQT"
+        "$python" -m aqt install-qt "$QT_HOST" desktop "$QT_VERSION" "$QT_ARCH" --outputdir "$RUNNER_WORKSPACE/Qt"
 
     # QMAKE names Qt for cxx-qt, `cargo xtask stage` and the agree test, and Qt's bin folder leads PATH for its DLLs
     # and tools. Qt's library folder is only an output, as LD_LIBRARY_PATH or DYLD_FRAMEWORK_PATH would reach every
-    # program. The action puts Qt in `$RUNNER_WORKSPACE/Qt`.
+    # program. Both ways put Qt in `$RUNNER_WORKSPACE/Qt`.
     - id: paths
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        QT_VERSION: ${{ steps.pin.outputs.version }}
+      run: |
+        qmake=("$RUNNER_WORKSPACE/Qt/$QT_VERSION"/*/bin/qmake)
+        if [ "${#qmake[@]}" -ne 1 ] || [ ! -x "${qmake[0]}" ]; then
+          echo "::error::expected one qmake for Qt $QT_VERSION, found: ${qmake[*]}"
+          exit 1
+        fi
+        echo "QMAKE=${qmake[0]}" >> "$GITHUB_ENV"
+        dirname "${qmake[0]}" >> "$GITHUB_PATH"
+        libs=$("${qmake[0]}" -query QT_INSTALL_LIBS)
+        echo "libs=$libs" >> "$GITHUB_OUTPUT"
+
+    # The same on Windows, whose paths PowerShell writes as Windows programs read them.
+    - id: windows
+      if: runner.os == 'Windows'
       shell: pwsh
       env:
         QT_VERSION: ${{ steps.pin.outputs.version }}
       run: |
-        $name = if ($IsWindows) { 'qmake.exe' } else { 'qmake' }
-        $qmake = @(Get-ChildItem "$env:RUNNER_WORKSPACE/Qt/$env:QT_VERSION/*/bin/$name")
+        $qmake = @(Get-ChildItem "$env:RUNNER_WORKSPACE/Qt/$env:QT_VERSION/*/bin/qmake.exe")
         if ($qmake.Count -ne 1) { throw "expected one qmake for Qt $env:QT_VERSION, found $($qmake.Count)" }
         "QMAKE=$($qmake[0].FullName)" >> $env:GITHUB_ENV
         $qmake[0].DirectoryName >> $env:GITHUB_PATH

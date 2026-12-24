@@ -171,7 +171,7 @@ fn a_question_whose_list_was_not_read_waits_and_so_do_the_notices_after_it() {
         shown[0].ask.as_ref().unwrap().picks,
         std::slice::from_ref(&ar)
     );
-    assert!(n.wanted().is_empty());
+    assert_eq!(n.wanted(), []);
     assert_eq!(n.shown(&en)[1].ask.as_ref().unwrap().picks, [ar], "kept");
     assert!(n.offers(shown[0].id, "ar"));
     assert!(!n.offers(shown[0].id, "fr"), "not shown");

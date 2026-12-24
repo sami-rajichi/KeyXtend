@@ -112,7 +112,7 @@ fn exactly_one_screen_is_primary() {
         [true, false],
         "the first"
     );
-    assert!(screens(&[], &[], None, None).is_empty());
+    assert_eq!(screens(&[], &[], None, None), []);
 }
 
 #[test]

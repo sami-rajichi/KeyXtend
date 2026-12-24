@@ -15,7 +15,7 @@ fn a_restored_file_needs_a_save_and_a_clean_one_does_not() {
     store.save().unwrap();
     assert!(!store.needs_save());
     let (again, report) = open(&files);
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     assert!(!again.needs_save());
     assert_eq!(again.get(HOLD), Some(&defaults_with("max_ms = 900")));
 }

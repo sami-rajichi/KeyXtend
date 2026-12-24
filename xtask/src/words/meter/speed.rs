@@ -122,7 +122,7 @@ impl Bench<'_> {
             let word = |n: &usize| self.vocab.get(*n).copied().unwrap_or_default();
             let context = self.order.get(at - self.width..at).unwrap_or_default();
             let context: Vec<String> = context.iter().map(|n| word(n).to_owned()).collect();
-            let next = self.order.get(at).map(word).unwrap_or_default();
+            let next = self.order.get(at).map_or_default(word);
             let prefix: String = next.chars().take(letters).collect();
             times.push(self.time(context, &prefix));
             buffer = buffer.max(self.buffer(&prefix));

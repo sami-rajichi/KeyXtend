@@ -92,7 +92,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -220,7 +220,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -329,7 +329,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى Groq إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -468,7 +468,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى AssemblyAI إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى AssemblyAI عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -615,7 +615,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى العنوان الذي تكتبه إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى العنوان الذي تكتبه عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -755,7 +755,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى ElevenLabs إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى ElevenLabs عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -902,7 +902,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى Gemini إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى Gemini عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -1045,7 +1045,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى Groq إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -1196,7 +1196,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى OpenRouter إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى OpenRouter عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -1343,7 +1343,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى AssemblyAI إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى AssemblyAI عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -1490,7 +1490,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى العنوان الذي تكتبه إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى العنوان الذي تكتبه عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -1630,7 +1630,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى ElevenLabs إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى ElevenLabs عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -1792,7 +1792,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى Gemini إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى Gemini عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -1950,7 +1950,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى Groq إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -2112,7 +2112,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "لا يُرسَل صوتك إلى OpenRouter إلا بعد الإيقاف، وبمفتاحك الخاص.",
+        "line": "يُرسَل صوتك إلى OpenRouter عند انتهاء الإملاء، مع مفتاحك الخاص واللغة واسم النموذج، ولا يُرسَل شيء وأنت تتكلم. ينتهي الإملاء بنقرة منك، أو عند بلوغ أقصى مدة له، أو بعد صمت إذا اخترت ذلك.",
         "note": null,
         "page": "card",
         "pages": {
@@ -2504,7 +2504,7 @@ var views = {
             "value": "مفعّل"
           }
         },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
+        "sub": "بمفتاحك الخاص · لا يُرسَل أي صوت قبل انتهاء الإملاء",
         "ticked": 1,
         "title": "الخدمات السحابية",
         "top": null,
@@ -2686,7 +2686,7 @@ var views = {
             "value": "مفعّل"
           }
         },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
+        "sub": "بمفتاحك الخاص · لا يُرسَل أي صوت قبل انتهاء الإملاء",
         "ticked": 1,
         "title": "الخدمات السحابية",
         "top": null,
@@ -2808,7 +2808,7 @@ var views = {
             "value": "مفعّل"
           }
         },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
+        "sub": "بمفتاحك الخاص · لا يُرسَل أي صوت قبل انتهاء الإملاء",
         "ticked": 1,
         "title": "الخدمات السحابية",
         "top": null,
@@ -2990,7 +2990,7 @@ var views = {
             "value": "مفعّل"
           }
         },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
+        "sub": "بمفتاحك الخاص · لا يُرسَل أي صوت قبل انتهاء الإملاء",
         "ticked": 1,
         "title": "الخدمات السحابية",
         "top": null,
@@ -3112,7 +3112,7 @@ var views = {
             "value": "مفعّل"
           }
         },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
+        "sub": "بمفتاحك الخاص · لا يُرسَل أي صوت قبل انتهاء الإملاء",
         "ticked": 1,
         "title": "الخدمات السحابية",
         "top": null,
@@ -3217,7 +3217,7 @@ var views = {
             "value": "معطّل"
           }
         },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
+        "sub": "بمفتاحك الخاص · لا يُرسَل أي صوت قبل انتهاء الإملاء",
         "ticked": 0,
         "title": "الخدمات السحابية",
         "top": null,
@@ -3391,7 +3391,7 @@ var views = {
             "value": "مفعّل"
           }
         },
-        "sub": "بمفتاحك الخاص · لا يُرسَل شيء قبل الإيقاف",
+        "sub": "بمفتاحك الخاص · لا يُرسَل أي صوت قبل انتهاء الإملاء",
         "ticked": 1,
         "title": "الخدمات السحابية",
         "top": null,
@@ -3480,7 +3480,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -3629,7 +3629,7 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "fetch": "لمقارنة نموذج على هذا الحاسوب، نزِّله أولًا من صفحة النماذج.",
+          "fetch": "لمقارنة نموذج على هذا الكمبيوتر، نزِّله أولًا من صفحة النماذج.",
           "find": {
             "aimed": false,
             "caret": 0,
@@ -3647,7 +3647,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -3814,7 +3814,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -3849,7 +3849,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى Groq عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى Groq عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -3983,7 +3983,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -4158,7 +4158,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -4245,7 +4245,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -4379,7 +4379,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -4454,7 +4454,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -4588,7 +4588,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -4649,7 +4649,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى OpenRouter عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى OpenRouter عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -4783,7 +4783,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -4870,7 +4870,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -5004,7 +5004,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -5176,7 +5176,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى OpenRouter عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى OpenRouter عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -5310,7 +5310,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -5391,7 +5391,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -5507,7 +5507,7 @@ var views = {
           "count": 1
         },
         "sheet": {
-          "fetch": "لمقارنة نموذج على هذا الحاسوب، نزِّله أولًا من صفحة النماذج.",
+          "fetch": "لمقارنة نموذج على هذا الكمبيوتر، نزِّله أولًا من صفحة النماذج.",
           "find": {
             "aimed": false,
             "caret": 0,
@@ -5525,7 +5525,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -5692,7 +5692,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -5791,7 +5791,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -5925,7 +5925,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -6024,7 +6024,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند الإيقاف.",
+          "send": "سترسل المقارنة صوتك إلى Groq والعنوان الذي تكتبه وOpenRouter وElevenLabs وGemini وAssemblyAI عند انتهاء التسجيل.",
           "text": "يغادر قطار المساء في السابعة والربع. يُرجى إحضار معطف دافئ وشطيرتين والمظلة الزرقاء، لأن الطقس على الساحل يتغير بسرعة.",
           "texts": [
             {
@@ -6158,7 +6158,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -6695,7 +6695,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -6829,7 +6829,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -6963,7 +6963,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -7097,7 +7097,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -7280,7 +7280,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -8049,7 +8049,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -8175,7 +8175,7 @@ var views = {
               "marks": [
                 {
                   "id": "not-here",
-                  "text": "لا يناسب هذا الحاسوب"
+                  "text": "لا يناسب هذا الكمبيوتر"
                 }
               ],
               "name": "Qwen3-ASR 1.7B",
@@ -8286,7 +8286,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -8477,7 +8477,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               },
@@ -8711,7 +8711,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -8910,7 +8910,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -9002,7 +9002,7 @@ var views = {
               "marks": [
                 {
                   "id": "not-here",
-                  "text": "لا يناسب هذا الحاسوب"
+                  "text": "لا يناسب هذا الكمبيوتر"
                 }
               ],
               "name": "Qwen3-ASR 1.7B",
@@ -9113,7 +9113,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -9175,7 +9175,7 @@ var views = {
                 },
                 {
                   "id": "not-here",
-                  "text": "لا يناسب هذا الحاسوب"
+                  "text": "لا يناسب هذا الكمبيوتر"
                 }
               ],
               "name": "Cohere Transcribe 2.0 Nano",
@@ -9203,7 +9203,7 @@ var views = {
               "on": true,
               "tone": "plain"
             },
-            "text": "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الحاسوب."
+            "text": "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الكمبيوتر."
           },
           "untested": "لم يُختبر هذا الترتيب للغة العربية."
         },
@@ -9308,7 +9308,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -9370,7 +9370,7 @@ var views = {
                 },
                 {
                   "id": "not-here",
-                  "text": "لا يناسب هذا الحاسوب"
+                  "text": "لا يناسب هذا الكمبيوتر"
                 }
               ],
               "name": "Cohere Transcribe 2.0",
@@ -9434,7 +9434,7 @@ var views = {
               "on": true,
               "tone": "plain"
             },
-            "text": "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الحاسوب."
+            "text": "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الكمبيوتر."
           },
           "untested": null
         },
@@ -9539,7 +9539,7 @@ var views = {
                 "arg": 1,
                 "id": "",
                 "kind": "chip",
-                "label": "هذا الحاسوب",
+                "label": "هذا الكمبيوتر",
                 "on": true,
                 "tone": "plain"
               }
@@ -9665,7 +9665,7 @@ var views = {
               "marks": [
                 {
                   "id": "not-here",
-                  "text": "لا يناسب هذا الحاسوب"
+                  "text": "لا يناسب هذا الكمبيوتر"
                 }
               ],
               "name": "Qwen3-ASR 1.7B",
@@ -9896,7 +9896,7 @@ var views = {
               "chips": null,
               "key": "insert",
               "kind": "hint",
-              "label": "يستخدم الحافظة ثم يعيد إليها ما كان فيها؛ أما حقل كلمة المرور فيُكتب فيه النص دائمًا.",
+              "label": "يستخدم الحافظة ثم يعيد إليها ما كان فيها، ويكتب النص إذا عرف أن الحقل لكلمة مرور.",
               "live": true,
               "on": false,
               "steps": null,
@@ -10245,7 +10245,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -10421,7 +10421,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -10597,7 +10597,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -10773,7 +10773,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -10941,7 +10941,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -11126,7 +11126,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -11316,7 +11316,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -11506,7 +11506,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -11691,7 +11691,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -11881,7 +11881,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -12057,7 +12057,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -12238,7 +12238,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -12414,7 +12414,7 @@ var views = {
           "name": "العربية",
           "rtl": true
         },
-        "line": "يُحفَظ المفتاح مشفّرًا على هذا الحاسوب ولا يُعرض أبدًا.",
+        "line": "يُحفَظ المفتاح مشفّرًا على هذا الكمبيوتر ولا يُعرض أبدًا.",
         "note": null,
         "page": "service",
         "pages": {
@@ -13104,7 +13104,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to Groq only after Stop, with your own key.",
+        "line": "Your voice goes to Groq when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -13243,7 +13243,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to AssemblyAI only after Stop, with your own key.",
+        "line": "Your voice goes to AssemblyAI when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -13390,7 +13390,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to the address you type only after Stop, with your own key.",
+        "line": "Your voice goes to the address you type when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -13530,7 +13530,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to ElevenLabs only after Stop, with your own key.",
+        "line": "Your voice goes to ElevenLabs when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -13677,7 +13677,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to Gemini only after Stop, with your own key.",
+        "line": "Your voice goes to Gemini when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -13820,7 +13820,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to Groq only after Stop, with your own key.",
+        "line": "Your voice goes to Groq when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -13971,7 +13971,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to OpenRouter only after Stop, with your own key.",
+        "line": "Your voice goes to OpenRouter when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -14118,7 +14118,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to AssemblyAI only after Stop, with your own key.",
+        "line": "Your voice goes to AssemblyAI when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -14265,7 +14265,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to the address you type only after Stop, with your own key.",
+        "line": "Your voice goes to the address you type when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -14405,7 +14405,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to ElevenLabs only after Stop, with your own key.",
+        "line": "Your voice goes to ElevenLabs when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -14567,7 +14567,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to Gemini only after Stop, with your own key.",
+        "line": "Your voice goes to Gemini when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -14725,7 +14725,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to Groq only after Stop, with your own key.",
+        "line": "Your voice goes to Groq when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -14887,7 +14887,7 @@ var views = {
           "name": "English",
           "rtl": false
         },
-        "line": "Your voice goes to OpenRouter only after Stop, with your own key.",
+        "line": "Your voice goes to OpenRouter when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that.",
         "note": null,
         "page": "card",
         "pages": {
@@ -15279,7 +15279,7 @@ var views = {
             "value": "On"
           }
         },
-        "sub": "Your own key · nothing leaves before Stop",
+        "sub": "Your own key · no sound leaves before a dictation ends",
         "ticked": 1,
         "title": "Cloud services",
         "top": null,
@@ -15461,7 +15461,7 @@ var views = {
             "value": "On"
           }
         },
-        "sub": "Your own key · nothing leaves before Stop",
+        "sub": "Your own key · no sound leaves before a dictation ends",
         "ticked": 1,
         "title": "Cloud services",
         "top": null,
@@ -15583,7 +15583,7 @@ var views = {
             "value": "On"
           }
         },
-        "sub": "Your own key · nothing leaves before Stop",
+        "sub": "Your own key · no sound leaves before a dictation ends",
         "ticked": 1,
         "title": "Cloud services",
         "top": null,
@@ -15765,7 +15765,7 @@ var views = {
             "value": "On"
           }
         },
-        "sub": "Your own key · nothing leaves before Stop",
+        "sub": "Your own key · no sound leaves before a dictation ends",
         "ticked": 1,
         "title": "Cloud services",
         "top": null,
@@ -15887,7 +15887,7 @@ var views = {
             "value": "On"
           }
         },
-        "sub": "Your own key · nothing leaves before Stop",
+        "sub": "Your own key · no sound leaves before a dictation ends",
         "ticked": 1,
         "title": "Cloud services",
         "top": null,
@@ -15992,7 +15992,7 @@ var views = {
             "value": "Off"
           }
         },
-        "sub": "Your own key · nothing leaves before Stop",
+        "sub": "Your own key · no sound leaves before a dictation ends",
         "ticked": 0,
         "title": "Cloud services",
         "top": null,
@@ -16166,7 +16166,7 @@ var views = {
             "value": "On"
           }
         },
-        "sub": "Your own key · nothing leaves before Stop",
+        "sub": "Your own key · no sound leaves before a dictation ends",
         "ticked": 1,
         "title": "Cloud services",
         "top": null,
@@ -16624,7 +16624,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to Groq at Stop.",
+          "send": "Compare sends your voice to Groq when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -17020,7 +17020,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -17229,7 +17229,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -17424,7 +17424,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to OpenRouter at Stop.",
+          "send": "Compare sends your voice to OpenRouter when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -17645,7 +17645,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to Groq and the address you type at Stop.",
+          "send": "Compare sends your voice to Groq and the address you type when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -17951,7 +17951,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to OpenRouter at Stop.",
+          "send": "Compare sends your voice to OpenRouter when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -18166,7 +18166,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -18566,7 +18566,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -18799,7 +18799,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI at Stop.",
+          "send": "Compare sends your voice to Groq, the address you type, OpenRouter, ElevenLabs, Gemini and AssemblyAI when the recording ends.",
           "text": "The evening train leaves at a quarter past seven. Please bring a warm coat, two sandwiches and the blue umbrella, because the weather on the coast changes quickly.",
           "texts": [
             {
@@ -22671,7 +22671,7 @@ var views = {
               "chips": null,
               "key": "insert",
               "kind": "hint",
-              "label": "Uses the clipboard, then puts yours back; a password box is always typed.",
+              "label": "Uses the clipboard, then puts yours back; a box known to be a password box is always typed.",
               "live": true,
               "on": false,
               "steps": null,
@@ -25879,7 +25879,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers Groq qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers Groq à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -26018,7 +26018,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers AssemblyAI qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers AssemblyAI à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -26165,7 +26165,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers l’adresse que vous saisissez qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers l’adresse que vous saisissez à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -26305,7 +26305,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers ElevenLabs qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers ElevenLabs à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -26452,7 +26452,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers Gemini qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers Gemini à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -26595,7 +26595,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers Groq qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers Groq à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -26746,7 +26746,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers OpenRouter qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers OpenRouter à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -26893,7 +26893,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers AssemblyAI qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers AssemblyAI à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -27040,7 +27040,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers l’adresse que vous saisissez qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers l’adresse que vous saisissez à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -27180,7 +27180,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers ElevenLabs qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers ElevenLabs à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -27342,7 +27342,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers Gemini qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers Gemini à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -27500,7 +27500,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers Groq qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers Groq à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -27662,7 +27662,7 @@ var views = {
           "name": "Français",
           "rtl": false
         },
-        "line": "Votre voix ne part vers OpenRouter qu’après l’arrêt, avec votre propre clé.",
+        "line": "Votre voix part vers OpenRouter à la fin de la dictée, avec votre propre clé, la langue et le nom du modèle ; rien ne part pendant que vous parlez. La dictée se termine à votre clic, à sa durée maximale, ou après un silence si vous l’avez choisi.",
         "note": null,
         "page": "card",
         "pages": {
@@ -28054,7 +28054,7 @@ var views = {
             "value": "Activé"
           }
         },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
+        "sub": "Votre propre clé · aucun son ne part avant la fin de la dictée",
         "ticked": 1,
         "title": "Services cloud",
         "top": null,
@@ -28236,7 +28236,7 @@ var views = {
             "value": "Activé"
           }
         },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
+        "sub": "Votre propre clé · aucun son ne part avant la fin de la dictée",
         "ticked": 1,
         "title": "Services cloud",
         "top": null,
@@ -28358,7 +28358,7 @@ var views = {
             "value": "Activé"
           }
         },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
+        "sub": "Votre propre clé · aucun son ne part avant la fin de la dictée",
         "ticked": 1,
         "title": "Services cloud",
         "top": null,
@@ -28540,7 +28540,7 @@ var views = {
             "value": "Activé"
           }
         },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
+        "sub": "Votre propre clé · aucun son ne part avant la fin de la dictée",
         "ticked": 1,
         "title": "Services cloud",
         "top": null,
@@ -28662,7 +28662,7 @@ var views = {
             "value": "Activé"
           }
         },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
+        "sub": "Votre propre clé · aucun son ne part avant la fin de la dictée",
         "ticked": 1,
         "title": "Services cloud",
         "top": null,
@@ -28767,7 +28767,7 @@ var views = {
             "value": "Désactivé"
           }
         },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
+        "sub": "Votre propre clé · aucun son ne part avant la fin de la dictée",
         "ticked": 0,
         "title": "Services cloud",
         "top": null,
@@ -28941,7 +28941,7 @@ var views = {
             "value": "Activé"
           }
         },
-        "sub": "Votre propre clé · rien ne part avant l’arrêt",
+        "sub": "Votre propre clé · aucun son ne part avant la fin de la dictée",
         "ticked": 1,
         "title": "Services cloud",
         "top": null,
@@ -29399,7 +29399,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à Groq à l’arrêt.",
+          "send": "Comparer enverra votre voix à Groq à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -29795,7 +29795,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -30004,7 +30004,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -30199,7 +30199,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à OpenRouter à l’arrêt.",
+          "send": "Comparer enverra votre voix à OpenRouter à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -30420,7 +30420,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à Groq et l’adresse que vous saisissez à l’arrêt.",
+          "send": "Comparer enverra votre voix à Groq et l’adresse que vous saisissez à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -30726,7 +30726,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à OpenRouter à l’arrêt.",
+          "send": "Comparer enverra votre voix à OpenRouter à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -30941,7 +30941,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -31341,7 +31341,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -31574,7 +31574,7 @@ var views = {
               "tick": true
             }
           ],
-          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à l’arrêt.",
+          "send": "Comparer enverra votre voix à Groq, l’adresse que vous saisissez, OpenRouter, ElevenLabs, Gemini et AssemblyAI à la fin de l’enregistrement.",
           "text": "Le train du soir part à sept heures et quart. Prenez un manteau chaud, deux sandwichs et le parapluie bleu, car le temps change vite sur la côte.",
           "texts": [
             {
@@ -35446,7 +35446,7 @@ var views = {
               "chips": null,
               "key": "insert",
               "kind": "hint",
-              "label": "Passe par le presse-papiers, puis y remet votre contenu ; un champ de mot de passe est toujours saisi.",
+              "label": "Passe par le presse-papiers, puis y remet votre contenu ; un champ reconnu comme mot de passe est saisi.",
               "live": true,
               "on": false,
               "steps": null,

@@ -76,7 +76,7 @@ fn edge_6_a_cancelled_dialog_comes_back_to_the_strip() {
     assert_eq!(rig.fake.dialogs.saves().len(), 1);
     let taken = strip(&rig);
     assert_eq!((taken.done, rig.page().note), (None, None));
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
     rig.act(SnipClick::Strip(StripKey::Close));
     assert!(rig.page().ask.is_some(), "still not kept, so Close asks");
 }

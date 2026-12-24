@@ -46,6 +46,15 @@ fn quit_from_a_terminal_without_a_display_needs_no_session() {
     assert!(!said.contains(NO_SESSION), "{said}");
 }
 
+/// A removal may quit a copy that is not there, and only a copy that stays has data to keep.
+#[test]
+fn quit_with_no_copy_running_leaves_no_data_folder() {
+    let home = TempDir::new("headless-left").unwrap();
+    let (out, said) = run(home.path(), &[Asked::Quit.flag()]);
+    assert!(out.status.success(), "{said}");
+    assert!(!home.path().join("data").exists(), "a data folder is left");
+}
+
 #[test]
 fn a_copy_that_would_run_still_refuses_without_a_display() {
     let home = TempDir::new("headless-run").unwrap();

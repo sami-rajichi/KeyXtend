@@ -61,6 +61,11 @@ fn each_act_and_sub_page_reads_by_its_snake_case_name() {
         "snip_panel",
         "settings_folder",
         "quit",
+        "look_now",
+        "maker_page",
+        "website",
+        "problem_page",
+        "licences",
     ];
     assert_eq!(read::<Action>(&acts), Action::ALL);
     let subs = [
@@ -70,10 +75,17 @@ fn each_act_and_sub_page_reads_by_its_snake_case_name() {
         "endings",
         "translate",
         "features",
+        "about",
     ];
     assert_eq!(read::<SubPage>(&subs), SubPage::ALL);
     let edits: Vec<bool> = SubPage::ALL.iter().map(|s| s.edits_key()).collect();
-    assert_eq!(edits, [true, true, true, true, true, false], "{subs:?}");
+    assert_eq!(
+        edits,
+        [true, true, true, true, true, false, false],
+        "{subs:?}"
+    );
+    let holds = SubPage::ALL.iter().filter(|s| s.holds_rows());
+    assert_eq!(holds.collect::<Vec<_>>(), [&SubPage::About]);
 }
 
 #[test]

@@ -74,4 +74,4 @@ The module never writes its settings. The port's `Aim` and `ScrollAimed` hide ev
 - **A read holds a Stop:** a tap or check may wait on one UI Automation read, `read_ms` at most (300 ms by default, 2 s at most), so a Stop or press behind it acts that much later. The glide's cap keeps the next tick from jumping after it.
 - **The user's own limits:** with `limit_s` 0 and both stop switches off, a scroll runs until Stop, a third tap, the keyboard hiding or a closed target. That is the user's choice, and Stop shows while it scrolls.
 - **Press-stop needs mouse assist:** `PointerPressed` comes from the mouse module's hook, so with that module off a press does not stop a scroll; the end, the limit, Stop, the keyboard hiding and a closed target still do.
-- **Admin windows:** the uiAccess build scrolls an elevated window the user points at, which is the feature (ADR-0029), with wheel steps only.
+- **Admin windows:** with uiAccess the app scrolls an elevated window the user points at, which is the feature (ADR-0029), with wheel steps only.

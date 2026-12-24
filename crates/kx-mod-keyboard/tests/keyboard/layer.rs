@@ -64,8 +64,8 @@ fn the_shortcuts_key_shows_and_hides_the_layer_and_redraws_both() {
     assert_eq!(side(&r), usual, "a second click brings the side keys back");
     assert_eq!(layer(&r)["shown"], false);
     assert_eq!(r.state()["keys"][KEY]["on"], false);
-    assert!(r.fakes.injector.strokes().is_empty());
-    assert!(r.fakes.shortcuts.sent().is_empty());
+    assert_eq!(r.fakes.injector.strokes(), []);
+    assert_eq!(r.fakes.shortcuts.sent(), []);
 }
 
 /// Plan edge case 1: Select all, then Copy, needs no trip back.
@@ -160,7 +160,7 @@ fn a_cell_the_layer_does_not_draw_now_is_no_key() {
     r.tap(KEY).unwrap();
     assert_eq!(r.tap("sc-f1"), Err(FaceError::UnknownKey), "page 3");
     assert_eq!(r.press("sc-f1"), Err(FaceError::UnknownKey));
-    assert!(r.fakes.shortcuts.sent().is_empty());
+    assert_eq!(r.fakes.shortcuts.sent(), []);
 }
 
 /// Plan edge case 11: showing the layer while the pad scrolls stops it, as Stop leaves the screen; Right-click and Grab

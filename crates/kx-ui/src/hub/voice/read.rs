@@ -33,7 +33,7 @@ impl Hub {
             .zip(at)
             .and_then(|(p, at)| self.set_texts(p).into_iter().nth(usize::from(at)));
         VoiceClick::Compare {
-            set: Redacted::new(set.map(|s| s.text).unwrap_or_default()),
+            set: Redacted::new(set.map_or_default(|s| s.text)),
             at: at.unwrap_or_default(),
         }
     }

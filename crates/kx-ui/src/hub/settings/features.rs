@@ -3,7 +3,7 @@
 //! kept-off feature's Try again switches it on; a waiting one's retries its failed or unlisted provider, and one
 //! waiting for a provider the user switched off says to switch it on.
 
-use super::pages;
+use super::pages::{self, Placed};
 use crate::I18n;
 use crate::Request;
 use crate::hub::Hub;
@@ -11,7 +11,8 @@ use crate::i18n::keys::{
     MODULE, SET_BLOCKED, SET_FAILED, SET_KEPT_OFF, SET_OFF, SET_ON, SET_SWITCH_REFUSED,
 };
 use kx_module_api::ModuleId;
-use kx_module_api::ports::{Feature, FeatureState};
+use kx_module_api::page::Control;
+use kx_module_api::ports::{Feature, FeatureState, SettingsDesk};
 use kx_theme::SettingsIcons;
 use serde::Serialize;
 
@@ -130,6 +131,25 @@ fn waits(provider: ModuleId, all: &[Feature], t: &I18n) -> (bool, bool, bool, Op
         Some(FeatureState::Off) => (true, true, false, Some(t.set_waits_off(&name))),
         Some(FeatureState::Failed) | None => (true, true, true, Some(t.set_waits(&name))),
         Some(_) => (true, true, false, Some(t.set_waits(&name))),
+    }
+}
+
+/// The feature a button `placed` asks, when it does not run; `None` for a row that writes or whose owner is no feature.
+#[must_use]
+pub(super) fn idle(desk: &dyn SettingsDesk, placed: Placed<'_>) -> Option<Feature> {
+    let asks = matches!(placed.row.control, Control::Button(_)) && placed.row.resets.is_none();
+    let of = |f: &Feature| f.id == placed.owner.owner && f.state != FeatureState::On;
+    desk.features().into_iter().find(|f| asks && of(f))
+}
+
+/// The words of a button whose feature, `feature`, does not run: it waits for it, and one switched off says to switch
+/// it on.
+#[must_use]
+pub(super) fn idle_note(feature: &Feature, t: &I18n) -> String {
+    let name = t.name_of(MODULE, feature.id.as_str());
+    match feature.state {
+        FeatureState::Off => t.set_waits_off(&name),
+        _ => t.set_waits(&name),
     }
 }
 

@@ -196,6 +196,7 @@ fn the_real_find_step_reports_an_absent_subject_as_none() {
     config.cert_subject = "CN=KeyXtend Absent Probe".to_string();
     let setup = DevSetup {
         root: root.to_path_buf(),
+        target: root.join("target"),
         config,
     };
     assert_eq!(ScriptStore { setup: &setup }.find(), Ok(None));

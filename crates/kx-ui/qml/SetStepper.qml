@@ -32,11 +32,19 @@ Row {
         can: st.can && !st.ends.low
         onClicked: st.stepped(-1)
     }
-    // The value's well (.val): the value, and its range under it when it has one.
+    // The value's well (.val): the value, and its range under it when it has one. It grows with their ink, since the
+    // marks of Arabic reach past their lines.
     Rectangle {
+        id: well
+        // How far the ink reaches over and under the words' middle, and how far it may.
+        readonly property real over: words.height / 2 - valueInk.top
+        readonly property real under: (range.visible ? rangeInk.bottom : valueInk.bottom) - words.height / 2
+        readonly property real most: height / 2 - st.c.well_px[3]
+        // Off the middle only as far as the ink asks for, by whole pixels so the letters stay sharp.
+        readonly property int shift: Math.round(Math.max(0, over - most) - Math.max(0, under - most))
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(st.c.well_px[0], words.width + 2 * st.c.well_px[2])
-        height: st.c.well_px[1]
+        height: Math.max(st.c.well_px[1], Math.ceil(over + under + 2 * st.c.well_px[3]))
         radius: st.lk.look.key_radius_px
         color: st.p.pop_bg
         border.width: st.lk.shape.line.px
@@ -48,7 +56,9 @@ Row {
         Column {
             id: words
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: well.shift
             LongLabel {
+                id: value
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: st.row.value
                 font.family: st.res.fam.ui
@@ -57,6 +67,7 @@ Row {
                 color: st.p.pop_ink
             }
             LongLabel {
+                id: range
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !!st.row.range
                 text: st.row.range || ""
@@ -68,6 +79,14 @@ Row {
                 Accessible.name: text
             }
         }
+        Ink {
+            id: valueInk
+            line: value
+        }
+        Ink {
+            id: rangeInk
+            line: range
+        }
     }
     Step {
         icon: st.more
@@ -76,6 +95,19 @@ Row {
         onClicked: st.stepped(1)
     }
 
+    // Where the ink of a line of the words starts and ends. Letters set apart have Qt count the marks too, though these
+    // have no width of their own.
+    component Ink: TextMetrics {
+        required property Text line
+        readonly property real top: line.y + line.baselineOffset + tightBoundingRect.y
+        readonly property real bottom: top + tightBoundingRect.height
+        text: line.text
+        font.family: line.font.family
+        font.pixelSize: line.font.pixelSize
+        font.weight: line.font.weight
+        font.hintingPreference: line.font.hintingPreference
+        font.letterSpacing: st.lk.shape.line.px
+    }
     // Minus or plus: a square keycap with its icon alone.
     component Step: SetKey {
         anchors.verticalCenter: parent.verticalCenter

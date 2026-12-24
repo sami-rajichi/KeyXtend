@@ -10,13 +10,12 @@ use windows::Win32::Foundation::{E_INVALIDARG, E_POINTER};
 use windows::Win32::Media::Audio::XAudio2::{
     IXAudio2, IXAudio2MasteringVoice, IXAudio2SourceVoice, IXAudio2VoiceCallback, XAUDIO2_BUFFER,
     XAUDIO2_COMMIT_NOW, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_FREQ_RATIO,
-    XAUDIO2_DEFAULT_SAMPLERATE, XAUDIO2_E_DEVICE_INVALIDATED, XAUDIO2_END_OF_STREAM,
-    XAUDIO2_MAX_SAMPLE_RATE, XAUDIO2_MIN_SAMPLE_RATE, XAUDIO2_USE_DEFAULT_PROCESSOR,
-    XAUDIO2_VOICE_NOSAMPLESPLAYED, XAUDIO2_VOICE_STATE,
+    XAUDIO2_DEFAULT_SAMPLERATE, XAUDIO2_END_OF_STREAM, XAUDIO2_MAX_SAMPLE_RATE,
+    XAUDIO2_MIN_SAMPLE_RATE, XAUDIO2_USE_DEFAULT_PROCESSOR, XAUDIO2_VOICE_NOSAMPLESPLAYED,
+    XAUDIO2_VOICE_STATE,
 };
 use windows::Win32::Media::Audio::{
-    AUDCLNT_E_DEVICE_INVALIDATED, AUDIO_STREAM_CATEGORY, AudioCategory_SoundEffects,
-    WAVE_FORMAT_PCM, WAVEFORMATEX,
+    AUDIO_STREAM_CATEGORY, AudioCategory_SoundEffects, WAVE_FORMAT_PCM, WAVEFORMATEX,
 };
 use windows::Win32::System::LibraryLoader::{
     GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
@@ -32,8 +31,6 @@ const LIBRARY: PCWSTR = w!("xaudio2_9.dll");
 const CREATE: PCSTR = s!("XAudio2Create");
 /// The kind of stream Windows files our sounds under.
 const CATEGORY: AUDIO_STREAM_CATEGORY = AudioCategory_SoundEffects;
-/// The errors that mean the device was lost or changed.
-const LOST: [HRESULT; 2] = [XAUDIO2_E_DEVICE_INVALIDATED, AUDCLNT_E_DEVICE_INVALIDATED];
 /// Bits in a byte, for the sample size in bits.
 const BYTE_BITS: u16 = 8;
 /// The format tag of plain PCM.
@@ -113,13 +110,13 @@ impl Os for WinOs {
 
     #[allow(unsafe_code, reason = "Calls XAudio2's factory.")]
     fn engine(&self) -> Result<Engine, Fault> {
-        let create = factory().map_err(Fault::Failed)?;
+        let create = factory().map_err(Fault)?;
         let mut engine = None;
         // SAFETY: `create` has the signature `xaudio2.h` declares; `engine` is a local it fills, with no flags.
         unsafe { create(&raw mut engine, 0, XAUDIO2_USE_DEFAULT_PROCESSOR) }
             .ok()
             .map_err(|e| fault(&e))?;
-        engine.map(Engine).ok_or(Fault::Failed(E_POINTER.0))
+        engine.map(Engine).ok_or(Fault(E_POINTER.0))
     }
 
     #[allow(unsafe_code, reason = "Makes the mastering voice.")]
@@ -139,7 +136,7 @@ impl Os for WinOs {
             )
         }
         .map_err(|e| fault(&e))?;
-        voice.map(Master).ok_or(Fault::Failed(E_POINTER.0))
+        voice.map(Master).ok_or(Fault(E_POINTER.0))
     }
 
     #[allow(unsafe_code, reason = "Makes a source voice.")]
@@ -160,7 +157,7 @@ impl Os for WinOs {
             )
         }
         .map_err(|e| fault(&e))?;
-        voice.map(Voice).ok_or(Fault::Failed(E_POINTER.0))
+        voice.map(Voice).ok_or(Fault(E_POINTER.0))
     }
 
     #[allow(unsafe_code, reason = "Starts the engine.")]
@@ -176,7 +173,7 @@ impl Os for WinOs {
     }
 
     fn play(&self, voice: &Voice, samples: &'static [u8], gain: f32) -> Result<(), Fault> {
-        let bytes = u32::try_from(samples.len()).map_err(|_| Fault::Failed(E_INVALIDARG.0))?;
+        let bytes = u32::try_from(samples.len()).map_err(|_| Fault(E_INVALIDARG.0))?;
         let buffer = XAUDIO2_BUFFER {
             Flags: XAUDIO2_END_OF_STREAM,
             AudioBytes: bytes,
@@ -233,14 +230,9 @@ fn load() -> Result<Create, i32> {
     Ok(unsafe { std::mem::transmute::<unsafe extern "system" fn() -> isize, Create>(export) })
 }
 
-/// `e` as a fault: a lost or changed device, or another failure, with its code.
+/// `e` as a fault with its code.
 fn fault(e: &Error) -> Fault {
-    let code = e.code();
-    if LOST.contains(&code) {
-        Fault::Lost(code.0)
-    } else {
-        Fault::Failed(code.0)
-    }
+    Fault(e.code().0)
 }
 
 /// The clips' format, mono PCM16, at `rate`.

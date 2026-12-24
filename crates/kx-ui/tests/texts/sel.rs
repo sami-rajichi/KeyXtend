@@ -34,7 +34,7 @@ fn every_strip_key_has_its_text_in_every_language() {
 
 #[test]
 fn the_strips_files_hold_only_the_keys_the_code_names() {
-    let group = SEL_NAME.split_once('.').map(|(g, _)| g).unwrap_or_default();
+    let group = SEL_NAME.split_once('.').map_or_default(|(g, _)| g);
     for l in &LANGS {
         let named: BTreeSet<String> = l.files().flat_map(keys_of).collect();
         let ours: BTreeSet<String> = named

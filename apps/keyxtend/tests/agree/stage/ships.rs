@@ -6,7 +6,7 @@ use crate::fakes::{ports, tray};
 use keyxtend::boot::modules;
 use keyxtend::hidden::Run;
 use kx_module_api::ports::{
-    BoxesKey, CloudSpeechKey, ModelFilesKey, PicturesKey, SpeechKey, WordPacksKey,
+    BoxesKey, CloudSpeechKey, ModelFilesKey, NewsKey, PicturesKey, SpeechKey, WordPacksKey,
 };
 use kx_module_api::{HostOs, ServiceId, ServiceKey};
 use kx_platform::ships::Ships;
@@ -30,8 +30,9 @@ const SHIPS: [(&str, &str); 2] = [
     ),
 ];
 
-/// The ports the app serves in the worker (`boot::Services`) with no speech engine: pictures and backup boxes.
-const PLAIN_PORTS: [ServiceId; 2] = [PicturesKey::ID, BoxesKey::ID];
+/// The ports the app serves in the worker (`boot::Services`) with no speech engine: pictures, backup boxes and
+/// the new-version look.
+const PLAIN_PORTS: [ServiceId; 3] = [PicturesKey::ID, BoxesKey::ID, NewsKey::ID];
 /// The worker's ports that need its speech engine or come with it.
 const SPEECH_PORTS: [ServiceId; 3] = [SpeechKey::ID, CloudSpeechKey::ID, ModelFilesKey::ID];
 

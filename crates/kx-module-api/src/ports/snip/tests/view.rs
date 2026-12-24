@@ -124,7 +124,7 @@ fn the_bar_and_the_strips_have_the_mock_ups_keys_in_order() {
         RecKey::ALL,
         [RecKey::Mic, RecKey::Sound, RecKey::Stop, RecKey::Cancel]
     );
-    assert_eq!(AskKey::ALL, [AskKey::Save, AskKey::Drop, AskKey::Back]);
+    assert_eq!(AskKey::ALL, [AskKey::Back, AskKey::Drop, AskKey::Save]);
     assert_eq!(
         SnipSpot::ALL,
         [
@@ -165,6 +165,8 @@ fn the_editor_has_eleven_tools_and_six_inks_in_the_mock_ups_order() {
     assert_eq!(Shape::ALL, shapes);
     assert_eq!(EditKey::ALL, [EditKey::Undo, EditKey::Redo, EditKey::Close]);
     assert_eq!(Keep::ALL, [Keep::Copy, Keep::Save]);
+    // The key that acts stands last, as in the close question.
+    assert_eq!(CropKey::ALL, [CropKey::Cancel, CropKey::Ok]);
 }
 
 #[test]

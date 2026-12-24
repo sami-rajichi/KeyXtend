@@ -192,8 +192,6 @@ impl Shape {
             ("dim.share", self.dim.share),
             ("notice.radius_share", self.notice.radius_share),
             ("menu.icon_share", self.menu.icon_share),
-            ("tray.radius_share", self.tray.radius_share),
-            ("tray.glyph_share", self.tray.glyph_share),
             ("backdrop.plate", self.backdrop.plate),
             ("badge.sep_share", self.badge.sep_share),
             ("fill.own_share", self.fill.own_share),

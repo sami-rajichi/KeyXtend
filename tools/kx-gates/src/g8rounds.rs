@@ -55,7 +55,7 @@ pub fn run<S: Steps, T>(s: &S, between: impl FnOnce() -> T) -> Result<Rounds<T>,
     }
     let between = between();
     let churn = s.churn(pad.as_ref());
-    let left = pad.map(|p| s.close(p)).unwrap_or_default();
+    let left = pad.map_or_default(|p| s.close(p));
     Ok(Rounds {
         scrolled,
         between,

@@ -107,7 +107,7 @@ impl Actor {
         }
         self.settings.translate_ok = true;
         if let Some(code) = code {
-            self.code = self.site.map(|s| s.target(&code)).unwrap_or_default();
+            self.code = self.site.map_or_default(|s| s.target(&code));
             self.strip.retarget(&code);
             self.settings.translate_to = code;
         }

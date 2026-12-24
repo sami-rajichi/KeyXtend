@@ -23,14 +23,12 @@ pub(crate) fn pick_newest(names: &[String], has_tool: impl Fn(&str) -> bool) -> 
 /// The full path of `tool` in the newest SDK version folder that contains it.
 pub(crate) fn find_tool(config: &DevToolsConfig, tool: &str) -> Result<PathBuf, DevError> {
     let root = Path::new(&config.sdk_bin);
-    let names: Vec<String> = std::fs::read_dir(root)
-        .map(|entries| {
-            entries
-                .filter_map(Result::ok)
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .collect()
-        })
-        .unwrap_or_default();
+    let names: Vec<String> = std::fs::read_dir(root).map_or_default(|entries| {
+        entries
+            .filter_map(Result::ok)
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect()
+    });
     let path_of = |name: &str| root.join(name).join(&config.sdk_arch).join(tool);
     pick_newest(&names, |name| path_of(name).is_file())
         .map(path_of)

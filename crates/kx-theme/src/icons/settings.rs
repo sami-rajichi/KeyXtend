@@ -1,5 +1,5 @@
-//! The Settings window's icons (design/settings-scene.js): the app tile's gear, the header's buttons, the page's
-//! buttons, notes and controls, each section's icon, each button row's act, the lists' parts and each feature's tile.
+//! The Settings window's icons (design/settings-scene.js): the header's buttons, the page's buttons, notes and
+//! controls, each section's icon, each button row's act, About's and the features' tiles, and the lists' parts.
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -8,8 +8,6 @@ use std::collections::BTreeMap;
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct SettingsIcons {
-    /// The app tile's gear, which the taskbar icon is drawn from too.
-    pub app: String,
     /// The grip: click, move, click.
     pub grip: String,
     /// Minimise.
@@ -50,6 +48,8 @@ pub struct SettingsIcons {
     pub sections: BTreeMap<String, String>,
     /// A button row's keycap, by the act it does.
     pub acts: BTreeMap<String, String>,
+    /// The tile of each of the About page's rows, by the row's key.
+    pub about: BTreeMap<String, String>,
     /// The lists' rows, actions, typed line and a feature's status.
     pub lists: SettingsListIcons,
     /// Each feature's tile on Features on or off, by its module's id.
@@ -110,10 +110,9 @@ impl SettingsListIcons {
 }
 
 impl SettingsIcons {
-    /// Every name with where it is used, such as `settings.app` or `settings.sections.look`.
+    /// Every name with where it is used, such as `settings.grip` or `settings.sections.look`.
     pub(super) fn named(&self) -> Vec<(String, &str)> {
         let fixed = [
-            ("app", &self.app),
             ("grip", &self.grip),
             ("minimise", &self.minimise),
             ("close", &self.close),
@@ -140,6 +139,7 @@ impl SettingsIcons {
         fixed
             .chain(sections)
             .chain(super::by_id("settings.acts", &self.acts))
+            .chain(super::by_id("settings.about", &self.about))
             .chain(self.lists.named())
             .chain(super::by_id("settings.features", &self.features))
             .collect()

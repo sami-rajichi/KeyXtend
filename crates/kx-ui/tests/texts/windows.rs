@@ -1,5 +1,6 @@
 //! Our windows as the guard finds them: each title names one kind of window in every language, every window file but
-//! Settings asks Qt to start on top, and Settings is a normal window that takes the focus (ADR-0064).
+//! Settings asks Qt to start on top with no taskbar button, and Settings is a normal window that takes the focus
+//! (ADR-0064).
 
 use crate::{all, qml_files};
 use kx_ui::i18n::keys::{
@@ -21,6 +22,8 @@ const WINDOW_ROOT: &str = "Window {";
 const FLAGS: &str = "flags:";
 /// The flag the guard needs there (kx-platform-windows `window`).
 const ON_TOP: &str = "Qt.WindowStaysOnTopHint";
+/// What the window types with no taskbar button start with: `Qt.Tool` and `Qt.ToolTip`.
+const NO_BUTTON: &str = "Qt.Tool";
 /// What Snip's windows add to their flags, and where it says they stay on top until the system's dialog shows.
 const SNIPS: &str = "snips.over";
 const SNIP_APP: &str = "SnipApp.qml";
@@ -64,7 +67,7 @@ fn each_window_title_names_one_kind_of_window_in_every_language() {
 
 /// The guard keeps a window topmost only when it starts so; Settings, which it spares, has its own rule below.
 #[test]
-fn every_window_file_but_settings_starts_on_top() {
+fn every_window_file_but_settings_starts_on_top_with_no_taskbar_button() {
     let mut found = Vec::new();
     let files = qml_files();
     let snips = files.iter().find(|(n, _)| n == SNIP_APP);
@@ -75,6 +78,8 @@ fn every_window_file_but_settings_starts_on_top() {
         }
         let on_top = flags(&text).is_some_and(|l| l.contains(ON_TOP) || l.contains(SNIPS));
         assert!(on_top, "{name} starts on top");
+        let tool = flags(&text).is_some_and(|l| l.contains(NO_BUTTON));
+        assert!(tool, "{name} has no taskbar button");
         found.push(name);
     }
     assert!(found.iter().any(|n| n == KEYBOARD), "found {found:?}");
@@ -107,5 +112,31 @@ fn the_settings_window_and_its_tray_row_are_named_in_every_language() {
     for t in all() {
         let missing: Vec<&str> = keys.into_iter().filter(|k| !t.has(k)).collect();
         assert!(missing.is_empty(), "{}: {missing:?}", t.lang().tag);
+    }
+}
+
+/// Linux's desktops name each program by its file in `packaging/linux`: the app's by its name, and Settings' by its
+/// window's title in each language.
+#[test]
+fn the_desktop_files_name_the_app_and_settings_as_the_windows_do() {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../packaging/linux/");
+    let read = |file: &str| std::fs::read_to_string(format!("{folder}{file}")).expect(file);
+    let (app, settings) = (read("keyxtend.desktop"), read("keyxtend-settings.desktop"));
+    let holds = |text: &str, line: &str| text.lines().any(|l| l == line);
+    assert!(holds(&app, "Name=KeyXtend") && holds(&app, "Exec=keyxtend"));
+    assert!(holds(&settings, "Exec=keyxtend --settings"));
+    // Either may start a second copy, which hands over and ends with no window: a busy cursor would wait for nothing.
+    for text in [&app, &settings] {
+        assert!(holds(text, "StartupNotify=false"));
+    }
+    for t in all() {
+        let tag = t.lang().tag;
+        let key = if tag == "en" {
+            "Name".to_owned()
+        } else {
+            format!("Name[{tag}]")
+        };
+        let line = format!("{key}={}", t.text(WINDOW_SETTINGS));
+        assert!(holds(&settings, &line), "{line}");
     }
 }

@@ -41,7 +41,7 @@ fn a_system_without_a_table_is_refused() {
 }
 
 #[test]
-fn an_elf_table_holds_so_libraries_and_names_its_system_libraries() {
+fn an_elf_table_holds_so_libraries_and_names_its_system_libraries_and_base() {
     let not_lib = Err(ConfigError::NotType("libs", elf::LIB_EXT));
     assert_eq!(invalid(|o| o.libs.push("Qt6Core.dll".to_string())), not_lib);
     let plugin = Err(ConfigError::NotType("plugins", elf::LIB_EXT));
@@ -49,15 +49,10 @@ fn an_elf_table_holds_so_libraries_and_names_its_system_libraries() {
         invalid(|o| o.plugins = vec!["platforms/qxcb".to_string()]),
         plugin
     );
-    assert_eq!(
-        invalid(|o| o.system.clear()),
-        Err(ConfigError::EmptyList("system"))
-    );
-    let folder = Err(ConfigError::NotPlain("system"));
-    assert_eq!(
-        invalid(|o| o.system.push("/usr/lib/libc.so.6".to_string())),
-        folder
-    );
+    let none = Err(ConfigError::EmptyList("system"));
+    assert_eq!(invalid(|o| o.system.clear()), none);
+    let unnamed = Err(ConfigError::EmptyValue("base"));
+    assert_eq!(invalid(|o| o.base = None), unnamed);
 }
 
 #[test]
@@ -182,7 +177,8 @@ fn the_linux_plan_puts_the_program_in_bin_and_ships_no_worker_engine_or_voice() 
         to: Path::new("bin").join(config.program()),
     };
     assert_eq!(copies.first(), Some(&program));
-    let listed = crate::devtools::stage::planned(&config).unwrap();
+    let mut listed = crate::devtools::stage::planned(&config).unwrap();
+    listed.retain(|p| !p.starts_with("bin/licenses"));
     assert_eq!(listed.len(), copies.len(), "{listed:?}");
     assert!(!listed.iter().any(|p| p.ends_with(config.worker_program())));
 }

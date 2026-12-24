@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 
 use kx_module_api::HostOs;
 use kx_theme::assets::{
-    FONT_DIR, FontFiles, ICON_EXT, ICON_PROVIDER, ICONS_AT, MARK_CIRCLE, MARKS, bundle, font_files,
-    icon_file, icon_url, is_font,
+    FONT_DIR, FontFiles, ICON_DIRS, ICON_EXT, ICON_PROVIDER, ICONS_AT, MARK_CIRCLE, MARKS, bundle,
+    font_files, icon_file, icon_url, is_font,
 };
 use kx_theme::{Look, Themes};
 use std::collections::BTreeSet;
@@ -228,6 +228,24 @@ fn every_icon_name_has_a_file() {
         );
     }
     assert!(icon_file(&assets(), "no-such-icon").is_none());
+}
+
+/// The bundle holds one flat folder, and the first folder with a name wins, so no two folders may hold the same name.
+#[test]
+fn each_icon_name_sits_in_one_icon_folder() {
+    let names = |dir: &str| -> Vec<String> {
+        let files = std::fs::read_dir(assets().join(dir)).expect("an icon folder reads");
+        let files = files.flatten().map(|f| f.path());
+        let icons = files.filter(|p| p.extension().is_some_and(|e| e == ICON_EXT));
+        icons
+            .filter_map(|p| Some(p.file_stem()?.to_string_lossy().into_owned()))
+            .collect()
+    };
+    let mut seen = BTreeSet::new();
+    for name in ICON_DIRS.into_iter().flat_map(names) {
+        assert!(seen.insert(name.clone()), "{name} sits in two icon folders");
+    }
+    assert!(seen.contains("app") && seen.contains("settings-small"));
 }
 
 #[test]

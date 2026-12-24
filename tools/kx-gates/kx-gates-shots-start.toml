@@ -1,0 +1,279 @@
+# The scenes of `kx-gates shots` for the book's chapters Start and Type, and for the button of the words' menu: the keyboard
+# as it stands, its bar, its corners and its keys. `kx-gates-shots-mouse.toml` says how a scene is written.
+# No step clicks a key that types, sends or opens anything: the table's check refuses it. A key that a scene turns on goes off
+# again in it, so that Caps Lock never stays on.
+
+# It serves the chapter Mouse too: `mouse-keyboard` is the same picture with fewer marks.
+[[scene]]
+name = "keyboard-parts"
+zoom = "board"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "start-keyboard"
+about = "The whole keyboard at rest, with each of its parts marked"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.bar = { all = ["bar.grip", "bar.close"] }
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+marks.side = { all = ["rclick", "shortcuts", "fill", "power"] }
+marks.space = { id = "space" }
+marks.rclick = { id = "rclick" }
+marks.grab = { id = "grab" }
+
+[[scene.shot]]
+name = "type-end"
+about = "The right end of the letters' block"
+moment = "end"
+crop = { at = { id = "bksp" }, point = [1.0, 0.0], put = [154, 6], size = [176, 164] }
+scale = 2
+pointer = "none"
+marks.bksp = { id = "bksp" }
+marks.enter = { id = "enter" }
+marks.right = { id = "right" }
+
+[[scene]]
+name = "side-block"
+zoom = "board"
+box = { at = { id = "rclick" }, point = [0.0, 0.0], put = [27, 12], size = [196, 184] }
+steps = ["still"]
+
+[[scene.shot]]
+name = "start-side"
+about = "The whole side block"
+once = true
+moment = "end"
+crop = { at = { id = "rclick" }, point = [0.0, 0.0], put = [18, 6], size = [176, 170] }
+scale = 2
+pointer = "none"
+marks.first = { all = ["rclick", "grab", "shortcuts"] }
+marks.middle = { all = ["mic", "clip", "snip", "key.dpad"] }
+marks.last = { all = ["fill", "settings", "power"] }
+
+[[scene]]
+name = "capitals"
+zoom = "board"
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { key = { id = "shift", on = true, at = [0.5, 0.5] } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "capitals" },
+    { key = { id = "shift", on = false, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "type-capitals"
+about = "The whole keyboard with Shift lit"
+moment = { mark = "capitals" }
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+[[scene]]
+name = "bar"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.01 }
+steps = [
+    "still",
+    { mark = "bar" },
+    # Below the dots, clear of the word on Esc.
+    { go = { to = { id = "bar.grip" }, at = [0.7, 0.6] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "start-bar"
+about = "The right end of the bar: the words' menu, the moon, the sizes, the bubble and the cross"
+moment = { mark = "bar" }
+crop = { at = { id = "bar.close" }, point = [1.0, 0.0], put = [252.6, 12], size = [368, 72] }
+scale = 2
+pointer = "none"
+marks.mode = { either = ["bar.mode", "bar.mode_on"] }
+marks.smaller = { id = "bar.smaller" }
+marks.s = { id = "size.s" }
+marks.m = { id = "size.m" }
+marks.l = { id = "size.l" }
+marks.bigger = { id = "bar.bigger" }
+marks.minimise = { id = "bar.minimise" }
+marks.close = { id = "bar.close" }
+
+# Three keys, whose middle one shows a second sign at its upper left in every language; in French all three show a third one.
+[[scene.shot]]
+name = "type-signs"
+about = "Three keys of the first row from very near"
+moment = { mark = "bar" }
+crop = { at = { id = "c-0x0003" }, point = [0.0, 0.0], put = [12.5, 40.4], size = [176, 104] }
+scale = 1.875
+pointer = "none"
+marks.sign = { share = { of = "c-0x0004", x = [60, 400], y = [50, 440] } }
+
+[[scene.shot]]
+name = "start-grip"
+about = "The upper left corner of the keyboard with the pointer on the six dots"
+moment = "end"
+crop = { at = { id = "bar.grip" }, point = [0.5, 0.5], put = [23, 22], size = [176, 104] }
+scale = 1.625
+marks.grip = { id = "bar.grip" }
+
+[[scene]]
+name = "corner"
+zoom = "corner"
+box = { at = { id = "bar.corner" }, point = [0.5, 0.5], put = [66, 34], size = [108, 66] }
+steps = [{ go = { to = { id = "bar.corner" }, at = [0.72, 0.68] } }, "still"]
+
+[[scene.shot]]
+name = "start-corner"
+about = "The lower right corner of the keyboard with the pointer on its round corner"
+once = true
+moment = "end"
+crop = { at = { id = "bar.corner" }, point = [0.5, 0.5], put = [64, 32], size = [176, 104] }
+scale = 1.625
+marks.corner = { id = "bar.corner" }
+
+[[scene]]
+name = "words-button"
+zoom = "keys"
+box = { at = { id = "words.menu" }, point = [0.0, 0.0], put = [42, 37], size = [112, 70] }
+steps = [{ go = { to = { id = "words.menu" }, at = [0.85, 0.2] } }, "still"]
+
+# The keys under the bar would show signs that differ from language to language, so it ends above them.
+[[scene.shot]]
+name = "words-menu-button"
+about = "The button of the words' menu in the bar, with the pointer on it"
+once = true
+moment = "end"
+crop = { at = { id = "words.menu" }, point = [0.0, 0.0], put = [38, 33], size = [176, 104] }
+scale = 1.625
+marks.button = { id = "words.menu" }
+
+[[scene]]
+name = "latches"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.01 }
+# Each tip stands beside the word of its key and clear of its lamp.
+steps = [
+    { key = { id = "shift", on = true, at = [0.77, 0.17] } },
+    "still",
+    { mark = "shift" },
+    { key = { id = "shift", on = false, at = [0.77, 0.17] } },
+    { key = { id = "altgr", on = true, at = [0.8, 0.82] } },
+    "still",
+    { mark = "altgr" },
+    { key = { id = "altgr", on = false, at = [0.8, 0.82] } },
+]
+
+[[scene.shot]]
+name = "type-shift"
+about = "The keyboard's lower left corner, Shift just turned on"
+moment = { mark = "shift" }
+crop = { at = { id = "shift" }, point = [0.0, 0.0], put = [7.5, 9.5], size = [176, 104] }
+scale = 1.625
+marks.shift = { id = "shift" }
+
+[[scene.shot]]
+name = "type-altgr"
+about = "The keys right of the long one, Alt Gr just turned on"
+moment = { mark = "altgr" }
+crop = { at = { id = "altgr" }, point = [0.0, 0.0], put = [37.5, 13.5], size = [176, 104] }
+scale = 1.625
+marks.altgr = { id = "altgr" }
+
+# The pointer only rests on these two keys.
+[[scene]]
+name = "resting"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.01 }
+steps = [
+    { go = { to = { id = "lang" }, at = [0.84, 0.74] } },
+    "still",
+    { mark = "lang" },
+    { key = { id = "ctrl", on = true, at = [0.5, 0.5] } },
+    { go = { to = { id = "c-0x002E" }, at = [0.76, 0.5] } },
+    "still",
+    { mark = "c" },
+    { key = { id = "ctrl", on = false, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "type-lang-key"
+about = "The language key with the pointer on its right side"
+moment = { mark = "lang" }
+crop = { at = { id = "lang" }, point = [0.0, 0.0], put = [25, 12], size = [176, 104] }
+scale = 1.625
+marks.lang = { id = "lang" }
+marks.langBack = { share = { of = "lang", x = [0, 333], y = [0, 1000] } }
+marks.langNext = { share = { of = "lang", x = [667, 1000], y = [0, 1000] } }
+
+[[scene.shot]]
+name = "type-c-key"
+about = "The key C with the pointer beside its letter, while Ctrl is lit"
+moment = { mark = "c" }
+crop = { at = { id = "c-0x002E" }, point = [0.0, 0.0], put = [37.5, 20], size = [176, 104] }
+scale = 1.625
+marks.c = { id = "c-0x002E" }
+
+# A box of our own ground with a line in it and the thin line of the cursor after its last letter; nothing is typed.
+[[scene]]
+name = "text-box"
+zoom = "carry"
+desk = [{ kind = "field", name = "hello", at = [0.5, 0.5] }]
+box = { at = { thing = "hello" }, point = [0.5, 0.5], put = [100, 25], size = [200, 50] }
+steps = ["still"]
+
+[[scene.shot]]
+name = "start-text"
+about = "A white text box with one line and the cursor after its last letter"
+moment = "end"
+crop = { at = { thing = "hello" }, point = [0.5, 0.5], put = [92, 20], size = [368, 80] }
+scale = 1.5
+pointer = "none"
+marks.text = "line"
+marks.end = "caret"
+
+# Backspace held down with the ground in front, where nothing is typed, so nothing is rubbed out.
+[[scene]]
+name = "hold"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.002 }
+steps = [
+    { go = { to = { id = "bksp" }, at = [0.7, 0.6] } },
+    "still",
+    "press",
+    "still",
+    { mark = "held" },
+    "release",
+]
+
+[[scene.shot]]
+name = "type-hold"
+about = "Backspace held down, lit under the pointer, at the end of the first row"
+moment = { mark = "held" }
+crop = { at = { id = "bksp" }, point = [0.0, 0.0], put = [41, 20], size = [176, 104] }
+scale = 1.625
+marks.bksp = { id = "bksp" }
+
+# Alone and last, in a box no larger than it needs: Caps Lock belongs to the whole PC, and some PCs show a note of their own
+# when it changes.
+[[scene]]
+name = "caps"
+zoom = "keys"
+box = { at = { id = "caps" }, point = [0.0, 0.0], put = [10, 13], size = [110, 67] }
+steps = [
+    { key = { id = "caps", on = true, at = [0.86, 0.78] } },
+    "still",
+    { mark = "lit" },
+    { key = { id = "caps", on = false, at = [0.86, 0.78] } },
+]
+
+[[scene.shot]]
+name = "type-caps"
+about = "Caps just turned on, with cut keys around it"
+moment = { mark = "lit" }
+crop = { at = { id = "caps" }, point = [0.0, 0.0], put = [7.5, 10.5], size = [176, 104] }
+scale = 1.625
+marks.caps = { id = "caps" }

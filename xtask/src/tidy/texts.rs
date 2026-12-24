@@ -6,7 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::bridges::whole;
-use super::files::{Pick, relative_place, walk_dir};
+use super::files::{Pick, relative_place, scanned, walk_dir};
 use super::{F6, Severity, Violation};
 use crate::config::HostWord;
 use crate::workspace::Workspace;
@@ -22,12 +22,7 @@ const EQUALS: char = '=';
 /// text file, it reads nothing, which is an error.
 pub(crate) fn f6_host_words(ws: &Workspace) -> Vec<Violation> {
     let files = text_files(ws);
-    let scanned = ws
-        .tidy
-        .scan_dirs
-        .iter()
-        .any(|d| ws.root_dir.join(d).is_dir());
-    if files.is_empty() && scanned {
+    if files.is_empty() && scanned(ws) {
         let (dir, ext) = (&ws.tidy.text_dir, &ws.tidy.text_ext);
         return vec![error(
             dir,

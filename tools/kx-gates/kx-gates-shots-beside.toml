@@ -1,0 +1,144 @@
+# The scenes of `kx-gates shots` for what comes up beside the keyboard: the app's own notices on its banner, the menu of the
+# icon beside the clock and the bubble. The test build is told to show the notices and the menu (`apps/keyxtend/src/posed`), so
+# neither a real one nor the taskbar is needed. Nobody clicks an answer or a row of the menu: the table's check refuses it.
+
+# The banner is as wide as the keyboard without its side block lets it be, so its letters are as large as they can be in the
+# whole width of a page. The menu has its room around it in the same zoom.
+[[zoom]]
+name = "beside"
+app = 1.625
+keyboard = 0.8
+across = 0.5
+lift = 24
+side = false
+
+[[scene]]
+name = "start-ask"
+zoom = "beside"
+box = { at = "keyboard", point = [0.5, 0.0], put = [240, 120], size = [480, 130] }
+steps = [
+    { tell = { note = "news" } },
+    { until = { view = "note-news" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "asks" },
+    { click = { to = "later", at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "start-ask"
+about = "The question whether KeyXtend may look for new versions, with Yes and No"
+moment = { mark = "asks" }
+crop = { at = { window = "window.notice" }, point = [0.5, 1.0], put = [226.4, 81.9], size = [368, 72] }
+scale = 2
+pointer = "none"
+marks.yes = "answers"
+marks.no = "later"
+
+[[scene]]
+name = "start-simple"
+zoom = "beside"
+box = { at = "keyboard", point = [0.5, 0.0], put = [240, 140], size = [480, 150] }
+steps = [
+    { tell = { note = "simple" } },
+    { until = { view = "note-simple" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "says" },
+    { click = { to = "later", at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "start-simple"
+about = "The notice of a copy that was installed the simple way, with Got it and Don't show again"
+moment = { mark = "says" }
+crop = { at = { window = "window.notice" }, point = [0.5, 1.0], put = [226.4, 104.1], size = [368, 90] }
+scale = 2
+pointer = "none"
+marks.got = "answers"
+marks.never = "later"
+
+[[scene]]
+name = "wrong-banner"
+zoom = "beside"
+box = { at = "keyboard", point = [0.5, 0.0], put = [240, 90], size = [480, 100] }
+steps = [
+    { tell = { note = "stopped" } },
+    { until = { view = "note-stopped" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "says" },
+    { click = { to = "later", at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "wrong-banner"
+about = "The notice of the scroll pad that stopped after an error, with Try again and OK"
+moment = { mark = "says" }
+crop = { at = { window = "window.notice" }, point = [0.5, 1.0], put = [226.4, 47.1], size = [368, 44] }
+scale = 2
+pointer = "none"
+marks.retry = "answers"
+marks.ok = "later"
+
+# The menu opens above and right of the click that it is told of. It never mirrors, so each word stands at the left in
+# Arabic too.
+[[scene]]
+name = "tray-menu"
+zoom = "beside"
+box = { at = "keyboard", point = [0.5, 0.0], put = [150, 290], size = [300, 280] }
+steps = [
+    { tell = { menu = [0.45, 0.9] } },
+    { until = { view = "menu" } },
+    { go = { to = { item = 0 }, at = [0.86, 0.55] } },
+    "still",
+    { mark = "show" },
+    { go = { to = { item = 4 }, at = [0.74, 0.3] } },
+    "still",
+    { mark = "quit" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "start-tray-menu"
+about = "The menu of the icon beside the clock with the pointer on Show keyboard"
+moment = { mark = "show" }
+crop = { at = { window = "window.menu" }, point = [0.5, 0.0], put = [108.3, 7.5], size = [176, 154], own = { "ar evening" = { point = [0.5, 0.0], put = [108.3, 1.3] } } }
+scale = 2
+marks.menu = { window = "window.menu" }
+marks.show = { item = 0 }
+cuts = ["menu", "show"]
+
+[[scene.shot]]
+name = "wrong-tray-quit"
+about = "The menu of the icon beside the clock with the pointer on Quit"
+moment = { mark = "quit" }
+crop = { at = { window = "window.menu" }, point = [0.5, 1.0], put = [108.3, 184.5], size = [176, 154], own = { "ar evening" = { point = [0.5, 1.0], put = [108.3, 188.2] } } }
+scale = 2
+marks.menu = { window = "window.menu" }
+marks.quit = { half = { of = { item = 4 }, side = "left" } }
+cuts = ["menu", "quit"]
+
+# In the lower right corner of the screen, where a minimised keyboard goes; the click that ends the scene brings it back.
+[[scene]]
+name = "bubble"
+zoom = "keys"
+box = { at = { window = "window.bubble" }, point = [1.0, 1.0], put = [125, 70], size = [136, 81] }
+steps = [
+    { click = { to = { id = "bar.minimise" }, at = [0.5, 0.5] } },
+    { until = { view = "bubble" } },
+    { go = { to = { id = "bar.bubble" }, at = [0.7, 0.6] } },
+    "still",
+    { mark = "bubble" },
+    { click = { to = { id = "bar.bubble" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "start-bubble"
+about = "The round button that stands for a minimised keyboard, with the pointer on it"
+once = true
+moment = { mark = "bubble" }
+crop = { at = { window = "window.bubble" }, point = [1.0, 1.0], put = [117.6, 65.1], size = [176, 104] }
+soft = 13
+scale = 2
+marks.bubble = { id = "bar.bubble" }

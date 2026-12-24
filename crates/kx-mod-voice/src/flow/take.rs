@@ -102,6 +102,8 @@ pub(super) struct Take {
     pub(super) pieces: BTreeMap<u16, Secret>,
     /// The last text, without the suffix.
     pub(super) text: Option<Secret>,
+    /// The last text meant for History was not kept, so only the bar holds it.
+    pub(super) unkept: bool,
     /// The Text bar Try again left, shown again when it writes nothing.
     pub(super) before: Option<State>,
     pub(super) typed: Option<Typed>,
@@ -127,6 +129,7 @@ impl Take {
             masked: false,
             pieces: BTreeMap::new(),
             text: None,
+            unkept: false,
             before: None,
             typed: None,
             asking: None,

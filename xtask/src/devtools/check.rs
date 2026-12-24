@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use super::config::{self, DevSetup, DevToolsConfig};
+use super::uiaccess::{ATTRIBUTE, ELEMENT, ON};
 use super::{DevError, paths, ps, sdk};
 
 /// Report name of the secure-folder check.
@@ -118,12 +119,12 @@ fn quoted_value(rest: &str) -> Option<String> {
 }
 
 /// Passes only if the manifest turns uiAccess on.
-pub(crate) fn manifest_check(xml: &str, config: &DevToolsConfig) -> Check {
-    let value = manifest_value(xml, &config.ui_access_tag, &config.ui_access_attr);
+pub(crate) fn manifest_check(xml: &str) -> Check {
+    let value = manifest_value(xml, ELEMENT, ATTRIBUTE);
     Check {
         name: MANIFEST_CHECK,
-        passed: value.as_deref() == Some(config.ui_access_on.as_str()),
-        detail: format!("{}={}", config.ui_access_attr, value.unwrap_or_default()),
+        passed: value.as_deref() == Some(ON),
+        detail: format!("{ATTRIBUTE}={}", value.unwrap_or_default()),
     }
 }
 
@@ -208,7 +209,7 @@ fn check_manifest(setup: &DevSetup, exe: &Path) -> Result<Check, DevError> {
         remove_if_present(&out)?;
         return step;
     }
-    Ok(manifest_check(&read_and_remove(&out)?, c))
+    Ok(manifest_check(&read_and_remove(&out)?))
 }
 
 /// Reads `path` as text, replacing bad bytes, and deletes it even when the read fails.

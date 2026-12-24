@@ -241,7 +241,7 @@ fn the_fill_key_asks_for_the_panel_types_nothing_and_keeps_the_latches() {
     q.b.rig.tap("shift").unwrap();
     assert_eq!(q.b.rig.tap("fill"), Ok(STATE));
     assert_eq!(q.heard(), [Heard::Open]);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
     assert!(q.on("shift"), "the latches stay");
 }
 
@@ -291,5 +291,5 @@ fn a_vault_module_already_running_hands_over_its_open_panel_at_start() {
     assert!(q.on("fill"));
     q.b.rig.tap("c-0x0010").unwrap();
     assert_eq!(q.heard(), [text("q")]);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
 }

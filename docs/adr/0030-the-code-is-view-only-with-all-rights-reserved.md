@@ -1,7 +1,7 @@
 # 30. The code is view only, with all rights reserved
 
 - **Date:** 2026-10-17
-- **Status:** Accepted (owner, 2026-10-17). Supersedes ADR-0006 and ADR-0003's line on free signing.
+- **Status:** Accepted (owner, 2026-10-17). Supersedes ADR-0006 and ADR-0003's line on free signing. Its list of signing routes is superseded by ADR-0108 (2026-12-20), and what it says of selling the app by ADR-0121 (2026-12-24).
 
 ## Context
 

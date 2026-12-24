@@ -124,7 +124,7 @@ fn a_failed_send_fails_once_and_opens_no_run() {
     fake.script(vec![text("a")]);
     let failed = fake.send(ask(&[2]), Box::new(|_| {})).err();
     assert_eq!(failed, Some(CloudFault::Gone));
-    assert!(fake.calls().runs.is_empty());
+    assert_eq!(fake.calls().runs, []);
     let (_run, heard) = sent(&fake, &[2]);
     assert_eq!(notes(&heard), [piece(0, "a"), CloudNote::Done], "it waited");
 }

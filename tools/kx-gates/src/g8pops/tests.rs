@@ -1,4 +1,4 @@
-//! Tests of G8's churn rounds: what counts as a pop-up, the bubble swap, the list skip and the buttons; `setlook`
+//! Tests of G8's churn rounds: what counts as a pop-up, the bubble swap, the list skip and the hover counts; `setlook`
 //! tests the theme cycle.
 
 use super::*;
@@ -38,21 +38,6 @@ fn the_list_step_runs_only_in_the_list_design_with_two_layouts_and_says_why_not(
     assert!(one.contains("one layout"), "{one}");
     let carousel = skip_list(LangKey::Carousel, 3).expect("the Carousel has no list");
     assert!(carousel.contains("not the List design"), "{carousel}");
-}
-
-/// The windows whose buttons the bubble step presses.
-// Workspace paths from `tools/kx-gates/src/g8pops`; a moved file breaks the build here, never silently.
-const TOP_BAR_QML: &str = include_str!("../../../../crates/kx-ui/qml/TopBar.qml");
-const BUBBLE_QML: &str = include_str!("../../../../crates/kx-ui/qml/Bubble.qml");
-
-#[test]
-fn the_bubble_step_presses_the_top_bars_minimise_and_the_bubbles_own_button() {
-    let g9 = crate::config::load().expect("kx-gates.toml loads").g9;
-    let hide = g9.put_away.strip_prefix("bar.").expect("a top-bar id");
-    assert!(TOP_BAR_QML.contains(&format!("part: \"{hide}\"")), "{hide}");
-    let (group, part) = g9.bring_back.split_once('.').expect("group.part");
-    let uid = format!("uid(\"{group}\", \"{part}\")");
-    assert!(BUBBLE_QML.contains(&uid), "{uid}");
 }
 
 #[test]

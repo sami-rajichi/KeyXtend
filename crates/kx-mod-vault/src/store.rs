@@ -68,7 +68,7 @@ impl Store {
     pub fn load(&mut self) -> Result<Loaded, StoreError> {
         let read = self.slot.load(codec::decode)?;
         Ok(Loaded {
-            book: read.value.map(Notebook::new).unwrap_or_default(),
+            book: read.value.map_or_default(Notebook::new),
             damaged: read.damaged,
         })
     }

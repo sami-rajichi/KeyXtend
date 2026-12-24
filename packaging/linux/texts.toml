@@ -1,0 +1,39 @@
+# What Linux's software centres say of KeyXtend, one table per language of the dist table (EN, FR and AR only): the
+# one-line summary, under Debian's 80 characters, without "A" before it or a full stop after it, and the description's
+# paragraphs. They stay apart from Windows' listing (`packaging/windows/winget/texts.toml`) on purpose, as KeyXtend
+# records videos and has full powers only there; a new feature that both have goes into both. The Arabic paragraph
+# starts with an Arabic word, so it reads from the right.
+
+[en]
+summary = "Keyboard and mouse in one, on your screen, all with one click"
+description = [
+    """\
+KeyXtend is a keyboard and a mouse in one, on your screen. It is for people who cannot use a keyboard and a \
+mouse with several buttons, or do not want to: the left button is all you need. It writes English, French and Arabic \
+in your apps, suggests words, keeps a clipboard history, fills in saved values, types by voice, and right-clicks, \
+drags and scrolls with clicks alone. It also takes pictures of the screen, except on GNOME with Wayland.""",
+    "Nothing you type or say leaves this PC without your yes.",
+]
+
+[fr]
+summary = "Clavier et souris en un, sur votre écran, le tout d'un simple clic"
+description = [
+    """\
+KeyXtend est un clavier et une souris en un, sur votre écran, pour toute personne qui ne peut pas utiliser un clavier \
+et une souris à plusieurs boutons, ou préfère s'en passer : le bouton gauche suffit. Il écrit en anglais, en français \
+et en arabe dans vos applications, propose des mots, garde un historique du presse-papiers, remplit des champs avec \
+des valeurs enregistrées, écrit sous la dictée, et fait le clic droit, le glisser et le défilement avec de simples \
+clics. Il fait aussi des captures d'écran, sauf sur GNOME avec Wayland.""",
+    "Rien de ce que vous tapez ou dites ne quitte ce PC sans votre accord.",
+]
+
+[ar]
+summary = "لوحة مفاتيح وماوس معًا على شاشتك، وكل شيء بنقرة واحدة"
+description = [
+    """\
+يجمع KeyXtend بين لوحة المفاتيح والماوس على شاشتك، لمن لا يستطيع استخدام لوحة مفاتيح وماوس متعدد الأزرار، أو \
+يفضّل ألا يستخدمهما: يكفيك الزر الأيسر وحده. يكتب بالعربية والإنجليزية والفرنسية في تطبيقاتك، ويقترح الكلمات، \
+ويحتفظ بمحفوظات الحافظة، ويملأ الحقول بالقيم المخزّنة، ويكتب بالإملاء الصوتي، وينقر بالزر الأيمن ويسحب ويمرّر \
+بالنقرات وحدها. ويلتقط أيضًا صورًا للشاشة، إلا على GNOME مع Wayland.""",
+    "لا يغادر ما تكتبه أو تقوله هذا الكمبيوتر إلا بموافقتك.",
+]

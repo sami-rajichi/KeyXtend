@@ -1,28 +1,36 @@
 //! UI ports: the window guard and its lift cap, screens, the system look, backdrops, the one running copy, the tray
-//! icon, the heaps' free memory, the speaker, the file manager's reveal, the hidden-run probe, the Esc watch and the
-//! open apps. The data types are OS-neutral; adapters keep their own handles behind them.
+//! icon, Settings' taskbar button, the heaps' free memory, the speaker, the file manager's reveal, the hidden-run
+//! probe, the Esc watch, the open apps and the start at sign-in. The data types are OS-neutral; adapters keep their own
+//! handles behind them.
 
 mod apps;
 mod cap;
 mod command;
 mod esc;
 mod guard;
+mod handed;
 mod hidden;
 mod memory;
 mod qt;
 mod reveal;
+mod signin;
 mod sound;
+mod task;
 mod tray;
 
 pub use apps::{AppsAsk, OpenApp, OpenApps};
 pub use cap::{LiftCap, Pause};
+pub use command::SIGN_IN_FLAG;
 pub use esc::{EscWatch, OnEsc};
-pub use guard::{FocusToken, Watched, WindowGuard};
+pub use guard::{FocusToken, OnScale, Watched, WindowGuard};
+pub use handed::{Answer, Asked, Handed, Reply};
 pub use hidden::{Hidden, HiddenCopy, HiddenError, Probe};
 pub use memory::Memory;
 pub use qt::QtVars;
 pub use reveal::{Reveal, RevealError};
+pub use signin::{SignIn, SignInState};
 pub use sound::{Clip, ClipId, Speaker, SpeakerConfig, level};
+pub use task::TaskButton;
 pub use tray::{BadImage, OnTray, Tray, TrayEvent, TrayIcon, TrayImage};
 
 use kx_module_api::ports::{Point, Screen};
@@ -184,24 +192,26 @@ pub trait Backdrop: Send + Sync {
     fn apply(&self, title: &str, kind: BackdropKind, dark: bool) -> Result<(), UiError>;
 }
 
-/// A request from a later copy to the running one.
+/// A request from a later copy to the running one, or from the command line that starts the first.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Command {
     /// Show the keyboard.
     Show,
     /// End the app.
     Quit,
+    /// Open the Settings window, or bring it forward.
+    Settings,
 }
 
 /// Being the one running copy; dropping it waits for a running `on`, unless its quit could not be posted, then lets
 /// another copy claim.
 pub trait Claim: Send {
-    /// Calls `on` with each command a later copy sends; it may run on another thread and never blocks on the thread
-    /// that drops the claim. A later call replaces `on`, even one made while `on` runs, from any thread.
+    /// Calls `on` with each command a later copy hands over; it may run on another thread and never blocks on the
+    /// thread that drops the claim. A later call replaces `on`, even one made while `on` runs, from any thread.
     ///
     /// # Errors
     /// `Refused` when the OS will not set up the listener; an earlier `on` then stays.
-    fn listen(&mut self, on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError>;
+    fn listen(&mut self, on: Box<dyn Fn(Asked) + Send>) -> Result<(), UiError>;
 
     /// Stops hearing commands but keeps the session, as an ending copy does, so a later copy waits to claim it and may
     /// end it once stuck (`Instance::end_stuck`). It waits for a running `on` on another thread, as a drop does.
@@ -217,11 +227,19 @@ pub trait Instance: Send + Sync {
     /// `Running` only when another copy holds the claim.
     fn claim(&self) -> Result<Box<dyn Claim>, Running>;
 
-    /// Sends `command` to the running copy.
+    /// Hands `command` to the running copy, whose answer then shows in the `Handed`.
     ///
     /// # Errors
     /// `NoWindow` when no copy is running or it does not listen, yet or any more, `Refused` when the OS says no.
-    fn send(&self, command: Command) -> Result<(), UiError>;
+    fn hand(&self, command: Command) -> Result<Box<dyn Handed>, UiError>;
+
+    /// As `hand`, for a caller that watches the running copy itself and waits for no answer.
+    ///
+    /// # Errors
+    /// As `hand`.
+    fn send(&self, command: Command) -> Result<(), UiError> {
+        self.hand(command).map(drop)
+    }
 
     /// Ends the copy that holds the session, but only one stuck ending: it took Quit and stopped listening. It must
     /// run this same program in this session and never be this process; `Ok` once it was told to end, after waiting

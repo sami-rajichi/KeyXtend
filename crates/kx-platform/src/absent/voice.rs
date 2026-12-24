@@ -1,10 +1,11 @@
-//! Speech, cloud speech, the model files and the session watch, where the system has no worker or watch yet.
+//! Speech, cloud speech, the model files, the new-version look and the session watch, where the system has no worker
+//! or watch yet.
 
 use kx_module_api::ports::{
-    CheckAsk, CheckDone, CloudAsk, CloudFault, CloudNote, CloudRun, CloudSpeech, CloudTest, Device,
-    Drive, FactsAsk, FetchAsk, FetchNote, FetchRun, Fingerprint, FolderScan, JobLimits, ModelError,
-    ModelFacts, ModelFiles, SessionError, SessionNote, SessionRun, SessionWatch, Speech, SpeechAsk,
-    SpeechError, SpeechNote, SpeechRun,
+    AppVersion, CheckAsk, CheckDone, CloudAsk, CloudFault, CloudNote, CloudRun, CloudSpeech,
+    CloudTest, Device, Drive, FactsAsk, FetchAsk, FetchNote, FetchRun, Fingerprint, FolderScan,
+    JobLimits, ModelError, ModelFacts, ModelFiles, News, NewsAsk, NewsError, SessionError,
+    SessionNote, SessionRun, SessionWatch, Speech, SpeechAsk, SpeechError, SpeechNote, SpeechRun,
 };
 use std::path::Path;
 
@@ -91,6 +92,16 @@ impl ModelFiles for NoModels {
 
     fn remove(&self, _: &Path) -> Result<(), ModelError> {
         Err(ModelError::Io)
+    }
+}
+
+/// No news worker: every look finds it gone.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoNews;
+
+impl News for NoNews {
+    fn look(&self, _: &NewsAsk) -> Result<AppVersion, NewsError> {
+        Err(NewsError::Gone)
     }
 }
 

@@ -1,0 +1,60 @@
+@media screen {
+  /* The pages of a low, wide window: one page in two columns. */
+  .low .title > .mark {
+    top: calc(30 * var(--u));
+    width: calc(64 * var(--u));
+  }
+
+  .low .title > h1 {
+    top: calc(108 * var(--u));
+  }
+
+  .low .title > .lead {
+    top: calc(174 * var(--u));
+  }
+
+  .low .title > .maker,
+  .low .page > .folio {
+    bottom: calc(22 * var(--u));
+  }
+
+  .low .imprint > div {
+    bottom: calc(44 * var(--u));
+    line-height: 1.4;
+  }
+
+  .low .contents {
+    --head: 20;
+    --first: 66;
+    --last: 300;
+  }
+
+  .low .contents > h2 {
+    top: min(calc(var(--head) * var(--u)), calc(var(--list) - 40 * var(--u)));
+    font-size: calc(27 * var(--u));
+  }
+
+  .low .contents > ol {
+    grid-template: repeat(var(--rows), auto) / 1fr 1fr;
+    grid-auto-flow: column;
+    column-gap: calc(26 * var(--u));
+  }
+
+  .low .contents a {
+    font-size: 1em;
+  }
+
+  .low .opening > .key {
+    top: calc(56 * var(--u));
+  }
+
+  .low .opening > h2 {
+    top: calc(56 * var(--u));
+    font-size: calc(36 * var(--u));
+  }
+
+  .low .opening > h2,
+  .low .opening > .lead {
+    inset-inline-start: calc((var(--in) + var(--key) + 40) * var(--u));
+  }
+}

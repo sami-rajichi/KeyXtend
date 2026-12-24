@@ -85,7 +85,7 @@ fn a_row_past_the_last_pages_emails_types_nothing_and_keeps_the_list() {
         rows: ROWS,
     });
     rig.ask(WordsAsk::ListPick(ROWS - 1));
-    assert!(rig.typed_words().is_empty());
+    assert_eq!(rig.typed_words(), []);
     assert_eq!(rig.lane().list.map(|l| l.page), Some(1), "still open");
 }
 

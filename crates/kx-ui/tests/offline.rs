@@ -21,7 +21,10 @@ fn banned_in(text: &str) -> Vec<&'static str> {
 fn the_ban_finds_each_word_in_any_letter_case() {
     let text = "source: \"HTTPS://x\"; ftp://y; new XmlHttpRequest(); http://z";
     assert_eq!(banned_in(text), BANNED.to_vec());
-    assert!(banned_in("import QtQuick\nImage { source: \"qrc:/x.svg\" }").is_empty());
+    assert_eq!(
+        banned_in("import QtQuick\nImage { source: \"qrc:/x.svg\" }"),
+        [""; 0]
+    );
 }
 
 #[test]

@@ -63,7 +63,7 @@ fn the_recorder_host_keeps_a_stopped_run_copies_it_and_leaves_nothing_of_a_cance
     for file in left {
         snips.remove(&file.file).unwrap();
     }
-    assert!(snips.unsaved().unwrap().is_empty());
+    assert_eq!(snips.unsaved().unwrap(), []);
 }
 
 /// A run of `ask` stopped after `SECONDS`, its times in order and its video kept.

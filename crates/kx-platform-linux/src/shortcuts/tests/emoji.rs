@@ -73,7 +73,7 @@ fn kde_asks_its_emoji_selector_whatever_the_layout_and_session() {
             );
         }
     }
-    assert!(!table().emoji.shortcut.is_empty());
+    assert_ne!(table().emoji.shortcut, "");
 }
 
 #[test]

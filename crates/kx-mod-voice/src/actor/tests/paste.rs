@@ -73,7 +73,7 @@ fn no_answer_within_paste_ms_types_the_text_and_a_late_one_is_dropped() {
     let wait = rig.actor.settings().paste_wait();
     assert_eq!(rig.actor.wait(), Some(wait), "the loop wakes for it");
     rig.advance(wait.saturating_sub(std::time::Duration::from_millis(1)));
-    assert!(rig.asks().is_empty());
+    assert_eq!(rig.asks(), []);
     rig.advance(std::time::Duration::from_millis(1));
     assert_eq!(texts(&rig.asks()), [(0, "hello ".to_owned())]);
     rig.pasted(true);
@@ -87,7 +87,7 @@ fn a_password_box_is_typed_and_never_pasted() {
     rig.fake.field.focus(FieldKind::Password);
     rig.pump();
     rig.speak("hunter");
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
     assert_eq!(rig.asks().len(), 1);
 }
 
@@ -182,6 +182,6 @@ fn history_pastes_its_ticked_texts_once_or_types_them_once() {
 fn typing_chosen_never_asks_the_clipboard_history() {
     let mut rig = Rig::new();
     rig.speak("hello");
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
     assert_eq!(rig.asks().len(), 1);
 }

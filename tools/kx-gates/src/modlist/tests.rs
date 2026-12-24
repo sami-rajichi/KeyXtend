@@ -20,7 +20,7 @@ fn only_our_own_children_of_the_program_are_ours() {
         p(13, 7, "keyxtend-worker.exe"),
     ];
     assert_eq!(kids(&all, 7, "keyxtend-worker.exe"), [11, 13]);
-    assert!(kids(&all, 99, "keyxtend-worker.exe").is_empty());
+    assert_eq!(kids(&all, 99, "keyxtend-worker.exe"), [0; 0]);
 }
 
 #[test]

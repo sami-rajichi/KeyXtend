@@ -126,7 +126,7 @@ fn one_use_is_not_offered_and_two_are() {
     let mut l = learner("en");
     l.learn(None, "zork", &[], DAY);
     assert_eq!(l.view(None).count("zork"), 1);
-    assert!(guessed(&l, None, &[], "zo").is_empty());
+    assert_eq!(guessed(&l, None, &[], "zo"), [""; 0]);
     l.learn(None, "zork", &[], DAY);
     assert_eq!(guessed(&l, None, &[], "zo"), ["zork"]);
     assert_eq!(l.view(None).uses(), 2);
@@ -151,7 +151,7 @@ fn words_are_keyed_with_the_language_casing() {
     let mut tr = learner("tr");
     teach(&mut tr, None, "Ilık ılık", DAY);
     assert_eq!(listed(&tr, "ıl"), ["ılık"]);
-    assert!(listed(&tr, "il").is_empty());
+    assert_eq!(listed(&tr, "il"), [""; 0]);
     assert_eq!(tr.view(None).count("ılık"), 2);
     let mut en = learner("en");
     teach(&mut en, None, "ılık", DAY);
@@ -184,7 +184,7 @@ fn context_past_context_words_is_cut() {
     assert_eq!(view.chain(&["c"], "d"), 1);
     assert_eq!(view.chain(&["b", "c"], "d"), 1);
     assert_eq!(view.chain(&["a", "b", "c"], "d"), 0);
-    assert!(followers(&l, None, &["a", "b", "c"]).is_empty());
+    assert_eq!(followers(&l, None, &["a", "b", "c"]), [""; 0]);
     assert_eq!(followers(&l, None, &["c"]), ["d"]);
 }
 

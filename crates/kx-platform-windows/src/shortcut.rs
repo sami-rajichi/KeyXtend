@@ -185,7 +185,7 @@ fn broken(e: &toml::de::Error) -> TableError {
     TableError::Parse(e.to_string())
 }
 
-/// Plans `id` with the latched `held` scans, in the layout of the app in front, else the keyboard's own.
+/// Plans `id` with the latched `held` scans, in the layout of the window that gets the keys, else the keyboard's own.
 pub(crate) fn plan<O: Os>(
     os: &O,
     table: &Table,
@@ -216,10 +216,10 @@ pub(crate) fn plan_in<O: Os>(
     Ok(Plan::Keys(entry.vks.iter().flat_map(step).collect()))
 }
 
-/// True when `key` with exactly the `held` scans is the history chord, its keys read in the layout of the app in front,
-/// else the keyboard's own.
+/// True when `key` with exactly the `held` scans is the history chord, its keys read in the layout the keyboard shows,
+/// as the user clicked the key it draws, else the keyboard's own.
 pub(crate) fn history<O: Os>(os: &O, table: &Table, held: &[Scan], key: Scan) -> bool {
-    let layout = os.layout().unwrap_or_else(|| os.own_layout());
+    let layout = os.shown().unwrap_or_else(|| os.own_layout());
     history_in(os, layout, table, held, key)
 }
 

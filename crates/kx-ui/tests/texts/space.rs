@@ -69,5 +69,5 @@ fn os_names_lose_their_hidden_marks_and_a_part_of_marks_alone_is_left_out() {
     );
     let lone = en.space_view(&[marks.clone(), "US".to_owned()]);
     assert_eq!(lone.pieces, [piece("US", false)], "one part stands alone");
-    assert!(en.space_view(&[marks]).pieces.is_empty());
+    assert_eq!(en.space_view(&[marks]).pieces, []);
 }

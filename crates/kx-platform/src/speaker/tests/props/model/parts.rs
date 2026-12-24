@@ -5,6 +5,7 @@ use kx_module_api::Mono;
 use proptest::prelude::*;
 
 use super::{Engine, Model, Slot, plays, some};
+use crate::speaker::Fault;
 
 impl Model {
     pub(super) fn made_engine(&mut self) -> Result<(), TestCaseError> {
@@ -32,8 +33,13 @@ impl Model {
 
     /// A voice of the build fills the pools in order; any other replaces a voice of the clip that plays.
     pub(super) fn made_voice(&mut self, n: u32) -> Result<(), TestCaseError> {
+        let fault = self.faults.voices.pop_front().flatten();
+        prop_assert_eq!(fault, None, "a voice is made only when no fault waits");
         let engine = some(self.engine.as_mut(), "a voice needs an engine")?;
-        prop_assert!(engine.master, "a voice needs the master");
+        prop_assert!(
+            engine.master && !engine.refused,
+            "a voice needs the master, and none follows a refused one"
+        );
         self.alive += 1;
         let short = engine.pools.iter_mut().find(|p| p.len() < self.voices);
         if let Some(pool) = short {
@@ -52,6 +58,28 @@ impl Model {
             self.trace.fresh.replace(n).is_none(),
             "one new voice per try"
         );
+        Ok(())
+    }
+
+    /// A refused voice ends the build it was for, or the try it was to replace a playing voice in.
+    pub(super) fn no_voice(&mut self) -> Result<(), TestCaseError> {
+        let fault = self.faults.voices.pop_front().flatten();
+        let fault = some(fault, "a voice is refused only by a fault")?;
+        let engine = some(self.engine.as_mut(), "a voice needs an engine")?;
+        prop_assert!(engine.master, "a voice needs the master");
+        if engine.pools.iter().all(|p| p.len() == self.voices) {
+            self.trace.tries.push(Err(fault));
+            return Ok(());
+        }
+        engine.refused = true;
+        self.broke(fault)
+    }
+
+    /// Notes a build that failed on `fault`, after the tries so far.
+    fn broke(&mut self, fault: Fault) -> Result<(), TestCaseError> {
+        let broke = (self.trace.tries.len(), fault);
+        let first = self.trace.broke.replace(broke).is_none();
+        prop_assert!(first, "one failed build per play");
         Ok(())
     }
 
@@ -97,11 +125,7 @@ impl Model {
                 self.faults.masters.pop_front(),
                 "a build fails on a master fault",
             )?;
-            let broke = (self.trace.tries.len(), fault);
-            prop_assert!(
-                self.trace.broke.replace(broke).is_none(),
-                "one failed build per play"
-            );
+            self.broke(fault)?;
         }
         Ok(())
     }

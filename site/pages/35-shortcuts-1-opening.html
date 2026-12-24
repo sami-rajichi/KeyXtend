@@ -1,0 +1,75 @@
+<!-- Shortcuts and Power: the opening, how the two keys work, and the list of the lessons. -->
+<section class="page opening" data-page="shortcuts" id="{{ $lang }}-shortcuts" aria-labelledby="{{ $lang }}-shortcuts-name">
+<i class="key" data-section="shortcuts"></i>
+<h2 id="{{ $lang }}-shortcuts-name">{{ shortcuts.name }}</h2>
+<p class="lead">{{ shortcuts.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="shortcuts-how" id="{{ $lang }}-shortcuts-how" aria-labelledby="{{ $lang }}-shortcuts-how-name">
+<h2 id="{{ $lang }}-shortcuts-how-name">{{ mouse-how.name }}</h2>
+<figure class="shot tagged">
+{{ @shot shortcuts-keyboard shortcuts-how.seen }}
+<b class="tag" data-at="{{ @mark shortcuts-keyboard shortcuts }}">{{ $app-label-shortcuts }}</b>
+</figure>
+<p>{{ shortcuts-how.how }}</p>
+<div class="part">
+<figure class="shot">
+{{ @shot shortcuts-key shortcuts-open.key }}
+</figure>
+<p>{{ shortcuts-how.shortcuts }}</p>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot shortcuts-power-key shortcuts-power.key }}
+</figure>
+<p>{{ shortcuts-how.power }}</p>
+</div>
+<p>{{ shortcuts-how.tip }}</p>
+</section>
+
+<section class="page flow" data-page="shortcuts-list" id="{{ $lang }}-shortcuts-list" aria-labelledby="{{ $lang }}-shortcuts-list-name">
+<h2 id="{{ $lang }}-shortcuts-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-shortcuts-open">{{ shortcuts-open.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-one">{{ shortcuts-one.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-two">{{ shortcuts-two.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-three">{{ shortcuts-three.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-copy">{{ shortcuts-copy.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-switch">{{ shortcuts-switch.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-power">{{ shortcuts-power.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-order">{{ shortcuts-order.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-shortcuts-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>
+
+<section class="page flow lesson" data-page="shortcuts-open" id="{{ $lang }}-shortcuts-open" aria-labelledby="{{ $lang }}-shortcuts-open-name">
+<div class="what">
+<h2 id="{{ $lang }}-shortcuts-open-name">{{ shortcuts-open.name }}</h2>
+<p>{{ shortcuts-open.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot shortcuts-key shortcuts-open.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark shortcuts-key shortcuts }}"></b>
+</figure>
+<ol>
+<li>{{ shortcuts-open.one }}</li>
+</ol>
+</div>
+<div class="part tall">
+<figure class="shot">
+{{ @shot shortcuts-page-1 shortcuts-open.page }}
+<b class="spot" data-put="key" data-step="2" data-at="{{ @mark shortcuts-page-1 key }}"></b>
+<b class="spot" data-put="key" data-step="3" data-at="{{ @mark shortcuts-page-1 next }}"></b>
+<b class="spot" data-put="key" data-step="4" data-at="{{ @mark shortcuts-page-1 shortcuts }}"></b>
+</figure>
+<ol start="2">
+<li>{{ shortcuts-open.two }}</li>
+<li>{{ shortcuts-open.three }}</li>
+<li>{{ shortcuts-open.four }}</li>
+</ol>
+</div>
+</div>
+</section>

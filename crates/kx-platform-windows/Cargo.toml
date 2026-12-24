@@ -17,8 +17,6 @@ workspace = true
 sim-input = []
 
 [dependencies]
-# The `KeyGuard` trait that DPAPI implements.
-kx-crypto = { path = "../kx-crypto" }
 kx-module-api = { path = "../kx-module-api" }
 kx-platform = { path = "../kx-platform" }
 # The hidden-run probe's random file name (ADR-0037); the same OS randomness kx-crypto uses.
@@ -32,6 +30,8 @@ tracing.workspace = true
 
 # The OS calls are Windows-only; the pure maths builds and tests everywhere.
 [target.'cfg(windows)'.dependencies]
+# The `KeyGuard` trait that DPAPI implements, and the disk room's port.
+kx-crypto = { path = "../kx-crypto" }
 # The accent pair comes from WinRT's `UISettings` (`UI_ViewManagement`); DWM gives the backdrops, DXGI ranks the
 # graphics adapters by power, the heap calls give free pages back and map the word packs (`System_Memory`,
 # `System_SystemServices`), the mouse hook reads the tick count and the speech host the PC's memory
@@ -46,7 +46,8 @@ tracing.workspace = true
 # (`System_Diagnostics_Debug`), the session watch hears locks (`System_RemoteDesktop`) and sleeps (`System_Power`),
 # a models folder made gets rights its owner alone holds (`Security_Authorization`), and the folder reveal reads a
 # folder's link mark and holds it open (`Storage_FileSystem`), and the recorder's facts read the default sound devices
-# (`Media_Audio`).
+# (`Media_Audio`), and the installer's helper signs a program and checks it as Windows does (`Security_Cryptography`
+# with `_Catalog` and `_Sip`, `Security_WinTrust`).
 windows = { workspace = true, features = [
     "UI",
     "UI_ViewManagement",
@@ -60,11 +61,17 @@ windows = { workspace = true, features = [
     "Win32_Security",
     "Win32_Security_Authorization",
     "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_Cryptography_Sip",
+    "Win32_Security_WinTrust",
+    "Win32_Storage_EnhancedStorage",
     "Win32_Storage_FileSystem",
     "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
     "Win32_System_Console",
     "Win32_System_DataExchange",
     "Win32_System_Diagnostics_Debug",
+    "Win32_System_ErrorReporting",
     "Win32_System_JobObjects",
     "Win32_System_LibraryLoader",
     "Win32_System_Memory",
@@ -86,6 +93,7 @@ windows = { workspace = true, features = [
     "Win32_UI_HiDpi",
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
     "Win32_UI_WindowsAndMessaging",
 ] }
 # The `implement` macro behind the field watch's focus handler names this crate.
@@ -104,9 +112,11 @@ proptest.workspace = true
 [target.'cfg(windows)'.dev-dependencies]
 # The worker tests list every process, so a worker is seen to start none, not even a console host; the places tests
 # check the drive types against Windows' own (`Win32_System_WindowsProgramming`); the P12 probes read a recording back
-# with Media Foundation (`Win32_Media_MediaFoundation`, `Win32_System_Com_StructuredStorage`).
+# with Media Foundation (`Win32_Media_MediaFoundation`, `Win32_System_Com_StructuredStorage`); the uiAccess switch's
+# test has Windows read a manifest (`Win32_System_ApplicationInstallationAndServicing`).
 windows = { workspace = true, features = [
     "Win32_Media_MediaFoundation",
+    "Win32_System_ApplicationInstallationAndServicing",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_WindowsProgramming",

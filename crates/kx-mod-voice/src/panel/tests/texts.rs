@@ -96,7 +96,7 @@ fn another_languages_texts_do_not_count_and_its_list_picks_again() {
 #[test]
 fn a_tap_picks_a_text_and_the_run_keeps_its_place() {
     let mut rig = on_compare(&[]);
-    assert!(rig.click(&VoiceClick::Text(3)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Text(3)), []);
     assert_eq!(drawn(&mut rig).0, Some(3));
     let out = start(&mut rig, 3);
     assert!(
@@ -113,7 +113,7 @@ fn a_tap_while_a_run_is_open_changes_nothing() {
         [Do::Compare(Act::Open { take, .. })] => take,
         ref out => panic!("no start: {out:?}"),
     };
-    assert!(rig.click(&VoiceClick::Text(4)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Text(4)), []);
     assert_eq!(drawn(&mut rig).0, Some(1), "the run's text");
     rig.panel.compare_note(take, SpeechNote::Heard);
     rig.click(&VoiceClick::Bar(BarButton::Stop));
@@ -124,7 +124,7 @@ fn a_tap_while_a_run_is_open_changes_nothing() {
         !rig.panel.compare().results().is_empty(),
         "its results show"
     );
-    assert!(rig.click(&VoiceClick::Text(4)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Text(4)), []);
     rig.click(&VoiceClick::Button(
         kx_module_api::ports::PanelButton::Rerun,
     ));
@@ -136,7 +136,7 @@ fn a_place_past_the_list_picks_nothing_and_starts_nothing() {
     let mut rig = on_compare(&[]);
     rig.click(&VoiceClick::Text(READS));
     assert_eq!(drawn(&mut rig).0, Some(0));
-    assert!(start(&mut rig, READS).is_empty());
+    assert_eq!(start(&mut rig, READS), []);
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn a_language_with_no_texts_has_no_list_and_speaks_freely() {
     let mut rig = on_compare(&[]);
     rig.front = german();
     assert_eq!(drawn(&mut rig).0, None);
-    assert!(rig.click(&VoiceClick::Text(1)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Text(1)), []);
     let set = Redacted::new(String::new());
     let out = rig.click(&VoiceClick::Compare { set, at: 0 });
     assert!(

@@ -60,6 +60,9 @@ Glow {
     Window {
         id: pane
 
+        // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+        readonly property bool hoverEnds: true
+
         // Set just after its shadow's flags, so it stays above its shadow (Glow.owns).
         flags: glow.owns
         title: glow.res.tr("window.snip-panel")

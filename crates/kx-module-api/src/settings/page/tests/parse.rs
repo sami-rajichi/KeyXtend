@@ -156,6 +156,23 @@ fn an_unknown_field_kind_section_act_sub_page_style_or_source_is_refused() {
 }
 
 #[test]
+fn a_switch_over_two_words_reads_its_off_word_then_its_on_word() {
+    let said = row(&kind_with("switch", "choices = [\"off\", \"on\"]"));
+    let [off, on] = ["off", "on"].map(str::to_owned);
+    assert_eq!(said.control, Control::Worded { off, on });
+    let bad = [
+        "choices = [\"on\"]",
+        "choices = [\"off\", \"on\", \"ask\"]",
+        "choices = [\"on\", \"on\"]",
+        "choices = [0, 1]",
+    ];
+    for choices in bad {
+        let why = refusal(&kind_with("switch", choices));
+        assert!(why.contains("off word"), "{choices}: {why}");
+    }
+}
+
+#[test]
 fn a_missing_key_section_order_or_kind_is_refused() {
     let full = [
         "key = \"a\"",

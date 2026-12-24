@@ -26,7 +26,7 @@ fn on_setup() -> Rig {
     rig.open();
     press(&mut rig, FillButton::Backup);
     rig.jobs();
-    assert!(!places(&rig).is_empty());
+    assert_ne!(places(&rig), [""; 0]);
     rig
 }
 
@@ -36,7 +36,7 @@ fn on_add() -> Rig {
     set_up(&mut rig, CLOUD_ROW);
     press(&mut rig, FillButton::AddPlace);
     rig.jobs();
-    assert!(!places(&rig).is_empty());
+    assert_ne!(places(&rig), [""; 0]);
     rig
 }
 
@@ -86,7 +86,7 @@ fn import_on_setups_places_goes_back_to_them_and_setup_goes_on() {
     let shown = places(&rig);
     press(&mut rig, FillButton::Import);
     rig.jobs();
-    assert!(!listed(&rig).is_empty());
+    assert_ne!(listed(&rig), [""; 0]);
     press(&mut rig, FillButton::Back);
     rig.jobs();
     assert_eq!(places(&rig), shown, "back on setup's places");
@@ -185,7 +185,7 @@ fn an_import_on_setups_places_makes_no_offer_until_setup_is_left() {
         rig.jobs();
         press(&mut rig, FillButton::Backup);
         rig.jobs();
-        assert!(!places(&rig).is_empty());
+        assert_ne!(places(&rig), [""; 0]);
         plant_file(&rig, vec![login("Shed", "alex")]);
         import(&mut rig, OLD_KEY);
         rig.jobs();

@@ -2,7 +2,7 @@
 //! pages the tests build.
 
 mod acts;
-mod aside;
+pub(crate) mod aside;
 mod drawn;
 mod editor;
 mod esc;

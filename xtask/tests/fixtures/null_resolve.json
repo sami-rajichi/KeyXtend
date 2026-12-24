@@ -45,6 +45,9 @@
       "text_dir": "i18n",
       "text_ext": "ftl",
       "host_words": [{ "word": "Windows", "suffix": "-windows" }],
+      "qml_dirs": ["crates/kx-ui/qml"],
+      "qml_extensions": ["qml", "js"],
+      "name_walks": ["Object.values", "Object.keys", "Object.entries"],
       "build_scripts": ["build.rs", "qtbuild.rs"]
     },
     "dco": {

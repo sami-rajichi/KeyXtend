@@ -84,7 +84,7 @@ fn reads_a_marks_times_after_the_last_start() {
         "# start\t0\n# woke\t5\n# start\t10\n# hung\t20\n# woke\t30\r\n# woke\tx\n# woke\t40\n";
     assert_eq!(marks(log, "# woke"), [30, 40]);
     assert_eq!(marks(log, "# hung"), [20]);
-    assert!(marks(log, "# focus-lost").is_empty());
+    assert_eq!(marks(log, "# focus-lost"), [0; 0]);
 }
 
 #[test]

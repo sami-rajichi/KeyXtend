@@ -1,0 +1,16 @@
+# The Settings window as a program of its own: desktops show the window under this name and icon by its class, and a pin
+# of it opens Settings. The names are the window's titles (crates/kx-ui/i18n). A copy that hands over to the running one
+# shows no window, so no busy cursor waits for one.
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=KeyXtend Settings
+Name[fr]=Paramètres de KeyXtend
+Name[ar]=إعدادات KeyXtend
+Exec=keyxtend --settings
+Icon=keyxtend-settings
+StartupWMClass=keyxtend-settings
+Terminal=false
+StartupNotify=false
+Categories=Settings;Accessibility;
+SingleMainWindow=true

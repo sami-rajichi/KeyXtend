@@ -168,7 +168,7 @@ fn mark(name: &str) -> Option<BarMark> {
 /// Every bar the tests draw in language `tag`, by name.
 fn bars(tag: &str) -> Vec<(String, VoiceBar)> {
     let (lang, said) = spoken(tag);
-    let repeated = [said; LONG].join(" ");
+    let under = |hint, undo| text(said, &lang, Some(hint), undo);
     let no_model = BarHint::NoModel {
         lang: lang.clone(),
         bytes: MODEL_BYTES,
@@ -179,13 +179,12 @@ fn bars(tag: &str) -> Vec<(String, VoiceBar)> {
         ("nothing", listening(&lang, true, None)),
         ("transcribing", VoiceBar::Transcribing),
         ("text", text(said, &lang, None, true)),
-        ("long", text(&repeated, &lang, None, true)),
+        ("long", text(&[said; LONG].join(" "), &lang, None, true)),
         ("undone", text(said, &lang, None, false)),
-        ("stopped", text(said, &lang, Some(BarHint::Stopped), true)),
-        (
-            "copyFailed",
-            text(said, &lang, Some(BarHint::CopyFailed), true),
-        ),
+        ("stopped", under(BarHint::Stopped, true)),
+        ("stoppedHere", under(BarHint::StoppedHere, false)),
+        ("noFieldHere", under(BarHint::NoFieldHere, false)),
+        ("copyFailed", under(BarHint::CopyFailed, true)),
         ("password", text_masked()),
         (
             "heardNothing",
@@ -234,7 +233,7 @@ fn device_bars(lang: &VoiceLang) -> [(&'static str, VoiceBar); 4] {
 
 /// The bars a cloud dictation draws in `lang`, each named with `CLOUD` first; the Off note with Download carries the
 /// most acts under its line, and the account note the longest line over its acts.
-fn cloud_bars(lang: &VoiceLang) -> [(&'static str, VoiceBar); 10] {
+fn cloud_bars(lang: &VoiceLang) -> [(&'static str, VoiceBar); 11] {
     let fetch = LocalUse::Download { bytes: MODEL_BYTES };
     [
         ("cloudListening", listening(lang, false, None)),
@@ -245,6 +244,7 @@ fn cloud_bars(lang: &VoiceLang) -> [(&'static str, VoiceBar); 10] {
         ("cloudKey", cloud(CloudWhy::Key, LocalUse::Ready, true)),
         ("cloudNet", cloud(CloudWhy::Net, fetch, true)),
         ("cloudOff", cloud(CloudWhy::Off, fetch, true)),
+        ("cloudUnseen", cloud(CloudWhy::Unseen, fetch, true)),
         (
             "cloudAccount",
             cloud(CloudWhy::Account, LocalUse::Ready, true),

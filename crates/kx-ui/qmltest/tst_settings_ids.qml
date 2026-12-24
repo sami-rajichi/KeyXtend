@@ -1,5 +1,6 @@
 // The ids the gates find Settings' parts by in any language (kx-gates-p13.toml [g7]): each row carries its owner and
-// key, each footer action its act, the pager's buttons their parts, and the typed line's field its sub-page.
+// key, a feature its id, each footer action its act, the pager's and heading's buttons their parts, and the typed line's
+// field its sub-page.
 import QtQuick
 import QtTest
 import "../qml"
@@ -30,6 +31,21 @@ Item {
                 show(win, v);
                 for (const r of v.rows)
                     compare(rowOf(win, r).Accessible.id, uid(uid(names.ids.row, r.owner), r.key), tag + " " + r.key);
+                win.visible = false;
+            }
+        }
+
+        function test_each_feature_carries_its_id_and_advanced_its_part() {
+            for (const tag of tags) {
+                const [win] = opened(tag);
+                const v = Kit.copy(Lists.views[tag].features);
+                show(win, v);
+                for (const f of v.features)
+                    compare(control(win, f.name, Accessible.Grouping).Accessible.id, uid(uid(names.ids.row, names.subs.features), f.id), tag + " " + f.id);
+                const top = Kit.showing(tag, "domains");
+                top.hasAdvanced = true;
+                show(win, top);
+                compare(control(win, top.names.advanced).Accessible.id, uid(names.ids.head, names.acts.advanced), tag);
                 win.visible = false;
             }
         }

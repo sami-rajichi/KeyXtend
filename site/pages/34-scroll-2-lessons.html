@@ -1,0 +1,87 @@
+<!-- Scroll: the lessons done with the round pad. -->
+<section class="page flow lesson" data-page="scroll-read" id="{{ $lang }}-scroll-read" aria-labelledby="{{ $lang }}-scroll-read-name">
+<div class="what">
+<h2 id="{{ $lang }}-scroll-read-name">{{ scroll-read.name }}</h2>
+<p>{{ scroll-read.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot scroll-page scroll-read.page }}
+<b class="spot" data-put="aside" data-step="1" data-at="{{ @mark scroll-page heading }}"></b>
+<b class="spot" data-put="right" data-step="2" data-at="{{ @mark scroll-page frame }}"></b>
+</figure>
+<ol>
+<li>{{ scroll-read.one }}</li>
+<li>{{ scroll-read.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot scroll-pad-slow scroll-read.pad }}
+<b class="spot" data-put="left" data-step="3" data-at="{{ @mark scroll-pad-slow foot }}"></b>
+</figure>
+<ol start="3">
+<li>{{ scroll-read.three }}</li>
+<li data-told="words">{{ scroll-read.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ scroll-read.stop-name }}</b> {{ scroll-read.stop }}</p>
+<p><b>{{ scroll-read.other-name }}</b> {{ scroll-read.other }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="scroll-stop" id="{{ $lang }}-scroll-stop" aria-labelledby="{{ $lang }}-scroll-stop-name">
+<div class="what">
+<h2 id="{{ $lang }}-scroll-stop-name">{{ scroll-stop.name }}</h2>
+<p>{{ scroll-stop.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot scroll-pad-stop scroll-stop.pad }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark scroll-pad-stop stop }}"></b>
+<b class="spot" data-put="left" data-step="2" data-at="{{ @mark scroll-pad-stop foot }}"></b>
+</figure>
+<ol>
+<li>{{ scroll-stop.one }}</li>
+<li>{{ scroll-stop.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ scroll-stop.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ scroll-stop.alone-name }}</b> {{ scroll-stop.alone }}</p>
+<p><b>{{ scroll-stop.other-name }}</b> {{ scroll-stop.other }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="scroll-side" id="{{ $lang }}-scroll-side" aria-labelledby="{{ $lang }}-scroll-side-name">
+<div class="what">
+<h2 id="{{ $lang }}-scroll-side-name">{{ scroll-side.name }}</h2>
+<p>{{ scroll-side.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ scroll-side.one }}</li>
+</ol>
+<div class="part">
+<figure class="shot">
+{{ @shot scroll-pad-right scroll-side.pad }}
+<b class="spot" data-put="right" data-step="2" data-at="{{ @mark scroll-pad-right right }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark scroll-pad-right left }}"></b>
+</figure>
+<ol start="2">
+<li>{{ scroll-side.two }}</li>
+<li>{{ scroll-side.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-copies="#{{ $lang }}-copies"><b>{{ scroll-side.lists-name }}</b> {{ scroll-side.lists }}</p>
+</div>
+</section>

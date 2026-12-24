@@ -1,6 +1,6 @@
-//! The build script's choice: only a release build without a gate-only feature asks for uiAccess, so the gate test
-//! builds run unsigned and can never hold it; every release build opens no console, and a Linux release program gets
-//! the RUNPATH the stage's Linux layout needs.
+//! The build script's choice: every release build pins the folders it loads from, but the gate-only ones, which find Qt
+//! through `PATH` and never ship; every release build opens no console, and a Linux release program gets the RUNPATH
+//! the stage's Linux layout needs.
 
 #[path = "../build/choice.rs"]
 mod choice;
@@ -15,27 +15,18 @@ const FEATURE_VAR: &str = "CARGO_FEATURE_";
 const DEBUG: &str = "debug";
 
 #[test]
-fn only_a_release_build_without_a_gate_feature_asks_for_ui_access() {
+fn every_release_build_pins_its_folders_but_the_gate_ones() {
     let release = choice::RELEASE;
-    assert!(choice::ui_access(release, false));
-    assert!(
-        !choice::ui_access(release, true),
-        "the test builds run unsigned"
-    );
-    assert!(!choice::ui_access(DEBUG, false));
-    assert!(!choice::ui_access(DEBUG, true));
+    assert!(choice::pins(release, false));
+    assert!(!choice::pins(release, true), "a gate build uses `PATH`");
+    assert!(!choice::pins(DEBUG, false), "so does a debug build");
+    assert!(!choice::pins(DEBUG, true));
 }
 
 #[test]
-fn every_release_build_opens_no_console_and_ui_access_needs_that() {
+fn every_release_build_opens_no_console() {
     assert!(choice::no_console(choice::RELEASE));
     assert!(!choice::no_console(DEBUG));
-    for profile in [choice::RELEASE, DEBUG] {
-        for gate in [false, true] {
-            let asks = choice::ui_access(profile, gate);
-            assert!(!asks || choice::no_console(profile), "{profile} {gate}");
-        }
-    }
 }
 
 #[test]

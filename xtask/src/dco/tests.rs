@@ -98,7 +98,7 @@ fn lower_case_trailer_passes() {
         false,
         "msg\n\nsigned-off-by: Ada Lovelace <ada@example.com>",
     );
-    assert!(check(&[c], &dco_cfg()).is_empty());
+    assert_eq!(check(&[c], &dco_cfg()), []);
 }
 
 #[test]
@@ -115,12 +115,12 @@ fn merge_and_exempt_author_are_skipped() {
         false,
         "bump, no sign-off",
     );
-    assert!(check(&[merge, bot], &dco_cfg()).is_empty());
+    assert_eq!(check(&[merge, bot], &dco_cfg()), []);
 }
 
 #[test]
 fn empty_range_passes() {
-    assert!(check(&[], &dco_cfg()).is_empty());
+    assert_eq!(check(&[], &dco_cfg()), []);
 }
 
 // Output tests.

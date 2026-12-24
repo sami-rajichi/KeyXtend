@@ -1,12 +1,12 @@
 name: Permission request
-description: Ask the owner for permission to use, build or share KeyXtend (see LICENSE).
+description: Ask the owner for permission to build, change or reuse KeyXtend's code (see LICENSE). Using the finished program is free and needs none.
 labels: ["permission"]
 body:
   - type: textarea
     id: what
     attributes:
       label: What would you like to do?
-      description: One or two sentences, for example "test a build" or "use it in a school".
+      description: One or two sentences, for example "build it to test a change" or "reuse one of its icons".
     validations:
       required: true
   - type: textarea

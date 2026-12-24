@@ -26,11 +26,27 @@ impl Row {
         }
     }
 
-    /// The value a flip of this switch writes; `None` for another kind, a value that is not a flag, or a refusal.
+    /// True when this switch reads as on: its flag is set, or its word is the one for on.
+    #[must_use]
+    pub fn is_on(&self, values: &Table) -> bool {
+        let now = values.get(&self.key);
+        match &self.control {
+            Control::Switch => now == Some(&Value::Boolean(true)),
+            Control::Worded { on, .. } => now.and_then(Value::as_str) == Some(on),
+            _ => false,
+        }
+    }
+
+    /// The value a flip of this switch writes; `None` for another kind, a value that is no flag or word, or a refusal.
     #[must_use]
     pub fn flipped(&self, values: &Table, accept: impl Fn(&Value) -> bool) -> Option<Value> {
         match &self.control {
             Control::Switch => flip(values.get(&self.key)?, accept),
+            Control::Worded { off, on } => {
+                values.get(&self.key)?.as_str()?;
+                let next = if self.is_on(values) { off } else { on };
+                Some(Value::from(next.as_str())).filter(|v| accept(v))
+            }
             _ => None,
         }
     }

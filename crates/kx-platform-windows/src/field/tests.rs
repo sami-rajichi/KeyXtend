@@ -124,6 +124,32 @@ fn uia_saying_password_makes_a_password_box() {
 }
 
 #[test]
+fn an_element_that_hides_its_type_or_its_password_flag_says_nothing_but_by_its_style() {
+    let read = plain(EDIT);
+    assert_eq!(read.told(FieldKind::Unknown), Some(FieldKind::Unknown));
+    let (no_type, no_flag) = (
+        Facts {
+            control: None,
+            ..plain(EDIT)
+        },
+        Facts {
+            password: None,
+            ..plain(EDIT)
+        },
+    );
+    for facts in [no_type, no_flag] {
+        assert_eq!(facts.told(kind_of(&facts)), None, "{facts:?}");
+        let styled = Facts {
+            class: String::from("Edit"),
+            style: PW,
+            ..facts
+        };
+        let kind = kind_of(&styled);
+        assert_eq!(styled.told(kind), Some(FieldKind::Password));
+    }
+}
+
+#[test]
 fn an_edit_class_with_the_password_style_is_a_password_box_even_when_uia_says_no() {
     for class in ["Edit", "richedit60w"] {
         let facts = Facts {

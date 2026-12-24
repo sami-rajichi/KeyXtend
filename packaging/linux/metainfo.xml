@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- @copyright@. Copying and distribution of this file, with or without modification, are permitted in any medium
+     without royalty provided the copyright notice and this notice are preserved. This file is offered as-is, without
+     any warranty. -->
+<component type="desktop-application">
+  <id>@id@</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>LicenseRef-proprietary=@agreement@</project_license>
+  <name>@product@</name>
+  <developer id="@developer@">
+    <name>@maker@</name>
+  </developer>
+@summaries@
+  <description>
+@paragraphs@
+  </description>
+  <launchable type="desktop-id">@entry@</launchable>
+  <provides>
+    <binary>@package@</binary>
+  </provides>
+  <url type="homepage">@website@</url>
+  <url type="bugtracker">@problems@</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@release@" date="@date@"/>
+  </releases>
+</component>

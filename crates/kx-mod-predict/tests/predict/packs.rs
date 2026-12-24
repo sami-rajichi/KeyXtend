@@ -32,7 +32,7 @@ fn chips_come_from_the_pack_in_its_spelling() {
     assert_eq!(rig.words(), ["école", "écoute"]);
     rig.pick(0);
     assert_eq!(rig.typed_words(), [(3, "école ".to_owned())]);
-    assert!(rig.notices().is_empty());
+    assert_eq!(rig.notices(), [""; 0]);
 }
 
 #[test]

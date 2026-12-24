@@ -210,7 +210,7 @@ fn a_panel_key_clicked_as_a_tap_never_reaches_the_app() {
     let r = list();
     r.tap("lang").unwrap();
     assert_eq!(r.tap("enter"), Ok(FaceReply::default()));
-    assert!(r.fakes.injector.strokes().is_empty());
+    assert_eq!(r.fakes.injector.strokes(), []);
     assert_eq!(r.tap("c-0x0010"), Ok(STATE), "other keys still type");
     assert_eq!(r.tap("space"), Ok(STATE), "the list does not use Space");
     let strokes = r.fakes.injector.strokes();
@@ -258,10 +258,7 @@ fn a_layout_change_listener_reads_the_new_name_with_its_turn() {
     let seen = Arc::new(Mutex::new(Vec::new()));
     let (face, log) = (Arc::downgrade(&r.face), Arc::clone(&seen));
     r.fakes.layouts.on_change(move || {
-        let json = face
-            .upgrade()
-            .map(|f| f.state_json(ROWS))
-            .unwrap_or_default();
+        let json = face.upgrade().map_or_default(|f| f.state_json(ROWS));
         let lang = serde_json::from_str::<Value>(&json).unwrap()["lang"].clone();
         log.lock()
             .unwrap()

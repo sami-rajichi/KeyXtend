@@ -41,6 +41,6 @@ mod tests {
         };
         assert_eq!(*name, "QT_MAC_DISABLE_FOREGROUND_APPLICATION_TRANSFORM");
         // Qt takes an empty value for none.
-        assert!(!value.is_empty());
+        assert_ne!(value, "");
     }
 }

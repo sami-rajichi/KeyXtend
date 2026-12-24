@@ -17,6 +17,51 @@ const BTN_LEFT: u16 = 0x110;
 const BTN_SIDE: u16 = 0x113;
 const REL_WHEEL: u16 = 8;
 
+/// A `change`, or a wider ask, would make X.org take devices away and add them again, and a touchpad lose its measure.
+#[test]
+fn the_apply_step_asks_only_for_mice_and_the_copies_door_and_never_waits_long() {
+    let apply = &table().setup.apply;
+    let asks: Vec<&str> = apply.lines().filter(|l| l.contains(" trigger ")).collect();
+    let [door, mice] = asks[..] else {
+        panic!("{asks:?}")
+    };
+    assert!(door.contains("--subsystem-match=misc --sysname-match=uinput"));
+    assert!(mice.contains("--subsystem-match=input --sysname-match='event*'"));
+    assert!(mice.contains("--property-match=ID_INPUT_MOUSE=1"), "{mice}");
+    assert!(asks.iter().all(|a| a.contains("--action=bind ")));
+    assert!(apply.contains("settle --timeout="), "{apply}");
+}
+
+/// Debian builds `uinput` as a module that nothing loads, so udev would have no such device to give rights on.
+#[test]
+fn the_apply_step_loads_the_copies_door_first_and_never_fails_on_it_or_on_the_wait() {
+    let apply = &table().setup.apply;
+    let lines: Vec<&str> = apply.lines().collect();
+    assert_eq!(
+        lines[0],
+        "{ /usr/sbin/modprobe -q uinput 2>/dev/null || :; } &&"
+    );
+    let wait = lines.last().unwrap();
+    assert!(
+        wait.starts_with("{ ") && wait.ends_with(" || :; }"),
+        "{wait}"
+    );
+}
+
+/// A removal takes rights back from the devices with our mark, where no other rule gives the system's own, so each line
+/// that gives rights gives both.
+#[test]
+fn each_line_that_gives_rights_marks_its_devices() {
+    let setup = &table().setup;
+    let mark = |tag: &str| format!("TAG+=\"{tag}\"");
+    let gives: Vec<_> = setup.lines.iter().filter(|l| l.contains("TAG+=")).collect();
+    assert_eq!(gives.len(), 2);
+    for line in gives {
+        assert!(line.contains(&mark(&setup.tag)), "{line}");
+        assert!(line.contains(&mark(&setup.rights)), "{line}");
+    }
+}
+
 const fn raw(kind: u16, code: u16, value: i32) -> Raw {
     Raw { kind, code, value }
 }
@@ -179,7 +224,7 @@ fn the_table_names_distinct_buttons_and_keys() {
     let b = &t.buttons;
     assert!(b.left != b.right && b.right != b.middle && b.left != b.middle);
     assert!(!t.keys.is_empty() && t.devices.most > 0 && t.devices.batch > 0);
-    assert!(!t.devices.mark.trim().is_empty());
+    assert_ne!(t.devices.mark.trim(), "");
 }
 
 #[test]
@@ -200,6 +245,10 @@ fn the_setup_rule_opens_mice_and_copies_but_never_a_keyboard_or_a_touchpad() {
             && s.run.starts_with('-')
             && s.rule.starts_with("/etc/udev/rules.d/")
     );
+    // One file name in both folders, so the system's own reading takes one of them, never both.
+    let name = s.rule.rsplit('/').next();
+    assert!(s.packaged.starts_with("/usr/lib/udev/rules.d/"));
+    assert_eq!(s.packaged.rsplit('/').next(), name);
     let h = &table().hook;
     assert!(h.watch_ms > 0 && h.watch_ms < h.stuck_ms && h.stop_ms > 0);
     assert!(h.screens_ms > 0);
@@ -209,4 +258,5 @@ mod acts;
 mod caps;
 mod edges;
 mod later;
+mod met;
 mod sys;

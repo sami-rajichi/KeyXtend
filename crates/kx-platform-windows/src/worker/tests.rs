@@ -9,6 +9,7 @@ use kx_module_api::ports::{
 use kx_module_api::{Clock, Mono, Redacted};
 use kx_platform::pictures::WorkerPictures;
 use kx_platform::worker::{MediaFrames, Worker};
+use kx_test_support::built;
 use std::env;
 use std::ffi::OsStr;
 use std::io::Write;
@@ -16,6 +17,7 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, OnceLock};
 
+mod crash;
 mod home;
 mod limits;
 mod rights;
@@ -59,10 +61,9 @@ fn worker() -> PathBuf {
     BUILT.get_or_init(build).clone()
 }
 
-/// Builds the worker beside this test program, with the target folder, triple and profile its path shows.
+/// Builds the worker in this test program's profile folder, with the target folder, triple and profile its path shows.
 fn build() -> PathBuf {
-    let exe = env::current_exe().unwrap();
-    let dir = exe.parent().and_then(Path::parent).unwrap().to_path_buf();
+    let dir = built::profile_dir().unwrap();
     let name = dir.file_name().unwrap();
     let profile = if name == DEBUG_DIR {
         OsStr::new(DEV)

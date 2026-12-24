@@ -10,7 +10,7 @@ use super::sources;
 use super::view::{Items, paged};
 use crate::I18n;
 use crate::hub::Hub;
-use kx_module_api::page::{Choices, Control};
+use kx_module_api::page::{Choices, Control, Section};
 use kx_module_api::ports::{OwnerSection, SectionState};
 use std::sync::Arc;
 use toml::{Table, Value};
@@ -24,16 +24,22 @@ impl Hub {
             tracing::warn!(arg, "QML sent an unknown settings click or a bad argument");
             return false;
         };
-        let before = {
+        let (before, missed) = {
             let mut s = self.window();
             s.left_out = None;
-            s.spot.sub.clone()
+            (s.spot.sub.clone(), s.missed.take())
         };
+        if missed.is_some() {
+            self.settings_woken();
+        }
         let done = match act {
             Act::Edit(Edit::Press) => match self.settings_press(owner, key) {
                 Some(opened) => return opened,
                 None => self.settings_edit(owner, key, Edit::Press),
             },
+            Act::Edit(Edit::Flip) => self
+                .settings_sign_in(owner, key)
+                .unwrap_or_else(|| self.settings_edit(owner, key, Edit::Flip)),
             Act::Edit(edit) => self.settings_edit(owner, key, edit),
             Act::Feature(on) => self.settings_switch(owner, on),
             Act::Retry => self.settings_retry(owner),
@@ -44,6 +50,9 @@ impl Hub {
             nav => self.settings_go(nav, owner, key),
         };
         if done {
+            if matches!(act, Act::Section(Section::System)) {
+                self.settings_sign_in_read();
+            }
             self.settings_refetch(before.as_ref());
             self.settings_woken();
         }
@@ -61,6 +70,10 @@ impl Hub {
         let owners = desk.sections();
         let state = &mut *s;
         let items = Items::of(&owners, state, &known);
+        let room = Room {
+            grown: &state.grown,
+            ..room
+        };
         let before = state.spot.sub.clone();
         let moved = go(
             &mut state.spot,
@@ -79,7 +92,7 @@ impl Hub {
     }
 
     /// Changes row `key` of `owner` as `edit` asks, checked over the changes that wait, and queues the write.
-    fn settings_edit(&self, owner: &str, key: &str, edit: Edit) -> bool {
+    pub(super) fn settings_edit(&self, owner: &str, key: &str, edit: Edit) -> bool {
         let mut s = self.window();
         let (Some(desk), Some(clock)) = (s.desk.clone(), s.clock.clone()) else {
             return false;
@@ -147,7 +160,7 @@ fn go(
     spot: &mut Spot,
     act: Act,
     owners: &[OwnerSection],
-    fill: (Items, Room),
+    fill: (Items, Room<'_>),
     at: (&str, &str),
     t: &I18n,
 ) -> bool {
@@ -185,11 +198,11 @@ fn go(
 fn turned(
     spot: &mut Spot,
     owners: &[OwnerSection],
-    (items, room): (Items, Room),
+    (items, room): (Items, Room<'_>),
     back: bool,
     t: &I18n,
 ) -> bool {
-    let placed = pages::rows(owners, spot.section, spot.advanced);
+    let placed = pages::at(owners, spot);
     let (all, at) = paged(spot, &placed, items, room, t);
     let count = all.len();
     let to = if back {

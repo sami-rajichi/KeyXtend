@@ -1,0 +1,27 @@
+name: Rustup
+description: Installs the rustup this action pins, checked by its SHA-256, in a Linux container that has none; `rustup toolchain install` then reads the toolchain's version from rust-toolchain.toml.
+
+inputs:
+  version:
+    description: The rustup version THIRD_PARTY.md reviewed.
+    default: 1.29.3
+  sha256:
+    description: The SHA-256 of that version's installer for 64-bit x86 Linux, which Rust publishes beside it.
+    default: b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+
+runs:
+  using: composite
+  steps:
+    # No toolchain yet, and no change to a shell's start files: only this job's PATH names the programs.
+    - shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SHA256: ${{ inputs.sha256 }}
+      run: |
+        init="$RUNNER_TEMP/rustup-init"
+        curl -fsSL "https://static.rust-lang.org/rustup/archive/$VERSION/x86_64-unknown-linux-gnu/rustup-init" -o "$init"
+        echo "$SHA256  $init" | sha256sum -c -
+        chmod +x "$init"
+        "$init" -y --no-modify-path --profile minimal --default-toolchain none
+        rm "$init"
+        echo "${CARGO_HOME:-$HOME/.cargo}/bin" >> "$GITHUB_PATH"

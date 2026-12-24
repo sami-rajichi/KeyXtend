@@ -18,6 +18,8 @@ pub enum Wake {
     Notices,
     /// A second copy asks to show the keyboard.
     Show,
+    /// A second copy waits for the answer to what it asked: call `caught_up` on the Qt thread.
+    Asked,
     /// The app stopped the modules: the UI ends.
     End,
     /// The tray icon heard a click, with where its menu opens, or a click elsewhere.

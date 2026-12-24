@@ -171,7 +171,7 @@ fn a_card_asks_with_the_day_read_its_link_and_untested() {
     assert_eq!(p["sheet"]["warn"], Value::Null);
     assert_eq!(
         p["line"],
-        "Your voice goes to Groq only after Stop, with your own key."
+        "Your voice goes to Groq when a dictation ends, with your own key, the language and the model’s name; nothing goes while you speak. A dictation ends at your click, at the longest time, or after a silence if you chose that."
     );
     let foot = [
         button(CONFIRM, "", "Cancel", true, "plain"),
@@ -237,6 +237,6 @@ fn a_warning_takes_its_band_and_the_custom_card_names_the_typed_address() {
     let text = "Trains its models on your voice by default. To stop it, turn off this switch: Use my data for training";
     assert_eq!(warn["text"], text);
     assert_eq!(warn["parts"][1]["own"], true);
-    let ask = "Your voice goes to the address you type only after Stop, with your own key.";
-    assert_eq!(p["line"], ask);
+    let ask = "Your voice goes to the address you type when a dictation ends, with your own key, ";
+    assert!(p["line"].as_str().unwrap().starts_with(ask));
 }

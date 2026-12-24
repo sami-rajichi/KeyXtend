@@ -89,7 +89,7 @@ fn a_press_stop_without_a_safe_spot_is_skipped_with_each_try_and_never_passes() 
     let note = skipped.json()["note"].clone();
     assert_eq!(note["unjudged"], NO_SPOT);
     assert_eq!(note[TRIED], json!([tried.json()]));
-    assert!(sizing_faults(&[skipped]).is_empty());
+    assert_eq!(sizing_faults(&[skipped]), [""; 0]);
 }
 
 /// A look whose picture stood still, its percents `before` and `after`.

@@ -39,6 +39,8 @@ impl cxx_qt::Initialize for qobject::Ui {
             // A queue refused after the object is gone has nobody left to tell.
             let _ = qt.queue(move |ui| woken(ui, wake));
         }));
+        // Once Qt's loop runs, a later copy that waits since the start is answered.
+        let _ = self.qt_thread().queue(|ui| ui.with((), Hub::caught_up));
         match hub.watch() {
             Ok(watch) => self.as_mut().rust_mut().watch = Some(watch),
             Err(e) => tracing::warn!(error = %e, "the system look will not be followed"),
@@ -58,6 +60,7 @@ fn woken(mut ui: Pin<&mut qobject::Ui>, wake: Wake) {
         Wake::Look => ui.as_mut().look_changed(),
         Wake::Notices => ui.as_mut().notices_waiting(),
         Wake::Show => ui.as_mut().show_asked(),
+        Wake::Asked => ui.with((), Hub::caught_up),
         Wake::End => ui.as_mut().quit_asked(),
         Wake::Tray(TrayEvent::Click(at)) => ui.as_mut().tray_clicked(at.x, at.y),
         Wake::Tray(TrayEvent::Away) => ui.as_mut().tray_away(),

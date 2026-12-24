@@ -265,8 +265,8 @@ fn transitive_media_dependency_of_app_is_a_d4_error() {
 #[test]
 fn workspace_with_only_xtask_has_no_dependency_violations() {
     let ws = WorkspaceBuilder::new().member("xtask", "", vec![]).build();
-    assert!(d1_module_isolation(&ws).is_empty());
-    assert!(d2_app_only_platform_and_module(&ws).is_empty());
-    assert!(d3_no_network_in_app(&ws).is_empty());
-    assert!(d4_no_media_in_app(&ws).is_empty());
+    assert_eq!(d1_module_isolation(&ws), []);
+    assert_eq!(d2_app_only_platform_and_module(&ws), []);
+    assert_eq!(d3_no_network_in_app(&ws), []);
+    assert_eq!(d4_no_media_in_app(&ws), []);
 }

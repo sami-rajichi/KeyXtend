@@ -89,8 +89,8 @@ fn a_copied_video_outlives_an_app_restart_until_its_days_pass() {
     assert_eq!(next.fake.folder.files(), [recording], "copied, so kept");
     next.fake.clock.advance(DAY);
     let after = Rig::with(restarted(&next.fake), |_, _| {});
-    assert!(after.fake.folder.files().is_empty());
-    assert!(after.fake.folder.marks().is_empty());
+    assert_eq!(after.fake.folder.files(), []);
+    assert_eq!(after.fake.folder.marks(), []);
 }
 
 #[test]
@@ -137,7 +137,7 @@ fn each_snip_start_sweeps_with_no_restart() {
     assert_eq!(rig.fake.folder.files().len(), 1, "no snip started yet");
     rig.key();
     assert!(rig.fake.folder.files().is_empty(), "its days passed");
-    assert!(rig.fake.folder.marks().is_empty());
+    assert_eq!(rig.fake.folder.marks(), []);
     let mut rig = refused();
     rig.key();
     assert!(
@@ -162,7 +162,7 @@ fn a_file_a_job_still_uses_waits_for_a_later_sweep() {
         "the module started again, the dialog still open"
     );
     release();
-    assert!(next.fake.leftovers.lock().unwrap().used.is_empty());
+    assert_eq!(next.fake.leftovers.lock().unwrap().used, []);
     Rig::with(next.fake.clone(), |_, _| {});
     assert_eq!(
         next.fake.folder.files(),
@@ -174,5 +174,5 @@ fn a_file_a_job_still_uses_waits_for_a_later_sweep() {
 #[test]
 fn a_hidden_run_sweeps_nothing() {
     let rig = Rig::with(Fakes::hidden(), |_, _| {});
-    assert!(rig.fake.folder.removes().is_empty());
+    assert_eq!(rig.fake.folder.removes(), []);
 }

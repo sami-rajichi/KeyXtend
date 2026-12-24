@@ -45,8 +45,7 @@ impl HookLine {
 fn names<T: Serialize + Default>() -> Vec<String> {
     let line = serde_json::to_value(T::default()).unwrap_or_default();
     line.as_object()
-        .map(|fields| fields.keys().cloned().collect())
-        .unwrap_or_default()
+        .map_or_default(|fields| fields.keys().cloned().collect())
 }
 
 /// The value of `name=value` among `line`'s words.
@@ -170,7 +169,7 @@ mod tests {
     #[test]
     fn the_fields_are_the_ones_the_mouse_module_logs() {
         let fields = names::<HookLine>();
-        assert!(!fields.is_empty());
+        assert_ne!(fields, [""; 0]);
         for name in fields {
             let logged = format!("{name} = $s.{name}");
             assert!(STOPPED_RS.contains(&logged), "stopped.rs logs no {logged}");

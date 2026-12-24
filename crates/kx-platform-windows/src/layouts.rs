@@ -16,9 +16,9 @@ use crate::keys::{self, ALTGR_VKS, VK_CAPITAL, VK_SHIFT};
 mod win;
 
 #[cfg(windows)]
-pub(crate) use win::to_unicode;
-#[cfg(windows)]
 pub use win::{WinLayouts, ask, hkl, id};
+#[cfg(windows)]
+pub(crate) use win::{sent_to, to_unicode};
 
 /// Bytes in the key-state array `ToUnicodeEx` reads: one per virtual key.
 const KEY_STATES: usize = 256;
@@ -96,6 +96,12 @@ pub(crate) fn typed<O: Os>(os: &O) -> Option<O::Window> {
 /// The layout of the app the user types in, so the keyboard keeps its language while Settings is in front.
 pub(crate) fn foreground<O: Os>(os: &O) -> Option<LayoutId> {
     typed(os).and_then(|window| os.layout_of(window))
+}
+
+/// The layout that decides what keys sent now type: that of the window with the keyboard, ours included, as Settings
+/// has text lines of its own and Windows can keep a layout per app.
+pub(crate) fn target<O: Os>(os: &O) -> Option<LayoutId> {
+    os.focus().and_then(|window| os.layout_of(window))
 }
 
 /// Asks the app the user types in to switch to `layout`, so a language step never lands on our own window.

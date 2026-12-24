@@ -67,7 +67,7 @@ fn a_tap_press_or_hold_on_a_side_key_the_layer_hides_or_the_pad_is_no_key() {
     assert_eq!(b.rig.act(DOWN), Err(FaceError::UnknownKey), "the pad hides");
     assert!(taken(&asked).is_empty(), "no power dialog, no scroll");
     assert!(b.said().is_empty(), "no mouse mode flips");
-    assert!(b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(b.rig.fakes.injector.strokes(), []);
     b.rig.tap(KEY).unwrap();
     b.rig.tap("power").unwrap();
     b.rig.act(DOWN).unwrap();

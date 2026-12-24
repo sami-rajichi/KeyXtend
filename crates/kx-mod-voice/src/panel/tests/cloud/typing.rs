@@ -28,7 +28,7 @@ pub(super) fn key(rig: &mut Rig, key: &PanelKey) -> Vec<Do> {
 /// Types `text` letter by letter.
 fn type_in(rig: &mut Rig, text: &str) {
     for c in text.chars() {
-        assert!(key(rig, &PanelKey::Text(Redacted::new(c.into()))).is_empty());
+        assert_eq!(key(rig, &PanelKey::Text(Redacted::new(c.into()))), []);
     }
 }
 
@@ -85,7 +85,7 @@ fn letters_backspace_delete_and_the_arrows_work_the_key_line_shown_only_as_dots(
 fn enter_and_save_set_the_typed_key_which_is_wiped_and_an_empty_line_saves_nothing() {
     let mut rig = on_groq_lines();
     assert!(key(&mut rig, &PanelKey::Enter).is_empty(), "nothing typed");
-    assert!(rig.click(&VoiceClick::Save(CloudLine::Key)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Save(CloudLine::Key)), []);
     assert!(!lines_sheet(&mut rig).saves.contains(&CloudLine::Key));
     let made = made_key();
     type_in(&mut rig, &format!(" {made}"));
@@ -189,7 +189,7 @@ fn an_address_or_model_past_its_limit_is_refused_with_its_own_reason() {
         HttpsUrl::MAX_BYTES + 1,
         "one past, then no more"
     );
-    assert!(rig.click(&VoiceClick::Save(CloudLine::Address)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Save(CloudLine::Address)), []);
     assert_eq!(
         lines_sheet(&mut rig).address_fault,
         Some(AddressFault::Long)
@@ -198,7 +198,7 @@ fn an_address_or_model_past_its_limit_is_refused_with_its_own_reason() {
     assert_eq!(lines_sheet(&mut rig).typing, CloudLine::Model);
     let id = "m".repeat(*TAG_LEN.end() * 2);
     key(&mut rig, &PanelKey::Text(Redacted::new(id)));
-    assert!(key(&mut rig, &PanelKey::Enter).is_empty());
+    assert_eq!(key(&mut rig, &PanelKey::Enter), []);
     let sheet = lines_sheet(&mut rig);
     assert!(sheet.model_refused);
     assert_eq!(sheet.model.expose().len(), *TAG_LEN.end() + 1, "it stays");
@@ -256,7 +256,7 @@ fn keys_off_a_key_page_change_nothing() {
         PanelKey::Enter,
         PanelKey::Down,
     ] {
-        assert!(key(&mut rig, &k).is_empty());
+        assert_eq!(key(&mut rig, &k), []);
     }
     assert_eq!(rig.view(), before);
 }

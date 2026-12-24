@@ -1,0 +1,24 @@
+<!-- The keys on the desk, the note about turning the pages, which is for the eye alone, and the cards of the two big keys.
+The script lays them around the book. -->
+<div class="keys" hidden>
+<button type="button" data-do="back">{{ desk.back }}</button>
+<button type="button" data-do="next">{{ desk.next }}</button>
+<button type="button" data-do="return" hidden>{{ desk.return }} <span></span></button>
+<button type="button" data-do="open">{{ desk.open }}</button>
+<button type="button" data-do="note" data-note="{{ desk.turn }}" data-alone="{{ desk.turn-alone }}" tabindex="-1" aria-hidden="true" hidden></button>
+<button type="button" data-key="windows" aria-haspopup="dialog">{{ desk.windows }}</button>
+<button type="button" data-key="linux" aria-haspopup="dialog">{{ desk.linux }}</button>
+<button type="button" data-key="lamp" data-word="{{ desk.lamp-word }}" aria-pressed="false">{{ desk.lamp }}</button>
+<button type="button" data-key="sound" data-word="{{ desk.sound-word }}" aria-pressed="false">{{ desk.sound }}</button>
+<button type="button" data-key="plain" data-word="{{ desk.plain-word }}">{{ desk.plain }}</button>
+</div>
+<section class="card" data-card="windows" role="dialog" aria-labelledby="{{ $lang }}-card-windows" hidden>
+<h2 id="{{ $lang }}-card-windows">{{ desk.windows }}</h2>
+<p>{{ card.windows }}</p>
+<button type="button" data-do="away">{{ card.close }}</button>
+</section>
+<section class="card" data-card="linux" role="dialog" aria-labelledby="{{ $lang }}-card-linux" hidden>
+<h2 id="{{ $lang }}-card-linux">{{ desk.linux }}</h2>
+<p>{{ card.linux }}</p>
+<button type="button" data-do="away">{{ card.close }}</button>
+</section>

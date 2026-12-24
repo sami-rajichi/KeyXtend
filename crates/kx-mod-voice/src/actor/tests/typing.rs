@@ -6,13 +6,15 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use kx_module_api::ports::{
-    BarButton, BarHint, ClipPart, FieldError, FieldKind, PanelButton, TextAsk, TextDone, VoiceBar,
-    VoiceClick, VoiceTab,
+    BarButton, BarHint, ClipPart, FieldError, FieldKind, PanelButton, SealedError, TextAsk,
+    TextDone, VoiceBar, VoiceClick, VoiceTab,
 };
 use kx_module_api::{Bus, Redacted, Zeroizing};
+use kx_platform_fake::ShelfCall;
 
 use super::super::typing::{queue, type_all};
 use super::Msg;
+use super::missed::kept;
 use super::rig::Rig;
 
 /// True when the bar shows a text whose Undo insert can act.
@@ -47,7 +49,7 @@ fn the_keyboards_answer_lets_undo_act_and_wants_presses_until_a_click_elsewhere(
 fn a_late_mouse_module_hears_the_wish_again_only_while_undo_can_act() {
     let mut rig = Rig::new();
     rig.send(Msg::PressesAsk);
-    assert!(rig.presses().is_empty());
+    assert_eq!(rig.presses(), []);
     rig.speak("hello");
     rig.typed();
     rig.send(Msg::PressesAsk);
@@ -102,18 +104,36 @@ fn a_text_box_told_takes_no_look() {
 }
 
 #[test]
-fn with_no_box_found_or_a_failed_look_the_text_only_shows() {
-    for fails in [false, true] {
+fn with_no_box_found_or_a_failed_look_the_text_shows_and_stays_in_history() {
+    for fails in [None, Some(FieldError::Refused), Some(FieldError::TimedOut)] {
         let mut rig = Rig::new();
         rig.fake.field.focus(FieldKind::None);
         rig.pump();
-        if fails {
-            rig.fake.field.fail_reads(FieldError::Refused);
+        if let Some(error) = fails {
+            rig.fake.field.fail_reads(error);
         }
         rig.speak("hello");
-        assert!(rig.asks().is_empty(), "failed look: {fails}");
+        assert!(rig.asks().is_empty(), "failed look: {fails:?}");
         assert!(matches!(rig.bar(), VoiceBar::Text(t) if t.hint == Some(BarHint::NoField)));
-        assert_eq!(rig.fake.field.looks(), 1);
+        assert_eq!((rig.fake.field.looks(), kept(&rig)), (1, 1), "{fails:?}");
+    }
+}
+
+#[test]
+fn with_history_off_or_locked_the_line_points_to_the_bar_alone() {
+    let off = Rig::build(|_, host| host.put("history", false.into()));
+    let locked = Rig::build(|fake, _| fake.shelf.fail(ShelfCall::Load, SealedError::Locked));
+    for mut rig in [off, locked] {
+        rig.actor.ports.typist = Box::new(|_| false);
+        for kind in [FieldKind::Text, FieldKind::None] {
+            rig.fake.field.focus(kind);
+            rig.pump();
+            rig.speak("hello");
+            let VoiceBar::Text(text) = rig.bar() else {
+                panic!("no Text bar for {kind:?}");
+            };
+            assert_eq!(text.hint, Some(BarHint::NoFieldHere), "{kind:?}");
+        }
     }
 }
 

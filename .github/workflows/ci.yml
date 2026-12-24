@@ -24,8 +24,8 @@ env:
   QUICK_MINUTES: "35"
 
 jobs:
-  # Builds and tests everything with Qt (ADR-0013): the workspace, the Qt Quick tests and the stage the installer takes.
-  # Each check job keeps the name the `main` ruleset requires.
+  # Builds and tests everything with Qt (ADR-0013): the workspace and the Qt Quick tests. Each check job keeps the name
+  # the `main` ruleset requires.
   windows:
     if: github.event_name != 'schedule'
     name: check (windows-latest)
@@ -40,24 +40,18 @@ jobs:
       - run: rustup toolchain install
       - id: qt
         uses: ./.github/actions/qt
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # cxx-qt builds against Qt, so a new Qt starts a new cache.
           key: qt-${{ steps.qt.outputs.version }}
-      # The engine's build script copies its DLLs beside each program, but the cache keeps neither the copies nor a
-      # reason to run it again, so the worker could not start. Forgetting its fingerprint makes it copy them again.
-      - name: Run the engine's build script again
-        run: |
-          $prints = Get-Item -Path target/*/.fingerprint/transcribe-cpp-sys-* -ErrorAction SilentlyContinue
-          # A cached build without them means the engine's crate was renamed, so this step needs its new name.
-          if ((Test-Path target) -and -not $prints) { '::warning title=Engine build script::no fingerprint to forget' }
-          $prints | Remove-Item -Recurse -Force
+      # The cache keeps neither the engine's DLL copies nor a reason to copy them again; this makes it copy them.
+      - uses: ./.github/actions/engine
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       # The gate-only inputs: the adapter's `sim-input` for the real-hook test, the app's `gate-input` for its parser
       # tests and exe check and its `gate-voice` for the played clip, the worker's `gate` for its sound-file tests, and
-      # kx-gates' `voice` for the G22 runs that pass the sound flag. The stage below builds without them and refuses a
+      # kx-gates' `voice` for the G22 runs that pass the sound flag. The stage's job builds without them and refuses a
       # program holding a gate flag.
       - run: cargo clippy -p kx-platform-windows --all-targets --features sim-input --locked -- -D warnings
       - run: cargo clippy -p keyxtend --all-targets --features gate-input --locked -- -D warnings
@@ -73,9 +67,11 @@ jobs:
       # checks that this list is the default features without `mod-scroll`.
       - run: >-
           cargo clippy -p keyxtend --all-targets --no-default-features
-          --features mod-clipboard,mod-keyboard,mod-layouts,mod-mouse,mod-power,mod-predict,mod-selection,mod-snip,mod-vault,mod-voice
+          --features mod-clipboard,mod-keyboard,mod-layouts,mod-mouse,mod-news,mod-power,mod-predict,mod-selection,mod-snip,mod-vault,mod-voice
           --locked -- -D warnings
       - run: cargo xtask tidy
+      # The made icon files still match their drawings.
+      - run: cargo xtask icons --check
       # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
       - run: cargo test -p kx-ui --test texts --locked
       - name: Qt Quick tests
@@ -87,10 +83,29 @@ jobs:
       - name: Qt Quick test log
         if: always()
         run: if (Test-Path $env:QML_LOG) { Get-Content $env:QML_LOG }
+
+  # Builds the app and the worker in release, stages only the files they load, then checks the stage (ADR-0012). It runs
+  # on the release's own Windows, whose Visual Studio 2022 has the C++ runtime that ships.
+  windows-stage:
+    if: github.event_name != 'schedule'
+    name: stage (Windows Server 2022)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - id: qt
+        uses: ./.github/actions/qt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # cxx-qt builds against Qt, so a new Qt starts a new cache.
+          key: qt-${{ steps.qt.outputs.version }}
+      # The cache keeps neither the engine's DLL copies nor a reason to copy them again; this makes it copy them.
+      - uses: ./.github/actions/engine
       # The stage's worker carries the engine's graphics-card part, which builds with the Vulkan SDK.
       - uses: ./.github/actions/vulkan
         timeout-minutes: 15
-      # Builds the app and the worker in release, stages only the files they load, then checks the stage (ADR-0012).
       - run: cargo xtask stage
 
   # Linux builds and tests everything with Qt (P15 ends ADR-0016's wait), kx-ui also without it, and runs the Qt Quick
@@ -102,12 +117,12 @@ jobs:
     env:
       # Every workspace package sits in exactly one list; the first step fails when a package is missing or extra.
       PACKAGES: >-
-        -p keyxtend -p keyxtend-worker -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel -p kx-mod-clipboard
-        -p kx-mod-keyboard -p kx-mod-layouts -p kx-mod-mouse -p kx-mod-power -p kx-mod-predict -p kx-mod-scroll
-        -p kx-mod-selection -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice -p kx-module-api -p kx-platform
-        -p kx-platform-fake -p kx-platform-linux -p kx-platform-macos -p kx-platform-net -p kx-platform-record
-        -p kx-platform-unix -p kx-platform-windows -p kx-settings -p kx-target-window -p kx-test-icons
-        -p kx-test-support -p kx-theme -p kx-ui -p xtask
+        -p keyxtend -p keyxtend-setup -p keyxtend-worker -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel
+        -p kx-mod-clipboard -p kx-mod-keyboard -p kx-mod-layouts -p kx-mod-mouse -p kx-mod-news -p kx-mod-power
+        -p kx-mod-predict -p kx-mod-scroll -p kx-mod-selection -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice
+        -p kx-module-api -p kx-platform -p kx-platform-fake -p kx-platform-linux -p kx-platform-macos
+        -p kx-platform-net -p kx-platform-record -p kx-platform-unix -p kx-platform-windows -p kx-settings
+        -p kx-target-window -p kx-test-icons -p kx-test-support -p kx-theme -p kx-ui -p xtask
       # The runner has no display, so Qt draws offscreen on the Quick tests' one 1920 × 1080 screen, for them and for
       # the Rust tests that start Qt.
       QT_QPA_PLATFORM: offscreen:configfile=${{ github.workspace }}/crates/kx-ui/qmltest/offscreen.json
@@ -122,7 +137,7 @@ jobs:
           lists: ${{ env.PACKAGES }}
       - id: qt
         uses: ./.github/actions/qt
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # cxx-qt builds against Qt, so a new Qt starts a new cache.
           key: qt-${{ steps.qt.outputs.version }}
@@ -138,10 +153,10 @@ jobs:
           LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
       - run: cargo test -p keyxtend-worker --no-default-features --locked
       - run: cargo test -p kx-ui --no-default-features --locked
-      # The Linux tray, look, open, power, box-watch, selection and away ports against stand-in services on a session bus of their own, one at a time.
+      # The Linux tray, look, open, power, box-watch, selection, away, Wayland typing and Snip ports against stand-in services on a session bus of their own, one at a time.
       - run: >-
           dbus-run-session -- cargo test -p kx-platform-linux --lib --locked --
-          --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field:: selection:: away::
+          --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field:: selection:: away:: wayland:: snip:: bus::
       # The XTest typing, the layouts setxkbmap sets and the window guard against a virtual X server of their own.
       - run: >-
           xvfb-run -a -s "-listen tcp -screen 0 1280x1024x24" cargo test -p kx-platform-linux --locked
@@ -156,6 +171,12 @@ jobs:
           LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
           QT_QPA_PLATFORM: xcb
       - run: cargo xtask tidy
+      # The made icon files still match their drawings.
+      - run: cargo xtask icons --check
+      # The website's sources still join into one page; Linux also tells a picture's name in the wrong letter case.
+      - run: cargo xtask site --check
+      # Its book works: the page's own tests, in the runner's Chrome without a window.
+      - run: cargo xtask site test
       # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
       - run: cargo test -p kx-ui --test texts --locked
         env:
@@ -171,9 +192,82 @@ jobs:
       - name: Qt Quick test log
         if: always()
         run: if [ -f "$QML_LOG" ]; then cat "$QML_LOG"; fi
-      # Builds the app in release, stages it in Qt's own layout with only the files it loads, then checks each ELF
-      # file's libraries and RUNPATH (P15).
-      - run: cargo xtask stage
+
+  # Builds the Linux stage on the oldest Linux it starts on (ADR-0112), as a build asks for the versions of the system it
+  # is made on: the app in release, in Qt's own layout with only the files it loads, each ELF file's libraries, RUNPATH
+  # and versions checked. A container, as GitHub takes its older machines away, on the release's own machine.
+  linux-stage:
+    if: github.event_name != 'schedule'
+    name: stage (Ubuntu 22.04)
+    runs-on: ubuntu-26.04
+    # The stage table's `base`; a test holds the title and the image to it.
+    container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # What a bare Ubuntu lacks of GitHub's machines before any other step: git for the checkout and for pip, and curl.
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: qt
+        uses: ./.github/actions/base
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # cxx-qt builds against Qt, so a new Qt starts a new cache.
+          key: qt-${{ steps.qt.outputs.version }}
+      # The stage, the `.deb`, the folder and the one command, at a test version, as no package carries 0.0.0.
+      - run: bash packaging/linux/ci/build.sh 0.99.1-ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-dist
+          path: target/dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  # Proves those files on other Linuxes (ADR-0112): no library or version may be missing, and the keyboard's window must
+  # show and quit. Debian does so from the `.deb`, then, like Fedora and Arch, from the one command as an ordinary
+  # account; each way also updates under a running copy and removes. Each image is pinned, and its packages are the
+  # newest of its distribution.
+  linux-start:
+    needs: linux-stage
+    name: start (${{ matrix.system }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Debian 12
+            checks: deb.sh command.sh
+            image: debian:12@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
+          - system: Fedora 43
+            checks: command.sh
+            image: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+          - system: Arch
+            checks: command.sh
+            image: archlinux:base@sha256:ff915a70e9b20e35d4bd0b596df4d5955ad252c3df03b9fcc8f71890ea5ae334
+    container:
+      image: ${{ matrix.image }}
+      # So root sees which program another account runs, as on a PC; without it the package's check could look at nothing.
+      options: --cap-add SYS_PTRACE
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-dist
+          path: target/dist
+      - env:
+          CHECKS: ${{ matrix.checks }}
+        run: for check in $CHECKS; do bash "packaging/linux/ci/$check" target/dist; done
 
   # macOS builds and tests every package with Qt, the app over its macOS adapter included, on an Apple silicon Mac, and
   # runs the Qt Quick tests offscreen (P15, G15's build half). The worker keeps its default speech engine, whose
@@ -185,12 +279,12 @@ jobs:
     env:
       # Every workspace package, each once; the first step fails when one is missing or extra.
       PACKAGES: >-
-        -p keyxtend -p keyxtend-worker -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel -p kx-mod-clipboard
-        -p kx-mod-keyboard -p kx-mod-layouts -p kx-mod-mouse -p kx-mod-power -p kx-mod-predict -p kx-mod-scroll
-        -p kx-mod-selection -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice -p kx-module-api -p kx-platform
-        -p kx-platform-fake -p kx-platform-linux -p kx-platform-macos -p kx-platform-net -p kx-platform-record
-        -p kx-platform-unix -p kx-platform-windows -p kx-settings -p kx-target-window -p kx-test-icons
-        -p kx-test-support -p kx-theme -p kx-ui -p xtask
+        -p keyxtend -p keyxtend-setup -p keyxtend-worker -p kx-crypto -p kx-gates -p kx-ipc -p kx-kernel
+        -p kx-mod-clipboard -p kx-mod-keyboard -p kx-mod-layouts -p kx-mod-mouse -p kx-mod-news -p kx-mod-power
+        -p kx-mod-predict -p kx-mod-scroll -p kx-mod-selection -p kx-mod-snip -p kx-mod-vault -p kx-mod-voice
+        -p kx-module-api -p kx-platform -p kx-platform-fake -p kx-platform-linux -p kx-platform-macos
+        -p kx-platform-net -p kx-platform-record -p kx-platform-unix -p kx-platform-windows -p kx-settings
+        -p kx-target-window -p kx-test-icons -p kx-test-support -p kx-theme -p kx-ui -p xtask
       # Qt draws offscreen on the Quick tests' one 1920 × 1080 screen, for them and for the Rust tests that start Qt,
       # as on Linux.
       QT_QPA_PLATFORM: offscreen:configfile=${{ github.workspace }}/crates/kx-ui/qmltest/offscreen.json
@@ -205,7 +299,7 @@ jobs:
           lists: ${{ env.PACKAGES }}
       - id: qt
         uses: ./.github/actions/qt
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # cxx-qt builds against Qt, so a new Qt starts a new cache.
           key: qt-${{ steps.qt.outputs.version }}
@@ -237,11 +331,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
-      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
-        with:
-          tool: cargo-deny@0.20.2,cargo-audit@0.22.2
-      - run: cargo deny --locked check
-      - run: cargo audit
+      - uses: ./.github/actions/supply
 
   # Confirms every commit in the pull request carries a DCO sign-off.
   dco:

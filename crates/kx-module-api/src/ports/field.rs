@@ -34,6 +34,14 @@ pub struct FieldChange {
     pub box_id: u64,
 }
 
+impl FieldChange {
+    /// What is told while the system names no box: one of unknown kind and with no id.
+    pub const UNSEEN: Self = Self {
+        kind: FieldKind::Unknown,
+        box_id: 0,
+    };
+}
+
 /// How the platform reads the box; the module fills it from its settings.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct FieldConfig {
@@ -131,6 +139,10 @@ pub trait FieldRun: Send {
     /// # Errors
     /// `TimedOut` when the look takes too long, `Refused` when the OS refuses, `Unavailable` when nothing can look.
     fn look(&mut self) -> Result<Option<FieldChange>, FieldError>;
+
+    /// The user typed or clicked: when the system named no box and no look is coming, the watch looks once more by itself
+    /// and tells what it finds. A named box is asked nothing, and this never waits.
+    fn nudge(&mut self) {}
 
     /// From now on also tells `moved` each move of the caret in the box with focus, our own keys' echoes too, on any
     /// thread and with no text. It tells none where presses elsewhere are told instead.

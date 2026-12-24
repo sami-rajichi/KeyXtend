@@ -64,7 +64,7 @@ fn layered_alone_is_not_wanted_back_after_a_strip_as_the_guard_keeps_only_both()
 
 #[test]
 fn the_recorded_keyboard_keeps_every_flag_and_a_lost_one_is_named() {
-    assert!(missing(KEYBOARD_EX, wants(KEYBOARD_EX)).is_empty());
+    assert_eq!(missing(KEYBOARD_EX, wants(KEYBOARD_EX)), [""; 0]);
     assert_eq!(
         missing(KEYBOARD_EX & !WS_EX_TOPMOST.0, wants(KEYBOARD_EX)),
         ["topmost"]
@@ -105,7 +105,7 @@ fn a_resize_step_fails_when_no_press_changed_the_keyboard() {
 fn click_through_written_to_a_window_that_took_clicks_must_be_refused() {
     let written = KEYBOARD_EX | WS_EX_TRANSPARENT.0;
     assert_eq!(extra(written, KEYBOARD_EX), ["transparent"]);
-    assert!(extra(KEYBOARD_EX, KEYBOARD_EX).is_empty());
+    assert_eq!(extra(KEYBOARD_EX, KEYBOARD_EX), [""; 0]);
     assert!(extra(written, written).is_empty(), "a click-through glow");
     let steps = ["click_through"];
     let kept = [seen("click_through", written, KEYBOARD_EX, true)];

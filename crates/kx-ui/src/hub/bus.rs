@@ -1,16 +1,17 @@
 //! The hub on the kernel's bus: it hears notices, the mouse module's state, pointer and notes, the scroll module's
-//! state, outline and page turns, the chip lane, the panels, the selection strip, voice typing, Snip and the gear key's
-//! ask to open Settings, each through a handler that holds the hub weakly, then asks the scroll, prediction, vault and
-//! voice modules for their state, and it sends the notices' answers. The keyboard's wake, power and vault changes and
-//! the Dictation and Snip lights included, is heard only while a face is attached, after the face's own handlers.
+//! state, outline and page turns, the chip lane, the panels, the selection strip, voice typing, Snip, the gear key's
+//! ask to open Settings and whether a look for a new version runs, each through a handler that holds the hub weakly.
+//! Then it asks the scroll, prediction, vault and voice modules for their state, and it sends the notices' answers. The
+//! keyboard's wake, power and vault changes and the Dictation and Snip lights included, is heard only while a face is
+//! attached, after the face's own handlers.
 
 use super::{Hub, Wake, sound};
 use crate::ui_module::MANIFEST;
 use kx_module_api::ports::{
-    AssistChanged, AssistNote, FillLive, LatchesUsed, PointerMoved, PowerChanged, ScrollAimed,
-    ScrollAsk, ScrollChanged, ScrollPage, SettingsOpen, SnipLit, VoiceLit,
+    AssistChanged, AssistNote, FillLive, LatchesUsed, Looking, PointerMoved, PowerChanged,
+    ScrollAimed, ScrollAsk, ScrollChanged, ScrollPage, SettingsOpen, SnipLit, VoiceLit,
 };
-use kx_module_api::{Bus, Event, EventError, Notice, NoticeAnswered, Subscription};
+use kx_module_api::{Bus, Event, EventError, Notice, Subscription};
 use std::sync::{Arc, MutexGuard, PoisonError};
 
 /// The kernel's bus once `listen` has it, and the keyboard's wake handlers while a face is attached.
@@ -32,10 +33,10 @@ pub(super) fn send<E: Event>(handle: Option<Bus>, event: &E, what: &str) {
 
 impl Hub {
     /// Hears every notice, mouse-assist and scroll event, the chip lane, the panels, the selection strip, voice typing,
-    /// Snip and the gear key on `bus` until the subscriptions drop; a pad page turns the open panel, else our open
-    /// list. It keeps `bus` for the keyboard's wake and a copy limited to the `ui` module's grants for the answers, and
-    /// asks the scroll, prediction, vault and voice modules for their state, so any start order works; the app calls
-    /// it before the kernel loads.
+    /// Snip, the gear key and a running look on `bus` until the subscriptions drop; a pad page turns the open panel,
+    /// else our open list. It keeps `bus` for the keyboard's wake and a copy limited to the `ui` module's grants for
+    /// the answers, and asks the scroll, prediction, vault and voice modules for their state, so any start order works;
+    /// the app calls it before the kernel loads.
     ///
     /// # Errors
     /// `EventError` when the bus refuses a subscription or an ask.
@@ -54,6 +55,7 @@ impl Hub {
             self.hear(bus, |hub, aimed: &ScrollAimed| hub.scroll_aimed(*aimed))?,
             self.hear(bus, |hub, page: &ScrollPage| hub.pad_page(page.back))?,
             self.hear(bus, |hub, _: &SettingsOpen| hub.settings_ask())?,
+            self.hear(bus, |hub, look: &Looking| hub.settings_looking(look.on))?,
         ];
         heard.extend(self.hear_words(bus)?);
         heard.extend(self.hear_clip(bus)?);
@@ -102,10 +104,11 @@ impl Hub {
         drop(last);
     }
 
-    /// Sends `answer` through the handle limited to the `ui` module's capabilities; nothing goes before `listen`.
-    pub(super) fn send_answer(&self, answer: &NoticeAnswered) {
+    /// Sends `event` through the handle limited to the `ui` module's capabilities, and a refusal logs `what`; nothing
+    /// goes before `listen`.
+    pub(super) fn send_gated<E: Event>(&self, event: &E, what: &str) {
         let gated = self.heard().gated.clone();
-        send(gated, answer, "a notice's answer was not sent");
+        send(gated, event, what);
     }
 
     fn heard(&self) -> MutexGuard<'_, Heard> {

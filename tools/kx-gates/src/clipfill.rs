@@ -254,7 +254,7 @@ mod tests {
     #[test]
     fn the_cloud_switch_comes_from_the_products_table_and_marks_nothing() {
         let cloud = cloud_off().expect("the table parses");
-        assert!(!cloud.is_empty());
+        assert_ne!(cloud, "");
         let marks = kx_platform_windows::clip::markers();
         assert!(!marks.is_empty() && !marks.contains(&cloud), "{cloud}");
     }

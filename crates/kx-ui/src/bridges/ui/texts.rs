@@ -106,7 +106,7 @@ mod tests {
     fn a_shortcuts_steps_read_from_qmls_json() {
         let read = steps_of(r#"[["ctrl", "a"], ["ctrl", "c"]]"#);
         assert_eq!(read, vec![step(&["ctrl", "a"]), step(&["ctrl", "c"])]);
-        assert!(steps_of("[]").is_empty());
+        assert_eq!(steps_of("[]"), Vec::<Vec<KeyName>>::new());
     }
 
     #[test]

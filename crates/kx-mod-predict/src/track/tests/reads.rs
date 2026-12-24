@@ -65,7 +65,7 @@ fn noting_a_box_keeps_what_the_tracker_follows() {
 fn a_read_word_is_learned_only_when_some_of_it_was_typed() {
     let mut t = tracker(2);
     t.read(Some("hel"), &knows);
-    assert!(learned(&type_text(&mut t, " ")).is_empty());
+    assert_eq!(learned(&type_text(&mut t, " ")), []);
     t.read(Some("hel"), &knows);
     let told = type_text(&mut t, "lo ");
     assert_eq!(learned(&told), [("hello".to_owned(), owned(&[]))]);

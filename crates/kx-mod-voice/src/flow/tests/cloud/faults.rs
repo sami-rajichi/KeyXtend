@@ -109,14 +109,14 @@ fn a_recording_the_job_let_go_says_so_and_offers_nothing() {
     let out = rig.sent(Sent::Speech(SpeechError::NoSound));
     assert_eq!(calls(&out), [RunCall::Close]);
     assert_eq!(note(&rig.shown()), Some((BarHint::Fault, None)));
-    assert!(uploads(&rig.bar(BarButton::Again)).is_empty());
+    assert_eq!(uploads(&rig.bar(BarButton::Again)), []);
 }
 
 #[test]
 fn another_speech_fault_keeps_the_recording_for_try_again() {
     let mut rig = sending();
     let out = rig.sent(Sent::Speech(SpeechError::Internal));
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     let want = cloud_note(CloudWhy::Fault, LocalUse::Ready, true);
     assert_eq!(rig.shown(), want);
 }
@@ -128,8 +128,8 @@ fn a_wiped_recording_dims_try_again_and_the_local_model() {
     rig.tell(SpeechNote::Wiped);
     let want = cloud_note(CloudWhy::Net, LocalUse::Dimmed, false);
     assert_eq!(rig.shown(), want);
-    assert!(uploads(&rig.bar(BarButton::Again)).is_empty());
-    assert!(calls(&rig.click(VoiceClick::Local)).is_empty());
+    assert_eq!(uploads(&rig.bar(BarButton::Again)), []);
+    assert_eq!(calls(&rig.click(VoiceClick::Local)), []);
 }
 
 #[test]

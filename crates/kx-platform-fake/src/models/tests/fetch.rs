@@ -58,7 +58,7 @@ fn a_fetch_checks_its_ask_and_its_folder_and_records_it() {
     assert_eq!(refused, Some(ModelError::Range("stall_s")));
     let homeless = fake.fetch(ask(), Box::new(|_| {})).err();
     assert_eq!(homeless, Some(ModelError::Missing), "no models folder");
-    assert!(fake.fetches().is_empty());
+    assert_eq!(fake.fetches(), []);
     let fake = with_dir();
     let (_run, _heard) = fetching(&fake);
     let fetches = fake.fetches();
@@ -203,7 +203,7 @@ fn a_failure_set_for_fetch_refuses_it_once() {
         fake.fail(FileCall::Fetch, error);
         assert_eq!(fake.fetch(ask(), Box::new(|_| {})).err(), Some(error));
     }
-    assert!(fake.fetches().is_empty());
+    assert_eq!(fake.fetches(), []);
     let (_run, _heard) = fetching(&fake);
     assert_eq!(fake.fetches().len(), 1);
 }

@@ -25,6 +25,15 @@ pub(crate) struct Facts {
     pub(crate) read_only: bool,
 }
 
+impl Facts {
+    /// The box of `kind` these facts made; `None` when the element's control type or password flag could not be read, so
+    /// nothing says what it is, unless its window's style alone marks a password box.
+    pub(crate) fn told(&self, kind: FieldKind) -> Option<FieldKind> {
+        let read = self.control.is_some() && self.password.is_some();
+        (read || kind == FieldKind::Password).then_some(kind)
+    }
+}
+
 /// The kind `facts` tell under `table`: UIA's flag or the edit style marks a password box, a closed table or an
 /// unread control type leaves a fact missing, and `probe` asks a would-be text box whether it is read-only.
 pub(crate) fn kind(facts: &Facts, table: &Table, probe: impl FnOnce() -> bool) -> FieldKind {

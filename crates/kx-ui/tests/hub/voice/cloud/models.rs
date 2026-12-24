@@ -119,7 +119,7 @@ fn compare_lists_its_cloud_models_and_warns_where_the_voice_goes_before_start() 
     let picks =
         json!([{"name": "Whisper Large v3 Turbo", "service": "Groq", "said": said, "tick": true}]);
     assert_eq!(p["sheet"]["picks"], picks);
-    let send = "Compare sends your voice to Groq and the address you type at Stop.";
+    let send = "Compare sends your voice to Groq and the address you type when the recording ends.";
     assert_eq!(p["sheet"]["send"], send);
 }
 
@@ -161,12 +161,12 @@ fn the_bar_shows_the_cloud_mark_with_its_service_only_while_one_takes_the_voice(
     assert_eq!(json(&rig)["mark"], Value::Null);
     shown.mark = Some(BarMark::Cloud(groq()));
     heard.view(shown.clone());
-    let said = "Your voice goes to Groq at Stop";
+    let said = "Your voice goes to Groq when the dictation ends";
     let mark = json!({"kind": "cloud", "name": "Groq", "capped": false, "said": said});
     assert_eq!(json(&rig)["mark"], mark, "a service's name is never capped");
     shown.mark = Some(BarMark::Cloud(ServiceName::Custom));
     heard.view(shown);
-    let said = "Your voice goes to the address you type at Stop";
+    let said = "Your voice goes to the address you type when the dictation ends";
     let mark = json!({"kind": "cloud", "name": "Custom", "capped": false, "said": said});
     assert_eq!(
         json(&rig)["mark"],

@@ -1,6 +1,7 @@
 //! The selection chips' grants (ADR-0041 decision 3): its feature is a default and the build ships it, it holds
 //! `ReadFocusedText`, `Selection` and `OpenLink`, the keyboard and the ui hold `Selection` as an event gate, it alone
-//! asks for the watch, and the link goes to it and to voice typing alone (ADR-0047 decision 11), reaching only them.
+//! asks for the watch, and the link goes to it, to voice typing (ADR-0047 decision 11) and to the new-version look
+//! (ADR-0111), reaching only them.
 
 use super::{asking, defaults, features, holders, reached};
 use crate::rig::Rig;
@@ -13,9 +14,10 @@ use std::sync::Arc;
 /// The selection module's feature.
 const SEL_FEATURE: &str = "mod-selection";
 
-/// The modules the link goes to: the selection chips' Translate and a cloud card's link, written once for every test.
+/// The modules the link goes to: the selection chips' Translate, a cloud card's link and the download page, written once
+/// for every test.
 pub(super) fn linkers() -> BTreeSet<ModuleId> {
-    BTreeSet::from([kx_mod_selection::ID, kx_mod_voice::ID])
+    BTreeSet::from([kx_mod_selection::ID, kx_mod_voice::ID, kx_mod_news::ID])
 }
 
 #[test]
@@ -43,8 +45,8 @@ fn selection_goes_to_the_module_and_as_an_event_gate_to_the_keyboard_and_the_ui(
 }
 
 #[test]
-fn only_the_selection_and_voice_modules_hold_open_link() {
-    let why = "ADR-0041 decision 3, ADR-0047 decision 11";
+fn only_the_selection_voice_and_news_modules_hold_open_link() {
+    let why = "ADR-0041 decision 3, ADR-0047 decision 11, ADR-0111";
     assert_eq!(holders(Capability::OpenLink), linkers(), "{why}");
 }
 
@@ -55,12 +57,13 @@ fn only_the_selection_module_asks_for_the_watch() {
 }
 
 #[test]
-fn only_the_selection_and_voice_modules_ask_for_the_link() {
-    assert_eq!(asking(&[WebLinkKey::ID]), linkers(), "ADR-0047 decision 11");
+fn only_the_selection_voice_and_news_modules_ask_for_the_link() {
+    let why = "ADR-0047 decision 11, ADR-0111";
+    assert_eq!(asking(&[WebLinkKey::ID]), linkers(), "{why}");
 }
 
 #[test]
-fn the_web_link_reaches_the_selection_and_voice_modules_alone() {
+fn the_web_link_reaches_the_selection_voice_and_news_modules_alone() {
     let link: Arc<dyn WebLink> = Arc::new(FakeWebLink::new());
     let got = reached::<WebLinkKey>(&Rig::new(), &link);
     assert_eq!(got, linkers());

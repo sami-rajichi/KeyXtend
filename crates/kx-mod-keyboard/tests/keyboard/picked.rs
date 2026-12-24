@@ -129,7 +129,7 @@ fn altgr_on_a_layout_without_altgr_characters_refuses_the_word_as_right_alt() {
     let mut r = Rig::new("en-us", |_| ());
     r.tap("altgr").unwrap();
     assert!(!word(&mut r, 1, "hi"));
-    assert!(r.sent().is_empty());
+    assert_eq!(r.sent(), []);
     let mut fr = Rig::new("fr-fr", |_| ());
     fr.tap("altgr").unwrap();
     assert!(word(&mut fr, 0, "hi"), "AltGr types characters here");
@@ -199,7 +199,7 @@ fn a_refused_word_tells_nothing_and_keeps_the_latches() {
     r.injector
         .set_error(Some(InjectError::Refused { sent: 0, total: 2 }));
     assert!(!word(&mut r, 1, "hi"));
-    assert!(r.typing.take_pieces().is_empty());
+    assert_eq!(r.typing.take_pieces(), []);
     assert!(r.typing.latches().is_on(Latch::Shift));
 }
 
@@ -208,7 +208,7 @@ fn an_empty_word_types_nothing() {
     let mut r = Rig::new("en-us", |_| ());
     r.tap("shift").unwrap();
     assert!(!word(&mut r, 0, ""));
-    assert!(r.sent().is_empty());
+    assert_eq!(r.sent(), []);
     assert!(r.typing.latches().is_on(Latch::Shift));
 }
 

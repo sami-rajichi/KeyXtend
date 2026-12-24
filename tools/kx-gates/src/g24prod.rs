@@ -104,7 +104,7 @@ fn workers_left(pids: &[u32]) -> Option<String> {
 
 /// The folder the copy's workers run from: its `program`'s.
 fn workers_dir(program: &Path) -> PathBuf {
-    program.parent().map(Path::to_path_buf).unwrap_or_default()
+    program.parent().map_or_default(Path::to_path_buf)
 }
 
 /// Waits up to `[g24] gone_ms` for the copy's workers to end, so none holds a video in the data folder: a leftover line

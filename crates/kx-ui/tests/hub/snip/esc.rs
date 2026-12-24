@@ -52,7 +52,7 @@ fn a_press_after_the_frozen_screens_went_but_before_the_qt_thread_saw_it_tells_n
     heard.shown(&rig, picking(1, screens()));
     heard.bus.publish(&SnipView::new(idle(2))).unwrap();
     assert!(rig.esc.press(), "the watch still runs");
-    assert!(heard.sent.clicks().is_empty());
+    assert_eq!(heard.sent.clicks(), []);
 }
 
 #[test]

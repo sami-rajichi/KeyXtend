@@ -180,7 +180,7 @@ impl Job {
         let (sound, writer, pack) = run.end(out)?;
         out.tell(stage(id, why))?;
         let Some(mut writer) = writer else {
-            let pieces = pack.map(Packer::pieces).unwrap_or_default();
+            let pieces = pack.map_or_default(Packer::pieces);
             return self.hand_speech(id, sound, &pieces, out);
         };
         writer.end(span::heard_ms(sound.len()));

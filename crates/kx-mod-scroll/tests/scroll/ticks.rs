@@ -23,7 +23,7 @@ fn it_ticks_only_while_scrolling() {
     let aims = rig.target.aims();
     rig.tick_at(rig.checks(9));
     assert_eq!(rig.target.aims(), aims, "a stray tick does nothing");
-    assert!(rig.target.turns().is_empty());
+    assert_eq!(rig.target.turns(), []);
 }
 
 #[test]

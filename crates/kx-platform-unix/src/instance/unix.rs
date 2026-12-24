@@ -1,11 +1,13 @@
-//! The system side of the one running copy: the lock that makes a copy the running one, its claim, and a later copy's
-//! command over the socket. The lock is `flock`, so the kernel lets go of it when a copy crashes.
+//! The system side of the one running copy: the lock that makes a copy the running one, whose file names its process,
+//! its claim, and a later copy's command over the socket. The lock is `flock`, so the kernel lets go of it when a copy
+//! crashes.
 
+use super::handed::UnixHanded;
 use super::listen::Listener;
-use super::{Paths, RuntimeError, Slot, Table, end, ids, lock, reach_error, table};
+use super::{OnCommand, Paths, RuntimeError, Slot, Table, end, ids, lock, reach_error, table};
 use crate::folder;
 use kx_platform::owned;
-use kx_platform::ui::{Claim, Command, Instance, Running, UiError};
+use kx_platform::ui::{Claim, Command, Handed, Instance, Running, UiError};
 use std::ffi::OsString;
 use std::fs::{File, TryLockError};
 use std::io::{self, ErrorKind, Write};
@@ -82,14 +84,16 @@ impl Instance for UnixInstance {
         }))
     }
 
-    fn send(&self, command: Command) -> Result<(), UiError> {
+    fn hand(&self, command: Command) -> Result<Box<dyn Handed>, UiError> {
         let failed = |e: io::Error| reach_error(e.kind(), e.raw_os_error());
-        self.folder(false).map_err(failed)?;
+        let dir = self.folder(false).map_err(failed)?;
+        let pid = end::named(&dir, &self.table.lock);
         let mut stream = UnixStream::connect(&self.paths.socket).map_err(failed)?;
         stream
             .write_all(command.name().as_bytes())
             .map_err(failed)?;
-        stream.shutdown(Shutdown::Write).map_err(failed)
+        stream.shutdown(Shutdown::Write).map_err(failed)?;
+        Ok(Box::new(UnixHanded::new(stream, dir, self.table, pid)))
     }
 
     fn end_stuck(&self, wait: Duration) -> Result<(), UiError> {
@@ -98,12 +102,15 @@ impl Instance for UnixInstance {
     }
 }
 
-/// Opens the lock file in the app's folder `dir` and takes its lock: `Some` when this copy holds it, `None` when
-/// another copy does.
+/// Opens the lock file in the app's folder `dir`, takes its lock and writes this process's id in it, without which a
+/// later copy can never end this one: `Some` when this copy holds it, `None` when another copy does.
 fn hold(dir: &OwnedFd, table: &Table) -> io::Result<Option<File>> {
     let file = folder::create(dir, &table.lock, table.file_mode, false)?;
     match file.try_lock() {
-        Ok(()) => Ok(Some(file)),
+        Ok(()) => {
+            let _ = ids::write(&file);
+            Ok(Some(file))
+        }
         Err(TryLockError::WouldBlock) => Ok(None),
         Err(TryLockError::Error(e)) => Err(e),
     }
@@ -134,7 +141,7 @@ struct UnixClaim {
 impl Claim for UnixClaim {
     /// The first call opens the socket, heard on its own thread, where `on` runs; a later call replaces `on`. Without
     /// the lock it refuses, so it never takes another copy's socket.
-    fn listen(&mut self, on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError> {
+    fn listen(&mut self, on: OnCommand) -> Result<(), UiError> {
         let earlier = lock(&self.slot).replace(on);
         if self.listener.is_some() {
             return Ok(());
@@ -179,8 +186,12 @@ impl Claim for UnixClaim {
 
 /// Writes this process's id to the ending mark in the held folder, the user's alone, never through a link.
 fn mark(held: &Held, table: &Table) -> io::Result<()> {
-    let mut file = folder::create(&held.dir, &table.ending, table.file_mode, true)?;
-    writeln!(file, "{}", ids::pid())
+    ids::write(&folder::create(
+        &held.dir,
+        &table.ending,
+        table.file_mode,
+        true,
+    )?)
 }
 
 impl Drop for UnixClaim {

@@ -32,6 +32,7 @@ mod layout;
 mod layouts;
 mod link;
 mod models;
+mod news;
 mod packs;
 mod pictures;
 mod places;
@@ -107,6 +108,7 @@ pub use models::{
     Drive, FetchAsk, FetchNote, FetchRun, Fingerprint, FolderScan, ModelError, ModelFile,
     ModelFiles, ModelFilesKey, PART_EXT, host_ok, link_named, path_ok,
 };
+pub use news::{AppVersion, LookNow, Looking, News, NewsAsk, NewsError, NewsKey};
 pub use packs::{
     IndexError, MAX_INDEX_BYTES, MAX_ISO_LEN, MAX_PACK_BYTES, MIN_ISO_LEN, PACK_DIR, PACK_EXT,
     PACK_INDEX, PackError, PackIndex, PackView, WordPacks, WordPacksKey, fits_iso, pack_file,

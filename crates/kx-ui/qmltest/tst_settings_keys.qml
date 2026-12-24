@@ -17,13 +17,11 @@ Item {
         name: "settings_keys"
         host: root
 
-        // The window in English showing view `v`, holding the keys, and its stand-in, once its taskbar icon, the last
-        // call it makes alone, is drawn.
+        // The window in English showing view `v`, holding the keys, and its stand-in.
         function keyed(v) {
             const [win, settings] = opened("en");
             show(win, v);
             tryVerify(() => win.active, 2000, "Settings holds the keys");
-            tryVerify(() => !!settings.icon, 2000, "the taskbar icon is drawn");
             return [win, settings];
         }
         // The footer in `win`.

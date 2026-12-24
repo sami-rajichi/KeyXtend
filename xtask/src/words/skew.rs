@@ -82,7 +82,7 @@ impl<'a> Shares<'a> {
         over.sort_by(|a, b| b.1.total_cmp(&a.1));
         let mut tally = Tally::default();
         for &(i, skew) in &over {
-            let word = cands.get(i).map(|c| c.word.as_str()).unwrap_or_default();
+            let word = cands.get(i).map_or_default(|c| c.word.as_str());
             tally.add(show, || format!("{word} {skew:.0}"));
         }
         let factor = |s: f64| if s > ratio { narrow(ratio / s) } else { 1.0 };

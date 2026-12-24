@@ -6,9 +6,9 @@ use super::compose::{FORM_VAR, clean, count, form};
 use super::keys::{
     CLIP_DATE, CLIP_DAY, CLIP_KEPT, CLIP_META, CLIP_META_BARE, CLIP_SIZE, CLIP_SIZE_GB,
     CLIP_SIZE_SMALL, CLIP_STORAGE, CLIP_TIME, CLIP_TODAY, CLIP_WHEN, CLIP_YESTERDAY, NUM_DECIMAL,
-    NUM_GROUP,
 };
 use fluent_bundle::{FluentArgs, FluentValue};
+use kx_module_api::page::Digits;
 use kx_module_api::ports::{Date, MB, Room, Weekday, When};
 
 /// Megabytes in a gigabyte.
@@ -17,8 +17,6 @@ const MB_PER_GB: u64 = 1 << 10;
 const HUNDRED: u128 = 100;
 /// Digits a size's decimals, a time's hour and minute and a date's day and month take.
 const PAIR: usize = 2;
-/// Digits between two group marks.
-const GROUP: usize = 3;
 /// Days in a week: within one a weekday names the day, past it the date does.
 const WEEK: usize = Weekday::ALL.len();
 /// The variables the clipboard's texts take.
@@ -144,16 +142,7 @@ impl I18n {
 
     /// `n` with the language's group mark before each three digits from the right.
     pub(super) fn grouped(&self, n: u128) -> String {
-        let digits = n.to_string();
-        let mark = self.text(NUM_GROUP);
-        let mut out = String::new();
-        for (at, digit) in digits.chars().enumerate() {
-            if at > 0 && (digits.len() - at).is_multiple_of(GROUP) {
-                out.push_str(&mark);
-            }
-            out.push(digit);
-        }
-        out
+        self.digits(&Digits::whole(n))
     }
 
     /// The text of `key` with text arguments `args`.

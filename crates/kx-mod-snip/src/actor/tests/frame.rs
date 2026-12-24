@@ -67,7 +67,7 @@ fn the_strip_hides_while_a_handle_is_held_and_shows_again_at_the_set_or_the_old_
     rig.act(SnipClick::Fit(fit(HIT)));
     rig.snap();
     let (part, keys) = (taken(&rig).part, taken(&rig).keys);
-    assert!(!keys.is_empty());
+    assert_ne!(keys, []);
     let at = by_right(&rig);
     rig.act(SnipClick::Spot(at));
     assert!(taken(&rig).keys.is_empty(), "no strip while held");

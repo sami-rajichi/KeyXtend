@@ -1,0 +1,109 @@
+@media screen {
+  /* What was found is told under the field. */
+  .reading .asked {
+    --find: calc(var(--target) + 2 * var(--air) + var(--told));
+  }
+
+  /* Where the outline and its field are. What stays in view takes no room in the column of the text. */
+  @media (min-width: 60rem) {
+    .reading :is(.find, .contents) {
+      position: sticky;
+      z-index: 4;
+      flex: none;
+      width: var(--side);
+      margin-inline-start: var(--free);
+    }
+
+    .reading .find {
+      order: -2;
+      top: var(--bar);
+      height: var(--find);
+      margin-block-end: calc(-1 * var(--find));
+      padding-top: var(--air);
+    }
+
+    .reading .contents {
+      --high: calc(100vh - var(--bar) - var(--find));
+      order: -1;
+      box-sizing: border-box;
+      top: calc(var(--bar) + var(--find));
+      height: var(--high);
+      margin-block-end: calc(-1 * var(--high));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+
+    .reading .contents > h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .reading .bar > [data-do="outline"] {
+      display: none;
+    }
+  }
+
+  /* A narrow window has no room beside the text: the outline lies over it when the bar's key asks for it. */
+  @media (max-width: 59.99rem) {
+    .reading {
+      --air: 0.5rem;
+      --free: 1rem;
+    }
+
+    .reading .contents {
+      margin: 2rem var(--free) 0;
+    }
+
+    .plain :is(.find, .contents) {
+      display: none;
+      margin: 0;
+    }
+
+    .plain .listed > .find,
+    .plain .listed > .contents {
+      position: fixed;
+      z-index: 4;
+      inset-inline: 0;
+      box-sizing: border-box;
+      background: linear-gradient(var(--shade), var(--shade)) var(--ground);
+    }
+
+    .plain .listed > .find {
+      display: flex;
+      top: var(--bar);
+      height: var(--find);
+      padding: var(--air) var(--free);
+    }
+
+    .plain .listed > .contents {
+      display: block;
+      top: calc(var(--bar) + var(--find));
+      bottom: 0;
+      padding: 0.5rem var(--free) 1rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .plain .contents > h2 {
+      display: none;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .reading .bar > a {
+      justify-content: center;
+      min-width: var(--target);
+      gap: 0;
+      font-size: 0;
+    }
+
+    .reading .bar > button {
+      padding-inline: 0.75rem;
+    }
+  }
+}

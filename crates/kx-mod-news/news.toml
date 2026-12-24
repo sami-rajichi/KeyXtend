@@ -1,0 +1,9 @@
+# Where the new-version look reads and what its banner opens (ADR-0111). Only the project changes these lines: no setting
+# holds them, and no other host may answer.
+
+# The small file that names the newest version, as {"version": "1.2.3"}.
+address = "https://sami-rajichi.github.io/KeyXtend/newest.json"
+# The download page the banner's button opens in the browser.
+page = "https://sami-rajichi.github.io/KeyXtend/"
+# The most bytes the file may hold.
+max_bytes = 1024

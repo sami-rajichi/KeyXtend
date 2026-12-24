@@ -6,8 +6,8 @@ use kx_module_api::HostOs;
 use kx_module_api::ports::{BASE_DPI, ChipPicked, Point, Rect, Screen};
 use kx_module_api::{Bus, Capability, Event, EventError};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
-    FakeSystemLook, FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSignIn,
+    FakeSpeaker, FakeSystemLook, FakeTaskButton, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::host::FakeCore;
 use std::sync::Arc;
@@ -42,11 +42,13 @@ pub(in crate::hub) fn hub() -> Arc<Hub> {
         look: Arc::new(FakeSystemLook::new()),
         backdrop: Arc::new(FakeBackdrop::new()),
         tray: Arc::new(FakeTray::new(1)),
+        task: Arc::new(FakeTaskButton::new()),
         memory: Arc::new(FakeMemory::new()),
         speaker: Arc::new(FakeSpeaker::new()),
         reveal: Arc::new(FakeReveal::new()),
         esc: Arc::new(FakeEscWatch::new()),
         apps: Arc::new(FakeOpenApps::default()),
+        sign_in: Arc::new(FakeSignIn::new()),
     };
     Hub::new(ports, HostOs::Windows).expect("the hub starts").0
 }

@@ -1,0 +1,48 @@
+<!-- About: what goes to the internet and after which yes, how to keep it all here, and where it lies. -->
+<section class="page flow works" data-page="about-yes" id="{{ $lang }}-about-yes" aria-labelledby="{{ $lang }}-about-yes-name">
+<h2 id="{{ $lang }}-about-yes-name">{{ about-yes.name }}</h2>
+<dl>
+<div><dt>{{ about-yes.news }}</dt><dd>{{ about-yes.news-how }}</dd></div>
+<div><dt>{{ about-yes.model }}</dt><dd>{{ about-yes.model-how }}</dd></div>
+<div><dt>{{ about-yes.voice }}</dt><dd>{{ about-yes.voice-how }}</dd></div>
+<div><dt>{{ about-yes.translate }}</dt><dd>{{ about-yes.translate-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow works" data-page="about-click" id="{{ $lang }}-about-click" aria-labelledby="{{ $lang }}-about-click-name">
+<h2 id="{{ $lang }}-about-click-name">{{ about-click.name }}</h2>
+<dl>
+<div><dt>{{ about-click.pages }}</dt><dd>{{ about-click.pages-how }}</dd></div>
+<div><dt>{{ about-click.snip }}</dt><dd>{{ about-click.snip-how }}</dd></div>
+<div><dt>{{ about-click.cloud }}</dt><dd>{{ about-click.cloud-how }}</dd></div>
+<div><dt>{{ about-click.else }}</dt><dd>{{ about-click.else-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow works" data-page="about-none" id="{{ $lang }}-about-none" aria-labelledby="{{ $lang }}-about-none-name">
+<h2 id="{{ $lang }}-about-none-name">{{ about-none.name }}</h2>
+<dl>
+<div><dt>{{ about-none.news }}</dt><dd>{{ about-none.news-how }}</dd></div>
+<div><dt>{{ about-none.voice }}</dt><dd>{{ about-none.voice-how }}</dd></div>
+<div link-fewer="#{{ $lang }}-selected-fewer"><dt>{{ about-none.translate }}</dt><dd>{{ about-none.translate-how }}</dd></div>
+<div link-safe="#{{ $lang }}-fill-safe"><dt>{{ about-none.backup }}</dt><dd>{{ about-none.backup-how }}</dd></div>
+<div><dt>{{ about-none.clip }}</dt><dd>{{ about-none.clip-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow works" data-page="about-where" id="{{ $lang }}-about-where" aria-labelledby="{{ $lang }}-about-where-name">
+<div class="what">
+<h2 id="{{ $lang }}-about-where-name">{{ about-where.name }}</h2>
+<p>{{ about-where.way }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-settings-folder about-where.rows }}
+</figure>
+<p link-open="#{{ $lang }}-look-open">{{ about-where.click }}</p>
+</div>
+<dl>
+<div><dt>{{ about-where.locked }}</dt><dd>{{ about-where.locked-how }}</dd></div>
+<div><dt>{{ about-where.open }}</dt><dd>{{ about-where.open-how }}</dd></div>
+</dl>
+</section>

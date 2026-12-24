@@ -107,7 +107,7 @@ pub(super) fn build_picked(
 ) -> Rig {
     Rig::build(|fake, host| {
         host.put("device", device.into());
-        let mut set: toml::Table = picks.map(|p| p.parse().unwrap()).unwrap_or_default();
+        let mut set: toml::Table = picks.map_or_default(|p| p.parse().unwrap());
         set.insert("ar".into(), arabic().id.clone().into());
         host.put("picks", toml::Value::Table(set));
         if let Some(devices) = devices {

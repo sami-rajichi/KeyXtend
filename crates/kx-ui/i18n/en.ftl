@@ -44,7 +44,7 @@ key =
     .layer-page = Page { $page } of { $pages }
     .empty = Empty key
 
-## The short word on a key, or under its icon at large sizes, as real keyboards print it; a system's own ends in its name.
+## The short word on a key without an icon, as real keyboards print it; a system's own ends in its name.
 label =
     .esc = Esc
     .esc-macos = esc
@@ -261,7 +261,7 @@ window =
     .snip-editor = { -app } snip editor
     .snip-ask = { -app } snip question
     .shadow = { -app } window shadow
-    .settings = { -app } settings
+    .settings = { -app } Settings
 
 ## What screen readers name the cover that ends a move or resize.
 catch = Click to finish moving or resizing
@@ -290,6 +290,11 @@ button =
     .no = No
     .check = Check
     .later = Later
+    .quit = Quit
+    .open-page = Open the page
+    .close = Close
+    .got-it = Got it
+    .no-more = Don't show again
 
 ## The notice banner: how many more notices wait behind the one it shows.
 ## Plural forms select on $form, which is $more as the CLDR rules read it; $more is at least 1.
@@ -305,7 +310,7 @@ page =
     .on = Next page
     .of = { $at } of { $count }
 
-## Notices by kx-module-api key. $module is a module name, $keys a list of setting names, $lang a language name, $app another app's name and $site a translate site's name.
+## Notices by kx-module-api key. $module is a module name, $keys a list of setting names, $lang a language name, $app another app's name, $site a translate site's name and $version a version's numbers.
 notice =
     .settings-reset = Some { $module } settings were not valid, so they went back to their defaults: { $keys }.
     .settings-restored = The settings file was damaged, so its last good copy was restored.
@@ -320,6 +325,7 @@ notice =
     .lang-not-switched = The app in front could not switch the language.
     .mouse-hook-failed = Mouse assist could not start, as the system refused its mouse watcher. Try the key again.
     .mouse-hook-setup = Mouse assist needs a one-time system setup. Enter the password you sign in to this computer with, in the window that opened, then tap the key again.
+    .mouse-none = Mouse assist found no mouse, and a touchpad alone is not enough. Connect a mouse, then tap the key again.
     .mouse-reset = Mouse assist hit an error, so its modes turned off. Tap a mode key to start it again.
     .mouse-stopped = Mouse assist stopped after an error. Restart { -app } to use it again.
     .scroll-point = Point at what you want to scroll, then tap an arrow.
@@ -347,6 +353,14 @@ notice =
     .vault-backup-damaged = Quick-fill's backup settings were damaged; set up the backup again.
     .translate-ask = Translate opens { $site } in your browser and sends it the text you selected.
     .translate-failed = The translate page did not open.
+    .news-ask = May { -app } look for new versions? Once a week, or sooner if the last try failed, it reads one small file from its page on GitHub, which then sees this computer's IP address, as with any web page. Nothing is downloaded or installed.
+    .news-newer = { -app } { $version } is out. You can get it from its download page.
+    .news-newest = You have the newest version of { -app }.
+    .news-unreached = { -app } could not read its page, so it cannot tell whether a new version is out. Check the internet connection, then try again.
+    .news-page-failed = The download page did not open in your browser.
+    .scale-waits = The display scale changed, and { -app } takes the new one only when it starts. Quit { -app }, then start it again from your apps.
+    .simple-installed-windows = { -app } runs the simple way, so it stays below the Start menu and cannot type into apps run as administrator. To change this, run the installer again and choose "Yes, full powers".
+    .simple-portable-windows = The portable { -app } stays below the Start menu and cannot type into apps run as administrator. To change this, install { -app } and choose "Yes, full powers".
 
 ## Module names by module id; an id not listed shows itself.
 module =
@@ -355,6 +369,7 @@ module =
     .keyboard = Keyboard
     .layouts = Keyboard layouts
     .mouse = Mouse assist
+    .news = New-version check
     .power = Power key
     .predict = Word suggestions
     .scroll = Scroll pad

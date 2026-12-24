@@ -1,0 +1,121 @@
+<!-- Start: the keyboard's parts, then the first words. -->
+<section class="page flow lesson" data-page="start-parts" id="{{ $lang }}-start-parts" aria-labelledby="{{ $lang }}-start-parts-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-parts-name">{{ start-parts.name }}</h2>
+<p>{{ start-parts.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot start-keyboard start-how.seen }}
+<b class="spot" data-put="over" data-step="1" data-at="{{ @mark start-keyboard bar }}"></b>
+<b class="spot" data-put="left" data-step="2" data-at="{{ @mark start-keyboard main }}"></b>
+<b class="spot" data-put="right" data-step="3" data-at="{{ @mark start-keyboard side }}"></b>
+</figure>
+<ol>
+<li link-bar="#{{ $lang }}-start-bar">{{ start-parts.one }}</li>
+<li>{{ start-parts.two }}</li>
+<li link-side="#{{ $lang }}-start-side">{{ start-parts.three }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot start-corner start-parts.corner }}
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark start-corner corner }}"></b>
+</figure>
+<ol start="4">
+<li link-size="#{{ $lang }}-look-size">{{ start-parts.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ start-parts.name-name }}</b> {{ start-parts.name-how }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-bar" id="{{ $lang }}-start-bar" aria-labelledby="{{ $lang }}-start-bar-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-bar-name">{{ start-bar.name }}</h2>
+<p>{{ start-bar.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot start-bar start-bar.seen }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-bar mode }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark start-bar smaller }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark start-bar m }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark start-bar minimise }}"></b>
+<b class="spot" data-put="above" data-step="5" data-at="{{ @mark start-bar close }}"></b>
+</figure>
+<ol>
+<li link-mode="#{{ $lang }}-look-mode">{{ start-bar.one }}</li>
+<li>{{ start-bar.two }}</li>
+<li link-size="#{{ $lang }}-look-size">{{ start-bar.three }}</li>
+<li link-away="#{{ $lang }}-start-away">{{ start-bar.four }}</li>
+<li>{{ start-bar.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-move="#{{ $lang }}-start-move"><b>{{ start-bar.left-name }}</b> {{ start-bar.left }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-side" id="{{ $lang }}-start-side" aria-labelledby="{{ $lang }}-start-side-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-side-name">{{ start-side.name }}</h2>
+<p>{{ start-side.what }}</p>
+</div>
+<div class="steps">
+<div class="part under">
+<figure class="shot">
+{{ @shot start-side start-side.seen }}
+<b class="spot" data-put="right" data-step="1" data-at="{{ @mark start-side first }}"></b>
+<b class="spot" data-put="right" data-step="2" data-at="{{ @mark start-side middle }}"></b>
+<b class="spot" data-put="right" data-step="3" data-at="{{ @mark start-side last }}"></b>
+</figure>
+<ol>
+<li>{{ start-side.one }}</li>
+<li>{{ start-side.two }}</li>
+<li>{{ start-side.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ start-side.grey-name }}</b> {{ start-side.grey }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-first" id="{{ $lang }}-start-first" aria-labelledby="{{ $lang }}-start-first-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-first-name">{{ start-first.name }}</h2>
+<p>{{ start-first.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-text start-first.line }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-text end }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark start-text text }}"></b>
+</figure>
+<ol>
+<li>{{ start-first.one }}</li>
+<li>{{ start-first.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot type-shift start-first.shift }}
+<b class="spot" data-put="key" data-step="3" data-at="{{ @mark type-shift shift }}"></b>
+</figure>
+<ol start="3">
+<li>{{ start-first.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ start-first.wrong-name }}</b> {{ start-first.wrong }}</p>
+<p link-words="#{{ $lang }}-words-finish"><b>{{ start-first.fast-name }}</b> {{ start-first.fast }}</p>
+</div>
+</section>

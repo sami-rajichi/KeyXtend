@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Stdio};
 use std::sync::mpsc::{self, Receiver};
 
+mod handed;
 mod links;
 
 /// The app name the tests use, so a real copy never meets them.
@@ -79,8 +80,8 @@ fn quick() -> &'static Table {
 /// A listener that sends each command down a channel.
 fn channel() -> (OnCommand, Receiver<Command>) {
     let (tx, rx) = mpsc::channel();
-    let on: OnCommand = Box::new(move |c| {
-        let _ = tx.send(c);
+    let on: OnCommand = Box::new(move |a| {
+        let _ = tx.send(a.command);
     });
     (on, rx)
 }
@@ -132,7 +133,10 @@ fn a_crashed_copys_socket_and_mark_are_cleaned_up() {
     let paths = paths(&root);
     fs::create_dir(folder(&paths)).unwrap();
     fs::set_permissions(folder(&paths), fs::Permissions::from_mode(0o700)).unwrap();
-    drop(UnixListener::bind(&paths.socket).unwrap());
+    let crashed = UnixListener::bind(&paths.socket).unwrap();
+    // A child another test starts could hold it open past the drop.
+    let _ = rustix::net::shutdown(&crashed, rustix::net::Shutdown::Both);
+    drop(crashed);
     fs::write(ending(&paths), "1\n").unwrap();
     let (first, second) = (instance(&root), instance(&root));
     assert_eq!(
@@ -237,6 +241,18 @@ fn waiting_child() -> Child {
         .unwrap()
 }
 
+/// Another program, once it runs, as until then the system may still show ours in its place.
+fn cat() -> Child {
+    let mut cat = std::process::Command::new("cat")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    cat.stdin.as_mut().unwrap().write_all(b"x").unwrap();
+    cat.stdout.as_mut().unwrap().read_exact(&mut [0]).unwrap();
+    cat
+}
+
 /// Marks `pid` as the ending copy in `root`'s app folder.
 fn mark(root: &TempDir, pid: u32) -> Paths {
     let paths = paths(root);
@@ -267,10 +283,7 @@ fn a_stuck_copy_of_this_program_is_ended() {
 #[test]
 fn another_program_named_by_the_mark_is_left_alone() {
     let root = runtime("i-other");
-    let mut other = std::process::Command::new("cat")
-        .stdin(Stdio::piped())
-        .spawn()
-        .unwrap();
+    let mut other = cat();
     mark(&root, other.id());
     assert_eq!(instance(&root).end_stuck(WAIT), Err(UiError::NoWindow));
     assert!(other.try_wait().unwrap().is_none(), "still running");

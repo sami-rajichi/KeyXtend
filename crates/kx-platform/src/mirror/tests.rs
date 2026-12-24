@@ -99,7 +99,7 @@ fn a_missing_packages_root_is_a_normal_run() {
     let disk = Disk::with(&[data()]);
     disk.forget(&at().root);
     assert_eq!(probed(&disk), Ok(Probe::Normal));
-    assert!(disk.files().is_empty());
+    assert_eq!(disk.files(), Vec::<PathBuf>::new());
 }
 
 #[test]
@@ -153,7 +153,7 @@ fn a_run_hidden_in_another_package_names_that_package() {
         app: "Other".into(),
     };
     assert_eq!(probed(&disk), Ok(want));
-    assert!(disk.files().is_empty());
+    assert_eq!(disk.files(), Vec::<PathBuf>::new());
 }
 
 #[test]

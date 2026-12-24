@@ -1,6 +1,6 @@
 //! Pages hold the rows that fit (P15): the page gives its room and a note's band, and the hub pages rows by the slots
-//! of `[settings.page] slot_least_px` that fit, a note taking its band's slots, never more than `[ui] page_rows`.
-//! Translate into holds the languages of that height that fit under its band.
+//! of `[settings.page] slot_least_px` that fit, a note taking the slots that hold its band, never more than
+//! `[ui] page_rows`. Translate into holds the languages of that height that fit under its band.
 
 use super::{SetRig, id, sane};
 use kx_module_api::page::Page;
@@ -15,7 +15,7 @@ use toml::{Table, Value};
 const ROWS: usize = 12;
 
 /// The window over one made-up owner with `ROWS` switches on the Look page, at the `[ui] page_rows` default.
-fn twelve() -> SetRig {
+pub fn twelve() -> SetRig {
     let row = |i| {
         format!("[[rows]]\nkey = \"r{i}\"\nkind = \"switch\"\nsection = \"look\"\norder = {i}\n")
     };
@@ -48,7 +48,7 @@ fn room(n: u32) -> f64 {
 }
 
 /// Each page of section `name` by its row keys, turning from the first to the last.
-fn pages(rig: &SetRig, name: &str) -> Vec<Vec<String>> {
+pub fn pages(rig: &SetRig, name: &str) -> Vec<Vec<String>> {
     rig.go(name);
     let keys = |v: Json| -> Vec<String> {
         let rows = v["rows"].as_array().unwrap().iter();
@@ -126,6 +126,24 @@ fn a_rows_note_takes_its_bands_slots_so_slots_keep_their_least() {
     );
     assert_eq!(rig.woken(), 1, "a new note alone wakes the view");
     assert_eq!(pages(&rig, "look"), [vec!["theme"], vec!["mode"]]);
+}
+
+/// A narrow window gives a note two lines, which the slots of the usual height hold in one.
+#[test]
+fn a_note_that_one_slot_of_this_room_holds_starts_no_page() {
+    let rig = SetRig::new();
+    let page = Themes::shipped().unwrap().shape.settings.page;
+    let (slot, gap) = least();
+    let band = f64::midpoint(slot + gap, f64::from(page.slot_px[0]) + gap);
+    let usual = room(5) + 5.0 * (f64::from(page.slot_px[0]) - slot);
+    rig.rig.hub.settings_fit(usual, band);
+    assert_eq!(pages(&rig, "look"), [["theme", "mode"]]);
+    rig.rig.hub.settings_fit(room(5), band);
+    assert_eq!(
+        pages(&rig, "look"),
+        [vec!["theme"], vec!["mode"]],
+        "two slots where they are at their least"
+    );
 }
 
 #[test]

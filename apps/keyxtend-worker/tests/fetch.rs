@@ -73,7 +73,7 @@ fn the_fetch_job_fails_a_broken_frame_with_one_line() {
         .unwrap();
     let out = job.wait_with_output().unwrap();
     assert_eq!(out.status.code(), Some(i32::from(REFUSED_EXIT)));
-    assert!(out.stdout.is_empty());
+    assert_eq!(out.stdout, b"");
     let text = String::from_utf8_lossy(&out.stderr);
     assert!(
         text.lines().count() == 1 && text.ends_with('\n'),

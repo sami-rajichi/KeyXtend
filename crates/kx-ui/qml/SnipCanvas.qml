@@ -46,7 +46,7 @@ Item {
             return null;
         const [t, from] = [pic.tool, pic.pending];
         const mark = pens ? { kind: n.pens[t], points: [from].concat(path, [pointer]) } : { kind: n.marks.shape, shape: t, from: from, to: pointer };
-        return pens || Object.values(n.shapes).indexOf(t) >= 0 ? { mark: mark, ink: pic.ink, size: pic.size } : null;
+        return pens || n.shapes[t] !== undefined ? { mark: mark, ink: pic.ink, size: pic.size } : null;
     }
     // The text being typed as a drawing.
     readonly property var typing: pic && pic.typing ? { mark: Object.assign({ kind: n.marks.text }, pic.typing), ink: pic.ink, size: pic.size } : null

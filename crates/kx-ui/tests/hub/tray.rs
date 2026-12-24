@@ -50,10 +50,10 @@ fn a_hidden_icon_is_gone_and_hears_nothing() {
     let rig = Rig::new();
     rig.hub.tray_show(&image(1));
     rig.hub.tray_hide();
-    assert!(rig.tray.shown().is_empty());
+    assert_eq!(rig.tray.shown(), []);
     rig.wakes();
     rig.tray.click(Point { x: 0, y: 0 });
-    assert!(rig.wakes().is_empty());
+    assert_eq!(rig.wakes(), []);
     rig.hub.tray_hide();
 }
 
@@ -63,7 +63,7 @@ fn a_hidden_icon_never_comes_back_as_the_app_quits() {
     rig.hub.tray_show(&image(1));
     rig.hub.tray_hide();
     assert!(!rig.hub.tray_show(&image(2)), "a picture drawn late");
-    assert!(rig.tray.shown().is_empty());
+    assert_eq!(rig.tray.shown(), []);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn a_refused_icon_says_so_and_a_later_try_shows_it() {
     let rig = Rig::new();
     rig.tray.set_error(Some(UiError::Refused(5)));
     assert!(!rig.hub.tray_show(&image(1)));
-    assert!(rig.tray.shown().is_empty());
+    assert_eq!(rig.tray.shown(), []);
     rig.tray.set_error(None);
     assert!(rig.hub.tray_show(&image(1)));
     rig.tray.set_error(Some(UiError::Refused(5)));
@@ -83,11 +83,11 @@ fn a_refused_icon_says_so_and_a_later_try_shows_it() {
 fn the_icon_never_keeps_the_hub_alive() {
     let rig = Rig::new();
     rig.hub.tray_show(&image(1));
-    let Rig { hub, tray, .. } = rig;
+    let Rig { hub, fakes, .. } = rig;
     let weak = std::sync::Arc::downgrade(&hub);
     drop(hub);
     assert!(weak.upgrade().is_none());
-    assert!(tray.shown().is_empty(), "the hub's icon went with it");
+    assert!(fakes.tray.shown().is_empty(), "the hub's icon went with it");
 }
 
 /// One thing the app, the taskbar or the user does to the tray icon.
@@ -203,7 +203,7 @@ fn with_the_keyboard_shown_the_dictation_row_only_opens_the_panel() {
     let rig = Rig::new();
     let heard = voice::heard(&rig);
     rig.hub.voice_open();
-    assert!(rig.wakes().is_empty());
+    assert_eq!(rig.wakes(), []);
     assert_eq!(heard.sent.opens(), 1);
     assert!(heard.sent.acts().is_empty(), "no click on any view");
 }

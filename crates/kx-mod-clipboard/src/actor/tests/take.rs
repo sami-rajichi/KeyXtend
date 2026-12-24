@@ -183,7 +183,7 @@ fn a_copys_note_that_comes_after_its_take_keeps_nothing() {
     assert_eq!(answers(&rig), [(1, text(PASSWORD))]);
     assert_eq!(rig.fakes.shelf.calls(ShelfCall::Save), 0, "nothing written");
     assert!(lines.iter().all(|l| !l.contains(PASSWORD)), "{lines:?}");
-    assert!(kept(&mut rig).is_empty());
+    assert_eq!(kept(&mut rig), [""; 0]);
 }
 
 #[test]
@@ -213,7 +213,7 @@ fn every_note_of_the_taken_text_within_the_wait_keeps_nothing() {
     take(&mut rig, 1);
     rig.text(PASSWORD);
     rig.text(PASSWORD);
-    assert!(kept(&mut rig).is_empty());
+    assert_eq!(kept(&mut rig), [""; 0]);
 }
 
 #[test]
@@ -224,7 +224,7 @@ fn a_skipped_apps_copy_never_ends_the_wait() {
     take(&mut rig, 1);
     rig.copy(vec![part("other")], Some(app("keepass.exe")));
     rig.text(PASSWORD);
-    assert!(kept(&mut rig).is_empty());
+    assert_eq!(kept(&mut rig), [""; 0]);
 }
 
 #[test]
@@ -248,7 +248,7 @@ fn a_later_take_that_forgets_its_copy_never_ends_the_wait_for_an_earlier_one() {
     rig.fakes.clip.set_text(Some(PASSWORD));
     take(&mut rig, 2);
     rig.text("first");
-    assert!(kept(&mut rig).is_empty());
+    assert_eq!(kept(&mut rig), [""; 0]);
 }
 
 #[test]

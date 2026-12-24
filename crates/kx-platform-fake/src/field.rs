@@ -19,6 +19,8 @@ struct Log {
     box_id: u64,
     /// The kind of a box focus moved to unheard, which reads see until the next told move.
     unheard: Option<FieldKind>,
+    /// The system named no box at the last look.
+    missed: bool,
     before: Option<String>,
     /// The text selected right after `before`; empty for a caret.
     selected: String,
@@ -30,6 +32,7 @@ struct Log {
     before_calls: usize,
     ends_calls: usize,
     looks: usize,
+    nudges: usize,
     /// The text the latest `ends_with` asked about.
     last_ends: Option<Redacted<String>>,
     watches: usize,
@@ -42,6 +45,7 @@ impl Default for Log {
             kind: FieldKind::None,
             box_id: 0,
             unheard: None,
+            missed: false,
             before: None,
             selected: String::new(),
             ends: None,
@@ -51,6 +55,7 @@ impl Default for Log {
             before_calls: 0,
             ends_calls: 0,
             looks: 0,
+            nudges: 0,
             last_ends: None,
             watches: 0,
             stops: 0,
@@ -109,12 +114,44 @@ impl FakeFieldWatch {
             let mut log = lock(&self.shared.log);
             log.kind = kind;
             log.unheard = None;
+            log.missed = false;
             log.read_fail = None;
             FieldChange {
                 kind,
                 box_id: log.box_id,
             }
         };
+        self.tell(change);
+    }
+
+    /// Makes the system name no box, as when it answers too late: each live watch is told so at once on this thread, but
+    /// a password box stays one. Looks still find the box, and `find` or a watch's `nudge` tells it again.
+    pub fn miss(&self) {
+        {
+            let mut log = lock(&self.shared.log);
+            if log.kind == FieldKind::Password {
+                return;
+            }
+            log.unheard = Some(log.seen());
+            log.kind = FieldKind::Unknown;
+            log.missed = true;
+        }
+        self.tell(FieldChange::UNSEEN);
+    }
+
+    /// The watch looks again by itself after a `miss`, and tells the box with focus; nothing without a miss.
+    pub fn find(&self) {
+        let found = {
+            let log = lock(&self.shared.log);
+            log.missed.then(|| log.seen())
+        };
+        if let Some(kind) = found {
+            self.turn(kind);
+        }
+    }
+
+    /// Tells each live watch `change`.
+    fn tell(&self, change: FieldChange) {
         for (_, tell) in lock(&self.shared.tells).iter() {
             tell(change);
         }
@@ -206,6 +243,12 @@ impl FakeFieldWatch {
     #[must_use]
     pub fn looks(&self) -> usize {
         lock(&self.shared.log).looks
+    }
+
+    /// How many `nudge` calls the runs took, in a named box too.
+    #[must_use]
+    pub fn nudges(&self) -> usize {
+        lock(&self.shared.log).nudges
     }
 
     /// The text the latest `ends_with` asked about, unread ones too; `None` before any.

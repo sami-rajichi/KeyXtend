@@ -41,6 +41,26 @@ fn a_default_that_reads_as_custom_is_refused_as_a_typo() {
 }
 
 #[test]
+fn a_switch_over_two_words_needs_a_word_for_its_default() {
+    let words = "choices = [\"off\", \"on\"]";
+    assert_eq!(checked(&[&fields("look", "switch", words)]), Ok(()));
+    refused_for(&[&fields("caret_s", "switch", words)], "caret_s");
+    refused_for(&[&fields("on", "switch", words)], "on");
+    refused_for(&[&fields("gone", "switch", words)], "gone");
+}
+
+/// A page file cannot hold the same word twice; a page built in code could.
+#[test]
+fn a_switch_over_one_word_twice_never_turns_and_is_refused() {
+    let words = "choices = [\"off\", \"on\"]";
+    let mut page = page(&[&fields("look", "switch", words)]);
+    let (off, on) = ("on".to_owned(), "on".to_owned());
+    page.rows[0].control = Control::Worded { off, on };
+    let refused = page.check(&table(DEFAULTS));
+    assert!(matches!(refused, Err(SettingsError::Invalid(why)) if why.contains("look")));
+}
+
+#[test]
 fn a_choice_from_a_source_needs_its_setting() {
     let theme = "key = \"theme\"\nkind = \"choice\"\nchoices_from = \"themes\"";
     assert_eq!(checked(&[theme]), Ok(()));

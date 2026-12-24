@@ -36,7 +36,7 @@ impl UnixSpawner {
     pub fn beside(dir: &Path) -> Self {
         // Without its table it has no name, so each start finds the worker missing.
         let name = table::SHIPPED.as_ref().map(|t| t.program.as_str());
-        Self::at(name.map(|n| dir.join(n)).unwrap_or_default())
+        Self::at(name.map_or_default(|n| dir.join(n)))
     }
 
     /// The worker at `exe`; a relative path is refused at each start, so no search path is ever used.

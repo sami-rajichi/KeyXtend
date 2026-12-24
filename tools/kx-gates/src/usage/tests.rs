@@ -249,3 +249,20 @@ fn g22s_trial_says_what_it_takes_and_prints_never_the_text() {
     };
     assert!(line.is_some_and(says), "{text}");
 }
+
+#[test]
+fn shots_names_each_of_its_words_and_where_its_pictures_go() {
+    let text = usage();
+    let line = text
+        .lines()
+        .find(|l| l.contains("shots ["))
+        .unwrap_or_default();
+    for word in ["--only", "--lang", "--look", "--keep", "--plan"] {
+        assert!(line.contains(word), "{word}: {text}");
+    }
+    assert!(
+        text.lines()
+            .any(|l| l.starts_with("shots takes") && l.contains("website")),
+        "{text}"
+    );
+}

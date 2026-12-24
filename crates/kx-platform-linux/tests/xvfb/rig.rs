@@ -63,7 +63,14 @@ impl Display {
             .conn
             .get_property(false, win, prop, AtomEnum::ANY, 0, LONGS);
         let reply = ask.unwrap().reply().unwrap();
-        reply.value32().map(Iterator::collect).unwrap_or_default()
+        reply.value32().map_or_default(Iterator::collect)
+    }
+
+    pub fn bytes(&self, win: Window, prop: impl Into<Atom>) -> Vec<u8> {
+        let ask = self
+            .conn
+            .get_property(false, win, prop, AtomEnum::ANY, 0, LONGS);
+        ask.unwrap().reply().unwrap().value
     }
 
     pub fn put(&self, win: Window, prop: impl Into<Atom>, kind: impl Into<Atom>, values: &[u32]) {
@@ -107,6 +114,13 @@ impl Display {
     pub fn free_window(&self, title: &str, pid: u32) -> Window {
         let free = CreateWindowAux::new().override_redirect(1);
         self.made(title, pid, &host(), &free)
+    }
+
+    /// As `window`, made but not shown, as Qt makes one before its first show.
+    pub fn unshown(&self, title: &str, pid: u32) -> Window {
+        let win = self.window(title, pid);
+        self.conn.unmap_window(win).unwrap().check().unwrap();
+        win
     }
 
     /// A shown window that takes clicks and draws nothing, as GNOME keeps one under every app.

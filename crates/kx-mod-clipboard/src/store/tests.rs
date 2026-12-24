@@ -91,7 +91,7 @@ fn lists_round_trip_with_the_counter_times_and_places() {
     h.update(b, |e| e.app = Some(app("notepad.exe")));
     s.save(&h).unwrap();
     let loaded = reload(&shelf);
-    assert!(loaded.aside.is_empty());
+    assert_eq!(loaded.aside, []);
     assert_eq!(loaded.history, h);
     assert_eq!(loaded.history.next(), h.next());
     let back = loaded.history.get(b).unwrap();

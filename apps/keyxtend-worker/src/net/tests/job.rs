@@ -104,7 +104,7 @@ fn cancel_drops_a_run_in_flight_and_tells_nothing_more() {
     b.ask(NetAsk::Cancel { id: 6 });
     free.send(()).unwrap();
     b.one();
-    assert!(b.out.is_empty());
+    assert_eq!(b.out, []);
     assert!(started.try_recv().is_err(), "piece 1 never started");
 }
 
@@ -191,7 +191,7 @@ fn a_value_its_shape_refuses_is_out_of_range_before_any_request() {
     ));
     b.ask(part(11, 0, sound(2, 1)));
     assert_eq!(b.until(1), [fault(11, NetFault::Range)]);
-    assert!(http.called().is_empty());
+    assert_eq!(http.called(), []);
 }
 
 #[test]
@@ -201,7 +201,7 @@ fn a_repeated_id_is_gone_and_drops_the_live_one() {
     b.ask(send(12, call(), run_of(&[2], 1, 1, 20)));
     b.ask(part(12, 0, sound(2, 1)));
     assert_eq!(b.out, [fault(12, NetFault::Gone)]);
-    assert!(http.called().is_empty());
+    assert_eq!(http.called(), []);
 }
 
 #[test]

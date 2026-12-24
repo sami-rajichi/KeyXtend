@@ -1,0 +1,22 @@
+<!-- Dictation: what works and what does not, then the questions. -->
+<section class="page flow works" data-page="voice-works" id="{{ $lang }}-voice-works" aria-labelledby="{{ $lang }}-voice-works-name">
+<h2 id="{{ $lang }}-voice-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ voice-works.net }}</dt><dd><b>{{ works.yes }}</b> {{ voice-works.net-how }}</dd></div>
+<div><dt>{{ voice-works.long }}</dt><dd><b>{{ works.yes }}</b> {{ voice-works.long-how }}</dd></div>
+<div link-history="#{{ $lang }}-voice-history"><dt>{{ voice-works.password }}</dt><dd><b>{{ works.partly }}</b> {{ voice-works.password-how }}</dd></div>
+<div><dt>{{ voice-works.mix }}</dt><dd><b>{{ works.no }}</b> {{ voice-works.mix-how }}</dd></div>
+<div><dt>{{ voice-works.say }}</dt><dd><b>{{ works.later }}</b> {{ voice-works.say-how }}</dd></div>
+<div link-translate="#{{ $lang }}-selected-translate"><dt>{{ voice-works.translate }}</dt><dd><b>{{ works.later }}</b> {{ voice-works.translate-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="voice-asks" id="{{ $lang }}-voice-asks" aria-labelledby="{{ $lang }}-voice-asks-name">
+<h2 id="{{ $lang }}-voice-asks-name">{{ mouse-asks.name }}</h2>
+<div><h3>{{ voice-asks.net }}</h3><p>{{ voice-asks.net-so }}</p></div>
+<div><h3>{{ voice-asks.hears }}</h3><p>{{ voice-asks.hears-so }}</p></div>
+<div><h3>{{ voice-asks.nothing }}</h3><p>{{ voice-asks.nothing-so }}</p></div>
+<div><h3>{{ voice-asks.slow }}</h3><p>{{ voice-asks.slow-so }}</p></div>
+<div><h3>{{ voice-asks.safe }}</h3><p>{{ voice-asks.safe-so }}</p></div>
+<div><h3>{{ voice-asks.off }}</h3><p link-off="#{{ $lang }}-mouse-off">{{ voice-asks.off-so }}</p></div>
+</section>

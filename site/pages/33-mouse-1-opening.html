@@ -1,0 +1,64 @@
+<!-- Mouse: its opening, how it works, the list of its lessons, and what to do before the first click. -->
+<section class="page opening" data-page="mouse" id="{{ $lang }}-mouse" aria-labelledby="{{ $lang }}-mouse-name">
+<i class="key" data-section="mouse"></i>
+<h2 id="{{ $lang }}-mouse-name">{{ mouse.name }}</h2>
+<p class="lead">{{ mouse.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="mouse-how" id="{{ $lang }}-mouse-how" aria-labelledby="{{ $lang }}-mouse-how-name">
+<h2 id="{{ $lang }}-mouse-how-name">{{ mouse-how.name }}</h2>
+<figure class="shot tagged">
+{{ @shot mouse-keyboard mouse-how.seen }}
+<b class="tag" data-put="early" data-at="{{ @mark mouse-keyboard rclick }}">{{ $app-label-rclick }}</b>
+<b class="tag" data-put="late" data-at="{{ @mark mouse-keyboard grab }}">{{ $app-label-grab }}</b>
+</figure>
+<p>{{ mouse-how.how }}</p>
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-rclick-key mouse-menu.key }}
+</figure>
+<p>{{ mouse-how.rclick }}</p>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-grab-key mouse-grab.key }}
+</figure>
+<p>{{ mouse-how.grab }}</p>
+</div>
+<p>{{ mouse-how.tip }}</p>
+</section>
+
+<section class="page flow" data-page="mouse-list" id="{{ $lang }}-mouse-list" aria-labelledby="{{ $lang }}-mouse-list-name">
+<h2 id="{{ $lang }}-mouse-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-mouse-before">{{ mouse-before.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-menu">{{ mouse-menu.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-grab">{{ mouse-grab.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-text">{{ mouse-text.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-several">{{ mouse-several.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-hold">{{ mouse-hold.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-off">{{ mouse-off.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-sounds">{{ mouse-sounds.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-mouse-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>
+
+<section class="page flow lesson" data-page="mouse-before" id="{{ $lang }}-mouse-before" aria-labelledby="{{ $lang }}-mouse-before-name">
+<div class="what">
+<h2 id="{{ $lang }}-mouse-before-name">{{ mouse-before.name }}</h2>
+<p>{{ mouse-before.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li>{{ mouse-before.one }}</li>
+<li>{{ mouse-before.two }}</li>
+<li>{{ mouse-before.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ note.good }}</b> {{ mouse-before.good }}</p>
+<p><b>{{ note.careful }}</b> {{ mouse-before.careful }}</p>
+<p><b>{{ mouse-before.mouse-name }}</b> {{ mouse-before.mouse }}</p>
+</div>
+</section>

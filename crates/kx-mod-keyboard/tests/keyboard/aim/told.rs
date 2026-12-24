@@ -119,7 +119,7 @@ fn a_search_changing_unaimed_tells_nothing_until_it_aims() {
     q.b.rig.act(FaceAction::Relabel).unwrap();
     ears.take();
     q.line(search("x"));
-    assert!(ears.take().is_empty());
+    assert_eq!(ears.take(), []);
     q.aim();
     assert_eq!(ears.lines(), [search("x")]);
 }
@@ -158,7 +158,7 @@ fn panel_keys_never_tell_a_piece_on_a_search_line_or_a_private_one() {
             q.b.rig.tap(id).unwrap();
         }
         assert!(ears.take().is_empty(), "no Typed, no line change");
-        assert!(q.strokes().is_empty());
+        assert_eq!(q.strokes(), []);
         assert_eq!(q.heard().len(), 6);
     }
 }

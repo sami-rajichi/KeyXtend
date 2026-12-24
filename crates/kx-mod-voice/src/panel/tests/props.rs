@@ -138,7 +138,7 @@ struct Seen {
 impl Seen {
     /// Notes the page, rows and chips the rig drew last, in `view`.
     fn look(&mut self, rig: &Rig, view: Option<&VoicePanel>) {
-        let chips = view.map(chips).unwrap_or_default();
+        let chips = view.map_or_default(chips);
         let face = (rig.panel.page, rig.panel.shown.clone(), chips);
         if face != self.face {
             (self.face, self.since) = (face, rig.round);

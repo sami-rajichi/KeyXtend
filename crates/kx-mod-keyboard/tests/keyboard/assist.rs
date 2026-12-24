@@ -186,8 +186,8 @@ fn before_the_mouse_module_speaks_both_keys_are_dim_say_so_and_do_nothing() {
         assert!(off(&b.key(id)), "{id}: {}", b.key(id));
         assert_eq!(b.rig.tap(id), Ok(FaceReply::default()), "{id}");
     }
-    assert!(b.said().is_empty());
-    assert!(b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(b.said(), []);
+    assert_eq!(b.rig.fakes.injector.strokes(), []);
 }
 
 #[test]
@@ -210,7 +210,7 @@ fn a_live_mouse_module_lights_its_modes_and_a_tap_asks_it_to_flip_one() {
     assert_eq!(b.said(), [Said::Toggle(Toggle::Grab)]);
     assert_eq!(b.rig.tap("rclick"), Ok(FaceReply::default()));
     assert_eq!(b.said(), [Said::Toggle(Toggle::RightClick)]);
-    assert!(b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(b.rig.fakes.injector.strokes(), []);
 }
 
 #[test]
@@ -236,7 +236,7 @@ fn a_mouse_module_that_stops_dims_both_keys_again_and_their_taps_do_nothing() {
         assert!(off(&b.key(id)), "{id}: {}", b.key(id));
         assert_eq!(b.rig.tap(id), Ok(FaceReply::default()), "{id}");
     }
-    assert!(b.said().is_empty());
+    assert_eq!(b.said(), []);
 }
 
 #[test]
@@ -281,7 +281,7 @@ fn a_tap_on_right_click_sends_nothing_to_the_app_and_keeps_the_latches() {
     b.said();
     b.rig.tap("rclick").unwrap();
     assert_eq!(b.said(), [Said::Toggle(Toggle::RightClick)], "no latches");
-    assert!(b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(b.rig.fakes.injector.strokes(), []);
     assert_eq!(b.key("shift")["on"], true);
 }
 

@@ -67,7 +67,7 @@ fn a_refused_action_redraws_nothing() {
         rig.hub.act(FaceAction::LangPick { index: 9 }),
         Redraw::default()
     );
-    assert!(rig.hub.take_notices().is_empty());
+    assert_eq!(rig.hub.take_notices(), []);
 }
 
 #[test]
@@ -131,7 +131,7 @@ fn an_unknown_pointer_sends_no_resize_step() {
     rig.screens.set_cursor_error(Some(UiError::Refused(5)));
     assert_eq!(rig.hub.cursor(), None);
     assert_eq!(rig.hub.resize(Resize::At), Redraw::default());
-    assert!(face.acts().is_empty());
+    assert_eq!(face.acts(), []);
 }
 
 #[test]

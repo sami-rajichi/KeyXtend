@@ -1,0 +1,61 @@
+# KeyXtend's listing in winget (ADR-0109): every fixed value of its manifest files. `cargo xtask dist winget` writes them
+# from this table, `texts.toml` beside it, the workspace and the built installer.
+# Schema 1.28.0, read on 2026-12-21: learn.microsoft.com/windows/package-manager/package/manifest, the schemas in
+# github.com/microsoft/winget-cli/tree/master/schemas/JSON/manifests/v1.28.0, and winget-pkgs' doc/Authoring.md.
+
+# The manifest's schema, and each file's schema address, with `{kind}` (the file's ManifestType, whose letter case
+# winget checks there) and `{schema}`.
+schema = "1.28.0"
+schema_url = "https://aka.ms/winget-manifest.{kind}.{schema}.schema.json"
+# The package's id and short name, which never change once listed.
+identifier = "SamiRajichi.KeyXtend"
+moniker = "keyxtend"
+# Each language's winget locale; the dist table's first language gives the default locale.
+locales = { en = "en-US", fr = "fr-FR", ar = "ar-SA" }
+# The folder, under the dist out folder, that holds winget-pkgs' tree, and that tree's root.
+out = "winget"
+root = "manifests"
+# The files' names, as winget-pkgs keeps them, with `{id}` and `{locale}`.
+files = { version = "{id}.yaml", installer = "{id}.installer.yaml", locale = "{id}.locale.{locale}.yaml" }
+# A release's page on GitHub, after the repository's address, with `{tag}`.
+release = "releases/tag/{tag}"
+# winget's name for each processor list of the installer (`[workspace.metadata.dist.windows] arch`).
+arch = { x64os = "x64" }
+# The most search words a locale takes, and the id's parts between dots: how many, and each one's most characters.
+most_tags = 16
+id_parts = [2, 8]
+id_part = 32
+
+# The installer: Inno Setup for the whole PC, asking for an administrator itself. winget's own lines for `inno` already
+# hold `/NORESTART` (`/SP- /SILENT /SUPPRESSMSGBOXES /NORESTART`, with `/VERYSILENT` for `--silent`), before `/LOG` and
+# `--custom`, so no switch is added, and full powers stay out of them (ADR-0108). The folder is fixed, as full powers
+# need Program Files, so `--location` is refused.
+[installer]
+type = "inno"
+scope = "machine"
+elevation = "elevatesSelf"
+upgrade = "install"
+modes = ["interactive", "silent", "silentWithProgress"]
+unsupported = ["location"]
+platform = ["Windows.Desktop"]
+
+# Each field's fewest and most characters, from the schema; a field not named here takes a fixed value.
+[limits]
+PackageIdentifier = [1, 128]
+PackageVersion = [1, 128]
+PackageLocale = [1, 20]
+Publisher = [2, 256]
+Author = [2, 256]
+PackageName = [2, 256]
+License = [3, 512]
+Copyright = [3, 512]
+ShortDescription = [3, 256]
+Description = [3, 10000]
+Moniker = [1, 40]
+Tags = [1, 40]
+ProductCode = [1, 255]
+PublisherUrl = [1, 2048]
+PackageUrl = [1, 2048]
+LicenseUrl = [1, 2048]
+ReleaseNotesUrl = [1, 2048]
+InstallerUrl = [1, 2048]

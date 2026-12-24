@@ -4,8 +4,8 @@
 use cxx_qt_lib::QGuiApplication;
 use keyxtend::os::{Os, OsPlatform};
 use kx_ui::{
-    After, Cleared, FrameLog, Pick, Shell, UiSettings, harden_qt, pin_adapter, pin_drawing, pin_gc,
-    pin_timing, pin_vars,
+    After, Cleared, FrameLog, Pick, Shell, Still, UiSettings, harden_qt, pin_adapter, pin_cache,
+    pin_drawing, pin_gc, pin_software, pin_timing, pin_vars,
 };
 use std::path::Path;
 use std::process::ExitCode;
@@ -27,17 +27,21 @@ pub struct Prepared {
     system: bool,
     /// The graphics adapter found, and whether it was pinned.
     adapter: Option<(u32, bool)>,
+    /// Drawing without the graphics card was set, when the settings ask for it.
+    software: bool,
     /// The drawing variables were set.
     drawing: bool,
     /// Each garbage collection runs whole.
     whole_gc: bool,
+    /// Qt reads and writes no compiled QML on disk.
+    cache: bool,
     /// The frame timing and buffer pool were set.
     timing: bool,
 }
 
 /// Prepares Qt's environment from the `[ui]` settings `ui`, with plugins and QML modules only from `pinned` when
-/// given and drawing on the adapter `pick` finds. Call it while this thread is the only one, as the environment it
-/// writes has no lock on Linux.
+/// given and drawing on the adapter `pick` finds, or on none when `ui` says so. Call it while this thread is the only
+/// one, as the environment it writes has no lock on Linux.
 pub fn prepare(pinned: Option<&Path>, pick: Pick, ui: UiSettings) -> Prepared {
     let system = OsPlatform::qt_vars();
     let cleared = harden_qt(pinned);
@@ -45,12 +49,20 @@ pub fn prepare(pinned: Option<&Path>, pick: Pick, ui: UiSettings) -> Prepared {
         cleared,
         theirs: system.theirs,
         system: pin_vars(&system.vars),
-        adapter: pick().map(|index| (index, pin_adapter(index))),
+        adapter: pinned_adapter(&ui, pick),
+        software: pin_software(&ui),
         drawing: pin_drawing(),
         whole_gc: pin_gc(),
+        cache: pin_cache(),
         timing: pin_timing(&ui),
         ui,
     }
+}
+
+/// Pins the adapter `pick` finds and says whether it took; `None` when there is none or `ui` draws without one.
+fn pinned_adapter(ui: &UiSettings, pick: Pick) -> Option<(u32, bool)> {
+    let index = if ui.software_drawing { None } else { pick() };
+    index.map(|index| (index, pin_adapter(index)))
 }
 
 /// Loads the root QML and runs Qt's loop in the `prepared` environment until the UI ends; `end` runs after the loop,
@@ -60,12 +72,17 @@ pub fn run(prepared: &Prepared, pinned: Option<&Path>, pick: Pick, end: impl FnO
     prepared.tell();
     let mut app = QGuiApplication::new();
     let frames = prepared.ui.frame_log.then(log_frames).flatten();
+    let gone = prepared
+        .ui
+        .tip_ms
+        .saturating_add(prepared.ui.pointer_gone_ms);
+    let still = (!OsPlatform::tells_leave()).then(|| Still::after(gone));
     let mut shell = Shell::open(pinned, pick);
     let exec = || app.as_mut().map(QGuiApplication::exec);
     let code = shell.as_mut().and_then(|s| looped(exec, s));
     end();
     drop(shell);
-    drop(frames);
+    drop((frames, still));
     drop(app);
     if code == Some(0) {
         ExitCode::SUCCESS
@@ -113,7 +130,11 @@ impl Prepared {
                 "the system's Qt variables could not be set, so Qt picks its own platform"
             );
         }
-        adapter(self.adapter);
+        if self.ui.software_drawing {
+            software(self.software);
+        } else {
+            adapter(self.adapter);
+        }
         if !self.drawing {
             tracing::warn!(
                 "Qt's drawing variables could not be set, so each window draws as Qt picks"
@@ -122,6 +143,11 @@ impl Prepared {
         if !self.whole_gc {
             tracing::warn!(
                 "Qt's garbage collection variable could not be set, so it runs step by step"
+            );
+        }
+        if !self.cache {
+            tracing::warn!(
+                "Qt's QML cache variable could not be set, so it may take compiled QML from the user's folder"
             );
         }
         if !self.timing {
@@ -171,6 +197,15 @@ fn cleared(c: Cleared) {
     }
 }
 
+/// Logs that Qt draws without the graphics card, or that it still draws on it when that could not be `set`.
+fn software(set: bool) {
+    if set {
+        tracing::info!("Qt draws without the graphics card");
+    } else {
+        tracing::warn!("drawing without the graphics card could not be set, so Qt draws on it");
+    }
+}
+
 /// Logs the graphics adapter `pinned`: its place in the system's adapter list (DXGI's on Windows) and whether Qt draws
 /// on it; with none, as on a system that pins none, Qt picks its own.
 fn adapter(pinned: Option<(u32, bool)>) {
@@ -193,6 +228,27 @@ fn adapter(pinned: Option<(u32, bool)>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    /// How often `counted` was asked.
+    static ASKED: AtomicU32 = AtomicU32::new(0);
+
+    /// A pick that finds no adapter and counts that it was asked.
+    fn counted() -> Option<u32> {
+        ASKED.fetch_add(1, Ordering::SeqCst);
+        None
+    }
+
+    #[test]
+    fn a_run_without_the_graphics_card_looks_for_no_adapter() {
+        let mut ui = UiSettings::from_defaults().unwrap();
+        assert!(!ui.software_drawing, "the card draws by default");
+        assert_eq!(pinned_adapter(&ui, counted), None);
+        assert_eq!(ASKED.load(Ordering::SeqCst), 1);
+        ui.software_drawing = true;
+        assert_eq!(pinned_adapter(&ui, counted), None);
+        assert_eq!(ASKED.load(Ordering::SeqCst), 1, "not asked again");
+    }
 
     /// A shell whose ends of the loop answer `afters` in turn, then `End`.
     struct Fake(Vec<After>);

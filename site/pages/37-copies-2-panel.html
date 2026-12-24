@@ -1,0 +1,220 @@
+<!-- Clipboard history: the lessons done in its panel. -->
+<section class="page flow lesson" data-page="copies-paste" id="{{ $lang }}-copies-paste" aria-labelledby="{{ $lang }}-copies-paste-name">
+<div class="what">
+<h2 id="{{ $lang }}-copies-paste-name">{{ copies-paste.name }}</h2>
+<p>{{ copies-paste.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot copies-key copies-paste.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark copies-key clip }}"></b>
+</figure>
+<ol>
+<li>{{ copies-paste.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot copies-tick copies-paste.row }}
+<b class="spot" data-put="inside" data-step="2" data-at="{{ @mark copies-tick row }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark copies-tick insert }}"></b>
+</figure>
+<ol start="2">
+<li>{{ copies-paste.two }}</li>
+<li>{{ copies-paste.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ copies-paste.close-name }}</b> {{ copies-paste.close }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="copies-several" id="{{ $lang }}-copies-several" aria-labelledby="{{ $lang }}-copies-several-name">
+<div class="what">
+<h2 id="{{ $lang }}-copies-several-name">{{ copies-several.name }}</h2>
+<p>{{ copies-several.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot copies-key copies-paste.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark copies-key clip }}"></b>
+</figure>
+<ol>
+<li>{{ copies-several.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot copies-rows copies-several.rows }}
+<b class="spot" data-put="inside" data-step="2" data-at="{{ @mark copies-rows first }}"></b>
+<b class="spot" data-put="before" data-step="3" data-at="{{ @mark copies-rows insert }}"></b>
+</figure>
+<ol start="2">
+<li>{{ copies-several.two }}</li>
+<li>{{ copies-several.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.good }}</b> {{ copies-several.good }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="copies-find" id="{{ $lang }}-copies-find" aria-labelledby="{{ $lang }}-copies-find-name">
+<div class="what">
+<h2 id="{{ $lang }}-copies-find-name">{{ copies-find.name }}</h2>
+<p>{{ copies-find.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot copies-key copies-paste.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark copies-key clip }}"></b>
+</figure>
+<ol>
+<li>{{ copies-look.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot copies-find copies-find.seen }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark copies-find search }}"></b>
+<b class="spot" data-put="right" data-step="3" data-at="{{ @mark copies-find chips }}"></b>
+</figure>
+<ol start="2">
+<li>{{ copies-find.two }}</li>
+<li>{{ copies-find.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ copies-find.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="copies-look" id="{{ $lang }}-copies-look" aria-labelledby="{{ $lang }}-copies-look-name">
+<div class="what">
+<h2 id="{{ $lang }}-copies-look-name">{{ copies-look.name }}</h2>
+<p>{{ copies-look.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot copies-key copies-paste.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark copies-key clip }}"></b>
+</figure>
+<ol>
+<li>{{ copies-look.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot copies-tick copies-paste.row }}
+<b class="spot" data-put="inside" data-step="2" data-at="{{ @mark copies-tick row }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark copies-tick preview }}"></b>
+</figure>
+<ol start="2">
+<li>{{ copies-look.two }}</li>
+<li>{{ copies-look.three }}</li>
+</ol>
+</div>
+<ol start="4">
+<li data-told="words">{{ copies-look.four }}</li>
+</ol>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="copies-pin" id="{{ $lang }}-copies-pin" aria-labelledby="{{ $lang }}-copies-pin-name">
+<div class="what">
+<h2 id="{{ $lang }}-copies-pin-name">{{ copies-pin.name }}</h2>
+<p>{{ copies-pin.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot copies-key copies-paste.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark copies-key clip }}"></b>
+</figure>
+<ol>
+<li>{{ copies-look.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot copies-tick copies-paste.row }}
+<b class="spot" data-put="inside" data-step="2" data-at="{{ @mark copies-tick row }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark copies-tick pin }}"></b>
+</figure>
+<ol start="2">
+<li>{{ copies-look.two }}</li>
+<li>{{ copies-pin.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ copies-pin.undo-name }}</b> {{ copies-pin.undo }}</p>
+<p><b>{{ note.careful }}</b> {{ copies-pin.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="copies-delete" id="{{ $lang }}-copies-delete" aria-labelledby="{{ $lang }}-copies-delete-name">
+<div class="what">
+<h2 id="{{ $lang }}-copies-delete-name">{{ copies-delete.name }}</h2>
+<p>{{ copies-delete.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot copies-key copies-paste.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark copies-key clip }}"></b>
+</figure>
+<ol>
+<li>{{ copies-look.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot copies-tick copies-paste.row }}
+<b class="spot" data-put="inside" data-step="2" data-at="{{ @mark copies-tick row }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark copies-tick delete }}"></b>
+</figure>
+<ol start="2">
+<li>{{ copies-look.two }}</li>
+<li>{{ copies-delete.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ copies-delete.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="copies-delete-2" data-with="copies-delete" id="{{ $lang }}-copies-delete-2" aria-labelledby="{{ $lang }}-copies-delete-name">
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot copies-head copies-delete.head }}
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark copies-head all }}"></b>
+</figure>
+<ol start="4">
+<li>{{ copies-delete.four }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot copies-ask copies-delete.ask }}
+<b class="spot" data-put="below" data-step="5" data-at="{{ @mark copies-ask yes }}"></b>
+</figure>
+<ol start="5">
+<li>{{ copies-delete.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ copies-delete.secret-name }}</b> {{ copies-delete.secret }}</p>
+<p><b>{{ copies-delete.room-name }}</b> {{ copies-delete.room }}</p>
+</div>
+</section>

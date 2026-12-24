@@ -18,8 +18,11 @@ read_ms = 500
 linux = "XDG_RUNTIME_DIR"
 macos = "TMPDIR"
 
-# Where a process's program shows on Linux: `/proc/<id>/exe`, with `self` for this process.
+# Where a process's program shows on Linux: `/proc/<id>/exe`, with `self` for this process, and what the kernel puts
+# after the path once that file is gone, as an update takes the running copy's (`proc_pid_exe(5)`). The package's removal
+# reads the ending too.
 [proc]
 root = "/proc"
 me = "self"
 exe = "exe"
+gone = " (deleted)"

@@ -2,6 +2,7 @@
 // Written by kx-ui's texts test; do not edit.
 var root = "../../../target/tmp/qmltest-assets";
 var assets = {
+  "art": "../../../target/tmp/qmltest-assets/icons",
   "ext": "svg",
   "fonts": [
     "fonts/ibmplexsans/IBMPlexSans-wdth-wght-.ttf",

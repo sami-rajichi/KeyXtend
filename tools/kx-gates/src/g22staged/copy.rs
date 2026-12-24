@@ -143,8 +143,7 @@ impl Made {
     pub(super) fn new(path: PathBuf) -> Result<Self, String> {
         let name = path
             .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+            .map_or_default(|n| n.to_string_lossy().into_owned());
         if path.exists() {
             return Err(format!(
                 "{name} is there from an earlier run: delete it first"

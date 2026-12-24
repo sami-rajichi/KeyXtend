@@ -115,10 +115,7 @@ fn delete_all_asks_first_counting_the_unpinned_texts() {
     let mut rig = on_history(3);
     let id = history(&mut rig).rows[0].id;
     rig.history.pin(&[id]);
-    assert!(
-        rig.click(&VoiceClick::Button(PanelButton::DeleteAll))
-            .is_empty()
-    );
+    assert_eq!(rig.click(&VoiceClick::Button(PanelButton::DeleteAll)), []);
     let sheet = history(&mut rig);
     assert!(sheet.confirm);
     assert_eq!((sheet.total, sheet.unpinned), (3, 2));
@@ -138,7 +135,7 @@ fn delete_all_asks_first_counting_the_unpinned_texts() {
 fn no_to_delete_all_keeps_everything() {
     let mut rig = on_history(2);
     rig.click(&VoiceClick::Button(PanelButton::DeleteAll));
-    assert!(rig.click(&VoiceClick::Confirm(false)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Confirm(false)), []);
     assert!(!history(&mut rig).confirm);
 }
 
@@ -222,7 +219,7 @@ fn a_stepper_under_a_switch_that_is_off_does_nothing() {
     let mut rig = Rig::new();
     rig.click(&VoiceClick::Open(VoiceTab::Options));
     assert!(!options(&mut rig)[2].live, "silence_stop is off by default");
-    assert!(rig.click(&VoiceClick::Step { row: 2, up: true }).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Step { row: 2, up: true }), []);
     rig.settings.silence_stop = true;
     let out = rig.click(&VoiceClick::Step { row: 2, up: true });
     assert!(

@@ -26,7 +26,9 @@ Item {
     property real gap: 0
     property bool ar: false
     // Whether its word shows beside its icon; a narrow place shows the icon alone, and readers still hear its name.
+    // Where the word tells more, that place shows the word alone (`iconed` off).
     property bool worded: true
+    property bool iconed: true
     // Its reader role, whether readers hear it as ticked or not, and whether they hear it at all: a row that is one
     // button carries the name, so its keycap is skipped.
     property int role: Accessible.Button
@@ -53,11 +55,12 @@ Item {
     // A pressed cap's ink in high contrast, else a lit segment's card ink, a lit cap's on ink or the legend.
     readonly property color ink: down && p.press_ink ? p.press_ink : lit && sunk ? p.pop_ink : lit ? p.on_ink
         : danger ? p.danger_ink : p.legend
-    // Its word drawn, and its width with its word, which a narrow place weighs before it shows the icon alone.
+    // Its word drawn, its icon drawn, and its width with both, which a narrow place weighs before it shows one alone.
     readonly property bool written: text !== "" && (worded || icon === "")
-    readonly property real wide: across(text !== "")
+    readonly property bool marked: icon !== "" && (iconed || text === "")
+    readonly property real wide: across(text !== "", icon !== "")
 
-    implicitWidth: across(written)
+    implicitWidth: across(written, marked)
     enabled: can
     opacity: can || sunk ? 1 : lk.shape.panel.off_share
     Accessible.ignored: !heard
@@ -68,9 +71,9 @@ Item {
     Accessible.checked: checkable && lit
     Accessible.onPressAction: if (k.can) k.clicked()
 
-    // Its width between its paddings: its icon and, when `w`, its word.
-    function across(w) {
-        return Math.ceil((icon ? iconPx : 0) + (w ? (icon ? gap : 0) + word.implicitWidth : 0) + pad + padEnd);
+    // Its width with its paddings: its word when `w`, its icon when `i`.
+    function across(w, i) {
+        return Math.ceil((i ? iconPx : 0) + (w && i ? gap : 0) + (w ? word.implicitWidth : 0) + pad + padEnd);
     }
 
     KeyCap {
@@ -131,10 +134,10 @@ Item {
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: (k.pad - k.padEnd) / 2
         anchors.verticalCenterOffset: -k.lift
-        spacing: k.icon && k.written ? k.gap : 0
+        spacing: k.marked && k.written ? k.gap : 0
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            visible: k.icon !== ""
+            visible: k.marked
             icon: k.icon
             base: k.res.icons
             ext: k.res.ext

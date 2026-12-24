@@ -1,6 +1,8 @@
 use super::*;
 use crate::config::ConfigError;
-use crate::test_support::{TempDir, stage_config as config, stage_json};
+use crate::test_support::{stage_config as config, stage_json};
+mod fill;
+mod fresh;
 
 /// The error `validate` gives after `change` is applied to the test settings.
 fn invalid(change: impl FnOnce(&mut StageConfig)) -> Result<(), ConfigError> {
@@ -186,7 +188,7 @@ fn the_worker_program_is_named_after_its_package() {
 }
 
 #[test]
-fn the_plan_puts_the_program_worker_libraries_plugins_and_qml_in_place() {
+fn the_plan_puts_the_programs_libraries_plugins_and_qml_in_place() {
     let release = std::env::temp_dir().join("out");
     let (q, c) = (qt(), config());
     let rel = |p: &str| paths::join_rel(PathBuf::new(), p);
@@ -194,9 +196,11 @@ fn the_plan_puts_the_program_worker_libraries_plugins_and_qml_in_place() {
     let built = |exe: &str| copy(release.join(exe), exe);
     let lib = |l: &str| copy(q.libs.join(l), l);
     let qml = |q_rel: &str, to: &str| copy(paths::join_rel(q.qml.clone(), q_rel), to);
+    let helper = c.windows.setup.as_ref().unwrap().program();
     let expected = vec![
         built(&c.program()),
         built(&c.worker_program()),
+        built(&helper),
         lib("Qt6Core.dll"),
         lib("Qt6Qml.dll"),
         lib("Qt6Quick.dll"),
@@ -215,85 +219,16 @@ fn the_plan_puts_the_program_worker_libraries_plugins_and_qml_in_place() {
 }
 
 #[test]
-fn copy_empties_the_stage_then_copies_every_file() {
-    let dir = TempDir::new("copy");
-    let source = dir.path().join("a.dll");
-    std::fs::write(&source, b"abc").unwrap();
-    let stage = dir.path().join("stage");
-    std::fs::create_dir_all(&stage).unwrap();
-    std::fs::write(stage.join("old.dll"), b"").unwrap();
-    let to = Path::new("sub").join("a.dll");
-    let files = [Copy {
-        from: source,
-        to: to.clone(),
-    }];
-    copy(&stage, &files).unwrap();
-    assert_eq!(paths::files(&stage), Ok(vec![to.clone()]));
-    assert_eq!(std::fs::read(stage.join(to)).unwrap(), b"abc");
-}
-
-#[test]
-fn a_missing_source_names_the_file() {
-    let dir = TempDir::new("copy-missing");
-    let from = dir.path().join("Qt6Missing.dll");
-    let files = [Copy {
-        from,
-        to: PathBuf::from("Qt6Missing.dll"),
-    }];
-    let err = copy(&dir.path().join("stage"), &files).unwrap_err();
-    assert!(err.to_string().contains("Qt6Missing.dll"), "{err}");
-}
-
-/// A temp folder with one source file `a.dll` and the stage path, not yet made.
-fn fill_case(label: &str) -> (TempDir, PathBuf, [Copy; 1]) {
-    let dir = TempDir::new(label);
-    let from = dir.path().join("a.dll");
-    std::fs::write(&from, b"abc").unwrap();
-    let stage = dir.path().join("stage");
-    let files = [Copy {
-        from,
-        to: PathBuf::from("a.dll"),
-    }];
-    (dir, stage, files)
-}
-
-/// A summary of `files` files of `bytes` bytes each way, with no packs.
-fn summary(files: usize, bytes: u64) -> check::Summary {
-    let deflated = bytes;
-    check::Summary {
-        files,
-        size: check::Size { bytes, deflated },
-        ..check::Summary::default()
-    }
-}
-
-#[test]
-fn a_passing_stage_stays() {
-    let (_dir, stage, files) = fill_case("fill-pass");
-    let done = fill(&stage, &files, |_| Ok(summary(1, 3)));
-    assert_eq!(done, Ok(summary(1, 3)));
-    assert!(stage.join("a.dll").is_file());
-}
-
-#[test]
-fn a_refused_stage_is_removed_and_says_so() {
-    let (_dir, stage, files) = fill_case("fill-refused");
-    let banned = DevError::Stage(StageError::Banned("tls/x.dll".to_string()));
-    let err = fill(&stage, &files, |_| Err(banned.clone())).unwrap_err();
-    assert_eq!(err, DevError::StageRemoved(Box::new(banned)));
-    assert!(err.to_string().contains("removed"), "{err}");
-    assert!(!stage.exists());
-}
-
-#[test]
-fn a_failed_copy_leaves_no_stage() {
-    let (dir, stage, _) = fill_case("fill-copy");
-    let from = dir.path().join("missing.dll");
-    let files = [Copy {
-        from,
-        to: PathBuf::from("missing.dll"),
-    }];
-    let err = fill(&stage, &files, |_| Ok(summary(0, 0))).unwrap_err();
-    assert!(matches!(err, DevError::StageRemoved(_)), "{err}");
-    assert!(!stage.exists());
+fn what_the_stage_builds_is_the_programs_and_the_engines_parts_only() {
+    let c = config();
+    let os = c.os().unwrap();
+    let engine = os.speaking().expect("the test table's worker speaks");
+    let helper = os.setup.as_ref().unwrap().program();
+    let mut wanted = vec![
+        os.bin().join(c.program()),
+        os.bin().join(c.worker_program()),
+        os.bin().join(helper),
+    ];
+    wanted.extend(engine.parts().map(|p| os.bin().join(p)));
+    assert_eq!(built(&c, os), wanted);
 }

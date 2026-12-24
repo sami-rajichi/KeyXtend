@@ -17,6 +17,43 @@ function every(tag) {
     return Fix.pages[tag].concat(Object.keys(cases).map(k => cases[k])).map(copy);
 }
 
+// Every list of rows in language `tag`, each as its first page's view with the rows of all its pages, then each case's.
+function lists(tag) {
+    const all = [];
+    const at = v => [v.section, v.advanced, v.sub ? v.sub.id : ""].join(" ");
+    for (const v of Fix.pages[tag].map(copy)) {
+        const list = all.find(l => at(l) === at(v));
+        if (list)
+            list.rows = list.rows.concat(v.rows);
+        else
+            all.push(v);
+    }
+    const cases = Fix.cases[tag];
+    return all.concat(Object.keys(cases).map(k => copy(cases[k])));
+}
+
+// List `v` as pages of `per` slots, as the hub makes them: each row takes the slots it needs in window `win`, a note its
+// band's too, and About's card the first one.
+function split(win, v, per) {
+    const needs = win.page.needs(v.rows, per, v.rtl);
+    const pg = win.sh.page;
+    const share = Math.max(pg.slot_least_px + pg.slot_px[1], (win.page.room + pg.slot_px[1]) / per);
+    const note = Math.ceil(win.page.band / share);
+    const pages = [[]];
+    let used = v.about ? 1 : 0;
+    for (const r of v.rows) {
+        const row = Object.assign({}, r, needs.find(n => n.key === r.key && n.owner === r.owner));
+        const n = row.slots + (r.aside ? note : 0);
+        if (used > 0 && used + n > per) {
+            pages.push([]);
+            used = 0;
+        }
+        pages[pages.length - 1].push(row);
+        used += n;
+    }
+    return pages.map((rows, i) => Object.assign(copy(v), { rows: rows, page: i, pages: pages.length, about: i ? null : v.about }));
+}
+
 // Case `name`'s view in language `tag`.
 function caseView(tag, name) {
     return copy(Fix.cases[tag][name]);
@@ -25,6 +62,12 @@ function caseView(tag, name) {
 // The first page in language `tag` that shows row `key`, on the Advanced page when `advanced`.
 function showing(tag, key, advanced) {
     const hit = Fix.pages[tag].find(v => !!v.advanced === !!advanced && v.rows.some(r => r.key === key));
+    return hit ? copy(hit) : null;
+}
+
+// Page `n` of the About page in language `tag`.
+function about(tag, n) {
+    const hit = Fix.pages[tag].find(v => !!v.sub && v.sub.id === "about" && v.page === n);
     return hit ? copy(hit) : null;
 }
 

@@ -38,7 +38,7 @@ fn word(erase: u16, text: &str) -> PanelKey {
 /// Types `text` letter by letter.
 fn type_in(rig: &mut Rig, text: &str) {
     for c in text.chars() {
-        assert!(press(rig, &letters(&c.to_string())).is_empty());
+        assert_eq!(press(rig, &letters(&c.to_string())), []);
     }
 }
 
@@ -150,7 +150,7 @@ fn a_word_replaces_the_letters_before_the_caret_stopping_at_the_lines_start() {
     let mut rig = rig_on(&[]);
     aim(&mut rig);
     type_in(&mut rig, "wisp");
-    assert!(press(&mut rig, &word(4, WORD)).is_empty());
+    assert_eq!(press(&mut rig, &word(4, WORD)), []);
     let end = u32::try_from(WORD.len()).unwrap();
     assert_eq!(line(&mut rig), (WORD.to_owned(), end));
     for _ in 0..3 {
@@ -225,7 +225,7 @@ fn enter_lets_the_line_go_with_its_held_language_and_esc_up_and_down_keep_it() {
         assert_eq!(heard(&mut rig), search("a"), "{key:?}");
     }
     assert_eq!(rig.view().unwrap().lang.iso, "ar", "held");
-    assert!(press(&mut rig, &PanelKey::Enter).is_empty());
+    assert_eq!(press(&mut rig, &PanelKey::Enter), []);
     let view = rig.view().unwrap();
     let left = (view.lang.iso.as_str(), models(&view).find.aimed);
     assert_eq!(left, ("en", false));

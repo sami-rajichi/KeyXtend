@@ -212,13 +212,14 @@ fn away(
 /// Draws `image` on `item` with the tip `tip`; `None` when a part could not be made.
 fn draw(main: MainThreadMarker, item: &NSStatusItem, image: &TrayImage, tip: &str) -> Option<()> {
     let button = item.button(main)?;
-    button.setImage(Some(&*picture(image)?));
+    let side = f64::from(TABLE.as_ref()?.side_pt);
+    button.setImage(Some(&*picture(image, side)?));
     button.setToolTip(Some(&NSString::from_str(tip)));
     Some(())
 }
 
-/// `image` as an `AppKit` picture, its side the table's points whatever its pixels.
-fn picture(image: &TrayImage) -> Option<Retained<NSImage>> {
+/// `image` as an `AppKit` picture, `side` points square whatever its pixels.
+pub(crate) fn picture(image: &TrayImage, side: f64) -> Option<Retained<NSImage>> {
     let (w, h) = (
         isize::try_from(image.width()).ok()?,
         isize::try_from(image.height()).ok()?,
@@ -248,7 +249,6 @@ fn picture(image: &TrayImage) -> Option<Retained<NSImage>> {
         ptr::copy_nonoverlapping(image.rgba().as_ptr(), pixels.as_ptr(), image.rgba().len());
         bitmap
     };
-    let side = f64::from(TABLE.as_ref()?.side_pt);
     let picture = NSImage::initWithSize(NSImage::alloc(), NSSize::new(side, side));
     picture.addRepresentation(&bitmap);
     Some(picture)

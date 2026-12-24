@@ -184,7 +184,7 @@ fn ticks(t: FILETIME) -> f64 {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::process::{Command, Stdio};
 
     use super::*;
@@ -223,7 +223,7 @@ mod tests {
             &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
             &mut files,
         );
-        assert!(!files.is_empty());
+        assert_ne!(files, Vec::<PathBuf>::new());
         for file in files {
             let text = std::fs::read_to_string(&file).expect("reads");
             assert!(

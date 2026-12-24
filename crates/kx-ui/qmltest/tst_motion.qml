@@ -28,6 +28,7 @@ Item {
         fam: { latin: root.sys, arabic: root.sys, mark: root.sys, ui: root.sys },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
+        art: Assets.assets.art,
         tr: k => k,
         bar: id => id,
         dpad: id => id,

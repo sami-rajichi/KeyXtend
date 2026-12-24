@@ -1,0 +1,67 @@
+<!-- Wrong: keys that write nothing, wrong letters and grey keys, the mouse and the sound, and the lines above the keyboard. -->
+<section class="page flow lesson" data-page="wrong-nothing" id="{{ $lang }}-wrong-nothing" aria-labelledby="{{ $lang }}-wrong-nothing-name">
+<div class="what">
+<h2 id="{{ $lang }}-wrong-nothing-name">{{ wrong-nothing.name }}</h2>
+<p>{{ wrong-nothing.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-text start-first.line }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-text end }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark start-text text }}"></b>
+</figure>
+<ol>
+<li>{{ wrong-nothing.one }}</li>
+<li>{{ wrong-nothing.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ wrong-nothing.three }}</li>
+<li data-told="words">{{ wrong-nothing.four }}</li>
+</ol>
+</div>
+<div class="notes">
+<p link-powers="#{{ $lang }}-start-powers"><b>{{ wrong-nothing.admin-name }}</b> {{ wrong-nothing.admin }}</p>
+<p link-deaf="#{{ $lang }}-type-works"><b>{{ wrong-nothing.game-name }}</b> {{ wrong-nothing.game }}</p>
+</div>
+</section>
+
+<section class="page flow works" data-page="wrong-letters" id="{{ $lang }}-wrong-letters" aria-labelledby="{{ $lang }}-wrong-letters-name">
+<h2 id="{{ $lang }}-wrong-letters-name">{{ wrong-letters.name }}</h2>
+<div class="part">
+<figure class="shot">
+{{ @shot wrong-grey wrong-letters.seen }}
+</figure>
+<p>{{ wrong-letters.grey }}</p>
+</div>
+<dl>
+<div link-off="#{{ $lang }}-look-off"><dt>{{ wrong-letters.on }}</dt><dd>{{ wrong-letters.on-how }}</dd></div>
+<div link-language="#{{ $lang }}-type-language"><dt>{{ wrong-letters.other }}</dt><dd>{{ wrong-letters.other-how }}</dd></div>
+<div><dt>{{ wrong-letters.capitals }}</dt><dd>{{ wrong-letters.capitals-how }}</dd></div>
+<div link-hold="#{{ $lang }}-type-hold"><dt>{{ wrong-letters.twice }}</dt><dd>{{ wrong-letters.twice-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow works" data-page="wrong-mouse" id="{{ $lang }}-wrong-mouse" aria-labelledby="{{ $lang }}-wrong-mouse-name">
+<h2 id="{{ $lang }}-wrong-mouse-name">{{ wrong-mouse.name }}</h2>
+<dl>
+<div><dt>{{ wrong-mouse.menu }}</dt><dd>{{ wrong-mouse.menu-how }}</dd></div>
+<div><dt>{{ wrong-mouse.stuck }}</dt><dd>{{ wrong-mouse.stuck-how }}</dd></div>
+<div link-read="#{{ $lang }}-scroll-read"><dt>{{ wrong-mouse.pad }}</dt><dd>{{ wrong-mouse.pad-how }}</dd></div>
+<div link-sounds="#{{ $lang }}-look-sounds"><dt>{{ wrong-mouse.silent }}</dt><dd>{{ wrong-mouse.silent-how }}</dd></div>
+<div link-slow="#{{ $lang }}-look-works"><dt>{{ wrong-mouse.slow }}</dt><dd>{{ wrong-mouse.slow-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow works" data-page="wrong-banners" id="{{ $lang }}-wrong-banners" aria-labelledby="{{ $lang }}-wrong-banners-name">
+<h2 id="{{ $lang }}-wrong-banners-name">{{ wrong-banners.name }}</h2>
+<dl>
+<div link-still="#{{ $lang }}-wrong-still"><dt>{{ wrong-banners.stopped }}</dt><dd>{{ wrong-banners.stopped-how }}</dd></div>
+<div><dt>{{ wrong-banners.keys }}</dt><dd>{{ wrong-banners.keys-how }}</dd></div>
+<div link-powers="#{{ $lang }}-start-powers"><dt>{{ wrong-banners.simple }}</dt><dd>{{ wrong-banners.simple-how }}</dd></div>
+<div link-update="#{{ $lang }}-start-update"><dt>{{ wrong-banners.news }}</dt><dd>{{ wrong-banners.news-how }}</dd></div>
+<div link-safe="#{{ $lang }}-fill-safe"><dt>{{ wrong-banners.backup }}</dt><dd>{{ wrong-banners.backup-how }}</dd></div>
+<div link-still="#{{ $lang }}-wrong-still"><dt>{{ wrong-banners.saved }}</dt><dd>{{ wrong-banners.saved-how }}</dd></div>
+</dl>
+</section>

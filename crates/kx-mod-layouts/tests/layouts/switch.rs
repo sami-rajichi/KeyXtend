@@ -16,7 +16,7 @@ fn a_step_only_asks_until_the_app_switches() {
     assert_eq!(fake.requests(), [fr]);
     assert!(!layouts.refresh(), "the app kept its layout");
     assert_eq!(layouts.current().label.id, en);
-    assert!(heard.ids().is_empty());
+    assert_eq!(heard.ids(), []);
     fake.set_foreground(Some(fr));
     assert!(layouts.refresh());
     assert_eq!(layouts.current().label.id, fr);
@@ -59,12 +59,12 @@ fn a_step_that_lands_on_the_shown_layout_asks_nothing() {
     let (layouts, _) = service(&fake);
     assert_eq!(layouts.step(0), Ok(()));
     assert_eq!(layouts.step(-3), Ok(()));
-    assert!(fake.requests().is_empty());
+    assert_eq!(fake.requests(), []);
     fake.remove(fr);
     fake.remove(ar);
     assert!(layouts.refresh());
     assert_eq!(layouts.step(1), Ok(()), "one layout installed");
-    assert!(fake.requests().is_empty());
+    assert_eq!(fake.requests(), []);
     assert_eq!(shown_now(&layouts), en);
 }
 
@@ -94,7 +94,7 @@ fn with_no_app_in_front_requests_fail_and_the_pick_stays() {
     assert_eq!(layouts.pick(fr), Err(SwitchError::NoTarget));
     assert!(!layouts.refresh());
     assert_eq!(shown_now(&layouts), en);
-    assert!(heard.ids().is_empty());
+    assert_eq!(heard.ids(), []);
 }
 
 #[test]
@@ -117,5 +117,5 @@ fn a_layout_in_front_that_is_not_installed_keeps_the_pick() {
     fake.set_foreground(Some(UNKNOWN));
     assert!(!layouts.refresh());
     assert_eq!(shown_now(&layouts), en);
-    assert!(heard.ids().is_empty());
+    assert_eq!(heard.ids(), []);
 }

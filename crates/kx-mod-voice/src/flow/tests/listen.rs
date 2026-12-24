@@ -40,7 +40,7 @@ fn listen_again_acts_only_where_the_note_offers_it() {
     rig.key();
     rig.speak();
     rig.bar(BarButton::Cancel);
-    assert!(opened(&rig.bar(BarButton::Listen)).is_empty());
+    assert_eq!(opened(&rig.bar(BarButton::Listen)), []);
     assert_eq!(note(&rig.shown()).map(|n| n.0), Some(BarHint::Cancelled));
 }
 
@@ -71,7 +71,7 @@ fn after_nothing_s_the_bar_hints_and_keeps_listening() {
     assert!(!hinting(&rig));
     let out = rig.tick_after(1);
     assert!(hinting(&rig));
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     assert!(rig.lit);
     rig.tell(SpeechNote::Heard);
     assert!(!hinting(&rig));
@@ -107,7 +107,7 @@ fn record_max_s_stops_and_types_with_a_note() {
     rig.key();
     rig.speak();
     let out = rig.tell(SpeechNote::Stage(SpeechStage::Limit));
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     assert!(!rig.lit);
     assert_eq!(rig.shown(), VoiceBar::Transcribing);
     let out = rig.write(&["un long texte"]);

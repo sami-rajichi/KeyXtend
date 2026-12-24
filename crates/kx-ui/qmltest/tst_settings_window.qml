@@ -1,8 +1,8 @@
 // The Settings window over a stand-in Settings object (P13): it opens from the gear key's or the tray's ask, once, and
 // a second ask brings it forward; its header and rail come from the view; Close and Minimise ask for the focus back
-// while it still shows; its taskbar icon is drawn in the theme; the hub places it and the grip moves it; the header
-// keeps its names with no view and its line fits what is left; Arabic flips text only; high contrast takes the system
-// colours.
+// while it still shows; the hub places it and the grip moves it; the header keeps its names with no view and its line
+// fits what is left; Arabic flips text only; high contrast takes the system colours. Its taskbar button is in
+// tst_settings_task.
 import QtQuick
 import QtTest
 import "../qml"
@@ -135,7 +135,7 @@ Item {
         function test_close_asks_for_the_focus_back_while_it_still_shows_then_hides() {
             const [win, settings] = opened("en");
             mouseClick(button(win, view("en").names.close));
-            compare(settings.calls[settings.calls.length - 1], "close shown");
+            compare(settings.calls.slice(-2), ["close shown", "undress"]);
             verify(!win.visible);
             win.ask();
             tryVerify(() => win.visible, 2000, "it opens again");
@@ -146,26 +146,6 @@ Item {
             const [win, settings] = opened("en");
             mouseClick(button(win, view("en").names.minimise));
             compare(settings.calls[settings.calls.length - 1], "minimised shown");
-        }
-
-        // The taskbar icon: the settings-2 glyph on the accent tile, drawn at run time and handed over by the title.
-        function test_its_icon_is_drawn_and_handed_over() {
-            const [win, settings] = opened("en");
-            tryVerify(() => settings.calls.indexOf("icon " + win.title) >= 0, 2000, "the icon is set");
-            verify(settings.icon !== null);
-            // The tile hides under the plate and a test grab reads the window, which offscreen cuts in Qt units, so the
-            // tile comes up to the window's corner for the grab.
-            win.picture.anchors.centerIn = undefined;
-            [win.picture.x, win.picture.y, win.picture.z] = [0, 0, win.plate.z + 1];
-            // A drawn frame: the test reads its pixels.
-            waitForRendering(win.contentItem);
-            const img = grabImage(win.picture);
-            verify(img.width > 0 && img.height > 0, "not empty");
-            // The grab is in device pixels from the tile's corner, cut at its size in Qt units (tst_keys); left of the
-            // glyph, halfway down, is the tile.
-            const [dpr, side] = [win.devicePixelRatio, win.picture.side];
-            const tile = img.pixel(Math.round(side * 0.06 * dpr), Math.round(side / 2 * dpr));
-            verify(Qt.colorEqual(tile, N.lk.palette.enter), "the accent tile: " + tile);
         }
 
         // The grip: a click starts, the window follows the pointer, the next click ends and the place is saved.

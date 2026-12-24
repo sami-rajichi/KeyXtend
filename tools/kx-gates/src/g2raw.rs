@@ -24,7 +24,7 @@ fn header() -> String {
 pub fn tsv(clicks: &[Click], released: &[i64], lat: &[Option<i64>]) -> String {
     let mut s = header();
     for (i, ((c, r), l)) in clicks.iter().zip(released).zip(lat).enumerate() {
-        let l = l.map(|v| v.to_string()).unwrap_or_default();
+        let l = l.map_or_default(|v| v.to_string());
         // Writing to a `String` cannot fail.
         let _ = writeln!(s, "{i}\t{:#X}\t{}\t{r}\t{l}", c.code, c.us);
     }

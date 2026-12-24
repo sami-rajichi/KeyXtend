@@ -8,6 +8,7 @@ use crate::limits::{
     MAX_PIXELS_LEN, MAX_PNG_BYTES, MIN_IMAGE_BYTES, PIXELS_HEAD, RGBA_BYTES,
 };
 use crate::net::wire as net;
+use crate::news::wire as news;
 use crate::pick::wire as pick;
 use crate::record::wire as record;
 use crate::vault::wire as vault;
@@ -49,6 +50,7 @@ impl Kind {
                 | Self::PickBye
                 | Self::PickCancelled
                 | Self::PickRefused
+                | Self::NewsBye
         )
     }
 
@@ -57,7 +59,11 @@ impl Kind {
         match self {
             Self::Draw => DRAW_HEAD + MIN_IMAGE_BYTES..=MAX_DRAW_LEN,
             Self::Checked | Self::Level | Self::Heard | Self::Stage | Self::Warm => ONE_BYTE,
-            Self::Failed | Self::VaultFailed | Self::VoiceFailed | Self::FetchFailed => REASON,
+            Self::Failed
+            | Self::VaultFailed
+            | Self::VoiceFailed
+            | Self::FetchFailed
+            | Self::NewsFailed => REASON,
             Self::VoiceStart | Self::VoiceAgain => voice::SETUP_LEAST..=voice::SETUP_MOST,
             Self::VoiceFacts => PATH.least()..=PATH.most(),
             Self::VoiceCheck => voice::CHECK_LEAST..=voice::CHECK_MOST,
@@ -86,6 +92,8 @@ impl Kind {
             Self::Padlock => vault::PADLOCK_LEAST..=vault::PADLOCK_MOST,
             Self::Sealed => vault::BYTES.least()..=vault::BYTES.most(),
             Self::Entries => vault::ENTRIES_LEAST..=vault::ENTRIES_MOST,
+            Self::NewsLook => news::LOOK_LEAST..=news::LOOK_MOST,
+            Self::NewsFound => news::VERSION_LEN..=news::VERSION_LEN,
             // The record and pick kinds, and the bare kinds, are left.
             other => other.snip_lens(),
         }

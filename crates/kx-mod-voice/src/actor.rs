@@ -232,6 +232,7 @@ impl Actor {
                 settings: &self.held.settings,
                 keys: &self.net.keys,
                 cloud: facts.cloud,
+                texts: self.keep.rules.texts,
             };
             let outs = self.flow.on(input, &offer);
             for out in outs {
@@ -275,7 +276,7 @@ impl Actor {
                 | VoiceClick::Local
         );
         if flow {
-            return self.step(In::Act(act));
+            return self.flow_act(act);
         }
         self.held.drives = self.ports.files.drives();
         self.read_keyed();

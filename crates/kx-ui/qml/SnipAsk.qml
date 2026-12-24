@@ -1,5 +1,5 @@
 // The question Close asks when the snip was neither copied nor saved (design "Close", snip-editor.js ask()): its own
-// window centred over the editor, or over the part while the strip shows, with Save, Don't save and Back. Save says
+// window centred over the editor, or over the part while the strip shows, with Back, Don't save and Save. Save says
 // why it waits; in a picture's editor it flattens the picture first, as the editor's Save does.
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -49,6 +49,9 @@ Glow {
 
     Window {
         id: win
+
+        // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+        readonly property bool hoverEnds: true
 
         // Set just after its shadow's flags, so it stays above its shadow (Glow.owns).
         flags: glow.owns

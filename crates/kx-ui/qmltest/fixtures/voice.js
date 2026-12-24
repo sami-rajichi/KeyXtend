@@ -59,7 +59,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 12,
+      "round": 14,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -91,7 +91,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 14,
+      "round": 16,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -139,11 +139,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "AssemblyAI",
-        "said": "يُرسَل صوتك إلى AssemblyAI عند الإيقاف"
+        "said": "يُرسَل صوتك إلى AssemblyAI عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 41,
+      "round": 44,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -191,11 +191,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "مخصّص",
-        "said": "يُرسَل صوتك إلى العنوان الذي تكتبه عند الإيقاف"
+        "said": "يُرسَل صوتك إلى العنوان الذي تكتبه عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 33,
+      "round": 36,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -243,11 +243,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "يُرسَل صوتك إلى ElevenLabs عند الإيقاف"
+        "said": "يُرسَل صوتك إلى ElevenLabs عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 37,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -295,11 +295,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Gemini",
-        "said": "يُرسَل صوتك إلى Gemini عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Gemini عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 39,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -347,11 +347,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 31,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -399,11 +399,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "OpenRouter",
-        "said": "يُرسَل صوتك إلى OpenRouter عند الإيقاف"
+        "said": "يُرسَل صوتك إلى OpenRouter عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 35,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -462,11 +462,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 25,
+      "round": 28,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -526,11 +526,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 22,
+      "round": 24,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -578,11 +578,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 17,
+      "round": 19,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -639,11 +639,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 23,
+      "round": 25,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -675,7 +675,7 @@ var views = {
         ],
         "hint": {
           "id": "cloud",
-          "text": "لا يُرسَل ما يُملى في حقل كلمة المرور إلى السحابة أبدًا، ولا يوجد نموذج محلي جاهز."
+          "text": "لا يُرسَل ما يُملى في حقل كلمة المرور هذا إلى السحابة، ولا يوجد نموذج محلي جاهز."
         },
         "mic": false,
         "state": "note"
@@ -684,11 +684,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 26,
+      "round": 29,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -736,11 +736,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 18,
+      "round": 20,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -807,11 +807,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 24,
+      "round": 26,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -849,11 +849,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 19,
+      "round": 21,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -891,11 +891,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "AssemblyAI",
-        "said": "يُرسَل صوتك إلى AssemblyAI عند الإيقاف"
+        "said": "يُرسَل صوتك إلى AssemblyAI عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 42,
+      "round": 45,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -933,11 +933,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "مخصّص",
-        "said": "يُرسَل صوتك إلى العنوان الذي تكتبه عند الإيقاف"
+        "said": "يُرسَل صوتك إلى العنوان الذي تكتبه عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 34,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -975,11 +975,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "يُرسَل صوتك إلى ElevenLabs عند الإيقاف"
+        "said": "يُرسَل صوتك إلى ElevenLabs عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 38,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1017,11 +1017,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Gemini",
-        "said": "يُرسَل صوتك إلى Gemini عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Gemini عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 40,
+      "round": 43,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1059,11 +1059,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "يُرسَل صوتك إلى Groq عند الإيقاف"
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 32,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1101,11 +1101,72 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "OpenRouter",
-        "said": "يُرسَل صوتك إلى OpenRouter عند الإيقاف"
+        "said": "يُرسَل صوتك إلى OpenRouter عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 36,
+      "round": 39,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
+    "cloudUnseen": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "again",
+            "kind": "bar",
+            "label": "إعادة المحاولة",
+            "on": true,
+            "tone": "primary"
+          },
+          {
+            "arg": 0,
+            "id": "local",
+            "kind": "local",
+            "label": "استخدام النموذج المحلي",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "bar",
+            "label": "تنزيل · 776 ميغابايت",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "إغلاق",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "cloud",
+          "text": "لم يحدّد النظام أي حقل هو النشط، فلم يُرسَل شيء. حاول مرة أخرى."
+        },
+        "mic": false,
+        "state": "note"
+      },
+      "mark": {
+        "capped": false,
+        "kind": "cloud",
+        "name": "Groq",
+        "said": "يُرسَل صوتك إلى Groq عند انتهاء الإملاء"
+      },
+      "panel": null,
+      "place": "above",
+      "round": 27,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1153,11 +1214,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "يُرسَل صوتك إلى ElevenLabs عند الإيقاف"
+        "said": "يُرسَل صوتك إلى ElevenLabs عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 20,
+      "round": 22,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1195,11 +1256,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "يُرسَل صوتك إلى ElevenLabs عند الإيقاف"
+        "said": "يُرسَل صوتك إلى ElevenLabs عند انتهاء الإملاء"
       },
       "panel": null,
       "place": "above",
-      "round": 21,
+      "round": 23,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1252,7 +1313,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 9,
+      "round": 11,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1304,7 +1365,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 27,
+      "round": 30,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1356,7 +1417,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 28,
+      "round": 31,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1408,7 +1469,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 30,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1450,7 +1511,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 29,
+      "round": 32,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1482,7 +1543,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 16,
+      "round": 18,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1522,7 +1583,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 11,
+      "round": 13,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1646,6 +1707,59 @@ var views = {
         "window": "شريط الإملاء في KeyXtend"
       }
     },
+    "noFieldHere": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "copy",
+            "kind": "bar",
+            "label": "نسخ",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "undo",
+            "kind": "bar",
+            "label": "تراجع عن الإدراج",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "إغلاق",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "no-field-here",
+          "text": "لم يُكتب النص كاملًا. انسخه من هنا."
+        },
+        "state": "text",
+        "text": {
+          "arabic": true,
+          "masked": false,
+          "rtl": true,
+          "text": "شكرًا على التحديث. سأرسل الاستمارة الموقّعة صباح يوم الخميس، وستصل النسختان اللتان تحدثنا عنهما بالبريد في الأسبوع المقبل."
+        }
+      },
+      "mark": null,
+      "panel": null,
+      "place": "above",
+      "round": 10,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
     "noModel": {
       "bar": {
         "buttons": [
@@ -1676,7 +1790,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 13,
+      "round": 15,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1768,7 +1882,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 10,
+      "round": 12,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -1831,6 +1945,59 @@ var views = {
         "window": "شريط الإملاء في KeyXtend"
       }
     },
+    "stoppedHere": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "copy",
+            "kind": "bar",
+            "label": "نسخ",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "undo",
+            "kind": "bar",
+            "label": "تراجع عن الإدراج",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "إغلاق",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "stopped-here",
+          "text": "توقفت كتابة النص قبل اكتمالها. انسخه كاملًا من هنا."
+        },
+        "state": "text",
+        "text": {
+          "arabic": true,
+          "masked": false,
+          "rtl": true,
+          "text": "شكرًا على التحديث. سأرسل الاستمارة الموقّعة صباح يوم الخميس، وستصل النسختان اللتان تحدثنا عنهما بالبريد في الأسبوع المقبل."
+        }
+      },
+      "mark": null,
+      "panel": null,
+      "place": "above",
+      "round": 9,
+      "sounds": true,
+      "words": {
+        "copied": "تم النسخ",
+        "gear": "إعدادات الإملاء",
+        "timer": "%1:%2",
+        "title": "إملاء",
+        "window": "شريط الإملاء في KeyXtend"
+      }
+    },
     "taken": {
       "bar": {
         "buttons": [
@@ -1853,7 +2020,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 15,
+      "round": 17,
       "sounds": true,
       "words": {
         "copied": "تم النسخ",
@@ -2032,7 +2199,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 12,
+      "round": 14,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2064,7 +2231,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 14,
+      "round": 16,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2112,11 +2279,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "AssemblyAI",
-        "said": "Your voice goes to AssemblyAI at Stop"
+        "said": "Your voice goes to AssemblyAI when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 41,
+      "round": 44,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2164,11 +2331,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Custom",
-        "said": "Your voice goes to the address you type at Stop"
+        "said": "Your voice goes to the address you type when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 33,
+      "round": 36,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2216,11 +2383,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Your voice goes to ElevenLabs at Stop"
+        "said": "Your voice goes to ElevenLabs when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 37,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2268,11 +2435,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Gemini",
-        "said": "Your voice goes to Gemini at Stop"
+        "said": "Your voice goes to Gemini when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 39,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2320,11 +2487,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 31,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2372,11 +2539,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "OpenRouter",
-        "said": "Your voice goes to OpenRouter at Stop"
+        "said": "Your voice goes to OpenRouter when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 35,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2435,11 +2602,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 25,
+      "round": 28,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2499,11 +2666,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 22,
+      "round": 24,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2551,11 +2718,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 17,
+      "round": 19,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2612,11 +2779,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 23,
+      "round": 25,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2648,7 +2815,7 @@ var views = {
         ],
         "hint": {
           "id": "cloud",
-          "text": "Speech for a password box never goes to the cloud, and no local model is ready."
+          "text": "Speech for this password box does not go to the cloud, and no local model is ready."
         },
         "mic": false,
         "state": "note"
@@ -2657,11 +2824,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 26,
+      "round": 29,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2709,11 +2876,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 18,
+      "round": 20,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2780,11 +2947,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 24,
+      "round": 26,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2822,11 +2989,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 19,
+      "round": 21,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2864,11 +3031,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "AssemblyAI",
-        "said": "Your voice goes to AssemblyAI at Stop"
+        "said": "Your voice goes to AssemblyAI when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 42,
+      "round": 45,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2906,11 +3073,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Custom",
-        "said": "Your voice goes to the address you type at Stop"
+        "said": "Your voice goes to the address you type when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 34,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2948,11 +3115,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Your voice goes to ElevenLabs at Stop"
+        "said": "Your voice goes to ElevenLabs when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 38,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -2990,11 +3157,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Gemini",
-        "said": "Your voice goes to Gemini at Stop"
+        "said": "Your voice goes to Gemini when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 40,
+      "round": 43,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3032,11 +3199,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Your voice goes to Groq at Stop"
+        "said": "Your voice goes to Groq when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 32,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3074,11 +3241,72 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "OpenRouter",
-        "said": "Your voice goes to OpenRouter at Stop"
+        "said": "Your voice goes to OpenRouter when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 36,
+      "round": 39,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
+    "cloudUnseen": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "again",
+            "kind": "bar",
+            "label": "Try again",
+            "on": true,
+            "tone": "primary"
+          },
+          {
+            "arg": 0,
+            "id": "local",
+            "kind": "local",
+            "label": "Use the local model",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "bar",
+            "label": "Download · 776 MB",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "Close",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "cloud",
+          "text": "The system did not say which box is in front, so nothing was sent. Try again."
+        },
+        "mic": false,
+        "state": "note"
+      },
+      "mark": {
+        "capped": false,
+        "kind": "cloud",
+        "name": "Groq",
+        "said": "Your voice goes to Groq when the dictation ends"
+      },
+      "panel": null,
+      "place": "above",
+      "round": 27,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3126,11 +3354,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Your voice goes to ElevenLabs at Stop"
+        "said": "Your voice goes to ElevenLabs when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 20,
+      "round": 22,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3168,11 +3396,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Your voice goes to ElevenLabs at Stop"
+        "said": "Your voice goes to ElevenLabs when the dictation ends"
       },
       "panel": null,
       "place": "above",
-      "round": 21,
+      "round": 23,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3225,7 +3453,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 9,
+      "round": 11,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3277,7 +3505,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 27,
+      "round": 30,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3329,7 +3557,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 28,
+      "round": 31,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3381,7 +3609,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 30,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3423,7 +3651,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 29,
+      "round": 32,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3455,7 +3683,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 16,
+      "round": 18,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3495,7 +3723,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 11,
+      "round": 13,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3619,6 +3847,59 @@ var views = {
         "window": "KeyXtend dictation bar"
       }
     },
+    "noFieldHere": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "copy",
+            "kind": "bar",
+            "label": "Copy",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "undo",
+            "kind": "bar",
+            "label": "Undo insert",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "Close",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "no-field-here",
+          "text": "Not all of the text was typed. Copy it from here."
+        },
+        "state": "text",
+        "text": {
+          "arabic": false,
+          "masked": false,
+          "rtl": false,
+          "text": "Thanks for the update. I will send the signed form on Thursday morning, and the two copies we talked about will follow by post next week."
+        }
+      },
+      "mark": null,
+      "panel": null,
+      "place": "above",
+      "round": 10,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
     "noModel": {
       "bar": {
         "buttons": [
@@ -3649,7 +3930,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 13,
+      "round": 15,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3741,7 +4022,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 10,
+      "round": 12,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -3804,6 +4085,59 @@ var views = {
         "window": "KeyXtend dictation bar"
       }
     },
+    "stoppedHere": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "copy",
+            "kind": "bar",
+            "label": "Copy",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "undo",
+            "kind": "bar",
+            "label": "Undo insert",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "Close",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "stopped-here",
+          "text": "Typing stopped part way. Copy the whole text from here."
+        },
+        "state": "text",
+        "text": {
+          "arabic": false,
+          "masked": false,
+          "rtl": false,
+          "text": "Thanks for the update. I will send the signed form on Thursday morning, and the two copies we talked about will follow by post next week."
+        }
+      },
+      "mark": null,
+      "panel": null,
+      "place": "above",
+      "round": 9,
+      "sounds": true,
+      "words": {
+        "copied": "Copied",
+        "gear": "Dictation settings",
+        "timer": "%1:%2",
+        "title": "Dictation",
+        "window": "KeyXtend dictation bar"
+      }
+    },
     "taken": {
       "bar": {
         "buttons": [
@@ -3826,7 +4160,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 15,
+      "round": 17,
       "sounds": true,
       "words": {
         "copied": "Copied",
@@ -4005,7 +4339,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 12,
+      "round": 14,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4037,7 +4371,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 14,
+      "round": 16,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4085,11 +4419,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "AssemblyAI",
-        "said": "Votre voix partira vers AssemblyAI à l’arrêt"
+        "said": "Votre voix partira vers AssemblyAI à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 41,
+      "round": 44,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4137,11 +4471,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Personnalisé",
-        "said": "Votre voix partira vers l’adresse que vous saisissez à l’arrêt"
+        "said": "Votre voix partira vers l’adresse que vous saisissez à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 33,
+      "round": 36,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4189,11 +4523,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Votre voix partira vers ElevenLabs à l’arrêt"
+        "said": "Votre voix partira vers ElevenLabs à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 37,
+      "round": 40,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4241,11 +4575,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Gemini",
-        "said": "Votre voix partira vers Gemini à l’arrêt"
+        "said": "Votre voix partira vers Gemini à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 39,
+      "round": 42,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4293,11 +4627,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 31,
+      "round": 34,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4345,11 +4679,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "OpenRouter",
-        "said": "Votre voix partira vers OpenRouter à l’arrêt"
+        "said": "Votre voix partira vers OpenRouter à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 35,
+      "round": 38,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4408,11 +4742,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 25,
+      "round": 28,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4472,11 +4806,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 22,
+      "round": 24,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4524,11 +4858,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 17,
+      "round": 19,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4585,11 +4919,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 23,
+      "round": 25,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4621,7 +4955,7 @@ var views = {
         ],
         "hint": {
           "id": "cloud",
-          "text": "Ce qui est dicté dans un champ de mot de passe ne part jamais vers le cloud, et aucun modèle local n’est prêt."
+          "text": "Ce qui est dicté dans ce champ de mot de passe ne part pas vers le cloud, et aucun modèle local n’est prêt."
         },
         "mic": false,
         "state": "note"
@@ -4630,11 +4964,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 26,
+      "round": 29,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4682,11 +5016,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 18,
+      "round": 20,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4753,11 +5087,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 24,
+      "round": 26,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4795,11 +5129,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 19,
+      "round": 21,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4837,11 +5171,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "AssemblyAI",
-        "said": "Votre voix partira vers AssemblyAI à l’arrêt"
+        "said": "Votre voix partira vers AssemblyAI à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 42,
+      "round": 45,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4879,11 +5213,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Personnalisé",
-        "said": "Votre voix partira vers l’adresse que vous saisissez à l’arrêt"
+        "said": "Votre voix partira vers l’adresse que vous saisissez à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 34,
+      "round": 37,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4921,11 +5255,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Votre voix partira vers ElevenLabs à l’arrêt"
+        "said": "Votre voix partira vers ElevenLabs à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 38,
+      "round": 41,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -4963,11 +5297,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Gemini",
-        "said": "Votre voix partira vers Gemini à l’arrêt"
+        "said": "Votre voix partira vers Gemini à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 40,
+      "round": 43,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5005,11 +5339,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "Groq",
-        "said": "Votre voix partira vers Groq à l’arrêt"
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 32,
+      "round": 35,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5047,11 +5381,72 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "OpenRouter",
-        "said": "Votre voix partira vers OpenRouter à l’arrêt"
+        "said": "Votre voix partira vers OpenRouter à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 36,
+      "round": 39,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
+    "cloudUnseen": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "again",
+            "kind": "bar",
+            "label": "Réessayer",
+            "on": true,
+            "tone": "primary"
+          },
+          {
+            "arg": 0,
+            "id": "local",
+            "kind": "local",
+            "label": "Utiliser le modèle local",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "download",
+            "kind": "bar",
+            "label": "Télécharger · 776 Mo",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "Fermer",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "cloud",
+          "text": "Le système n’a pas indiqué quel champ est actif : rien n’a été envoyé. Réessayez."
+        },
+        "mic": false,
+        "state": "note"
+      },
+      "mark": {
+        "capped": false,
+        "kind": "cloud",
+        "name": "Groq",
+        "said": "Votre voix partira vers Groq à la fin de la dictée"
+      },
+      "panel": null,
+      "place": "above",
+      "round": 27,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5099,11 +5494,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Votre voix partira vers ElevenLabs à l’arrêt"
+        "said": "Votre voix partira vers ElevenLabs à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 20,
+      "round": 22,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5141,11 +5536,11 @@ var views = {
         "capped": false,
         "kind": "cloud",
         "name": "ElevenLabs",
-        "said": "Votre voix partira vers ElevenLabs à l’arrêt"
+        "said": "Votre voix partira vers ElevenLabs à la fin de la dictée"
       },
       "panel": null,
       "place": "above",
-      "round": 21,
+      "round": 23,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5198,7 +5593,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 9,
+      "round": 11,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5250,7 +5645,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 27,
+      "round": 30,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5302,7 +5697,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 28,
+      "round": 31,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5354,7 +5749,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 30,
+      "round": 33,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5396,7 +5791,7 @@ var views = {
       },
       "panel": null,
       "place": "above",
-      "round": 29,
+      "round": 32,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5428,7 +5823,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 16,
+      "round": 18,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5468,7 +5863,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 11,
+      "round": 13,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5592,6 +5987,59 @@ var views = {
         "window": "Barre de dictée de KeyXtend"
       }
     },
+    "noFieldHere": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "copy",
+            "kind": "bar",
+            "label": "Copier",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "undo",
+            "kind": "bar",
+            "label": "Annuler l’insertion",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "Fermer",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "no-field-here",
+          "text": "Le texte n’a pas été tapé en entier. Copiez-le ici."
+        },
+        "state": "text",
+        "text": {
+          "arabic": false,
+          "masked": false,
+          "rtl": false,
+          "text": "Merci pour la mise à jour. J’enverrai le formulaire signé jeudi matin, et les deux copies dont nous avons parlé suivront par la poste la semaine prochaine."
+        }
+      },
+      "mark": null,
+      "panel": null,
+      "place": "above",
+      "round": 10,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
     "noModel": {
       "bar": {
         "buttons": [
@@ -5622,7 +6070,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 13,
+      "round": 15,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5714,7 +6162,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 10,
+      "round": 12,
       "sounds": true,
       "words": {
         "copied": "Copié",
@@ -5777,6 +6225,59 @@ var views = {
         "window": "Barre de dictée de KeyXtend"
       }
     },
+    "stoppedHere": {
+      "bar": {
+        "buttons": [
+          {
+            "arg": 0,
+            "id": "copy",
+            "kind": "bar",
+            "label": "Copier",
+            "on": true,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "undo",
+            "kind": "bar",
+            "label": "Annuler l’insertion",
+            "on": false,
+            "tone": "plain"
+          },
+          {
+            "arg": 0,
+            "id": "close",
+            "kind": "bar",
+            "label": "Fermer",
+            "on": true,
+            "tone": "plain"
+          }
+        ],
+        "hint": {
+          "id": "stopped-here",
+          "text": "La saisie s’est arrêtée en cours de route. Copiez le texte entier ici."
+        },
+        "state": "text",
+        "text": {
+          "arabic": false,
+          "masked": false,
+          "rtl": false,
+          "text": "Merci pour la mise à jour. J’enverrai le formulaire signé jeudi matin, et les deux copies dont nous avons parlé suivront par la poste la semaine prochaine."
+        }
+      },
+      "mark": null,
+      "panel": null,
+      "place": "above",
+      "round": 9,
+      "sounds": true,
+      "words": {
+        "copied": "Copié",
+        "gear": "Réglages de la dictée",
+        "timer": "%1:%2",
+        "title": "Dictée",
+        "window": "Barre de dictée de KeyXtend"
+      }
+    },
     "taken": {
       "bar": {
         "buttons": [
@@ -5799,7 +6300,7 @@ var views = {
       "mark": null,
       "panel": null,
       "place": "above",
-      "round": 15,
+      "round": 17,
       "sounds": true,
       "words": {
         "copied": "Copié",

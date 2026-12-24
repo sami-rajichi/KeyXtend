@@ -67,7 +67,7 @@ fn the_language_note_and_the_slow_line_name_the_language() {
     let slow = [
         "Local models for English will be very slow on this PC.",
         "Les modèles locaux en français seront très lents sur ce PC.",
-        "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الحاسوب.",
+        "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الكمبيوتر.",
     ];
     for (((tag, name), stranger), slow) in named_in.into_iter().zip(stranger).zip(slow) {
         let t = lang(tag);
@@ -77,7 +77,7 @@ fn the_language_note_and_the_slow_line_name_the_language() {
 }
 
 #[test]
-fn a_stopped_typing_and_a_refused_copy_read_as_written_in_each_language() {
+fn the_lines_under_a_text_read_as_written_in_each_language() {
     let table = [
         (
             BarHint::Stopped,
@@ -85,6 +85,22 @@ fn a_stopped_typing_and_a_refused_copy_read_as_written_in_each_language() {
                 "Typing stopped part way. Copy the whole text from here or from History.",
                 "La saisie s’est arrêtée en cours de route. Copiez le texte entier ici ou depuis l’historique.",
                 "توقفت كتابة النص قبل اكتمالها. انسخه كاملًا من هنا أو من السجل.",
+            ],
+        ),
+        (
+            BarHint::StoppedHere,
+            [
+                "Typing stopped part way. Copy the whole text from here.",
+                "La saisie s’est arrêtée en cours de route. Copiez le texte entier ici.",
+                "توقفت كتابة النص قبل اكتمالها. انسخه كاملًا من هنا.",
+            ],
+        ),
+        (
+            BarHint::NoFieldHere,
+            [
+                "Not all of the text was typed. Copy it from here.",
+                "Le texte n’a pas été tapé en entier. Copiez-le ici.",
+                "لم يُكتب النص كاملًا. انسخه من هنا.",
             ],
         ),
         (

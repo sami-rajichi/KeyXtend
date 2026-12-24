@@ -76,7 +76,7 @@ fn a_bad_click_sends_nothing() {
     for (kind, id, arg, round) in bad {
         rig.hub.snip_act(kind, id, arg, round);
     }
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
 }
 
 #[test]

@@ -95,7 +95,7 @@ fn the_target_loses_the_foreground_to_any_other_window_each_named() {
     assert_eq!(lost.away(TARGET), named, "each named");
     let own = fronts(&[TARGET]);
     assert!(own.count(TARGET, BAR).kept(), "the target itself");
-    assert!(own.away(TARGET).is_empty());
+    assert_eq!(own.away(TARGET), [""; 0]);
 }
 
 #[test]

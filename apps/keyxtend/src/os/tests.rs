@@ -1,7 +1,7 @@
 //! The boot over the absent adapters, as macOS runs today and as Linux does for each port it has not filled yet: the
 //! core starts and its keys send nothing, only shipped modules get folders, Snip's absent kit offers nothing.
 
-use super::{NoKit, Os, OsPlatform};
+use super::{NoKit, Os, OsPlatform, Powers};
 use crate::boot::{Boot, Services};
 use crate::hidden::Run;
 use crate::snip::{Kit, Ports};
@@ -58,6 +58,7 @@ fn services(run: &Run, data: &Path, injector: Arc<dyn InputInjector>) -> Service
         speech: Arc::new(absent::NoSpeech),
         cloud: Arc::new(absent::NoCloud),
         models: Arc::new(absent::NoModels),
+        news: Arc::new(absent::NoNews),
         session: Arc::new(absent::NoSession),
         voice_shelf: shelf("voice"),
         snip: Ports::of(&NoKit, run, MicSeal::new()),
@@ -72,11 +73,13 @@ fn ports() -> UiPorts {
         look: Arc::new(absent::NoLook),
         backdrop: Arc::new(absent::NoBackdrop),
         tray: Arc::new(absent::NoTray),
+        task: Arc::new(absent::NoTaskButton),
         memory: Arc::new(absent::NoMemory),
         speaker: Arc::new(absent::NoSpeaker),
         reveal: Arc::new(absent::NoReveal),
         esc: Arc::new(absent::NoEsc),
         apps: Arc::new(absent::NoApps),
+        sign_in: Arc::new(absent::NoSignIn),
     }
 }
 
@@ -86,7 +89,16 @@ fn absent_boot(user: &TempDir, ships: &Ships, injector: Arc<dyn InputInjector>) 
     let run = Run::Normal;
     let services = services(&run, dirs.data_dir().path(), injector);
     let platform = Arc::new(PlainPlatform::new(dirs.clone()));
-    let boot = Boot::load(platform, services, ports(), &run, HostOs::Linux, ships).unwrap();
+    let boot = Boot::load(
+        platform,
+        services,
+        ports(),
+        &run,
+        HostOs::Linux,
+        ships,
+        None,
+    )
+    .unwrap();
     (boot, dirs)
 }
 
@@ -141,8 +153,20 @@ fn this_systems_table_reads_and_offers_the_core() {
 #[cfg(not(windows))]
 #[test]
 fn this_system_takes_no_os_only_step() {
+    assert!(OsPlatform::private_crashes().is_ok());
     assert!(OsPlatform::pin_dlls().is_ok());
     OsPlatform::release_now();
     assert_eq!(OsPlatform::gpu(), None);
-    assert!(!OsPlatform::ui_access());
+    assert_eq!(
+        OsPlatform::powers(),
+        Powers::Same,
+        "no copy has more powers here"
+    );
+}
+
+/// A test run has no uiAccess, so it runs the simple way, as a copy installed without full powers does.
+#[cfg(windows)]
+#[test]
+fn a_windows_test_run_has_the_simple_way_only() {
+    assert_eq!(OsPlatform::powers(), Powers::Simple);
 }

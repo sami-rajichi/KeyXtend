@@ -3,6 +3,7 @@
 use super::*;
 
 mod end;
+mod handed;
 
 use std::sync::mpsc::{self, TryRecvError};
 
@@ -27,7 +28,7 @@ fn a_later_copy_reaches_the_listener() {
     let keep = Arc::clone(&heard);
     let mut claim = running.claim().unwrap();
     claim
-        .listen(Box::new(move |c| keep.lock().unwrap().push(c)))
+        .listen(Box::new(move |a| keep.lock().unwrap().push(a.command)))
         .unwrap();
     assert_eq!(later.send(Command::Show), Ok(()));
     assert_eq!(later.send(Command::Quit), Ok(()));
@@ -41,7 +42,7 @@ fn a_running_copy_that_does_not_listen_yet_has_no_window() {
     let later = running.clone();
     let _claim = running.claim().unwrap();
     assert_eq!(later.send(Command::Show), Err(UiError::NoWindow));
-    assert!(running.sent().is_empty());
+    assert_eq!(running.sent(), []);
 }
 
 #[test]
@@ -50,7 +51,7 @@ fn a_later_listen_replaces_the_first_and_a_refused_one_keeps_it() {
     let heard = Arc::new(Mutex::new(Vec::new()));
     let hear = |tag: &'static str| {
         let keep = Arc::clone(&heard);
-        Box::new(move |c: Command| keep.lock().unwrap().push((tag, c)))
+        Box::new(move |a: Asked| keep.lock().unwrap().push((tag, a.command)))
     };
     let mut claim = running.claim().unwrap();
     claim.listen(hear("first")).unwrap();
@@ -70,7 +71,7 @@ fn a_listener_may_listen_again() {
     let (keep, into) = (Arc::clone(&shared), Arc::clone(&heard));
     let first = Box::new(move |_| {
         let into = Arc::clone(&into);
-        let next = Box::new(move |c| into.lock().unwrap().push(c));
+        let next = Box::new(move |a: Asked| into.lock().unwrap().push(a.command));
         keep.lock().unwrap().as_mut().unwrap().listen(next).unwrap();
     });
     shared
@@ -102,7 +103,7 @@ fn a_refused_listen_leaves_no_window() {
 fn with_no_running_copy_a_send_finds_no_window() {
     let fake = FakeInstance::new();
     assert_eq!(fake.send(Command::Show), Err(UiError::NoWindow));
-    assert!(fake.sent().is_empty());
+    assert_eq!(fake.sent(), []);
 }
 
 /// The commands a test listener heard, oldest first.
@@ -112,7 +113,10 @@ type Heard = Arc<Mutex<Vec<Command>>>;
 fn heard_list() -> (Heard, OnCommand) {
     let heard = Arc::new(Mutex::new(Vec::new()));
     let into = Arc::clone(&heard);
-    (heard, Box::new(move |c| into.lock().unwrap().push(c)))
+    (
+        heard,
+        Box::new(move |a| into.lock().unwrap().push(a.command)),
+    )
 }
 
 #[test]
@@ -123,9 +127,10 @@ fn a_send_from_inside_the_listener_is_heard_next() {
     let keep = Arc::clone(&answers);
     let mut claim = running.claim().unwrap();
     claim
-        .listen(Box::new(move |c| {
-            record(c);
-            if c == Command::Show {
+        .listen(Box::new(move |a| {
+            let command = a.command;
+            record(a);
+            if command == Command::Show {
                 keep.lock().unwrap().push(again.send(Command::Quit));
             }
         }))
@@ -144,12 +149,12 @@ fn a_send_while_the_listener_runs_on_another_thread_is_heard_next() {
     let (go_tx, go) = mpsc::channel::<()>();
     let mut claim = running.claim().unwrap();
     claim
-        .listen(Box::new(move |c| {
-            if c == Command::Show {
+        .listen(Box::new(move |a| {
+            if a.command == Command::Show {
                 let _ = started_tx.send(());
                 let _ = go.recv_timeout(WAIT);
             }
-            record(c);
+            record(a);
         }))
         .unwrap();
     let first = running.clone();

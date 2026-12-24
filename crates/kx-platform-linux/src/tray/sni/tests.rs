@@ -31,11 +31,7 @@ fn watcher() -> (Fake, Receiver<(String, String)>) {
     let (tell, heard) = mpsc::channel();
     let conn = serve(&t.watcher.bus, move |_, call| {
         if member(call) == t.watcher.register {
-            let sender = call
-                .header()
-                .sender()
-                .map(ToString::to_string)
-                .unwrap_or_default();
+            let sender = call.header().sender().map_or_default(ToString::to_string);
             let (path,): (String,) = call.body().deserialize().unwrap();
             drop(tell.send((sender, path)));
         }

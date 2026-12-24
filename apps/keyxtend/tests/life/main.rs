@@ -1,18 +1,23 @@
 //! The app from start to stop over the fake platform, without Qt: every module starts and types, Quit stops them and
-//! ends the UI, a second copy's commands reach the running one, the kernel's thread keeps going after a refusal, the
-//! language shown always matches the legends, the pointer hook, the scroll target, the power dialog, the box watch and
-//! the sealed store reach only the modules holding their gate, the shortcuts reach the keyboard's layer, the pad
-//! scrolls, the Power key opens the dialog, prediction opens the language in front, a copy goes from the clipboard
-//! history's panel back into the app through the keyboard, Quick-fill types a saved login through the keyboard and
-//! keeps what it saved, the selection chips watch and Translate opens in the language the user chose, a dictation's
-//! text goes out through the keyboard, a snip shows through the ui, a hidden run writes nothing in its data folder, the Settings
-//! probe times a keyboard and a clipboard write, and a macOS load shows macOS's system key and the platform's chord.
+//! ends the UI, a second copy's commands reach the running one, a start that hangs is ended once its set time is over,
+//! three starts end a hanging one once, the kernel's thread keeps going after a refusal, the language shown always
+//! matches the legends, the pointer hook, the scroll target, the power dialog, the box watch and the sealed store reach
+//! only the modules holding their gate, the shortcuts reach the keyboard's layer, the pad scrolls, the Power key opens
+//! the dialog, prediction opens the language in front, a copy goes from the clipboard history's panel back into the app
+//! through the keyboard, Quick-fill types a saved login through the keyboard and keeps what it saved, the selection
+//! chips watch and Translate opens in the language the user chose, a dictation's text goes out through the keyboard, a
+//! snip shows through the ui, a new version is looked for after a yes alone, the About page opens its own pages alone,
+//! a hidden run writes nothing in its data folder, the Settings probe times a keyboard and a clipboard write, a start
+//! at sign-in stays or ends as the person chose, the simple way's note shows until the person says no more, a macOS
+//! load shows macOS's system key and the platform's chord, and the copy that is filmed for the book shows the made-up
+//! lists as the picture tool expects them and has its windows where that foretells them.
 
 #![allow(
     clippy::unwrap_used,
     reason = "these fixtures run only in tests, where a failed setup should fail the test"
 )]
 
+mod about;
 mod clip;
 mod desk;
 #[path = "../common/fakes.rs"]
@@ -20,7 +25,10 @@ mod fakes;
 mod hidden;
 mod hosted;
 mod lang;
+mod news;
 mod pick;
+#[cfg(feature = "gate-input")]
+mod posed;
 mod power;
 mod predict;
 mod rig;
@@ -29,7 +37,13 @@ mod second;
 mod sel;
 mod setfolder;
 mod ships;
+mod signin;
+mod simple;
+mod slow;
 mod snip;
+#[cfg(feature = "gate-input")]
+mod stands;
+mod starts;
 mod stop;
 mod vault;
 mod voice;
@@ -120,6 +134,8 @@ fn the_hub_hears_what_the_kernel_says_while_it_loads() {
 #[test]
 fn a_refused_try_again_is_logged_and_quit_still_ends_the_ui() {
     let rig = Rig::new();
+    // So no question wakes the banner on its own thread.
+    std::fs::write(rig.files().settings, "[news]\nlook = \"off\"\n").unwrap();
     let mut boot = rig.load();
     boot.start().unwrap();
     let wakes = watch(&boot.hub);

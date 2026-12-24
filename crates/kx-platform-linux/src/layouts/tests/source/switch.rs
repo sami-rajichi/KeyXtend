@@ -95,7 +95,7 @@ fn gnome_refuses_a_source_one_press_cannot_reach_sending_nothing() {
     let far = rig(&all, &all);
     let source = far.source(Desktop::Gnome, Some(eis()));
     assert_eq!(source.request(id("ara")), Err(SwitchError::Refused));
-    assert!(far.sent().is_empty());
+    assert_eq!(far.sent(), Vec::<Vec<Op>>::new());
     let keyless = rig(&all, &all);
     let mut parts = keyless.parts(Some(eis()));
     parts.keys = None;

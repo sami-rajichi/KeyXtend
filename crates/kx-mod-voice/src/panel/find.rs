@@ -293,7 +293,7 @@ pub(super) fn drawn(page: &VoicePage) -> Vec<ModelChip> {
         Some(VoiceSheet::Compare(CompareSheet::Ready { find, .. })) => find.as_ref(),
         _ => None,
     };
-    find.map(|f| f.chips.clone()).unwrap_or_default()
+    find.map_or_default(|f| f.chips.clone())
 }
 
 #[cfg(test)]

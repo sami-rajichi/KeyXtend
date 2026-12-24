@@ -1,0 +1,24 @@
+<!-- What is in the book: every section's name leads to its page, and its key has the colour of its kind. On the reading page
+it is the outline at the side. -->
+<nav class="page contents" data-page="contents" aria-labelledby="{{ $lang }}-contents">
+<h2 id="{{ $lang }}-contents">{{ contents }}</h2>
+<ol>
+<li><a href="#{{ $lang }}-start"><i class="key" data-section="start" data-kind="book"></i><span>{{ start.name }}</span></a></li>
+<li><a href="#{{ $lang }}-type"><i class="key" data-section="type" data-kind="book"></i><span>{{ type.name }}</span></a></li>
+<li><a href="#{{ $lang }}-mouse"><i class="key" data-section="mouse" data-kind="point"></i><span>{{ mouse.name }}</span></a></li>
+<li><a href="#{{ $lang }}-scroll"><i class="key" data-section="scroll" data-kind="point"></i><span>{{ scroll.name }}</span></a></li>
+<li><a href="#{{ $lang }}-shortcuts"><i class="key" data-section="shortcuts" data-kind="write"></i><span>{{ shortcuts.name }}</span></a></li>
+<li><a href="#{{ $lang }}-words"><i class="key" data-section="words" data-kind="write"></i><span>{{ words.name }}</span></a></li>
+<li><a href="#{{ $lang }}-copies"><i class="key" data-section="copies" data-kind="keep"></i><span>{{ copies.name }}</span></a></li>
+<li><a href="#{{ $lang }}-fill"><i class="key" data-section="fill" data-kind="keep"></i><span>{{ fill.name }}</span></a></li>
+</ol>
+<ol>
+<li><a href="#{{ $lang }}-selected"><i class="key" data-section="selected" data-kind="point"></i><span>{{ selected.name }}</span></a></li>
+<li><a href="#{{ $lang }}-voice"><i class="key" data-section="voice" data-kind="write"></i><span>{{ voice.name }}</span></a></li>
+<li><a href="#{{ $lang }}-snip"><i class="key" data-section="snip" data-kind="see"></i><span>{{ snip.name }}</span></a></li>
+<li><a href="#{{ $lang }}-look"><i class="key" data-section="look" data-kind="book"></i><span>{{ look.name }}</span></a></li>
+<li><a href="#{{ $lang }}-systems"><i class="key" data-section="systems" data-kind="book"></i><span>{{ systems.name }}</span></a></li>
+<li><a href="#{{ $lang }}-wrong"><i class="key" data-section="wrong" data-kind="book"></i><span>{{ wrong.name }}</span></a></li>
+<li><a href="#{{ $lang }}-about"><i class="key" data-section="about" data-kind="book"></i><span>{{ about.name }}</span></a></li>
+</ol>
+</nav>

@@ -206,7 +206,7 @@ mod tests {
             ("during_hang", true),
             ("field_watch", true),
         ];
-        assert!(failed(&all).is_empty());
+        assert_eq!(failed(&all), [""; 0]);
         let late = [
             ("quiet", true),
             ("during_hang", false),

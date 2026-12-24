@@ -79,6 +79,7 @@ mod script_runs {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         DevSetup {
             root: root.to_path_buf(),
+            target: root.join("target"),
             config: config(),
         }
     }

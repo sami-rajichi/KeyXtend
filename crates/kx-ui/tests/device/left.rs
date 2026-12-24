@@ -3,11 +3,12 @@
 
 use crate::rebuild::{back, kept, lose, marks, rebuilt};
 use crate::rig::{Outcome, Rig, wait};
+use crate::start;
 use cxx::UniquePtr;
 use cxx_qt_lib::QGuiApplication;
-use kx_platform::ui::Command;
 use kx_platform_fake::GuardCall;
 use kx_theme::Themes;
+use kx_ui::i18n::keys::{WINDOW_BUBBLE, WINDOW_KEYBOARD};
 use kx_ui::{Mode, Shell, UiSettings, font_families, unreleased};
 
 /// The theme picked while the windows close, then the one picked just before a loss.
@@ -25,13 +26,14 @@ fn guarded(rig: &Rig) -> (usize, usize) {
 }
 
 /// A loss while the keyboard is `mode`, as Close or Minimise keeps it: once a guard run of the windows made again
-/// came, only a minimised keyboard placed itself, for its bubble, none showed, and the mode stayed. Then Show brings
-/// it back.
+/// came, only a minimised keyboard placed itself, for its bubble, none showed, and the mode stayed. The start is over
+/// then, so the Show that brings the keyboard back waits for the loop, and the keyboard's first frame begins no other.
 fn left(app: &mut UniquePtr<QGuiApplication>, shell: &mut Shell, rig: &Rig, mode: Mode) -> Outcome {
     rig.hub.keep_mode(mode);
     let ((cuts, runs), before) = (guarded(rig), rig.face.placed().len());
     let bubble = mode == Mode::Minimised;
     lose(app, shell)?;
+    start::asks(rig, false);
     rebuilt(shell)?;
     wait(app, "a guard run of the windows made again", || {
         rig.face.placed().len() == before + usize::from(bubble) && guarded(rig).1 > runs
@@ -43,11 +45,14 @@ fn left(app: &mut UniquePtr<QGuiApplication>, shell: &mut Shell, rig: &Rig, mode
     }
     if bubble {
         kept(rig)?;
+        start::drew(app, rig, WINDOW_BUBBLE)?;
     }
-    rig.hub.command(Command::Show);
+    start::by_the_loop(app, rig, "with the keyboard left away")?;
     wait(app, "Show bringing the keyboard back", || {
         guarded(rig).0 > cuts && rig.hub.mode() == Mode::Shown
-    })
+    })?;
+    start::drew(app, rig, WINDOW_KEYBOARD)?;
+    start::by_the_loop(app, rig, "after the keyboard came back")
 }
 
 /// A loss after Close: the keyboard stays away while the banner made again shows, until Show.

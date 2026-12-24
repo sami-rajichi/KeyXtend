@@ -26,7 +26,7 @@ fn quit_ends_the_snip_with_the_key_dim_and_the_keyboard_back() {
     rig.send(Msg::Quit);
     assert_eq!(since_start(&rig), whole);
     assert_eq!(rig.fake.recorder.runs()[0].cancels, 1);
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
 }
 
 #[test]
@@ -110,7 +110,7 @@ fn a_run_that_starts_after_quit_is_cancelled_and_its_video_deleted() {
     release();
     rig.pump();
     assert_eq!(rig.fake.recorder.runs()[0].cancels, 1);
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
 }
 
 #[test]
@@ -124,7 +124,7 @@ fn a_run_out_in_a_call_at_quit_is_cancelled_once_the_call_ends() {
     release();
     rig.pump();
     assert_eq!(rig.fake.recorder.runs()[0].cancels, 1);
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
 }
 
 /// A recorded video whose Copy the clipboard answers with `error`, the job held until Quit.
@@ -157,7 +157,7 @@ fn quit_while_a_busy_clipboard_waits_deletes_the_video_it_was_to_copy() {
     rig.keep(Keep::Copy);
     assert!(rig.actor.keeping.next().is_some(), "a try waits");
     rig.send(Msg::Quit);
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
 }
 
 /// A recorded video on its strip that a 1x Copy put on the clipboard; the clipboard answers the next write by `next`.
@@ -238,5 +238,5 @@ fn an_actor_dropped_while_recording_cancels_the_run_and_deletes_its_video() {
     let Rig { actor, fake, .. } = rig;
     drop(actor);
     assert_eq!(fake.recorder.runs()[0].cancels, 1);
-    assert!(fake.folder.files().is_empty());
+    assert_eq!(fake.folder.files(), []);
 }

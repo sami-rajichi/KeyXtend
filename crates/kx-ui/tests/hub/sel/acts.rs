@@ -56,7 +56,7 @@ fn an_unknown_chip_sends_nothing_and_warns_once_each() {
     bus.publish(&view(2)).unwrap();
     let bad = ["", "Copy", "copy ", "select-all", "نسخ"];
     let warned = warnings_of(|| bad.into_iter().for_each(|k| rig.hub.sel_act(2, k)));
-    assert!(sent.acts().is_empty());
+    assert_eq!(sent.acts(), []);
     assert_eq!(warned.len(), bad.len(), "{warned:?}");
     assert!(warned.iter().all(|w| !w.contains("نسخ")), "{warned:?}");
 }

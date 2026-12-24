@@ -105,7 +105,7 @@ fn a_vanished_place_is_missing_everywhere_until_it_comes_back_whole() {
     assert_eq!(places.folders(Some(stick)), Err(PlaceError::Missing));
     assert_eq!(places.files(stick, BOX_EXT), Err(PlaceError::Missing));
     assert_eq!(places.folders(None), Ok(Vec::new()), "no drive left");
-    assert!(places.find().is_empty());
+    assert_eq!(places.find(), []);
     places.come_back(stick);
     assert_eq!(places.suggested(), [onedrive(), usb()], "in its place");
     let read = places.read(&file, CAP);

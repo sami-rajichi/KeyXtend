@@ -7,18 +7,19 @@ use crate::snip::Kit;
 use kx_crypto::{DiskRoom, KeyGuard};
 use kx_module_api::ports::{
     Boxes, Calendar, Clipboard, ClipboardWriter, CloudSpeech, FieldWatch, FolderReveal,
-    InputInjector, LayoutSource, ModelFiles, Pictures, Places, PointerHook, PowerDialog,
+    InputInjector, LayoutSource, ModelFiles, News, Pictures, Places, PointerHook, PowerDialog,
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
 use kx_platform::Platform;
 use kx_platform::absent;
 use kx_platform::boxes::WorkerBoxes;
+use kx_platform::news::WorkerNews;
 use kx_platform::pictures::WorkerPictures;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, Speaker,
-    SystemLook, Tray, WindowGuard,
+    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, SignIn,
+    Speaker, SystemLook, TaskButton, Tray, WindowGuard,
 };
 use kx_platform_macos::MacPlatform;
 use kx_platform_macos::clip::{MacClipboard, MacClipboardWriter};
@@ -34,6 +35,8 @@ use kx_platform_macos::power::MacPower;
 use kx_platform_macos::screens::MacScreens;
 use kx_platform_macos::scroll::MacScroll;
 use kx_platform_macos::shortcuts::MacShortcuts;
+use kx_platform_macos::signin::MacSignIn;
+use kx_platform_macos::task::MacTaskButton;
 use kx_platform_macos::tray::MacTray;
 use kx_platform_macos::volumes::MacDiskRoom;
 use kx_platform_unix::calendar::UnixCalendar;
@@ -147,6 +150,10 @@ impl Os for MacPlatform {
         Arc::new(absent::NoModels)
     }
 
+    fn news(&self) -> Arc<dyn News> {
+        Arc::new(WorkerNews::new(worker(self), self.clock()))
+    }
+
     fn session_watch(&self) -> Arc<dyn SessionWatch> {
         Arc::new(absent::NoSession)
     }
@@ -179,6 +186,10 @@ impl Os for MacPlatform {
         Arc::new(MacTray)
     }
 
+    fn task(&self) -> Arc<dyn TaskButton> {
+        Arc::new(MacTaskButton)
+    }
+
     fn memory(&self) -> Arc<dyn Memory> {
         Arc::new(absent::NoMemory)
     }
@@ -197,6 +208,10 @@ impl Os for MacPlatform {
 
     fn apps(&self) -> Arc<dyn OpenApps> {
         Arc::new(absent::NoApps)
+    }
+
+    fn sign_in(&self) -> Arc<dyn SignIn> {
+        Arc::new(MacSignIn)
     }
 
     fn instance(&self) -> Arc<dyn Instance> {

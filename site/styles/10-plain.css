@@ -1,0 +1,136 @@
+/* What holds for the page in every form; the book, the reading page and paper each add their own. */
+:root {
+  color-scheme: light dark;
+  /* The least one can click or touch, each way. The script reads it too. */
+  --target: 44px;
+  /* How heavy bold letters are: each language's font must have that weight, or the browser smears them. */
+  --bold: 600;
+  /* The shadow under a thing that lies on the desk or on the page. */
+  --shadow: #0006;
+  /* How long a reader waits for the book before the plain text comes in its place. */
+  --wait: 5s;
+}
+
+[lang="ar"] {
+  --bold: 500;
+}
+
+:is(h1, h2, h3, dt, b, strong) {
+  font-weight: var(--bold);
+}
+
+body {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font: 1.25rem/1.6 "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+button {
+  font: inherit;
+}
+
+.mark {
+  width: 6rem;
+}
+
+/* A name in a text that leads to its own lesson: what one can click is larger than the name, which stands in its line as
+   any other word. */
+.way {
+  position: relative;
+  white-space: nowrap;
+}
+
+.way::after,
+.way::before {
+  content: "";
+  position: absolute;
+}
+
+/* The words themselves lie over what belongs to the name in the line above or below. */
+.way::before {
+  inset: 0;
+  z-index: 1;
+}
+
+/* As one piece of its own size it is not cut at the end of a column. */
+.way::after {
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--target));
+  height: var(--target);
+  transform: translate(-50%, -50%);
+  contain: size;
+}
+
+:is(nav, .ways) a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--target);
+  min-height: var(--target);
+}
+
+.contents > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* What only the book needs. */
+.key,
+.no,
+.folio,
+.step,
+.tag,
+.line {
+  display: none;
+}
+
+.plain :is(article, section, nav):focus {
+  outline: none;
+}
+
+/* The licences of the letters and signs, line by line as their makers wrote them. */
+.notices pre {
+  font: inherit;
+  font-size: 0.8em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Until the book lies on its desk the page is not shown, so nobody sees it change, and its text not even laid out, which
+   takes the longer the more there is; where no script runs, or the book does not come, it is there. */
+@media (scripting: enabled) {
+  body:not(.book, .plain) {
+    animation: wait var(--wait) step-end;
+  }
+
+  body:not(.book, .plain) > article {
+    animation: wait-away var(--wait) step-end;
+  }
+}
+
+@keyframes wait {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes wait-away {
+  from {
+    display: none;
+  }
+
+  to {
+    display: block;
+  }
+}

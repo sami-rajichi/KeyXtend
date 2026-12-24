@@ -1,6 +1,8 @@
 //! One X11 connection with the atoms the guard and the screens use; every read and request answers in the port's
 //! `UiError`, an X error by its code. A connection that broke says so, and `Link` then makes a new one.
 
+mod list;
+
 use super::table::{Atoms, Names, TABLE, Table};
 use kx_platform::absent::NOT_BUILT;
 use kx_platform::ui::UiError;
@@ -105,7 +107,7 @@ impl X {
             self.table.limits.read_longs,
         );
         let reply = self.reply(ask)?;
-        Ok(reply.value32().map(Iterator::collect).unwrap_or_default())
+        Ok(reply.value32().map_or_default(Iterator::collect))
     }
 
     /// The bytes of `prop` on `win`, of any type; empty when it is not set or holds another format.
@@ -119,7 +121,7 @@ impl X {
             self.table.limits.read_longs,
         );
         let reply = self.reply(ask)?;
-        Ok(reply.value8().map(Iterator::collect).unwrap_or_default())
+        Ok(reply.value8().map_or_default(Iterator::collect))
     }
 
     /// Writes `values` as `prop` of type `kind` on `win`.
@@ -133,6 +135,21 @@ impl X {
         let write = self
             .conn
             .change_property32(PropMode::REPLACE, win, prop, kind, values);
+        self.done(write)
+    }
+
+    /// Writes `text` as `prop` of type `kind` on `win`.
+    pub(crate) fn text(
+        &self,
+        win: Window,
+        prop: impl Into<Atom>,
+        kind: impl Into<Atom>,
+        text: &str,
+    ) -> Result<(), UiError> {
+        let bytes = text.as_bytes();
+        let write = self
+            .conn
+            .change_property8(PropMode::REPLACE, win, prop, kind, bytes);
         self.done(write)
     }
 
@@ -153,44 +170,6 @@ impl X {
     pub(crate) fn supports(&self, hint: Atom) -> bool {
         self.longs(self.root, self.atoms.supported)
             .is_ok_and(|s| s.contains(&hint))
-    }
-
-    /// The top-level windows, bottom to top: the window manager's list, else the root's children.
-    ///
-    /// # Errors
-    /// `Refused` when the server will not say.
-    pub(crate) fn stack(&self) -> Result<Vec<Window>, UiError> {
-        let listed = self.longs(self.root, self.atoms.stacking)?;
-        if !listed.is_empty() {
-            return Ok(listed);
-        }
-        Ok(self.reply(self.conn.query_tree(self.root))?.children)
-    }
-
-    /// The shown top-level windows that no window manager manages, bottom to top, asked about all at once; one gone
-    /// meanwhile is left out.
-    ///
-    /// # Errors
-    /// `Refused` when the server will not list the windows.
-    pub(crate) fn free(&self) -> Result<Vec<Window>, UiError> {
-        let all = self.reply(self.conn.query_tree(self.root))?.children;
-        let ask = |&w: &Window| Some((w, self.conn.get_window_attributes(w).ok()?));
-        let asked: Vec<_> = all.iter().filter_map(ask).collect();
-        let free = asked.into_iter().filter_map(|(w, c)| {
-            let a = self.reply(Ok(c)).ok()?;
-            (a.override_redirect && a.map_state == MapState::VIEWABLE).then_some(w)
-        });
-        Ok(free.collect())
-    }
-
-    /// True when no window manager manages `win`, as X11 marks it (override-redirect).
-    ///
-    /// # Errors
-    /// `Refused` when the window is gone or the server will not say.
-    pub(crate) fn unmanaged(&self, win: Window) -> Result<bool, UiError> {
-        Ok(self
-            .reply(self.conn.get_window_attributes(win))?
-            .override_redirect)
     }
 
     /// True when `win` is one of this process's windows: its `_NET_WM_PID` is ours on this machine, as EWMH asks.

@@ -9,7 +9,7 @@ use kx_module_api::ports::{
 };
 
 use super::net::Engine;
-use super::{Flow, Out, State};
+use super::{Flow, Out, Phase, State};
 
 /// A bar's kind, its take and a note's line; a click made on another face is dropped.
 type Face = (Discriminant<VoiceBar>, Option<u32>, Option<BarHint>);
@@ -52,8 +52,9 @@ impl Told {
 }
 
 impl Flow {
-    /// Tells the view and the light when they changed.
+    /// Tells the view and the light when they changed. A hidden bar has no pointer over it, so the next bar still fades.
     pub(super) fn tell(&mut self, out: &mut Vec<Out>) {
+        self.over &= !matches!(self.phase(), Phase::Idle | Phase::Preparing);
         let page = VoicePage {
             round: self.told.round,
             bar: self.bar(),
@@ -114,7 +115,7 @@ impl Flow {
                 text: text.clone(),
                 hint: unclipped
                     .then_some(BarHint::CopyFailed)
-                    .or_else(|| hint.clone()),
+                    .or_else(|| hint.clone().map(|h| self.line(h))),
                 undo: self.undo_ok(),
             }),
             State::Note { hint, act, .. } => VoiceBar::Note(BarNote {
@@ -124,6 +125,16 @@ impl Flow {
                 }),
                 mic: false,
             }),
+        }
+    }
+
+    /// The line under the text for `hint`: History is named only while it holds the text.
+    fn line(&self, hint: BarHint) -> BarHint {
+        let unkept = self.take.as_ref().is_some_and(|t| t.unkept);
+        match hint {
+            BarHint::NoField if unkept => BarHint::NoFieldHere,
+            BarHint::Stopped if unkept => BarHint::StoppedHere,
+            hint => hint,
         }
     }
 

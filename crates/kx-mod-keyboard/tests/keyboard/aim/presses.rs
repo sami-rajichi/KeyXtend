@@ -42,7 +42,7 @@ fn presses_are_wanted_from_open_to_close_and_told_once() {
     q.open(false);
     assert_eq!(took(&wishes), [false]);
     q.open(false);
-    assert!(took(&wishes).is_empty());
+    assert_eq!(took(&wishes), [false; 0]);
 }
 
 #[test]
@@ -97,7 +97,7 @@ fn the_stop_says_off_and_a_panel_after_the_restart_says_on() {
 fn a_stop_with_no_panel_open_says_nothing() {
     let (mut q, wishes) = quiet();
     q.b.rig.module.stop();
-    assert!(took(&wishes).is_empty());
+    assert_eq!(took(&wishes), [false; 0]);
 }
 
 /// The keyboard subscribes before it asks, so a panel already open wants presses as soon as the module runs.

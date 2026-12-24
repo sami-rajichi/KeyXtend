@@ -1,0 +1,111 @@
+<!-- Dictation: the lessons about the first model, a sentence, and taking it back. -->
+<section class="page flow lesson" data-page="voice-first" id="{{ $lang }}-voice-first" aria-labelledby="{{ $lang }}-voice-first-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-first-name">{{ voice-first.name }}</h2>
+<p>{{ voice-first.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot voice-key voice-how.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark voice-key mic }}"></b>
+</figure>
+<ol>
+<li>{{ voice-first.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-bar-none voice-first.none }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark voice-bar-none download }}"></b>
+</figure>
+<ol start="2">
+<li>{{ voice-first.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-ask voice-first.ask }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark voice-ask yes }}"></b>
+</figure>
+<ol start="3">
+<li>{{ voice-first.three }}</li>
+<li data-told="words">{{ voice-first.four }}</li>
+<li data-told="words">{{ voice-first.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-list="#{{ $lang }}-voice-other"><b>{{ voice-first.stop-name }}</b> {{ voice-first.stop }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-say" id="{{ $lang }}-voice-say" aria-labelledby="{{ $lang }}-voice-say-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-say-name">{{ voice-say.name }}</h2>
+<p>{{ voice-say.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot voice-bar voice-how.listens }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark voice-bar dot }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark voice-bar wave }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark voice-bar stop }}"></b>
+</figure>
+<ol>
+<li data-told="words">{{ voice-say.one }}</li>
+<li>{{ voice-say.two }}</li>
+<li>{{ voice-say.three }}</li>
+<li>{{ voice-say.four }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot voice-bar-words voice-say.typed }}
+<b class="spot" data-put="above" data-step="5" data-at="{{ @mark voice-bar-words words }}"></b>
+</figure>
+<ol start="5">
+<li>{{ voice-say.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ voice-say.careful }}</p>
+<p><b>{{ voice-say.long-name }}</b> {{ voice-say.long }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-mend" id="{{ $lang }}-voice-mend" aria-labelledby="{{ $lang }}-voice-mend-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-mend-name">{{ voice-mend.name }}</h2>
+<p>{{ voice-mend.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-bar-text voice-mend.keys }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark voice-bar-text undo }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark voice-bar-text copy }}"></b>
+</figure>
+<ol>
+<li>{{ voice-mend.one }}</li>
+<li>{{ voice-mend.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-bar voice-how.listens }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark voice-bar cancel }}"></b>
+</figure>
+<ol start="3">
+<li>{{ voice-mend.three }}</li>
+<li data-told="words">{{ voice-mend.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-history="#{{ $lang }}-voice-history"><b>{{ voice-mend.gone-name }}</b> {{ voice-mend.gone }}</p>
+<p link-best="#{{ $lang }}-voice-compare"><b>{{ voice-mend.often-name }}</b> {{ voice-mend.often }}</p>
+</div>
+</section>

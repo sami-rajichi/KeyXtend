@@ -37,7 +37,7 @@ pub fn padlock(password: &str, work: u8) -> Result<Padlock, Fault> {
     if !(MIN_BOX_WORK..=MAX_BOX_WORK).contains(&work) {
         return Err(Fault::TooLarge);
     }
-    let identity = x25519::Identity::generate();
+    let identity = cipher::identity();
     let locked = cipher::lock(&identity, password, work)?;
     let recipient = identity.to_public().to_string();
     Ok(Padlock { recipient, locked })
@@ -48,7 +48,7 @@ pub fn padlock(password: &str, work: u8) -> Result<Padlock, Fault> {
 /// # Errors
 /// `Damaged` for a padlock that will not read; `Internal` for no part, which the frames refuse, or when `age` fails.
 pub fn seal(recipient: &str, locked: &[u8], parts: &[BoxPart<'_>]) -> Result<Vec<u8>, Fault> {
-    let recipient: x25519::Recipient = recipient.parse().map_err(|_| Fault::Damaged)?;
+    let recipient: cipher::Recipient = recipient.parse().map_err(|_| Fault::Damaged)?;
     if !cipher::is_locked(locked) {
         return Err(Fault::Damaged);
     }

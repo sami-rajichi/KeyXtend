@@ -3,7 +3,8 @@
 //! ends, and Cancel drops its requests. Keys and hidden runs are in `keys`, the key page's effects in `page`, the local
 //! model's take in `local`, the missing port and the row's piece length in `port`, the card's warning in `warn`, Open
 //! service in `settle`, the stop flag's window in `window`, a used allowance's renewal in `renewal`, the run's table in
-//! `table`, the Models page's chip after Use in `chip`, and random acts over every port in `props`.
+//! `table`, the Models page's chip after Use in `chip`, a box nobody names in `unseen`, and random acts over every port in
+//! `props`.
 
 mod admin;
 mod chip;
@@ -18,6 +19,7 @@ mod settle;
 mod table;
 mod trial;
 mod typed;
+mod unseen;
 mod warn;
 mod window;
 
@@ -192,7 +194,7 @@ fn no_speech_handed_over_sends_nothing() {
     rig.listen();
     rig.key();
     rig.tell(SpeechNote::Done(done(0)));
-    assert!(rig.fake.cloud.calls().runs.is_empty());
+    assert_eq!(rig.fake.cloud.calls().runs, []);
     let VoiceBar::Note(note) = rig.bar() else {
         panic!("a note shows");
     };

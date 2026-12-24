@@ -52,7 +52,7 @@ fn openrouters_request_carries_its_keep_nothing_field_only_while_its_switch_is_o
         value: text("value"),
     };
     assert_eq!(fixed(true), [zdr], "a listed or typed model's request");
-    assert!(fixed(false).is_empty());
+    assert_eq!(fixed(false), []);
 }
 
 #[test]

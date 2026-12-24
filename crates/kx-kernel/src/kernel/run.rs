@@ -22,6 +22,7 @@ impl Kernel {
         if !self.step(at, Step::Start) {
             return false;
         }
+        self.crashed.forget(self.slots[at].manifest.id);
         if self.slots[at].blocked {
             self.fail(at, &BLOCKED);
             return false;

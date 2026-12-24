@@ -25,7 +25,7 @@ impl Hub {
     }
 
     /// The title the window carries: the last one QML was given, else the keyboard's language's.
-    pub(in crate::hub) fn settings_title_carried(&self) -> String {
+    pub(crate) fn settings_title_carried(&self) -> String {
         let carried = self.window().title.clone();
         carried.unwrap_or_else(|| self.settings_title())
     }

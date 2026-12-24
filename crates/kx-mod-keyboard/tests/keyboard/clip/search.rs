@@ -124,7 +124,7 @@ fn a_search_letter_lets_one_shot_latches_go_as_after_typing() {
     c.b.rig.fakes.source.set_caps(true);
     c.b.rig.press("c-0x0010").unwrap();
     assert_eq!(c.heard(), [text("@"), text("A")]);
-    assert!(c.strokes().is_empty());
+    assert_eq!(c.strokes(), []);
 }
 
 #[test]

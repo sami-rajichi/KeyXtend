@@ -50,7 +50,7 @@ fn a_note_with_no_watch_is_heard_by_none() {
         !fake.tell(SessionNote::Sleeping),
         "a dropped watch hears no more"
     );
-    assert!(notes(&heard).is_empty());
+    assert_eq!(notes(&heard), []);
 }
 
 #[test]
@@ -73,7 +73,7 @@ fn a_second_watch_takes_the_notes_and_the_first_drop_keeps_it() {
     drop(first);
     assert!(fake.watching(), "the second watch still runs");
     assert!(fake.tell(SessionNote::Locked));
-    assert!(notes(&old).is_empty());
+    assert_eq!(notes(&old), []);
     assert_eq!(notes(&new), [SessionNote::Locked]);
 }
 

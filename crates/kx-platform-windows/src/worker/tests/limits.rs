@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::worker::job::{ALONE, LIMITS, MIB};
-use kx_platform::worker::{FetchFrames, NetFrames, VoiceFrames};
+use kx_platform::worker::{FetchFrames, NetFrames, NewsFrames, VoiceFrames};
 use windows::Win32::System::JobObjects::{
     IsProcessInJob, JOB_OBJECT_UILIMIT, JOB_OBJECT_UILIMIT_DESKTOP,
     JOB_OBJECT_UILIMIT_DISPLAYSETTINGS, JOB_OBJECT_UILIMIT_EXITWINDOWS,
@@ -18,14 +18,19 @@ fn every_job() -> Vec<Launch> {
         args: vec![job.to_owned()],
         memory_mb: CFG.memory_mb,
     };
-    let more = [VoiceFrames::JOB, FetchFrames::JOB, NetFrames::JOB].map(word);
+    let jobs = [
+        VoiceFrames::JOB,
+        FetchFrames::JOB,
+        NetFrames::JOB,
+        NewsFrames::JOB,
+    ];
     let named = [
         Launch::media(&CFG),
         Launch::vault(),
         Launch::record(CFG.memory_mb),
         Launch::pick(CFG.memory_mb),
     ];
-    named.into_iter().chain(more).collect()
+    named.into_iter().chain(jobs.map(word)).collect()
 }
 
 #[test]

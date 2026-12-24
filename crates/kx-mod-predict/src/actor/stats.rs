@@ -7,6 +7,10 @@ pub const STOPPED_LINE: &str = "predict actor stopped";
 #[derive(Debug, Default)]
 pub(super) struct Stats {
     pub(super) pieces: u64,
+    /// Other boxes that took the focus, each of which ends the word.
+    pub(super) boxes: u64,
+    /// Presses elsewhere and moved carets, which end the word too.
+    pub(super) clicks: u64,
     pub(super) reads: u64,
     pub(super) learned: u64,
     pub(super) emails: u64,
@@ -31,6 +35,8 @@ impl Stats {
     pub(super) fn log(&self) {
         tracing::info!(
             pieces = self.pieces,
+            boxes = self.boxes,
+            clicks = self.clicks,
             reads = self.reads,
             learned = self.learned,
             emails = self.emails,

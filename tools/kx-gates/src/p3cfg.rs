@@ -132,6 +132,13 @@ fn check_g26(g26: &G26) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::config::load;
+    use crate::p5cfg::SEP;
+
+    // Workspace paths from `tools/kx-gates/src`; a moved file breaks the build here, never silently.
+    /// The keyboard's top bar, whose buttons take their ids from the bar group and their part.
+    const TOP_BAR_QML: &str = include_str!("../../../crates/kx-ui/qml/TopBar.qml");
+    /// The bubble, whose one button gives its whole id itself.
+    const BUBBLE_QML: &str = include_str!("../../../crates/kx-ui/qml/Bubble.qml");
 
     fn checked(c: &GatesConfig) -> Result<(), String> {
         check(c)
@@ -180,15 +187,18 @@ mod tests {
         assert!(checked(&c).is_err(), "a key would never be typed");
     }
 
+    /// kx-ui's `tst_bar.qml` reads the same ids off the windows themselves.
     #[test]
-    fn the_gates_name_top_bar_buttons_by_their_icons_toml_bar_ids() {
+    fn the_gates_name_the_top_bars_buttons_and_the_bubble_by_the_ids_they_give() {
         let c = load().expect("loads");
-        let themes = kx_theme::Themes::shipped().expect("the tokens read");
-        let icons = serde_json::to_value(&themes.icons).expect("serialises");
-        let g8 = [&c.g8.grow, &c.g8.shrink];
-        for id in [&c.g9.put_away, &c.g9.bring_back].into_iter().chain(g8) {
-            let part = id.strip_prefix("bar.").expect("a bar id");
-            assert!(icons["bar"].get(part).is_some(), "{id}");
+        for id in [&c.g9.put_away, &c.g8.grow, &c.g8.shrink] {
+            let (group, part) = id.split_once(SEP).expect("a group and a part");
+            let given = format!("uid: part ? bar.res.uid(\"{group}\", part)");
+            assert!(TOP_BAR_QML.contains(&given), "{id}");
+            assert!(TOP_BAR_QML.contains(&format!("part: \"{part}\"")), "{id}");
         }
+        let (group, part) = (c.g9.bring_back.split_once(SEP)).expect("a group and a part");
+        let given = format!("Accessible.id: bub.res.uid(\"{group}\", \"{part}\")");
+        assert!(BUBBLE_QML.contains(&given), "{given}");
     }
 }

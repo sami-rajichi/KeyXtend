@@ -17,6 +17,8 @@ pub const NET_JOB: &str = "speech-net";
 pub const RECORD_JOB: &str = "record";
 /// The job that shows the system's Save and folder dialogs, with no network (ADR-0056 decision 6).
 pub const PICK_JOB: &str = "pick";
+/// The job that reads which version is the newest, with no microphone and no person's data (ADR-0111).
+pub const NEWS_JOB: &str = "news";
 /// Gate builds only: the flag after `VOICE_JOB` that names a WAV file played in place of the microphone; the stage
 /// refuses any program holding its text.
 pub const SOUND_FLAG: &str = "--sound";

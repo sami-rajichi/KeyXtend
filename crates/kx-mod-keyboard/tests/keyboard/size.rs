@@ -51,7 +51,7 @@ fn a_step_past_a_limit_changes_and_saves_nothing() {
     let mut host = fake(Some(("size", 1.8.into())));
     let mut s = sizer(&mut host);
     assert_eq!(s.bigger(), Ok(false));
-    assert!(written(&host).is_empty());
+    assert_eq!(written(&host), [0.0; 0]);
 }
 
 #[test]
@@ -95,7 +95,7 @@ fn a_resize_back_to_where_it_began_saves_nothing() {
     assert!(s.follow(at(500, 100)));
     assert!(s.follow(at(100, 100)));
     assert_eq!(s.end(), Ok(false));
-    assert!(written(&host).is_empty());
+    assert_eq!(written(&host), [0.0; 0]);
 }
 
 #[test]

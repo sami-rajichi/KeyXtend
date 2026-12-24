@@ -1,9 +1,9 @@
-//! What the Settings window adds on its plate (SetHead.qml, SetRail.qml, SetPageHead.qml, SetRow.qml, SetKey.qml,
-//! SetSwitch.qml, SetCard.qml, SetItem.qml, SetFeatures.qml, SetBand.qml, SetLangs.qml): names, the lit section and its
-//! icon, a hovered row, a row not live, a card's name, line, ring and tick, a row's note, a list row's tile, a ticked
-//! row, a status band, a language's code and tag, Translate's badge and tip, Native's sunken selector and Dolch's knob.
-//! Its rows at rest, keycaps, other switches, the footer's note and page numbers take the panels', keys' and plate's
-//! pairs.
+//! What the Settings window adds on its plate (SetHead.qml, SetRail.qml, SetPageHead.qml, SetRow.qml, SetWords.qml,
+//! SetTile.qml, SetAbout.qml, SetKey.qml, SetSwitch.qml, SetCard.qml, SetItem.qml, SetFeatures.qml, SetBand.qml,
+//! SetLangs.qml): names, the lit section and its icon, a hovered row, a row not live, a card's name, line, ring and
+//! tick, a row's note, a tile's icon, a ticked row, a status band, a language's code and tag, Translate's badge and tip,
+//! Native's sunken selector and Dolch's knob. Its rows at rest, keycaps, other switches, the footer's note and page
+//! numbers take the panels', keys' and plate's pairs.
 
 use super::{Drawn, worst};
 use crate::Cap;

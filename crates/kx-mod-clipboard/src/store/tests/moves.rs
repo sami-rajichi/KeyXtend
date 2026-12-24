@@ -87,7 +87,7 @@ fn a_delete_during_a_pending_move_removes_the_blobs_where_they_wait() {
     h.remove(a);
     s.save(&h).unwrap();
     assert_eq!(names(&shelf, on(1)), [format!("{b:x}-0"), "list".into()]);
-    assert!(names(&shelf, Place::Pinned).is_empty());
+    assert_eq!(names(&shelf, Place::Pinned), [""; 0]);
 }
 
 #[test]

@@ -1,0 +1,13 @@
+<!-- Settings' icon for few pixels: small.svg's keycap with a smaller X and a gear. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+<!-- The X keycap: sides, front, top, catch-light, letter. -->
+<rect x="0" y="0" width="80" height="80" rx="15" fill="#004D98"/>
+<path fill="#003872" d="M0 57A15 15 0 0 0 15 72H65A15 15 0 0 0 80 57V65A15 15 0 0 1 65 80H15A15 15 0 0 1 0 65Z"/>
+<rect x="5" y="4" width="70" height="62" rx="11" fill="#0063BF"/>
+<path fill="#4A97E0" d="M5 15A11 11 0 0 1 16 4H64A11 11 0 0 1 75 15V17.5A11 11 0 0 0 64 6.5H16A11 11 0 0 0 5 17.5Z"/>
+<path fill="#FFFFFF" d="M10 10H20L27.5 19L35 10H45L32.5 25L45 40H35L27.5 31L20 40H10L22.5 25Z"/>
+<!-- The gear, as a key's second sign: its dark edge, then four bars over a disc, and its hole. -->
+<path fill="#002B57" stroke="#002B57" stroke-width="6" stroke-linejoin="round" d="M50 31H56V75H50ZM31 50H75V56H31ZM35.32 39.56L39.56 35.32L70.68 66.44L66.44 70.68ZM66.44 35.32L70.68 39.56L39.56 70.68L35.32 66.44ZM37.6 53A15.4 15.4 0 0 1 68.4 53A15.4 15.4 0 0 1 37.6 53Z"/>
+<path fill="#F2F3F4" d="M50 31H56V75H50ZM31 50H75V56H31ZM35.32 39.56L39.56 35.32L70.68 66.44L66.44 70.68ZM66.44 35.32L70.68 39.56L39.56 70.68L35.32 66.44ZM37.6 53A15.4 15.4 0 0 1 68.4 53A15.4 15.4 0 0 1 37.6 53Z"/>
+<circle cx="53" cy="53" r="7.3" fill="#002B57"/>
+</svg>

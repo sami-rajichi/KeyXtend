@@ -1,0 +1,11 @@
+Package: @package@
+Version: @version@
+Architecture: @arch@
+Maintainer: @maker@ <@mail@>
+Installed-Size: @size@
+Depends: @depends@
+Section: utils
+Priority: optional
+Homepage: @website@
+Description: @summary@
+@description@

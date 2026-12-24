@@ -55,7 +55,7 @@ impl SystemLook for MacLook {
 
     fn ui_language(&self) -> String {
         let first = NSLocale::preferredLanguages().to_vec().into_iter().next();
-        first.map(|l| l.to_string()).unwrap_or_default()
+        first.map_or_default(|l| l.to_string())
     }
 }
 

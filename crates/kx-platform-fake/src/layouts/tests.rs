@@ -72,7 +72,7 @@ fn an_error_the_test_sets_refuses_steps_and_picks_until_cleared() {
     fake.set_error(Some(SwitchError::Refused));
     assert_eq!(fake.step(1), Err(SwitchError::Refused));
     assert_eq!(fake.pick(fr), Err(SwitchError::Refused));
-    assert!(fake.asked().is_empty());
+    assert_eq!(fake.asked(), []);
     fake.set_error(None);
     assert_eq!(fake.step(1), Ok(()));
 }

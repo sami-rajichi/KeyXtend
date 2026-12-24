@@ -69,10 +69,9 @@ fn a_cloud_fault_fails_that_model_alone_and_the_run_ends_once_every_model_ended(
         local_done.is_empty() && compare.results().is_empty(),
         "the cloud models still write"
     );
-    assert!(
-        compare
-            .net(take, 0, CloudNote::Fault(CloudFault::Key), 0, None)
-            .is_empty()
+    assert_eq!(
+        compare.net(take, 0, CloudNote::Fault(CloudFault::Key), 0, None),
+        []
     );
     let text = secret(SET);
     compare.net(take, 1, CloudNote::Piece { index: 0, text }, 0, None);
@@ -124,8 +123,8 @@ fn cancel_drops_the_uploads_and_a_later_note_is_not_heard() {
     );
     let cancel = compare.cancel();
     assert!(cancel.contains(&Act::Halt(take)));
-    assert!(compare.net(take, 0, CloudNote::Done, 0, None).is_empty());
-    assert!(compare.results().is_empty());
+    assert_eq!(compare.net(take, 0, CloudNote::Done, 0, None), []);
+    assert_eq!(compare.results(), []);
 }
 
 #[test]

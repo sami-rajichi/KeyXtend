@@ -18,6 +18,7 @@ mod key;
 mod lacks;
 mod logs;
 mod mark;
+mod missed;
 mod panel;
 mod paste;
 mod restart;
@@ -109,5 +110,5 @@ fn nothing_is_handled_after_the_stop() {
     rig.send(Msg::Open);
     rig.send(Msg::Quit);
     assert_eq!(rig.heard().len(), told);
-    assert!(rig.fake.speech.runs().is_empty());
+    assert_eq!(rig.fake.speech.runs(), []);
 }

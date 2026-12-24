@@ -56,7 +56,7 @@ fn a_commented_out_step_does_not_count() {
       #     cargo clippy -p keyxtend --all-targets --no-default-features --features a
       - run: cargo clippy -p keyxtend --features gate-input
 ";
-    assert!(app(yaml).is_empty());
+    assert_eq!(app(yaml), Vec::<Vec<&str>>::new());
 }
 
 #[test]
@@ -65,5 +65,5 @@ fn other_packages_and_default_builds_do_not_count() {
       - run: cargo clippy -p kx-ui --no-default-features --features a
       - run: cargo test -p keyxtend --features a
 ";
-    assert!(app(yaml).is_empty());
+    assert_eq!(app(yaml), Vec::<Vec<&str>>::new());
 }

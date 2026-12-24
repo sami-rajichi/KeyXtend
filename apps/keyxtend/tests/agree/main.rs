@@ -2,9 +2,10 @@
 //! typing's options and the language key's designs have their texts in every language, the shortcuts agree with the
 //! Windows table, the board's icons resolve, every paint names tokens each theme has, the Next key holds the most
 //! pages' dots, every character key has its scan code in the layouts table, a size, a buffer pool or the shortcut pages
-//! past a rule go back to their default, the stage puts Qt's QML where the app pins it and the worker where the
-//! platform starts it, the longest word with chips fits the keyboard's text cap, the clipboard's settings fit the
-//! worker's frames, and each settings row a system hides is a real one.
+//! past a rule go back to their default, the stage puts Qt's QML where the app pins it, the worker where the platform
+//! starts it and the notices where About opens them, the longest word with chips fits the keyboard's text cap, the
+//! clipboard's settings fit the worker's frames, each settings row a system hides is a real one, and both programs keep
+//! crash reports private first.
 
 #![allow(
     clippy::unwrap_used,
@@ -14,6 +15,7 @@
 // The clipboard is an optional module.
 #[cfg(feature = "mod-clipboard")]
 mod clip;
+mod crash;
 mod dots;
 #[path = "../common/fakes.rs"]
 mod fakes;

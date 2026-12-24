@@ -113,7 +113,7 @@ impl Desk for LinuxDesk {
     }
 
     fn screens(&self) -> Vec<Screen> {
-        self.x().map(|x| x11::areas(&x)).unwrap_or_default()
+        self.x().map_or_default(|x| x11::areas(&x))
     }
 
     fn bounds(&self, id: u32) -> Option<Rect> {

@@ -11,7 +11,7 @@ use crate::session::Server;
 use kx_module_api::Clock;
 use kx_module_api::ports::Rect;
 use kx_platform::absent::NOT_BUILT;
-use kx_platform::ui::{FocusToken, UiError, Watched, WindowGuard};
+use kx_platform::ui::{FocusToken, OnScale, UiError, Watched, WindowGuard};
 use kx_platform_unix::scroll::Entries;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -173,6 +173,10 @@ impl WindowGuard for X11Guard {
 
     fn cap_lifts(&self, max: u32, window: Duration) {
         lock(&self.held).cap.set(max, window);
+    }
+
+    fn on_scale(&self, told: OnScale) {
+        lock(&self.held).scaled = Some(told);
     }
 }
 

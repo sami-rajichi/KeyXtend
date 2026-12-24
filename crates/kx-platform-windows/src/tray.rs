@@ -175,7 +175,7 @@ mod tests {
     #[test]
     fn pixels_turn_from_rgba_to_bgra_keeping_alpha() {
         assert_eq!(bgra(&[1, 2, 3, 4, 5, 6, 7, 8]), [3, 2, 1, 4, 7, 6, 5, 8]);
-        assert!(bgra(&[]).is_empty());
+        assert_eq!(bgra(&[]), b"");
     }
 
     #[test]

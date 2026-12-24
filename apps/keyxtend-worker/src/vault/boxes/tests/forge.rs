@@ -28,7 +28,7 @@ pub(super) fn forged(parts: &[(&str, &[u8])]) -> Vec<u8> {
 /// A box under the shared padlock whose sealed bytes are `plain` as given, so a test can cut its parts.
 pub(super) fn raw(plain: &[u8]) -> Vec<u8> {
     let p = padlock_once();
-    let recipient: x25519::Recipient = p.recipient.parse().unwrap();
+    let recipient: cipher::Recipient = p.recipient.parse().unwrap();
     let mut out = layout::begin(&p.locked).unwrap();
     cipher::seal_raw(&recipient, plain, &mut out).unwrap();
     out

@@ -11,7 +11,7 @@ use kx_platform_windows::uiaccess;
 
 use crate::apps::Ctx;
 use crate::copyend::{self, Ended};
-use crate::g8start::{self, Started};
+use crate::g8start;
 use crate::product::{self, NAME};
 use crate::testbuild::warned;
 use crate::{clipcopy, clipdata, owncopy};
@@ -55,21 +55,47 @@ fn ours(gate: &str, data: &Path, marked: bool) -> Result<(), String> {
     ))
 }
 
-/// Refuses a copy whose log, read by `log` only when a `warn` line is due, holds no such line stamped since `at_us`.
+/// Refuses a copy whose log, read by `log` only when lines are due, lacks one of `says` stamped since `at_us`.
 fn heard(
-    warn: Option<&str>,
+    says: &[&str],
     log: impl FnOnce() -> Result<String, String>,
     at_us: i64,
 ) -> Result<(), String> {
-    let Some(line) = warn else {
+    if says.is_empty() {
         return Ok(());
-    };
-    if !warned(&log()?, at_us, line) {
-        return Err(
-            "the gate build logged no gate warning, so it may not run as the gate asks".into(),
-        );
     }
-    Ok(())
+    let log = log()?;
+    let missing = says.iter().find(|line| !warned(&log, at_us, line));
+    missing.map_or(Ok(()), |line| {
+        Err(format!(
+            "the gate build logged no gate warning {line:?}, so it may not run as the gate asks"
+        ))
+    })
+}
+
+/// Ends a copy when dropped, so it goes after a panic too.
+struct Last<'a, F: FnOnce() -> Ended> {
+    end: Option<F>,
+    /// How the copy went.
+    went: &'a mut Option<Ended>,
+}
+
+impl<F: FnOnce() -> Ended> Drop for Last<'_, F> {
+    fn drop(&mut self) {
+        *self.went = self.end.take().map(|end| end());
+    }
+}
+
+/// Runs `drive` on a copy that runs, then `end`, once in every case, so no copy stays on the screen when `drive` panics.
+fn driven<T>(drive: impl FnOnce() -> T, end: impl FnOnce() -> Ended) -> (T, Option<Ended>) {
+    let mut went = None;
+    let last = Last {
+        end: Some(end),
+        went: &mut went,
+    };
+    let got = drive();
+    drop(last);
+    (got, went)
 }
 
 /// The data folder's marker, which the gates share with G20.
@@ -153,11 +179,6 @@ impl<'a> Fresh<'a> {
         Ok(())
     }
 
-    /// Refuses a copy that logged no `warn` line, when one is due, so it may not run as the gate asks.
-    fn warns(&self, s: &Started, warn: Option<&str>) -> Result<(), String> {
-        heard(warn, || self.log(), s.at_us)
-    }
-
     /// The copy's log as it stands; empty before it has one.
     pub fn log(&self) -> Result<String, String> {
         let file = product::files(&self.program)?.log;
@@ -179,27 +200,29 @@ impl<'a> Fresh<'a> {
     ) -> (Result<T, String>, Option<Ended>) {
         let g = &self.ctx.cfg.gate_input;
         let flag: Vec<String> = flagged.then(|| g.flag.clone()).into_iter().collect();
-        let warn = flagged.then_some(g.warn_line.as_str());
-        self.with_args(&flag, ready_ms, warn, drive)
+        let says: Vec<&str> = flagged.then_some(&*g.warn_line).into_iter().collect();
+        self.with_args(&flag, ready_ms, &says, drive)
     }
 
-    /// A copy started with `args`, ready `ready_ms` after its keyboard shows and once it logged `warn` when given,
-    /// `drive` run on it with its process id, then ended: what `drive` gave, and how the copy went.
+    /// A copy started with `args`, ready `ready_ms` after its keyboard shows and once its log `says` all of that, `drive`
+    /// run on it with its process id, then ended, after a panic too: what `drive` gave, and how the copy went.
     pub fn with_args<T>(
         &self,
         args: &[String],
         ready_ms: u64,
-        warn: Option<&str>,
+        says: &[&str],
         drive: impl FnOnce(u32) -> Result<T, String>,
     ) -> (Result<T, String>, Option<Ended>) {
         let started = match g8start::start(self.ctx, &self.program, args, None) {
             Ok(s) => s,
             Err(f) => return (Err(f.why), f.ended),
         };
-        let ready = clipcopy::ready(&started, ready_ms).and_then(|()| self.warns(&started, warn));
-        let got = ready.and_then(|()| drive(started.process.pid()));
-        let ended = copyend::end(self.ctx, &started.process);
-        (got, Some(ended))
+        let run = || {
+            clipcopy::ready(&started, ready_ms)?;
+            heard(says, || self.log(), started.at_us)?;
+            drive(started.process.pid())
+        };
+        driven(run, || copyend::end(self.ctx, &started.process))
     }
 
     /// The copy's data folder, which the gate made and removes at the end.

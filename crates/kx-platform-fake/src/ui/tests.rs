@@ -38,7 +38,7 @@ fn screens_report_what_the_test_set() {
     fake.set_cursor(Point { x: 7, y: 8 });
     fake.set_areas(Vec::new());
     assert_eq!(fake.cursor(), Ok(Point { x: 7, y: 8 }));
-    assert!(fake.work_areas().is_empty());
+    assert_eq!(fake.work_areas(), []);
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn a_watch_finds_the_window_unguarded_while_the_test_says_and_is_still_recorded(
 #[test]
 fn shields_are_recorded_by_title_and_the_shielded_ones_are_kept() {
     let fake = FakeWindowGuard::new(0);
-    assert!(fake.shielded().is_empty());
+    assert_eq!(fake.shielded(), [""; 0]);
     assert_eq!(fake.shield(TITLE, true), Ok(()));
     assert_eq!(fake.shield(TOP, true), Ok(()));
     assert_eq!(fake.shield(TITLE, false), Ok(()));

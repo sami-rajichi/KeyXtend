@@ -243,7 +243,7 @@ fn a_pad_page_turns_the_open_panel_and_our_list_otherwise() {
     let heard = heard(&rig);
     heard.bus.publish(&ScrollPage { back: true }).unwrap();
     assert_eq!(rig.wakes(), [Wake::Page { back: true }]);
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
     heard.shown(&rig, listed(3));
     heard.bus.publish(&ScrollPage { back: false }).unwrap();
     let turn = FillAct {

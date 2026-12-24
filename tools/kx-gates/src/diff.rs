@@ -46,8 +46,8 @@ pub fn compare(sent: &str, received: &str, context: usize) -> Diff {
         first,
         sent_at: first.and_then(|i| code(&a, i)).unwrap_or_default(),
         received_at: first.and_then(|i| code(&b, i)).unwrap_or_default(),
-        sent_context: first.map(|i| around(&a, i)).unwrap_or_default(),
-        received_context: first.map(|i| around(&b, i)).unwrap_or_default(),
+        sent_context: first.map_or_default(|i| around(&a, i)),
+        received_context: first.map_or_default(|i| around(&b, i)),
         mismatched: (0..shared).filter(|&i| a[i] != b[i]).count(),
     }
 }

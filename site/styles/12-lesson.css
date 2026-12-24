@@ -1,0 +1,85 @@
+/* The lessons: each picture by the reader's lamp, or by the system's without a script, and with its own steps. */
+figure {
+  margin: 1rem 0 0.5rem;
+}
+
+.shot {
+  position: relative;
+  width: fit-content;
+}
+
+/* An image is as wide as it says itself, if there is room: so its box is there before the browser has read it. */
+.shot > :is(img, svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.shot > svg {
+  width: auto;
+}
+
+.shot > .evening,
+.evening .shot > .day {
+  display: none;
+}
+
+.evening .shot > .evening {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  body:not(.book, .plain) .shot > .evening {
+    display: block;
+  }
+
+  body:not(.book, .plain) .shot > .day {
+    display: none;
+  }
+}
+
+/* The script puts the numbers on the pictures. */
+.reading {
+  --u: 1px;
+}
+
+body:not(.book, .plain) .spot {
+  display: none;
+}
+
+body:not(.book) :is(dl > div, .asks > div) {
+  margin-block-end: 0.75rem;
+}
+
+/* Names in two steps that follow each other stand apart, as what one clicks is higher than a line. */
+body:not(.book) .steps li {
+  margin-block-end: 1rem;
+}
+
+dd {
+  margin: 0;
+}
+
+.ways {
+  padding: 0;
+  list-style: none;
+}
+
+@media print {
+  .spot {
+    display: none;
+  }
+
+  /* Paper is white. */
+  .shot > .evening {
+    display: none !important;
+  }
+
+  .shot > .day {
+    display: block !important;
+  }
+
+  .part {
+    break-inside: avoid;
+  }
+}

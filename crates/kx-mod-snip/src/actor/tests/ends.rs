@@ -162,7 +162,7 @@ fn a_retimed_copy_never_written_says_so_and_needs_no_delete() {
     assert_eq!(rig.stage(), SnipStage::Idle);
     let removed = rig.fake.folder.removes();
     assert_eq!(removed, [recording], "only the recording had a file");
-    assert!(rig.fake.folder.files().is_empty());
+    assert_eq!(rig.fake.folder.files(), []);
     assert_eq!(rig.actor.files.count(), 0, "nothing waits for the copy");
 }
 

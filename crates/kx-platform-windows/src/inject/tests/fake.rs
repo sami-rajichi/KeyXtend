@@ -11,7 +11,7 @@ use kx_module_api::ports::LayoutId;
 
 /// The layout the fake reports in front; lookups in any other layout but `OWN` fail the test.
 pub const FRONT: LayoutId = LayoutId::new(0x040C_040C);
-/// The keyboard thread's own layout, US QWERTY; only `scan_of` reads it.
+/// The keyboard thread's own layout, US QWERTY, which Settings has too; only `scan_of` reads it.
 pub const OWN: LayoutId = LayoutId::new(0x0409_0409);
 /// `VK_A`, `VK_0`, `VK_1`, `VK_7`, `VK_RETURN` and `VK_OEM_6` (the dead `^` key on AZERTY).
 pub const VK_A: u16 = 0x41;
@@ -114,6 +114,8 @@ pub struct Fake {
     pub layouts: Cell<usize>,
     pub caps: bool,
     pub away: bool,
+    /// Settings is in front, so keys go to it while the keyboard still shows the last app's layout.
+    pub ours: bool,
 }
 
 impl Fake {
@@ -142,6 +144,11 @@ impl Os for Fake {
 
     fn layout(&self) -> Option<LayoutId> {
         self.layouts.set(self.layouts.get() + 1);
+        let front = if self.ours { OWN } else { FRONT };
+        (!self.away).then_some(front)
+    }
+
+    fn shown(&self) -> Option<LayoutId> {
         (!self.away).then_some(FRONT)
     }
 

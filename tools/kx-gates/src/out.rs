@@ -146,6 +146,13 @@ pub fn pass(ok: bool, whole: bool) -> Value {
     }
 }
 
+/// Adds the fields of `more` to the object `to`.
+pub fn join(to: &mut Value, more: Value) {
+    if let (Some(to), Value::Object(more)) = (to.as_object_mut(), more) {
+        to.extend(more);
+    }
+}
+
 /// True when result line `v` broke off or has a verdict other than a pass, so kx-gates exits with a failure.
 pub fn failed(v: &Value) -> bool {
     let pass = v.get("pass");

@@ -6,6 +6,7 @@ use super::dev::{Copy, Device};
 use super::frame::Raw;
 use super::guard::Beat;
 use super::host::{Desk, Dev, Look, stale};
+use super::met::{Met, had};
 use super::place::Scale;
 use super::sys::may_point;
 use crate::selection::near;
@@ -13,7 +14,7 @@ use crate::x11::{Link, X, areas, client, pointer, whole};
 use kx_module_api::ports::{BASE_DPI, Point, Rect, Screen};
 use kx_module_api::{Clock, Mono};
 use rustix::fs::{Access, access};
-use rustix::io::{self, Errno};
+use rustix::io::Errno;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -48,12 +49,6 @@ pub(super) struct LinDesk {
     next: u64,
     screens: Vec<Screen>,
     read_at: Option<Mono>,
-}
-
-/// What `scan` met: a mouse or the copy maker it was not let open.
-#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
-pub(super) struct Met {
-    pub denied: bool,
 }
 
 impl LinDesk {
@@ -94,9 +89,7 @@ impl LinDesk {
     /// Where the X server shows the pointer; the corner when it will not say.
     pub(super) fn pointer_at(&self) -> Point {
         let x = self.x.get().ok();
-        x.and_then(|x| pointer(&x).ok())
-            .map(|p| p.at)
-            .unwrap_or_default()
+        x.and_then(|x| pointer(&x).ok()).map_or_default(|p| p.at)
     }
 
     /// Takes in each mouse in the device folder not held yet, up to the table's most, each with its copy made first.
@@ -120,7 +113,7 @@ impl LinDesk {
                     self.mice.push(mouse);
                 }
                 Ok(None) => {}
-                Err(e) => met.denied |= matches!(e, Errno::ACCESS | Errno::PERM),
+                Err(code) => met.note(t, code),
             }
         }
         met
@@ -166,13 +159,15 @@ impl Desk for LinDesk {
 }
 
 /// Opens the mouse at `path` as `id`, makes its copy and grabs it unless something on it is down; `None` for one that
-/// does not point or is held elsewhere.
-fn open(t: &Table, path: &Path, desktop: Option<Rect>, id: u64) -> io::Result<Option<Mouse>> {
-    let Some(dev) = Device::open(t, path)? else {
-        return Ok(None);
-    };
-    let copy = Copy::make(t, &dev)?;
-    let Ok(ours) = dev.take(t) else {
+/// does not point or was pulled out, else the kernel's code for one that was not had.
+fn open(t: &Table, path: &Path, desktop: Option<Rect>, id: u64) -> Result<Option<Mouse>, i32> {
+    let one = had(
+        t,
+        || Device::open(t, path).map_err(Errno::raw_os_error),
+        |dev| Copy::make(t, dev).map_err(Errno::raw_os_error),
+        |dev| dev.take(t).map_err(Errno::raw_os_error),
+    )?;
+    let Some((dev, copy, ours)) = one else {
         return Ok(None);
     };
     let scale = dev.caps.ranges(t).zip(desktop);

@@ -1,0 +1,18 @@
+<!-- Selected text: what works and what does not, then the questions. -->
+<section class="page flow works" data-page="selected-works" id="{{ $lang }}-selected-works" aria-labelledby="{{ $lang }}-selected-works-name">
+<h2 id="{{ $lang }}-selected-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ selected-works.web }}</dt><dd><b>{{ works.yes }}</b> {{ selected-works.web-how }}</dd></div>
+<div><dt>{{ selected-works.every }}</dt><dd><b>{{ works.partly }}</b> {{ selected-works.every-how }}</dd></div>
+<div><dt>{{ selected-works.long }}</dt><dd><b>{{ works.partly }}</b> {{ selected-works.long-how }}</dd></div>
+<div><dt>{{ selected-works.picture }}</dt><dd><b>{{ works.no }}</b> {{ selected-works.picture-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="selected-asks" id="{{ $lang }}-selected-asks" aria-labelledby="{{ $lang }}-selected-asks-name">
+<h2 id="{{ $lang }}-selected-asks-name">{{ mouse-asks.name }}</h2>
+<div><h3>{{ selected-asks.none }}</h3><p>{{ selected-asks.none-so }}</p></div>
+<div><h3>{{ selected-asks.cut }}</h3><p>{{ selected-asks.cut-so }}</p></div>
+<div><h3>{{ selected-asks.read }}</h3><p>{{ selected-asks.read-so }}</p></div>
+<div><h3>{{ selected-asks.failed }}</h3><p>{{ selected-asks.failed-so }}</p></div>
+</section>

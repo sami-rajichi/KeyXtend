@@ -64,4 +64,10 @@ impl Hub {
             snip_give_back_ms: s.snip_give_back_ms,
         })
     }
+
+    /// The rows on a page of a list, `[ui] page_rows`.
+    #[must_use]
+    pub fn page_rows(&self) -> u8 {
+        u8::try_from(self.lock().settings.page_rows).unwrap_or(u8::MAX)
+    }
 }

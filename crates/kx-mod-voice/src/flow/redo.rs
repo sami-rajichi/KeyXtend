@@ -1,7 +1,7 @@
 //! A recording written again: Cancel keeps it for Transcribe anyway, and Try again writes it with the model, or sends
 //! it to the service, the language gets now.
 
-use kx_module_api::ports::{BarButton, BarHint};
+use kx_module_api::ports::{BarButton, BarHint, PanelButton, VoiceClick};
 
 use super::acts::local_ask;
 use super::net::Engine;
@@ -27,6 +27,16 @@ impl Flow {
         take.pieces.clear();
         let iso = take.lang.iso().to_owned();
         self.show_note(BarHint::Cancelled, Some(BarButton::Anyway), iso);
+    }
+
+    /// `click` may send a cloud dictation's recording, so the box in front is looked at first.
+    pub(crate) fn resends(&self, click: &VoiceClick) -> bool {
+        let again = matches!(
+            click,
+            VoiceClick::Bar(BarButton::Again | BarButton::Anyway)
+                | VoiceClick::Button(PanelButton::Again)
+        );
+        again && (self.take.as_ref()).is_some_and(|t| t.engine.net().is_some())
     }
 
     /// Transcribe anyway: the cancelled recording is written with the ask it was last written with, or sent again.

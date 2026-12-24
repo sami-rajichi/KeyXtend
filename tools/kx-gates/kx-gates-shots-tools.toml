@@ -1,0 +1,163 @@
+# The scenes of `kx-gates shots` for the book's chapters Clipboard history, Selected text and Quick-fill that need no panel:
+# their keys, their lines in the list of Settings and their rows. `kx-gates-shots-mouse.toml` says how a scene is written.
+# The pointer only rests on the two keys, and nothing is clicked in Settings but the lines of its list.
+
+[[scene]]
+name = "tools-keys"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.012 }
+steps = [
+    { go = { to = { id = "clip" }, at = [0.72, 0.7] } },
+    "still",
+    { mark = "clip" },
+    { go = { to = { id = "fill" }, at = [0.72, 0.5] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "copies-key"
+about = "The right end of the side block with the pointer on Clipboard"
+once = true
+moment = { mark = "clip" }
+crop = { at = { id = "clip" }, point = [0.0, 0.0], put = [42, 17.2], size = [176, 104] }
+scale = 1.625
+marks.clip = { id = "clip" }
+
+[[scene.shot]]
+name = "fill-key"
+about = "The lower left corner of the side block with the pointer on Fill"
+once = true
+moment = "end"
+crop = { at = { id = "fill" }, point = [0.0, 0.0], put = [28, 14], size = [176, 88] }
+scale = 1.625
+marks.fill = { id = "fill" }
+
+[[scene]]
+name = "tools-lines"
+zoom = "panel"
+box = { at = { window = "window.settings" }, point = [0.0, 0.0], put = [1, 5], size = [642, 609] }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.clipboard" } } },
+    { click = { to = { part = "settings.rail.clipboard" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.clipboard.keep_days" } } },
+    "still",
+    { mark = "copies" },
+    { click = { to = { part = "settings.rail.selection" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.selection.keys" } } },
+    "still",
+    { mark = "selected" },
+    { click = { to = { part = "settings.rail.quickfill" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.vault.backup" } } },
+    "still",
+    { mark = "fill" },
+]
+
+[[scene.shot]]
+name = "copies-settings-line"
+about = "Clipboard history in the list of Settings, just chosen"
+moment = { mark = "copies" }
+crop = { at = { part = "settings.rail.clipboard" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.clipboard" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "selected-settings-line"
+about = "Selection helper in the list of Settings, just chosen"
+moment = { mark = "selected" }
+crop = { at = { part = "settings.rail.selection" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.selection" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "fill-settings-line"
+about = "Quick-fill in the list of Settings, just chosen"
+moment = { mark = "fill" }
+crop = { at = { part = "settings.rail.quickfill" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.quickfill" }
+cuts = ["line"]
+
+[[scene]]
+name = "tools-rows"
+zoom = "row"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.quickfill" } } },
+    { click = { to = { part = "settings.rail.quickfill" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.vault.backup" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "backup" },
+    { click = { to = { part = "settings.rail.selection" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.selection.caret_s" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "fill-settings-backup"
+about = "The row Backup page of Quick-fill with the small key that opens it"
+moment = { mark = "backup" }
+crop = { at = { part = "settings.row.vault.backup" }, point = [0.5, 0.5], put = [220.8, 42], size = [368, 70] }
+scale = 1.5
+pointer = "none"
+marks.open = { act = "settings.row.vault.backup" }
+
+# Its name and its hint take four lines in French, so the picture is higher than that of another row.
+[[scene.shot]]
+name = "selected-settings-time"
+about = "The row Caret Paste stays for of Selection helper"
+moment = "end"
+crop = { at = { part = "settings.row.selection.caret_s" }, point = [0.5, 0.5], put = [220.8, 49.2], size = [368, 82] }
+scale = 1.5
+pointer = "none"
+marks.less = { button = { of = "settings.row.selection.caret_s", n = 0 } }
+marks.more = { button = { of = "settings.row.selection.caret_s", n = 1 } }
+marks.time = { buttons = "settings.row.selection.caret_s" }
+
+# The hints of the next two rows are long: in a window as narrow as the lines' each stands whole over its buttons, and both can be
+# read in a picture as wide as the row. The hub pages the list by that, so the views are measured in this width.
+[[scene]]
+name = "tools-hints"
+zoom = "panel"
+box = { at = { window = "window.settings" }, point = [0.0, 0.0], put = [1, 5], size = [642, 609] }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.clipboard" } } },
+    { click = { to = { part = "settings.rail.clipboard" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { view = "days" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "days" },
+    { click = { to = { part = "settings.rail.selection" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { view = "strip-keys" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "copies-settings-days"
+about = "The row Keep copies for of Clipboard history, its number under its words"
+moment = { mark = "days" }
+crop = { at = { part = "settings.row.clipboard.keep_days" }, point = [0.5, 0.5], put = [198.9, 82.2], size = [368, 152] }
+scale = 1.5
+pointer = "none"
+marks.less = { button = { of = "settings.row.clipboard.keep_days", n = 0 } }
+marks.more = { button = { of = "settings.row.clipboard.keep_days", n = 1 } }
+marks.time = { buttons = "settings.row.clipboard.keep_days" }
+
+[[scene.shot]]
+name = "selected-settings-keys"
+about = "The row Keys on the strip of Selection helper, all four on and under its words"
+moment = "end"
+crop = { at = { part = "settings.row.selection.keys" }, point = [0.5, 0.5], put = [198.9, 82.2], size = [368, 152] }
+scale = 1.5
+pointer = "none"
+marks.keys = { tiles = 4 }

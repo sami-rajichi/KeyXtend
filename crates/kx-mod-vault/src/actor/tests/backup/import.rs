@@ -167,7 +167,7 @@ fn the_first_entries_ever_brought_in_make_the_first_offer() {
     rig.open();
     rig.jobs();
     plant_file(&rig, vec![login("Bank", "sam")]);
-    assert!(rig.notices().is_empty());
+    assert_eq!(rig.notices(), []);
     import(&mut rig, OLD_KEY);
     let offered = rig.notices().iter().any(|n| n.key == keys::VAULT_OFFER);
     assert!(offered, "as a first save does");

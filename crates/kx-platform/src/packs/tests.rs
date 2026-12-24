@@ -81,7 +81,7 @@ fn a_bad_code_never_reaches_the_disk() {
     for iso in ["../x", "EN", "e", "engl", "con", "nul"] {
         assert_eq!(tag(&disk, &[folder("a")], iso), Ok(None));
     }
-    assert!(disk.asked().is_empty());
+    assert_eq!(disk.asked(), Vec::<PathBuf>::new());
 }
 
 #[test]

@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 
-use kx_module_api::ports::{TextAsk, TextDone};
+use kx_module_api::ports::{TextAsk, TextDone, VoiceAct};
 use kx_module_api::{Bus, Redacted, Secret, Zeroizing};
 
 use super::Actor;
@@ -49,10 +49,19 @@ pub(super) struct Typing {
 }
 
 impl Actor {
-    /// Before a written text reaches the flow: when no box was told, the box in front is looked at again, as a focus
-    /// change told out of order can leave none. The look reads no text, and what it finds reaches the flow first.
+    /// A click for the flow; one that may send a recording comes after a look at the box.
+    pub(super) fn flow_act(&mut self, act: VoiceAct) {
+        if self.flow.resends(&act.click) {
+            self.look();
+        }
+        self.step(In::Act(act));
+    }
+
+    /// Before a recording is sent and before a written text reaches the flow: when no box was told, or the system named
+    /// none, the box in front is looked at again. The look reads no text, and what it finds, or why it got no answer,
+    /// reaches the flow first.
     pub(super) fn look(&mut self) {
-        if !self.flow.no_box() {
+        if !self.flow.unsure() {
             return;
         }
         let Some(run) = self.ports.field.as_mut() else {
@@ -64,7 +73,10 @@ impl Actor {
                 self.step(In::Field(change));
             }
             Ok(None) => {}
-            Err(error) => tracing::warn!(%error, "the box in front could not be looked at"),
+            Err(error) => {
+                tracing::warn!(%error, "the box in front could not be looked at");
+                self.step(In::Unseen(error));
+            }
         }
     }
 

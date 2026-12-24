@@ -79,7 +79,7 @@ mod tests {
     #[test]
     fn the_rows_show_the_kept_copies_newest_first() {
         assert_eq!(shown(&[EN, FR, AR]), [AR, FR, EN]);
-        assert!(shown(&[]).is_empty());
+        assert_eq!(shown(&[]), [""; 0]);
     }
 
     #[test]
@@ -91,7 +91,7 @@ mod tests {
         assert_eq!(found(&rows, "قَهْوَة"), [AR], "typed harakat fold too");
         assert_eq!(found(&rows, "e"), [FR, EN], "newest first, as the rows");
         assert_eq!(found(&rows, "  cafe "), [FR], "the blanks around go");
-        assert!(found(&rows, "tea").is_empty());
+        assert_eq!(found(&rows, "tea"), [""; 0]);
     }
 
     #[test]
@@ -136,7 +136,7 @@ mod tests {
         let hidden = ["Hidden copy", "Cleared copy"];
         let rows = [AR.to_string(), "Hidden copy".to_string()];
         assert_eq!(leaks(&rows, &hidden), ["Hidden copy"]);
-        assert!(leaks(&[AR.into(), FR.into()], &hidden).is_empty());
+        assert_eq!(leaks(&[AR.into(), FR.into()], &hidden), [""; 0]);
     }
 
     #[test]

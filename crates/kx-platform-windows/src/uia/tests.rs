@@ -110,13 +110,13 @@ fn neither_source_saying_so_is_not_a_password() {
 fn line_boxes_come_from_groups_of_four_and_skip_empty_ones() {
     let v = [10.0, 20.0, 100.4, 18.6, 5.0, 5.0, 0.0, 10.0, 1.0, 2.0];
     assert_eq!(rects_of(&v), [r(10, 20, 110, 39)]);
-    assert!(rects_of(&[]).is_empty());
+    assert_eq!(rects_of(&[]), []);
 }
 
 #[test]
 fn boxes_that_are_not_finite_are_dropped() {
-    assert!(rects_of(&[f64::INFINITY, 0.0, 10.0, 10.0]).is_empty());
-    assert!(rects_of(&[0.0, f64::NAN, 10.0, 10.0]).is_empty());
+    assert_eq!(rects_of(&[f64::INFINITY, 0.0, 10.0, 10.0]), []);
+    assert_eq!(rects_of(&[0.0, f64::NAN, 10.0, 10.0]), []);
 }
 
 #[test]

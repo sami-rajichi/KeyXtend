@@ -1,0 +1,20 @@
+<!-- Word suggestions: what works and what does not, then the questions. -->
+<section class="page flow works" data-page="words-works" id="{{ $lang }}-words-works" aria-labelledby="{{ $lang }}-words-works-name">
+<h2 id="{{ $lang }}-words-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ words-works.web }}</dt><dd><b>{{ works.yes }}</b> {{ words-works.web-how }}</dd></div>
+<div><dt>{{ words-works.form }}</dt><dd><b>{{ works.yes }}</b> {{ words-works.form-how }}</dd></div>
+<div><dt>{{ words-works.two }}</dt><dd><b>{{ works.yes }}</b> {{ words-works.two-how }}</dd></div>
+<div><dt>{{ words-works.game }}</dt><dd><b>{{ works.partly }}</b> {{ words-works.game-how }}</dd></div>
+<div><dt>{{ words-works.new }}</dt><dd><b>{{ works.no }}</b> {{ words-works.new-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="words-asks" id="{{ $lang }}-words-asks" aria-labelledby="{{ $lang }}-words-asks-name">
+<h2 id="{{ $lang }}-words-asks-name">{{ mouse-asks.name }}</h2>
+<div><h3>{{ words-asks.sent }}</h3><p>{{ words-asks.sent-so }}</p></div>
+<div><h3>{{ words-asks.none }}</h3><p link-pause="#{{ $lang }}-words-pause">{{ words-asks.none-so }}</p></div>
+<div><h3>{{ words-asks.fix }}</h3><p>{{ words-asks.fix-so }}</p></div>
+<div><h3>{{ words-asks.accents }}</h3><p>{{ words-asks.accents-so }}</p></div>
+<div><h3>{{ words-asks.see }}</h3><p link-forget="#{{ $lang }}-words-forget">{{ words-asks.see-so }}</p></div>
+</section>

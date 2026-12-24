@@ -223,7 +223,7 @@ fn a_dropped_run_sends_nothing() {
         piece(&kit(&http, &clock), &s, WAV).err(),
         Some(NetFault::Gone)
     );
-    assert!(http.called().is_empty());
+    assert_eq!(http.called(), []);
 }
 
 #[test]

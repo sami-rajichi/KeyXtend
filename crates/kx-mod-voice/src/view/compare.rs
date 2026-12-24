@@ -26,8 +26,7 @@ impl Panel {
         if let Some((at, models)) = self.compare.running() {
             let name = models
                 .get(at.unwrap_or(0))
-                .map(|(name, _)| (*name).clone())
-                .unwrap_or_default();
+                .map_or_default(|(name, _)| (*name).clone());
             let lang = facts.lang();
             let runs = models.iter().enumerate().map(|(i, (name, step))| {
                 let run = CompareRun {

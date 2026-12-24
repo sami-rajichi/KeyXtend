@@ -210,7 +210,7 @@ fn an_edit_ask_heard_after_the_stop_sends_nothing_and_answers_not_ok() {
     c.ask(5, Edit::Paste, false);
     assert!(c.sent().is_empty(), "no paste");
     assert_eq!(c.done(), [done(5, false)]);
-    assert!(c.pieces().is_empty());
+    assert_eq!(c.pieces(), []);
     assert!(c.on("ctrl"), "the latches stay as they were");
 }
 

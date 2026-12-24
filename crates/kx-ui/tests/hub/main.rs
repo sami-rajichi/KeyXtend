@@ -8,7 +8,10 @@
     reason = "these helpers run only in tests, where a failed setup should fail the test"
 )]
 
+#[path = "../shared/about.rs"]
+mod about;
 mod app;
+mod asked;
 mod assist;
 #[path = "../shared/board.rs"]
 mod board;
@@ -20,6 +23,7 @@ mod face;
 mod fill;
 mod fonts;
 mod held;
+mod lacks;
 mod lifecycle;
 mod lights;
 mod logs;
@@ -33,9 +37,11 @@ mod picks;
 mod ports;
 #[path = "../shared/rule.rs"]
 mod rule;
+mod scale;
 mod scroll;
 mod sel;
 mod settings;
+mod simple;
 mod snip;
 // Without `qt` the sound table is empty, so these tests would check no play.
 #[cfg(feature = "qt")]
@@ -54,8 +60,8 @@ use kx_module_api::ports::{
 };
 use kx_module_api::{HostOs, ModuleId, Notice, ServiceKey, keys};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
-    FakeSystemLook, FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSignIn,
+    FakeSpeaker, FakeSystemLook, FakeTaskButton, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::host::FakeHost;
 use kx_ui::{Hub, MANIFEST, Request, Wake};
@@ -171,12 +177,8 @@ impl KeyboardFace for FakeFace {
     }
 }
 
-/// The hub with its fakes, the requests it sends and the wakes it gave.
-struct Rig {
-    /// The hub under test.
-    hub: Arc<Hub>,
-    /// The requests it sends the app.
-    requests: Receiver<Request>,
+/// The fakes behind the hub's ports.
+struct Fakes {
     /// The fake window guard.
     guard: Arc<FakeWindowGuard>,
     /// The fake screens and pointer.
@@ -187,6 +189,8 @@ struct Rig {
     backdrop: Arc<FakeBackdrop>,
     /// The fake tray.
     tray: Arc<FakeTray>,
+    /// The fake taskbar, where only Settings has a button.
+    task: Arc<FakeTaskButton>,
     /// The fake memory port.
     memory: Arc<FakeMemory>,
     /// The fake speaker.
@@ -197,6 +201,18 @@ struct Rig {
     esc: Arc<FakeEscWatch>,
     /// The apps open now, for Settings.
     apps: Arc<FakeOpenApps>,
+    /// The system's start at sign-in, with no entry until a test or a click adds one.
+    sign_in: Arc<FakeSignIn>,
+}
+
+/// The hub over its fakes, which read as the rig's own; the requests it sends and the wakes it gave.
+struct Rig {
+    /// The hub under test.
+    hub: Arc<Hub>,
+    /// The requests it sends the app.
+    requests: Receiver<Request>,
+    /// The fakes it runs over.
+    fakes: Fakes,
     /// Every wake the hub gave.
     wakes: Arc<Mutex<Vec<Wake>>>,
 }

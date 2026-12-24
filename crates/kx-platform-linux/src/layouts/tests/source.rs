@@ -202,7 +202,7 @@ fn kde_picks_through_kwin_and_a_refusal_there_is_refused() {
     let no = kde(Some(false));
     let refused = no.source(Desktop::Kde, None).request(id("fr"));
     assert_eq!(refused, Err(SwitchError::Refused));
-    assert!(no.locked().is_empty());
+    assert_eq!(no.locked(), []);
 }
 
 #[test]

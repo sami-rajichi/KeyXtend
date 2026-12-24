@@ -2,7 +2,8 @@
 //! Stop, then the service's texts typed in order, kept and counted under the pick. Faults are in `faults`, the
 //! password box, the key and the service's switch in `guard`, Cancel, Try again and the local model in `redo`, a
 //! hand-over that comes after the local model took over in `late`, the card's warning while it listens in `warn`, a
-//! pick that moved in `moved`, Open service in `settle`, and a used allowance's renewal in `renewal`.
+//! pick that moved in `moved`, Open service in `settle`, a used allowance's renewal in `renewal`, and a box nobody
+//! named in `unseen`.
 
 use super::*;
 use kx_module_api::ports::{
@@ -16,6 +17,7 @@ mod moved;
 mod redo;
 pub(super) mod renewal;
 mod settle;
+mod unseen;
 mod warn;
 
 use renewal::renewed;
@@ -243,7 +245,7 @@ fn a_hand_over_with_no_speech_heard_sends_nothing() {
     rig.key();
     rig.tell(SpeechNote::Stage(SpeechStage::Open));
     let out = rig.tell(SpeechNote::Done(done(0)));
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     let want = (BarHint::Nothing, Some(BarButton::Listen));
     assert_eq!(note(&rig.shown()), Some(want));
 }
@@ -256,7 +258,7 @@ fn a_hidden_run_keeps_and_counts_nothing_from_the_cloud() {
     rig.hand_over();
     let out = rig.reply(&["bonjour"]);
     assert!(ask(&out).is_some());
-    assert!(kept(&out).is_empty());
+    assert_eq!(kept(&out), []);
     assert!(!out.iter().any(|o| matches!(o, Out::Count(_))));
 }
 

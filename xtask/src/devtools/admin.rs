@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::config::{DevSetup, DevToolsConfig};
-use super::{DevError, paths, ps, script};
+use super::{DevError, paths, ps, script, signin};
 
 /// The exit codes every admin run needs.
 pub(crate) fn codes(config: &DevToolsConfig) -> Vec<(&'static str, String)> {
@@ -24,6 +24,19 @@ pub(crate) fn build_params(
     } else {
         script::UNINSTALL
     };
+    let mut params = target_params(config, action, target);
+    if let Some(source) = source {
+        params.push((script::SOURCE, paths::text(source)));
+    }
+    params
+}
+
+/// Parameters of `action` on the install in `target`.
+fn target_params(
+    config: &DevToolsConfig,
+    action: &str,
+    target: &Path,
+) -> Vec<(&'static str, String)> {
     let mut params = vec![
         (script::ACTION, action.to_string()),
         (script::TARGET, paths::text(target)),
@@ -31,10 +44,15 @@ pub(crate) fn build_params(
         (script::SECURE_ENV, config.install_env().to_string()),
     ];
     params.extend(codes(config));
-    if let Some(source) = source {
-        params.push((script::SOURCE, paths::text(source)));
-    }
     params
+}
+
+/// True when the whole PC starts a program in `target` at sign-in; it only reads, so Windows asks nothing.
+pub(crate) fn starts(setup: &DevSetup, target: &Path) -> Result<bool, DevError> {
+    let mut params = target_params(&setup.config, script::FIND, target);
+    params.extend(signin::params(None)?);
+    let held = ps::run_script(setup, &setup.config.admin_script, &params, None)?;
+    Ok(!held.trim().is_empty())
 }
 
 /// Runs an install or uninstall; the admin window's error comes back on stderr.

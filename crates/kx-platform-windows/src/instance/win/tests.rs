@@ -4,6 +4,8 @@ use super::*;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 
 mod end;
+mod handed;
+
 use std::time::Duration;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowThreadProcessId, PostThreadMessageW, SendMessageW, WM_CLOSE, WM_QUIT,
@@ -21,8 +23,8 @@ fn app(test: &str) -> WinInstance {
 fn heard_list() -> (OnCommand, Receiver<Command>) {
     let (tx, rx) = mpsc::channel();
     (
-        Box::new(move |c| {
-            let _ = tx.send(c);
+        Box::new(move |a| {
+            let _ = tx.send(a.command);
         }),
         rx,
     )
@@ -42,8 +44,8 @@ fn a_later_copy_reaches_the_listener_on_its_own_thread() {
     let running = app("reach");
     let mut claim = running.claim().unwrap();
     let (tx, rx) = mpsc::channel();
-    let on: OnCommand = Box::new(move |c| {
-        let _ = tx.send((c, std::thread::current().id()));
+    let on: OnCommand = Box::new(move |a| {
+        let _ = tx.send((a.command, std::thread::current().id()));
     });
     claim.listen(on).unwrap();
     let later = running.clone();
@@ -129,9 +131,9 @@ fn a_listener_that_panics_still_hears_the_next_command() {
     let running = app("panic");
     let mut claim = running.claim().unwrap();
     let (tx, rx) = mpsc::channel();
-    let on: OnCommand = Box::new(move |c| {
-        assert_ne!(c, Command::Show, "a listener bug");
-        let _ = tx.send(c);
+    let on: OnCommand = Box::new(move |a| {
+        assert_ne!(a.command, Command::Show, "a listener bug");
+        let _ = tx.send(a.command);
     });
     claim.listen(on).unwrap();
     running.send(Command::Show).unwrap();

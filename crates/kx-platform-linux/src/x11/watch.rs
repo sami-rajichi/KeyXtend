@@ -1,8 +1,8 @@
 //! The guard's watch on the root window, on its own connection and thread: when another window comes over our guarded
 //! ones in `_NET_CLIENT_LIST_STACKING`, it raises them again within the lift cap (ADR-0064), it puts each of our windows
-//! that comes on screen in its place and nudges them after a new scale, and it notes each window that comes to the
-//! front and where the pointer comes onto the keyboard (ADR-0029). It ends once the guard is gone and the next change
-//! arrives, or the server goes.
+//! that comes on screen in its place and nudges them after a new scale, which it tells when our windows cannot follow
+//! it, and it notes each window that comes to the front and where the pointer comes onto the keyboard (ADR-0029). It
+//! ends once the guard is gone and the next change arrives, or the server goes.
 
 use super::conn::{X, lock};
 use super::front::{active, typable};
@@ -10,11 +10,12 @@ use super::nudge::nudge;
 use super::ops::{higher, route};
 use super::order::{Seen, covered, front_after};
 use super::place::{Places, lift, risen};
-use super::screens::dpi;
+use super::scale::Scale;
+use super::screens::{dpi, followed};
 use crate::scroll::TABLE;
 use kx_module_api::Clock;
 use kx_module_api::ports::{Point, Rect};
-use kx_platform::ui::{LiftCap, UiError};
+use kx_platform::ui::{LiftCap, OnScale, UiError};
 use kx_platform_unix::scroll::{Entries, Entry};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
@@ -46,6 +47,8 @@ pub(super) struct Held {
     pub ear: Option<Arc<X>>,
     /// Where the app laid our windows.
     pub places: Places,
+    /// Hears each new scale our windows cannot follow.
+    pub scaled: Option<OnScale>,
 }
 
 /// Starts the watch over `held`, noting entries in `entries` and timing lift-backs on `clock`; `running` goes false
@@ -87,7 +90,7 @@ pub(super) fn start(
 /// Answers each change of the root's stacking list, front window or DPI, each window of ours that comes on screen and
 /// each entry on the keyboard, until the guard is gone, then false, or the server goes, then true.
 fn hear(x: &Arc<X>, held: &Weak<Mutex<Held>>, entries: &Entries, clock: &Arc<dyn Clock>) -> bool {
-    let mut scale = dpi(x);
+    let mut scale = Scale::new(dpi(x));
     while let Ok(event) = x.conn.wait_for_event() {
         let Some(strong) = held.upgrade() else {
             return false;
@@ -119,11 +122,15 @@ fn hear(x: &Arc<X>, held: &Weak<Mutex<Held>>, entries: &Entries, clock: &Arc<dyn
     true
 }
 
-/// Nudges our windows a moment after the desktop's DPI is no longer `scale`, which follows it.
-fn rescale(x: &Arc<X>, held: &Arc<Mutex<Held>>, scale: &mut Option<u32>) {
-    let now = dpi(x);
-    if std::mem::replace(scale, now) == now {
+/// Nudges our windows a moment after the desktop's DPI is no longer `scale`, which follows it, and tells of one that
+/// waits for the next start, outside the lock.
+fn rescale(x: &Arc<X>, held: &Arc<Mutex<Held>>, scale: &mut Scale) {
+    if !scale.moved(dpi(x)) {
         return;
+    }
+    let told = lock(held).scaled.clone();
+    if let Some(told) = told.filter(|_| scale.waits() && !followed(x)) {
+        told();
     }
     let wait = Duration::from_millis(x.table.resources.nudge_ms);
     // A refused nudge leaves the windows where the desktop has them.

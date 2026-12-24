@@ -176,6 +176,16 @@ Item {
             c.visible = false;
         }
 
+        // Drawn in software, as these tests are, Windows hands a window only the clicks on what it painted: a catcher
+        // paints one step over nothing, on its whole screen, or the move's last click would reach the app below.
+        function test_a_catcher_drawn_in_software_paints_just_enough_to_take_the_click() {
+            const c = createTemporaryObject(catchC, root, { area: Qt.application.screens[0], uid: "catch", name: "catch" });
+            c.visible = true;
+            compare(c.contentItem.GraphicsInfo.api, GraphicsInfo.Software, "as the tests draw");
+            compare(Math.round(c.color.a * 255), 1);
+            c.visible = false;
+        }
+
         function test_the_corner_starts_a_resize_once_and_a_catchers_click_that_slips_ends_it_once() {
             const app = make();
             const win = app.face;

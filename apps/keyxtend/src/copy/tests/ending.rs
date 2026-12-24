@@ -45,7 +45,7 @@ fn a_copy_stuck_after_quit_is_ended_after_the_wait_and_a_fresh_one_runs() {
     assert!(matches!(later, Start::Run { ended: true, .. }));
     assert_eq!(pauses, [ENDING.wait; 3], "only once `ending` has passed");
     assert_eq!(session.ends(), 1);
-    assert!(session.sent().is_empty());
+    assert_eq!(session.sent(), []);
 }
 
 #[test]
@@ -63,6 +63,23 @@ fn a_stuck_copy_that_goes_late_is_waited_for_and_not_ended_again() {
     });
     assert!(matches!(later, Start::Run { ended: true, .. }));
     assert_eq!((pauses, session.ends()), (4, 1), "one pause after the end");
+}
+
+/// Two starts reach the end of their wait together: the OS refuses the second, as that copy is already going.
+#[test]
+fn a_stuck_copy_another_start_is_ending_is_waited_for() {
+    let session = FakeInstance::new();
+    session.set_end_refused(true);
+    let mut stuck = Some(ending(&session));
+    let mut pauses = 0;
+    let later = start(&session.clone(), Command::Show, ENDING, |_| {
+        pauses += 1;
+        if pauses == 4 {
+            drop(stuck.take());
+        }
+    });
+    assert!(matches!(later, Start::Run { ended: false, .. }));
+    assert_eq!((pauses, session.ends()), (4, 0));
 }
 
 #[test]

@@ -187,6 +187,6 @@ mod tests {
             faults(0, &[frozen], 2),
             ["only 1 of 2 frozen screens showed"]
         );
-        assert!(faults(0, &[frozen], 1).is_empty());
+        assert_eq!(faults(0, &[frozen], 1), [""; 0]);
     }
 }

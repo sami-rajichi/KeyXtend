@@ -33,6 +33,8 @@ pub(crate) struct DevToolsConfig {
     pub untrust_launcher: String,
     /// Manifest file extracted by `check-uiaccess`.
     pub manifest_file: String,
+    /// Folder under `out_dir` for the copy `dev-install` signs.
+    pub signed_dir: String,
     /// File where the admin window leaves its error message.
     pub admin_error_file: String,
     /// Scripts folder under the workspace root.
@@ -61,12 +63,6 @@ pub(crate) struct DevToolsConfig {
     pub mt: String,
     /// Signature digest algorithm.
     pub digest: String,
-    /// Manifest element that holds the uiAccess attribute.
-    pub ui_access_tag: String,
-    /// Manifest attribute that grants uiAccess.
-    pub ui_access_attr: String,
-    /// Attribute value that turns uiAccess on.
-    pub ui_access_on: String,
     /// Exit code for a cancelled Windows prompt.
     pub cancel_code: i32,
     /// Exit code for any other script failure.
@@ -132,9 +128,6 @@ impl DevToolsConfig {
             ("shell_root_env", &self.shell_root_env),
             ("sdk_bin", &self.sdk_bin),
             ("digest", &self.digest),
-            ("ui_access_tag", &self.ui_access_tag),
-            ("ui_access_attr", &self.ui_access_attr),
-            ("ui_access_on", &self.ui_access_on),
             ("start_menu_env", &self.start_menu_env),
             ("profile_env", &self.profile_env),
         ];
@@ -152,13 +145,14 @@ impl DevToolsConfig {
     }
 
     /// Values that must be one plain file or folder name.
-    fn names(&self) -> [(&'static str, &String); 14] {
+    fn names(&self) -> [(&'static str, &String); 15] {
         [
             ("user_store", &self.user_store),
             ("cert_file", &self.cert_file),
             ("trust_launcher", &self.trust_launcher),
             ("untrust_launcher", &self.untrust_launcher),
             ("manifest_file", &self.manifest_file),
+            ("signed_dir", &self.signed_dir),
             ("admin_error_file", &self.admin_error_file),
             ("cert_script", &self.cert_script),
             ("admin_script", &self.admin_script),
@@ -226,6 +220,8 @@ pub(crate) fn first_failing(
 pub(crate) struct DevSetup {
     /// The workspace root directory.
     pub root: PathBuf,
+    /// Cargo's target folder.
+    pub target: PathBuf,
     /// The validated settings.
     pub config: DevToolsConfig,
 }
@@ -271,7 +267,12 @@ impl DevSetup {
 pub(crate) fn load(json: &str) -> Result<DevSetup, LoadError> {
     let (root, config): (PathBuf, DevToolsConfig) = workspace::root_and_section(json, SECTION)?;
     config.validate().map_err(workspace::config_error)?;
-    Ok(DevSetup { root, config })
+    let target = workspace::target_dir(json)?;
+    Ok(DevSetup {
+        root,
+        target,
+        config,
+    })
 }
 
 /// Runs `cargo metadata` and loads the dev-tools settings from it.

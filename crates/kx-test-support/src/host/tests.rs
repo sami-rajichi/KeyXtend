@@ -149,7 +149,7 @@ fn the_version_key_is_refused_before_any_check_as_the_store_does() {
     let version = handle.set_all(values(&format!("{VERSION_KEY} = 2\nlow = 2")));
     assert_eq!(version, Err(WriteError::Refused(SPANNED.id)));
     assert_eq!(span(&host), Ok(Span { low: 1, high: 5 }));
-    assert!(host.sink.writes().is_empty());
+    assert_eq!(host.sink.writes(), []);
 }
 
 #[test]
@@ -162,7 +162,7 @@ lwo = 3",
     let not_a_setting = SettingsError::Invalid(NOT_A_SETTING.to_owned());
     assert_eq!(typo, Err(WriteError::Invalid(not_a_setting)));
     assert_eq!(host.sink.section(), values(LAX.defaults), "nothing kept");
-    assert!(host.sink.writes().is_empty());
+    assert_eq!(host.sink.writes(), []);
 }
 
 #[test]

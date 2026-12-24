@@ -39,7 +39,7 @@ fn sized(size: u64, stall_s: u16) -> FetchAsk<'static> {
 fn refused(ask: &FetchAsk, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(ask.write(&mut out), Err(err), "{ask:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 #[test]
@@ -185,7 +185,7 @@ fn progress_past_its_total_or_a_total_outside_a_models_size_is_refused_both_ways
         let note = FetchNote::Progress { id: 1, got, total };
         let mut out = Vec::new();
         assert_eq!(note.write(&mut out), Err(BadField));
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
         let payload = [got.to_le_bytes(), total.to_le_bytes()].concat();
         let bytes = frame(Kind::Progress, 1, &payload);
         assert_eq!(read_fetch_note(&mut &bytes[..]), Err(BadField));

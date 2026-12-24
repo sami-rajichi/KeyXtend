@@ -89,7 +89,7 @@ mod tests {
             FREE.iter().all(|(_, gate)| gate.is_none()),
             "no gate to grant"
         );
-        assert!(MANIFEST.provides.is_empty());
+        assert_eq!(MANIFEST.provides, []);
     }
 
     #[test]

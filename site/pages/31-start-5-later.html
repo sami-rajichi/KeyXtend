@@ -1,0 +1,89 @@
+<!-- Start: new versions, full powers, the folder that needs no install, and removing it. -->
+<section class="page flow lesson" data-page="start-update" id="{{ $lang }}-start-update" aria-labelledby="{{ $lang }}-start-update-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-update-name">{{ start-update.name }}</h2>
+<p>{{ start-update.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-ask start-update.ask }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-ask yes }}"></b>
+</figure>
+<ol>
+<li>{{ start-update.one }}</li>
+</ol>
+</div>
+<ol start="2">
+<li data-told="words">{{ start-update.two }}</li>
+<li data-told="words" link-download="#{{ $lang }}-start-download">{{ start-update.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ start-update.read-name }}</b> {{ start-update.read }}</p>
+<p link-open="#{{ $lang }}-look-open"><b>{{ start-update.change-name }}</b> {{ start-update.change }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-powers" id="{{ $lang }}-start-powers" aria-labelledby="{{ $lang }}-start-powers-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-powers-name">{{ start-powers.name }}</h2>
+<p>{{ start-powers.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-simple start-powers.banner }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-simple got }}"></b>
+</figure>
+<ol>
+<li>{{ start-powers.one }}</li>
+</ol>
+</div>
+<ol start="2">
+<li data-told="words" link-download="#{{ $lang }}-start-download">{{ start-powers.two }}</li>
+<li data-told="words">{{ start-powers.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ start-powers.back-name }}</b> {{ start-powers.back }}</p>
+<p link-open="#{{ $lang }}-look-open"><b>{{ start-powers.again-name }}</b> {{ start-powers.again }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-zip" id="{{ $lang }}-start-zip" aria-labelledby="{{ $lang }}-start-zip-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-zip-name">{{ start-zip.name }}</h2>
+<p>{{ start-zip.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ start-zip.one }}</li>
+<li data-told="words">{{ start-zip.two }}</li>
+<li data-told="words" link-download="#{{ $lang }}-start-download">{{ start-zip.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ start-zip.keeps-name }}</b> {{ start-zip.keeps }}</p>
+<p link-auto="#{{ $lang }}-start-auto"><b>{{ start-zip.less-name }}</b> {{ start-zip.less }}</p>
+<p><b>{{ note.careful }}</b> {{ start-zip.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-remove" id="{{ $lang }}-start-remove" aria-labelledby="{{ $lang }}-start-remove-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-remove-name">{{ start-remove.name }}</h2>
+<p>{{ start-remove.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ start-remove.one }}</li>
+<li data-told="words">{{ start-remove.two }}</li>
+<li data-told="words">{{ start-remove.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ start-remove.careful }}</p>
+<p><b>{{ start-remove.gone-name }}</b> {{ start-remove.gone }}</p>
+</div>
+</section>

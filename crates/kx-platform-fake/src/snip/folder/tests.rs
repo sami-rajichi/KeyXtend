@@ -29,7 +29,7 @@ fn a_new_folder_names_its_snips_holds_nothing_and_has_room_without_end() {
     let (_, folder) = rig();
     assert_eq!(folder.snips(), Some(dir(SNIPS)));
     assert_eq!(folder.unsaved(), Ok(Vec::new()));
-    assert!(folder.files().is_empty());
+    assert_eq!(folder.files(), []);
     assert_eq!(folder.free(), Ok(u64::MAX));
 }
 
@@ -185,7 +185,7 @@ fn a_mark_is_made_only_on_a_held_video_of_the_unsaved_part() {
     assert_eq!(folder.mark_copied(&gone), Err(SaveError::Missing));
     folder.set_mark_error(Some(SaveError::Full));
     assert_eq!(folder.mark_copied(&there), Err(SaveError::Full));
-    assert!(folder.marks().is_empty());
+    assert_eq!(folder.marks(), []);
     let clock = FakeClock::new(Mono::default());
     let hidden = FakeSnipFolder::hidden(Arc::new(clock));
     assert_eq!(hidden.mark_copied(&there), Err(SaveError::NoFolder));

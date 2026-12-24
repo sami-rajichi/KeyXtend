@@ -1,0 +1,167 @@
+# The zooms of `kx-gates shots`: how large the test build is drawn, each on a start of its own. A chapter's file may add
+# some that it alone needs.
+#
+# `app`: pixels to an app unit; `keyboard`: the keyboard's own size setting.
+# `across`: the share of the room beside the keyboard that lies at its left.
+# `lift`: app units between it and the work area's lower edge, or below zero so much of it past that edge.
+# `settings`: how wide Settings opens, in app units; a zoom without it does not open it.
+# `wears`: the look that the test build keeps on every ground; without it it has the ground's own.
+# `side = false`: the keyboard's side block is hidden.
+# `own`: settings of its own over those of every test build.
+
+[[zoom]]
+name = "board"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+
+[[zoom]]
+name = "keys"
+app = 2.75
+keyboard = 1.0
+across = 0.5
+lift = 14
+
+# At 300 % the keyboard hangs over a common screen's right and lower edge; the key that the scene clicks lies on it.
+[[zoom]]
+name = "ring"
+app = 3.75
+keyboard = 0.8
+across = 0.0
+lift = -75
+
+[[zoom]]
+name = "menu"
+app = 2.25
+keyboard = 0.8
+across = 0.5
+lift = 2
+
+[[zoom]]
+name = "carry"
+app = 3.0
+keyboard = 0.8
+across = 0.5
+lift = 2
+
+[[zoom]]
+name = "panel"
+app = 1.3875
+keyboard = 0.8
+across = 0.0
+lift = 2
+settings = 640
+
+# From 680 on the row Hold time needs no more room than usual in any language and look (`tst_settings_book.qml`); 2 more to
+# spare. The keyboard has its usual size, as a row says how large it is.
+[[zoom]]
+name = "row"
+app = 1.25
+keyboard = 1.0
+across = 0.0
+lift = 2
+settings = 682
+
+# From 790 on the French Save order of the page Arrange shortcuts still shows its words beside the pager's arrow; 4 more,
+# where the page is whole pixels wide.
+[[zoom]]
+name = "tiles"
+app = 1.25
+keyboard = 0.8
+across = 0.0
+lift = 2
+settings = 794
+
+# What stands on the cards of the language key's designs is whole in every language and look from 692 on (the same test); 14
+# more to spare, where each card is whole units wide.
+[[zoom]]
+name = "cards"
+app = 1.25
+keyboard = 0.8
+across = 0.0
+lift = 2
+settings = 706
+
+# The whole Settings window at its usual size.
+[[zoom]]
+name = "window"
+app = 1.25
+keyboard = 0.8
+across = 0.0
+lift = 2
+settings = 880
+
+# As large as `keys`, with room at the lower right for the arrow beside the round corner's sign.
+[[zoom]]
+name = "corner"
+app = 2.75
+keyboard = 0.8
+across = 0.5
+lift = 24
+
+# The row over the keys, with so few words that none is cut by a picture's edge, and with made-up endings of addresses.
+[[zoom]]
+name = "chips"
+app = 2.3
+keyboard = 1.0
+across = 0.5
+lift = 24
+own = { predict = { chips = 3, domains = ["example.com", "example.org"] } }
+
+[[zoom]]
+name = "narrow"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+side = false
+
+# The six looks, each on both grounds.
+[[zoom]]
+name = "native-light"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+wears = { theme = "native", mode = "light" }
+
+[[zoom]]
+name = "native-dark"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+wears = { theme = "native", mode = "dark" }
+
+[[zoom]]
+name = "et66-light"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+wears = { theme = "et66", mode = "light" }
+
+[[zoom]]
+name = "et66-dark"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+wears = { theme = "et66", mode = "dark" }
+
+[[zoom]]
+name = "dolch-light"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+wears = { theme = "dolch", mode = "light" }
+
+[[zoom]]
+name = "dolch-dark"
+app = 2.0
+keyboard = 1.0
+across = 0.5
+lift = 24
+wears = { theme = "dolch", mode = "dark" }

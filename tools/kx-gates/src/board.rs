@@ -4,8 +4,8 @@
 
 use std::collections::HashSet;
 
-use kx_mod_keyboard::spec::{RowKey, Tell, char_id};
-use kx_mod_keyboard::{BoardSpec, Latch, Layer, Nav, Role};
+use kx_mod_keyboard::spec::{NEXT_ID, RowKey, Tell, char_id};
+use kx_mod_keyboard::{BoardSpec, Latch, Layer, LayerCell, Nav, Role};
 use kx_module_api::ports::{Scan, ShortcutId, Shortcuts};
 use kx_platform_windows::WinShortcuts;
 
@@ -78,15 +78,34 @@ pub fn char_key(code: u16) -> Result<String, String> {
         .ok_or_else(|| format!("the product's board has no character key {code:#06X}"))
 }
 
+/// The ids of the keys whose click sends nothing to the program in front: a latch that no second click sends alone, Caps
+/// Lock, mouse assist, the shortcuts layer with its Next key, and Settings.
+pub fn quiet() -> Result<Vec<String>, String> {
+    let quiet = |r: &Role| match r {
+        Role::Latch(l) => !l.lone,
+        Role::Caps | Role::Assist(_) | Role::Layer | Role::Settings => true,
+        _ => false,
+    };
+    let all = roles()?.into_iter().filter(|(_, r, _)| quiet(r));
+    let ids = all.map(|(id, ..)| id);
+    Ok(ids.chain([NEXT_ID.to_string()]).collect())
+}
+
 /// Each page's key ids in reading order, Next last, as the product draws its `shortcut_pages` setting `pages` on
 /// Windows.
 pub fn layer_pages(pages: &[Vec<ShortcutId>]) -> Result<Vec<Vec<String>>, String> {
+    let ids = |page: Vec<LayerCell>| page.into_iter().map(|c| c.key.id()).collect();
+    Ok(layer_cells(pages)?.into_iter().map(ids).collect())
+}
+
+/// `layer_pages` with the side cell of each key.
+pub fn layer_cells(pages: &[Vec<ShortcutId>]) -> Result<Vec<Vec<LayerCell>>, String> {
     let known: HashSet<ShortcutId> = WinShortcuts.known().into_iter().map(|s| s.id).collect();
     let mut layer = Layer::new(shipped()?.layer_grid(), pages, &known);
     layer.toggle();
     let mut all = Vec::new();
     for _ in 0..layer.page_count() {
-        all.push(layer.cells().into_iter().map(|c| c.key.id()).collect());
+        all.push(layer.cells());
         layer.next_page();
     }
     Ok(all)
@@ -95,7 +114,7 @@ pub fn layer_pages(pages: &[Vec<ShortcutId>]) -> Result<Vec<Vec<String>>, String
 #[cfg(test)]
 mod tests {
     use kx_mod_keyboard::KeyboardSettings;
-    use kx_mod_keyboard::spec::{KeyKind, NEXT_ID};
+    use kx_mod_keyboard::spec::KeyKind;
 
     use super::*;
 
@@ -163,6 +182,29 @@ mod tests {
             layer_pages(&[]).expect("reads").is_empty(),
             "nothing to show"
         );
+    }
+
+    #[test]
+    fn no_key_that_types_sends_or_opens_anything_counts_as_quiet() {
+        let quiet = quiet().expect("the board reads");
+        for id in [
+            "shift",
+            "ctrl",
+            "altgr",
+            "caps",
+            "grab",
+            "shortcuts",
+            "settings",
+            NEXT_ID,
+        ] {
+            assert!(quiet.iter().any(|k| k == id), "{id}");
+        }
+        // Win's second click opens Start.
+        for id in [
+            "win", "space", "enter", "c-0x002E", "lang", "power", "clip", "fill", "mic", "snip",
+        ] {
+            assert!(!quiet.iter().any(|k| k == id), "{id}");
+        }
     }
 
     #[test]

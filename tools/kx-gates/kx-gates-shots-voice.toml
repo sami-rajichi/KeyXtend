@@ -1,0 +1,202 @@
+# The scenes of `kx-gates shots` for the book's chapter on Dictation. The test build shows the bar and the Voice panel from
+# made-up facts (`apps/keyxtend/src/posed/voice.rs`) while its own Dictation module is off: no microphone, no model file, no
+# download, no key and no service is ever near a picture, and no step clicks in them. kx-ui's own test
+# (`crates/kx-ui/tests/texts/bookvoice.rs`) draws the same pages with the same words. `kx-gates-shots-mouse.toml` says how a
+# scene is written.
+
+# What the pictures of each language say: the language as Windows names it, the text of one dictation and of a later one, and
+# a graphics card and a models folder that nobody has.
+[said.en]
+name = "English"
+said = "Lunch is at noon on Friday."
+later = "Please bring bread and milk."
+card = "Graphics card, 8 GB"
+folder = 'D:\KeyXtend\models'
+
+[said.fr]
+name = "français"
+said = "Le repas est vendredi à midi."
+later = "Merci d’apporter du pain et du lait."
+card = "Carte graphique, 8 Go"
+folder = 'D:\KeyXtend\models'
+
+[said.ar]
+name = "العربية"
+said = "الغداء ظهر يوم الجمعة."
+later = "أحضر الخبز والحليب من فضلك."
+card = "بطاقة رسوميات، 8 غيغابايت"
+folder = 'D:\KeyXtend\models'
+
+# The bar and the panel stand over the keyboard, so most of that lies past the screen's edge where the panel is high. Each
+# zoom has as many rows to a page of the panel as put the row of its pictures right above the buttons, or, with one, the
+# service that no name stands for alone on its page.
+[[zoom]]
+name = "voice"
+app = 1.6875
+keyboard = 1.0
+across = 0.5
+lift = -118
+own = { kernel = { disabled = ["voice"] } }
+
+[[zoom]]
+name = "voice-four"
+app = 1.625
+keyboard = 1.0
+across = 0.5
+lift = -200
+own = { kernel = { disabled = ["voice"] }, ui = { page_rows = 4 } }
+
+[[zoom]]
+name = "voice-three"
+app = 1.6875
+keyboard = 1.0
+across = 0.5
+lift = -20
+own = { kernel = { disabled = ["voice"] }, ui = { page_rows = 3 } }
+
+[[zoom]]
+name = "voice-two"
+app = 1.6875
+keyboard = 1.0
+across = 0.5
+lift = -20
+own = { kernel = { disabled = ["voice"] }, ui = { page_rows = 2 } }
+
+[[zoom]]
+name = "voice-one"
+app = 1.6875
+keyboard = 1.0
+across = 0.5
+lift = -20
+own = { kernel = { disabled = ["voice"] }, ui = { page_rows = 1 } }
+
+[[scene]]
+name = "voice-key"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.012 }
+steps = [{ go = { to = { id = "mic" }, at = [0.72, 0.7] } }, "still"]
+
+[[scene.shot]]
+name = "voice-key"
+about = "The right end of the side block with the pointer on Dictation"
+once = true
+moment = "end"
+crop = { at = { id = "mic" }, point = [0.0, 0.0], put = [42, 17.2], size = [176, 104] }
+scale = 1.625
+marks.mic = { id = "mic" }
+
+# Its timer runs on and its dot breathes, so no step can wait until the screen rests; the pointer's ways give it time to
+# be drawn, and to stay a moment.
+[[scene]]
+name = "voice-bar"
+zoom = "voice"
+box = { at = "keyboard", point = [0.5, 0.0], put = [345, 90], size = [680, 90] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0], by = [0, 60] } },
+    { tell = { voice = "listens" } },
+    { until = { view = "voice-listens" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { mark = "bar" },
+    { go = { to = "park", at = [0.0, 0.0], by = [0, 60] } },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "voice-bar"
+about = "The dictation bar while it listens: the cross, the red dot, the wave, the time, the settings button and Stop"
+moment = { mark = "bar" }
+crop = { at = { window = "window.voice" }, point = [0.5, 0.0], put = [293, 29], size = [368, 48] }
+scale = 2.6875
+pointer = "none"
+marks.cancel = { part = "voice.cancel" }
+marks.dot = { grown = { of = { drawn = "dot" }, by = 3 } }
+marks.wave = { drawn = "wave" }
+marks.settings = { part = "voice.gear" }
+marks.stop = { part = "voice.stop" }
+
+# The bar without a model, then the bar after a dictation, whose words and buttons are two pictures.
+[[scene]]
+name = "voice-bars"
+zoom = "voice"
+box = { at = "keyboard", point = [0.5, 0.0], put = [345, 90], size = [680, 90] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { voice = "no-model" } },
+    { until = { view = "voice-no-model" } },
+    "still",
+    { mark = "none" },
+    { tell = { voice = "typed" } },
+    { until = { view = "voice-typed" } },
+    "still",
+    { mark = "typed" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "voice-bar-none"
+about = "The bar without a model: it says so, and has Download with the size"
+moment = { mark = "none" }
+crop = { at = { window = "window.voice" }, point = [0.0, 0.0], put = [8, 17.5], size = [368, 48], split = { left = 302.7, of = 589.5, fade = 5 }, rtl = { point = [0.0, 0.0], put = [-90.7, 17.5] } }
+scale = 2.25
+pointer = "none"
+marks.download = { part = "voice.download" }
+
+[[scene.shot]]
+name = "voice-bar-words"
+about = "The start of the bar after a dictation, with the words that it typed"
+moment = { mark = "typed" }
+crop = { at = { window = "window.voice" }, point = [0.0, 0.0], put = [8, 14.5], size = [176, 48], rtl = { point = [0.0, 0.0], put = [-137, 14.5] }, own = { "ar evening" = { point = [0.0, 0.0], put = [-128.3, 14.5] } } }
+scale = 2.3125
+pointer = "none"
+marks.words = { drawn = "words" }
+
+[[scene.shot]]
+name = "voice-bar-text"
+about = "The end of the bar after a dictation: Copy, Undo insert, the settings button and Close"
+moment = { mark = "typed" }
+crop = { at = { window = "window.voice" }, point = [0.0, 0.0], put = [-225, 8.8], size = [368, 48], rtl = { point = [0.0, 0.0], put = [8, 8.8], split = { left = 132.15, of = 669, fade = 4 } }, own = { "ar evening" = { point = [0.0, 0.0], put = [8, 6.8], split = { left = 123.65, of = 669, fade = 4 } } } }
+scale = 2
+pointer = "none"
+marks.copy = { part = "voice.copy" }
+marks.undo = { part = "voice.undo" }
+
+# The panel's first page and its page Options.
+[[scene]]
+name = "voice-home"
+zoom = "voice"
+box = { at = "keyboard", point = [0.5, 0.0], put = [325, 505], size = [640, 400] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { voice = "home" } },
+    { until = { view = "voice-home" } },
+    "still",
+    { mark = "home" },
+    { tell = { voice = "options" } },
+    { until = { view = "voice-options" } },
+    "still",
+    { mark = "options" },
+    { tell = "away" },
+]
+
+# Four of its five rows: in the evening, where rows are higher, the first and the last word reach into the fading by a hair.
+[[scene.shot]]
+name = "voice-home"
+runs_on = true
+about = "The panel's first page: Models, Cloud services, Device, Compare models, and the two arrows"
+moment = { mark = "home" }
+crop = { at = { window = "window.voice-panel" }, point = [0.0, 0.0], put = [2, -43.5], size = [368, 176], split = { left = 302, of = 610 }, rtl = { point = [0.0, 0.0], put = [-172, -46.2] }, own = { "en evening" = { point = [0.0, 0.0], put = [2, -48.7], split = { left = 302, of = 610 } }, "fr evening" = { point = [0.0, 0.0], put = [2, -48.7], split = { left = 302, of = 610 } }, "ar evening" = { point = [0.0, 0.0], put = [-172, -57.8] } } }
+scale = 2
+pointer = "none"
+marks.row = { free = { of = "voice.row-1", line = 0, wide = 30 } }
+marks.next = { part = "voice.page-on" }
+
+# The panel from edge to edge, as a cut would part a switch from its name.
+[[scene.shot]]
+name = "voice-options"
+about = "Three rows of the page Options: Stop after silence, the silence before the stop, and how long the text stays"
+moment = { mark = "options" }
+crop = { at = { part = "voice.row-1" }, point = [0.0, 0.0], put = [4.8, 2], size = [368, 96] }
+scale = 2.75
+pointer = "none"
+marks.switch = { free = { of = "voice.row-1", line = 0, wide = 30 } }
+marks.time = { free = { of = "voice.row-3", line = 0, wide = 30 } }

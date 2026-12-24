@@ -51,7 +51,7 @@ fn space_types_at_the_caret_while_the_line_holds_text_and_ticks_nothing() {
     assert_eq!(p.key(&PanelKey::Tick, &h), Do::Show);
     assert_eq!(held(&p), ("te ", 3));
     assert_eq!(p.line(), line_of("te "));
-    assert!(p.ticks().is_empty());
+    assert_eq!(p.ticks(), []);
     p.key(&chars("st"), &h);
     assert_eq!(held(&p), ("te st", 5));
 }

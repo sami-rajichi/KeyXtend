@@ -77,12 +77,13 @@ wheel_rest_s = 1.0
 
 [notice]
 # The notice banner, which grows with the keyboard and sits panel.gap_px[0] above it (mock-up .toast, lines 398-400):
-# padding (top and bottom, sides), gap between icon, text and buttons, text size, icon size, and corner radius as a share
-# of the window radius (.pop, line 289); then its buttons (.btn, line 301): padding, radius, text size and weight.
+# padding (top and bottom, sides), gap between icon, text and buttons, text size, the app icon's size, which shows both
+# keycaps at 100 % display scale, and corner radius as a share of the window radius (.pop, line 289); then its buttons
+# (.btn, line 301): padding, radius, text size and weight.
 pad_px = [7.0, 14.0]
 gap_px = 7.0
 font_px = 12.5
-icon_px = 14.0
+icon_px = 24.0
 radius_share = 0.9
 button_pad_px = [6.0, 11.0]
 button_radius_px = 7.0

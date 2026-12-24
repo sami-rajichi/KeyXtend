@@ -1,7 +1,8 @@
 // One Settings row (mock-up .row): a card with its label and hint at the start and its control, picked by kind and
-// style, at the end; a choice drawn as cards (.cards) lays them over its slots, under the card when the hub gives one,
-// and a note goes under it all. Readers hear it as a named group, or one button when it opens or acts, with its note
-// as the hint; a row of cards is heard as its cards' group alone.
+// style, at the end, or under them where the hub says that they need the width (ADR-0119); a choice drawn as cards
+// (.cards) lays them over its slots, under the card when the hub gives one, and a note goes under it all. Readers hear
+// it as a named group, or one button when it opens or acts, with its note as the hint; a row of cards is heard as its
+// cards' group alone, and one that only says something has no control.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -13,7 +14,8 @@ Item {
     required property var res
     required property var row
     required property bool ar
-    // A slot's height and the gap between slots; the row takes `slots` of them, then its note's band, if it has one.
+    // A slot's height and the gap between slots, which also parts the words from a control under them; the row takes
+    // `slots` of them, then its note's band, if it has one.
     property real slot: height
     property real gap: 0
     property real band: 0
@@ -35,9 +37,14 @@ Item {
     // The slots it takes, and whether its label and hint show on a card of their own, as the hub says.
     readonly property int slots: row ? row.slots : 1
     readonly property bool headed: !!row && row.head
+    // Its control goes under its words, as the hub says; and whether the words stand whole, for the gauge (SetGauge).
+    readonly property bool under: !!row && !!row.under
+    readonly property bool fitting: !headed || words.whole
     // The last row shown, which the controls draw while a page with fewer rows unloads them (`shown`).
     property var held: null
     readonly property bool whole: !!row && names.opens.indexOf(row.kind) >= 0
+    // It only says something, so it has no control.
+    readonly property bool bare: !!row && row.kind === kinds.text
     readonly property bool can: !!row && row.live && !row.readOnly
     readonly property bool hot: whole && can && area.containsMouse
     // A hovered row's tint is Highlight in high contrast, so its texts take the selection's ink.
@@ -45,17 +52,15 @@ Item {
     readonly property real scale: ar ? lk.look.arabic_scale : 1
     // The hint's line: a refused write's note, why the row is off, a tie's note, or the hint.
     readonly property string said: !row ? "" : row.note || row.reason || (row.steps && row.steps.tie) || row.hint
-    // The label over its hint, for the tests.
+    // What readers hear of that line: all its note says where the line shows less, as a page that did not open.
+    readonly property string heard: row && row.heard || said
+    // The label over its hint, for the tests, and the height of the note under the row, for the gauge.
     readonly property alias words: words
+    readonly property alias noted: aside.contentHeight
 
     // The row the controls draw: this one, or the last one; a function, so it reads the row however bindings run.
     function shown() {
         return r.row || r.held;
-    }
-    // The lines of metrics `m` a text gets in the slot beside `taken` of the other text, each line whole pixels as Text
-    // lays it out: one at least, so a short slot cuts the hint before the words leave the row (P15).
-    function lines(m, taken) {
-        return Math.max(1, Math.floor((r.slot - r.pg.label_px[2] - taken) / Math.ceil(m.height)));
     }
     // Asks the hub for `kind` on this row with `arg`.
     function act(kind, arg) {
@@ -72,7 +77,7 @@ Item {
     Accessible.role: whole ? Accessible.Button : Accessible.Grouping
     Accessible.name: row ? row.label : ""
     Accessible.id: row ? res.uid(res.uid(names.ids.row, row.owner), row.key) : ""
-    Accessible.description: said
+    Accessible.description: heard
     Accessible.ignored: wide
     Accessible.onPressAction: if (r.whole) r.press()
 
@@ -87,7 +92,7 @@ Item {
         id: head
         visible: r.headed
         width: parent.width
-        height: r.slot
+        height: r.wide ? r.slot : r.slot * r.slots + r.gap * (r.slots - 1)
         radius: r.lk.look.key_radius_px
         color: r.p.pop_bg
         border.width: r.lk.shape.line.px
@@ -99,37 +104,42 @@ Item {
             visible: r.hot
         }
     }
-    // The label over its hint or note (.lb), reading from the right in Arabic in place.
-    Column {
-        id: words
-        visible: r.headed
+    // The icon's tile, where the hub gives one, as About's rows have.
+    SetTile {
+        id: tile
+        visible: r.headed && !!r.row.icon
         x: r.pg.row_px[0]
         anchors.verticalCenter: head.verticalCenter
-        width: Math.max(0, ctl.x - x - r.pg.row_px[2])
-        spacing: r.pg.label_px[2]
-        Line {
-            id: label
-            text: r.row ? r.row.label : ""
-            lines: r.lines(labelM, Math.ceil(hintM.height))
-            size: r.pg.label_px[0]
-            weight: r.pg.label_weight
-            color: r.ink
-        }
-        // A row not live shows its line in the look's off ink, faded as far as it still reads (.row.off .lb small).
-        Line {
-            text: r.said
-            lines: r.lines(hintM, label.height)
-            size: r.pg.label_px[1]
-            weight: r.lk.look.legend_weight
-            color: r.hot ? r.lk.sel_ink : r.row && !r.row.live ? r.lk.off_ink : r.p.pop_muted
-        }
+        lk: r.lk
+        res: r.res
+        icon: r.row && r.row.icon || ""
+    }
+    // The label over its hint or note (.lb); a row not live shows its line in the look's off ink, faded as far as it
+    // still reads (.row.off .lb small).
+    SetWords {
+        id: words
+        visible: r.headed
+        x: tile.visible ? tile.x + tile.width + r.pg.row_px[2] : r.pg.row_px[0]
+        anchors.verticalCenter: head.verticalCenter
+        anchors.verticalCenterOffset: r.under ? -(ctl.height + r.gap) / 2 : 0
+        width: Math.max(0, (r.under || !ctl.item ? r.width - r.pg.row_px[1] : ctl.x - r.pg.row_px[2]) - x)
+        lk: r.lk
+        res: r.res
+        ar: r.ar
+        slot: head.height - (r.under ? ctl.height + r.gap : 0)
+        label: r.row ? r.row.label : ""
+        said: r.said
+        ink: r.ink
+        dim: r.hot ? r.lk.sel_ink : r.row && !r.row.live ? r.lk.off_ink : r.p.pop_muted
     }
     Loader {
         id: ctl
         anchors.right: parent.right
         anchors.rightMargin: r.pg.row_px[1]
         anchors.verticalCenter: head.verticalCenter
-        sourceComponent: !r.row || r.wide ? null : r.whole ? goC : r.row.kind === r.kinds.switch ? switchC
+        anchors.verticalCenterOffset: r.under ? (words.height + r.gap) / 2 : 0
+        sourceComponent: !r.row || r.wide || r.bare ? null : r.whole ? goC
+            : r.row.kind === r.kinds.switch ? switchC
             : r.row.kind === r.kinds.number ? stepC : r.row.kind === r.kinds.choice && r.row.style !== r.styles.segments ? stepC
             : choiceC
     }
@@ -142,6 +152,7 @@ Item {
     }
     // The note under the row (.intro.dim), dim on the plate, in its band at the row's foot; readers hear it as text.
     LongLabel {
+        id: aside
         visible: r.band > 0
         y: parent.height - r.band
         width: parent.width
@@ -150,6 +161,7 @@ Item {
         leftPadding: r.pg.aside_px[2]
         rightPadding: r.pg.aside_px[2]
         text: r.row && r.row.aside ? r.row.aside : ""
+        wrapMode: Text.Wrap
         elide: Text.ElideRight
         horizontalAlignment: r.ar ? Text.AlignRight : Text.AlignLeft
         font.family: r.res.fam.ui
@@ -160,21 +172,6 @@ Item {
         Accessible.name: text
     }
 
-    // A text of the row: `lines` lines at most, cut with an ellipsis past them.
-    component Line: LongLabel {
-        required property real size
-        required property int weight
-        required property int lines
-        width: parent.width
-        visible: text !== ""
-        wrapMode: Text.Wrap
-        maximumLineCount: lines
-        elide: Text.ElideRight
-        horizontalAlignment: r.ar ? Text.AlignRight : Text.AlignLeft
-        font.family: r.res.fam.ui
-        font.pixelSize: size * r.scale
-        font.weight: weight
-    }
     // A switch, after its shortcut example when the hub gives one (.ctl).
     Component {
         id: switchC
@@ -228,6 +225,7 @@ Item {
             many: r.shown().kind !== r.kinds.choice
             icons: flags ? r.lk.icons.chips : ({})
             sunk: r.names.fluent(r.lk) && !flags
+            most: r.width - r.pg.row_px[0] - r.pg.row_px[1]
             onPicked: at => r.act(r.row.kind === r.kinds.chips ? r.acts.tick : flags ? r.acts.toggle : r.acts.pick, at)
         }
     }
@@ -240,7 +238,7 @@ Item {
             can: r.can
             ar: r.ar
             looks: r.looks
-            Accessible.description: r.said
+            Accessible.description: r.heard
             onPicked: at => r.act(r.acts.pick, at)
         }
     }
@@ -253,7 +251,7 @@ Item {
             can: r.can
             ar: r.ar
             lang: r.lang
-            Accessible.description: r.said
+            Accessible.description: r.heard
             onPicked: at => r.act(r.acts.pick, at)
         }
     }
@@ -272,20 +270,6 @@ Item {
             heard: false
             onClicked: r.press()
         }
-    }
-    // A line of the label and of the hint, unhinted as the labels draw them, which the slot must hold.
-    FontMetrics {
-        id: labelM
-        font.hintingPreference: Font.PreferNoHinting
-        font.family: r.res.fam.ui
-        font.pixelSize: r.pg.label_px[0] * r.scale
-        font.weight: r.pg.label_weight
-    }
-    FontMetrics {
-        id: hintM
-        font.hintingPreference: Font.PreferNoHinting
-        font.family: r.res.fam.ui
-        font.pixelSize: r.pg.label_px[1] * r.scale
     }
     // The whole row acts at let-go, wherever the pointer went (ADR-0024).
     Act {

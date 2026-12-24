@@ -42,7 +42,7 @@ mod tests {
             ["00"],
             "a narrow line keeps the number's start"
         );
-        assert!(lines(0, 12).is_empty());
+        assert_eq!(lines(0, 12), [""; 0]);
     }
 
     #[test]

@@ -74,7 +74,7 @@ fn a_click_away_after_a_partial_address_or_on_our_window_learns_nothing() {
     let mut rig = in_box(FieldKind::Text);
     rig.typed("alex@gm");
     rig.send(Msg::Pressed(false));
-    assert!(kept(&mut rig).is_empty());
+    assert_eq!(kept(&mut rig), [""; 0]);
     let mut rig = in_box(FieldKind::Text);
     rig.typed("alex@x.org");
     rig.send(Msg::Pressed(true));
@@ -136,7 +136,7 @@ fn a_read_address_learns_nothing_on_leave() {
     rig.lang("en");
     rig.focus(FieldKind::Text);
     rig.send(Msg::Pressed(false));
-    assert!(kept(&mut rig).is_empty());
+    assert_eq!(kept(&mut rig), [""; 0]);
 }
 
 #[test]
@@ -145,7 +145,7 @@ fn a_break_still_ends_a_typed_address_unlearned() {
     rig.typed("alex@x.org");
     rig.send(Msg::Typed(Piece::Break));
     rig.send(Msg::Pressed(false));
-    assert!(kept(&mut rig).is_empty());
+    assert_eq!(kept(&mut rig), [""; 0]);
 }
 
 #[test]

@@ -1,0 +1,210 @@
+# The scenes of `kx-gates shots` for the book's chapter on Quick-fill: its panel with the made-up entries and places of
+# `kx-gates-shots-made.toml`. `kx-gates-shots-mouse.toml` says how a scene is written. No step clicks a button that types,
+# copies, pastes, saves or fetches; the place that one chooses is made up too. The two parts of a picture are the panel's own
+# two ends: `split` leaves out what lies between, and the seam cuts no word, for which `rtl` and `own` give a language its
+# own places. A number stands on the ground before the panel or beside it, so a picture holds 27 units of that there. A row
+# is 4 units higher in the evening look than in the day's.
+# A scene's box has the panel's middle, which is 5 units left of the keyboard's, as `kx-gates-shots-copies.toml` says.
+
+[[scene]]
+name = "fill-list"
+zoom = "fill"
+pose = { lists = "saved" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [347, 434], size = [684, 425] }
+steps = [
+    { click = { to = { id = "fill" }, at = [0.5, 0.3] } },
+    { until = { view = "fill-list" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "list" },
+    { click = { to = { part = "fill.row-0-open" }, at = [0.5, 0.5] } },
+    { until = { view = "fill-entry" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "entry" },
+    { click = { to = { part = "fill.close" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "fill-list"
+about = "The panel of Quick-fill with a made-up login and a made-up person"
+moment = { mark = "list" }
+crop = { at = { window = "window.fill" }, point = [0.0, 0.0], put = [11.4, 5.5], size = [368, 148] }
+scale = 2.75
+pointer = "none"
+marks = {}
+
+# In Arabic the first kind and the search's words are at the two ends of the panel.
+[[scene.shot]]
+name = "fill-search"
+about = "The search line of the panel and the kinds under it"
+moment = { mark = "list" }
+crop = { at = { part = "fill.search" }, point = [0.0, 0.0], put = [35, 6.5], size = [368, 60], rtl = { point = [1.0, 0.0], put = [620.5, 6.5], split = { left = 171.5, of = 663 } } }
+scale = 2.25
+pointer = "none"
+marks.search = { by = { of = { part = "fill.search" }, lies = "before" } }
+marks.kinds = { by = { of = { part = "fill.filter-all" }, lies = "before" } }
+rtl.search = { by = { of = { part = "fill.search" }, lies = "beside" } }
+rtl.kinds = { by = { of = { part = "fill.filter-all" }, lies = "beside" } }
+
+[[scene.shot]]
+name = "fill-new"
+about = "New in the head of the panel"
+moment = { mark = "list" }
+crop = { at = { part = "fill.new" }, point = [0.0, 0.0], put = [34, 12.5], size = [176, 44] }
+scale = 2.25
+pointer = "none"
+marks.new = { part = "fill.new" }
+
+[[scene.shot]]
+name = "fill-head"
+about = "The right end of the panel's head: Backup and the cross"
+moment = { mark = "list" }
+crop = { at = { window = "window.fill" }, point = [1.0, 0.0], put = [235.7, 5.5], size = [176, 44] }
+scale = 2.25
+pointer = "none"
+marks.backup = { part = "fill.backup" }
+
+# The rows over and under it begin so close that some of their words' tops and feet may show, faded.
+[[scene.shot]]
+name = "fill-row"
+runs_on = true
+about = "The buttons at the end of the login's row"
+moment = { mark = "list" }
+crop = { at = { part = "fill.row-0" }, point = [1.0, 0.0], put = [596, 7], size = [368, 40], split = { left = 223.3, of = 608 }, rtl = { point = [1.0, 0.0], put = [598, 7], split = { left = 227.5, of = 611.6 } }, own = { fr = { point = [1.0, 0.0], put = [593, 7], split = { left = 181.5, of = 602 } } } }
+scale = 2.25
+pointer = "none"
+marks.both = { part = "fill.row-0-both" }
+marks.open = { part = "fill.row-0-open" }
+
+[[scene.shot]]
+name = "fill-entry"
+about = "The page of the login: Edit above it, and Insert at the end of its user and its hidden password"
+moment = { mark = "entry" }
+crop = { at = { window = "window.fill" }, point = [0.0, 0.0], put = [0, -86], size = [368, 112], split = { left = 170, of = 640 } }
+scale = 2
+pointer = "none"
+marks.edit = { by = { of = { part = "fill.edit" }, lies = "beside" } }
+marks.insert = { by = { of = { part = "fill.field-0-insert" }, lies = "beside" } }
+
+# New, Login, and then the lines filled as the keyboard's own keys fill them; Save is not clicked, so nothing is kept.
+[[scene]]
+name = "fill-form"
+zoom = "fill"
+pose = { lists = "saved" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [347, 434], size = [684, 425] }
+steps = [
+    { click = { to = { id = "fill" }, at = [0.5, 0.3] } },
+    { until = { view = "fill-list" } },
+    { click = { to = { part = "fill.new" }, at = [0.5, 0.5] } },
+    { until = { view = "fill-kinds" } },
+    { click = { to = { part = "fill.kind-login" }, at = [0.5, 0.5] } },
+    { until = { view = "fill-form" } },
+    { tell = "login" },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "form" },
+    { click = { to = { part = "fill.close" }, at = [0.5, 0.5] } },
+]
+
+# The seam lies between two buttons of the password's line, and leaves the room free where the number of the user's line
+# stands: after its text, and in Arabic at the line's other end. The line for a website under them stays out.
+[[scene.shot]]
+name = "fill-form"
+about = "The form of a new login, filled: its user and its hidden password, Make at the end of that line, and Save above"
+moment = { mark = "form" }
+crop = { at = { window = "window.fill" }, point = [0.0, 0.0], put = [15.3, -81], size = [368, 104], split = { left = 249.8, of = 642.3 }, rtl = { point = [0.0, 0.0], put = [-1, -81], split = { left = 227.5, of = 626 } }, own = { fr = { point = [0.0, 0.0], put = [16.7, -81], split = { left = 332.8, of = 643.7, fade = 1 } }, "ar evening" = { point = [0.0, 0.0], put = [-4, -81], split = { left = 234.5, of = 623 } } } }
+scale = 2.125
+pointer = "none"
+marks.lines = { free = { of = "fill.field-0-value", wide = 20 } }
+marks.save = { by = { of = { part = "fill.save" }, lies = "beside" } }
+marks.make = { by = { of = { part = "fill.field-1-make" }, lies = "beside" } }
+rtl.lines = { by = { of = { part = "fill.field-0-value" }, lies = "ends" } }
+
+# Without a backup, Backup asks where it shall live. A click on Choose only asks for its password, as both places lead nowhere.
+[[scene]]
+name = "fill-places"
+zoom = "fill"
+pose = { lists = "saved" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [347, 434], size = [684, 425] }
+steps = [
+    { click = { to = { id = "fill" }, at = [0.5, 0.3] } },
+    { until = { view = "fill-list" } },
+    { click = { to = { part = "fill.backup" }, at = [0.5, 0.5] } },
+    { until = { view = "fill-places" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "places" },
+    { click = { to = { part = "fill.row-1-open" }, at = [0.5, 0.5] } },
+    { until = { view = "fill-password" } },
+    { tell = { into = "fill", word = "boats" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "password" },
+    { click = { to = { part = "fill.close" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "fill-places"
+about = "Two made-up places for the backup, each with Choose"
+moment = { mark = "places" }
+crop = { at = { window = "window.fill" }, point = [0.0, 0.0], put = [0, -122], size = [368, 86], split = { left = 190, of = 640 } }
+scale = 2
+pointer = "none"
+marks.pick = { by = { of = { part = "fill.row-1-open" }, lies = "beside" } }
+
+# Between the page's words and its first row.
+[[scene.shot]]
+name = "fill-keepass"
+about = "The buttons above the places, Import from KeePass last"
+moment = { mark = "places" }
+crop = { at = { part = "fill.import" }, point = [1.0, 0.0], put = [437, 13], size = [368, 40] }
+scale = 2.125
+pointer = "none"
+marks.bring = { by = { of = { part = "fill.import" }, lies = "beside" } }
+
+[[scene.shot]]
+name = "fill-password"
+about = "The line for the backup's password with a made-up one in it, and Done"
+moment = { mark = "password" }
+crop = { at = { window = "window.fill" }, point = [0.0, 0.0], put = [34, -45], size = [368, 71], split = { left = 224, of = 674 } }
+scale = 2
+pointer = "none"
+marks.line = { by = { of = { part = "fill.password" }, lies = "before" } }
+marks.done = { by = { of = { part = "fill.done" }, lies = "beside" } }
+
+[[scene]]
+name = "fill-backup"
+zoom = "fill"
+pose = { lists = "saved", backed = true }
+box = { at = "keyboard", point = [0.5, 0.0], put = [347, 434], size = [684, 425] }
+steps = [
+    { click = { to = { id = "fill" }, at = [0.5, 0.3] } },
+    { until = { view = "fill-list" } },
+    { click = { to = { part = "fill.backup" }, at = [0.5, 0.5] } },
+    { until = { view = "fill-backup" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "backup" },
+    { click = { to = { part = "fill.close" }, at = [0.5, 0.5] } },
+]
+
+# The smaller letters under a place's name are what one reads here, so they are larger than in the others.
+[[scene.shot]]
+name = "fill-backup"
+about = "The two places of the backup, each with the time it was last written"
+moment = { mark = "backup" }
+crop = { at = { part = "fill.row-0" }, point = [0.0, 0.0], put = [8, 6], size = [368, 100], rtl = { point = [0.0, 0.0], put = [8, 6], split = { left = 153, of = 595 } } }
+scale = 1.75
+pointer = "none"
+marks.state = { free = { of = "fill.row-0", line = 1, wide = 30 } }
+
+# The lower line of buttons alone, as a step names one of them; the seam takes the place of the one between.
+[[scene.shot]]
+name = "fill-backup-foot"
+about = "The lower buttons at the foot of the Backup page: Change password and Import from KeePass"
+moment = { mark = "backup" }
+crop = { at = { part = "fill.change-password" }, point = [0.0, 0.0], put = [12, 7], size = [368, 80], split = { left = 155, of = 549.1 }, rtl = { point = [0.0, 0.0], put = [12, 7], split = { left = 137, of = 575.1 } }, own = { fr = { point = [0.0, 0.0], put = [12, 7], split = { left = 193, of = 586.6 } }, "ar evening" = { point = [0.0, 0.0], put = [12, 7], split = { left = 133, of = 564.6 } } } }
+scale = 1.875
+pointer = "none"
+marks.change = { by = { of = { part = "fill.change-password" }, lies = "under" } }

@@ -108,6 +108,6 @@ fn a_good_section_raises_no_notice() {
     assert!(notices.is_empty(), "{notices:?}");
     assert_eq!(s.bar_place(), BarPlace::Top);
     assert_eq!(s.device().name(), "Vulkan1");
-    assert!(s.drop_bad().is_empty());
+    assert_eq!(s.drop_bad(), [""; 0]);
     assert_eq!(s.picks.len(), 2);
 }

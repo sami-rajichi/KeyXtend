@@ -1,0 +1,162 @@
+@media screen {
+  /* The desk and what lies on it, one over the other: the still picture, the plates, the places to click, the live pages,
+     what moves, and the keys. */
+  .book {
+    margin: 0;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+    /* The paper is drawn, so its ink must not change to a system colour that may vanish on it. The plain text has those. */
+    forced-color-adjust: none;
+  }
+
+  .book > article {
+    display: none;
+  }
+
+  .book > :is(article.now, article.unseen) {
+    display: block;
+  }
+
+  .book > article.unseen {
+    visibility: hidden;
+  }
+
+  .book canvas {
+    display: block;
+  }
+
+  .ground,
+  .stage,
+  .plate {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+
+  .ground {
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage {
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .stage[hidden] {
+    display: none;
+  }
+
+  /* The places on the book that a click turns, under the pages' own links. */
+  .keys > button,
+  .notches > a {
+    position: fixed;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .keys > button[hidden] {
+    display: none;
+  }
+
+  .notches > a {
+    z-index: 2;
+  }
+
+  /* A page that lies alone has no page beside it to go back to, so a small arrow at its foot shows the way. */
+  :is(.upright, .low) .keys > [data-do="back"]::after {
+    content: "";
+    position: absolute;
+    bottom: calc(40 * var(--u));
+    inset-inline-start: calc((var(--in) + 3) * var(--u));
+    width: calc(8 * var(--u));
+    height: calc(8 * var(--u));
+    border: solid var(--soft);
+    border-width: 0 0 calc(2 * var(--u)) calc(2 * var(--u));
+    transform: rotate(45deg);
+  }
+
+  [lang="ar"] .keys > [data-do="back"]::after {
+    border-width: 0 calc(2 * var(--u)) calc(2 * var(--u)) 0;
+    transform: rotate(-45deg);
+  }
+
+  .low .keys > [data-do="back"]::after {
+    bottom: calc(23 * var(--u));
+  }
+
+  /* The way back to where one followed a name: at the foot of a page, across from its number. */
+  .book .keys > [data-do="return"] {
+    top: calc((var(--top) + var(--page-h) - 44) * var(--u) - var(--target) / 2);
+    right: calc(100% - (var(--fold) - var(--in)) * var(--u));
+    min-height: var(--target);
+    padding-inline: calc(6 * var(--u));
+    margin-inline: calc(-6 * var(--u));
+    color: var(--ink);
+    font: 500 calc(15 * var(--u)) / 1 "IBM Plex Sans", "IBM Plex Sans Arabic";
+    text-decoration: underline;
+    text-decoration-color: var(--soft);
+    text-underline-offset: 0.3em;
+  }
+
+  .wide [lang="ar"] .keys > [data-do="return"] {
+    right: auto;
+    left: calc((var(--fold) + var(--in)) * var(--u));
+  }
+
+  /* On a page that lies alone it stands beside the small arrow. */
+  :is(.upright, .low) .keys > [data-do="return"] {
+    right: auto;
+    left: calc((var(--fold) + var(--in) + 26) * var(--u));
+  }
+
+  :is(.upright, .low) [lang="ar"] .keys > [data-do="return"] {
+    right: calc(100% - (var(--fold) - var(--in) - 26) * var(--u));
+    left: auto;
+  }
+
+  .low .keys > [data-do="return"] {
+    top: calc((var(--top) + var(--page-h) - 28) * var(--u) - var(--target) / 2);
+  }
+
+  /* The keycaps: the element is what one clicks, its picture lies over it, and its word is for those who listen. */
+  .book > nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .book > nav a,
+  .keys > button {
+    color: transparent;
+    font-size: 1px;
+  }
+
+  .book > nav a,
+  .keys > [data-key] {
+    position: fixed;
+    z-index: 4;
+  }
+
+  .book > nav canvas,
+  .keys canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .book > nav a:active canvas,
+  .keys > button:active canvas {
+    transform: translateY(calc(2.5 * var(--u)));
+  }
+
+  .book :is(.bar, .find, .notices) {
+    display: none;
+  }
+}

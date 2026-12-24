@@ -65,6 +65,7 @@ mod script_checks {
     use std::process::Command;
 
     use super::*;
+    use crate::devtools::signin;
     use crate::test_support::{TempDir, make_dir_link};
 
     const TP: &str = "0123456789ABCDEF0123456789ABCDEF01234567";
@@ -73,6 +74,7 @@ mod script_checks {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         DevSetup {
             root: root.to_path_buf(),
+            target: root.join("target"),
             config: devtools_config(),
         }
     }
@@ -184,6 +186,77 @@ mod script_checks {
         config.secure_env = vec!["KX_NO_SUCH_VARIABLE".to_string()];
         let params = build_params(&config, None, &install_root().join("kb"));
         assert_eq!(check(&params), Some(1));
+    }
+
+    #[test]
+    fn a_start_at_sign_in_is_of_a_program_in_the_install_alone() {
+        let dir = TempDir::new("sign-in");
+        let target = install_root().join("kb");
+        let check_app = |app: Option<PathBuf>| {
+            let mut params = build_params(&devtools_config(), Some(dir.path()), &target);
+            params.extend(signin::params(app.as_deref()).unwrap());
+            check(&params)
+        };
+        assert_eq!(check_app(Some(target.join("keyxtend.exe"))), Some(0));
+        assert_eq!(check_app(None), Some(0));
+        let beside = install_root().join("kb2").join("keyxtend.exe");
+        assert_eq!(check_app(Some(beside)), Some(1));
+    }
+
+    /// The text of the admin script's function `name`.
+    fn function(name: &str) -> String {
+        let s = setup();
+        let text = std::fs::read_to_string(s.script(&s.config.admin_script)).unwrap();
+        let start = text.find(&format!("function {name}")).unwrap();
+        let end = start + text[start..].find("\n}").unwrap() + 2;
+        text[start..end].to_owned()
+    }
+
+    /// What PowerShell prints for `lines`.
+    fn prints(lines: &str) -> String {
+        let shell = setup().powershell(|key| std::env::var(key).ok()).unwrap();
+        let args = ["-NoProfile", "-NonInteractive", "-Command", lines];
+        let out = Command::new(shell).args(args).output().unwrap();
+        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    }
+
+    /// The registry is a stand-in here, as only an administrator writes the whole PC's.
+    #[test]
+    fn only_a_start_of_a_program_in_the_install_is_told() {
+        let code = [function("Test-Ours"), function("Get-SignIn")].join("\n");
+        let app = r#""C:\a b\kb\keyxtend.exe" --sign-in"#;
+        for (held, want) in [
+            (app, app),
+            (r#""C:\a b\kb2\keyxtend.exe" --sign-in"#, ""),
+            ("", ""),
+        ] {
+            let stand_in = format!(
+                "function Get-Item {{ New-Object PSObject | \
+                 Add-Member ScriptMethod GetValue {{ '{held}' }} -PassThru }}"
+            );
+            let given = r"$RunKey = 'k'; $RunValue = 'v'; $Target = 'C:\A B\kb'";
+            let got = prints(&format!("{code}\n{stand_in}\n{given}\nGet-SignIn"));
+            assert_eq!(got, want, "{held}");
+        }
+    }
+
+    /// The real read asks for no rights; an install of this name is never made.
+    #[test]
+    fn an_install_that_is_not_there_has_no_start() {
+        let target = install_root().join("kx-no-such-install");
+        assert!(!starts(&setup(), &target).unwrap());
+    }
+
+    #[test]
+    fn the_elevated_run_gets_each_argument_whole() {
+        for (value, want) in [
+            (r"C:\a b\", r#""C:\a b\\""#),
+            (r#""C:\a b\k.exe" --f"#, r#""\"C:\a b\k.exe\" --f""#),
+            (r#"x\"y"#, r#""x\\\"y""#),
+        ] {
+            let line = format!("{}; Format-Arg '{value}'", function("Format-Arg"));
+            assert_eq!(prints(&line), want);
+        }
     }
 
     #[test]

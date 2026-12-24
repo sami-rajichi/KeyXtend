@@ -1,0 +1,109 @@
+@media screen {
+  /* The signs of the chapters, and the colours of their kinds, as the book's thumb notches have them. */
+  .reading .key[data-section="start"] {
+    --sign: url("start.svg");
+  }
+
+  .reading .key[data-section="type"] {
+    --sign: url("type.svg");
+  }
+
+  .reading .key[data-section="mouse"] {
+    --sign: url("mouse.svg");
+  }
+
+  .reading .key[data-section="scroll"] {
+    --sign: url("scroll.svg");
+  }
+
+  .reading .key[data-section="shortcuts"] {
+    --sign: url("shortcuts.svg");
+  }
+
+  .reading .key[data-section="words"] {
+    --sign: url("words.svg");
+  }
+
+  .reading .key[data-section="copies"] {
+    --sign: url("copies.svg");
+  }
+
+  .reading .key[data-section="fill"] {
+    --sign: url("fill.svg");
+  }
+
+  .reading .key[data-section="selected"] {
+    --sign: url("selected.svg");
+  }
+
+  .reading .key[data-section="voice"] {
+    --sign: url("voice.svg");
+  }
+
+  .reading .key[data-section="snip"] {
+    --sign: url("snip.svg");
+  }
+
+  .reading .key[data-section="look"] {
+    --sign: url("look.svg");
+  }
+
+  .reading .key[data-section="systems"] {
+    --sign: url("systems.svg");
+  }
+
+  .reading .key[data-section="wrong"] {
+    --sign: url("wrong.svg");
+  }
+
+  .reading .key[data-section="about"] {
+    --sign: url("about.svg");
+  }
+
+  .reading [data-kind="write"] {
+    --chapter: var(--kx-native-light-enter);
+    --chapter-ink: var(--kx-native-light-enter_ink);
+  }
+
+  .reading [data-kind="point"] {
+    --chapter: var(--day, var(--kx-dolch-light-enter)) var(--dusk, var(--kx-dolch-dark-enter));
+    --chapter-ink: var(--day, var(--kx-dolch-light-enter_ink)) var(--dusk, var(--kx-dolch-dark-enter_ink));
+  }
+
+  .reading [data-kind="keep"] {
+    --chapter: var(--day, var(--kx-dolch-light-danger)) var(--dusk, var(--kx-dolch-dark-danger));
+    --chapter-ink: var(--day, var(--kx-dolch-light-danger_ink)) var(--dusk, var(--kx-dolch-dark-danger_ink));
+  }
+
+  .reading [data-kind="see"] {
+    --chapter: var(--day, var(--kx-et66-light-enter)) var(--dusk, var(--kx-et66-dark-enter));
+    --chapter-ink: var(--day, var(--kx-et66-light-enter_ink)) var(--dusk, var(--kx-et66-dark-enter_ink));
+  }
+
+  .reading [data-kind="book"] {
+    --chapter: var(--kx-dolch-light-key_mod);
+    --chapter-ink: var(--kx-dolch-light-legend_mod);
+  }
+
+  /* Where the system paints all in a few colours of its own, the signs and the mark of the place are still seen. */
+  @media (forced-colors: active) {
+    .reading .key,
+    .reading .find::before,
+    .reading .find > button::before,
+    .reading .find > button::after {
+      forced-color-adjust: none;
+    }
+
+    .reading .bar > button {
+      border: 1px solid ButtonBorder;
+    }
+
+    .reading .contents a {
+      border-inline-start-color: Canvas;
+    }
+
+    .reading .contents a[aria-current] {
+      border-inline-start-color: Highlight;
+    }
+  }
+}

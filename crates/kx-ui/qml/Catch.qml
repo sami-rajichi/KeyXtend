@@ -15,7 +15,10 @@ Window {
 
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Floats.free
     title: c.name
-    color: "transparent"
+    // The smallest alpha Windows counts as painted, one step of a colour's 255.
+    readonly property real leastAlpha: 1 / 255
+    // Drawn without the graphics card, Windows hands a window only the clicks on what it painted.
+    color: pad.GraphicsInfo.api === GraphicsInfo.Software ? Qt.rgba(0, 0, 0, leastAlpha) : "transparent"
     visible: false
     screen: area
     // One pixel short at the top only: a window covering a whole screen looks full-screen, and Windows drops the taskbar.
@@ -26,6 +29,7 @@ Window {
 
     // It acts at let-go, wherever the pointer went (ADR-0024); a double click's second click ends nothing more.
     Act {
+        id: pad
         anchors.fill: parent
         doubles: false
         Accessible.role: Accessible.Button

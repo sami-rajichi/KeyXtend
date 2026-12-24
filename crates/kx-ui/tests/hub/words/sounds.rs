@@ -53,7 +53,7 @@ fn the_lanes_own_again_never_sounds() {
     sent.asks();
     rig.hub.words_ask(AGAIN, 0);
     assert_eq!(sent.asks(), [WordsAsk::Again]);
-    assert!(rig.speaker.plays().is_empty());
+    assert_eq!(rig.speaker.plays(), []);
 }
 
 #[test]
@@ -76,6 +76,6 @@ fn the_key_switch_off_or_volume_0_silences_every_chip_lane_tap() {
         let (rig, _face, _host) = rig_with(change);
         let (_bus, _sent, _subs) = heard(&rig);
         tap_each(&rig);
-        assert!(rig.speaker.plays().is_empty());
+        assert_eq!(rig.speaker.plays(), []);
     }
 }

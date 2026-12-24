@@ -1,0 +1,129 @@
+# The scenes of `kx-gates shots` for the book's chapter on the scroll pad. `kx-gates-shots-mouse.toml` says how a scene is
+# written. `pose.page` is what the pad finds: "unseen", a page without a place, or { thing = "heading" }, the made-up one on
+# the desk. It never scrolls a program's page, and each scene that starts it ends with a click on its Stop.
+
+[[scene]]
+name = "scroll-keyboard"
+zoom = "board"
+pose = { page = "unseen" }
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { click = { to = { id = "dpad.down" }, at = [0.5, 0.5] } },
+    { until = { shows = { id = "dpad.stop" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "slow" },
+    { click = { to = { id = "dpad.stop" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "scroll-keyboard"
+about = "The whole keyboard while the round pad scrolls down"
+moment = { mark = "slow" }
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.pad = { id = "key.dpad" }
+marks.side = { all = ["rclick", "grab", "shortcuts", "mic", "clip", "snip", "fill", "settings", "power"] }
+
+# The pointer goes from the page straight to the pad, on none of its arrows.
+[[scene]]
+name = "scroll-page"
+zoom = "board"
+desk = [{ kind = "page", name = "heading", at = [0.5, 0.5] }]
+pose = { page = { thing = "heading" } }
+box = { at = { thing = "heading" }, point = [0.5, 0.5], put = [232, 63], size = [464, 126] }
+steps = [
+    { go = { to = { thing = "heading" }, at = [0.5, 0.5] } },
+    { go = { to = { id = "key.dpad" }, at = [0.5, 0.5] } },
+    { until = "framed" },
+    "still",
+]
+
+[[scene.shot]]
+name = "scroll-page"
+about = "A page of text with the thin frame that the pad draws around it"
+moment = "end"
+crop = { at = { thing = "heading" }, point = [0.5, 0.5], put = [230, 61.25], size = [368, 98] }
+scale = 2.5
+pointer = "none"
+marks.heading = "heading"
+marks.frame = { thing = "heading" }
+
+# The number stands on the ground beside the arrow's foot, so the page may fade the pad's own edge there; the
+# pointer lands on the arrow right under the disc, so that all of it is in the picture.
+[[scene]]
+name = "scroll-pad-down"
+zoom = "keys"
+pose = { page = "unseen" }
+box = { fit = "keyboard", rim = 0.002 }
+steps = [
+    { click = { to = { id = "dpad.down" }, at = [0.7, 0.05] } },
+    { until = { shows = { id = "dpad.stop" } } },
+    "still",
+    { mark = "slow" },
+    { go = { to = { id = "dpad.stop" }, at = [0.8, 0.7] } },
+    "still",
+    { mark = "stop" },
+    { click = { to = { id = "dpad.down" }, at = [0.7, 0.05] } },
+    "still",
+    { mark = "fast" },
+    { click = { to = { id = "dpad.stop" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "scroll-pad-slow"
+about = "The lower half of the pad after one click on its lower arrow"
+once = true
+moment = { mark = "slow" }
+crop = { at = { id = "key.dpad" }, point = [0.5, 0.5], put = [52, 21], size = [176, 104] }
+scale = 1.625
+marks.foot = { share = { of = "key.dpad", x = [121, 879], y = [854, 1000] } }
+marks.stop = { id = "dpad.stop" }
+cuts = ["foot"]
+
+[[scene.shot]]
+name = "scroll-pad-stop"
+about = "The same with the pointer on Stop, before the click"
+once = true
+moment = { mark = "stop" }
+crop = { at = { id = "key.dpad" }, point = [0.5, 0.5], put = [52, 21], size = [176, 104] }
+scale = 1.625
+marks.foot = { share = { of = "key.dpad", x = [121, 879], y = [854, 1000] } }
+marks.stop = { id = "dpad.stop" }
+cuts = ["foot"]
+
+[[scene.shot]]
+name = "scroll-pad-fast"
+about = "The same after a second click on the lower arrow"
+once = true
+moment = { mark = "fast" }
+crop = { at = { id = "key.dpad" }, point = [0.5, 0.5], put = [52, 21], size = [176, 104] }
+scale = 1.625
+marks.foot = { share = { of = "key.dpad", x = [121, 879], y = [854, 1000] } }
+marks.stop = { id = "dpad.stop" }
+cuts = ["foot"]
+
+[[scene]]
+name = "scroll-pad-right"
+zoom = "keys"
+pose = { page = "unseen" }
+box = { fit = "keyboard", rim = 0.002 }
+steps = [
+    { click = { to = { id = "dpad.right" }, at = [0.5, 0.7] } },
+    { until = { shows = { id = "dpad.stop" } } },
+    "still",
+    { mark = "right" },
+    { click = { to = { id = "dpad.stop" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "scroll-pad-right"
+about = "The middle of the pad after one click on its right arrow"
+once = true
+moment = { mark = "right" }
+crop = { at = { id = "key.dpad" }, point = [0.5, 0.5], put = [52, 30.7], size = [176, 104] }
+scale = 1.625
+marks.left = { id = "dpad.left" }
+marks.right = { id = "dpad.right" }
+marks.stop = { id = "dpad.stop" }

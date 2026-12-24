@@ -9,13 +9,13 @@ use crate::speaks::Speaks;
 use kx_module_api::ports::{BASE_DPI, KeyName, Point, Rect, Screen};
 use kx_module_api::{ARABIC_BLOCKS, HostOs, SYSTEM_KEY};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
-    FakeSystemLook, FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSignIn,
+    FakeSpeaker, FakeSystemLook, FakeTaskButton, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::golden::assert_golden;
 use kx_test_support::host::FakeHost;
 use kx_test_support::tempdir::TempDir;
-use kx_theme::assets::{FontFiles, ICON_EXT, bundle, icon_url};
+use kx_theme::assets::{FontFiles, ICON_EXT, ICONS_AT, bundle, icon_url};
 use kx_ui::i18n::keys::VOICE_PREPARING;
 use kx_ui::{Hub, I18n, MANIFEST, UiPorts, UiSettings};
 use serde_json::{Map, Value};
@@ -48,6 +48,16 @@ const FACE_TEXTS: [&str; 1] = [VOICE_PREPARING];
 /// The system the fixtures show, and its history chord as its shortcut table gives it, which Settings shows.
 const HOST: HostOs = HostOs::Windows;
 const CHORD: [&str; 2] = [SYSTEM_KEY, "v"];
+/// What the book shows: kx-gates' tests write the first, as only its picture tool knows it, and a Qt Quick test measures
+/// each of the others, `tst_shown.qml` and those named after it, and prints its lines.
+const BOOK: [&str; 6] = [
+    "book.js",
+    "shown.js",
+    "shownbeside.js",
+    "shownpanels.js",
+    "shownsnip.js",
+    "shownvoice.js",
+];
 /// What starts each fixture, so QML imports it as a JavaScript library.
 pub const HEAD: &str = ".pragma library\n// Written by kx-ui's texts test; do not edit.\n";
 
@@ -96,11 +106,13 @@ fn system(tag: &str) -> Arc<Hub> {
         look,
         backdrop: Arc::new(FakeBackdrop::new()),
         tray: Arc::new(FakeTray::new(TRAY_PX)),
+        task: Arc::new(FakeTaskButton::new()),
         memory: Arc::new(FakeMemory::new()),
         speaker: Arc::new(FakeSpeaker::new()),
         reveal: Arc::new(FakeReveal::new()),
         esc: Arc::new(FakeEscWatch::new()),
         apps: Arc::new(FakeOpenApps::new(crate::settingslists::open_now())),
+        sign_in: Arc::new(FakeSignIn::new()),
     };
     let hub = Hub::new(ports, HOST).expect("the hub starts").0;
     let chord = CHORD.map(|k| KeyName::new(k).expect("a key name"));
@@ -206,9 +218,12 @@ fn assets() -> String {
     let table = FontFiles::shipped().expect("the font table loads");
     let system: Vec<&String> = HostOs::ALL.iter().flat_map(|h| table.system(*h)).collect();
     let fonts: Vec<&str> = b.fonts.iter().map(|f| f.name.as_str()).collect();
-    let assets = serde_json::json!({ "icons": icon_url(), "ext": ICON_EXT, "fonts": fonts });
-    // The Qt Quick tests sit one folder below this crate.
-    let root = Value::String(format!("../{MIRROR}"));
+    // The Qt Quick tests and the QML they draw sit one folder below this crate.
+    let root = format!("../{MIRROR}");
+    let art = format!("{root}/{ICONS_AT}");
+    let assets =
+        serde_json::json!({ "icons": icon_url(), "ext": ICON_EXT, "art": art, "fonts": fonts });
+    let root = Value::String(root);
     let ends = |b: &RangeInclusive<char>| [u32::from(*b.start()), u32::from(*b.end())];
     let arabic: Vec<[u32; 2]> = ARABIC_BLOCKS.iter().map(ends).collect();
     format!(
@@ -244,7 +259,12 @@ fn the_qml_fixtures_match_the_hub_texts_and_face() {
     let order = var("texts", &crate::filled::order(), true);
     written.push(fixture("order.js".into(), &format!("{HEAD}{order}")));
     // Each view below is checked by its own test, so blessing one touches no other fixture.
+    written.extend(BOOK.map(String::from));
     written.push(crate::hostrow::FILE.into());
+    written.push(crate::booknotes::FILE.into());
+    written.push(crate::booksnip::FILE.into());
+    written.push(crate::bookview::FILE.into());
+    written.push(crate::bookvoice::FILE.into());
     written.push(crate::clipview::FILE.into());
     written.push(crate::fillview::FILE.into());
     written.push(crate::selview::FILE.into());

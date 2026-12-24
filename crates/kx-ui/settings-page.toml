@@ -1,5 +1,6 @@
-# The [ui] rows of the Settings window (ADR-0063, design "Sections and rows"): Look, and Sounds and effects.
-# Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and key.
+# The [ui] rows of the Settings window (ADR-0063, design "Sections and rows"): Look, Sounds and effects, and the simple
+# way's switch. Ranges stay in src/settings.rs, a step its check refuses is skipped, and texts are keyed by section and
+# key.
 
 [[rows]]
 key = "theme"
@@ -16,6 +17,14 @@ section = "look"
 order = 20
 choices = ["light", "dark", "auto"]
 style = "segments"
+
+# Read at start, as Qt picks how it draws only then (P14).
+[[rows]]
+key = "software_drawing"
+kind = "switch"
+section = "look"
+order = 30
+advanced = true
 
 [[rows]]
 key = "sound_volume"
@@ -68,4 +77,12 @@ key = "tips"
 kind = "switch"
 section = "sounds"
 order = 80
+advanced = true
+
+# The app shows it only on a copy that runs the simple way, as it does nothing elsewhere (P14, ADR-0108).
+[[rows]]
+key = "simple_note"
+kind = "switch"
+section = "system"
+order = 29
 advanced = true

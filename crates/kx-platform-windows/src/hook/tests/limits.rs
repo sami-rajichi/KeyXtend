@@ -56,7 +56,7 @@ fn a_full_queue_lets_events_pass_without_the_engine_and_lets_go_at_the_next_turn
         "the move that found it full skipped the engine"
     );
     assert!(!rig.hand(LEFT_DOWN, B), "passes in order");
-    assert!(rig.heard().is_empty());
+    assert_eq!(rig.heard(), []);
     assert_eq!(rig.stats().lost_echoes, 1, "once per overflow");
     rig.plan().release_acts = vec![PointerAct::Up(Button::Left, B)];
     rig.plan().settle_acts = vec![PointerAct::Move(A)];

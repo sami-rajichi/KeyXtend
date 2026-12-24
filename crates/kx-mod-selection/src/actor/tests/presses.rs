@@ -27,7 +27,7 @@ fn late() -> Duration {
 fn a_release_outside_looks_even_when_the_app_told_nothing() {
     let mut rig = Rig::new();
     rig.watch.change_unheard(sel(SelKind::Editable, 40));
-    assert!(rig.views().is_empty());
+    assert_eq!(rig.views(), []);
     rig.click();
     rig.shown();
 }
@@ -91,7 +91,7 @@ fn an_empty_clipboard_shows_no_caret_paste() {
     let mut rig = Rig::new();
     rig.focus(caret(50));
     rig.click();
-    assert!(rig.views().is_empty());
+    assert_eq!(rig.views(), []);
     assert_eq!(rig.watch.calls().clips, 1);
 }
 

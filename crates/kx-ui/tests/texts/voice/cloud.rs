@@ -45,7 +45,8 @@ fn after(why: &CloudWhy) -> Option<CloudWhy> {
         CloudWhy::Terms => CloudWhy::Off,
         CloudWhy::Off => CloudWhy::Moved,
         CloudWhy::Moved => CloudWhy::NoLocal,
-        CloudWhy::NoLocal => CloudWhy::Fault,
+        CloudWhy::NoLocal => CloudWhy::Unseen,
+        CloudWhy::Unseen => CloudWhy::Fault,
         CloudWhy::Fault => CloudWhy::Unavailable(Unavailable::KeepNothing),
         CloudWhy::Unavailable(Unavailable::KeepNothing) => return None,
     })
@@ -263,9 +264,9 @@ fn each_cloud_reason_has_its_own_line_and_names_its_language() {
     }
 }
 
-/// The region and account notes in English, French and Arabic: the service is not offered in the user's country or
-/// region, or it asks for a step on its site first.
-const NOTES: [(CloudWhy, [&str; 3]); 2] = [
+/// The notes in English, French and Arabic for a service not offered in the user's country or region, one that asks for a
+/// step on its site first, and a box in front that nobody named.
+const NOTES: [(CloudWhy, [&str; 3]); 3] = [
     (
         CloudWhy::Region,
         [
@@ -282,10 +283,18 @@ const NOTES: [(CloudWhy, [&str; 3]); 2] = [
             "تطلب الخدمة خطوةً على موقعها، مثل التحقق أو وسيلة دفع أو حدٍّ للإنفاق.",
         ],
     ),
+    (
+        CloudWhy::Unseen,
+        [
+            "The system did not say which box is in front, so nothing was sent. Try again.",
+            "Le système n’a pas indiqué quel champ est actif\u{a0}: rien n’a été envoyé. Réessayez.",
+            "لم يحدّد النظام أي حقل هو النشط، فلم يُرسَل شيء. حاول مرة أخرى.",
+        ],
+    ),
 ];
 
 #[test]
-fn the_region_and_account_notes_say_what_the_service_refused_and_why() {
+fn the_region_account_and_unseen_box_notes_say_why_nothing_came_of_it() {
     for (why, words) in NOTES {
         for (tag, want) in ["en", "fr", "ar"].into_iter().zip(words) {
             assert_eq!(lang(tag).voice_cloud(&why), want, "{tag} {why:?}");

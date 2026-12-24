@@ -108,7 +108,7 @@ fn a_busy_clipboard_stops_the_insert_with_a_note() {
     let mut rig = opened(&["a", "b"]);
     rig.fakes.writer.queue(Err(ClipError::Busy));
     insert(&mut rig, &[0, 1]);
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
     assert_eq!(rig.page().note, Some(PanelNote::Busy));
     assert_eq!(rig.panels().last(), Some(&true), "open to show the note");
 }

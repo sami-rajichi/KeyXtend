@@ -166,7 +166,7 @@ fn a_newer_section_shows_read_only_and_changes_nothing() {
     assert!(!rig.act(acts::STEP, "scroll", "slow", 1), "edge 4");
     rig.pass(super::quiet());
     rig.rig.hub.settings_close();
-    assert!(rig.sent().is_empty());
+    assert_eq!(rig.sent(), []);
     rig.go("look");
     assert_eq!(rig.view()["note"], en().text("set-note.applies"));
 }
@@ -235,7 +235,7 @@ fn marks_and_words_have_their_own_names() {
 #[test]
 fn a_named_mark_shows_the_page_files_own_value() {
     let mut owners = real();
-    let rows = |o: &OwnerSection| o.page.as_ref().map(|p| p.rows.clone()).unwrap_or_default();
+    let rows = |o: &OwnerSection| o.page.as_ref().map_or_default(|p| p.rows.clone());
     let clip = owners
         .iter_mut()
         .find(|o| rows(o).iter().any(|r| r.key == "join_rule"));

@@ -12,8 +12,8 @@ edge_px = 8.0
 head_px = 46.0
 head_pad_px = [10.0, 6.0]
 head_gap_px = 6.0
-# The app tile (.appi): side, how much rounder than a key (r-key + 2px), and the gear (.appi .i).
-app_px = [28.0, 2.0, 17.0]
+# Settings' icon in the header (.appi): its side.
+app_px = 28.0
 # The header's line (.wt b): size and weight; a lit rail button takes the weight too (.rk.on).
 title_px = 13.5
 title_weight = 600
@@ -24,8 +24,10 @@ body_px = [10.0, 10.0]
 # The rail (--rail, .rail gap, .rk padding at the sides) and a rail button's text (.rk).
 rail_px = [212.0, 3.0, 12.0]
 rail_text_px = 12.5
-# The taskbar icon, the app tile drawn at this side and the screen's scale; the system scales it to each place it shows.
-icon_px = 64.0
+# The sides of the window's icon at 100 %, each drawn at the screen's scale, for the places a system shows it (the
+# taskbar, the window list, the app switcher); and the one, in pixels, for where a system asks for a large one.
+icon_px = [16, 22, 24, 32, 48]
+large_icon_px = 256
 # A rail button's icon (.rk .i) and the gap to its name (.rk gap).
 rail_icon_px = [16.0, 10.0]
 # Native's lit rail button's bar at its start, in the ring's colour (.rk.on::after): width and height.
@@ -76,8 +78,8 @@ aside_px = [12.5, 12.0, 2.0]
 [settings.controls]
 # A stepper's or a choice's button (.stp .kc): side and icon; the gap between the stepper's parts.
 step_px = [42.0, 18.0, 6.0]
-# The value's well (.val): least width, height and padding at its sides.
-well_px = [116.0, 42.0, 10.0]
+# The value's well (.val): least width and height, padding at its sides, and least room round its words' ink.
+well_px = [116.0, 42.0, 10.0, 2.5]
 # The value and its range (.val b, .val small): text sizes; the value's weight.
 value_px = [14.5, 10.5]
 value_weight = 600
@@ -118,9 +120,10 @@ ring_px = 2.0
 # The card's name (.tc .nm): size and the room over it; its weight.
 name_px = [14.0, 4.0]
 name_weight = 600
-# The line under the name (.tc .tg): size, and the lines it keeps at most, as a language key design's takes three.
+# The line under the name (.tc .tg): size, and the lines it keeps at most, as a language key design's takes five in the
+# least window.
 line_px = 11.5
-line_lines = 3
+line_lines = 5
 # The chosen card's check (.chk): side, icon, and inset from the card's top right corner.
 check_px = [22.0, 14.0, 8.0]
 # A theme's keyboard in miniature (.mkb, .mkr): height, padding, and the gap between rows and between keys.
@@ -234,3 +237,9 @@ own_px = [2.0, 8.0, 10.5]
 own_weight = 600
 # The chosen row's tick (.lrow .tick .i).
 tick_px = 16.0
+
+# The About page's card, its first slot: the app's icon, its name's size and its weight. The other rows are a page's.
+[settings.about]
+app_px = 46.0
+name_px = 18.0
+name_weight = 600

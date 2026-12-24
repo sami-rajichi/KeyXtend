@@ -28,7 +28,7 @@ Voice typing (P11 and P13.5, ADR-0042 to ADR-0044, ADR-0046 to ADR-0052 and ADR-
 | `Speech` (`SpeechKey`) | Records from the microphone and turns speech into text in the worker. |
 | `ModelFiles` (`ModelFilesKey`) | Scans the models folder, checks a file's fingerprint and downloads a model the user asks for. |
 | `SessionWatch` (`SessionWatchKey`) | Stops and wipes a dictation when the session locks or sleeps. |
-| `FieldWatch` (`FieldWatchKey`) | Knows the focused box's kind: a password box shows dots, no Copy, and keeps nothing. |
+| `FieldWatch` (`FieldWatchKey`) | Knows the focused box's kind: a password box shows dots, no Copy, and keeps nothing; a box the system still does not name when asked again keeps nothing in History and sends nothing to a service. Without a watch every text is kept and goes as picked. |
 | `ClipboardWriter` (`ClipboardWriterKey`) | Copy on the bar and on a history row. |
 | `FolderReveal` (`FolderRevealKey`) | Shows the models folder in the file manager (ADR-0046). |
 | `SealedShelf` (`VoiceShelfKey`) | The store's own sealed shelf over `<data>/voice/`, with the cloud keys in its `keys` folder. |

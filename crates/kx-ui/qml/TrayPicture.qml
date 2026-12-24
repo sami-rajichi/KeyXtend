@@ -1,17 +1,16 @@
-// Draws the tray icon's picture in the theme (a badge in the badge colours with the keyboard glyph) and hands it to the
-// Ui object. The window is see-through and click-through and never takes focus; it shows only while it is grabbed.
+// Draws the tray icon's picture, the app's own icon, and hands it to the Ui object. The window is see-through and
+// click-through and never takes focus; it shows only while it is grabbed.
 import QtQuick
 import "floats.js" as Floats
 
 Window {
     id: pic
 
-    // The app's Ui object, the look, and the icons folder and file type.
+    // The app's Ui object, the look, and the drawings' folder and file type.
     required property var ui
     required property var lk
     required property var res
 
-    readonly property var sh: lk.shape.tray
     // The window's scale, which follows its screen's; a new one, as the tray's scale changes with it, draws the picture
     // again.
     readonly property real dpr: rescale.ratio
@@ -22,8 +21,8 @@ Window {
     property bool busy: false
     property bool again: false
 
-    // Draws the picture again and hands it over, as when the look changes; a draw asked during a grab follows it. A
-    // system with no tray answers 0 pixels, so nothing is drawn.
+    // Draws the picture again and hands it over, as on a new scale; a draw asked during a grab follows it. A system
+    // with no tray answers 0 pixels, so nothing is drawn.
     function draw() {
         if (ui.trayPx() <= 0)
             return;
@@ -36,7 +35,7 @@ Window {
         Qt.callLater(grab);
     }
     function grab() {
-        const started = badge.grabToImage(result => {
+        const started = mark.grabToImage(result => {
             ui.trayShow(result.image);
             done();
         });
@@ -68,19 +67,10 @@ Window {
     }
 
     // Sized by the picture's side, not the window, so a grab before the window's first resize never finds it empty.
-    Rectangle {
-        id: badge
-        width: pic.side
-        height: pic.side
-        radius: pic.side * pic.sh.radius_share
-        color: pic.lk.palette.badge_bg
-        Icon {
-            anchors.centerIn: parent
-            icon: pic.lk.icons.tray.glyph
-            base: pic.res.icons
-            ext: pic.res.ext
-            px: pic.side * pic.sh.glyph_share
-            tint: pic.lk.palette.badge_ink
-        }
+    AppIcon {
+        id: mark
+        lk: pic.lk
+        res: pic.res
+        px: pic.side
     }
 }

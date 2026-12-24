@@ -1,8 +1,12 @@
 //! Why a stage, or the build folder an install copies, was refused: its own enum, so `DevError` stays the tools' list.
 
+mod texts;
+
 use std::fmt;
 
 use crate::devtools::DevError;
+use crate::devtools::uiaccess::switch::Refusal;
+use crate::licences::LicenceError;
 
 /// Why the stage check, or the install's look at its build folder, refused it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,6 +15,8 @@ pub(crate) enum StageError {
     NoExe(String),
     /// A staged file lies in a folder the stage must never hold.
     Banned(String),
+    /// A staged file is QML or script source.
+    Source(String),
     /// A staged file needs a library its loader finds neither in the stage nor among the system's libraries.
     Unresolved {
         /// The staged file, relative to the stage.
@@ -33,6 +39,22 @@ pub(crate) enum StageError {
         /// The folder it names.
         path: String,
     },
+    /// A staged ELF file asks for a version that the oldest Linux the stage must start on does not offer programs.
+    TooNew {
+        /// The staged file, relative to the stage.
+        by: String,
+        /// The version it asks for, with its family.
+        version: String,
+        /// The name of that Linux.
+        base: String,
+    },
+    /// A library of the building system's is not the file that was reviewed.
+    NotReviewed {
+        /// The staged file, relative to the stage.
+        by: String,
+        /// The SHA-256 it has.
+        got: String,
+    },
     /// A staged file the network rule does not list imports Qt's network library.
     NetworkImport {
         /// The staged file, relative to the stage.
@@ -47,10 +69,37 @@ pub(crate) enum StageError {
         /// The flag it holds.
         flag: String,
     },
+    /// A staged file names a folder or the user of the PC that built it.
+    Leak {
+        /// The staged file, relative to the stage.
+        by: String,
+        /// The word for what it names.
+        word: String,
+        /// The text it holds.
+        text: String,
+    },
+    /// The app's program asks for uiAccess already, or cannot be switched to ask for it.
+    UiAccess {
+        /// The program's file name.
+        exe: String,
+        /// What is wrong with it.
+        why: Refusal,
+    },
     /// The worker's program is not beside the app's.
     NoWorker(String),
     /// The worker's manifest asks for uiAccess.
     WorkerUiAccess(String),
+    /// The setup helper's program is not beside the app's.
+    NoSetup(String),
+    /// The helper's manifest asks for no administrator, or for uiAccess.
+    SetupLevel(String),
+    /// The helper imports at start a library Windows may look for beside it.
+    SetupImport {
+        /// The helper's file name.
+        exe: String,
+        /// The library it names.
+        lib: String,
+    },
     /// The stage lacks the speech engine's processor part that every machine runs.
     NoFloor(String),
     /// A staged file other than the graphics-card part imports the graphics driver.
@@ -60,6 +109,12 @@ pub(crate) enum StageError {
         /// The driver library it names.
         lib: String,
     },
+    /// This Visual Studio folder holds no Visual C++ runtime to ship.
+    NoRuntime(String),
+    /// A notice is missing or empty, or this staged file has none.
+    NoNotice(String),
+    /// The notices could not be gathered.
+    Notices(LicenceError),
     /// The voice folder lacks a file the platform names, or a notice.
     NoVoice(String),
     /// The packs folder lacks its index, a pack the index lists, or a credit file.
@@ -97,39 +152,48 @@ impl From<StageError> for DevError {
     }
 }
 
+impl From<LicenceError> for DevError {
+    fn from(err: LicenceError) -> Self {
+        Self::Stage(StageError::Notices(err))
+    }
+}
+
 impl fmt::Display for StageError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoExe(path) => write!(
-                f,
-                "no program in {path} where this system's table puts it; pick the build output"
-            ),
             Self::Banned(path) => write!(f, "{path} is a network, TLS or debug plugin; none ship"),
             Self::Unplanned(path) => write!(
                 f,
                 "{path} is not in the stage's list; only listed files ship"
             ),
-            Self::GateFlag { exe, flag } => {
-                write!(
-                    f,
-                    "{exe} holds {flag}: a gate-only build, which never ships"
-                )
-            }
             Self::OverBudget { mb, max } => {
                 write!(f, "{mb} MB deflated is over the {max} MB download budget")
             }
             Self::Unresolved { .. }
             | Self::Unused(_)
             | Self::NetworkImport { .. }
-            | Self::RunPath { .. } => self.fmt_walk(f),
-            Self::NoWorker(_)
+            | Self::RunPath { .. }
+            | Self::TooNew { .. } => self.fmt_walk(f),
+            Self::NoExe(_)
+            | Self::NoWorker(_)
             | Self::WorkerUiAccess(_)
-            | Self::NoFloor(_)
+            | Self::NoSetup(_)
+            | Self::SetupLevel(_)
+            | Self::SetupImport { .. } => self.fmt_programs(f),
+            Self::NoFloor(_)
             | Self::DriverImport { .. }
+            | Self::NoRuntime(_)
+            | Self::NoNotice(_)
+            | Self::Notices(_)
+            | Self::NotReviewed { .. }
             | Self::NoVoice(_)
             | Self::NoWords(_)
             | Self::BadIndex(_) => self.fmt_beside(f),
-            Self::BadPe(_)
+            Self::Source(_)
+            | Self::GateFlag { .. }
+            | Self::Leak { .. }
+            | Self::UiAccess { .. }
+            | Self::BadPe(_)
             | Self::BadElf(_)
             | Self::NotMirrored { .. }
             | Self::QtVersion { .. }
@@ -139,37 +203,24 @@ impl fmt::Display for StageError {
 }
 
 impl StageError {
-    /// The texts of the import walk's refusals: what a staged file needs, imports and searches.
-    fn fmt_walk(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Unresolved { by, lib } => {
-                write!(
-                    f,
-                    "{by} needs {lib}: not staged where it looks, not a system library"
-                )
-            }
-            Self::Unused(lib) => write!(f, "{lib} is staged but nothing staged imports it"),
-            Self::NetworkImport { by, lib } => {
-                write!(
-                    f,
-                    "{by} imports {lib}; only the files the network rule lists may"
-                )
-            }
-            Self::RunPath { by, path } => {
-                write!(
-                    f,
-                    "{by} searches {path}; a search folder must start at its own ($ORIGIN) and stay in the stage"
-                )
-            }
-            // `fmt` sends only the refusals above here; any other still reads as its name, never as nothing.
-            other => write!(f, "{other:?}"),
-        }
-    }
-
-    /// The texts of the refusals about how a staged file reads, which Qt and table the stage takes, and where Qt's
-    /// folders sit.
+    /// The texts of the refusals about what a staged file is and how it reads, which Qt and table the stage takes, and
+    /// where Qt's folders sit.
     fn fmt_read(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Source(path) => write!(
+                f,
+                "{path} is QML or script source; ours is compiled into the program"
+            ),
+            Self::GateFlag { exe, flag } => {
+                write!(
+                    f,
+                    "{exe} holds {flag}: a gate-only build, which never ships"
+                )
+            }
+            Self::Leak { by, word, text } => {
+                write!(f, "{by} names the building PC's {word}: {text}")
+            }
+            Self::UiAccess { exe, why } => write!(f, "{exe} cannot get uiAccess: {why}"),
             Self::BadPe(path) => write!(f, "{path} is not a readable Windows program or library"),
             Self::BadElf(path) => {
                 write!(f, "{path} is not a readable 64-bit ELF program or library")
@@ -189,16 +240,30 @@ impl StageError {
         }
     }
 
-    /// The texts of the refusals about what ships beside the program: the worker, its engine, voice files and packs.
+    /// The texts of the refusals about what ships beside the program: the engine, voice files, packs and notices.
     fn fmt_beside(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoWorker(exe) => write!(f, "{exe} is missing; the worker ships beside the app"),
-            Self::WorkerUiAccess(exe) => write!(f, "{exe} asks for uiAccess; the worker never may"),
             Self::NoFloor(lib) => {
                 write!(f, "{lib} is missing; every processor runs the engine on it")
             }
             Self::DriverImport { by, lib } => {
                 write!(f, "{by} imports {lib}; only the graphics-card part may")
+            }
+            Self::NoRuntime(path) => {
+                write!(
+                    f,
+                    "no Visual C++ runtime under {path}; install Visual Studio's C++ tools"
+                )
+            }
+            Self::NoNotice(path) => {
+                write!(f, "{path} has no licence notice, or is one and empty")
+            }
+            Self::Notices(why) => write!(f, "{why}"),
+            Self::NotReviewed { by, got } => {
+                write!(
+                    f,
+                    "{by} is not the reviewed file (SHA-256 {got}); review it, then update the table and THIRD_PARTY.md"
+                )
             }
             Self::NoVoice(path) => {
                 write!(
@@ -220,45 +285,4 @@ impl StageError {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_stage_error_is_a_dev_error_that_reads_the_same() {
-        let unplanned = StageError::Unplanned("x.dll".to_string());
-        let text = "x.dll is not in the stage's list; only listed files ship";
-        assert_eq!(unplanned.to_string(), text);
-        let dev = DevError::from(unplanned.clone());
-        assert_eq!(
-            (dev.to_string(), dev),
-            (text.to_string(), DevError::Stage(unplanned))
-        );
-    }
-
-    #[test]
-    fn the_engine_and_voice_refusals_name_their_file_on_one_line() {
-        let (floor, by, lib, clip) = ("x64.dll", "ggml.dll", "vulkan-1.dll", "voice/en.wav");
-        let driver = StageError::DriverImport {
-            by: by.to_string(),
-            lib: lib.to_string(),
-        };
-        let cases = [
-            (StageError::NoFloor(floor.to_string()), vec![floor]),
-            (driver, vec![by, lib]),
-            (StageError::NoVoice(clip.to_string()), vec![clip]),
-        ];
-        for (error, names) in cases {
-            let text = error.to_string();
-            assert!(names.iter().all(|n| text.contains(n)), "{text}");
-            assert!(!text.contains('\n'), "{text}");
-        }
-    }
-
-    #[test]
-    fn a_removed_stage_names_the_stage_error_that_removed_it() {
-        let banned = StageError::Banned("tls/x.dll".to_string());
-        let removed = DevError::StageRemoved(Box::new(banned.into()));
-        let text = "tls/x.dll is a network, TLS or debug plugin; none ship; the stage was removed";
-        assert_eq!(removed.to_string(), text);
-    }
-}
+mod tests;

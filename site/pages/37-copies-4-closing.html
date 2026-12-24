@@ -1,0 +1,21 @@
+<!-- Clipboard history: what works and what does not, then the questions. -->
+<section class="page flow works" data-page="copies-works" id="{{ $lang }}-copies-works" aria-labelledby="{{ $lang }}-copies-works-name">
+<h2 id="{{ $lang }}-copies-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ copies-works.before }}</dt><dd><b>{{ works.yes }}</b> {{ copies-works.before-how }}</dd></div>
+<div><dt>{{ copies-works.picture }}</dt><dd><b>{{ works.yes }}</b> {{ copies-works.picture-how }}</dd></div>
+<div><dt>{{ copies-works.files }}</dt><dd><b>{{ works.yes }}</b> {{ copies-works.files-how }}</dd></div>
+<div><dt>{{ copies-works.restart }}</dt><dd><b>{{ works.yes }}</b> {{ copies-works.restart-how }}</dd></div>
+<div><dt>{{ copies-works.gone }}</dt><dd><b>{{ works.no }}</b> {{ copies-works.gone-how }}</dd></div>
+<div><dt>{{ copies-works.other }}</dt><dd><b>{{ works.no }}</b> {{ copies-works.other-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="copies-asks" id="{{ $lang }}-copies-asks" aria-labelledby="{{ $lang }}-copies-asks-name">
+<h2 id="{{ $lang }}-copies-asks-name">{{ mouse-asks.name }}</h2>
+<div><h3>{{ copies-asks.how }}</h3><p link-selected="#{{ $lang }}-selected">{{ copies-asks.how-so }}</p></div>
+<div><h3>{{ copies-asks.who }}</h3><p>{{ copies-asks.who-so }}</p></div>
+<div><h3>{{ copies-asks.net }}</h3><p>{{ copies-asks.net-so }}</p></div>
+<div><h3>{{ copies-asks.missing }}</h3><p>{{ copies-asks.missing-so }}</p></div>
+<div><h3>{{ copies-asks.own }}</h3><p>{{ copies-asks.own-so }}</p></div>
+</section>

@@ -33,6 +33,13 @@ impl Boxes {
             kind => kind,
         }
     }
+
+    /// Box `node` by its `facts`; `None` when its app told half, unless that half marks a password box.
+    fn told(&self, node: &Node, facts: Facts) -> Option<FieldChange> {
+        let kind = self.named(node, facts);
+        let box_id = node.id();
+        (facts.told() || kind == FieldKind::Password).then_some(FieldChange { kind, box_id })
+    }
 }
 
 impl Probe for Boxes {
@@ -44,11 +51,11 @@ impl Probe for Boxes {
             .is_some_and(|node| self.mine.ours(&self.tree, node))
     }
 
-    fn change(&self, el: &Option<Node>) -> FieldChange {
-        FieldChange {
-            kind: self.kind(el.as_ref()),
-            box_id: el.as_ref().map_or(0, Node::id),
-        }
+    fn change(&self, el: &Option<Node>) -> Option<FieldChange> {
+        let Some(node) = el else {
+            return Some(FieldChange::UNSEEN);
+        };
+        self.told(node, self.tree.facts(node))
     }
 }
 
@@ -79,13 +86,10 @@ impl Probe for Front {
         ours
     }
 
-    fn change(&self, el: &Option<Node>) -> FieldChange {
+    fn change(&self, el: &Option<Node>) -> Option<FieldChange> {
         let (boxes, t) = (&self.boxes, self.boxes.tree.t);
         let facts = el.as_ref().map(|node| (node, boxes.tree.facts(node)));
         self.sight.tell(facts.is_some_and(|(_, f)| f.terminal(t)));
-        FieldChange {
-            kind: facts.map_or(FieldKind::Unknown, |(node, f)| boxes.named(node, f)),
-            box_id: el.as_ref().map_or(0, Node::id),
-        }
+        facts.map_or(Some(FieldChange::UNSEEN), |(node, f)| boxes.told(node, f))
     }
 }

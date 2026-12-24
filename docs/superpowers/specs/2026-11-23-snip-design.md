@@ -70,7 +70,7 @@ Decided with the owner on 2026-11-23, from the mock-up [`design/snip.html`](../.
 
 ### Close
 
-- Closing a strip or the editor whose snip was neither copied nor saved since its last change asks: "This snip is not saved. Save it before closing?" with **Save**, **Don't save** and **Back** (owner). Esc means Back, as destructive questions default to safe, except over frozen screens, where Esc from our keyboard, the hand or another program means Don't save, so a second Esc always ends the snip (ADR-0059).
+- Closing a strip or the editor whose snip was neither copied nor saved since its last change asks: "This snip is not saved. Save it before closing?" with **Back**, **Don't save** and **Save**, in this order (owner). Esc means Back, as destructive questions default to safe, except over frozen screens, where Esc from our keyboard, the hand or another program means Don't save, so a second Esc always ends the snip (ADR-0059).
 - Don't save deletes it for good; nothing is kept anywhere (owner).
 
 ### The editor

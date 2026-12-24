@@ -1,0 +1,19 @@
+# The [news] rows of the Settings window (ADR-0063, ADR-0111): on the About page of Features and system, first.
+
+# One look now, whatever the switch says, that answers in words; it shows on the version's own card.
+[[rows]]
+key = "look_now"
+kind = "button"
+section = "system"
+sub = "about"
+order = 10
+action = "look_now"
+
+# On and off are two words of a setting that starts as "ask", which reads as off.
+[[rows]]
+key = "look"
+kind = "switch"
+section = "system"
+sub = "about"
+order = 20
+choices = ["off", "on"]

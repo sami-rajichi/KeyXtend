@@ -7,7 +7,7 @@ use super::*;
 use kx_module_api::ports::Unavailable;
 
 /// A rig in front of Arabic, picked on Groq, with no local model downloaded.
-fn arabic() -> Rig {
+pub(super) fn arabic() -> Rig {
     let mut rig = Rig::cloud();
     rig.book.1.insert("ar".into(), groq());
     rig.on(In::Layout(layout("ar", "العربية", true)));
@@ -15,7 +15,7 @@ fn arabic() -> Rig {
 }
 
 /// French's local model as a dictation asks for it.
-fn local() -> SpeechAsk {
+pub(super) fn local() -> SpeechAsk {
     let settings = VoiceSettings::from_defaults().unwrap();
     settings.ask(Some(ready("parakeet", "fr").model), None)
 }
@@ -45,7 +45,7 @@ fn edge_10_a_password_box_with_no_local_model_ready_says_so_and_offers_download(
     let mut rig = arabic();
     rig.field(FieldKind::Password, BOX);
     let out = rig.key();
-    assert!(opened(&out).is_empty());
+    assert_eq!(opened(&out), []);
     assert_eq!(rig.shown(), no_local());
     assert!(
         rig.bar(BarButton::Download)
@@ -85,7 +85,7 @@ fn edge_19_a_password_take_stays_on_this_pc_once_the_box_changes() {
     rig.write(&["secret"]);
     rig.field(FieldKind::Text, BOX);
     let out = rig.again();
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     assert_eq!(calls(&out), [RunCall::Again(local())]);
 }
 
@@ -109,7 +109,7 @@ fn edge_19_with_no_local_model_nothing_is_uploaded_and_the_bar_says_none_is_read
     rig.listen();
     rig.field(FieldKind::Password, BOX + 1);
     let out = rig.hand_over();
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     assert_eq!(calls(&out), [RunCall::Stop]);
     assert_eq!(rig.shown(), no_local());
 }
@@ -126,7 +126,7 @@ fn edge_9_the_service_switched_off_while_listening_sends_nothing_after_it() {
     let want = cloud_note(CloudWhy::Off, LocalUse::Ready, true);
     assert_eq!(rig.shown(), want);
     let out = rig.tell(SpeechNote::Done(done(0)));
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
 }
 
 #[test]
@@ -162,7 +162,7 @@ fn a_key_missing_at_stop_sends_nothing() {
     rig.listen();
     rig.book.1.get_mut("fr").unwrap().key = false;
     let out = rig.hand_over();
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     let want = cloud_note(CloudWhy::Key, LocalUse::Ready, true);
     assert_eq!(rig.shown(), want);
 }
@@ -186,7 +186,7 @@ fn a_settings_write_that_leaves_the_pick_alone_keeps_listening() {
     rig.listen();
     let settings = Box::new(VoiceSettings::from_defaults().unwrap());
     let out = rig.on(In::Settings(settings));
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     assert!(matches!(rig.shown(), VoiceBar::Listening(_)) && rig.lit);
 }
 
@@ -195,7 +195,7 @@ fn newer_terms_send_nothing_until_they_are_confirmed() {
     let mut rig = Rig::cloud();
     rig.listen();
     rig.book.1.get_mut("fr").unwrap().terms = true;
-    assert!(uploads(&rig.hand_over()).is_empty());
+    assert_eq!(uploads(&rig.hand_over()), []);
     let want = cloud_note(CloudWhy::Terms, LocalUse::Ready, true);
     assert_eq!(rig.shown(), want);
     rig.book.1.get_mut("fr").unwrap().terms = false;

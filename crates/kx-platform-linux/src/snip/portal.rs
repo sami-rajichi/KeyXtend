@@ -71,7 +71,8 @@ impl Shots {
     }
 }
 
-/// Asks the portal on `bus` for the desktop, with no dialog of its own to pick a part.
+/// Asks the portal on `bus` for the desktop, with no dialog of its own to pick a part. Our name stays untold, as GNOME
+/// asks for a named program only while its own window is in front, which ours never is.
 async fn ask(bus: zbus::Connection) -> Result<Screenshot, Error> {
     let options = ScreenshotOptions::default()
         .set_interactive(false)
@@ -139,9 +140,29 @@ fn cut(dib: &[u8], screens: &[(Rect, u32)]) -> Option<Vec<FrozenScreen>> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::TABLE;
     use super::*;
+    use crate::testbus::{member, serve};
     use kx_test_support::tempdir::TempDir;
     use std::os::unix::fs::symlink;
+    use std::sync::Mutex;
+
+    #[test]
+    #[ignore = "needs its own session bus; run as testbus says"]
+    fn the_question_goes_without_our_name() {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let calls = seen.clone();
+        let _portal = serve("org.freedesktop.portal.Desktop", move |conn, call| {
+            calls.lock().unwrap().push(member(call));
+            let no = "org.freedesktop.portal.Error.Failed";
+            zbus::block_on(conn.reply_error(&call.header(), no, &"no")).unwrap();
+        });
+        let bus = Bus::default().get(TABLE.as_ref().unwrap().portal.wait());
+        assert!(zbus::block_on(ask(bus.unwrap())).is_err());
+        let seen = seen.lock().unwrap();
+        assert!(!seen.is_empty(), "nothing was asked");
+        assert!(!seen.contains(&"Register".to_owned()), "{seen:?}");
+    }
 
     #[test]
     fn the_portals_file_is_read_once_and_gone() {

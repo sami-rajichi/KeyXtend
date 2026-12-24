@@ -1,0 +1,46 @@
+<!-- Each chapter has files of its own, in its order. It opens with its key, of the colour of its kind, its name and what the reader will learn; Start goes on with how the keyboard works and the list of its lessons. -->
+<section class="page opening" data-page="start" id="{{ $lang }}-start" aria-labelledby="{{ $lang }}-start-name">
+<i class="key" data-section="start"></i>
+<h2 id="{{ $lang }}-start-name">{{ start.name }}</h2>
+<p class="lead">{{ start.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="start-how" id="{{ $lang }}-start-how" aria-labelledby="{{ $lang }}-start-how-name">
+<h2 id="{{ $lang }}-start-how-name">{{ start-how.name }}</h2>
+<div class="part large">
+<figure class="shot">
+{{ @shot start-keyboard start-how.seen }}
+</figure>
+<p>{{ start-how.how }}</p>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot start-tray-menu start-how.menu }}
+</figure>
+<p>{{ start-how.clock }}</p>
+</div>
+<p>{{ start-how.tongue }}</p>
+<p>{{ start-how.larger }}</p>
+</section>
+
+<section class="page flow" data-page="start-list" id="{{ $lang }}-start-list" aria-labelledby="{{ $lang }}-start-list-name">
+<h2 id="{{ $lang }}-start-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways many">
+<li><a href="#{{ $lang }}-start-which">{{ start-which.name }}</a></li>
+<li><a href="#{{ $lang }}-start-download">{{ start-download.name }}</a></li>
+<li><a href="#{{ $lang }}-start-install">{{ start-install.name }}</a></li>
+<li><a href="#{{ $lang }}-start-parts">{{ start-parts.name }}</a></li>
+<li><a href="#{{ $lang }}-start-bar">{{ start-bar.name }}</a></li>
+<li><a href="#{{ $lang }}-start-side">{{ start-side.name }}</a></li>
+<li><a href="#{{ $lang }}-start-first">{{ start-first.name }}</a></li>
+<li><a href="#{{ $lang }}-start-away">{{ start-away.name }}</a></li>
+<li><a href="#{{ $lang }}-start-move">{{ start-move.name }}</a></li>
+<li><a href="#{{ $lang }}-start-auto">{{ start-auto.name }}</a></li>
+<li><a href="#{{ $lang }}-start-update">{{ start-update.name }}</a></li>
+<li><a href="#{{ $lang }}-start-powers">{{ start-powers.name }}</a></li>
+<li><a href="#{{ $lang }}-start-zip">{{ start-zip.name }}</a></li>
+<li><a href="#{{ $lang }}-start-remove">{{ start-remove.name }}</a></li>
+<li><a href="#{{ $lang }}-start-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-start-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

@@ -21,10 +21,7 @@ fn holding() -> Rig {
     let parts: Vec<&[i16]> = sound.chunks(MAX_SOUND_BYTES / SAMPLE_BYTES).collect();
     for (k, part) in parts.iter().enumerate() {
         let index = u16::try_from(k).unwrap();
-        assert!(
-            rig.ask(hand_in(5, index, k + 1 == parts.len(), part))
-                .is_empty()
-        );
+        assert_eq!(rig.ask(hand_in(5, index, k + 1 == parts.len(), part)), []);
     }
     rig
 }
@@ -68,5 +65,5 @@ fn a_hand_in_while_again_still_cuts_is_out_of_step() {
     assert_eq!(rig.told(), [fault(7, VoiceFault::OutOfStep)]);
     rig.pump();
     assert_eq!(rig.told().len(), 7, "six pieces and the end");
-    assert!(rig.ask(hand_in(7, 0, true, &[1])).is_empty());
+    assert_eq!(rig.ask(hand_in(7, 0, true, &[1])), []);
 }

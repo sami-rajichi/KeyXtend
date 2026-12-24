@@ -180,7 +180,7 @@ fn a_clipboard_it_cannot_put_back_or_read_answers_no_and_writes_nothing() {
     rig.fakes.clip.fail_text(ClipError::Busy);
     lend(&mut rig);
     assert_eq!((lent(&rig), rig.fakes.writer.tries()), (vec![false], 0));
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn a_failed_write_answers_no_and_puts_back_only_after_an_io_failure() {
     lend(&mut rig);
     assert_eq!(lent(&rig), [false, false]);
     assert_eq!(rig.fakes.writer.writes(), [vec![text("kept")]], "put back");
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
 }
 
 #[test]

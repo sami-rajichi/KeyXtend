@@ -242,25 +242,38 @@ pub fn run(args: &Args) -> Result<Value, String> {
     if cfg.g22_bench.asked.is_none() {
         cfg.g22_product.set_pick(args.device.as_ref());
     }
+    let (gate, name) = (args.gate.as_str(), args.name.as_str());
+    guarded(&cfg, (gate, name), mouse(gate, name), |ctx| {
+        dispatch(ctx, args)
+    })
+}
+
+/// Runs `run`, called `name` of `gate`, while the guard holds the mouse as `mouse` says; the result line (or its error)
+/// is also appended to results.jsonl.
+pub(crate) fn guarded(
+    cfg: &GatesConfig,
+    (gate, name): (&str, &str),
+    mouse: Mouse,
+    run: impl FnOnce(&Ctx) -> Result<Value, String>,
+) -> Result<Value, String> {
     let spike = spike_core::config::load()?;
     let target = kx_target_window::config::load().map_err(|e| e.to_string())?;
     let out = out::out_dir(&cfg.out_dir())?;
-    let (gate, name, stamp) = (&args.gate, &args.name, out::stamp());
-    let base = format!("{gate}{RUN_SEP}{name}{RUN_SEP}{stamp}");
+    let base = format!("{gate}{RUN_SEP}{name}{RUN_SEP}{}", out::stamp());
     let ctx = Ctx {
-        cfg: &cfg,
+        cfg,
         spike: &spike,
         target: &target,
         out,
         base,
     };
     // The guard lets go when the gate ends; dropping `guard` lets go on a panic too.
-    let guard = mouseguard::begin(&cfg.mouse_guard, mouse(&args.gate, &args.name))?;
-    let result = dispatch(&ctx, args);
-    let ended = guard.finish(result.is_ok());
-    let mut result = result.unwrap_or_else(
-        |e| json!({ "gate": args.gate.to_uppercase(), "name": args.name, "error": e }),
-    );
+    let guard = mouseguard::begin(&cfg.mouse_guard, mouse)?;
+    let result = run(&ctx);
+    // A result that carries an error broke off too, and says so beside what it has.
+    let ended = guard.finish(result.as_ref().is_ok_and(|v| v.get("error").is_none()));
+    let mut result =
+        result.unwrap_or_else(|e| json!({ "gate": gate.to_uppercase(), "name": name, "error": e }));
     mouseguard::mark(&mut result, ended);
     out::save_result(&ctx.out, &result.to_string())?;
     Ok(result)

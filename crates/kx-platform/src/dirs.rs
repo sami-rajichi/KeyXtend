@@ -8,6 +8,9 @@ pub const PORTABLE_DIR: &str = "data";
 /// Name of the program's folder inside the OS per-user data folder.
 pub const APP_DIR_NAME: &str = "KeyXtend";
 
+/// The folder beside the program with the licences of the parts by others, which the stage fills and Settings shows.
+pub const LICENCES_DIR: &str = "licenses";
+
 /// The folder under the data folder that holds the sealed clipboard history.
 pub const CLIP_DIR: &str = "clipboard";
 

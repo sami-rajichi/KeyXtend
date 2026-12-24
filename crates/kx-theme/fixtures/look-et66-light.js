@@ -297,7 +297,7 @@ var lk = {
       ],
       "bubble_px": [
         46.0,
-        20.0,
+        30.0,
         12.0
       ],
       "strip_px": [
@@ -486,11 +486,7 @@ var lk = {
         6.0
       ],
       "head_gap_px": 6.0,
-      "app_px": [
-        28.0,
-        2.0,
-        17.0
-      ],
+      "app_px": 28.0,
       "title_px": 13.5,
       "title_weight": 600,
       "button_px": [
@@ -508,7 +504,14 @@ var lk = {
         12.0
       ],
       "rail_text_px": 12.5,
-      "icon_px": 64.0,
+      "icon_px": [
+        16,
+        22,
+        24,
+        32,
+        48
+      ],
+      "large_icon_px": 256,
       "rail_icon_px": [
         16.0,
         10.0
@@ -597,7 +600,8 @@ var lk = {
         "well_px": [
           116.0,
           42.0,
-          10.0
+          10.0,
+          2.5
         ],
         "value_px": [
           14.5,
@@ -681,7 +685,7 @@ var lk = {
         ],
         "name_weight": 600,
         "line_px": 11.5,
-        "line_lines": 3,
+        "line_lines": 5,
         "check_px": [
           22.0,
           14.0,
@@ -981,6 +985,11 @@ var lk = {
         ],
         "own_weight": 600,
         "tick_px": 16.0
+      },
+      "about": {
+        "app_px": 46.0,
+        "name_px": 18.0,
+        "name_weight": 600
       }
     },
     "panel": {
@@ -1126,7 +1135,7 @@ var lk = {
       ],
       "gap_px": 7.0,
       "font_px": 12.5,
-      "icon_px": 14.0,
+      "icon_px": 24.0,
       "radius_share": 0.9,
       "button_pad_px": [
         6.0,
@@ -1177,10 +1186,6 @@ var lk = {
       "name_px": 12.5,
       "sub_px": 10.5,
       "icon_px": 14.0
-    },
-    "tray": {
-      "radius_share": 0.22,
-      "glyph_share": 0.75
     },
     "clip": {
       "kept_px": 11.0,
@@ -1733,6 +1738,13 @@ var lk = {
     }
   },
   "icons": {
+    "app": {
+      "full": "app",
+      "small": "small",
+      "gear": "settings",
+      "gear_small": "settings-small",
+      "small_below": 24
+    },
     "keys": {
       "bksp": "delete",
       "clip": "clipboard-clock",
@@ -1797,8 +1809,7 @@ var lk = {
       "bigger": "zoom-in",
       "minimise": "minus",
       "close": "x",
-      "corner": "move-diagonal-2",
-      "bubble": "keyboard"
+      "corner": "move-diagonal-2"
     },
     "dpad": {
       "up": "chevron-up",
@@ -1816,11 +1827,7 @@ var lk = {
       "back": "chevron-up",
       "on": "chevron-down"
     },
-    "notice": {
-      "icon": "keyboard"
-    },
     "tray": {
-      "glyph": "keyboard",
       "show": "keyboard",
       "voice": "mic",
       "quit": "power",
@@ -2130,7 +2137,6 @@ var lk = {
       }
     },
     "settings": {
-      "app": "settings-2",
       "grip": "grip-horizontal",
       "minimise": "minus",
       "close": "x",
@@ -2166,11 +2172,24 @@ var lk = {
       },
       "acts": {
         "backup": "arrow-up-right",
+        "licences": "folder-open",
+        "look_now": "search",
+        "maker_page": "arrow-up-right",
+        "problem_page": "arrow-up-right",
         "quit": "power",
         "reset_size": "rotate-ccw",
         "settings_folder": "folder-open",
         "snip_panel": "arrow-up-right",
-        "voice_panel": "arrow-up-right"
+        "voice_panel": "arrow-up-right",
+        "website": "arrow-up-right"
+      },
+      "about": {
+        "licence": "scale",
+        "look": "refresh-cw",
+        "maker": "user",
+        "parts": "file-text",
+        "problems": "circle-alert",
+        "website": "globe"
       },
       "lists": {
         "app": "app-window",
@@ -2189,6 +2208,7 @@ var lk = {
       "features": {
         "clipboard": "clipboard-list",
         "mouse": "mouse-pointer-click",
+        "news": "refresh-cw",
         "power": "power",
         "predict": "text-cursor-input",
         "scroll": "mouse",

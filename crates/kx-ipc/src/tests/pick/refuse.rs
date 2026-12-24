@@ -25,14 +25,14 @@ const BAD_NAMES: [&str; 12] = [
 fn refused(ask: &PickAsk, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(ask.write(&mut out), Err(err), "{ask:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 /// Checks that writing `reply` is refused with `err` and writes nothing.
 fn refused_reply(reply: &PickReply, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(reply.write(&mut out), Err(err), "{reply:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 /// A text field: its two-byte length, then its bytes.

@@ -6,6 +6,7 @@
     reason = "these helpers run only in tests, where a failed setup should fail the test"
 )]
 
+mod again;
 mod blind;
 mod boxes;
 mod caret;
@@ -17,6 +18,7 @@ mod leave;
 mod line;
 mod logs;
 mod menu;
+mod missed;
 mod mode;
 mod module;
 mod packs;

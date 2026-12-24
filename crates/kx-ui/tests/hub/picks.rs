@@ -89,7 +89,7 @@ fn a_pick_answers_yes_with_its_code_and_closes_the_question_once() {
     };
     assert_eq!(rig.sent(), [request]);
     assert!(!rig.rig.hub.pick(id, "ar"), "closed already");
-    assert!(rig.rig.hub.shown_notices().is_empty());
+    assert_eq!(rig.rig.hub.shown_notices(), []);
 }
 
 #[test]
@@ -101,7 +101,7 @@ fn a_plain_question_offers_no_language_and_takes_no_pick() {
     };
     rig.rig.hub.notice(plain.clone());
     let shown = rig.rig.hub.take_notices();
-    assert!(shown[0].ask.as_ref().unwrap().picks.is_empty());
+    assert_eq!(shown[0].ask.as_ref().unwrap().picks, []);
     assert!(!rig.rig.hub.pick(shown[0].id, "fr"));
     assert!(
         rig.rig.hub.answer(shown[0].id, false),

@@ -92,7 +92,7 @@ fn the_media_job_answers_until_bye() {
     }
     let out = run(&MEDIA, &input);
     assert!(exited(&out, CLEAN_EXIT), "{:?}", out.stderr);
-    assert!(out.stderr.is_empty());
+    assert_eq!(out.stderr, b"");
     let mut stdout = &out.stdout[..];
     let pixels = Reply::Pixels {
         id: 1,
@@ -162,7 +162,7 @@ fn the_end_of_input_ends_the_job_cleanly() {
 fn a_broken_frame_fails_the_job_with_one_line() {
     let out = run(&MEDIA, b"not a frame at all");
     assert!(exited(&out, REFUSED_EXIT));
-    assert!(out.stdout.is_empty());
+    assert_eq!(out.stdout, b"");
     assert!(one_line(&out.stderr), "{:?}", out.stderr);
 }
 
@@ -274,7 +274,7 @@ fn the_voice_job_answers_without_a_dictation_until_bye() {
     };
     let out = run(&[VOICE_JOB], &input);
     assert!(exited(&out, CLEAN_EXIT), "{:?}", out.stderr);
-    assert!(out.stderr.is_empty());
+    assert_eq!(out.stderr, b"");
     let mut stdout = &out.stdout[..];
     let fault = |id, fault| VoiceNote::Fault { id, fault };
     assert_eq!(
@@ -294,6 +294,6 @@ fn the_voice_job_answers_without_a_dictation_until_bye() {
 fn the_voice_job_fails_a_broken_frame_with_one_line() {
     let out = run(&[VOICE_JOB], b"not a frame at all");
     assert!(exited(&out, REFUSED_EXIT));
-    assert!(out.stdout.is_empty());
+    assert_eq!(out.stdout, b"");
     assert!(one_line(&out.stderr), "{:?}", out.stderr);
 }

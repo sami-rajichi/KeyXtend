@@ -1,8 +1,13 @@
 //! Fakes of the UI ports: screens, the window guard and backdrops.
 
+mod scaled;
+
 use crate::lock;
 use kx_module_api::ports::{Point, Rect, Screen};
-use kx_platform::ui::{Backdrop, BackdropKind, FocusToken, Screens, UiError, Watched, WindowGuard};
+use kx_platform::ui::{
+    Backdrop, BackdropKind, FocusToken, OnScale, Screens, UiError, Watched, WindowGuard,
+};
+use scaled::Scaled;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
@@ -99,6 +104,8 @@ pub struct FakeWindowGuard {
     calls: Mutex<Vec<GuardCall>>,
     /// What `last_front` answers.
     front: Mutex<Option<FocusToken>>,
+    /// Who hears a new scale.
+    scaled: Scaled,
 }
 
 impl FakeWindowGuard {
@@ -109,6 +116,11 @@ impl FakeWindowGuard {
             count: AtomicUsize::new(count),
             ..Self::default()
         }
+    }
+
+    /// The system takes a new scale that running programs are not told of; false when nobody hears it.
+    pub fn rescale(&self) -> bool {
+        self.scaled.tell()
     }
 
     /// Makes later `last_front` calls answer `front`, as when the user moves to another app or it closes.
@@ -248,6 +260,10 @@ impl WindowGuard for FakeWindowGuard {
 
     fn cap_lifts(&self, max: u32, window: Duration) {
         lock(&self.calls).push(GuardCall::CapLifts(max, window));
+    }
+
+    fn on_scale(&self, told: OnScale) {
+        self.scaled.keep(told);
     }
 }
 

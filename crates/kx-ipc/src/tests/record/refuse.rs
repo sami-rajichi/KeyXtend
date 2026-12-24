@@ -10,7 +10,7 @@ use IpcError::{BadField, Inconsistent, TooLong};
 fn refused(ask: &RecordAsk, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(ask.write(&mut out), Err(err), "{ask:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 /// A start of `area` with these numbers into the test video.
@@ -182,7 +182,7 @@ fn a_time_or_length_past_the_longest_video_is_refused_both_ways() {
     for note in notes {
         let mut out = Vec::new();
         assert_eq!(note.write(&mut out), Err(BadField));
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
     let time = frame(Kind::RecordTime, 1, &past.to_le_bytes());
     assert_eq!(read_record_note(&mut &time[..]), Err(BadField));

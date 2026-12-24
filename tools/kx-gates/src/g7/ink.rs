@@ -103,7 +103,7 @@ fn background(grid: &Grid, cols: &Range<usize>, rows: &Range<usize>) -> [u8; 3] 
         }
     }
     let most = seen.into_iter().max_by_key(|&(c, n)| (n, c));
-    most.map(|(c, _)| c).unwrap_or_default()
+    most.map_or_default(|(c, _)| c)
 }
 
 /// The first and last inked column of the runs wider than `caret`, none when no run is.

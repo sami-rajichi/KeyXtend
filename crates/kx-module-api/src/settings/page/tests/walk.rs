@@ -184,6 +184,33 @@ fn a_switch_flips_its_flag_unless_refused() {
     );
 }
 
+#[test]
+fn a_switch_over_two_words_is_on_only_at_its_on_word_and_a_flip_writes_the_other() {
+    let look = row(
+        "key = \"look\"\nkind = \"switch\"\nsection = \"system\"\norder = 1\nchoices = [\"off\", \"on\"]",
+    );
+    for (now, on, next) in [
+        ("ask", false, "on"),
+        ("off", false, "on"),
+        ("on", true, "off"),
+    ] {
+        let values = table(&format!("look = \"{now}\""));
+        assert_eq!(look.is_on(&values), on, "{now}");
+        assert_eq!(look.flipped(&values, any), Some(Value::from(next)), "{now}");
+        assert_eq!(look.flipped(&values, |_| false), None, "{now} refused");
+    }
+    assert_eq!(look.flipped(&table("look = true"), any), None, "no word");
+    assert!(!look.is_on(&table("look = true")));
+}
+
+#[test]
+fn a_plain_switch_is_on_at_true_and_no_other_kind_is() {
+    let on = row("key = \"on\"\nkind = \"switch\"\nsection = \"predict\"\norder = 1");
+    assert!(on.is_on(&table("on = true")));
+    assert!(!on.is_on(&table("on = false")) && !on.is_on(&table("")));
+    assert!(!mode().is_on(&table("mode = true")));
+}
+
 /// Quick-fill's check days.
 fn days() -> Row {
     row(

@@ -18,31 +18,17 @@ use rig::Rig;
 
 pub use actor::Actor;
 
-/// A failed audio call, with the system's error code for the log.
+/// A failed audio call, with the system's error code for the log. No code says for sure that the device went: after a
+/// critical error an engine fails each call with a code of its own.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum Fault {
-    /// The device was lost or changed, so a rebuild may help.
-    Lost(i32),
-    /// Any other failure.
-    Failed(i32),
-}
-
-impl Fault {
-    /// The system's error code.
-    #[must_use]
-    pub fn code(self) -> i32 {
-        match self {
-            Self::Lost(code) | Self::Failed(code) => code,
-        }
-    }
-}
+pub struct Fault(pub i32);
 
 /// What went wrong; each kind warns once until a play succeeds.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Warn {
     /// The engine or its voices could not be made, as with no audio device.
     Open,
-    /// The rebuild after a lost device failed.
+    /// The rebuild after a failed play failed.
     Rebuild,
     /// A play failed and was dropped.
     Play,
@@ -202,7 +188,8 @@ impl<O: Os> Mixer<O> {
         warn.inspect(|&w| self.fail(w, None)).is_none()
     }
 
-    /// Plays clip `id` at `gain`. A lost device rebuilds the engine and retries once; a second failure drops the play.
+    /// Plays clip `id` at `gain`. A failure, as when the device went, rebuilds the engine and retries once; a second
+    /// one drops the play.
     pub(crate) fn play(&mut self, id: ClipId, gain: f32, now: Mono) {
         let (Some(gain), Some(at)) = (level(gain), self.clips.iter().position(|c| c.id == id))
         else {
@@ -215,7 +202,7 @@ impl<O: Os> Mixer<O> {
             return;
         };
         let mut tried = rig.sound(&self.os, at, gain, now);
-        if matches!(tried, Err(Fault::Lost(_))) {
+        if tried.is_err() {
             self.build(Warn::Rebuild);
             let Some(rig) = self.rig.as_mut() else {
                 return;
@@ -224,7 +211,7 @@ impl<O: Os> Mixer<O> {
         }
         match tried {
             Ok(()) => self.played(at, now),
-            Err(fault) => self.fail(Warn::Play, Some(fault.code())),
+            Err(Fault(code)) => self.fail(Warn::Play, Some(code)),
         }
     }
 
@@ -250,7 +237,7 @@ impl<O: Os> Mixer<O> {
         self.rig = None;
         match Rig::new(&self.os, &self.clips, self.voices) {
             Ok(rig) => self.rig = Some(rig),
-            Err(fault) => self.fail(warn, Some(fault.code())),
+            Err(Fault(code)) => self.fail(warn, Some(code)),
         }
     }
 

@@ -88,7 +88,7 @@ fn a_bad_job_is_refused_by_its_own_rule_and_not_recorded() {
     fake.set_devices(Ok(devices()));
     let tight = JobLimits { job_mb: 1, ..job() };
     assert_eq!(fake.devices(&tight), Err(SpeechError::Range("job_mb")));
-    assert!(fake.device_asks().is_empty());
+    assert_eq!(fake.device_asks(), []);
 }
 
 #[test]

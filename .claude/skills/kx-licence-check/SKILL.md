@@ -1,11 +1,11 @@
 ---
 name: kx-licence-check
-description: Use before adding any Rust crate, font, icon, sound, word list, dictionary, ML model or other third-party file to the KeyXtend project, and before each release. Keeps the project legally clean for a closed, sold app.
+description: Use before adding any Rust crate, font, icon, sound, word list, dictionary, ML model or other third-party file to the KeyXtend project, and before each release. Keeps the project legally clean for a closed app, sold or free.
 ---
 
 # Licence check
 
-KeyXtend is view only, all rights reserved, and is sold as a closed app (ADR-0030; confirm the current decision there). Every third-party part that ships in the app or links into it must allow that; build, test and CI tools that never ship keep their own licences.
+KeyXtend is view only, all rights reserved, and the finished app is free (ADR-0030, ADR-0121; confirm the current decision there). Every third-party part that ships in the app or links into it must still allow a closed app, sold or free; build, test and CI tools that never ship keep their own licences.
 
 1. Find the exact licence **for the version you are adding**: `Cargo.toml` `license` field plus the LICENSE file. For models and data, read the model card and the dataset licence. For fonts, read OFL.txt and the Reserved Font Names.
 2. **Allowed:**

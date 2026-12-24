@@ -167,6 +167,8 @@ pub const SHA256_BYTES: usize = 32;
 pub const HTTPS: &str = "https://";
 /// What a download's partial file adds to the final name.
 pub const PART_EXT: &str = ".part";
+/// The most bytes a look at the newest version may be told to read: up to 64 KiB, far past the few it needs.
+pub const NEWS_BYTES: RangeInclusive<u32> = 1..=0x1_0000;
 
 /// The `net_wait_s` setting's range: seconds to wait for one cloud request's answer.
 pub const NET_WAIT_S: RangeInclusive<u16> = 5..=300;

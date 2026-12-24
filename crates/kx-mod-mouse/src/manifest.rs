@@ -41,7 +41,7 @@ mod tests {
 
     #[test]
     fn it_provides_nothing() {
-        assert!(MANIFEST.provides.is_empty());
+        assert_eq!(MANIFEST.provides, []);
     }
 
     #[test]

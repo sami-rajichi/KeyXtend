@@ -34,6 +34,12 @@ pub(crate) const MIN_DAYS: &str = "MinDays";
 pub(crate) const LINK: &str = "Link";
 /// Parameter: the program the shortcut starts.
 pub(crate) const EXE: &str = "Exe";
+/// Parameter: the whole PC's registry key of programs started at sign-in.
+pub(crate) const RUN_KEY: &str = "RunKey";
+/// Parameter: the value of our entry there.
+pub(crate) const RUN_VALUE: &str = "RunValue";
+/// Parameter: the command the entry holds; without it an install gets none.
+pub(crate) const RUN_COMMAND: &str = "RunCommand";
 /// Separator of a thumbprint list; `dev-admin.ps1` names the same one as `$ListSep`.
 pub(crate) const LIST_SEP: &str = ",";
 /// Switch: show the result in a message box.
@@ -42,7 +48,8 @@ pub(crate) const NOTIFY: &str = "-Notify";
 #[cfg(all(test, windows))]
 pub(crate) const VALIDATE_ONLY: &str = "-ValidateOnly";
 
-/// `dev-cert.ps1` action: print the thumbprint of a valid certificate; `dev-shortcut.ps1`: print the shortcut's program.
+/// `dev-cert.ps1` action: print the thumbprint of a valid certificate; `dev-shortcut.ps1`: print the shortcut's
+/// program; `dev-admin.ps1`: print the install's start at sign-in, with no rights asked.
 pub(crate) const FIND: &str = "Find";
 /// `dev-cert.ps1` action: print the thumbprints of every certificate with the subject.
 pub(crate) const LIST: &str = "List";

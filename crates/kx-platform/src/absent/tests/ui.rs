@@ -1,15 +1,15 @@
-//! The absent UI ports: guard, screens, look, backdrop, instance, tray, memory, speaker, reveal, Esc watch, open apps
-//! and the hidden-run probe.
+//! The absent UI ports: guard, screens, look, backdrop, instance, tray, taskbar button, memory, speaker, reveal, Esc
+//! watch, open apps, start at sign-in and the hidden-run probe.
 
 use super::folder;
 use crate::absent::{
     NOT_BUILT, NoApps, NoBackdrop, NoEsc, NoHidden, NoInstance, NoLook, NoMemory, NoReveal,
-    NoScreens, NoSpeaker, NoTray, NoWindowGuard,
+    NoScreens, NoSignIn, NoSpeaker, NoTaskButton, NoTray, NoWindowGuard,
 };
 use crate::ui::{
     AppsAsk, Backdrop, BackdropKind, ClipId, Command, EscWatch, Hidden, HiddenCopy, HiddenError,
-    Instance, Memory, OpenApps, Probe, Reveal, RevealError, Screens, Speaker, SpeakerConfig,
-    SysLook, SystemLook, Tray, TrayImage, UiError, WindowGuard,
+    Instance, Memory, OpenApps, Probe, Reveal, RevealError, Screens, SignIn, Speaker,
+    SpeakerConfig, SysLook, SystemLook, TaskButton, Tray, TrayImage, UiError, WindowGuard,
 };
 use std::time::Duration;
 
@@ -35,11 +35,11 @@ fn no_window_is_guarded_and_no_other_app_is_known() {
 
 #[test]
 fn no_screen_or_pointer_and_the_default_look_never_changes() {
-    assert!(NoScreens.work_areas().is_empty());
+    assert_eq!(NoScreens.work_areas(), []);
     assert_eq!(NoScreens.cursor(), Err(REFUSED));
     assert_eq!(NoLook.read(), SysLook::default());
     assert_eq!(NoLook.watch(Box::new(|_| {})).err(), Some(REFUSED));
-    assert!(NoLook.ui_language().is_empty());
+    assert_eq!(NoLook.ui_language(), "");
 }
 
 #[test]
@@ -64,13 +64,15 @@ fn every_copy_runs_unchecked_and_reaches_no_other() {
 }
 
 #[test]
-fn no_tray_icon_shows_and_no_sound_plays() {
+fn no_tray_icon_or_taskbar_button_shows_and_no_sound_plays() {
     let image = TrayImage::new(1, 1, vec![0; 4]).unwrap();
     assert_eq!(NoTray.icon_px(), 0);
     assert_eq!(
         NoTray.show(&image, "tip", Box::new(|_| {})).err(),
         Some(REFUSED)
     );
+    assert_eq!(NoTaskButton.dress("settings", &image), Err(REFUSED));
+    NoTaskButton.undress("settings");
     assert_eq!(NoMemory.decommit(), Ok(()));
     let config = SpeakerConfig {
         voices: 1,
@@ -93,7 +95,7 @@ fn no_folder_shows_no_esc_is_heard_and_no_app_is_listed() {
         icon_wait: Duration::ZERO,
         list_wait: Duration::ZERO,
     };
-    assert!(NoApps.list(ask).is_empty());
+    assert_eq!(NoApps.list(ask), []);
 }
 
 #[test]
@@ -102,4 +104,15 @@ fn no_run_is_hidden_and_no_hidden_copy_is_there() {
     assert_eq!(NoHidden.copies(), Ok(Vec::new()));
     let copy = HiddenCopy::new(folder(), "Pkg_x".into(), "App".into());
     assert_eq!(NoHidden.remove(&copy), Err(HiddenError::Refused));
+}
+
+#[test]
+fn no_start_at_sign_in_is_offered_or_changed() {
+    assert!(!NoSignIn.offered(), "Settings hides the row");
+    assert!(!NoSignIn.adds_at_first(), "nothing is added by itself");
+    assert_eq!(NoSignIn.state(), Err(REFUSED));
+    assert_eq!(
+        (NoSignIn.add(), NoSignIn.remove()),
+        (Err(REFUSED), Err(REFUSED))
+    );
 }

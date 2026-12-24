@@ -1,34 +1,26 @@
 ---
 name: kx-release
-description: Use when preparing a tagged KeyXtend release - version bump, changelog, supply-chain checks, SBOM, attestations, checksums, signing request, winget/Scoop manifests. Never publish without the owner's explicit yes.
+description: Use when preparing a tagged KeyXtend release - version, tag, GitHub's draft, checks by hand, then publishing in order. Never publish without the owner's explicit yes.
 ---
 
 # Release
 
+GitHub builds every file from a version tag into a draft (`.github/workflows/release.yml`, ADR-0120). **Each push, tag, publishing and pull request needs its own yes** (AskUserQuestion).
+
 1. **Preconditions:**
-   - `main` is green;
-   - every module in the release passed `kx-module-done`;
-   - no open "Must fix" items in `docs/security/`;
-   - every cloud service's facts are read again on its own pages, and each row's `read` date (and its terms number, if training, keeping or region changed) is updated in `crates/kx-mod-voice/services.toml` and `services-own.toml` (ADR-0047 decision 8).
-2. **Version and changelog:**
-   - bump the workspace version (SemVer; pre-1.0 is `0.x`);
-   - move "Unreleased" in `CHANGELOG.md` to the new version with today's date.
-3. **Supply chain** (CI does this on a tag; check it locally first):
-   - `cargo deny check`, then `cargo audit`;
-   - `cargo auditable build --release`;
-   - CycloneDX SBOM (`cargo cyclonedx`);
-   - update `THIRD_PARTY.md` and `licenses/`.
-4. **Build the installer:** installs to Program Files, per-machine, silent-install switch for winget.
-5. **Signing:**
-   - The release needs a paid signature (ADR-0030): Azure Artifact Signing, a certificate authority's certificate or the Microsoft Store. Until one is set up, the release is unsigned, and the README explains the SmartScreen warning and how to verify checksums and attestations.
-   - The signing key never sits in the repository; never sign locally with a release key.
-6. **GitHub Release** (draft first):
-   - assets: installer, portable zip, SBOM, `SHA256SUMS`;
-   - `actions/attest` build provenance;
-   - release notes in plain language (EN; FR and AR if available);
-   - the Qt LGPL notice and where its source is (ADR-0013);
-   - the app's own user licence (ADR-0030), which lets users replace the Qt DLLs and reverse engineer to debug that (LGPL-3.0 §4).
-7. **Ask the product owner** (AskUserQuestion) to approve publishing. Show the draft link and a summary.
-8. **After publishing:**
-   - winget manifest PR (`wingetcreate`) and Scoop Extras manifest;
-   - tell users to check the files with `gh attestation verify <file> --repo <owner>/<repo>`.
+   - every module passed `kx-module-done`, and no "Must fix" is open in `docs/security/`;
+   - every cloud service's facts are read again on its own pages, with a new `read` date (and terms number) in `crates/kx-mod-voice/services.toml` and `services-own.toml` (ADR-0047);
+   - `THIRD_PARTY.md` and `licenses/` are up to date, and PyPI knows no fault of the packages in `.github/actions/qt/requirements.txt`;
+   - the owner turned on immutable releases and a ruleset on who may create, move or delete a `v*` tag (`docs/security/ci.md`).
+2. **Version and texts,** by a pull request: the workspace version, "Unreleased" in `CHANGELOG.md` under it with the date, and `packaging/release/notes.md`.
+3. **Tag:** once CI passed on `main` for that commit, push `v<version>` on it. A run can be repeated for 30 days only; after that, tag a new commit.
+4. **The run** stops at any wrong tag, commit or file, and ends in a draft. Publish nothing while it goes.
+5. **Check by hand,** with the draft's files:
+   - installer and portable folder on Windows (`kx-windows-manual-test`), `.deb` and folder on Linux;
+   - `gh attestation verify <file> --repo <owner>/<name>`, and the notes.
+6. **Publish in this order,** after the owner saw the draft:
+   1. the release;
+   2. the website: `cargo xtask site`, then `cargo xtask release newest`, at the tag. `install.sh`, from the run's artifact `release-linux`, goes up with it, never before the release's files, at an address without a redirect. Try its line once;
+   3. winget: the folder `kept/winget` of the artifact `release-windows`, after `winget validate`, by a pull request to `microsoft/winget-pkgs` (ADR-0109), then one real install. Once it is listed, the line "Coming soon: winget" in `README.md` and `packaging/release/notes.md` becomes the command, by a pull request;
+   4. the announcement.
+7. **Never** change a published release; a fault gets a new version. No key of ours signs anything (ADR-0108).

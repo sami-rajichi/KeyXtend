@@ -40,6 +40,9 @@ pub mod screens;
 pub mod scroll;
 mod ships;
 pub mod shortcuts;
+pub mod signin;
+#[cfg(target_os = "macos")]
+pub mod task;
 #[cfg(target_os = "macos")]
 pub mod tray;
 #[cfg(target_os = "macos")]

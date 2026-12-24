@@ -50,7 +50,7 @@ fn each_shipped_settings_file_stays_within_the_size_rule() {
     let max = ws["workspace"]["metadata"]["tidy"]["max_file_lines"]
         .as_integer()
         .expect("a number");
-    for (name, text) in SHIPPED_ALL {
+    for (name, text) in SHIPPED_ALL.into_iter().chain(SHOTS) {
         let lines = i64::try_from(text.lines().count()).expect("fits");
         assert!(
             lines <= max,
@@ -118,7 +118,7 @@ fn the_crate_folder_is_used_when_no_file_sits_beside_the_exe() {
     assert_eq!(
         path(),
         Ok(crate_file()),
-        "the test exe sits in target/<profile>/deps, without uiAccess"
+        "the test exe sits in Cargo's build folder, without uiAccess"
     );
 }
 
@@ -201,7 +201,7 @@ fn every_relative_path_stays_inside_the_repo() {
     let mut paths = vec![cfg.out_dir(), cfg.dir.join(&cfg.g22_bench.worker)];
     paths.extend(cfg.apps.values().map(|app| cfg.program(&app.exe)));
     let mut strings = Vec::new();
-    for (_, shipped) in SHIPPED_ALL {
+    for (_, shipped) in SHIPPED_ALL.into_iter().chain(SHOTS) {
         dotted(&toml::from_str(shipped).expect("parses"), &mut strings);
     }
     paths.extend(strings.iter().map(|s| cfg.dir.join(s)));

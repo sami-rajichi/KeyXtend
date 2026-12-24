@@ -229,7 +229,7 @@ fn a_closed_box_or_one_with_no_range_shows_nothing() {
         assert_eq!((spot.first, spot.last, spot.caret), (None, None, None));
         assert_eq!(spot.screen, Screen::default());
     }
-    assert!(seen.is_empty());
+    assert_eq!(seen, []);
 }
 
 #[test]

@@ -65,7 +65,7 @@ impl Hub {
 
     /// Sends `request` to the app's queue under the hub's lock, which never blocks, so none lands after Quit; false
     /// once the queue ended. It takes `lock()`, which goes before `window()`, so never call it holding `window()`.
-    pub(super) fn ask(&self, request: Request) -> bool {
+    pub(in crate::hub) fn ask(&self, request: Request) -> bool {
         let live = self.lock();
         live.requests
             .as_ref()

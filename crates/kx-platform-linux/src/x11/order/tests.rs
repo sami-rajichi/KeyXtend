@@ -34,7 +34,7 @@ fn a_spared_window_its_shadow_and_its_tip_are_left_alone() {
     ];
     assert_eq!(spared(&seen), [false, false, true, true, true]);
     assert_eq!(spared(&[win(kb, None)]), [false], "nothing spared");
-    assert!(spared(&[]).is_empty());
+    assert_eq!(spared(&[]), []);
 }
 
 #[test]

@@ -1,6 +1,6 @@
 # The X11 names and numbers the window guard and the screens use (P15, ADR-0074), by their names in the EWMH and
-# ICCCM specifications. X11's own predefined atoms (WM_NAME, WM_HINTS, WM_TRANSIENT_FOR, WM_CLIENT_MACHINE, CARDINAL)
-# come from x11rb.
+# ICCCM specifications. X11's own predefined atoms (WM_NAME, WM_CLASS, WM_HINTS, WM_TRANSIENT_FOR,
+# WM_CLIENT_MACHINE, CARDINAL, STRING) come from x11rb.
 
 [atoms]
 # A window manager runs while the root names its check window; it lists the hints it supports.
@@ -33,6 +33,10 @@ protocols = "WM_PROTOCOLS"
 take_focus = "WM_TAKE_FOCUS"
 # The X resources, which hold the desktop's DPI.
 resources = "RESOURCE_MANAGER"
+# UTF-8 text, and the desktop file a window says it belongs to, as KWin and as Mutter read it.
+utf8 = "UTF8_STRING"
+desktop_file = "_KDE_NET_WM_DESKTOP_FILE"
+gtk_app = "_GTK_APPLICATION_ID"
 
 # The states every guarded window keeps: on top, off the taskbar and the pager, and on every desktop (ADR-0074).
 keep = ["_NET_WM_STATE_ABOVE", "_NET_WM_STATE_SKIP_TASKBAR", "_NET_WM_STATE_SKIP_PAGER", "_NET_WM_STATE_STICKY"]
@@ -46,6 +50,10 @@ higher_kinds = [
     "_KDE_NET_WM_WINDOW_TYPE_ON_SCREEN_DISPLAY",
     "_KDE_NET_WM_WINDOW_TYPE_CRITICAL_NOTIFICATION",
 ]
+
+# The class of the Settings window: the name of its own desktop file (packaging/linux/keyxtend-settings.desktop).
+[class]
+settings = "keyxtend-settings"
 
 [ewmh]
 # A request's source: 2 is a pager or another direct user action. Mutter honours _NET_RESTACK_WINDOW only from it.
@@ -66,6 +74,13 @@ dpi = "Xft.dpi:\t"
 
 # How long after a new scale our windows move a pixel and back, in ms, once the desktop has moved everything else.
 nudge_ms = 500
+
+[settings]
+# The settings manager of the first screen (the XSETTINGS specification): the selection it owns, the property on its
+# window that holds its list, and the entry that gives the DPI, which Qt's xcb plugin follows while it runs.
+owner = "_XSETTINGS_S0"
+list = "_XSETTINGS_SETTINGS"
+dpi = "Xft/DPI"
 
 [gtk]
 # A desktop's per-monitor work areas, named by the desktop's number after this (Mutter `set_workspace_work_area_hint`).

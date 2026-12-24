@@ -16,30 +16,8 @@ pub const SET_LINE: &str = "-line";
 pub const SET_SECTION: &str = "set-section";
 /// What a choice's or a flag's id follows in its row's message.
 pub const SET_ID: &str = ".";
-/// The units' group: each unit's text takes `$count` and `$form` as a count's.
+/// The units' group, whose names `Unit::shown` gives: each unit's text takes `$count` and `$form` as a count's.
 pub const SET_UNIT: &str = "set-unit";
-/// Seconds.
-pub const SET_SECONDS: &str = "set-unit.seconds";
-/// Minutes.
-pub const SET_MINUTES: &str = "set-unit.minutes";
-/// Hours.
-pub const SET_HOURS: &str = "set-unit.hours";
-/// Days.
-pub const SET_DAYS: &str = "set-unit.days";
-/// Milliseconds.
-pub const SET_MS: &str = "set-unit.ms";
-/// A percent.
-pub const SET_PERCENT: &str = "set-unit.percent";
-/// Pixels.
-pub const SET_PIXELS: &str = "set-unit.pixels";
-/// Words.
-pub const SET_WORDS: &str = "set-unit.words";
-/// History's texts.
-pub const SET_TEXTS: &str = "set-unit.texts";
-/// Binary megabytes.
-pub const SET_MB: &str = "set-unit.mb";
-/// Binary gigabytes.
-pub const SET_GB: &str = "set-unit.gb";
 /// A range: `$low`, then `$high`.
 pub const SET_RANGE: &str = "set-unit.range";
 /// The Advanced button.
@@ -116,6 +94,10 @@ pub const SET_REFUSED: &str = "set-note.refused";
 pub const SET_ABOVE: &str = "set-note.above";
 /// A plus dimmed by the tied row: `$row`.
 pub const SET_BELOW: &str = "set-note.below";
+/// The start at sign-in turned off in the system's own page, naming where to turn it on again, in each system's words.
+pub const SET_SIGN_IN_OFF: &str = "set-note.sign-in-off";
+/// The start at sign-in the system would not tell or change.
+pub const SET_SIGN_IN_REFUSED: &str = "set-note.sign-in-refused";
 /// A row not live, naming the switch that turns it on: `$row`.
 pub const SET_UNDER: &str = "set-note.under";
 /// An item the list holds already.
@@ -146,6 +128,12 @@ pub const SET_WAITS_OFF: &str = "set-note.waits-off";
 pub const SET_SWITCH_REFUSED: &str = "set-note.switch-refused";
 /// A feature whose Try again the app has not answered yet: `$module`, the one starting.
 pub const SET_STARTING: &str = "set-note.starting";
+/// Look now's row while the look it asked for runs.
+pub const SET_LOOKING: &str = "set-note.looking";
+/// A row whose folder did not open: `$folder`, its last two names.
+pub const SET_FOLDER: &str = "set-note.folder";
+/// The variable of that folder.
+pub const SET_FOLDER_VAR: &str = "folder";
 /// The word before a switch's shortcut example, as "Example:".
 pub const SET_CHORD_LEAD: &str = "set-chord.lead";
 /// What joins the example's keys for readers, as " + ".
@@ -188,6 +176,26 @@ pub const SET_PARTS_NOTE: &str = "set-parts.note";
 pub const SET_PARTS_ROOM: &str = "set-parts.room";
 /// The preview chips' sample words, split at spaces.
 pub const SET_PARTS_WORDS: &str = "set-parts.words";
+/// About's version line: `$version`.
+pub const SET_ABOUT_VERSION: &str = "set-about.version";
+/// The same for a development build.
+pub const SET_ABOUT_UNRELEASED: &str = "set-about.unreleased";
+/// The version line, `$version`, with what Look now does, `$note`.
+pub const SET_ABOUT_SAID: &str = "set-about.said";
+/// About's footer note: its pages open in the browser.
+pub const SET_ABOUT_BROWSER: &str = "set-about.browser";
+/// What readers hear of a page the browser did not open: `$address`.
+pub const SET_ABOUT_MISSED: &str = "set-about.missed";
+/// About's footer note while a page of it did not open.
+pub const SET_ABOUT_FAILED: &str = "set-about.failed";
+/// The variable of the version.
+pub const SET_VERSION_VAR: &str = "version";
+/// The variable of the note after the version.
+pub const SET_NOTE_VAR: &str = "note";
+/// The variable of the maker's name.
+pub const SET_MAKER_VAR: &str = "maker";
+/// The variable of a page's address.
+pub const SET_ADDRESS_VAR: &str = "address";
 /// The Settings window's title, in the keyboard's language. It stays off `WINDOWS`: the guard spares it by this title,
 /// and a capture may show it as any app's window.
 pub const WINDOW_SETTINGS: &str = "window.settings";

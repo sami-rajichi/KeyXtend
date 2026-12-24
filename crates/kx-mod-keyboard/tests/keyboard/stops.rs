@@ -51,7 +51,7 @@ fn a_tick_or_leave_with_nothing_held_does_nothing() {
     let r = Rig::new(&GOLDEN, None);
     still(&r, 3);
     assert_eq!(r.leave(), FaceReply::default());
-    assert!(r.fakes.injector.strokes().is_empty());
+    assert_eq!(r.fakes.injector.strokes(), []);
 }
 
 #[test]
@@ -101,7 +101,7 @@ fn a_press_not_sent_says_so_and_never_repeats() {
     r.tick_in(times().0);
     still(&r, 3);
     assert_eq!(r.let_go(A), Ok(FaceReply::default()));
-    assert!(r.fakes.injector.strokes().is_empty());
+    assert_eq!(r.fakes.injector.strokes(), []);
     assert_eq!(r.state()["keys"]["shift"]["on"], true, "nothing went");
 }
 

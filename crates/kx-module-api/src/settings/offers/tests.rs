@@ -63,7 +63,7 @@ fn each_source_lists_its_owners_offers_in_order_each_asked_once() {
         .map(|o| o.value.as_str())
         .collect();
     assert_eq!(langs, ["fr", "ar"]);
-    assert!(offered.get(ChoiceSource::Themes).is_empty());
+    assert_eq!(offered.get(ChoiceSource::Themes), []);
 }
 
 #[test]

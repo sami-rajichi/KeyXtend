@@ -1,6 +1,6 @@
 // The tray icon's menu and picture over the stand-in Ui: the menu offers Show, Dictation, Screen snip, Settings and
-// Quit, opens by the icon, closes on a pick or another click, and the picture is drawn in the theme and handed to the
-// Ui.
+// Quit, opens by the icon, closes on a pick or another click, and the picture is the app's own drawing, handed
+// to the Ui.
 import QtQuick
 import QtTest
 import "../qml"
@@ -8,7 +8,6 @@ import "fixtures/assets.js" as Assets
 import "fixtures/ui-en.js" as En
 import "fixtures/ui-ar.js" as Ar
 import "../../kx-theme/fixtures/look-native-light.js" as N
-import "../../kx-theme/fixtures/look-native-dark.js" as Dark
 import "pointer.js" as Pointer
 
 Item {
@@ -23,6 +22,7 @@ Item {
         fam: { latin: root.sys, arabic: root.sys, mark: root.sys, ui: root.sys, tray: root.sys },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
+        art: Assets.assets.art,
         tray: k => En.texts[k] !== undefined ? En.texts[k] : k
     })
 
@@ -178,16 +178,16 @@ Item {
             verify(!menu.visible, "0 turns the grace off");
         }
 
-        function test_the_picture_is_the_theme_badge_and_goes_to_the_ui() {
-            for (const lk of [N.lk, Dark.lk]) {
-                const ui = createTemporaryObject(uiC, root);
-                const pic = createTemporaryObject(picC, root, { ui: ui, lk: lk, res: root.res });
+        // The small drawing serves a small tray's pixels and the full one a larger tray's.
+        function test_the_picture_is_the_apps_drawing_and_goes_to_the_ui() {
+            const made = N.lk.icons.app;
+            for (const [px, file] of [[16, made.small], [made.small_below, made.full]]) {
+                const ui = createTemporaryObject(uiC, root, { trayPixels: px });
+                const pic = createTemporaryObject(picC, root, { ui: ui, lk: N.lk, res: root.res });
                 verify(pic.flags & Qt.WindowDoesNotAcceptFocus && pic.flags & Qt.WindowTransparentForInput);
-                compare(pic.width, Math.ceil(ui.trayPixels / Screen.devicePixelRatio));
-                const badge = all(pic.contentItem, o => o.radius !== undefined && o.color !== undefined)[0];
-                compare(badge.color, Qt.color(lk.palette.badge_bg));
-                const glyph = all(pic.contentItem, o => o.tint !== undefined && o.icon !== undefined)[0];
-                compare([glyph.icon, glyph.tint], [lk.icons.tray.glyph, Qt.color(lk.palette.badge_ink)]);
+                compare(pic.width, Math.ceil(px / Screen.devicePixelRatio));
+                const mark = all(pic.contentItem, o => o.gear !== undefined)[0];
+                verify(mark.source.toString().endsWith("/" + file + "." + root.res.ext), `${px} px: ${mark.source}`);
                 pic.draw();
                 tryVerify(() => ui.calls.indexOf("trayShow") >= 0, 5000, "handed over");
                 tryVerify(() => !pic.visible, 2000, "hidden again");

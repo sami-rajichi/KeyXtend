@@ -157,7 +157,7 @@ fn a_printed_share_is_rounded_down_so_it_never_reaches_a_target_it_missed() {
 fn the_verdict_fails_a_gate_language_under_the_target_or_unmeasured_and_never_another() {
     let rules = rules();
     let saved = |en: f64, fr: f64| BTreeMap::from([("en".to_owned(), en), ("fr".to_owned(), fr)]);
-    assert!(failures(&rules, None, &saved(41.0, 0.0)).is_empty());
+    assert_eq!(failures(&rules, None, &saved(41.0, 0.0)), [""; 0]);
     assert_eq!(failures(&rules, None, &saved(39.0, 99.0)).len(), 1);
     let none = BTreeMap::new();
     assert_eq!(

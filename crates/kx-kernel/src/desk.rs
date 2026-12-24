@@ -2,10 +2,11 @@
 //! answers as the settings file would, and the features' states the kernel posts after each change. It writes nothing.
 
 use crate::KernelError;
+use crate::crashed::Crashed;
 use crate::kernel::switch_key;
 use crate::shared::{Shared, lock};
 use kx_module_api::page::Page;
-use kx_module_api::ports::{Feature, OwnerSection, SectionState, SettingsDesk};
+use kx_module_api::ports::{Feature, FeatureState, OwnerSection, SectionState, SettingsDesk};
 use kx_module_api::{ModuleId, Offered, SettingsError, SettingsSpec};
 use kx_settings::{Store, StoreError};
 use std::collections::BTreeSet;
@@ -28,16 +29,19 @@ pub struct Desk {
     owners: OnceLock<Vec<Owner>>,
     /// The features as the kernel last posted them.
     features: Mutex<Vec<Feature>>,
+    /// The modules whose own thread crashed, which the kernel still posts as on.
+    crashed: Crashed,
 }
 
 impl Desk {
-    /// A desk over `store`, listing nothing until `open`.
+    /// A desk over `store`, listing nothing until `open`, that shows the modules in `crashed` as failed.
     #[must_use]
-    pub fn new(store: Shared) -> Self {
+    pub fn new(store: Shared, crashed: Crashed) -> Self {
         Self {
             store,
             owners: OnceLock::new(),
             features: Mutex::new(Vec::new()),
+            crashed,
         }
     }
 
@@ -81,9 +85,17 @@ impl SettingsDesk for Desk {
             .map_err(refusal)
     }
 
-    /// The list the kernel last posted. Posted when the kernel's call returns; re-read after each drained request.
+    /// The list the kernel last posted, with a module that crashed since shown as failed. Posted when the kernel's call
+    /// returns; re-read after each drained request.
     fn features(&self) -> Vec<Feature> {
-        lock(&self.features).clone()
+        let mut all = lock(&self.features).clone();
+        let on = |f: &&mut Feature| f.state == FeatureState::On;
+        for feature in all.iter_mut().filter(on) {
+            if self.crashed.has(feature.id) {
+                feature.state = FeatureState::Failed;
+            }
+        }
+        all
     }
 }
 

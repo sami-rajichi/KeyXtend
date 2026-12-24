@@ -140,8 +140,12 @@ pub enum BarHint {
     TooLong,
     /// Nothing in front took text, so it stays on the bar with Copy and in History.
     NoField,
+    /// As `NoField`, for a text History did not keep, so the bar alone holds it.
+    NoFieldHere,
     /// Typing stopped part way, as the user's own key or click came: the whole text stays on the bar with Copy.
     Stopped,
+    /// As `Stopped`, for a text History did not keep.
+    StoppedHere,
     /// Copy failed, as another app held the clipboard: the text stays on the bar, so Copy may be tried again.
     CopyFailed,
     /// A password box took the text: it shows as dots and is never kept.
@@ -215,6 +219,8 @@ pub enum CloudWhy {
     NoLocal,
     /// The cloud worker failed.
     Fault,
+    /// Nobody named the box in front and a look at it got no answer, so nothing was sent, and no local model is ready.
+    Unseen,
     /// The pick's model cannot be used now, for this reason, so nothing is sent until the user changes it.
     Unavailable(Unavailable),
 }

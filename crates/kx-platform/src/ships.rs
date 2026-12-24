@@ -15,16 +15,19 @@ pub const KEYBOARD: ModuleId = ModuleId::new("keyboard");
 pub const CORE: [ModuleId; 2] = [LAYOUTS, KEYBOARD];
 /// The clipboard history, whose folder the boot makes only where it ships.
 pub const CLIPBOARD: ModuleId = ModuleId::new("clipboard");
+/// The new-version look, which some copies leave out (ADR-0111).
+pub const NEWS: ModuleId = ModuleId::new("news");
 /// Snip, whose folder the boot makes only where it ships.
 pub const SNIP: ModuleId = ModuleId::new("snip");
 
 /// Every module the app knows, in the order it adds them; a table naming any other is refused.
-pub const MODULES: [ModuleId; 11] = [
+pub const MODULES: [ModuleId; 12] = [
     LAYOUTS,
     KEYBOARD,
     ModuleId::new("mouse"),
     ModuleId::new("scroll"),
     ModuleId::new("power"),
+    NEWS,
     ModuleId::new("predict"),
     CLIPBOARD,
     ModuleId::new("vault"),
@@ -102,6 +105,16 @@ impl Ships {
             ids: MODULES.into_iter().collect(),
             hides: BTreeSet::new(),
         }
+    }
+
+    /// The same table without module `id` and its hidden rows, for a copy that leaves it out; the core stays.
+    #[must_use]
+    pub fn without(mut self, id: ModuleId) -> Self {
+        if !CORE.contains(&id) {
+            self.ids.remove(&id);
+            self.hides.retain(|(of, _)| *of != id);
+        }
+        self
     }
 
     /// True when the system offers module `id`.
@@ -239,6 +252,17 @@ mod tests {
             got,
             Err(ShipsError::RowTwice("keyboard.key_apps".to_owned()))
         );
+    }
+
+    #[test]
+    fn a_copy_may_leave_out_a_module_but_never_the_core() {
+        let rows = "hides = [\"news.look\", \"keyboard.key_apps\"]";
+        let text = format!("{}\n{rows}", table(&["layouts", "keyboard", "news"]));
+        let left = Ships::parse(&text).unwrap().without(NEWS);
+        assert!(!left.offers(NEWS) && left.offers(KEYBOARD));
+        let hidden: Vec<(ModuleId, &str)> = left.hides().collect();
+        assert_eq!(hidden, [(KEYBOARD, "key_apps")], "its rows go with it");
+        assert_eq!(left.clone().without(KEYBOARD), left);
     }
 
     #[test]

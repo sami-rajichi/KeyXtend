@@ -1,5 +1,6 @@
-//! Ends a copy stuck after Quit: only one whose ending window this desktop shows, running this same program in this
-//! same session, and never this process; then it waits a bounded time for it to go.
+//! Ends a copy stuck after Quit, whose ending window this desktop shows, or one whose command window never answered:
+//! only one running this same program in this same session, and never this process; then it waits a bounded time for it
+//! to go.
 
 use std::time::Duration;
 
@@ -15,11 +16,11 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::PCWSTR;
 
-use super::super::aim::{Os, end_first, same_path};
+use super::super::aim::{Os, end_first, end_one, same_path};
 use super::Owned;
 use crate::front::path_of;
 
-/// The exit code a stuck copy ended this way gets, so its end reads apart from a clean quit's 0.
+/// The exit code a copy ended this way gets, so its end reads apart from a clean quit's 0.
 pub(super) const ENDED_EXIT: u32 = 1;
 
 /// Ends the stuck copy whose ending window has class `class` (UTF-16 with a null), waiting `wait` at most for it to go.
@@ -27,9 +28,23 @@ pub(super) fn end_stuck(class: &[u16], wait: Duration) -> Result<(), UiError> {
     end_first(&WinOs { class }, wait)
 }
 
+/// Ends the copy whose command window is `window`, waiting `wait` at most for it to go.
+pub(super) fn end_at(window: HWND, wait: Duration) -> Result<(), UiError> {
+    end_one(&WinOs { class: &[] }, window, wait)
+}
+
+/// The process that shows `window`, or `None` once it is gone.
+#[allow(unsafe_code, reason = "Reads the process id behind a window.")]
+pub(super) fn owner_of(window: HWND) -> Option<u32> {
+    let mut pid = 0;
+    // SAFETY: a plain query into `pid`, which outlives it; a gone window gives thread 0.
+    let thread = unsafe { GetWindowThreadProcessId(window, Some(&raw mut pid)) };
+    (thread != 0).then_some(pid)
+}
+
 /// This desktop's message-only windows of one class, and the processes behind them.
 pub(super) struct WinOs<'a> {
-    /// The ending window's class, UTF-16 with a null.
+    /// The class `next` walks, UTF-16 with a null.
     pub(super) class: &'a [u16],
 }
 
@@ -44,12 +59,8 @@ impl Os for WinOs<'_> {
         unsafe { FindWindowExW(Some(HWND_MESSAGE), after, class, PCWSTR::null()) }.ok()
     }
 
-    #[allow(unsafe_code, reason = "Reads the process id behind a window.")]
     fn owner(&self, window: HWND) -> Option<u32> {
-        let mut pid = 0;
-        // SAFETY: a plain query into `pid`, which outlives it; a gone window gives thread 0.
-        let thread = unsafe { GetWindowThreadProcessId(window, Some(&raw mut pid)) };
-        (thread != 0).then_some(pid)
+        owner_of(window)
     }
 
     #[allow(unsafe_code, reason = "Opens a process handle that `Owned` closes.")]

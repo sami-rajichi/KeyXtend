@@ -11,7 +11,7 @@ use IpcError::{BadField, Inconsistent, TooLong};
 fn refused_note(note: &VoiceNote, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(note.write(&mut out), Err(err), "{note:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
     assert_eq!(note.check(), Err(err));
 }
 

@@ -191,7 +191,7 @@ fn the_values_under_a_label_come_with_their_entry_in_the_lists_order() {
     assert_eq!(email, [pair("B", "b@b"), pair("A", "a@b")]);
     let pin = under(&Label::Own(Redacted::new("pin".to_owned())));
     assert_eq!(pin, [pair("C", "1"), pair("D", "2")]);
-    assert!(under(&Label::Table("city".to_owned())).is_empty());
+    assert_eq!(under(&Label::Table("city".to_owned())), []);
 }
 
 #[test]

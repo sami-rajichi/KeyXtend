@@ -149,7 +149,10 @@ fn the_cloud_page_shows_its_switch_and_its_footer() {
         (Some("cloud"), Some("cloud"))
     );
     assert_eq!(p["title"], "Cloud services");
-    assert_eq!(p["sub"], "Your own key · nothing leaves before Stop");
+    assert_eq!(
+        p["sub"],
+        "Your own key · no sound leaves before a dictation ends"
+    );
     let sheet = &p["sheet"];
     assert_eq!(sheet["switch"]["label"], "Use cloud services");
     assert_eq!(

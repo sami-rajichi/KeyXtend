@@ -1,0 +1,70 @@
+@media screen {
+  /* The printed cards of the two big keys, and the ring around what has the focus. */
+  .card {
+    display: none;
+  }
+
+  .book .card:not([hidden]) {
+    position: fixed;
+    z-index: 5;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(3 * var(--u));
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) var(--shadow), calc(5 * var(--u)) calc(9 * var(--u)) calc(16 * var(--u)) var(--shadow);
+    font: 400 calc(var(--text) * var(--u)) / 1.5 "IBM Plex Sans";
+  }
+
+  .book [lang="ar"] .card {
+    font-family: "IBM Plex Sans Arabic";
+  }
+
+  .card > canvas {
+    position: absolute;
+    top: calc(20 * var(--u));
+    inset-inline-end: calc(22 * var(--u));
+    width: calc(var(--sign) * var(--u));
+  }
+
+  .card > h2 {
+    margin: 0;
+    font: 500 calc(24 * var(--u)) / 1.2 "Rubik", "IBM Plex Sans Arabic";
+  }
+
+  .card > p {
+    margin: 0;
+    flex: 1;
+    text-wrap: pretty;
+  }
+
+  .card > button {
+    align-self: flex-start;
+    min-height: max(var(--target), calc(44 * var(--u)));
+    margin-inline-start: calc(-10 * var(--u));
+    padding: 0 calc(10 * var(--u));
+    border: 0;
+    color: inherit;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  /* A page that gets the focus is only read out; what one can press gets a ring that shows on the desk and on paper. */
+  .book :focus {
+    outline: none;
+  }
+
+  .book :is(a, button):focus-visible {
+    outline: calc(3 * var(--u)) solid var(--ink);
+    outline-offset: calc(2 * var(--u));
+    box-shadow: 0 0 0 calc(2 * var(--u)) var(--paper), 0 0 0 calc(7 * var(--u)) var(--paper);
+    border-radius: calc(6 * var(--u));
+  }
+}

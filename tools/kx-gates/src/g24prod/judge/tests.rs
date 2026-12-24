@@ -9,14 +9,14 @@ fn seen(kind: Kind, shielded: bool) -> Seen {
 #[test]
 fn nothing_is_judged_while_no_capture_window_shows() {
     let keyboard = [seen(Kind::Keyboard, false), seen(Kind::Other, false)];
-    assert!(faults(SnipKeyboard::Hidden, &keyboard).is_empty());
+    assert_eq!(faults(SnipKeyboard::Hidden, &keyboard), [""; 0]);
 }
 
 #[test]
 fn during_a_capture_only_the_frozen_screen_may_be_bare() {
     let frozen = seen(Kind::Frozen, false);
     let ok = [frozen, seen(Kind::Capture, true), seen(Kind::Bubble, true)];
-    assert!(faults(SnipKeyboard::Bubble, &ok).is_empty());
+    assert_eq!(faults(SnipKeyboard::Bubble, &ok), [""; 0]);
     let bare = [frozen, seen(Kind::Capture, false)];
     assert_eq!(faults(SnipKeyboard::Bubble, &bare), [BARE]);
     let bubble = [seen(Kind::Capture, true), seen(Kind::Bubble, false)];
@@ -204,11 +204,11 @@ fn every_picture_windows_history_could_keep_must_have_left_it() {
 #[test]
 fn a_window_of_ours_under_any_frozen_screen_is_named_with_the_topmost_screen() {
     use Layer::{Above, Else, Frozen};
-    assert!(under(&[Above, Above, Frozen, Else, Frozen]).is_empty());
+    assert_eq!(under(&[Above, Above, Frozen, Else, Frozen]), []);
     assert_eq!(under(&[Frozen, Above, Frozen, Above]), [(1, 0), (3, 0)]);
     assert_eq!(under(&[Else, Above, Frozen, Else, Above]), [(4, 2)]);
     assert!(under(&[Above, Else]).is_empty(), "no frozen screen");
-    assert!(under(&[]).is_empty());
+    assert_eq!(under(&[]), []);
 }
 
 #[test]
@@ -239,7 +239,7 @@ fn a_kind_is_lacking_until_a_window_of_it_shows() {
     let shown = [Kind::Capture, Kind::Frozen, Kind::Capture];
     assert_eq!(lacks(&need, &shown), [Kind::Bubble]);
     let all = [Kind::Bubble, Kind::Capture, Kind::Frozen];
-    assert!(lacks(&need, &all).is_empty());
+    assert_eq!(lacks(&need, &all), []);
     assert_eq!(lacks(&[Kind::Keyboard], &[]), [Kind::Keyboard]);
 }
 

@@ -1,0 +1,316 @@
+# The scenes of `kx-gates shots` for the book's chapter on the mouse: the keyboard, its keys and our own desk. Its part on
+# Settings is `kx-gates-shots-mouse-settings.toml`; every size, time and colour is in `kx-gates-shots.toml`.
+#
+# A step is one of: { key = { id, on, at } } turns a key on or off with a click; { go = { to, at, by, rtl } }
+# moves the pointer; { click = { to, at } }; { again = 3 } clicks three times more; "press", "release"; { until = "menu" },
+# "held", "dropped" or { shows = part }; "still" waits until nothing moves; { mark = "name" } names the picture on the
+# screen now; "film" starts what is kept of the film. `at` is a share of the thing's width and height, `by` app units from
+# there; `rtl` gives both for Arabic, where the way beside what lies on our desk is mirrored else. A moment is "end",
+# { mark = "name" }, { hold = share } of the ring's time or { burst = share } of its burst.
+# A box is { fit, rim, wide }, or { at, point, put, size }: the point of the thing at `at` lies `put` app units from the
+# box's corner. `size` is in page units for a picture, whose sides times `scale` are whole pixels, and in app units for
+# a scene's box. In Arabic `put` is mirrored for what lies on the desk, unless `rtl` gives its own; `own` does that for
+# any one language by its name, or for it in one look, as "fr evening". `split = { left, of }` shows two ends of a panel:
+# the box runs over `of` units, its left part is `left` wide, and between the two lies the page's ground. `soft` lets the
+# edges of a picture go over into that ground over so many page units, where a shadow runs on past them.
+# A scene whose shots all say `once = true` shows no word: it is played in the run's first language alone and serves every
+# one. Nothing on its desk has a name, and a test holds the words on the keys around it against its box.
+# `cuts` names marks whose things reach past the picture; what lies in it is marked. `runs_on` lets words go on
+# past the picture's edge, where it shows one end of something wider; at the seam of two parts no word may be cut.
+
+[[scene]]
+name = "keyboard"
+zoom = "board"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "mouse-keyboard"
+about = "The whole keyboard at rest"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.rclick = { id = "rclick" }
+marks.grab = { id = "grab" }
+marks.side = { all = ["rclick", "grab", "shortcuts", "mic", "clip", "snip", "fill", "settings", "power"] }
+
+[[scene]]
+name = "rclick-key"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.002 }
+steps = [{ key = { id = "rclick", on = true, at = [0.72, 0.7] } }, "still"]
+
+[[scene.shot]]
+name = "mouse-rclick-key"
+about = "The side block close, Right click just turned on"
+once = true
+moment = "end"
+crop = { at = { id = "rclick" }, point = [0.0, 0.0], put = [18.5, 5], size = [176, 104] }
+scale = 1.625
+marks.rclick = { id = "rclick" }
+marks.grab = { id = "grab" }
+
+[[scene]]
+name = "grab-key"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.002 }
+steps = [{ key = { id = "grab", on = true, at = [0.72, 0.7] } }, "still"]
+
+[[scene.shot]]
+name = "mouse-grab-key"
+about = "The side block close, Grab just turned on"
+once = true
+moment = "end"
+crop = { at = { id = "rclick" }, point = [0.0, 0.0], put = [18.5, 5], size = [176, 104] }
+scale = 1.625
+marks.grab = { id = "grab" }
+marks.rclick = { id = "rclick" }
+
+[[scene]]
+name = "ctrl-key"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.002 }
+# The tip stands beside the word, high enough for all of the arrow and clear of the key's lamp.
+steps = [{ key = { id = "ctrl", on = true, at = [0.77, 0.17] } }, "still"]
+
+[[scene.shot]]
+name = "mouse-ctrl-key"
+about = "The keyboard's lower left corner, Ctrl just turned on"
+moment = "end"
+crop = { at = { id = "ctrl" }, point = [0.0, 1.0], put = [6, 58], size = [176, 104] }
+scale = 1.625
+marks.ctrl = { id = "ctrl" }
+marks.shift = { id = "shift" }
+
+[[scene]]
+name = "settings-key"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.002 }
+steps = [{ go = { to = { id = "settings" }, at = [0.72, 0.7] } }, "still"]
+
+[[scene.shot]]
+name = "mouse-settings-key"
+about = "The side block's last row with the pointer on Settings"
+once = true
+moment = "end"
+crop = { at = { id = "settings" }, point = [0.0, 0.0], put = [33.9, 18.5], size = [176, 104] }
+scale = 1.625
+marks.settings = { id = "settings" }
+
+[[scene]]
+name = "dropped"
+zoom = "keys"
+desk = [
+    { kind = "folder", name = "folder", at = [0.5, 0.5], bare = true },
+    { kind = "file", name = "file", at = [0.5, 0.5], by = [-60, 0], bare = true },
+]
+box = { at = { thing = "folder" }, point = [0.5, 0.5], put = [100, 46], size = [200, 92] }
+steps = [
+    { key = { id = "grab", on = true, at = [0.5, 0.5] } },
+    { click = { to = { thing = "file" }, at = [0.5, 0.6] } },
+    { go = { to = { thing = "folder" }, at = [0.55, 0.65] } },
+    { until = "held" },
+    { click = { to = { thing = "folder" }, at = [0.55, 0.65] } },
+    { until = "dropped" },
+    "still",
+]
+
+[[scene.shot]]
+name = "mouse-dropped"
+about = "The file just dropped looks out of its folder"
+once = true
+moment = "end"
+crop = { at = { thing = "folder" }, point = [0.5, 0.5], put = [52, 30.77], size = [176, 104] }
+scale = 1.625
+marks.folder = { thing = "folder" }
+marks.file = { thing = "file" }
+
+[[scene]]
+name = "ring"
+zoom = "ring"
+film = true
+desk = [
+    { kind = "folder", name = "folder", at = [0.5, 0.5], by = [-56, 0], bare = true },
+    { kind = "file", name = "file", at = [0.5, 0.5], bare = true },
+    { kind = "file", name = "list", at = [0.5, 0.5], by = [54, 0], bare = true },
+]
+box = { at = { thing = "file" }, point = [0.56, 0.5], put = [100, 55], size = [200, 110] }
+steps = [
+    { key = { id = "rclick", on = true, at = [0.5, 0.5] } },
+    { go = { to = { thing = "file" }, at = [0.56, 0.5] } },
+    "still",
+    "film",
+    "press",
+    { until = "menu" },
+    "still",
+    "release",
+]
+
+[[scene.shot]]
+name = "mouse-ring"
+about = "Three things in a row, the ring closing around the pointer on the middle one"
+once = true
+moment = { hold = 0.35 }
+crop = { at = "pointer", point = [0.0, 0.0], put = [73.6, 38.1], size = [368, 196] }
+scale = 1.5
+marks.file = { thing = "file" }
+marks.ring = "ring"
+marks.badge = "badge"
+
+[[scene.still]]
+name = "ring-quarter"
+about = "The ring with a quarter of its time gone"
+moment = { hold = 0.25 }
+
+[[scene.still]]
+name = "ring-half"
+about = "The ring with half of its time gone"
+moment = { hold = 0.5 }
+
+[[scene.still]]
+name = "ring-three-quarters"
+about = "The ring with three quarters of its time gone"
+moment = { hold = 0.75 }
+
+[[scene.still]]
+name = "ring-full"
+about = "The ring just before it fires"
+moment = { hold = 0.98 }
+
+[[scene]]
+name = "menu"
+zoom = "menu"
+film = true
+desk = [{ kind = "file", name = "file", at = [0.5, 0.42], bare = true }]
+box = { at = { thing = "file" }, point = [0.56, 0.5], put = [90, 70], size = [240, 170] }
+steps = [
+    { key = { id = "rclick", on = true, at = [0.5, 0.5] } },
+    { go = { to = { thing = "file" }, at = [0.56, 0.5] } },
+    "still",
+    "film",
+    "press",
+    { until = "menu" },
+    "still",
+    "release",
+    { go = { to = { row = 0 }, at = [0.4, 0.55] } },
+    "still",
+    { mark = "on-open" },
+]
+
+[[scene.shot]]
+name = "mouse-menu-open"
+about = "The file with its menu open, the ring bursting"
+moment = { burst = 0.3333 }
+crop = { at = "pointer", point = [0.0, 0.0], put = [34, 34], size = [176, 143], rtl = { point = [0.0, 0.0], put = [106.6, 34] } }
+scale = 2
+marks.menu = "menu"
+marks.open = { row = 0 }
+marks.burst = "burst"
+marks.file = { thing = "file" }
+
+[[scene.still]]
+name = "burst-start"
+about = "The burst at its start"
+moment = { burst = 0.05 }
+
+[[scene.still]]
+name = "menu-on-open"
+about = "The menu with the pointer on its first row"
+moment = { mark = "on-open" }
+
+[[scene]]
+name = "carry"
+zoom = "carry"
+film = true
+desk = [
+    { kind = "folder", name = "folder", at = [0.5, 0.5], by = [64, 0], bare = true },
+    { kind = "file", name = "file", at = [0.5, 0.5], by = [-64, 0], bare = true },
+]
+box = { at = { thing = "file" }, point = [0.5, 0.5], put = [106, 45], size = [340, 105] }
+steps = [
+    { key = { id = "grab", on = true, at = [0.5, 0.5] } },
+    { go = { to = { thing = "file" }, at = [0.5, 0.5] } },
+    "still",
+    "film",
+    { click = { to = { thing = "file" }, at = [0.5, 0.5] } },
+    # A little lower than it lay, so that the badge under the pointer touches neither the folder nor the old place.
+    { go = { to = "old", at = [0.5, 0.5], by = [57, 6], rtl = { at = [0.5, 0.5], by = [-81, 6] } } },
+    { until = "held" },
+    "still",
+    { mark = "on-its-way" },
+    { click = { to = { thing = "folder" }, at = [0.5, 0.5] } },
+    { until = "dropped" },
+    "still",
+]
+
+[[scene.shot]]
+name = "mouse-carry"
+about = "The file on its way to the folder, its old place pale"
+moment = { mark = "on-its-way" }
+crop = { at = "pointer", point = [0.0, 0.0], put = [86, 32], size = [368, 150], rtl = { point = [0.0, 0.0], put = [70, 32] } }
+scale = 1.5
+marks.from = "old"
+marks.file = { thing = "file" }
+marks.folder = { thing = "folder" }
+marks.badge = "badge"
+
+[[scene]]
+name = "text"
+zoom = "carry"
+film = true
+desk = [{ kind = "line", name = "line", at = [0.5, 0.45] }]
+box = { at = "line", point = [0.0, 0.5], put = [25, 40], size = [280, 95] }
+steps = [
+    { key = { id = "grab", on = true, at = [0.5, 0.5] } },
+    { go = { to = "span", at = [0.0, 0.5] } },
+    "still",
+    "film",
+    { click = { to = "span", at = [0.0, 0.5] } },
+    # Beside the full stop, as Windows draws the thin pointer 2 units right of its tip; the marking ends before it.
+    { go = { to = "span", at = [1.0, 0.5], by = [1.5, 0], rtl = { at = [0.0, 0.5], by = [-6.5, 0] } } },
+    { until = "held" },
+    "still",
+    { mark = "marked" },
+    { click = { to = "span", at = [1.0, 0.5], by = [1.5, 0], rtl = { at = [0.0, 0.5], by = [-6.5, 0] } } },
+    { until = "dropped" },
+    "still",
+]
+
+[[scene.shot]]
+name = "mouse-text"
+about = "The line marked from its second word to its last letter, Grab still holding"
+moment = { mark = "marked" }
+crop = { at = "line", point = [0.0, 0.5], put = [10, 30], size = [368, 120] }
+scale = 2
+pointer = "beam"
+marks.from = "first"
+marks.text = "chosen"
+marks.to = "last"
+marks.badge = "badge"
+
+[[scene]]
+name = "files"
+zoom = "carry"
+desk = [
+    { kind = "file", name = "file", at = [0.5, 0.5], by = [-64.05, 0], bare = true },
+    { kind = "file", name = "list", at = [0.5, 0.5], by = [-21.35, 0], bare = true },
+    { kind = "file", name = "plan", at = [0.5, 0.5], by = [21.35, 0], bare = true },
+    { kind = "file", name = "photo", at = [0.5, 0.5], by = [64.05, 0], bare = true },
+]
+box = { at = { thing = "file" }, point = [0.5, 0.5], put = [45, 45], size = [220, 90] }
+steps = [
+    { click = { to = { thing = "file" }, at = [0.5, 0.6] } },
+    { key = { id = "ctrl", on = true, at = [0.5, 0.5] } },
+    { click = { to = { thing = "plan" }, at = [0.5, 0.6] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "mouse-files"
+about = "Four files, the first and the third chosen"
+moment = "end"
+crop = { at = { thing = "file" }, point = [0.5, 0.5], put = [27.95, 29], size = [368, 116] }
+scale = 1.5
+marks.first = { shade = "file" }
+marks.second = { shade = "plan" }

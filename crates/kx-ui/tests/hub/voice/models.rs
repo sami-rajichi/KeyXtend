@@ -163,7 +163,7 @@ fn a_download_shows_its_progress_with_its_own_buttons_and_no_mark() {
     );
     let rows = &p["sheet"]["rows"];
     assert_eq!(rows[0]["line"], "Paused · 1 GB of 3.1 GB");
-    assert!(marks(&rows[0]).is_empty());
+    assert_eq!(marks(&rows[0]), [""; 0]);
     let fetch = &rows[0]["fetch"];
     assert_eq!(fetch["paused"], true);
     let share = fetch["share"].as_f64().unwrap();

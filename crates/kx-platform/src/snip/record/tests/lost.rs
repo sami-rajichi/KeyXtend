@@ -206,5 +206,5 @@ fn a_dropped_run_says_goodbye_and_keeps_its_video_for_the_sweep() {
     rig.script.tell(calls);
     drop(run);
     assert_eq!(asked.recv_timeout(LONG), Ok(Call::Bye));
-    assert!(rig.folder.removes().is_empty());
+    assert_eq!(rig.folder.removes(), []);
 }

@@ -31,7 +31,7 @@ fn copy_checks_the_box_again_then_asks_the_keyboard_and_ticks_on_its_yes() {
     assert_eq!(rig.edits(), [ask]);
     rig.answer(true);
     assert!(ticked(&rig, round, Copy), "{:?}", rig.heard());
-    assert!(rig.notices().is_empty());
+    assert_eq!(rig.notices(), []);
 }
 
 #[test]
@@ -83,7 +83,7 @@ fn paste_on_a_box_with_no_id_sends_nothing() {
     assert_eq!(rig.watch.spot().box_id, 0, "no focus gave it an id");
     assert_ne!(rig.view(), ChipsView::Hidden, "its strip shows");
     rig.act(Paste);
-    assert!(rig.edits().is_empty());
+    assert_eq!(rig.edits(), []);
     assert_eq!(rig.view(), ChipsView::Hidden);
 }
 
@@ -94,7 +94,7 @@ fn paste_on_a_box_focus_left_sends_nothing() {
     let round = rig.round();
     rig.watch.focus(sel(SelKind::Editable, 40));
     rig.send(Msg::Act(ChipAct { round, chip: Paste }));
-    assert!(rig.edits().is_empty());
+    assert_eq!(rig.edits(), []);
 }
 
 #[test]

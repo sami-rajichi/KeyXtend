@@ -113,12 +113,12 @@ mod tests {
     fn the_list_stops_at_the_rows_asked_for() {
         let fake = FakeOpenApps::new(vec![app("a.exe"), app("b.exe")]);
         assert_eq!(fake.list(ask(1)), [app("a.exe")]);
-        assert!(fake.list(ask(0)).is_empty());
+        assert_eq!(fake.list(ask(0)), []);
     }
 
     #[test]
     fn no_app_open_lists_nothing() {
-        assert!(FakeOpenApps::default().list(ask(MOST)).is_empty());
+        assert_eq!(FakeOpenApps::default().list(ask(MOST)), []);
     }
 
     #[test]

@@ -214,7 +214,7 @@ mod tests {
         assert!(got[0].starts_with("dpad.left") && got[0].contains("unnamed"));
         assert!(got[1].starts_with("dpad.right") && got[1].contains("press"));
         assert!(got[2].starts_with("dpad.down") && got[2].contains("missing"));
-        assert!(faults(&read[..1], &ids[..1]).is_empty());
+        assert_eq!(faults(&read[..1], &ids[..1]), [""; 0]);
     }
 
     #[test]

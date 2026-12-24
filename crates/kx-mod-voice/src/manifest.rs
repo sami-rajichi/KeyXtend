@@ -149,7 +149,7 @@ mod tests {
                 .flatten()
                 .all(|cap| MANIFEST.declares(cap))
         );
-        assert!(MANIFEST.provides.is_empty());
+        assert_eq!(MANIFEST.provides, []);
     }
 
     #[test]

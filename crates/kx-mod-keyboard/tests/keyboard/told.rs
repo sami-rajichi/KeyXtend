@@ -111,7 +111,7 @@ fn caps_the_latches_side_keys_and_an_empty_key_tell_nothing() {
     for id in ["mic", "rclick", "shortcuts", "power", "lang"] {
         r.tap(id).unwrap();
     }
-    assert!(r.typing.take_pieces().is_empty());
+    assert_eq!(r.typing.take_pieces(), []);
     let mut ar = Rig::new("ar-tn", |_| ());
     ar.tap("shift").unwrap();
     ar.char(0x1F).unwrap();
@@ -128,7 +128,7 @@ fn a_send_refused_whole_tells_nothing_and_one_taken_in_part_tells_its_piece() {
         .set_error(Some(InjectError::Refused { sent: 0, total: 2 }));
     assert!(r.char(A).is_err());
     assert!(r.tap("bksp").is_err());
-    assert!(r.typing.take_pieces().is_empty());
+    assert_eq!(r.typing.take_pieces(), []);
     r.injector
         .set_error(Some(InjectError::Refused { sent: 1, total: 2 }));
     assert!(r.char(A).is_err());

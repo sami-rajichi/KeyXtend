@@ -71,7 +71,7 @@ fn names(scan: &FolderScan) -> (Vec<String>, Vec<(String, u64)>) {
 #[test]
 fn drives_answer_as_set_and_a_folder_is_made_only_on_a_known_drive() {
     let fake = FakeModelFiles::new();
-    assert!(fake.drives().is_empty());
+    assert_eq!(fake.drives(), []);
     assert_eq!(fake.make(&dir()), Err(ModelError::Missing), "no drive yet");
     fake.set_drives(vec![drive()]);
     assert_eq!(fake.drives(), [drive()]);
@@ -136,7 +136,7 @@ fn a_fingerprint_reads_the_files_own_and_a_vanished_file_is_missing() {
     assert_eq!(fake.fingerprint(&file()), Ok(print()));
     fake.vanish(&file());
     assert_eq!(fake.fingerprint(&file()), Err(ModelError::Missing));
-    assert!(fake.scan(&dir(), &exts()).unwrap().files.is_empty());
+    assert_eq!(fake.scan(&dir(), &exts()).unwrap().files, []);
     assert_eq!(
         fake.fingerprint(&dir()),
         Err(ModelError::Missing),

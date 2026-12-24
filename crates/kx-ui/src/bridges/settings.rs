@@ -1,37 +1,44 @@
 //! The `Settings` object: the Settings window's view as JSON, the theme cards' pictures, its title and header names,
 //! its clicks, opening and closing with the focus given back, where it opens, how big, and where it was moved, the
-//! slots a page holds, the writes that wait, and its taskbar icon (`cpp/winicon.h`). It takes the hub's Settings wakes
-//! as it starts and tells QML on the Qt thread, so make one, at the app's root.
+//! slots a page holds, the writes that wait, and its own icon and taskbar button (`cpp/winicon.h`). It takes the hub's
+//! Settings wakes as it starts and tells QML on the Qt thread, so make one, at the app's root.
 
-use super::{hub, keyboard_box, qs};
+use super::{FILES, hub, keyboard_box, qs};
 use crate::hub::{Hub, NO_WAIT, NULL, SettingsWake, json};
 use cxx_qt::{CxxQtType, Threading};
-use cxx_qt_lib::{QImage, QString};
+use cxx_qt_lib::QString;
 use kx_module_api::ports::Point;
+use kx_platform::ui::TrayImage;
+use kx_theme::assets::{ICON_EXT, ICONS_AT};
 use std::pin::Pin;
 use std::sync::Arc;
 
 /// The cxx-qt bridge that makes `Settings` a QML type.
 #[cxx_qt::bridge]
 pub mod qobject {
-    // SAFETY: the headers and types are cxx-qt-lib's own QString and QImage bindings, so both sides match.
+    // SAFETY: the header and type are cxx-qt-lib's own QString binding, so both sides match.
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
-        include!("cxx-qt-lib/qimage.h");
         /// Qt string.
         type QString = cxx_qt_lib::QString;
-        /// Qt's picture in memory.
-        type QImage = cxx_qt_lib::QImage;
     }
 
     // SAFETY: `winicon.h` declares `window_icon` with exactly this signature; it reads Qt's window list, so only the
-    // GUI thread calls it, as only this object's `set_icon` does.
+    // GUI thread calls it, as only this object's `dress` does.
     unsafe extern "C++" {
         include!("kx-ui/cpp/winicon.h");
 
-        /// Gives our windows titled `title` `picture` as their icon; false for an empty picture or no such window.
+        /// Gives our windows titled `title` an icon drawn at each of `sides`, from file `small` below `small_below` and
+        /// file `full` from there up, and makes one Qt has not made yet. Gives the last picture's RGBA pixels, none
+        /// when a file does not read or no window has the title.
         #[namespace = "kxui"]
-        fn window_icon(title: &QString, picture: &QImage) -> bool;
+        fn window_icon(
+            title: &str,
+            full: &str,
+            small: &str,
+            small_below: i32,
+            sides: &[i32],
+        ) -> Vec<u8>;
     }
 
     #[auto_cxx_name]
@@ -85,6 +92,15 @@ pub mod qobject {
         #[qinvokable]
         fn fit(&self, room: f64, band: f64) -> i32;
 
+        /// Every row of the list that shows as JSON, whatever page it is on, for the window to measure.
+        #[qinvokable]
+        fn list(&self) -> QString;
+
+        /// The rows of `list` whose words need more slots, as JSON `[{owner, key, slots, under}]`; true when that is new,
+        /// so the view is another one.
+        #[qinvokable]
+        fn grow(&self, needs: &QString) -> bool;
+
         /// The user moved the window to physical (`x`, `y`).
         #[qinvokable]
         fn moved(&self, x: i32, y: i32);
@@ -97,9 +113,14 @@ pub mod qobject {
         #[qinvokable]
         fn apply(&self);
 
-        /// Sets `picture` as the icon of the window titled `title`; false when it could not.
+        /// Draws the window's icon for a screen of `scale` and gives it a taskbar button of its own, before it shows
+        /// and again on a new title or scale; false when either was refused.
         #[qinvokable]
-        fn set_icon(&self, title: &QString, picture: &QImage) -> bool;
+        fn dress(&self, scale: f64) -> bool;
+
+        /// The window hid or goes: its taskbar button goes too.
+        #[qinvokable]
+        fn undress(&self);
 
         /// A new view: read `view` and `title`.
         #[qsignal]
@@ -122,6 +143,15 @@ pub struct SettingsRust {
 impl Default for SettingsRust {
     fn default() -> Self {
         Self { hub: hub() }
+    }
+}
+
+/// At Quit it may go before the open window, whose taskbar button then goes with it.
+impl Drop for SettingsRust {
+    fn drop(&mut self) {
+        if let Some(hub) = &self.hub {
+            hub.settings_undress();
+        }
     }
 }
 
@@ -197,6 +227,14 @@ impl qobject::Settings {
         i32::try_from(per).unwrap_or(i32::MAX)
     }
 
+    fn list(&self) -> QString {
+        qs(&self.with(NULL.to_owned(), Hub::settings_rows))
+    }
+
+    fn grow(&self, needs: &QString) -> bool {
+        self.with(false, |h| h.settings_grow(&needs.to_string()))
+    }
+
     fn moved(&self, x: i32, y: i32) {
         self.with((), |h| h.settings_moved(Point { x, y }));
     }
@@ -209,17 +247,34 @@ impl qobject::Settings {
         self.with((), Hub::settings_apply);
     }
 
-    #[allow(clippy::unused_self, reason = "cxx-qt invokables take the object")]
-    fn set_icon(&self, title: &QString, picture: &QImage) -> bool {
-        let set = qobject::window_icon(title, picture);
-        if !set {
-            tracing::warn!("the Settings window's icon could not be set");
-        }
-        set
+    fn dress(&self, scale: f64) -> bool {
+        self.with(false, |hub| {
+            let Some(icon) = icon(hub, scale) else {
+                tracing::warn!("the Settings window's icon could not be drawn");
+                return false;
+            };
+            hub.settings_dress(&icon)
+        })
+    }
+
+    fn undress(&self) {
+        self.with((), Hub::settings_undress);
     }
 
     /// `f` over the hub, or `none` before the app installed one.
     fn with<T>(&self, none: T, f: impl FnOnce(&Hub) -> T) -> T {
         self.rust().hub.as_deref().map_or(none, f)
     }
+}
+
+/// Gives `hub`'s Settings window its icon, drawn for a screen of `scale`, and gives the largest picture.
+fn icon(hub: &Hub, scale: f64) -> Option<TrayImage> {
+    let plan = hub.settings_icon(scale);
+    let [full, small] = plan
+        .drawings
+        .map(|name| format!("{FILES}/{ICONS_AT}/{name}.{ICON_EXT}"));
+    let title = hub.settings_title_carried();
+    let rgba = qobject::window_icon(&title, &full, &small, plan.small_below, &plan.sides);
+    let side = u32::try_from(*plan.sides.last()?).ok()?;
+    TrayImage::new(side, side, rgba).ok()
 }

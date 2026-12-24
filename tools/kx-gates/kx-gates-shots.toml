@@ -1,0 +1,237 @@
+# What `kx-gates shots` takes for the book on the website and for the film: the scenes it plays on the test build, the
+# pictures cut from them, and every size, time and colour it uses. Scenes and zooms stand in files of their own beside it
+# (`cfgfile.rs`, `SHOTS`): a new chapter adds one, and no other code.
+# A page unit is one pixel of a 1366 x 768 window, an app unit one pixel of the app at size 1 on a screen at 100 %; times
+# are in ms unless the name says otherwise.
+
+[shots]
+# The page fades its pictures' edges over so many page units: nothing that one must read may lie there but in the outermost
+# `unseen` ones, where no one sees it. Then the least contrast (WCAG) of the thin pointer with what lies under it.
+fade = 7
+unseen = 2
+contrast = 4.5
+# The website's folder, from this file's folder; under it the pictures' folder and the list of them.
+site = "../../site"
+pictures = "pictures/shots"
+list = "shots.toml"
+
+[shots.time]
+# The box counts as at rest once no pixel in it changed for this long, and the longest wait for that.
+settle_ms = 400
+settle_max_ms = 6000
+# One way of the pointer, and the wait between two points on it; it starts and ends slowly, as a hand does.
+go_ms = 700
+step_ms = 8
+# How long the film runs before the press.
+lead_ms = 200
+# The widest hole between two copies around a moment of a movement; past it the scene is played again, this many
+# times in all.
+gap_ms = 40
+tries = 3
+# A scene that fails is told and the run goes on with the next; so many different ones one after another end it.
+lost = 3
+# How long the tool tries to let the button go, until it knows that it did.
+let_go_max_ms = 2000
+# How long only our own windows must lie in the box before the first copy, and the longest wait for that.
+clear_ms = 300
+clear_max_ms = 5000
+# The longest wait for a notification or another of Windows' own layers to go; after one the scene is played again.
+layer_max_ms = 30000
+# The longest wait for what a step waits for, and for the keyboard to name itself in the language in front.
+until_max_ms = 6000
+lang_max_ms = 6000
+# The wait before each click of an `again` step, so that one sees the number change each time.
+again_ms = 350
+# The longest wait for one new picture of the screen, after which the tool looks again whether it should stop.
+copy_ms = 50
+# How long the test build rests after its keyboard shows, before the first scene.
+ready_ms = 2000
+# For the estimate at the start alone, in seconds: one start and end of the test build, one change of language, and
+# the cutting and writing after one scene.
+start_s = 20
+lang_s = 3
+scene_s = 4
+
+[shots.film]
+# The most memory one scene's copies may take, in MB.
+max_mb = 512
+# What a mark names must have changed at least this share of its place's width and height by the picture's time, once it
+# came there after the film began, else the scene is played again. The menu's time is when it did.
+shown = 0.8
+
+[shots.palette]
+# The most colours a palette holds, and how far one may move a colour in any channel; a picture that would need more
+# keeps every colour.
+most = 256
+off_by = 6
+
+[shots.app]
+# The gate-only flag that scales the test build, and the lowest and highest percent it takes; then the one that leaves
+# its clipboard watch off, so nothing you copy meanwhile is kept, the line its log must hold before the tool goes on, and
+# the one that has it hear of a system as light or dark as the look, with its start at sign-in on (apps/keyxtend/src/args.rs,
+# deaf.rs and posed.rs, whose own tests read this file).
+scale_flag = "--scale"
+scales = [100, 400]
+deaf_flag = "--no-clip-watch"
+deaf_line = "the clipboard watch hears nothing: a gate build, never for daily use"
+system_flag = "--system"
+# Then the flag before the file that says what it hears of other programs, all made up: the box in front, and what the
+# scroll pad finds. The line its log holds once it took a pose comes before that pose's number, and the file lies in its
+# data folder (its pose.rs).
+posed_flag = "--posed"
+posed_line = "posed for a picture, a gate build, never for daily use: "
+pose = "pose.toml"
+# How far the keyboard's shadow reaches past it, in units of its own size: the desk's things and Settings stay clear of it.
+shade = 48
+# How far a measured key, plate or badge may be from the board's and the theme's own numbers, in pixels; one unit of the
+# app where that is more, as its windows are whole units wide and high.
+off_by = 3
+# How many pixels the rehearsal keeps free besides, around all that the edge or a word could touch: the app rounds the size
+# of a key in its own way, which put an arrow one pixel past the edge in the first full run.
+doubt = 1
+
+# Its Settings window. The flag, gate-only too, stands before the width it opens at, which each zoom gives; the title by its
+# text's key, light or dark as its row has it when new, its close button by its name for screen readers, the room to the
+# work area's edges, and the folder of the fonts the app brings along, from this file's folder.
+[shots.window]
+width_flag = "--settings-width"
+title = "window.settings"
+mode = "auto"
+close = "settings.head.close"
+gap = 5
+fonts = "../../assets/fonts"
+
+# The test build's own settings, over the shipped defaults: no notice and no tip in a picture, no sound and no look for
+# news. Its folder goes at the end.
+[shots.app.settings.ui]
+simple_note = false
+tips = false
+sound_volume = 0
+[shots.app.settings.news]
+look = "off"
+# Paste stays beside a caret until the pointer is away and the screen rests.
+[shots.app.settings.selection]
+caret_s = 30
+
+# The looks. `ground` is the page's paper as the book measured it, since the page lays its own tint on its tokens; the
+# ink is the theme's own token by name. The sheet and the folder are ours alone.
+[[shots.look]]
+name = "day"
+theme = "native"
+mode = "light"
+ground = "#F5F5F5"
+ink = "legend"
+sheet = "#FFFFFF"
+folder = "#E4E4E4"
+
+[[shots.look]]
+name = "evening"
+theme = "et66"
+mode = "dark"
+ground = "#3B332A"
+ink = "legend"
+sheet = "#4A4137"
+folder = "#574C40"
+
+# The languages, each on its first installed layout, with the made-up names the book's texts use too. `lead` is the empty
+# column before the menu's words, as menus with icons have it: the pointer, the badge and the burst lie over it and cover
+# no letter; in Arabic the badge lies beside the menu. `note` stands on the ground outside every picture and tells you how
+# to end a run. `words` are also the texts before the cursor of the box in front (`begun`, `after`, `address`) and those
+# that a scene has typed (`find`, `boats`, `twice`, `ending`): `chips` is what the row over the keys offers then, by the free
+# word collections that the product ships. A run waits for exactly these words and refuses any other, so no name or brand
+# gets into a picture. `page` are the lines under `heading`.
+[[shots.lang]]
+name = "en"
+font = "latin"
+lead = 45
+menu = ["Open", "Copy", "Rename"]
+note = "One click ends this."
+words = { file = "Letter", folder = "Letters", list = "List", plan = "Plan", photo = "Photo", line = "Lunch is at noon on Friday.", hello = "Hello, how are you?", heading = "The garden in spring", bring = "Please bring bread and milk on Friday.", bread = "bread and milk", thanks = "Thank you for your letter. ", find = "fri", boats = "seven green boats", twice = "@@", ending = "example.com", begun = "the kit", after = "the kitchen ", address = "anna@", meal = "Lunch with Anna on Friday.", guest = "Anna" }
+chips = { begun = ["kitchen", "kit", "kitty", "kits", "kitten"], after = ["to", "floor", "table"], address = ["example.com", "example.org"] }
+page = [
+    "In March the first green leaves come out of the dark earth.",
+    "We open the small gate, sweep the path and fill the cans.",
+    "Then we sow peas, carrots and a long row of sunflowers.",
+]
+
+[[shots.lang]]
+name = "fr"
+font = "latin"
+lead = 45
+menu = ["Ouvrir", "Copier", "Renommer"]
+note = "Un clic arrête tout."
+words = { file = "Lettre", folder = "Lettres", list = "Liste", plan = "Plan", photo = "Photo", line = "Le repas est vendredi à midi.", hello = "Bonjour, ça va ?", heading = "Le jardin au printemps", bring = "Merci d’apporter du pain et du lait vendredi.", bread = "du pain et du lait", thanks = "Merci pour votre lettre. ", find = "ven", boats = "sept bateaux verts", twice = "@@", ending = "example.com", begun = "la mai", after = "la maison ", address = "anna@", meal = "Repas avec Anna vendredi.", guest = "Anna" }
+chips = { begun = ["maison", "mais", "maintenant", "main", "mai"], after = ["de", "d'", "est"], address = ["example.com", "example.org"] }
+page = [
+    "En mars, les premières feuilles vertes sortent de terre.",
+    "Nous ouvrons le petit portail et balayons le chemin.",
+    "Puis nous semons des pois, des carottes et du persil.",
+]
+
+[[shots.lang]]
+name = "ar"
+font = "arabic"
+lead = 28
+menu = ["فتح", "نسخ", "إعادة التسمية"]
+note = "نقرة واحدة تنهي هذا."
+words = { file = "رسالة", folder = "رسائل", list = "قائمة", plan = "خطة", photo = "صورة", line = "الغداء ظهر يوم الجمعة.", hello = "مرحبًا، كيف حالك؟", heading = "الحديقة في الربيع", bring = "أحضر من فضلك الخبز والحليب يوم الجمعة.", bread = "الخبز والحليب", thanks = "شكرًا على رسالتك. ", find = "الجم", boats = "سبعة قوارب خضراء", twice = "@@", ending = "example.com", begun = "في حدي", after = "في الحديقة ", address = "anna@", meal = "غداء مع سارة يوم الجمعة.", guest = "سارة" }
+chips = { begun = ["حديث", "حديقة", "حديثا", "حديثة", "حديد"], after = ["النباتية", "الوطنية", "في"], address = ["example.com", "example.org"] }
+page = [
+    "في شهر مارس تخرج أولى الأوراق الخضراء من الأرض.",
+    "نفتح الباب الصغير ونكنس الممر ونملأ الدلاء بالماء.",
+    "ثم نزرع البازلاء والجزر وصفًا طويلًا من دوار الشمس.",
+]
+
+# The book's own fonts, from this file's folder.
+[shots.font.latin]
+file = "../../assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf"
+family = "IBM Plex Sans"
+px = 12
+
+[shots.font.arabic]
+file = "../../assets/fonts/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf"
+family = "IBM Plex Sans Arabic"
+px = 13
+
+# How the desk is drawn. Shares are of the ink over what lies below it.
+[shots.desk]
+# A file's sheet and a folder: width, height; the sheet's folded corner; the folder's flap: width, height.
+sheet = [34, 42]
+fold = 10
+flap = [15, 5]
+# The lines around them, and how strong they are.
+line = 1
+line_share = 0.45
+# Between a thing and its name, and the room around a chosen thing with its shade.
+name_gap = 4
+pick_pad = 4
+pick_share = 0.16
+# How far a sheet looks out of the folder it went into, and how strong the old place of a thing stays while it is carried.
+peek = 6
+pale_share = 0.35
+end = 2 # The width of the boxes that mark where the marked text begins and ends.
+# A box one types in: its width and height, the room before its text, and the room before its caret with that one's width.
+field = { size = [170, 26], side = 12, caret = [1, 1] }
+# A page of text: its width and height, the room beside the text, that over the heading and under it, from line to line
+# (Arabic lines are the highest, and none may touch the next), and how strong the lines are beside the heading.
+page = { size = [385, 108], side = 16, head = [6, 2], step = 24, share = 0.7 }
+# A letter without a word: its width and height, the room around its lines, from line to line with how high each is, how long
+# each is as a share of the room for it (0 leaves one empty), and how strong they are.
+letter = { size = [280, 160], side = 16, step = [12, 4], lines = [0.32, 0, 0.94, 1, 0.9, 0.62, 0, 0.97, 0.88, 0.45], share = 0.28 }
+# The menu: a row's height, the room after its widest word, the line around it and the row under the pointer.
+row = 26
+menu_pad = 7
+menu_line_share = 0.28
+row_share = 0.1
+# Its shadow: how far down it falls, how far it reaches and how dark it is at the edge.
+shadow = [2, 6]
+shadow_share = 0.14
+wake = 2 # The row under the pointer lights once the pointer moved this far, so an open menu starts with none.
+# Where the pointer waits, out of every picture, as shares of the room above the keyboard.
+park = [0.02, 0.04]
+
+# The line that says how to end a run, once in each language: where it begins, as shares of the screen, and pixels to a
+# unit of its fonts. No scene's box may meet it.
+[shots.note]
+at = [0.02, 0.05]
+scale = 1.5

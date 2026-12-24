@@ -1,0 +1,42 @@
+name: Linux base
+description: What the Linux stage is built with in its bare Ubuntu container, after the checkout. It is Rust's toolchain, the system's packages and Qt.
+
+inputs:
+  fresh:
+    description: For a release, `true`, so Qt comes from no cache.
+    default: "false"
+
+outputs:
+  version:
+    description: Qt's version.
+    value: ${{ steps.qt.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/rustup
+    - shell: bash
+      run: rustup toolchain install
+    # GitHub lays its machine's own tools into the container, among them Pythons for that newer Linux, so Python goes
+    # into an empty folder of the container's own, as one for this Linux. It looks for its parts where GitHub built it,
+    # so a link stands there; the folder cannot, as GitHub's runner would turn each value with it into the machine's.
+    - shell: bash
+      run: |
+        own=/opt/toolcache
+        mkdir "$own"
+        ln -sT "$own" /opt/hostedtoolcache
+        echo "AGENT_TOOLSDIRECTORY=$own" >> "$GITHUB_ENV"
+    - id: qt
+      uses: ./.github/actions/qt
+      with:
+        fresh: ${{ inputs.fresh }}
+        # The compilers and CMake, OpenGL's, xkbcommon's and ALSA's headers, the libraries Qt's own files link to,
+        # X11's helper libraries, which the stage ships, and the one command's checker.
+        linux-packages: >-
+          build-essential cmake pkg-config libgl-dev libegl1 libxkbcommon-dev libasound2-dev
+          libfontconfig1 libglib2.0-0 libdbus-1-3 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1
+          libxcb-render-util0 libxcb-util1 shellcheck
+    # The checkout is another account's, whose commit git tells only once it is trusted; the packages take their time
+    # from that commit.
+    - shell: bash
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"

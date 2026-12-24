@@ -32,9 +32,9 @@ fn the_slow_line_names_the_language_in_the_words_own_way() {
     assert_eq!(slow_line("fr", "auto", "fr", "Français"), fr);
     let pinned = "Les modèles locaux en anglais seront très lents sur ce PC.";
     assert_eq!(slow_line("en", "fr", "en", "English"), pinned);
-    let ar = "ستكون النماذج المحلية للغة الإنجليزية بطيئة جدًا على هذا الحاسوب.";
+    let ar = "ستكون النماذج المحلية للغة الإنجليزية بطيئة جدًا على هذا الكمبيوتر.";
     assert_eq!(slow_line("en", "ar", "en", "English"), ar);
-    let own = "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الحاسوب.";
+    let own = "ستكون النماذج المحلية للغة العربية بطيئة جدًا على هذا الكمبيوتر.";
     assert_eq!(slow_line("ar", "auto", "ar", "العربية"), own);
 }
 

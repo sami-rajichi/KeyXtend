@@ -7,11 +7,13 @@ mod encode;
 mod fetch;
 mod gate;
 mod net;
+mod news;
 mod pick;
 mod props;
 mod record;
 mod refuse;
 mod vault;
+mod version;
 mod voice;
 
 use crate::code::{Code, Kind};

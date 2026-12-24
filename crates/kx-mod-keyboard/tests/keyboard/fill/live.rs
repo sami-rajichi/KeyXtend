@@ -27,8 +27,8 @@ fn before_the_vault_speaks_the_fill_key_is_dim_says_so_and_sends_nothing() {
     assert_eq!(q.heard(), [Heard::Ask]);
     assert_eq!(key(&q), off());
     q.b.rig.tap(KEY).unwrap();
-    assert!(q.heard().is_empty());
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.heard(), []);
+    assert_eq!(q.strokes(), []);
 }
 
 /// The keyboard subscribes before it asks, so a vault module that answers at once is heard.
@@ -51,7 +51,7 @@ fn a_vault_that_stops_dims_the_key_shuts_its_panel_and_its_clicks_do_nothing() {
     q.b.send(&FillLive::OFF);
     assert_eq!(key(&q), off());
     q.b.rig.tap(KEY).unwrap();
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
     q.b.rig.tap("space").unwrap();
     assert_eq!(q.strokes(), [Stroke::Tap(Scan::new(0x39))], "to the app");
 }

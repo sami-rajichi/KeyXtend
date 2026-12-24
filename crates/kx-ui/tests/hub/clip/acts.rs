@@ -100,7 +100,7 @@ fn a_bad_click_sends_nothing_and_warns_once_without_content() {
             }
         });
     });
-    assert!(acts.take().is_empty());
+    assert_eq!(acts.take(), []);
     assert_eq!(warned.len(), bad.len(), "{warned:?}");
     assert!(lines.iter().all(|l| !l.contains(SECRET)), "{lines:?}");
 }

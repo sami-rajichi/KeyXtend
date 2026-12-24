@@ -8,6 +8,9 @@ import "floats.js" as Floats
 Window {
     id: strip
 
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
+
     // The app's Ui object, the look, fonts and icons, the keyboard's size and key row height, whether the keyboard
     // speaks Arabic, our windows' boxes to keep clear of (`clear()`, physical pixels) and Qt units for a physical spot.
     required property var ui

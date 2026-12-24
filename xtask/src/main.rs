@@ -10,7 +10,9 @@ mod dco;
 mod deflate;
 mod devtools;
 mod dist;
+mod icons;
 mod licences;
+mod site;
 mod sounds;
 #[cfg(test)]
 mod test_support;
@@ -47,7 +49,9 @@ fn run(command: &cli::Command) -> ExitCode {
         cli::Command::Tidy => run_tidy(),
         cli::Command::Dco { base, head } => run_dco(base, head),
         cli::Command::Licences => finish(licences::run()),
-        cli::Command::Dist => finish(dist::run()),
+        cli::Command::Dist(target) => finish(dist::run(*target)),
+        cli::Command::Sbom => finish(dist::sbom()),
+        cli::Command::Release(step) => finish(dist::release(step)),
         cli::Command::Stage => finish(devtools::stage::run()),
         cli::Command::DevCert { remove } => finish(devtools::cert::run(*remove)),
         cli::Command::DevInstall { folder } => finish(devtools::install::run(folder)),
@@ -55,6 +59,8 @@ fn run(command: &cli::Command) -> ExitCode {
         cli::Command::CheckUiAccess { exe } => {
             devtools::check::run(exe).map_or_else(fail, exit_for)
         }
+        cli::Command::Icons { check } => finish(icons::run(*check)),
+        cli::Command::Site(action) => finish(site::run(action)),
         cli::Command::Sounds(action) => finish(run_sounds(action)),
         cli::Command::Words(action) => finish(run_words(action)),
     }
@@ -124,11 +130,15 @@ fn finish(result: Result<(), impl Display>) -> ExitCode {
 
 /// Runs `cargo xtask tidy`: loads the real workspace, runs every rule and prints the report.
 ///
-/// It also validates the real dev-tools, stage and sounds settings, so CI catches a bad value there.
+/// It also validates the real dev-tools, stage, packages, icons, site and sounds settings, so CI catches a bad value
+/// there.
 fn run_tidy() -> ExitCode {
     let loaded = workspace::metadata_json().and_then(|json| {
         devtools::config::load(&json)?;
         devtools::stage::load(&json)?;
+        dist::load(&json)?;
+        icons::load(&json)?;
+        site::load(&json)?;
         sounds::load(&json)?;
         workspace::load(&json)
     });

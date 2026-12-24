@@ -12,20 +12,28 @@ backdrop = "none"
 language = "auto"
 # How long the pointer rests on a button before its tip shows, in ms.
 tip_ms = 500
+# How much longer a still pointer lies on a window of ours before it counts as gone, in ms, so its tip and its lit button
+# go until it moves or clicks; the voice bar and Snip's editor and overlay keep theirs. Only on Wayland, which may never
+# tell an X11 window that the pointer left. Read at start.
+pointer_gone_ms = 5000
 # How often a move or resize follows the pointer, and the least time between the pointer overlay's reads, in ms.
 poll_ms = 16
 # How long the window guard waits before each try, in ms, and how many times it tries.
 guard_delay_ms = 300
 guard_tries = 10
-# How many times a second copy tries to hand Show or Quit to the running one, and the wait between tries, in ms.
+# How many times a second copy tries to hand its command to the running one, and the wait between tries, in ms.
 # A second copy reads these from the settings file without changing it.
 send_tries = 10
 send_wait_ms = 100
-# How long a second copy goes on trying while the running copy ends, in ms, so it runs once that copy has gone. A copy
-# still stuck after it, having taken Quit, is ended; 0 ends it right after the tries.
+# How long a second copy waits for the running one to answer, or to go once it took Quit, in ms. Past it, that copy
+# counts as hanging and is ended; 0 leaves only the tries, so a busy copy could be ended.
 end_wait_ms = 10000
-# How long a second copy waits for a stuck copy it ended to go, in ms.
+# How long a second copy waits for a hanging copy it ended to go, in ms.
 kill_wait_ms = 2000
+# How long a copy that starts, or that makes its windows again, answers a second copy at once, in ms, so a slow start is
+# never taken as a hang. Past it, or once the keyboard or its bubble drew, only an answer from its windows counts; read
+# at start.
+start_wait_ms = 60000
 # How long the tray menu stays open when another window comes to the front just after it opens, in ms; 0 turns it off.
 tray_grace_ms = 500
 # How many times one run tries to make the windows again on a new graphics device after the device is lost or a window
@@ -33,6 +41,9 @@ tray_grace_ms = 500
 device_rebuilds = 3
 # How long to wait before trying again when a new graphics device could not be made yet, as a driver resets, in ms.
 device_retry_ms = 500
+# Draws every window without the graphics card, for a weak PC or a faulty card: no soft shadow shows then, and the
+# backdrop stays "none". Read at start.
+software_drawing = false
 # Frames Qt lets queue before it waits to start the next, read at start. Qt's own 2 stalls a window shown again for
 # about 1 s a frame; 0 skips that wait, and Direct3D's own queue of 3 then bounds Present (ADR-0061).
 frame_latency = 0
@@ -94,3 +105,6 @@ lift_window_s = 60
 settings_x = 0
 settings_y = 0
 settings_placed = false
+# At a start without the full powers Windows could give (uiAccess), a banner says what is missing and how to add it;
+# its "Don't show again" turns this off.
+simple_note = true

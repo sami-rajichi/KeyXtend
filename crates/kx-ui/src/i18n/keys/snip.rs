@@ -125,9 +125,9 @@ ids! {
     }
     /// An answer to the close question.
     snip_ask_id(AskKey) {
-        Save => "save",
-        Drop => "drop",
         Back => "back",
+        Drop => "drop",
+        Save => "save",
     }
     /// How a snip was kept.
     snip_keep_id(Keep) {
@@ -210,8 +210,8 @@ ids! {
     }
     /// A key of Crop's frame.
     snip_crop_id(CropKey) {
-        Ok => "ok",
         Cancel => "cancel",
+        Ok => "ok",
     }
     /// What the keyboard does during a capture.
     snip_keyboard_id(SnipKeyboard) {

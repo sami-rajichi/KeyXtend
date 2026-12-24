@@ -199,7 +199,7 @@ mod tests {
             read("", "padding", 10),
         ];
         assert_eq!(placed(&items, "clip.row-"), ["first", "second", "third"]);
-        assert!(placed(&items, "words.row-").is_empty());
+        assert_eq!(placed(&items, "words.row-"), [""; 0]);
     }
 
     #[test]

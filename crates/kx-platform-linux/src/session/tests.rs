@@ -51,6 +51,14 @@ fn the_session_type_names_the_server_when_a_display_is_set() {
 }
 
 #[test]
+fn only_x11_tells_that_the_pointer_left() {
+    for (server, tells) in [(Server::X11, true), (Server::Wayland, false)] {
+        let desktop = Desktop::Other;
+        assert_eq!(Session { server, desktop }.tells_leave(), tells);
+    }
+}
+
+#[test]
 fn with_no_session_type_a_display_means_x11() {
     for kind in [None, Some(""), Some("tty"), Some("unspecified")] {
         let mut vars = vec![("DISPLAY", ":0")];

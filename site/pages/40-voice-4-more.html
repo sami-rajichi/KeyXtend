@@ -1,0 +1,133 @@
+<!-- Dictation: the lessons about comparing models, the cloud and the graphics card. -->
+<section class="page flow lesson" data-page="voice-compare" id="{{ $lang }}-voice-compare" aria-labelledby="{{ $lang }}-voice-compare-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-compare-name">{{ voice-compare.name }}</h2>
+<p>{{ voice-compare.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot voice-read voice-compare.read }}
+<b class="spot" data-put="touch" data-step="2" data-at="{{ @mark voice-read models }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark voice-read start }}"></b>
+</figure>
+<ol>
+<li data-told="words" link-panel="#{{ $lang }}-voice-panel">{{ voice-compare.one }}</li>
+<li>{{ voice-compare.two }}</li>
+<li>{{ voice-compare.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-compare.then-name }}</b> {{ voice-compare.then }}</p>
+<p><b>{{ note.careful }}</b> {{ voice-compare.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-cloud" id="{{ $lang }}-voice-cloud" aria-labelledby="{{ $lang }}-voice-cloud-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-cloud-name">{{ voice-cloud.name }}</h2>
+<p>{{ voice-cloud.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-cloud-top voice-cloud.top }}
+<b class="spot" data-put="inside" data-step="1" data-at="{{ @mark voice-cloud-top switch }}"></b>
+</figure>
+<ol>
+<li link-panel="#{{ $lang }}-voice-panel">{{ voice-cloud.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-cloud-foot voice-cloud.foot }}
+<b class="spot" data-put="before" data-step="2" data-at="{{ @mark voice-cloud-foot on }}"></b>
+</figure>
+<ol start="2">
+<li>{{ voice-cloud.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot voice-cloud-card voice-cloud.card }}
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark voice-cloud-card confirm }}"></b>
+</figure>
+<ol start="3">
+<li>{{ voice-cloud.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-cloud-2" data-with="voice-cloud" id="{{ $lang }}-voice-cloud-2" aria-labelledby="{{ $lang }}-voice-cloud-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-cloud-key voice-cloud.line }}
+<b class="spot" data-put="touch" data-step="4" data-at="{{ @mark voice-cloud-key paste }}"></b>
+</figure>
+<ol start="4">
+<li>{{ voice-cloud.four }}</li>
+<li data-told="words">{{ voice-cloud.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-cloud.where-name }}</b> {{ voice-cloud.where }}</p>
+<p><b>{{ voice-cloud.voice-name }}</b> {{ voice-cloud.voice }}</p>
+<p><b>{{ voice-cloud.trains-name }}</b> {{ voice-cloud.trains }}</p>
+<p><b>{{ voice-cloud.key-name }}</b> {{ voice-cloud.key }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-leave" id="{{ $lang }}-voice-leave" aria-labelledby="{{ $lang }}-voice-leave-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-leave-name">{{ voice-leave.name }}</h2>
+<p>{{ voice-leave.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under tall">
+<figure class="shot">
+{{ @shot voice-cloud-top voice-cloud.top }}
+<b class="spot" data-put="inside" data-step="3" data-at="{{ @mark voice-cloud-top switch }}"></b>
+</figure>
+<ol>
+<li data-told="words" link-panel="#{{ $lang }}-voice-panel">{{ voice-leave.one }}</li>
+<li data-told="words">{{ voice-leave.two }}</li>
+<li>{{ voice-leave.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-leave.key-name }}</b> {{ voice-leave.key }}</p>
+<p><b>{{ voice-leave.sent-name }}</b> {{ voice-leave.sent }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="voice-card" id="{{ $lang }}-voice-card" aria-labelledby="{{ $lang }}-voice-card-name">
+<div class="what">
+<h2 id="{{ $lang }}-voice-card-name">{{ voice-card.name }}</h2>
+<p>{{ voice-card.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot voice-card voice-card.rows }}
+<b class="spot" data-put="touch" data-step="2" data-at="{{ @mark voice-card row }}"></b>
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark voice-card check }}"></b>
+<b class="spot" data-put="below" data-step="4" data-at="{{ @mark voice-card use }}"></b>
+</figure>
+<ol>
+<li data-told="words" link-panel="#{{ $lang }}-voice-panel">{{ voice-card.one }}</li>
+<li>{{ voice-card.two }}</li>
+<li>{{ voice-card.three }}</li>
+<li>{{ voice-card.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ voice-card.auto-name }}</b> {{ voice-card.auto }}</p>
+<p><b>{{ voice-card.failed-name }}</b> {{ voice-card.failed }}</p>
+</div>
+</section>

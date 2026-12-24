@@ -1,0 +1,12 @@
+#!/bin/sh
+# After a removal: the mouse rule stops counting, then each KeyXtend still running ends, last of all, as a person may
+# have no other keyboard (ADR-0112). An update does none of this, so a running copy stays until its next start.
+# It reads no input, and touches no person's folder.
+set -e
+[ "$1" = remove ] || exit 0
+# The package manager took the system's own folder too when nothing else was in it.
+[ -d @parent@ ] || mkdir @parent@ 2>/dev/null || true
+@unrule@
+@ends@
+# A program that still has its file is another's, such as the administrator's own there.
+ends '@gone@' '@root@'

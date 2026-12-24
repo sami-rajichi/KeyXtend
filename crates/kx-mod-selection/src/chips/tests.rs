@@ -22,7 +22,7 @@ fn each_kind_shows_its_keycaps_on_a_selection() {
     assert_eq!(at(SelKind::Editable), [Copy, Cut, Paste, Translate]);
     assert_eq!(at(SelKind::ReadOnly), [Copy, Translate]);
     assert_eq!(at(SelKind::Terminal), [Copy, Paste, Translate], "never Cut");
-    assert!(at(SelKind::Closed).is_empty());
+    assert_eq!(at(SelKind::Closed), []);
 }
 
 #[test]
@@ -97,12 +97,12 @@ fn the_caret_paste_needs_both_its_switch_and_paste() {
         caret_paste: false,
         ..ALL_ON
     };
-    assert!(chips(&no_caret, SelKind::Editable, CARET).is_empty());
+    assert_eq!(chips(&no_caret, SelKind::Editable, CARET), []);
     let no_paste = Rules {
         paste: false,
         ..ALL_ON
     };
-    assert!(chips(&no_paste, SelKind::Editable, CARET).is_empty());
+    assert_eq!(chips(&no_paste, SelKind::Editable, CARET), []);
     let selection = chips(&no_caret, SelKind::Editable, At::Selection);
     assert!(selection.contains(&Paste), "a selection keeps its Paste");
 }

@@ -10,7 +10,7 @@ use crate::g22cfg::DAILY;
 use crate::product::NAME;
 use crate::{
     capture, g5, g6, g6rec, g8, g8clip, g8hook, g8lang, g8lit, g8predict, g17, g18, g19, g19chips,
-    g20, g21, g22, g24, g25, hand, workertok,
+    g20, g21, g22, g24, g25, hand, shots, workertok,
 };
 
 /// The program's name in the help.
@@ -169,6 +169,7 @@ pub fn usage() -> String {
        {PROG} g21 <{}>
        {PROG} g25 <{}>
        {PROG} {}
+       {PROG} {}
 --attach types into the app's window already open; --pause sets the gap between characters.
 {NAME} is the product keyboard; {FACE} is the frozen spike face; g8 {} starts the product capped like a weak PC.
 {}
@@ -187,6 +188,7 @@ g5 {} is the owner's manual check on the installed product, as the test build ca
         g21::NAMES.join("|"),
         names(&g25::APPS),
         capture::COMMAND,
+        shots::help().0,
         g8::WEAK,
         notes(),
         g5::ADMIN,
@@ -202,6 +204,7 @@ fn notes() -> String {
         sel_lines(),
         voice_lines(),
         snip_lines(),
+        shots::help().1,
     ]
     .join("\n")
 }

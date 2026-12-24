@@ -1,20 +1,13 @@
-//! The page's buttons that open something else: Voice and Snip open their panels as the tray's rows do,
-//! Backup page asks the vault module to open Quick-fill on its backup pages, and Open my settings folder shows the
-//! folder the app handed over through the platform's reveal. None writes a setting.
+//! The page's buttons that open something else: Voice and Snip open their panels as the tray's rows do, and Backup page
+//! asks the vault module to open Quick-fill on its backup pages. None writes a setting.
 
 use super::SetRig;
 use crate::{snip, voice, words};
-use kx_module_api::ports::{FillBackup, FillLive, FolderPath, FolderReveal, SnipClick};
-use kx_platform_fake::FakeFolderReveal;
-use kx_test_support::tempdir::TempDir;
+use kx_module_api::ports::{FillBackup, FillLive, SnipClick};
 use kx_ui::settings_acts as acts;
 use kx_ui::{Mode, Wake};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
-
-/// How long a test waits for the reveal's own thread.
-const WAIT: Duration = Duration::from_secs(10);
 
 /// Presses button row `key`, wherever its page is.
 fn press(r: &SetRig, key: &str) -> bool {
@@ -89,23 +82,4 @@ fn the_backup_button_shows_a_put_away_keyboard_before_it_asks() {
             "{mode:?}: shown before the ask"
         );
     }
-}
-
-#[test]
-fn the_settings_folder_button_shows_the_folder_the_app_handed_over() {
-    let r = SetRig::new();
-    let dir = TempDir::new("kx-settings-folder").unwrap();
-    let reveal = Arc::new(FakeFolderReveal::new());
-    assert!(!press(&r, "settings_folder"), "no folder, no reveal");
-    r.rig.hub.set_settings_folder(dir.path().to_path_buf());
-    assert!(!press(&r, "settings_folder"), "no reveal yet");
-    let shared: Arc<dyn FolderReveal> = reveal.clone();
-    r.rig.hub.settings_reveal(Some(shared));
-    assert!(press(&r, "settings_folder"));
-    assert!(reveal.wait_shown(1, WAIT));
-    let want = FolderPath::new(dir.path().to_path_buf()).unwrap();
-    assert_eq!(reveal.shown(), [want]);
-    r.rig.hub.settings_reveal(None);
-    assert!(!press(&r, "settings_folder"), "the module stopped");
-    assert!(r.sent().is_empty(), "no write");
 }

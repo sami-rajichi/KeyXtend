@@ -100,7 +100,7 @@ fn pin_unpin_and_delete_act_on_the_ticked_rows_and_move_their_blobs() {
         !rig.page().rows[0].pinned,
         "all ticked were pinned, so it unpinned"
     );
-    assert!(rig.names(PINNED).is_empty());
+    assert_eq!(rig.names(PINNED), [""; 0]);
     rig.send(Msg::Act(ClipAct::Delete));
     assert_eq!(rig.titles(), ["a"]);
 }

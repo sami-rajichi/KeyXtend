@@ -1,11 +1,12 @@
-//! The running copy's socket: a thread accepts each later copy, hears only this user's, reads one word
-//! within the table's wait and hands its command to the listener. A stop flag and the wake pair end the thread on every
-//! system, and no socket option is set, as macOS refuses one once the sender went.
+//! The running copy's socket: a thread accepts each later copy, hears only this user's, reads one word within the
+//! table's wait, hands its command to the listener and keeps the stream open for the answer. A stop flag and the wake
+//! pair end the thread on every system, and no socket option is set, as macOS refuses one once the sender went.
 
+use super::handed::Open;
 use super::ids::{self, Uid};
 use super::peer::{sender, timespec};
 use super::{Slot, Table, decode, heard, limit};
-use kx_platform::ui::Command;
+use kx_platform::ui::{Asked, Command};
 use rustix::event::{PollFd, PollFlags, poll};
 use rustix::io::Errno;
 use rustix::net::{RecvFlags, recv};
@@ -29,6 +30,8 @@ pub(super) struct Listener {
     /// This end of the wake pair; dropping it wakes the thread, which then sees the stop.
     wake: Option<UnixStream>,
     thread: Option<JoinHandle<()>>,
+    /// The later copies that wait for an answer.
+    open: Open,
 }
 
 impl Listener {
@@ -45,15 +48,17 @@ impl Listener {
         let (wake, woken) = UnixStream::pair()?;
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = Arc::clone(&stop);
-        let me = ids::user();
+        let open = Open::default();
+        let waiting = open.clone();
         let thread = thread::Builder::new()
             .name(THREAD.to_owned())
-            .spawn(move || serve(&socket, &woken, table, &slot, me, &stopped))?;
+            .spawn(move || serve(&socket, &woken, table, &slot, &waiting, &stopped))?;
         Ok(Self {
             path: path.to_owned(),
             stop,
             wake: Some(wake),
             thread: Some(thread),
+            open,
         })
     }
 
@@ -72,6 +77,7 @@ impl Listener {
         if thread.thread().id() != thread::current().id() {
             let _ = thread.join();
         }
+        self.open.close();
         let _ = fs::remove_file(&self.path);
     }
 }
@@ -82,13 +88,13 @@ impl Drop for Listener {
     }
 }
 
-/// Accepts each later copy until the stop, handing its command to the listener in `slot`.
+/// Accepts each later copy until the stop, handing its command to the listener in `slot`, its stream kept in `open`.
 fn serve(
     socket: &UnixListener,
     woken: &UnixStream,
     table: &Table,
     slot: &Slot,
-    me: Uid,
+    open: &Open,
     stop: &AtomicBool,
 ) {
     loop {
@@ -99,8 +105,9 @@ fn serve(
         }
         match woke.and_then(|_| socket.accept()) {
             Ok((stream, _)) => {
-                if let Some(command) = take(&stream, table, me) {
-                    heard(slot, command);
+                if let Some(command) = take(&stream, table, ids::user()) {
+                    let answer = open.keep(stream);
+                    heard(slot, Asked { command, answer });
                 }
             }
             Err(e) if passing(&e) => {}

@@ -1,12 +1,23 @@
 //! The text: typed or pasted into the box in front, kept on the bar when nothing takes it, dots for a password box,
 //! kept in History, and Undo insert while nothing else was typed.
 
-use kx_module_api::ports::{BarHint, FieldChange, FieldKind, TextAsk, TextDone, VoiceText};
+use kx_module_api::ports::{
+    BarHint, FieldChange, FieldError, FieldKind, TextAsk, TextDone, VoiceText,
+};
 use kx_module_api::{Redacted, Zeroizing};
 
 use super::take::{Asking, Typed, secret, shown, suffixed};
 use super::{Flow, Kept, Out, RunCall, State};
 use crate::settings::Insert;
+
+/// What a look at the focused box brought.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(super) enum Look {
+    /// A box, or none was needed since one was told.
+    Answered,
+    /// No answer for a box nobody named, which may be a password box: nothing is kept or sent until a box is told.
+    Silent,
+}
 
 impl Flow {
     /// The written text: typed when the box takes it, first or in place of a text Undo can still erase.
@@ -94,16 +105,19 @@ impl Flow {
         });
     }
 
-    /// Keeps `text` in History and, with Keep recordings, its sound; never a password box's, never in a hidden run.
+    /// Keeps `text` in History and, with Keep recordings, its sound; never a password box's or that of an unnamed box a
+    /// look got no answer for, never in a hidden run or while History keeps none. Notes on the take whether it does.
     /// With `history` off the sound is never asked for, so it stays in the worker.
     fn keep(&mut self, text: &str, kind: FieldKind, out: &mut Vec<Out>) {
-        if self.hidden || kind == FieldKind::Password {
-            return;
-        }
+        let secret_box = self.look == Look::Silent || kind == FieldKind::Password;
         let voice = self.settings.keep_voice && self.settings.history;
         let Some(take) = self.take.as_mut() else {
             return;
         };
+        take.unkept = self.hidden || !self.keeps || secret_box;
+        if take.unkept {
+            return;
+        }
         out.push(Out::Keep(Kept {
             take: take.id,
             text: secret(text),
@@ -209,6 +223,14 @@ impl Flow {
             take.typed = None;
         }
         self.field = change;
+        self.look = Look::Answered;
+    }
+
+    /// A look failed: with no answer for a box nobody named, no text is kept and no speech is sent. A box that was
+    /// named stays what it was, and a watch that does not run says nothing, as with no watch at all.
+    pub(super) fn unseen(&mut self, error: FieldError) {
+        let silent = self.field == FieldChange::UNSEEN && error != FieldError::Unavailable;
+        self.look = if silent { Look::Silent } else { Look::Answered };
     }
 
     /// A key or a click elsewhere: Undo can no longer act, unless it is the keyboard typing our own text.

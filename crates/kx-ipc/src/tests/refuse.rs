@@ -182,7 +182,7 @@ fn a_writer_refuses_what_the_reader_would_and_writes_nothing() {
     for (ask, err) in asks {
         let mut out = Vec::new();
         assert_eq!(ask.write(&mut out), Err(err));
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
     let wide = MAX_SIDE + 1;
     let replies = [
@@ -200,7 +200,7 @@ fn a_writer_refuses_what_the_reader_would_and_writes_nothing() {
         };
         let mut out = Vec::new();
         assert_eq!(reply.write(&mut out), Err(err));
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
 }
 

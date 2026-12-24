@@ -41,6 +41,19 @@ fn the_garbage_collector_runs_each_cycle_whole() {
     }
 }
 
+#[test]
+fn the_qml_engine_takes_no_compiled_file_from_the_disk() {
+    // Qt 6.11.2 splits the value at commas: `aot` is the build's own units, `qmlc` the files on the disk (ADR-0108).
+    assert_eq!(CACHE_VARS, [("QML_DISK_CACHE", "aot")]);
+    for name in [
+        CACHE_VARS[0].0,
+        "QML_FORCE_DISK_CACHE",
+        "QML_DISK_CACHE_PATH",
+    ] {
+        assert!(is_qt(name.as_bytes()), "the clear drops an outside {name}");
+    }
+}
+
 /// CI's Qt Quick action, which sets the garbage collection variable for each system's runs.
 const QUICK_ACTION: &str = include_str!("../../../../.github/actions/quick/action.yml");
 /// The Qt Quick tests' README, whose variable table sets it for local runs.

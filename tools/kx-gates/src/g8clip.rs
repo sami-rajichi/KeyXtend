@@ -240,7 +240,7 @@ fn result(
         "gate": "G8", "part": CLIP, "keyboard": NAME, "entries": ctx.cfg.g8_clip.entries, "pages": pages,
         "memory": readings,
         "parts": judged, "reading": readings.map(reading), "error": error, "copy": ended.map(Ended::line),
-        "layout_back": box_back, "clean_up": run.as_ref().map(|r| r.left.clone()).unwrap_or_default(),
+        "layout_back": box_back, "clean_up": run.as_ref().map_or_default(|r| r.left.clone()),
         "history": history, "settings_put_back": back.is_ok(), "settings_error": back.as_ref().err(), "pass": ok,
     })
 }

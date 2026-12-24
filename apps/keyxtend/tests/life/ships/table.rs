@@ -32,7 +32,16 @@ fn ids(list: &[Box<dyn Module>]) -> Vec<ModuleId> {
 fn core_boot(rig: &Rig) -> Boot {
     let run = Run::Normal;
     let (services, ui) = (rig.services(&run), ports(tray()));
-    Boot::load(rig.platform(), services, ui, &run, HostOs::Linux, &core()).unwrap()
+    Boot::load(
+        rig.platform(),
+        services,
+        ui,
+        &run,
+        HostOs::Linux,
+        &core(),
+        None,
+    )
+    .unwrap()
 }
 
 /// The keys `boot` draws dimmed with the mouse-off tip, by id, in order.

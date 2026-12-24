@@ -62,7 +62,7 @@ fn shown(sym: Option<Sym>) -> (String, bool) {
             .as_ref()
             .map_or_else(|| String::from(c), |t| t.spell(c))
     };
-    (visible.map(spell).unwrap_or_default(), sym.dead)
+    (visible.map_or_default(spell), sym.dead)
 }
 
 /// True when key `code` types anything in `layout` with the keys `held` down, even a control such as Enter's; `keys`

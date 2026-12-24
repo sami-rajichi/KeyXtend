@@ -19,7 +19,7 @@ fn a_pick_moved_to_another_service_says_it_moved_while_the_first_stays_on() {
             ..groq()
         },
     );
-    assert!(uploads(&rig.hand_over()).is_empty());
+    assert_eq!(uploads(&rig.hand_over()), []);
     assert_eq!(
         rig.shown(),
         cloud_note(CloudWhy::Moved, LocalUse::Ready, true)
@@ -34,7 +34,7 @@ fn a_pick_moved_to_the_local_model_says_it_moved_and_a_service_switched_off_says
         rig.listen();
         rig.book.1.clear();
         let settings = Box::new(VoiceSettings::from_defaults().unwrap());
-        assert!(uploads(&rig.on(In::Settings(settings))).is_empty());
+        assert_eq!(uploads(&rig.on(In::Settings(settings))), []);
         assert_eq!(rig.shown(), cloud_note(why, LocalUse::Ready, true), "{on}");
     }
 }

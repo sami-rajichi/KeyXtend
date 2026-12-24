@@ -26,6 +26,7 @@ mod host;
 #[cfg(target_os = "linux")]
 mod ioctl;
 mod later;
+mod met;
 mod place;
 #[cfg(target_os = "linux")]
 mod rule;
@@ -171,9 +172,10 @@ struct Hook {
     screens_ms: u64,
 }
 
-/// The one-time setup: the password window's program, the shell with the flag that runs its script, and the rule it
-/// writes.
-#[derive(Debug, Deserialize)]
+/// The one-time setup: the password window's program, the shell with the flag that runs its script, the rule's file and
+/// a package's own, the rule's mark on its devices and the system's own that gives the rights, the script's two steps,
+/// and the rule.
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Setup {
     prompt: String,
@@ -181,16 +183,24 @@ struct Setup {
     run: String,
     thread: String,
     rule: String,
-    script: String,
+    packaged: String,
+    #[allow(dead_code, reason = "Only the package's removal reads it.")]
+    tag: String,
+    #[allow(dead_code, reason = "Only the package's removal reads it.")]
+    rights: String,
+    write: String,
+    apply: String,
     lines: Vec<String>,
 }
 
-/// The codes of a start that grabbed no mouse.
+/// The kernel's codes of a mouse that was not had.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Refused {
-    denied: i32,
-    none: i32,
+    /// The system will not let us.
+    denied: Vec<i32>,
+    /// The device was pulled out.
+    gone: Vec<i32>,
 }
 
 #[cfg(test)]

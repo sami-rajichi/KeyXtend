@@ -122,7 +122,7 @@ fn a_refused_send_tells_nothing() {
     let refused = InjectError::Refused { sent: 0, total: 2 };
     d.rig.fakes.injector.set_error(Some(refused));
     d.rig.tap(A).unwrap();
-    assert!(d.pieces().is_empty());
+    assert_eq!(d.pieces(), []);
 }
 
 #[test]
@@ -167,8 +167,8 @@ fn a_picked_word_with_a_character_no_key_types_erases_nothing_and_says_why() {
     let _ear = d.bus.subscribe(keep).unwrap();
     d.rig.fakes.injector.set_lacks("œ");
     d.word(2, "cœur ");
-    assert!(d.rig.fakes.injector.strokes().is_empty());
-    assert!(d.pieces().is_empty());
+    assert_eq!(d.rig.fakes.injector.strokes(), []);
+    assert_eq!(d.pieces(), []);
     assert_eq!(take(&told), [keys::WORD_NO_KEY]);
     d.rig.tap("ctrl").unwrap();
     d.word(2, "cœur ");
@@ -180,8 +180,8 @@ fn a_picked_word_types_nothing_while_ctrl_is_latched() {
     let d = Desk::new(None);
     d.rig.tap("ctrl").unwrap();
     d.word(1, "hello");
-    assert!(d.rig.fakes.injector.strokes().is_empty());
-    assert!(d.pieces().is_empty());
+    assert_eq!(d.rig.fakes.injector.strokes(), []);
+    assert_eq!(d.pieces(), []);
 }
 
 #[test]
@@ -218,7 +218,7 @@ fn a_picked_word_types_nothing_while_the_keyboard_is_down() {
     // The kernel drops the handlers before the stop, but one may still be running on the sender's thread.
     d.rig.module.stop();
     d.word(1, "hello");
-    assert!(d.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(d.rig.fakes.injector.strokes(), []);
     d.rig.restart(None);
     d.word(0, "hi");
     assert_eq!(d.rig.fakes.injector.strokes(), [unicode("hi")]);
@@ -230,7 +230,7 @@ fn a_new_text_cap_holds_after_a_restart() {
     let cap = *kx_mod_keyboard::TEXT_CAP.start();
     d.rig.restart(Some(("text_cap", i64::from(cap).into())));
     d.word(0, &"a".repeat(usize::from(cap) + 1));
-    assert!(d.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(d.rig.fakes.injector.strokes(), []);
     d.word(cap, "");
     assert_eq!(d.pieces(), vec![Piece::Erase; usize::from(cap)]);
 }

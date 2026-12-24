@@ -1,6 +1,7 @@
 // A Settings page's footer (mock-up .pf, settings-scene.js footer()): the note or a left action at the start, the pager
-// centred under the page (◀, "1 of 2", ▶, shown with more than one page) and the page's actions at the end. It keeps
-// its place whatever the page holds; Arabic reads its texts from the right, and the page number keeps Western digits.
+// centred under the page (◀, "1 of 2", ▶, shown with more than one page) and the page's actions at the end, which show
+// their icons alone where their words would reach the pager (ADR-0119). It keeps its place whatever the page holds;
+// Arabic reads its texts from the right, and the page number keeps Western digits.
 pragma ComponentBehavior: Bound
 import QtQuick
 
@@ -28,6 +29,9 @@ Item {
     readonly property SetNames names: SetNames {}
     readonly property real gap: pg.foot_px[2]
     readonly property real band: height - pg.foot_px[1]
+    // Whether the words of the actions, and of the left one, leave no gap to the pager.
+    readonly property bool tight: pager.visible && across(acts) > width - pager.x - pager.width - gap
+    readonly property bool tightLead: pager.visible && across(lead) > pager.x - gap
     // The note's room: up to the pager, else up to the actions.
     readonly property real room: (pager.visible ? pager.x : acts.x) - gap
     // The note shown: the click-only one, else the page's.
@@ -35,6 +39,17 @@ Item {
     readonly property string said: keyed ? view.clickOnly || "" : view.note
     // Whether the note's words fit its lines beside its icon; else the icon gives them its room (P15).
     readonly property bool marked: !fit.truncated
+
+    // How wide the keys of `row` are with their words.
+    function across(row) {
+        let sum = -row.spacing;
+        for (let i = 0; i < row.children.length; i++) {
+            const key = row.children[i];
+            if (key.visible && key.wide !== undefined)
+                sum += key.wide + row.spacing;
+        }
+        return sum;
+    }
 
     height: pg.foot_px[0]
 

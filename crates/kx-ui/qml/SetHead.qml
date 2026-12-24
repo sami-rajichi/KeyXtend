@@ -1,4 +1,4 @@
-// The Settings window's header (mock-up .wh): the app tile, the grip, the line naming the section, then Minimise and
+// The Settings window's header (mock-up .wh): Settings' icon, the grip, the line naming the section, then Minimise and
 // Close, with no maximise. Arabic flips its text only, so every part keeps its place.
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -47,11 +47,12 @@ Item {
         anchors.rightMargin: head.sh.head_pad_px[1]
         spacing: head.sh.head_gap_px
 
-        SettingsIcon {
+        AppIcon {
             anchors.verticalCenter: parent.verticalCenter
             lk: head.lk
             res: head.res
-            side: head.sh.app_px[0]
+            px: head.sh.app_px
+            gear: true
         }
         HeadButton {
             icon: head.lk.icons.settings.grip

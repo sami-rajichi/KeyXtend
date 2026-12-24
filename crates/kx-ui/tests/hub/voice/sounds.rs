@@ -40,14 +40,14 @@ fn sounds_off_plays_none() {
     heard.shown(&rig, quiet);
     rig.hub.voice_chime(true);
     rig.hub.voice_chime(false);
-    assert!(rig.speaker.take_plays().is_empty());
+    assert_eq!(rig.speaker.take_plays(), []);
 }
 
 #[test]
 fn no_sound_plays_before_any_view() {
     let (rig, _face, _host) = rig_with(|_| {});
     rig.hub.voice_chime(true);
-    assert!(rig.speaker.take_plays().is_empty());
+    assert_eq!(rig.speaker.take_plays(), []);
     let defaults = UiSettings::from_defaults().unwrap();
     assert!(defaults.sound_volume > 0, "the default volume plays");
 }
@@ -59,7 +59,7 @@ fn no_sound_plays_at_volume_zero() {
     heard.shown(&rig, page(1, listening_bar(), None));
     rig.hub.voice_chime(true);
     rig.hub.voice_chime(false);
-    assert!(rig.speaker.take_plays().is_empty());
+    assert_eq!(rig.speaker.take_plays(), []);
 }
 
 #[test]

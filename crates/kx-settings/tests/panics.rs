@@ -94,7 +94,7 @@ fn a_panicking_validator_fails_only_its_module_and_its_section_survives() {
     let text = "[boom]\nlevel = 13\n\n[calm]\nlevel = 5\n";
     let (_dir, files, mut store, report) = open(text, &LEVEL);
     assert_eq!(report.broken, [BOOM]);
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     assert_eq!(store.get(BOOM), None);
     assert_eq!(store.get(CALM), Some(&level(5)));
     store.save().unwrap();
