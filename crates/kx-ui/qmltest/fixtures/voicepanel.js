@@ -510,15 +510,15 @@ var views = {
             {
               "id": "keeps",
               "label": "ما يُحتفَظ به",
-              "said": "ما يُحتفَظ به، لا شيء",
+              "said": "ما يُحتفَظ به، صوتك ونصّه في الاتحاد الأوروبي لمدة غير مذكورة، أما عدم الاحتفاظ بأي شيء فمتاح فقط في الخطط المدفوعة إذا رفضت استخدام صوتك للتدريب",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "لا شيء"
+                    "text": "صوتك ونصّه في الاتحاد الأوروبي لمدة غير مذكورة، أما عدم الاحتفاظ بأي شيء فمتاح فقط في الخطط المدفوعة إذا رفضت استخدام صوتك للتدريب"
                   }
                 ],
-                "text": "لا شيء"
+                "text": "صوتك ونصّه في الاتحاد الأوروبي لمدة غير مذكورة، أما عدم الاحتفاظ بأي شيء فمتاح فقط في الخطط المدفوعة إذا رفضت استخدام صوتك للتدريب"
               },
               "warn": false
             }
@@ -534,8 +534,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -821,8 +821,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -968,8 +968,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 10/12/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -1115,8 +1115,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -1262,8 +1262,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 10/12/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -1355,15 +1355,15 @@ var views = {
             {
               "id": "free",
               "label": "الحصة المجانية",
-              "said": "الحصة المجانية، رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع",
+              "said": "الحصة المجانية، رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع، ولا تذكر صفحة الخدمة هل يشمل الإملاء",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع"
+                    "text": "رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع، ولا تذكر صفحة الخدمة هل يشمل الإملاء"
                   }
                 ],
-                "text": "رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع"
+                "text": "رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع، ولا تذكر صفحة الخدمة هل يشمل الإملاء"
               },
               "warn": false
             },
@@ -1409,8 +1409,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -1642,60 +1642,60 @@ var views = {
             {
               "id": "free",
               "label": "الحصة المجانية",
-              "said": "الحصة المجانية، نحو 30 دقيقة شهريًا",
+              "said": "الحصة المجانية، ابتداءً من 30 دقيقة شهريًا، وتختلف صفحات الخدمة في ذلك",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "نحو 30 دقيقة شهريًا"
+                    "text": "ابتداءً من 30 دقيقة شهريًا، وتختلف صفحات الخدمة في ذلك"
                   }
                 ],
-                "text": "نحو 30 دقيقة شهريًا"
+                "text": "ابتداءً من 30 دقيقة شهريًا، وتختلف صفحات الخدمة في ذلك"
               },
               "warn": false
             },
             {
               "id": "light",
               "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، 6 دولارات",
+              "said": "استخدام خفيف · 15 ساعة شهريًا، 3 دولارات",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "6 دولارات"
+                    "text": "3 دولارات"
                   }
                 ],
-                "text": "6 دولارات"
+                "text": "3 دولارات"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، 22 دولارًا",
+              "said": "استخدام مكثّف · 60 ساعة شهريًا، 12 دولارًا",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "22 دولارًا"
+                    "text": "12 دولارًا"
                   }
                 ],
-                "text": "22 دولارًا"
+                "text": "12 دولارًا"
               },
               "warn": false
             },
             {
               "id": "rule",
               "label": "شروط الاستخدام",
-              "said": "شروط الاستخدام، الخطة المجانية للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة",
+              "said": "شروط الاستخدام، من دون اشتراك مدفوع، للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة عند مشاركته",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "الخطة المجانية للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة"
+                    "text": "من دون اشتراك مدفوع، للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة عند مشاركته"
                   }
                 ],
-                "text": "الخطة المجانية للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة"
+                "text": "من دون اشتراك مدفوع، للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة عند مشاركته"
               },
               "warn": false
             }
@@ -1711,8 +1711,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -1873,8 +1873,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 10/12/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -1962,15 +1962,15 @@ var views = {
             {
               "id": "free",
               "label": "الحصة المجانية",
-              "said": "الحصة المجانية، 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "said": "الحصة المجانية، ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "8 ساعات يوميًا، و20 طلبًا في الدقيقة"
+                    "text": "ساعتان أو 100 طلب يوميًا، أيهما أسبق"
                   }
                 ],
-                "text": "8 ساعات يوميًا، و20 طلبًا في الدقيقة"
+                "text": "ساعتان أو 100 طلب يوميًا، أيهما أسبق"
               },
               "warn": false
             },
@@ -2031,8 +2031,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 21/11/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 21/11/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -2139,30 +2139,30 @@ var views = {
             {
               "id": "light",
               "label": "استخدام خفيف · 15 ساعة شهريًا",
-              "said": "استخدام خفيف · 15 ساعة شهريًا، من 0,16 دولار إلى 4,05 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد",
+              "said": "استخدام خفيف · 15 ساعة شهريًا، من 0,18 دولار إلى 4,05 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "من 0,16 دولار إلى 4,05 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
+                    "text": "من 0,18 دولار إلى 4,05 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
                   }
                 ],
-                "text": "من 0,16 دولار إلى 4,05 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
+                "text": "من 0,18 دولار إلى 4,05 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "استخدام مكثّف · 60 ساعة شهريًا",
-              "said": "استخدام مكثّف · 60 ساعة شهريًا، من 0,65 دولار إلى 16,20 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد",
+              "said": "استخدام مكثّف · 60 ساعة شهريًا، من 0,72 دولار إلى 16,20 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "من 0,65 دولار إلى 16,20 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
+                    "text": "من 0,72 دولار إلى 16,20 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
                   }
                 ],
-                "text": "من 0,65 دولار إلى 16,20 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
+                "text": "من 0,72 دولار إلى 16,20 دولار حسب النموذج، مع رسوم بنسبة 5,5% عند شراء الرصيد"
               },
               "warn": false
             }
@@ -2178,8 +2178,8 @@ var views = {
               "tone": "plain"
             },
             "old": "قد تكون قديمة، فراجع صفحة الخدمة.",
-            "said": "قُرئت هذه المعلومات في 10/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
-            "text": "قُرئت هذه المعلومات في 10/12/2026."
+            "said": "قُرئت هذه المعلومات في 24/12/2026. قد تكون قديمة، فراجع صفحة الخدمة.",
+            "text": "قُرئت هذه المعلومات في 24/12/2026."
           },
           "untested": "غير مُختبَرة: لم تُفحص بمفتاح حقيقي بعد.",
           "warn": {
@@ -2429,7 +2429,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "on",
@@ -2441,7 +2441,7 @@ var views = {
               "tick": true
             },
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "needs-key",
@@ -2453,7 +2453,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "warn",
@@ -2481,7 +2481,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "warn",
@@ -2603,7 +2603,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "warn",
@@ -2647,7 +2647,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "مجانًا: نحو 30 دقيقة شهريًا",
+              "line": "مجانًا: ابتداءً من 30 دقيقة شهريًا، وتختلف صفحات الخدمة في ذلك",
               "marks": [
                 {
                   "id": "warn",
@@ -2785,7 +2785,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "مجانًا: رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع",
+              "line": "مجانًا: رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع، ولا تذكر صفحة الخدمة هل يشمل الإملاء",
               "marks": [
                 {
                   "id": "warn",
@@ -2907,7 +2907,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "warn",
@@ -2951,7 +2951,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "مجانًا: نحو 30 دقيقة شهريًا",
+              "line": "مجانًا: ابتداءً من 30 دقيقة شهريًا، وتختلف صفحات الخدمة في ذلك",
               "marks": [
                 {
                   "id": "warn",
@@ -3089,7 +3089,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "مجانًا: رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع",
+              "line": "مجانًا: رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع، ولا تذكر صفحة الخدمة هل يشمل الإملاء",
               "marks": [
                 {
                   "id": "warn",
@@ -3316,7 +3316,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "on",
@@ -3328,7 +3328,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "needs-key",
@@ -3340,7 +3340,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "warn",
@@ -3368,7 +3368,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "warn",
@@ -13285,15 +13285,15 @@ var views = {
             {
               "id": "keeps",
               "label": "What is kept",
-              "said": "What is kept, Nothing",
+              "said": "What is kept, Your voice and text, in the EU, for a time not stated; keeping nothing is only for paid plans, once you opt out of training",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "Nothing"
+                    "text": "Your voice and text, in the EU, for a time not stated; keeping nothing is only for paid plans, once you opt out of training"
                   }
                 ],
-                "text": "Nothing"
+                "text": "Your voice and text, in the EU, for a time not stated; keeping nothing is only for paid plans, once you opt out of training"
               },
               "warn": false
             }
@@ -13309,8 +13309,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -13596,8 +13596,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -13743,8 +13743,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 10/12/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -13890,8 +13890,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -14037,8 +14037,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 10/12/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -14130,15 +14130,15 @@ var views = {
             {
               "id": "free",
               "label": "Free allowance",
-              "said": "Free allowance, $50 of credit that never expires, no card needed",
+              "said": "Free allowance, $50 of credit that never expires, no card; its page does not say whether it covers dictation",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$50 of credit that never expires, no card needed"
+                    "text": "$50 of credit that never expires, no card; its page does not say whether it covers dictation"
                   }
                 ],
-                "text": "$50 of credit that never expires, no card needed"
+                "text": "$50 of credit that never expires, no card; its page does not say whether it covers dictation"
               },
               "warn": false
             },
@@ -14184,8 +14184,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -14417,60 +14417,60 @@ var views = {
             {
               "id": "free",
               "label": "Free allowance",
-              "said": "Free allowance, About 30 minutes a month",
+              "said": "Free allowance, From 30 minutes a month; its pages differ",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "About 30 minutes a month"
+                    "text": "From 30 minutes a month; its pages differ"
                   }
                 ],
-                "text": "About 30 minutes a month"
+                "text": "From 30 minutes a month; its pages differ"
               },
               "warn": false
             },
             {
               "id": "light",
               "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $6",
+              "said": "Light use · 15 hours a month, $3",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$6"
+                    "text": "$3"
                   }
                 ],
-                "text": "$6"
+                "text": "$3"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $22",
+              "said": "Heavy use · 60 hours a month, $12",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$22"
+                    "text": "$12"
                   }
                 ],
-                "text": "$22"
+                "text": "$12"
               },
               "warn": false
             },
             {
               "id": "rule",
               "label": "Terms of use",
-              "said": "Terms of use, The free plan is for non-commercial use only, with attribution",
+              "said": "Terms of use, Without a paid subscription, non-commercial use only, with attribution when you share",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "The free plan is for non-commercial use only, with attribution"
+                    "text": "Without a paid subscription, non-commercial use only, with attribution when you share"
                   }
                 ],
-                "text": "The free plan is for non-commercial use only, with attribution"
+                "text": "Without a paid subscription, non-commercial use only, with attribution when you share"
               },
               "warn": false
             }
@@ -14486,8 +14486,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -14648,8 +14648,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 10/12/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -14737,15 +14737,15 @@ var views = {
             {
               "id": "free",
               "label": "Free allowance",
-              "said": "Free allowance, 8 hours a day, 20 requests a minute",
+              "said": "Free allowance, 2 hours or 100 requests a day, whichever comes first",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "8 hours a day, 20 requests a minute"
+                    "text": "2 hours or 100 requests a day, whichever comes first"
                   }
                 ],
-                "text": "8 hours a day, 20 requests a minute"
+                "text": "2 hours or 100 requests a day, whichever comes first"
               },
               "warn": false
             },
@@ -14806,8 +14806,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 21/11/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 21/11/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -14914,30 +14914,30 @@ var views = {
             {
               "id": "light",
               "label": "Light use · 15 hours a month",
-              "said": "Light use · 15 hours a month, $0.16 to $4.05 by model, plus a 5.5% fee on credit",
+              "said": "Light use · 15 hours a month, $0.18 to $4.05 by model, plus a 5.5% fee on credit",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$0.16 to $4.05 by model, plus a 5.5% fee on credit"
+                    "text": "$0.18 to $4.05 by model, plus a 5.5% fee on credit"
                   }
                 ],
-                "text": "$0.16 to $4.05 by model, plus a 5.5% fee on credit"
+                "text": "$0.18 to $4.05 by model, plus a 5.5% fee on credit"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "Heavy use · 60 hours a month",
-              "said": "Heavy use · 60 hours a month, $0.65 to $16.20 by model, plus a 5.5% fee on credit",
+              "said": "Heavy use · 60 hours a month, $0.72 to $16.20 by model, plus a 5.5% fee on credit",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$0.65 to $16.20 by model, plus a 5.5% fee on credit"
+                    "text": "$0.72 to $16.20 by model, plus a 5.5% fee on credit"
                   }
                 ],
-                "text": "$0.65 to $16.20 by model, plus a 5.5% fee on credit"
+                "text": "$0.72 to $16.20 by model, plus a 5.5% fee on credit"
               },
               "warn": false
             }
@@ -14953,8 +14953,8 @@ var views = {
               "tone": "plain"
             },
             "old": "They may be out of date; check the service’s page.",
-            "said": "Facts read on 10/12/2026. They may be out of date; check the service’s page.",
-            "text": "Facts read on 10/12/2026."
+            "said": "Facts read on 24/12/2026. They may be out of date; check the service’s page.",
+            "text": "Facts read on 24/12/2026."
           },
           "untested": "Untested: not yet checked with a real key.",
           "warn": {
@@ -15204,7 +15204,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "on",
@@ -15216,7 +15216,7 @@ var views = {
               "tick": true
             },
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "needs-key",
@@ -15228,7 +15228,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "warn",
@@ -15256,7 +15256,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "warn",
@@ -15378,7 +15378,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "warn",
@@ -15422,7 +15422,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Free: About 30 minutes a month",
+              "line": "Free: From 30 minutes a month; its pages differ",
               "marks": [
                 {
                   "id": "warn",
@@ -15560,7 +15560,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: $50 of credit that never expires, no card needed",
+              "line": "Free: $50 of credit that never expires, no card; its page does not say whether it covers dictation",
               "marks": [
                 {
                   "id": "warn",
@@ -15682,7 +15682,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "warn",
@@ -15726,7 +15726,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Free: About 30 minutes a month",
+              "line": "Free: From 30 minutes a month; its pages differ",
               "marks": [
                 {
                   "id": "warn",
@@ -15864,7 +15864,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: $50 of credit that never expires, no card needed",
+              "line": "Free: $50 of credit that never expires, no card; its page does not say whether it covers dictation",
               "marks": [
                 {
                   "id": "warn",
@@ -16091,7 +16091,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "on",
@@ -16103,7 +16103,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "needs-key",
@@ -16115,7 +16115,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "warn",
@@ -16143,7 +16143,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "warn",
@@ -26060,15 +26060,15 @@ var views = {
             {
               "id": "keeps",
               "label": "Conservation",
-              "said": "Conservation, Rien",
+              "said": "Conservation, Votre voix et le texte, dans l’UE, pour une durée non précisée ; ne rien garder est réservé aux offres payantes, si vous avez refusé l’entraînement",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "Rien"
+                    "text": "Votre voix et le texte, dans l’UE, pour une durée non précisée ; ne rien garder est réservé aux offres payantes, si vous avez refusé l’entraînement"
                   }
                 ],
-                "text": "Rien"
+                "text": "Votre voix et le texte, dans l’UE, pour une durée non précisée ; ne rien garder est réservé aux offres payantes, si vous avez refusé l’entraînement"
               },
               "warn": false
             }
@@ -26084,8 +26084,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -26371,8 +26371,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -26518,8 +26518,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 10/12/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -26665,8 +26665,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -26812,8 +26812,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 10/12/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -26905,15 +26905,15 @@ var views = {
             {
               "id": "free",
               "label": "Quota gratuit",
-              "said": "Quota gratuit, 50 $ de crédit sans expiration, sans carte",
+              "said": "Quota gratuit, 50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "50 $ de crédit sans expiration, sans carte"
+                    "text": "50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée"
                   }
                 ],
-                "text": "50 $ de crédit sans expiration, sans carte"
+                "text": "50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée"
               },
               "warn": false
             },
@@ -26959,8 +26959,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -27192,60 +27192,60 @@ var views = {
             {
               "id": "free",
               "label": "Quota gratuit",
-              "said": "Quota gratuit, Environ 30 minutes par mois",
+              "said": "Quota gratuit, À partir de 30 minutes par mois ; ses pages diffèrent",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "Environ 30 minutes par mois"
+                    "text": "À partir de 30 minutes par mois ; ses pages diffèrent"
                   }
                 ],
-                "text": "Environ 30 minutes par mois"
+                "text": "À partir de 30 minutes par mois ; ses pages diffèrent"
               },
               "warn": false
             },
             {
               "id": "light",
               "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, 6 $",
+              "said": "Usage léger · 15 heures par mois, 3 $",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "6 $"
+                    "text": "3 $"
                   }
                 ],
-                "text": "6 $"
+                "text": "3 $"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, 22 $",
+              "said": "Usage intensif · 60 heures par mois, 12 $",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "22 $"
+                    "text": "12 $"
                   }
                 ],
-                "text": "22 $"
+                "text": "12 $"
               },
               "warn": false
             },
             {
               "id": "rule",
               "label": "Conditions d’utilisation",
-              "said": "Conditions d’utilisation, L’offre gratuite est réservée à un usage non commercial, avec mention de la source",
+              "said": "Conditions d’utilisation, Sans abonnement payant, usage non commercial uniquement, avec mention de la source en cas de partage",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "L’offre gratuite est réservée à un usage non commercial, avec mention de la source"
+                    "text": "Sans abonnement payant, usage non commercial uniquement, avec mention de la source en cas de partage"
                   }
                 ],
-                "text": "L’offre gratuite est réservée à un usage non commercial, avec mention de la source"
+                "text": "Sans abonnement payant, usage non commercial uniquement, avec mention de la source en cas de partage"
               },
               "warn": false
             }
@@ -27261,8 +27261,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -27423,8 +27423,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 10/12/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -27512,15 +27512,15 @@ var views = {
             {
               "id": "free",
               "label": "Quota gratuit",
-              "said": "Quota gratuit, 8 heures par jour, 20 requêtes par minute",
+              "said": "Quota gratuit, 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "8 heures par jour, 20 requêtes par minute"
+                    "text": "2 heures ou 100 requêtes par jour, au premier des deux atteint"
                   }
                 ],
-                "text": "8 heures par jour, 20 requêtes par minute"
+                "text": "2 heures ou 100 requêtes par jour, au premier des deux atteint"
               },
               "warn": false
             },
@@ -27581,8 +27581,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 21/11/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 21/11/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -27689,30 +27689,30 @@ var views = {
             {
               "id": "light",
               "label": "Usage léger · 15 heures par mois",
-              "said": "Usage léger · 15 heures par mois, De 0,16 $ à 4,05 $ selon le modèle, plus 5,5 % de frais sur le crédit",
+              "said": "Usage léger · 15 heures par mois, De 0,18 $ à 4,05 $ selon le modèle, plus 5,5 % de frais sur le crédit",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "De 0,16 $ à 4,05 $ selon le modèle, plus 5,5 % de frais sur le crédit"
+                    "text": "De 0,18 $ à 4,05 $ selon le modèle, plus 5,5 % de frais sur le crédit"
                   }
                 ],
-                "text": "De 0,16 $ à 4,05 $ selon le modèle, plus 5,5 % de frais sur le crédit"
+                "text": "De 0,18 $ à 4,05 $ selon le modèle, plus 5,5 % de frais sur le crédit"
               },
               "warn": false
             },
             {
               "id": "heavy",
               "label": "Usage intensif · 60 heures par mois",
-              "said": "Usage intensif · 60 heures par mois, De 0,65 $ à 16,20 $ selon le modèle, plus 5,5 % de frais sur le crédit",
+              "said": "Usage intensif · 60 heures par mois, De 0,72 $ à 16,20 $ selon le modèle, plus 5,5 % de frais sur le crédit",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "De 0,65 $ à 16,20 $ selon le modèle, plus 5,5 % de frais sur le crédit"
+                    "text": "De 0,72 $ à 16,20 $ selon le modèle, plus 5,5 % de frais sur le crédit"
                   }
                 ],
-                "text": "De 0,65 $ à 16,20 $ selon le modèle, plus 5,5 % de frais sur le crédit"
+                "text": "De 0,72 $ à 16,20 $ selon le modèle, plus 5,5 % de frais sur le crédit"
               },
               "warn": false
             }
@@ -27728,8 +27728,8 @@ var views = {
               "tone": "plain"
             },
             "old": "Elles datent peut-être ; vérifiez la page du service.",
-            "said": "Informations relevées le 10/12/2026. Elles datent peut-être ; vérifiez la page du service.",
-            "text": "Informations relevées le 10/12/2026."
+            "said": "Informations relevées le 24/12/2026. Elles datent peut-être ; vérifiez la page du service.",
+            "text": "Informations relevées le 24/12/2026."
           },
           "untested": "Non testé : pas encore vérifié avec une vraie clé.",
           "warn": {
@@ -27979,7 +27979,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "on",
@@ -27991,7 +27991,7 @@ var views = {
               "tick": true
             },
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "needs-key",
@@ -28003,7 +28003,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "warn",
@@ -28031,7 +28031,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "warn",
@@ -28153,7 +28153,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "warn",
@@ -28197,7 +28197,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Gratuit : Environ 30 minutes par mois",
+              "line": "Gratuit : À partir de 30 minutes par mois ; ses pages diffèrent",
               "marks": [
                 {
                   "id": "warn",
@@ -28335,7 +28335,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte",
+              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée",
               "marks": [
                 {
                   "id": "warn",
@@ -28457,7 +28457,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "warn",
@@ -28501,7 +28501,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Gratuit : Environ 30 minutes par mois",
+              "line": "Gratuit : À partir de 30 minutes par mois ; ses pages diffèrent",
               "marks": [
                 {
                   "id": "warn",
@@ -28639,7 +28639,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte",
+              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée",
               "marks": [
                 {
                   "id": "warn",
@@ -28866,7 +28866,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "on",
@@ -28878,7 +28878,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "needs-key",
@@ -28890,7 +28890,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "warn",
@@ -28918,7 +28918,7 @@ var views = {
               "tick": false
             },
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "warn",

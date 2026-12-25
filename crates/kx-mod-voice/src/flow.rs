@@ -186,7 +186,7 @@ impl Flow {
         out
     }
 
-    /// When the next hint or fade is due, for `In::Tick`.
+    /// When the next hint or fade is due, for `In::Tick`; never while the bar `holds` its text.
     #[must_use]
     pub fn deadline(&self) -> Option<Mono> {
         let heard = self.take.as_ref().is_some_and(|t| t.heard);
@@ -195,7 +195,9 @@ impl Flow {
                 since,
                 nothing: false,
             } if !heard => Some(since.saturating_add(self.settings.nothing())),
-            State::Text { .. } | State::Note { .. } if !self.over && self.panel.is_none() => {
+            State::Text { .. } | State::Note { .. }
+                if !self.over && self.panel.is_none() && !self.holds() =>
+            {
                 Some(self.shown_at.saturating_add(self.settings.done()))
             }
             _ => None,

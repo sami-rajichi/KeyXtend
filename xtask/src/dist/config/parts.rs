@@ -60,11 +60,12 @@ pub(crate) struct Pages {
     pub row: u16,
 }
 
-/// Inno Setup's version, where it lies, and its messages for each language.
+/// Inno Setup's version, the switch of its own elevated copy, where it lies, and its messages for each language.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Inno {
     pub version: String,
+    pub spawned: String,
     pub env: String,
     pub compiler: String,
     pub url: String,

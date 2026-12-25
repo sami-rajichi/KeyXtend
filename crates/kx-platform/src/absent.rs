@@ -15,8 +15,8 @@ pub use text::{
     NoClipboard, NoClipboardWriter, NoFieldWatch, NoFolderReveal, NoPacks, NoSelection, NoWebLink,
 };
 pub use ui::{
-    NoApps, NoBackdrop, NoEsc, NoHidden, NoInstance, NoLook, NoMemory, NoReveal, NoScreens,
-    NoSignIn, NoSpeaker, NoTaskButton, NoTray, NoWindowGuard,
+    NoAlert, NoApps, NoBackdrop, NoEsc, NoHidden, NoInstance, NoLook, NoMemory, NoReveal,
+    NoScreens, NoSignIn, NoSpeaker, NoTaskButton, NoTray, NoWindowGuard,
 };
 pub use voice::{NoCloud, NoModels, NoNews, NoSession, NoSpeech};
 

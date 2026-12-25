@@ -8,8 +8,7 @@ $defines = Read-Defines $Made
 $app = Join-Path $env:ProgramFiles $defines.Product
 $p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "the removal exited with $($p.ExitCode)" }
-# The uninstaller hands over to a copy of itself, so its folder may go a moment after it returns.
-for ($i = 0; $i -lt 60 -and (Test-Path -LiteralPath $app); $i++) { Start-Sleep -Seconds 1 }
+Wait-Gone $app
 
 $kept = Get-KeptFile $defines
 if (-not (Test-Path -LiteralPath $kept)) { throw 'the removal deleted the data it should keep' }

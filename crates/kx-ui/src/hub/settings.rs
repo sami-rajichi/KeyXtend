@@ -246,8 +246,8 @@ impl Hub {
         }
     }
 
-    /// The app drained a request: an open window reads the features again, as the kernel posts them when its call
-    /// returns, and shows the saved values.
+    /// The app drained a request, or a feature crashed: an open window reads the features again, as the kernel posts them
+    /// when its call returns, and shows the saved values.
     pub fn settings_drained(&self) {
         {
             let mut s = self.window();

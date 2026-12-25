@@ -17,6 +17,7 @@ mod cloud;
 mod eleven;
 mod find;
 mod gemini;
+mod groq;
 mod icons;
 mod lines;
 mod money;

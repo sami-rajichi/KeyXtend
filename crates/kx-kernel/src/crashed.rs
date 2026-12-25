@@ -1,5 +1,5 @@
-//! The modules whose own thread crashed: each tells the user with `module-failed` from that thread, which is also how
-//! the kernel hears of it, as the module still counts as running.
+//! The modules whose own thread crashed: each tells the user with a notice of `keys::CRASHED` from that thread, which is
+//! also how the kernel hears of it, as the module still counts as running.
 
 use crate::shared::lock;
 use kx_module_api::{Bus, ModuleId, Notice, Subscription, keys};
@@ -17,7 +17,8 @@ impl Crashed {
         let heard = Self::default();
         let list = heard.clone();
         let guard = bus.subscribe(move |notice: &Notice| {
-            if let Some(id) = notice.module.filter(|_| notice.key == keys::MODULE_FAILED) {
+            let crash = keys::CRASHED.contains(&notice.key);
+            if let Some(id) = notice.module.filter(|_| crash) {
                 lock(&list.0).insert(id);
             }
         });

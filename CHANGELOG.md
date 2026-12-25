@@ -129,6 +129,10 @@ The list kept while KeyXtend was built, for the curious. P1 to P15 are its phase
 - A keyboard that hangs no longer keeps a new one from starting: start KeyXtend again, and after about ten seconds with no answer the new one ends the old and takes its place. `keyxtend --quit` ends a hanging one too (P14, ADR-0118).
 - GNOME on Wayland asks for its typing permission once, no longer again at the next sign-in (P14).
 - The desktop's list of start-up programs shows KeyXtend with its icon and what it is (P14).
+- A dictated text that was not typed in full, and that History does not keep, stays on the bar until you close it or dictate again; before, it went after nine seconds. No text goes while it is still being typed (P14).
+- When KeyXtend cannot start, Windows says so and tells where its own on-screen keyboard is; before, a click on the icon did nothing (P14, ADR-0122).
+- Settings lists Mouse assist, the scroll pad and Power with Try again when one of them stopped, as it does the other features (P14).
+- The Windows installer never starts KeyXtend as administrator, also when it was opened with "Run as administrator" itself, and it refuses another folder named on its command line (P14).
 
 #### Security
 - Every Windows release build loads its libraries, plugins and QML only from its own folder and the system's, and Qt keeps no compiled QML in a user's folder (P14, ADR-0108).

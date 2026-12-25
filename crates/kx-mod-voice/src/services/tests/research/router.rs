@@ -1,6 +1,6 @@
-//! `OpenRouter`'s keep-nothing switch as its ZDR endpoint list, read 2026-11-22 and again 2026-12-10, gives it: the
-//! switch sends `provider.zdr`, and only a model with no ZDR endpoint is refused while it is on. Its key test reads the
-//! two fields its key reference, read 2026-11-23, names for a management key.
+//! `OpenRouter`'s keep-nothing switch as its ZDR endpoint list, read again 2026-12-24, gives it: the switch sends
+//! `provider.zdr`, and only a model with no ZDR endpoint is refused while it is on. Its key test reads the two fields
+//! its key reference, read 2026-12-24, names for a management key.
 
 use super::*;
 
@@ -9,8 +9,8 @@ fn router() -> &'static Service {
     shipped().get("openrouter").unwrap()
 }
 
-/// Its models that no ZDR endpoint serves, so keep-nothing refuses them: GPT Transcribe (list read 2026-11-22), and
-/// Qwen-Audio, which only Alibaba Cloud Int. hosts (list read 2026-12-10). Voxtral's and MAI's hosts keep nothing.
+/// Its models that no ZDR endpoint serves, so keep-nothing refuses them: GPT Transcribe, and Qwen-Audio, which only
+/// Alibaba Cloud Int. hosts. Voxtral's and MAI's hosts keep nothing.
 const NO_ZDR: [&str; 2] = ["openai/gpt-transcribe", "qwen/qwen-audio-3.1-asr-flash"];
 /// Its key reply's fields, each "Whether this is a management key", the second deprecated.
 const ADMIN: [&str; 2] = ["data.is_management_key", "data.is_provisioning_key"];

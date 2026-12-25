@@ -29,7 +29,7 @@ iso-639-1 = {
     tl = "tl", tr = "tr", tt = "tt", uk = "uk", ur = "ur", uz = "uz", vi = "vi", yi = "yi", yo = "yo", zh = "zh",
 }
 # `en-fr-ar`: the keyboard languages read on a model's page whose whole list is not in this file yet (Voxtral's 53,
-# MAI-Transcribe 2.5's 60 and Qwen-Audio's list name English, French and Arabic); the live check adds the rest.
+# MAI-Transcribe 2.5's 65 and Qwen-Audio's list name English, French and Arabic); the live check adds the rest.
 en-fr-ar = { ar = "ar", en = "en", fr = "fr" }
 # `bcp-47`: one BCP-47 locale per keyboard language, which Gemini's `language_codes` takes [N1][N2]: Arabic as Modern
 # Standard Arabic's usual ar-SA, French and English as fr-FR and en-US, then only the codes its pages name.

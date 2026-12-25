@@ -5,6 +5,8 @@ use super::*;
 use crate::dist::config::tests::shipped;
 use crate::dist::facts::tests::sample;
 
+mod code;
+
 /// The rendered file for a stage of `files` at `C:\s`.
 fn rendered(files: &[&str]) -> String {
     let files: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
@@ -46,7 +48,7 @@ fn has(text: &str, line: &str) -> bool {
 }
 
 /// Lines the rendered file must hold, each value from its table.
-const WANT: [&str; 44] = [
+const WANT: [&str; 46] = [
     "#define AppId '{{D3A62547-AA4E-4CBE-BC42-0E80A7A02366}'",
     r"#define UninstallKey 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{D3A62547-AA4E-4CBE-BC42-0E80A7A02366}_is1'",
     "#define CertMark 'KeyXtend on this PC'",
@@ -67,6 +69,8 @@ const WANT: [&str; 44] = [
     "#define RunValue 'KeyXtend'",
     r#"#define RunData '"""{app}\keyxtend.exe"" --sign-in"'"#,
     "#define FullPowers '/FULLPOWERS'",
+    "#define OtherFolderExit '50'",
+    "#define SpawnSwitch '/SPAWNWND='",
     "#define SignSwitch '--sign'",
     "#define RemoveSwitch '--remove'",
     "#define CodeInUse '6'",
@@ -169,25 +173,4 @@ fn each_staged_file_installs_in_its_own_folder() {
 fn a_quote_in_a_value_is_doubled() {
     assert_eq!(quoted(r#"a"b"#), r#""a""b""#);
     assert_eq!(inno(r"x\{y}"), r"x\{{y}");
-}
-
-/// The `[Code]` function `name` in `file` of the script's code folder, from its first line to its `end;`.
-fn code_of(file: &str, name: &str) -> String {
-    let path = crate::dist::codes::tests::script_dir()
-        .join("code")
-        .join(file);
-    let text = std::fs::read_to_string(path).unwrap();
-    let start = text.find(&format!("function {name}(")).unwrap();
-    let body = &text[start..];
-    body[..body.find("\nend;").unwrap()].to_owned()
-}
-
-#[test]
-fn a_silent_run_skips_the_full_powers_page() {
-    // Inno clicks Next by itself in a silent run and ends the run when Next is off, as it is there until an answer.
-    let skip = code_of("events.iss", "ShouldSkipPage");
-    assert!(
-        skip.contains("WizardSilent and (PageID = FullPage.ID)"),
-        "{skip}"
-    );
 }

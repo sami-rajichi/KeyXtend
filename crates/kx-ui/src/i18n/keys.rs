@@ -34,6 +34,8 @@ pub const TRAY_QUIT: &str = "tray.quit";
 pub const RETRY: &str = "button.retry";
 /// A notice's "OK" button.
 pub const OK: &str = "button.ok";
+/// What the system's own message says when the app cannot start (ADR-0122); only Windows shows one.
+pub const START_FAILED: &str = "start.failed";
 /// What joins two list items.
 pub const LIST_JOIN: &str = "list.join";
 /// A list that leaves `$more` items out, after the named ones in `$list`.

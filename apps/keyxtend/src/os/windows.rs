@@ -12,10 +12,10 @@ use kx_module_api::ports::{
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, SignIn, Speaker,
-    SystemLook, TaskButton, Tray, WindowGuard,
+    Alert, Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, SignIn,
+    Speaker, SystemLook, TaskButton, Tray, WindowGuard,
 };
-use kx_platform_windows::{WindowsPlatform as Win, crash, dll, gpu, uiaccess};
+use kx_platform_windows::{WinAlert, WindowsPlatform as Win, crash, dll, gpu, uiaccess};
 use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -48,6 +48,10 @@ impl Os for Win {
 
     fn gpu() -> Option<u32> {
         gpu::low_power_adapter()
+    }
+
+    fn alert() -> &'static dyn Alert {
+        &WinAlert
     }
 
     fn powers() -> Powers {

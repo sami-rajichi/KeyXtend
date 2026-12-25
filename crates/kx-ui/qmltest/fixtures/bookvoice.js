@@ -1802,7 +1802,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "مجانًا: 8 ساعات يوميًا، و20 طلبًا في الدقيقة",
+              "line": "مجانًا: ساعتان أو 100 طلب يوميًا، أيهما أسبق",
               "marks": [
                 {
                   "id": "off",
@@ -3702,7 +3702,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: 8 hours a day, 20 requests a minute",
+              "line": "Free: 2 hours or 100 requests a day, whichever comes first",
               "marks": [
                 {
                   "id": "off",
@@ -5602,7 +5602,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 8 heures par jour, 20 requêtes par minute",
+              "line": "Gratuit : 2 heures ou 100 requêtes par jour, au premier des deux atteint",
               "marks": [
                 {
                   "id": "off",

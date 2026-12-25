@@ -69,10 +69,14 @@ begin
   HelperStep(SignSwitch, CustomMessage('FullFailed'));
 end;
 
-// The simple way: takes away what an earlier full powers install added.
+// The simple way: takes away what an earlier full powers install added. Only after one can a certificate be left, so
+// nobody else reads of it.
 procedure GoSimpleWay;
 begin
-  HelperStep(RemoveSwitch, CustomMessage('RemoveFailed'));
+  if StoredFull then
+    HelperStep(RemoveSwitch, CustomMessage('RemoveFailed'))
+  else
+    HelperStep(RemoveSwitch, CustomMessage('SimpleFailed'));
 end;
 
 // The whole PC's start at sign-in goes when its task is unticked, with the mark Windows' Startup page keeps.

@@ -3,9 +3,9 @@
 //! owners, so no module id is typed in.
 
 use super::{SetRig, en, real};
-use kx_module_api::ModuleId;
 use kx_module_api::page::{Control, SubPage};
 use kx_module_api::ports::{Feature, FeatureState};
+use kx_module_api::{ModuleId, Notice, keys};
 use kx_ui::Request;
 use kx_ui::i18n::spelled;
 use kx_ui::settings_acts as acts;
@@ -252,6 +252,27 @@ fn a_drain_reads_the_list_again() {
     assert_eq!(row(&rig, on)["on"], false);
     assert!(rig.act(acts::BACK, "", "", 0));
     assert_eq!(rig.view()["sub"], Json::Null);
+}
+
+#[test]
+fn a_crash_shows_at_once_in_an_open_window_and_wakes_no_closed_one() {
+    let [on, ..] = modules();
+    let rig = page(&[(on, FeatureState::On)]);
+    rig.view();
+    rig.woken();
+    rig.desk.post(vec![Feature {
+        id: on,
+        state: FeatureState::Failed,
+    }]);
+    rig.rig.hub.notice(Notice::about(keys::SCROLL_POINT, on));
+    assert_eq!(rig.woken(), 0, "a plain notice reads nothing again");
+    rig.rig.hub.notice(Notice::about(keys::SCROLL_STOPPED, on));
+    assert!(rig.woken() > 0);
+    assert_eq!(row(&rig, on)["retry"], true, "Try again is there");
+    rig.rig.hub.settings_close();
+    rig.woken();
+    rig.rig.hub.notice(Notice::about(keys::MOUSE_STOPPED, on));
+    assert_eq!(rig.woken(), 0, "a closed window reads at its next open");
 }
 
 #[test]

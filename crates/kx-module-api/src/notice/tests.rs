@@ -33,6 +33,13 @@ fn keys_are_unique_notice_keys() {
 }
 
 #[test]
+fn each_notice_that_a_module_stopped_counts_as_its_crash() {
+    let stops = |k: &&str| k.ends_with("-stopped") || *k == keys::MODULE_FAILED;
+    let told: HashSet<_> = ALL_KEYS.into_iter().filter(stops).collect();
+    assert_eq!(told, HashSet::from(keys::CRASHED));
+}
+
+#[test]
 fn the_power_notices_are_listed() {
     assert_eq!(keys::POWER_FAILED, "notice.power-failed");
     assert_eq!(keys::POWER_STOPPED, "notice.power-stopped");

@@ -65,21 +65,22 @@ cloud =
     .fact-keeps-history = Your history, by default; keeping nothing is for Enterprise plans only
     .fact-keeps-paid-limited = On { -cloud-paid-tier }: your requests, for a limited time to check for abuse
     .fact-keeps-unstated = { cloud.fact-where-unstated }
+    .fact-keeps-eu-opted-out = Your voice and text, in the EU, for a time not stated; keeping nothing is only for paid plans, once you opt out of training
     .fact-free-daily = { $hours-form ->
         [one] { $hours } hour
        *[other] { $hours } hours
-    } a day, { $per_min-form ->
-        [one] { $per_min } request
-       *[other] { $per_min } requests
-    } a minute
+    } or { $requests-form ->
+        [one] { $requests } request
+       *[other] { $requests } requests
+    } a day, whichever comes first
     .fact-free-unknown = Unknown; it depends on the service
     .fact-free-small = A small allowance for new accounts
-    .fact-free-minutes-month = About { $minutes } { $minutes-form ->
+    .fact-free-minutes-month = From { $minutes } { $minutes-form ->
         [one] minute
        *[other] minutes
-    } a month
+    } a month; its pages differ
     .fact-free-no-card = No card needed
-    .fact-free-credit = { $credit } of credit that never expires, no card needed
+    .fact-free-credit = { $credit } of credit that never expires, no card; its page does not say whether it covers dictation
     .fact-price-free-or = Free within { -cloud-free-use }, else { $low } to { $high } by model
     .fact-price-unknown = Unknown; it depends on the service
     .fact-price-plain = { $price }
@@ -95,7 +96,7 @@ cloud =
         [one] { $seconds } second
        *[other] { $seconds } seconds
     } a request, so short pieces cost more
-    .fact-rule-non-commercial = The free plan is for non-commercial use only, with attribution
+    .fact-rule-non-commercial = Without a paid subscription, non-commercial use only, with attribution when you share
     .fact-rule-eea-paid-18 = Paid use only in the EEA, Switzerland and the UK; users must be 18 or older
     .money-usd = ${ $amount }
     .money = { $amount } { $code }

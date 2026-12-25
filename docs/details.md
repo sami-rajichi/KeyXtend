@@ -67,7 +67,7 @@ For the curious: what each part does, what the settings file can change, and whe
 - **The top bar:** the sun or moon switches light and dark, and the lens buttons and S, M, L change the size. Click the grip, move, then click to place the keyboard; the corner resizes it the same way.
 - **− and ×:** − shrinks the keyboard to a bubble, and × hides it. A click on the tray icon opens a menu that shows it again or quits; Windows 11 may keep a new tray icon under the ^ arrow until you pin it.
 - **Settings in the taskbar:** the open window has a button of its own there. Pin it, and the pin opens Settings whenever you like, as `keyxtend --settings` does.
-- **Starting KeyXtend again** shows the running keyboard, and `keyxtend --quit` ends it. If the keyboard ever hangs, start it again: after about ten seconds with no answer, the new start ends the old one and takes its place.
+- **Starting KeyXtend again** shows the running keyboard, and `keyxtend --quit` ends it. If the keyboard ever hangs, start it again: after about ten seconds with no answer, the new start ends the old one and takes its place. When KeyXtend cannot start at all, Windows shows a message that says so and where its own on-screen keyboard is.
 - **Screen readers:** Windows' Narrator reads the keys and the rows of Settings by name. An installed NVDA was not tried yet. A portable one cannot read a KeyXtend with full powers.
 - **No scrolling, dragging or right-click in its own windows** ([ADR-0008](adr/0008-paged-no-scroll-ui.md)): lists turn page by page, numbers have −/+ steppers instead of sliders, and the keyboard's own arrow keys drive every panel.
 

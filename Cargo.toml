@@ -589,6 +589,9 @@ portable = "{product}-{version}-portable"
 app_id = "D3A62547-AA4E-4CBE-BC42-0E80A7A02366"
 # The switch that gives full powers to an install without questions (`/SILENT`, `/VERYSILENT`, winget).
 full_powers = "/FULLPOWERS"
+# What an install ends with when its command line names another folder than the fixed one; far from Inno's own codes, 0
+# to 8 in this version.
+other_folder = 50
 # The helper answers "in use" when the program is held for a moment (seen once, likely an antivirus): it tries this many
 # times, this many ms apart.
 helper = { tries = 3, wait_ms = 2000 }
@@ -630,8 +633,9 @@ media = "crates/kx-platform-record/src/record.toml"
 winget = "packaging/windows/winget"
 # Inno Setup (ADR-0012): the one version every build takes, the env var naming its folder, its compiler, its own
 # messages for each language, where CI fetches its installer, by its SHA-256, and its licence, which the installer puts
-# among the notices under this name, as its uninstaller stays there; the parts list names it too.
-inno = { version = "7.1.1", env = "INNO_SETUP", compiler = "ISCC.exe", url = "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe", sha256 = "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0", notice = { part = "Inno Setup's uninstaller", licence = "Inno Setup License", from = "licenses/inno-setup/license.txt", name = "inno-setup.txt" }, messages = { en = "Default.isl", fr = "Languages/French.isl", ar = "Languages/Arabic.isl" } }
+# among the notices under this name, as its uninstaller stays there; the parts list names it too. `spawned` starts the
+# switch it gives its own elevated copy, undocumented: read it again in a log of a normal install at a new version.
+inno = { version = "7.1.1", spawned = "/SPAWNWND=", env = "INNO_SETUP", compiler = "ISCC.exe", url = "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe", sha256 = "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0", notice = { part = "Inno Setup's uninstaller", licence = "Inno Setup License", from = "licenses/inno-setup/license.txt", name = "inno-setup.txt" }, messages = { en = "Default.isl", fr = "Languages/French.isl", ar = "Languages/Arabic.isl" } }
 
 [workspace.metadata.dist.linux]
 # The `.deb`'s name (ADR-0112), without its extension, and Debian's word for the processors the stage is built for, its

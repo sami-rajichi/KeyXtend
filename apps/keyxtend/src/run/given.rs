@@ -1,7 +1,7 @@
 //! What a run is given before it starts any other thread: the `[ui]` settings, peeked as the store will load them,
 //! its hold on the session, and Qt's environment prepared from them.
 
-use super::{ExitCode, fail};
+use super::{End, fail};
 use crate::qt::Prepared;
 use keyxtend::PINNED;
 use keyxtend::args::Flags;
@@ -25,15 +25,11 @@ const SCALE_VAR: &str = "QT_SCALE_FACTOR";
 /// ends here: the system's sign-in entry started it, as `flags` say, and the person turned that off (ADR-0110).
 ///
 /// # Errors
-/// The code the app ends with: success when the person turned the start off, else a broken compiled-in default's.
-pub(super) fn peeked(
-    probed: &Probed,
-    files: &Files,
-    flags: &Flags,
-) -> Result<UiSettings, ExitCode> {
+/// How the app ends: well when the person turned the start off, else never up, for a broken compiled-in default.
+pub(super) fn peeked(probed: &Probed, files: &Files, flags: &Flags) -> Result<UiSettings, End> {
     match signin::leaves(flags.sign_in, &probed.run, files) {
         Ok(false) => peek_ui(probed, files).map_err(|e| fail(&e)),
-        Ok(true) => Err(ExitCode::SUCCESS),
+        Ok(true) => Err(End::Well),
         Err(e) => Err(fail(&e)),
     }
 }
@@ -45,20 +41,20 @@ fn peek_ui(probed: &Probed, files: &Files) -> Result<UiSettings, SettingsError> 
 }
 
 /// This copy's hold on the session for `command`, reaching a running copy as `ui` says, and whether it ended a stuck
-/// one; only a copy that is to run needs `platform` to show windows. Else the code the app ends with.
+/// one; only a copy that is to run needs `platform` to show windows. Else how the app ends.
 pub(super) fn claimed(
     platform: &OsPlatform,
     command: Command,
     flags: &Flags,
     ui: &UiSettings,
-) -> Result<(Box<dyn Claim>, bool), ExitCode> {
+) -> Result<(Box<dyn Claim>, bool), End> {
     let (instance, reach) = (platform.instance(), Reach::of(ui));
     match copy::begin(&*instance, command, flags.named, reach, thread::sleep) {
         Start::Run { claim, ended } => match platform.can_run() {
             Ok(()) => Ok((claim, ended)),
             Err(e) => Err(fail(&e)),
         },
-        Start::Done => Err(ExitCode::SUCCESS),
+        Start::Done => Err(End::Well),
         Start::Unanswered(e) => Err(fail(&format!("another copy runs but did not answer: {e}"))),
         Start::Blind => Err(fail(&copy::BLIND)),
     }

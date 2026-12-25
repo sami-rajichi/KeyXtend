@@ -17,8 +17,10 @@ begin
     Tell(FmtMessage(CustomMessage('Older'), [Installed]), '', mbError);
 end;
 
+// Refuses another folder before the wizard shows, then makes the pages.
 procedure InitializeWizard;
 begin
+  RefuseOtherFolder;
   GrowButtons;
   GrowRows;
   CreateFullPage;
@@ -41,6 +43,8 @@ end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := (CurPageID <> FullPage.ID) or (FullPage.SelectedValueIndex >= 0);
+  if CurPageID = wpFinished then
+    StartFromLastPage;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

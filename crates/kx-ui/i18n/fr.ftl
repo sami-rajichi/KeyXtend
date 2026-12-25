@@ -363,6 +363,10 @@ notice =
     .simple-installed-windows = { -app } fonctionne de la manière simple : il reste sous le menu Démarrer et ne peut rien saisir dans les applications lancées en tant qu’administrateur. Pour changer cela, relancez l’installation et choisissez « Oui, les pleins pouvoirs ».
     .simple-portable-windows = La version portable de { -app } reste sous le menu Démarrer et ne peut rien saisir dans les applications lancées en tant qu’administrateur. Pour changer cela, installez { -app } et choisissez « Oui, les pleins pouvoirs ».
 
+## Le message du système quand { -app } ne peut pas démarrer ; aucune de nos fenêtres ne peut alors s’afficher.
+start =
+    .failed-windows = { -app } n’a pas pu démarrer. Pour écrire maintenant, activez le Clavier visuel de Windows : Paramètres, Accessibilité, Clavier.
+
 ## Noms des modules, par identifiant ; un identifiant absent s’affiche tel quel.
 module =
     .kernel = { -app }

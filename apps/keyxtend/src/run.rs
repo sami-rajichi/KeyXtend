@@ -13,6 +13,7 @@ use keyxtend::args::{self, Flags, Input};
 use keyxtend::boot::{Boot, BootError, Services};
 use keyxtend::copy::{Became, Session};
 use keyxtend::hidden::{Asked, Deletes, Probed, Run};
+use keyxtend::nostart::{self, End};
 use keyxtend::os::{Os, OsPlatform, Powers};
 #[cfg(feature = "gate-voice")]
 use keyxtend::played;
@@ -20,32 +21,42 @@ use keyxtend::played;
 use keyxtend::posed::{self, Starts, Toned, posed};
 use keyxtend::relay::Relay;
 use keyxtend::simple;
-use keyxtend::{PINNED, clip, drain, log, news, quiet, signin, snip, vault, voice, words};
+use keyxtend::{PINNED, SHIPPED, clip, drain, log, news, quiet, signin, snip, vault, voice, words};
 use kx_crypto::OsRandom;
 use kx_kernel::KernelSettings;
 use kx_module_api::HostOs;
 use kx_module_api::ports::{Clipboard, CloudSpeech, MicSeal, PointerHook, Speech};
 use kx_platform::Platform;
 use kx_platform::speech::Assets;
-use kx_platform::ui::{SignIn, SystemLook};
+use kx_platform::ui::{Command, SignIn, SystemLook};
 use kx_settings::Files;
 use kx_ui::{Hub, Starting, UiPorts};
 use std::env;
 use std::path::Path;
-use std::process::ExitCode;
 use std::sync::Arc;
 
-/// Runs the app to its end and says how it ended.
-pub fn main() -> ExitCode {
+/// Runs the app and says how it ended; when its windows never came up, the person is told once, after this copy let go
+/// of everything it held (ADR-0122).
+pub fn main() -> End {
     // Kept in the program though nothing here reads it.
     std::hint::black_box(STAMP);
-    if let Err(e) = PINNED.then(OsPlatform::pin_dlls).transpose() {
-        return fail(&e);
-    }
+    let pinned = PINNED.then(OsPlatform::pin_dlls).transpose();
     let (command, flags) = match args::read(env::args_os().skip(1).collect()) {
         Ok(parsed) => parsed,
+        // It names no start, so only whoever wrote the command line hears it, on standard error.
         Err(e) => return fail(&e),
     };
+    let end = match pinned {
+        Ok(_) => start(command, &flags),
+        Err(e) => fail(&e),
+    };
+    let host = HostOs::current();
+    nostart::tell(end, command, SHIPPED, OsPlatform::alert(), host);
+    end
+}
+
+/// Opens the system's adapter and probes the data folder, then brings this copy up for `command` as `flags` ask.
+fn start(command: Command, flags: &Flags) -> End {
     quiet::install(OsPlatform::release_now);
     let platform = match OsPlatform::open() {
         Ok(platform) => Arc::new(platform),
@@ -53,28 +64,37 @@ pub fn main() -> ExitCode {
     };
     let data = platform.dirs().data_dir();
     let probed = Run::probe_for(command, &*platform.hidden(), data.path());
+    let end = up(&platform, command, flags, &probed).unwrap_or_else(|end| end);
+    end.of_run(probed.run.is_hidden())
+}
+
+/// Claims the session for `command`, or hands it to the running copy, then runs the `probed` copy to its end.
+///
+/// # Errors
+/// How a copy ended that never ran: its work was done at once, or it could not come up.
+fn up(
+    platform: &Arc<OsPlatform>,
+    command: Command,
+    flags: &Flags,
+    probed: &Probed,
+) -> Result<End, End> {
+    let data = platform.dirs().data_dir();
     let files = Files::new(data.path());
-    let ui = match peeked(&probed, &files, &flags) {
-        Ok(ui) => ui,
-        Err(code) => return code,
-    };
-    let (mut claim, ended) = match claimed(&platform, command, &flags, &ui) {
-        Ok(claimed) => claimed,
-        Err(code) => return code,
-    };
+    let ui = peeked(probed, &files, flags)?;
+    let (mut claim, ended) = claimed(platform, command, flags, &ui)?;
     // Only a copy that stays makes the folder, so a Quit after a removal leaves none behind.
     kx_platform::owned::data_folder(data.path());
     let start = Starting::of(platform.clock(), &ui);
-    let given = Given::prepare(&flags, &probed, &platform, ui);
+    let given = Given::prepare(flags, probed, platform, ui);
     let relay = Arc::new(Relay::started(command, flags.sign_in, start));
     let heard = Arc::clone(&relay);
     let listened = claim.listen(Box::new(move |a| heard.hear(a)));
     let became = Became { listened, ended };
     let session = Session::new(claim);
-    let (code, deletes) = run(&platform, &files, &relay, &session, &became, given);
+    let (end, deletes) = run(platform, &files, &relay, &session, &became, given);
     drain::release(&session, &deletes);
     tracing::info!("KeyXtend ended");
-    code
+    Ok(end)
 }
 
 /// Boots the kernel and the hub over `platform` for the `probed` run, as `flags` ask, logging into `files` unless
@@ -92,7 +112,7 @@ fn run(
         pinned,
         qt,
     }: Given<'_>,
-) -> (ExitCode, Deletes) {
+) -> (End, Deletes) {
     let mut boot = match boot(platform, flags, &probed.run) {
         Ok(boot) => boot,
         Err(e) => {
@@ -120,10 +140,10 @@ fn run(
         Ok(handle) => handle,
         Err(e) => return (fail(&e), deletes),
     };
-    let code = crate::qt::run(&qt, pinned, OsPlatform::gpu, || {
+    let end = crate::qt::run(&qt, pinned, OsPlatform::gpu, || {
         let _ = drain::stop(&hub, kernel_thread);
     });
-    (code, deletes)
+    (end, deletes)
 }
 
 /// Opens the `probed` run's log from `boot`'s settings, then logs a clipboard or Snips folder that could not be made,
@@ -353,9 +373,9 @@ impl Drop for TrayGuard {
     }
 }
 
-/// Says why the app stops, on standard error and in the log once it is open, and gives the failure code.
-fn fail(why: &dyn std::fmt::Display) -> ExitCode {
+/// Says why the app never comes up, on standard error and in the log once it is open.
+fn fail(why: &dyn std::fmt::Display) -> End {
     eprintln!("KeyXtend stopped: {why}");
     tracing::error!(error = %why, "KeyXtend stopped");
-    ExitCode::FAILURE
+    End::Never
 }

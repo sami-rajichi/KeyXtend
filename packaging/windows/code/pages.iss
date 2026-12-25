@@ -34,13 +34,10 @@ begin
   FullPage.CheckListBox.Height := WhereLabel.Top - FullPage.CheckListBox.Top;
 end;
 
-// Opens the agreement's page in this language, as the person who started the installer.
+// Opens the agreement's page in this language, as the person at the screen; its text stands on the page either way.
 procedure AgreementClicked(Sender: TObject);
-var
-  Code: Integer;
 begin
-  ShellExecAsOriginalUser('open', AgreementUrl + ActiveLanguage + AgreementExt, '', '',
-    SW_SHOWNORMAL, ewNoWait, Code);
+  OpenAsPerson(AgreementUrl + ActiveLanguage + AgreementExt);
 end;
 
 // The agreement's browser button, as far from the window's edge as Cancel, on the other side; it fills the room up to

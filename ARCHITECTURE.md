@@ -44,7 +44,8 @@ apps/
                          enabled modules the adapter's `ships.toml` offers (one Cargo feature per module; P15), less
                          the settings rows it hides (ADR-0105); the command line, one running copy (it ends on Quit,
                          ADR-0067, and a new start ends one that hangs, ADR-0118), the log, the panic hook and Qt's
-                         hardened start; the data folder, owner-only on Unix (`kx_platform::owned`);
+                         hardened start; the system's own message when the windows never came up (`nostart.rs`,
+                         ADR-0122); the data folder, owner-only on Unix (`kx_platform::owned`);
                          the packs' folders and the sealed store's folder (`words.rs`, P7); the clipboard history's
                          folder, made at boot (`clip.rs`, P8); the notebook's folder (`vault.rs`, P9); the probe before
                          the log and the settings, and a hidden run's memory stores and banner, with the questions
@@ -134,8 +135,9 @@ crates/
                          (`window::top::lay_low`) and the Esc watch (`WinEscWatch`, `esc`; P12, ADR-0059); the last
                          front window, noted by the tray's front-window hook and the layout reader, and the open apps
                          with their windows' icons (`WinApps`; P13, ADR-0064); a hanging copy's end, aimed by the pure
-                         `instance::aim` (ADR-0067, ADR-0118); Settings' taskbar button (`WinTaskButton`) and crash
-                         reports without our memory (`crash`; P14); the setup helper's run (`sign`, its table `sign.toml`, its
+                         `instance::aim` (ADR-0067, ADR-0118); Settings' taskbar button (`WinTaskButton`), crash
+                         reports without our memory (`crash`) and the message box of a start that cannot come up
+                         (`WinAlert`, ADR-0122; P14); the setup helper's run (`sign`, its table `sign.toml`, its
                          rules over a `Pc` and Windows' own `sign::win::Machine`; ADR-0115)
   kx-platform-macos/    macOS adapter (P15) over the `objc2` bindings: clock, Application Support folder, `ships.toml`
                          with the core modules; typing and shortcuts posted with Core Graphics over each input source's

@@ -158,6 +158,8 @@ fn the_draft_has_the_page_the_title_and_the_notes_and_takes_an_older_drafts_plac
         let proof = format!("attestation verify ../page/{file} {proof} --source-digest {commit}");
         assert!(asked.contains(&proof), "{proof} in {asked}");
     }
+    let after = asked.split("release create").nth(1).unwrap();
+    assert!(!after.contains("DELETE"), "a good draft stays: {after}");
     assert_eq!(place.read("notes").trim_end(), "First `line`.\n\n## More");
     assert!(place.read("summary").contains("https://example.org/draft"));
 }
@@ -179,15 +181,31 @@ fn a_moved_tag_or_a_published_release_is_left_alone() {
 }
 
 #[test]
-fn a_draft_that_took_other_files_is_told() {
+fn a_draft_that_took_other_files_is_told_and_goes_alone() {
     let place = joined("draft-other");
     let told = place.read("assets").replace("k.exe", "K.exe");
     place.write("assets", &told);
     let said = place.draft().unwrap_err();
     assert!(
-        said.contains("holds other files") && said.contains("K.exe"),
+        said.contains("held other files") && said.contains("K.exe"),
         "{said}"
     );
+    let asked = place.read("asked");
+    let gone: Vec<&str> = asked.lines().filter(|l| l.contains("DELETE")).collect();
+    assert_eq!(gone, ["api -X DELETE repos/a/b/releases/9"], "{asked}");
+}
+
+#[test]
+fn a_wrong_draft_a_person_published_meanwhile_is_told_and_left_alone() {
+    let place = joined("draft-other-out");
+    place.write("assets", "");
+    place.write("still", "false\n");
+    let said = place.draft().unwrap_err();
+    assert!(
+        said.contains("is no draft any more") && said.contains("k.exe"),
+        "{said}"
+    );
+    assert!(!place.read("asked").contains("DELETE"));
 }
 
 #[test]

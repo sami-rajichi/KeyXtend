@@ -22,23 +22,36 @@ for file in "$page"/*; do
         --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
         --source-ref "refs/tags/$TAG" --source-digest "$commit" || fail "${file##*/} has no proof of origin"
 done
+# Deletes the draft $1. It is asked again right before, as a person may have published it since; GitHub takes no condition
+# with a deletion.
+drop() {
+    local still
+    still=$(gh api "repos/$GITHUB_REPOSITORY/releases/$1" --jq .draft)
+    [ "$still" = true ] || fail "the release $1 is no draft any more"
+    gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$1"
+}
+
 unpublished
 drafts=$(releases 'select(.draft) | .id')
 for old in $drafts; do
-    # Asked again right before, as a person may have published it since; GitHub takes no condition with a deletion.
-    still=$(gh api "repos/$GITHUB_REPOSITORY/releases/$old" --jq .draft)
-    [ "$still" = true ] || fail "the release $old is no draft any more"
-    gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$old"
+    drop "$old"
     echo "the older draft $old went"
 done
 
-tail -n +2 <<<"$NOTES" | sed '1{/^$/d}' |
+# The address of the draft made here names it among any others.
+MADE=$(tail -n +2 <<<"$NOTES" | sed '1{/^$/d}' |
     gh release create "$TAG" "$page"/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-        --title "${title#\# }" --notes-file -
+        --title "${title#\# }" --notes-file -)
+export MADE
+mine='select(.html_url == env.MADE)'
 
-# GitHub tells the fingerprint of each file it took.
+# GitHub tells the fingerprint of each file it took. A draft that holds anything else looks good to a person, so it goes.
 want=$(cat "$page/$LIST" <(cd "$page" && sha256sum "$LIST") | sort)
-got=$(releases '.assets[] | "\(.digest)  \(.name)"' | sed 's/^sha256://' | sort)
-[ "$want" = "$got" ] || fail "the draft holds other files: $(diff <(echo "$want") <(echo "$got") || true)"
-address=$(releases '.html_url')
-echo "The draft of $TAG waits for a person: $address" | tee -a "$GITHUB_STEP_SUMMARY"
+got=$(releases "$mine | .assets[] | \"\(.digest)  \(.name)\"" | sed 's/^sha256://' | sort)
+if [ "$want" != "$got" ]; then
+    diff <(echo "$want") <(echo "$got") >&2 || true
+    id=$(releases "$mine | .id")
+    drop "${id:?no draft at $MADE to delete}"
+    fail "the draft held other files, so it was deleted"
+fi
+echo "The draft of $TAG waits for a person: $MADE" | tee -a "$GITHUB_STEP_SUMMARY"

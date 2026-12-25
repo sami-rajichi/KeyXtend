@@ -6,7 +6,7 @@ use kx_module_api::ports::{
 };
 use kx_module_api::{Redacted, Zeroizing};
 
-use super::take::{Asking, Typed, secret, shown, suffixed};
+use super::take::{Asking, Place, Typed, secret, shown, suffixed};
 use super::{Flow, Kept, Out, RunCall, State};
 use crate::settings::Insert;
 
@@ -23,10 +23,10 @@ impl Flow {
     /// The written text: typed when the box takes it, first or in place of a text Undo can still erase.
     pub(super) fn deliver(&mut self, text: Zeroizing<String>, out: &mut Vec<Out>) {
         let kind = self.kind();
-        self.type_text(&text, kind, out);
+        let place = self.type_text(&text, kind, out);
         self.keep(&text, kind, out);
         let hint = self.hint(kind);
-        self.show(text, kind, hint);
+        self.show(text, kind, hint, place);
     }
 
     /// The pieces a broken run wrote, under `hint`: on the bar with Copy, never typed, and kept unless they would
@@ -39,7 +39,7 @@ impl Flow {
         if let Some(take) = self.take.as_mut() {
             take.typed = None;
         }
-        self.show(text, kind, Some(hint));
+        self.show(text, kind, Some(hint), Place::Bar);
     }
 
     /// The box the text goes to: a password box once the take went to one, else the box in front.
@@ -52,8 +52,14 @@ impl Flow {
         }
     }
 
-    /// The Text bar for `text`, as dots in a password box; `done_ms` starts.
-    fn show(&mut self, text: Zeroizing<String>, kind: FieldKind, hint: Option<BarHint>) {
+    /// The Text bar for `text`, which is at `place`, as dots in a password box; `done_ms` starts.
+    fn show(
+        &mut self,
+        text: Zeroizing<String>,
+        kind: FieldKind,
+        hint: Option<BarHint>,
+        place: Place,
+    ) {
         let masked = kind == FieldKind::Password;
         let shown = if masked {
             VoiceText::Masked
@@ -63,6 +69,7 @@ impl Flow {
         if let Some(take) = self.take.as_mut() {
             take.masked |= masked;
             take.text = Some(Redacted::new(text));
+            take.place = place;
         }
         self.state = State::Text {
             text: shown,
@@ -72,17 +79,27 @@ impl Flow {
         self.shown_at = self.now();
     }
 
+    /// Only Close or a new dictation ends the text shown: it is still being typed, or the bar alone holds it. A
+    /// password's dots, which nobody can copy, fade once they are typed.
+    pub(super) fn holds(&self) -> bool {
+        let (State::Text { text, .. }, Some(take)) = (&self.state, &self.take) else {
+            return false;
+        };
+        take.asking.is_some() || (*text != VoiceText::Masked && take.alone())
+    }
+
     /// Asks for `text` to go in, erasing the text before while Undo can: pasted when `insert` says so and the box is
-    /// no password box, else typed. Nothing when no box takes it, or when a later text can no longer replace the first.
-    fn type_text(&mut self, text: &str, kind: FieldKind, out: &mut Vec<Out>) {
+    /// no password box, else typed. Nothing when no box takes it, or when a later text can no longer replace the first;
+    /// it gives where the text is then.
+    fn type_text(&mut self, text: &str, kind: FieldKind, out: &mut Vec<Out>) -> Place {
         let round = self.asks.wrapping_add(1);
         let box_id = self.field.box_id;
         let Some(take) = self.take.as_mut() else {
-            return;
+            return Place::Bar;
         };
         let erase = take.typed.map(|t| t.count);
         if kind == FieldKind::None || (take.text.is_some() && erase.is_none()) {
-            return;
+            return Place::Bar;
         }
         self.asks = round;
         take.typed = None;
@@ -103,6 +120,7 @@ impl Flow {
         } else {
             Out::Type(ask)
         });
+        Place::Going(round)
     }
 
     /// Keeps `text` in History and, with Keep recordings, its sound; never a password box's or that of an unnamed box a
@@ -170,9 +188,10 @@ impl Flow {
     }
 
     /// The keyboard's answer: a text typed in full is what Undo erases, while the box kept focus. One it could not
-    /// type dims Undo and stays on the bar with Copy (edge 8), saying typing stopped when part of it went in.
+    /// type dims Undo and stays on the bar with Copy (edge 8), saying typing stopped when part of it went in. Any
+    /// answer starts `done_ms` again, as a long text may take longer to type.
     pub(super) fn typed(&mut self, done: TextDone) {
-        let box_id = self.field.box_id;
+        let (box_id, now) = (self.field.box_id, self.now());
         let Some(take) = self.take.as_mut() else {
             return;
         };
@@ -180,8 +199,12 @@ impl Flow {
             return;
         };
         take.asking = None;
+        self.shown_at = now;
         if asking.undo {
             return;
+        }
+        if take.place == Place::Going(done.round) {
+            take.place = if done.ok { Place::Box } else { Place::Bar };
         }
         if done.ok && done.count > 0 && asking.box_id == box_id {
             take.typed = Some(Typed { count: done.count });

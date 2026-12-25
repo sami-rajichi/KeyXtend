@@ -48,7 +48,7 @@ pub(super) fn named(name: &str) -> ServiceName {
 /// Groq's free allowance.
 fn daily() -> Fact {
     let n = |name, v| arg(name, FactValue::Count(v));
-    fact("daily", vec![n("hours", 8), n("per_min", 20)])
+    fact("daily", vec![n("hours", 2), n("requests", 100)])
 }
 
 /// A service's row on the Cloud page, `warn`ing that it trains.

@@ -63,7 +63,7 @@ KeyXtend starts when you sign in to your computer. The first switch under Featur
 
 ## Windows: installing without questions
 
-`/VERYSILENT` installs the simple way, and `/FULLPOWERS` adds full powers; an update without questions keeps the last answer. No switch goes back to the simple way: run the installer with its pages, or remove KeyXtend and install it again without `/FULLPOWERS`.
+`/VERYSILENT` installs the simple way, and `/FULLPOWERS` adds full powers; an update without questions keeps the last answer. No switch goes back to the simple way: run the installer with its pages, or remove KeyXtend and install it again without `/FULLPOWERS`. The folder is fixed: an install that names another one with `/DIR=` writes nothing and ends with exit code 50.
 
 - With `/SUPPRESSMSGBOXES`, the installer closes a running KeyXtend and a removal keeps your data.
 - Add `/NORESTART` to a removal without questions: when a file is still in use, a very silent removal would otherwise restart the PC without asking.

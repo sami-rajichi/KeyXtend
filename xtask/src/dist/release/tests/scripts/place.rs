@@ -8,11 +8,12 @@ use super::super::*;
 use crate::dist::sha256;
 use crate::test_support::TempDir;
 
-/// Stands in for `gh`: it writes down each call, takes the notes, and answers each question from the file for it.
+/// Stands in for `gh`: it writes down each call, takes the notes, and answers each question from the file for it; the
+/// draft it makes is number 9.
 const GH: &str = r#"#!/bin/bash
 echo "$*" >>"$FAKE/asked"
 case "$*" in
-*'release create'*) cat >"$FAKE/notes" ;;
+*'release create'*) cat >"$FAKE/notes"; echo https://example.org/draft ;;
 *DELETE*) ;;
 *'attestation verify'*) [ ! -e "$FAKE/unsigned" ] ;;
 *'--jq .draft') cat "$FAKE/still" ;;
@@ -20,8 +21,8 @@ case "$*" in
 *workflows/*) cat "$FAKE/ran" ;;
 *'select(.draft | not)'*) cat "$FAKE/published" ;;
 *'select(.draft) | .id'*) cat "$FAKE/drafts" ;;
-*.assets*) cat "$FAKE/assets" ;;
-*releases*) echo https://example.org/draft ;;
+*'select(.html_url == env.MADE) | .assets'*) [ "$MADE" = https://example.org/draft ] && cat "$FAKE/assets" ;;
+*'select(.html_url == env.MADE) | .id'*) [ "$MADE" = https://example.org/draft ] && echo 9 ;;
 *) exit 9 ;;
 esac
 "#;

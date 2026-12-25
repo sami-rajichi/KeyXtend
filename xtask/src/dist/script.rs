@@ -92,7 +92,7 @@ fn defines(
     Ok(named)
 }
 
-/// The installer's own defines: its id, names, version, limits, pictures and agreement page.
+/// The installer's own defines: its id, names, version, limits, pictures, agreement page, switches and own exit code.
 fn setup(facts: &Facts, config: &DistConfig, inputs: &Inputs) -> Vec<(&'static str, String)> {
     let w = &config.windows;
     let images: Vec<String> = inputs.images.iter().map(|p| text(p)).collect();
@@ -114,6 +114,8 @@ fn setup(facts: &Facts, config: &DistConfig, inputs: &Inputs) -> Vec<(&'static s
         ("AgreementUrl", agreement_page(facts, config)),
         ("AgreementExt", inputs.agreement_ext.to_owned()),
         ("FullPowers", w.full_powers.clone()),
+        ("OtherFolderExit", w.other_folder.to_string()),
+        ("SpawnSwitch", w.inno.spawned.clone()),
     ]
 }
 

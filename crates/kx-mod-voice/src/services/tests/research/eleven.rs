@@ -1,17 +1,17 @@
-//! `ElevenLabs`' row as its pages read 2026-11-21 give it (research file `[E…]` lines): its own form, asking for no
-//! sound tags, at its own address with the key in `xi-api-key`, its key test on the subscription, Scribe v3 and v2 but
-//! never the deprecated v1, eight requests at once and 15 hours a file, and its card: the US, training by default with
-//! its switch named last, history kept, the lower free allowance, its cheapest plans for light and heavy use, and the
-//! free plan's rule.
+//! `ElevenLabs`' row as its pages give it (research file `[E…]` lines): its own form, asking for no sound tags, at its
+//! own address with the key in `xi-api-key`, its key test on the subscription, Scribe v3 and v2 but never the
+//! deprecated v1, eight requests at once and 15 hours a file, and its card: the US, training by default with its switch
+//! named last, history kept, the lower free allowance, its price by the hour for light and heavy use, and the free
+//! plan's rule.
 
 use super::*;
 use kx_module_api::ports::{FactArg, FormField, KeyHeader, MIN_PER_HOUR, OwnFields, S_PER_MIN};
 
-/// The longest file it takes, in hours (its speech-to-text page, read 2026-11-21).
+/// The longest file it takes, in hours (its speech-to-text page).
 const FILE_HOURS: i64 = 15;
-/// The cheapest plans for light and heavy use [E1]: Starter and Creator, each its price in cents a month and the hours
-/// of sound it includes.
-const PLANS: [(u32, u16); 2] = [(600, 30), (2200, 110)];
+/// An hour of Scribe v3 or v2 in cents, the same on every plan [E1]. Pay As You Go, which the free plan takes too,
+/// costs less for light and heavy use than a plan that includes the hours.
+const HOUR: u32 = 20;
 /// The switch that stops training, in its own labels only [E5][E7]; the card's sentence names the profile menu.
 const SWITCH: &str = "Terms and privacy → Data use → Improve the models for everyone";
 /// Its own warning id [E5][E7], whose sentence names its profile menu; the shared `trains` names none.
@@ -49,6 +49,8 @@ fn it_posts_its_own_form_to_its_own_address_and_tests_its_key_on_the_subscriptio
         "[E9]: no sound"
     );
     assert_eq!(row.header, KeyHeader::Named("xi-api-key".into()), "[E3]");
+    let keys = "https://elevenlabs.io/app/developers/api-keys";
+    assert_eq!(row.keys.as_ref().map(HttpsUrl::expose), Some(keys));
     assert!(
         row.keep.is_none() && !row.other,
         "no keep-nothing switch, no Other line"
@@ -114,14 +116,13 @@ fn its_card_warns_that_it_trains_by_default_and_names_its_switch_last() {
 #[test]
 fn its_facts_are_its_pages_with_the_lower_free_allowance_and_the_free_plans_rule() {
     let facts = &eleven().facts;
-    assert_eq!(facts.read, Date::new(2026, 11, 21).unwrap());
     assert_eq!(
         facts.source.as_ref().map(HttpsUrl::host),
         Some("elevenlabs.io")
     );
     let ids = (facts.place.id.as_str(), facts.keeps.id.as_str());
     assert_eq!(ids, ("us", "history"), "[E3][E5][E7]");
-    // [E1] gives 4 h 30 min a month, [E2] about 30 min: the card shows the lower one.
+    // [E1] gives 4 h 30 min or 5 h a month, [E2] about 30 min: the card says from the lower one.
     let free = values(&facts.free);
     assert_eq!(
         free,
@@ -131,12 +132,8 @@ fn its_facts_are_its_pages_with_the_lower_free_allowance_and_the_free_plans_rule
         (&facts.light, shipped().light_hours()),
         (&facts.heavy, shipped().heavy_hours()),
     ];
-    for ((fact, hours), (cents, included)) in uses.into_iter().zip(PLANS) {
-        assert!(
-            hours <= included,
-            "{hours} h within the plan's {included} h"
-        );
-        let price = usd(cents);
+    for (fact, hours) in uses {
+        let price = usd(u32::from(hours) * HOUR);
         assert_eq!(
             values(fact),
             ("plain", vec![("price", &price)]),

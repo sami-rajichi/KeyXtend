@@ -3,6 +3,7 @@
 ; define, the languages with their agreement and the Settings entry's name, and one line per installed file.
 
 #define SetupMutexes SetupMutex + ListSep + "Global\" + SetupMutex
+#define Home "{autopf}\" + Product
 
 [Setup]
 AppId={#AppId}
@@ -18,7 +19,7 @@ VersionInfoProductVersion={#VersionNumbers}
 VersionInfoProductTextVersion={#Version}
 UninstallDisplayName={#Product}
 UninstallDisplayIcon={app}\{#Program}
-DefaultDirName={autopf}\{#Product}
+DefaultDirName={#Home}
 PrivilegesRequired=admin
 ArchitecturesAllowed={#Arch}
 ArchitecturesInstallIn64BitMode={#Arch}
@@ -53,7 +54,8 @@ Name: "{autoprograms}\{cm:SettingsName}"; Filename: "{app}\{#Program}"; Paramete
 Root: HKLM; Subkey: "{#RunKey}"; ValueType: string; ValueName: "{#RunValue}"; ValueData: {#RunData}; Tasks: {#SignInTask}; Flags: uninsdeletevalue
 
 [Run]
-; Started through the shell, which a program with uiAccess needs, and as the person who started the installer.
+; Started through the shell, which a program with uiAccess needs, and as the person who started the installer; opened as
+; administrator, the code takes the tick off and has Explorer start it.
 Filename: "{app}\{#Program}"; Description: "{cm:StartNow}"; Flags: postinstall nowait shellexec runasoriginaluser skipifsilent
 
 [UninstallDelete]
@@ -62,6 +64,8 @@ Type: files; Name: "{app}\{#HelperCopy}"
 
 [Code]
 #include "code\common.iss"
+#include "code\place.iss"
+#include "code\start.iss"
 #include "code\layout.iss"
 #include "code\pages.iss"
 #include "code\running.iss"

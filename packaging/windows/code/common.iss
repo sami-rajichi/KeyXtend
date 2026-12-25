@@ -91,9 +91,10 @@ begin
       Result := True;
 end;
 
-// Shows a message with `Instruction` and `Text`, which a silent run skips.
+// Shows a message with `Instruction` and `Text`, which a silent run skips; Inno's log keeps only the text by itself.
 procedure Tell(const Instruction, Text: String; Typ: TMsgBoxType);
 begin
+  Log(Instruction);
   SuppressibleTaskDialogMsgBox(Instruction, Text, Typ, MB_OK, [], 0, IDOK);
 end;
 

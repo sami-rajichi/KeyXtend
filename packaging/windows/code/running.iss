@@ -1,5 +1,6 @@
 // A running copy holds its session's mutex. The installed program's `--quit` asks it to end, through the shell, which
-// a program with uiAccess needs; an install asks first and runs it as the person who started the installer.
+// a program with uiAccess needs; an install asks first and runs it as the person who started the installer. Opened as
+// administrator it runs with those rights, shows nothing and ends, as at a removal.
 
 // True while the mutex `Name` exists, also when its rights keep this account out, as another account's copy holds it
 // then (an administrator approving for another person, or administrator protection).
@@ -68,13 +69,12 @@ begin
   end;
 end;
 
-// Starts the program again after a silent update that closed it.
+// Starts the program again after a silent update that closed it; nobody asked for it, so a start that cannot be says
+// nothing.
 procedure StartAgain;
-var
-  Code: Integer;
 begin
   if WizardSilent and WasRunning then
-    ShellExecAsOriginalUser('', AppFile(ProgramFile), '', '', SW_SHOWNORMAL, ewNoWait, Code);
+    OpenAsPerson(AppFile(ProgramFile));
 end;
 
 // The installed version is newer than this one, which would lose what the newer one wrote; `Installed` gets its name

@@ -6,7 +6,7 @@ use super::{Hub, Live, Shown, Wake, json};
 use crate::i18n::keys::{SIZE, SIZE_NAME, SIZES};
 use crate::{I18n, Lang, os_lang, pick};
 use kx_module_api::ports::KeyboardFace;
-use kx_module_api::{HostOs, Notice};
+use kx_module_api::{HostOs, Notice, keys};
 use serde::Serialize;
 use std::sync::Arc;
 
@@ -149,10 +149,15 @@ impl Hub {
         self.i18n().size_tip(name, size)
     }
 
-    /// Queues `notice` for the banner, unless the same one waits or shows.
+    /// Queues `notice` for the banner, unless the same one waits or shows; a crash also has an open Settings window
+    /// read the features again, as the kernel heard of it first.
     pub fn notice(&self, notice: Notice) {
+        let crash = keys::CRASHED.contains(&notice.key);
         if self.lock().notices.push(notice) {
             self.wake(Wake::Notices);
+        }
+        if crash {
+            self.settings_drained();
         }
     }
 

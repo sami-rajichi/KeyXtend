@@ -18,7 +18,8 @@ most_bytes = 1073741824
 bits = 3072
 
 [certificate]
-# Its name, and the mark that stands beside it in the PC's trusted list; a removal takes only a certificate with both.
+# Its name, and the mark that stands beside it in the PC's trusted list; a removal takes only a certificate with both, so
+# neither may ever change: an older install's certificate would stay behind.
 subject = "CN=KeyXtend on this PC"
 mark = "KeyXtend on this PC"
 # Its lifetime around the moment it is made, in years: from long before, so a clock that falls back still trusts it, to

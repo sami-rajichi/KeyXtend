@@ -196,6 +196,14 @@ mod tests {
         );
     }
 
+    /// A removal and an update find an older install's certificate by these two alone.
+    #[test]
+    fn the_certificates_name_and_mark_never_change() {
+        let c = shipped().certificate;
+        assert_eq!(c.subject, "CN=KeyXtend on this PC");
+        assert_eq!(c.mark, "KeyXtend on this PC");
+    }
+
     #[test]
     fn a_table_with_an_unknown_line_does_not_read() {
         assert!(Table::read(&format!("{TEXT}\nextra = 1\n")).is_err());

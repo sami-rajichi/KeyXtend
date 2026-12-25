@@ -1,13 +1,13 @@
 //! The UI ports where the system has none yet: no guard, screen, look, backdrop, tray, taskbar button, sound, reveal,
-//! Esc watch, open apps or start at sign-in; one copy runs unchecked, and no run is hidden.
+//! Esc watch, open apps, start at sign-in or alert; one copy runs unchecked, and no run is hidden.
 
 use super::NOT_BUILT;
 use crate::ui::{
-    AppsAsk, Asked, Backdrop, BackdropKind, Claim, Clip, ClipId, Command, EscWatch, FocusToken,
-    Handed, Hidden, HiddenCopy, HiddenError, Instance, Memory, OnEsc, OnTray, OpenApp, OpenApps,
-    Probe, Reveal, RevealError, Running, Screens, SignIn, SignInState, Speaker, SpeakerConfig,
-    SysLook, SystemLook, TaskButton, Tray, TrayIcon, TrayImage, UiError, WatchGuard, Watched,
-    WindowGuard,
+    Alert, AlertText, AppsAsk, Asked, Backdrop, BackdropKind, Claim, Clip, ClipId, Command,
+    EscWatch, FocusToken, Handed, Hidden, HiddenCopy, HiddenError, Instance, Memory, OnEsc, OnTray,
+    OpenApp, OpenApps, Probe, Reveal, RevealError, Running, Screens, SignIn, SignInState, Speaker,
+    SpeakerConfig, SysLook, SystemLook, TaskButton, Tray, TrayIcon, TrayImage, UiError, WatchGuard,
+    Watched, WindowGuard,
 };
 use kx_module_api::ports::{Point, Rect, Screen};
 use std::path::Path;
@@ -226,6 +226,24 @@ impl Hidden for NoHidden {
 
     fn remove(&self, _: &HiddenCopy) -> Result<(), HiddenError> {
         Err(HiddenError::Refused)
+    }
+}
+
+/// No message window: a start that cannot come up tells only standard error and the log.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoAlert;
+
+impl Alert for NoAlert {
+    fn offered(&self) -> bool {
+        false
+    }
+
+    fn language(&self) -> String {
+        String::new()
+    }
+
+    fn show(&self, _: &AlertText) -> Result<(), UiError> {
+        Err(REFUSED)
     }
 }
 

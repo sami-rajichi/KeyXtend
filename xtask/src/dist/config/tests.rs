@@ -58,6 +58,8 @@ fn a_table_that_cannot_serve_is_refused() {
         |c| c.windows.pages.size = 160,
         |c| c.windows.pages.button = [120, 0],
         |c| c.windows.quit_calls = 0,
+        |c| c.windows.other_folder = 7,
+        |c| c.windows.inno.spawned.clear(),
         |c| c.windows.reasons.clear(),
         |c| c.windows.person.user = " ".into(),
         |c| c.linux.deb = "KeyXtend-amd64".into(),

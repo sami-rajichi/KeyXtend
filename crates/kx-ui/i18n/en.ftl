@@ -362,6 +362,10 @@ notice =
     .simple-installed-windows = { -app } runs the simple way, so it stays below the Start menu and cannot type into apps run as administrator. To change this, run the installer again and choose "Yes, full powers".
     .simple-portable-windows = The portable { -app } stays below the Start menu and cannot type into apps run as administrator. To change this, install { -app } and choose "Yes, full powers".
 
+## The system's own message when { -app } cannot start; no window of ours can show then.
+start =
+    .failed-windows = { -app } could not start. To type now, turn on the On-Screen Keyboard of Windows: Settings, Accessibility, Keyboard.
+
 ## Module names by module id; an id not listed shows itself.
 module =
     .kernel = { -app }

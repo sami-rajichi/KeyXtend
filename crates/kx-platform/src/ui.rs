@@ -1,8 +1,9 @@
 //! UI ports: the window guard and its lift cap, screens, the system look, backdrops, the one running copy, the tray
 //! icon, Settings' taskbar button, the heaps' free memory, the speaker, the file manager's reveal, the hidden-run
-//! probe, the Esc watch, the open apps and the start at sign-in. The data types are OS-neutral; adapters keep their own
-//! handles behind them.
+//! probe, the Esc watch, the open apps, the start at sign-in and the alert of a start that cannot come up. The data
+//! types are OS-neutral; adapters keep their own handles behind them.
 
+mod alert;
 mod apps;
 mod cap;
 mod command;
@@ -18,6 +19,7 @@ mod sound;
 mod task;
 mod tray;
 
+pub use alert::{Alert, AlertText};
 pub use apps::{AppsAsk, OpenApp, OpenApps};
 pub use cap::{LiftCap, Pause};
 pub use command::SIGN_IN_FLAG;

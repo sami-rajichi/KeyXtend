@@ -1,7 +1,7 @@
 //! The app without Qt: the command line, what the About page tells, the one running copy, the quiet panic hook, the
 //! log, the hidden run, the words', the clipboard history's, Quick-fill's, voice typing's and Snip's folders, Snip's
-//! ports, the start at sign-in, the simple way's note, and the kernel with every module over the hub the UI shares, and
-//! `os`, the system's adapter as the boot uses it. `main.rs` adds Qt's loop.
+//! ports, the start at sign-in, the simple way's note, the message of a start that failed, and the kernel with every
+//! module over the hub the UI shares, and `os`, the system's adapter as the boot uses it. `main.rs` adds Qt's loop.
 
 #![forbid(unsafe_code)]
 
@@ -29,6 +29,7 @@ pub mod hidden;
 pub mod layouts_debug;
 pub mod log;
 pub mod news;
+pub mod nostart;
 pub mod os;
 #[cfg(feature = "gate-voice")]
 pub mod played;

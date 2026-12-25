@@ -4,6 +4,8 @@
 // Backstop to the workspace lint: each unsafe block still needs its own scoped allow.
 #![deny(unsafe_code)]
 
+#[cfg(windows)]
+pub mod alert;
 pub mod apps;
 pub mod backdrop;
 pub mod calendar;
@@ -74,6 +76,8 @@ pub mod window;
 #[cfg(windows)]
 pub mod worker;
 
+#[cfg(windows)]
+pub use alert::WinAlert;
 #[cfg(windows)]
 pub use apps::WinApps;
 #[cfg(windows)]

@@ -10,6 +10,7 @@ GitHub builds every file from a version tag into a draft (`.github/workflows/rel
 1. **Preconditions:**
    - every module passed `kx-module-done`, and no "Must fix" is open in `docs/security/`;
    - every cloud service's facts are read again on its own pages, with a new `read` date (and terms number) in `crates/kx-mod-voice/services.toml` and `services-own.toml` (ADR-0047);
+   - a file this version no longer has, such as an old engine's `ggml-*.dll`, is deleted by the installer (`stale` in `xtask/src/dist/script/entries.rs`), as an update leaves it in place otherwise;
    - `THIRD_PARTY.md` and `licenses/` are up to date, and PyPI knows no fault of the packages in `.github/actions/qt/requirements.txt`;
    - the owner turned on immutable releases and a ruleset on who may create, move or delete a `v*` tag (`docs/security/ci.md`).
 2. **Version and texts,** by a pull request: the workspace version, "Unreleased" in `CHANGELOG.md` under it with the date, and `packaging/release/notes.md`.

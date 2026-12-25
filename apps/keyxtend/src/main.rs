@@ -16,5 +16,9 @@ fn main() -> ExitCode {
     if let Err(e) = OsPlatform::private_crashes() {
         eprintln!("{e}");
     }
-    run::main()
+    if run::main().failed() {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
 }

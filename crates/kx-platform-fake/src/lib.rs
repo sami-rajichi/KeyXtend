@@ -1,11 +1,12 @@
 //! A deterministic fake platform for tests: a clock that moves only when told, given folders, and recording fakes of
 //! the platform's ports, from input, layouts and the UI to the clipboard, the sealed shelf, pictures, the calendar, the
 //! backup box and its places, speech and cloud speech, Snip's screens, recorder, dialogs and folder, model files, the
-//! new-version look, the folder reveal, the session, the Esc watch, the open apps, the start at sign-in and seeded
-//! randomness. Only tests, tools and test-only crates use it.
+//! new-version look, the folder reveal, the session, the Esc watch, the open apps, the start at sign-in, the
+//! alert and seeded randomness. Only tests, tools and test-only crates use it.
 
 #![forbid(unsafe_code)]
 
+mod alert;
 mod apps;
 mod boxes;
 mod calendar;
@@ -47,6 +48,7 @@ mod task;
 mod tray;
 mod ui;
 
+pub use alert::FakeAlert;
 pub use apps::FakeOpenApps;
 pub use boxes::{BoxCall, FakeBoxes};
 pub use calendar::{FakeCalendar, PARIS};

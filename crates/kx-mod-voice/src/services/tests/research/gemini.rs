@@ -1,8 +1,7 @@
-//! Gemini's row as its pages read 2026-11-17, again 2026-11-21 and on 2026-12-10 give it (research file `[N…]` lines):
-//! its single JSON request to the Interactions API with the key in `x-goog-api-key`, its key test on the models list,
-//! Gemini 3.5 Transcribe and Gemini Transcribe 1 with one BCP-47 code per keyboard language, pieces under its 20 MB
-//! request cap, and its card: training on the free allowance with its warning, the paid tier's range by model for
-//! light and heavy use, and its rule for the EEA and for age.
+//! Gemini's row as its pages give it (research file `[N…]` lines): its single JSON request to the Interactions API with
+//! the key in `x-goog-api-key`, its key test on the models list, Gemini 3.5 Transcribe and Gemini Transcribe 1 with one
+//! BCP-47 code per keyboard language, pieces under its 20 MB request cap, and its card: training on the free allowance
+//! with its warning, the paid tier's range by model for light and heavy use, and its rule for the EEA and for age.
 
 use super::*;
 use kx_module_api::ports::KeyHeader;
@@ -17,7 +16,7 @@ const CODES: [(&str, &str); 3] = [("ar", "ar-SA"), ("fr", "fr-FR"), ("en", "en-U
 /// The other BCP-47 codes its pages name [N1][N2], by keyboard language.
 const NAMED: [(&str, &str); 3] = [("es", "es-ES"), ("hi", "hi-IN"), ("zh", "cmn-Hans-CN")];
 /// Light and heavy use in cents a month on the paid tier [N3]: 15 and 60 hours from Transcribe 1's $0.0032 a minute
-/// to 3.5's $0.005, read 2026-12-10.
+/// to 3.5's $0.005.
 const PRICES: [[u32; 2]; 2] = [[288, 450], [1152, 1800]];
 
 /// The shipped row.
@@ -81,7 +80,7 @@ fn its_pieces_last_about_7_minutes_and_two_go_at_once() {
     assert_eq!(
         rates,
         (10, 2),
-        "its rates are not published [N5]: guesses for the live check"
+        "guesses: 3.5's rates are not published, and Transcribe 1's free tier takes 30 a minute [N5]"
     );
 }
 
@@ -100,8 +99,6 @@ fn its_card_warns_what_the_free_allowance_gives_google() {
 #[test]
 fn its_facts_are_its_pages_with_the_paid_tiers_keeping_and_price_range_and_its_rule() {
     let facts = &gemini().facts;
-    let (y, m, d) = LATEST;
-    assert_eq!(facts.read, Date::new(y, m, d).unwrap(), "read again");
     let host = facts.source.as_ref().map(HttpsUrl::host);
     assert_eq!(host, Some("aistudio.google.com"));
     let ids = [&facts.place, &facts.keeps, &facts.free].map(|f| f.id.as_str());

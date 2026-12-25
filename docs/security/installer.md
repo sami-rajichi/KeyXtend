@@ -1,7 +1,8 @@
 # Security note: the Windows installer
 
 - **Owner:** product owner
-- **Last review:** 2026-12-23 (P14, ADR-0118: how a hanging copy is told and ended, from the code); 2026-12-21 (P14 task 15b `kx-security-check`, then its review's fix round)
+- **Last review:** 2026-12-25 (P14's last repairs: an installer opened as administrator, the fixed folder, the removal
+  that deletes; from the code and scratch setups that install nothing); 2026-12-23 (P14, ADR-0118: how a hanging copy is told and ended, from the code); 2026-12-21 (P14 task 15b `kx-security-check`, then its review's fix round)
 - **Status:** Reviewed by reading and a test build; the real install, update and removal wait for the owner's yes and
   for the CI job's first run
 - **Scope:** `packaging/windows/keyxtend.iss` with `code/*.iss` and `lang/*.isl` (ADR-0116), `cargo xtask dist windows`
@@ -12,7 +13,8 @@
 | Capability | Why needed | What breaks without it |
 |---|---|---|
 | Administrator rights (`PrivilegesRequired=admin`) | A per-PC install in Program Files, the PC's start at sign-in and the helper's trusted list | No install for every person on the PC, and no full powers |
-| Run programs as the person who started it (`runasoriginaluser`, `ShellExecAsOriginalUser`) | "Start KeyXtend", a running copy's `--quit` and the agreement's page run as that person, never elevated | The keyboard would start elevated, or as administrator protection's hidden account |
+| Run programs as the person who started it (`runasoriginaluser`, `ShellExecAsOriginalUser`) | Opened normally, "Start KeyXtend", a silent update's restart, a running copy's `--quit` and the agreement's page run as that person | The keyboard would start elevated, or as administrator protection's hidden account |
+| Ask the running Explorer to open the program or a page (COM, `ShellWindows`) | Opened with "Run as administrator", Inno has no start of the person's own, so Explorer opens them with its rights | The keyboard would run as administrator until sign-out |
 | Read Windows' session record, the PC's profile list and the person's hive at removal | Inno cannot run anything as the person at uninstall (ADR-0116 decision 9) | The data question and the `Run` clean-up would reach the wrong account |
 | Delete one folder named `KeyXtend` in the person's own data folder | The person asked for their data to go | Their data stays, which is also the default |
 | Open a running copy's mutex for waiting (`OpenMutexW`) | A copy of another account counts as running when its rights refuse us | The installer would not ask to close it, and a removal would end with a restart |
@@ -28,6 +30,8 @@
 | Input | Validation | Size/time limit | Fuzzed |
 |---|---|---|---|
 | Its command line | Only `/FULLPOWERS` is ours, compared whole and in any case; Inno reads its own switches | N/A | No |
+| A folder named on it (`/DIR=`, or `Dir` in a `/LOADINF` file) | Must be the one the install goes to by itself: where KeyXtend already is, by Windows' admin-only list, else Program Files. Any other ends the installer before its pages, with a message and its own exit code | One folder | No |
+| Inno's own switch on its elevated copy (`/SPAWNWND=`) | Only tells which way starts the program: without it, Explorer does. Whoever could add it to an administrator's command line could start the program that way anyway | N/A | No |
 | The session's person, from `LogonUI\SessionData\<session>` (`LoggedOnUserSID`) under HKLM, which only Windows writes | Windows does not document it, so no key, no value or a SID without a profile keeps the data and asks nothing | One value | No |
 | The person's `LOCALAPPDATA` in their own `Volatile Environment`, which they can write | Only compared: the folder comes from the admin-only profile list plus `AppData\Local`, and must equal it; no `%` or `..` in the profile | One folder | No |
 | Each folder from the profile down to `KeyXtend` | None may be a reparse point (junction or link); checked when asking and again just before the delete | Four folders | No |
@@ -62,9 +66,14 @@
   replaced at a restart during an install, but Inno does not restore replaced files after a stop or a power cut, so an
   update stopped while copying leaves old and new files mixed until the installer runs again.
 - **Elevation:**
-  - The keyboard is never started elevated: "Start KeyXtend", a silent update's restart and the install's `--quit` run
-    as the person. Only the uninstaller's `--quit` runs elevated, as Inno has no other way then; it starts the installed
-    program from Program Files, which reaches a running copy or ends at once, and probes and writes no data folder.
+  - The keyboard is never started elevated. Opened normally, Inno starts it as the person. Opened with "Run as
+    administrator", or from an administrator's terminal, Inno would pass those rights on, so Explorer starts it; when
+    Explorer cannot, nothing starts, and only who ticked "Start KeyXtend" reads so.
+  - Only `--quit` runs elevated, from the uninstaller and from an installer opened as administrator, as the wait for its
+    end needs it as our own child. It starts the installed program from Program Files, which reaches a running copy or
+    ends at once, shows nothing, and probes and writes no data folder.
+  - The files lie where only an administrator can change them, as another folder is refused; a folder below `C:\` would
+    let any user swap the program that starts at everybody's sign-in, or the helper that runs as administrator.
   - Under administrator protection, or when another person's administrator approves, the uninstaller is another
     account: it counts the copy as running from the mutex's refused rights, but its `--quit` may not reach the copy.
     The copy then keeps running, the files it holds go at the next restart, and the removal asks for one; `--remove`
@@ -76,7 +85,9 @@
 ### Must fix (blocks Definition of Done)
 - None open.
 ### Should fix (tracked issue)
-- **The first CI run** of `installer.yml` must pass before the release; it could not run before the push.
+- **The first CI run** of `installer.yml` must pass before the release; it could not run before the push. It is also the
+  first real removal that deletes the person's data (`packaging/windows/ci/delete.ps1`).
+- **An installer opened as administrator** was never run: Explorer's start is proven from a normal scratch setup only.
 ### Accepted (with reason)
 - **No installer signature:** no certificate is bought (design Part 2); the blue warning is told openly.
 - **The person's data stays when Windows' session record is missing or does not agree** (no record, no profile, a
@@ -85,8 +96,10 @@
 - **A program in place that is not this installer's** (a file in use kept the old one after Ignore): the helper is
   skipped, so an older signed program keeps its certificate, and the person is asked to restart and run the installer
   again.
-- **The uninstaller's `--quit` runs elevated:** Inno cannot run as the person at uninstall; the program it starts is
-  ours, from Program Files.
+- **`--quit` runs elevated from the uninstaller and from an installer opened as administrator:** Inno cannot run as the
+  person then; the program it starts is ours, from Program Files, and ends.
+- **Explorer is asked across accounts only when the installer was opened as another administrator:** if Windows refuses
+  that, nothing starts and the person is told.
 - **A swap between the last link check and `DelTree`:** it needs a rename of the person's `AppData\Local` (or
   `AppData`) into a link in that instant, which Windows refuses while files in it are open, as they are for a signed-in
   person; a link put at `KeyXtend` itself is only removed.

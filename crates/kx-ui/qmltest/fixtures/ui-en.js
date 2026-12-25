@@ -280,6 +280,7 @@ var texts = {
   "sizename.l": "Large",
   "sizename.m": "Medium",
   "sizename.s": "Small",
+  "start.failed": "KeyXtend could not start. To type now, turn on the On-Screen Keyboard of Windows: Settings, Accessibility, Keyboard.",
   "theme.dolch": "Modern Dolch",
   "theme.et66": "ET66",
   "theme.native": "Native Adaptive",

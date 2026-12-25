@@ -1,15 +1,16 @@
 //! The absent UI ports: guard, screens, look, backdrop, instance, tray, taskbar button, memory, speaker, reveal, Esc
-//! watch, open apps, start at sign-in and the hidden-run probe.
+//! watch, open apps, start at sign-in, the alert and the hidden-run probe.
 
 use super::folder;
 use crate::absent::{
-    NOT_BUILT, NoApps, NoBackdrop, NoEsc, NoHidden, NoInstance, NoLook, NoMemory, NoReveal,
-    NoScreens, NoSignIn, NoSpeaker, NoTaskButton, NoTray, NoWindowGuard,
+    NOT_BUILT, NoAlert, NoApps, NoBackdrop, NoEsc, NoHidden, NoInstance, NoLook, NoMemory,
+    NoReveal, NoScreens, NoSignIn, NoSpeaker, NoTaskButton, NoTray, NoWindowGuard,
 };
 use crate::ui::{
-    AppsAsk, Backdrop, BackdropKind, ClipId, Command, EscWatch, Hidden, HiddenCopy, HiddenError,
-    Instance, Memory, OpenApps, Probe, Reveal, RevealError, Screens, SignIn, Speaker,
-    SpeakerConfig, SysLook, SystemLook, TaskButton, Tray, TrayImage, UiError, WindowGuard,
+    Alert, AlertText, AppsAsk, Backdrop, BackdropKind, ClipId, Command, EscWatch, Hidden,
+    HiddenCopy, HiddenError, Instance, Memory, OpenApps, Probe, Reveal, RevealError, Screens,
+    SignIn, Speaker, SpeakerConfig, SysLook, SystemLook, TaskButton, Tray, TrayImage, UiError,
+    WindowGuard,
 };
 use std::time::Duration;
 
@@ -115,4 +116,16 @@ fn no_start_at_sign_in_is_offered_or_changed() {
         (NoSignIn.add(), NoSignIn.remove()),
         (Err(REFUSED), Err(REFUSED))
     );
+}
+
+#[test]
+fn no_alert_is_offered_and_none_shows() {
+    let said = AlertText {
+        title: "KeyXtend".into(),
+        text: "It could not start.".into(),
+        rtl: false,
+    };
+    assert!(!NoAlert.offered());
+    assert_eq!(NoAlert.language(), "");
+    assert_eq!(NoAlert.show(&said), Err(REFUSED));
 }

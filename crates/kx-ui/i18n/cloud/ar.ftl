@@ -73,30 +73,31 @@ cloud =
     .fact-keeps-history = سجلّك افتراضيًا، وعدم الاحتفاظ بأي شيء متاح لخطط المؤسسات فقط
     .fact-keeps-paid-limited = في { -cloud-paid-tier }: طلباتك لمدة محدودة لكشف إساءة الاستخدام
     .fact-keeps-unstated = { cloud.fact-where-unstated }
+    .fact-keeps-eu-opted-out = صوتك ونصّه في الاتحاد الأوروبي لمدة غير مذكورة، أما عدم الاحتفاظ بأي شيء فمتاح فقط في الخطط المدفوعة إذا رفضت استخدام صوتك للتدريب
     .fact-free-daily = { $hours-form ->
         [one] ساعة واحدة
         [two] ساعتان
         [few] { $hours } ساعات
         [many] { $hours } ساعة
        *[other] { $hours } ساعة
-    } يوميًا، و{ $per_min-form ->
+    } أو { $requests-form ->
         [one] طلب واحد
         [two] طلبان
-        [few] { $per_min } طلبات
-        [many] { $per_min } طلبًا
-       *[other] { $per_min } طلب
-    } في الدقيقة
+        [few] { $requests } طلبات
+        [many] { $requests } طلبًا
+       *[other] { $requests } طلب
+    } يوميًا، أيهما أسبق
     .fact-free-unknown = غير معروف، ويتوقف على الخدمة
     .fact-free-small = حصة صغيرة للحسابات الجديدة
-    .fact-free-minutes-month = نحو { $minutes-form ->
+    .fact-free-minutes-month = ابتداءً من { $minutes-form ->
         [one] دقيقة واحدة
         [two] دقيقتين
         [few] { $minutes } دقائق
         [many] { $minutes } دقيقة
        *[other] { $minutes } دقيقة
-    } شهريًا
+    } شهريًا، وتختلف صفحات الخدمة في ذلك
     .fact-free-no-card = دون الحاجة إلى بطاقة دفع
-    .fact-free-credit = رصيد دائم بقيمة { $credit-after }، دون بطاقة دفع
+    .fact-free-credit = رصيد دائم بقيمة { $credit-after }، دون بطاقة دفع، ولا تذكر صفحة الخدمة هل يشمل الإملاء
     .fact-price-free-or = مجاني ضمن { -cloud-free-use }، وإلا فمن { $low-after } إلى { $high-after } حسب النموذج
     .fact-price-unknown = غير معروف، ويتوقف على الخدمة
     .fact-price-plain = { $price }
@@ -115,7 +116,7 @@ cloud =
         [many] { $seconds } ثانية
        *[other] { $seconds } ثانية
     }، فتكلّف المقاطع القصيرة أكثر
-    .fact-rule-non-commercial = الخطة المجانية للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة
+    .fact-rule-non-commercial = من دون اشتراك مدفوع، للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة عند مشاركته
     .fact-rule-eea-paid-18 = الاستخدام المدفوع فقط في المنطقة الاقتصادية الأوروبية وسويسرا والمملكة المتحدة، ويجب ألا يقل عمر المستخدم عن 18 عامًا
     .money-usd = { $amount-form ->
         [one] دولار واحد

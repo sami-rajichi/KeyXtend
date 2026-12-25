@@ -51,9 +51,9 @@ pub fn groq() -> ServiceName {
     ServiceName::Named("Groq".to_owned())
 }
 
-/// Groq's free allowance: 8 hours a day, 20 requests a minute.
+/// Groq's free allowance: 2 hours or 100 requests a day.
 pub fn daily() -> Fact {
-    fact("daily", vec![count("hours", 8), count("per_min", 20)])
+    fact("daily", vec![count("hours", 2), count("requests", 100)])
 }
 
 /// The Cloud page, `on` or off, with Groq ready and ticked and the Custom row off with the training warning.
@@ -179,7 +179,10 @@ fn the_cloud_page_lists_each_service_with_its_free_allowance_and_marks() {
     let sheet = &p["sheet"];
     let groq = &sheet["rows"][0];
     assert_eq!(groq["name"], "Groq");
-    assert_eq!(groq["line"], "Free: 8 hours a day, 20 requests a minute");
+    assert_eq!(
+        groq["line"],
+        "Free: 2 hours or 100 requests a day, whichever comes first"
+    );
     assert_eq!(groq["tag"], "Untested");
     assert_eq!(marks(&groq["marks"]), pairs(&[("on", "Ready")]));
     assert_eq!(groq["tick"], true);

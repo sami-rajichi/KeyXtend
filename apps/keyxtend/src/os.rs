@@ -23,10 +23,11 @@ use kx_module_api::ports::{
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
 use kx_platform::Platform;
+use kx_platform::absent::NoAlert;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, SignIn,
+    Alert, Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, SignIn,
     Speaker, SystemLook, TaskButton, Tray, WindowGuard,
 };
 use std::io;
@@ -102,6 +103,13 @@ pub trait Os: Platform + Sized + 'static {
     #[must_use]
     fn gpu() -> Option<u32> {
         None
+    }
+
+    /// The system's own message window, for a start that cannot come up (ADR-0122); it needs no adapter that opened.
+    /// Only Windows has one yet.
+    #[must_use]
+    fn alert() -> &'static dyn Alert {
+        &NoAlert
     }
 
     /// What this process may do beyond a plain program, for the log and the simple way's note: Windows tells uiAccess,

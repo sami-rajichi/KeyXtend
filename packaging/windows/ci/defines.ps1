@@ -9,3 +9,9 @@ function Read-Defines([string] $Made) {
 
 # The file that stands for the person's own data, which an update and a removal keep.
 function Get-KeptFile($defines) { Join-Path $env:LOCALAPPDATA "$($defines.DataDir)\ci-kept.txt" }
+
+# Waits until the removal took `$Folder`: the uninstaller hands over to a copy of itself, so a folder may go a moment
+# after it returns.
+function Wait-Gone([string] $Folder) {
+    for ($i = 0; $i -lt 60 -and (Test-Path -LiteralPath $Folder); $i++) { Start-Sleep -Seconds 1 }
+}

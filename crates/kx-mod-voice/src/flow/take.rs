@@ -65,6 +65,17 @@ pub(super) struct Asking {
     pub(super) undo: bool,
 }
 
+/// Where the last text is, beside the bar.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(super) enum Place {
+    /// Nowhere: no box took it, or only a part of it.
+    Bar,
+    /// On its way into the box, as the ask of this round.
+    Going(u32),
+    /// In the box, whole.
+    Box,
+}
+
 /// One dictation.
 #[derive(Debug)]
 #[allow(
@@ -104,6 +115,8 @@ pub(super) struct Take {
     pub(super) text: Option<Secret>,
     /// The last text meant for History was not kept, so only the bar holds it.
     pub(super) unkept: bool,
+    /// Where the last text is.
+    pub(super) place: Place,
     /// The Text bar Try again left, shown again when it writes nothing.
     pub(super) before: Option<State>,
     pub(super) typed: Option<Typed>,
@@ -130,6 +143,7 @@ impl Take {
             pieces: BTreeMap::new(),
             text: None,
             unkept: false,
+            place: Place::Bar,
             before: None,
             typed: None,
             asking: None,
@@ -142,6 +156,11 @@ impl Take {
             take: self.id,
             call,
         }
+    }
+
+    /// The bar alone holds the last text: nothing kept it, and no box has it whole.
+    pub(super) fn alone(&self) -> bool {
+        self.unkept && self.place != Place::Box
     }
 
     /// An upload of it runs.

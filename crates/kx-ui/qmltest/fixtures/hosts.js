@@ -54,7 +54,8 @@ var texts = {
       "shortcut.file-explorer": "مستكشف الملفات",
       "shortcut.lock-pc": "تأمين الكمبيوتر",
       "shortcut.task-manager": "إدارة المهام",
-      "snip.dim-no-video": "لا يستطيع هذا الكمبيوتر تسجيل الفيديو. في إصدار Windows N، أضف حزمة Media Feature Pack."
+      "snip.dim-no-video": "لا يستطيع هذا الكمبيوتر تسجيل الفيديو. في إصدار Windows N، أضف حزمة Media Feature Pack.",
+      "start.failed": "تعذّر بدء تشغيل KeyXtend. للكتابة الآن، شغّل لوحة المفاتيح على الشاشة في Windows: الإعدادات، ثم إمكانية الوصول، ثم لوحة المفاتيح."
     }
   },
   "en": {
@@ -104,7 +105,8 @@ var texts = {
       "shortcut.file-explorer": "File Explorer",
       "shortcut.lock-pc": "Lock PC",
       "shortcut.task-manager": "Task Manager",
-      "snip.dim-no-video": "This PC can't record video. On Windows N, add the Media Feature Pack."
+      "snip.dim-no-video": "This PC can't record video. On Windows N, add the Media Feature Pack.",
+      "start.failed": "KeyXtend could not start. To type now, turn on the On-Screen Keyboard of Windows: Settings, Accessibility, Keyboard."
     }
   },
   "fr": {
@@ -154,7 +156,8 @@ var texts = {
       "shortcut.file-explorer": "Explorateur de fichiers",
       "shortcut.lock-pc": "Verrouiller le PC",
       "shortcut.task-manager": "Gestionnaire des tâches",
-      "snip.dim-no-video": "Ce PC ne peut pas enregistrer de vidéo. Sous Windows N, ajoutez le Media Feature Pack."
+      "snip.dim-no-video": "Ce PC ne peut pas enregistrer de vidéo. Sous Windows N, ajoutez le Media Feature Pack.",
+      "start.failed": "KeyXtend n’a pas pu démarrer. Pour écrire maintenant, activez le Clavier visuel de Windows : Paramètres, Accessibilité, Clavier."
     }
   }
 };

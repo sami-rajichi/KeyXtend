@@ -2,13 +2,13 @@
 //! the shared graphics device with the root QML, and the event loop, run again each time the windows are made again.
 
 use cxx_qt_lib::QGuiApplication;
+use keyxtend::nostart::End;
 use keyxtend::os::{Os, OsPlatform};
 use kx_ui::{
     After, Cleared, FrameLog, Pick, Shell, Still, UiSettings, harden_qt, pin_adapter, pin_cache,
     pin_drawing, pin_gc, pin_software, pin_timing, pin_vars,
 };
 use std::path::Path;
-use std::process::ExitCode;
 
 /// What preparing Qt's environment did, told once the log is open; only `prepare` makes one, so Qt never starts
 /// unprepared.
@@ -65,10 +65,11 @@ fn pinned_adapter(ui: &UiSettings, pick: Pick) -> Option<(u32, bool)> {
     index.map(|index| (index, pin_adapter(index)))
 }
 
-/// Loads the root QML and runs Qt's loop in the `prepared` environment until the UI ends; `end` runs after the loop,
-/// while Qt's objects still live. With `pinned`, Qt loads QML modules only from that folder; a device rebuild draws on
-/// the adapter `pick` finds, and each press's and frame's times are logged when the settings say so.
-pub fn run(prepared: &Prepared, pinned: Option<&Path>, pick: Pick, end: impl FnOnce()) -> ExitCode {
+/// Loads the root QML and runs Qt's loop in the `prepared` environment until the UI ends; `stop` runs after the loop,
+/// while Qt's objects still live. It says how the app ended, never up when the windows did not load. With `pinned`, Qt
+/// loads QML modules only from that folder; a device rebuild draws on the adapter `pick` finds, and each press's and
+/// frame's times are logged when the settings say so.
+pub fn run(prepared: &Prepared, pinned: Option<&Path>, pick: Pick, stop: impl FnOnce()) -> End {
     prepared.tell();
     let mut app = QGuiApplication::new();
     let frames = prepared.ui.frame_log.then(log_frames).flatten();
@@ -79,16 +80,12 @@ pub fn run(prepared: &Prepared, pinned: Option<&Path>, pick: Pick, end: impl FnO
     let still = (!OsPlatform::tells_leave()).then(|| Still::after(gone));
     let mut shell = Shell::open(pinned, pick);
     let exec = || app.as_mut().map(QGuiApplication::exec);
-    let code = shell.as_mut().and_then(|s| looped(exec, s));
-    end();
+    let end = shell.as_mut().map_or(End::Never, |s| looped(exec, s));
+    stop();
     drop(shell);
     drop((frames, still));
     drop(app);
-    if code == Some(0) {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
-    }
+    end
 }
 
 /// What runs after each end of Qt's loop; the app's is the shell.
@@ -103,15 +100,17 @@ impl Rebuild for Shell {
     }
 }
 
-/// Runs Qt's loop with `exec` until it ends with nothing to rebuild or wait for; its exit code, or `None` with no app
-/// object or when the windows could not be made again.
-fn looped(mut exec: impl FnMut() -> Option<i32>, shell: &mut impl Rebuild) -> Option<i32> {
+/// Runs Qt's loop with `exec` until it ends with nothing to rebuild or wait for: well at code 0, failed at another code
+/// or when the windows could not be made again, and never up with no app object.
+fn looped(mut exec: impl FnMut() -> Option<i32>, shell: &mut impl Rebuild) -> End {
     loop {
-        let code = exec()?;
+        let Some(code) = exec() else {
+            return End::Never;
+        };
         match shell.rebuilt() {
             After::Again | After::Wait => {}
-            After::End => return Some(code),
-            After::Failed => return None,
+            After::End if code == 0 => return End::Well,
+            After::End | After::Failed => return End::Failed,
         }
     }
 }
@@ -274,34 +273,41 @@ mod tests {
     #[test]
     fn the_loop_runs_again_after_each_rebuild_then_gives_its_code() {
         let mut runs = 0;
-        let code = looped(
+        let end = looped(
             exec(0, &mut runs),
             &mut Fake(vec![After::Again, After::Again]),
         );
-        assert_eq!((code, runs), (Some(0), 3));
+        assert_eq!((end, runs), (End::Well, 3));
     }
 
     #[test]
     fn a_wait_for_the_next_try_runs_the_loop_again() {
         let mut runs = 0;
         let waits = vec![After::Wait, After::Wait, After::Again];
-        let code = looped(exec(0, &mut runs), &mut Fake(waits));
-        assert_eq!((code, runs), (Some(0), 4));
+        let end = looped(exec(0, &mut runs), &mut Fake(waits));
+        assert_eq!((end, runs), (End::Well, 4));
     }
 
     #[test]
     fn windows_that_cannot_be_made_again_end_the_app_with_a_failure() {
         let mut runs = 0;
-        let code = looped(
+        let end = looped(
             exec(0, &mut runs),
             &mut Fake(vec![After::Again, After::Failed]),
         );
-        assert_eq!((code, runs), (None, 2));
+        assert_eq!((end, runs), (End::Failed, 2));
     }
 
     #[test]
-    fn no_app_object_runs_no_loop() {
-        let code = looped(|| None, &mut Fake(vec![After::Again]));
-        assert_eq!(code, None);
+    fn a_loop_that_ends_with_another_code_failed_but_was_up() {
+        let mut runs = 0;
+        let end = looped(exec(1, &mut runs), &mut Fake(vec![]));
+        assert_eq!((end, runs), (End::Failed, 1));
+    }
+
+    #[test]
+    fn no_app_object_runs_no_loop_and_the_app_never_came_up() {
+        let end = looped(|| None, &mut Fake(vec![After::Again]));
+        assert_eq!(end, End::Never);
     }
 }

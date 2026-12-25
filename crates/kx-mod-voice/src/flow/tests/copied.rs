@@ -117,7 +117,7 @@ fn a_refused_copy_shows_its_line_until_a_copy_goes_through() {
 fn a_refused_copy_gives_the_line_its_full_time_on_the_bar() {
     let mut rig = Rig::new();
     let settings = VoiceSettings::from_defaults().unwrap();
-    rig.dictate("bonjour");
+    rig.dictate_in("bonjour");
     let wait = u64::try_from(settings.done().as_millis()).unwrap();
     rig.wait(wait - 1);
     rig.on(In::Copied(false));

@@ -21,6 +21,8 @@ const FILE: &str = "{file}";
 /// The characters a GUID holds beside its hex digits, and its length.
 const GUID_DASH: char = '-';
 const GUID_LEN: usize = 36;
+/// The last code Inno's installers end with on their own.
+const INNO_LAST: u8 = 8;
 
 /// Settings for `cargo xtask dist`, from `[workspace.metadata.dist]`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -72,6 +74,8 @@ pub(crate) struct Windows {
     pub app_id: String,
     /// The switch that gives full powers to an install without questions.
     pub full_powers: String,
+    /// What an install that names another folder ends with.
+    pub other_folder: u8,
     /// How often and how far apart the helper is tried again after "in use".
     pub helper: Helper,
     /// The mutex that keeps two installers apart.
@@ -155,6 +159,9 @@ impl DistConfig {
         if w.reasons.is_empty() || !w.reasons.values().all(|m| is_plain_name(m)) {
             return Err(ConfigError::NotPlain("reasons"));
         }
+        if w.other_folder <= INNO_LAST {
+            return Err(ConfigError::Lacks("other_folder", "a code Inno lacks"));
+        }
         w.pages.check()?;
         w.wizard.check()?;
         self.release.check(&self.out_dir)?;
@@ -185,6 +192,7 @@ impl DistConfig {
             ("compression", &w.compression),
             ("inno.version", &w.inno.version),
             ("inno.env", &w.inno.env),
+            ("inno.spawned", &w.inno.spawned),
             ("inno.url", &w.inno.url),
             ("inno.sha256", &w.inno.sha256),
             ("inno.notice.part", &w.inno.notice.part),

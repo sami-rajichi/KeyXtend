@@ -35,9 +35,10 @@ static LIVE_SPEC: SettingsSpec = SettingsSpec {
 /// A module's running thread, which a message on its channel ends in a panic.
 type Run = Arc<Mutex<Option<(Sender<()>, JoinHandle<()>)>>>;
 
-/// A module with an actor thread, as the clipboard's: a panic there tells `module-failed`, then ends the thread.
+/// A module with an actor thread, as the clipboard's: a panic there tells notice `key`, then ends the thread.
 struct Acting {
     manifest: &'static Manifest,
+    key: &'static str,
     run: Run,
 }
 
@@ -59,10 +60,10 @@ impl Module for Acting {
 
     fn start(&mut self, cx: &mut ModuleCx<'_>) -> Result<(), ModuleError> {
         cx.provide::<Alpha>(service(Alpha::ID, A.as_str(), &Log::default()))?;
-        let ((tx, crash), bus) = (mpsc::channel(), cx.bus());
+        let ((tx, crash), bus, key) = (mpsc::channel(), cx.bus(), self.key);
         let thread = thread::spawn(move || {
             if crash.recv().is_ok() {
-                tell(&bus, A);
+                tell(&bus, key, A);
                 resume_unwind(Box::new(SamplePanic));
             }
         });
@@ -75,10 +76,9 @@ impl Module for Acting {
     }
 }
 
-/// What a module's thread tells as it panics.
-fn tell(bus: &Bus, id: ModuleId) {
-    bus.publish(&Notice::about(keys::MODULE_FAILED, id))
-        .unwrap();
+/// What a module's thread tells as it panics: notice `key` about `id`.
+fn tell(bus: &Bus, key: &'static str, id: ModuleId) {
+    bus.publish(&Notice::about(key, id)).unwrap();
 }
 
 /// Adds A, acting with `spec`, to `rig`, and B, which needs A's service; gives A's thread.
@@ -88,6 +88,11 @@ fn acting(rig: &mut Rig, spec: &'static SettingsSpec) -> Run {
 
 /// As `acting`, with B steered by `b`.
 fn acting_for(rig: &mut Rig, spec: &'static SettingsSpec, b: &Switch) -> Run {
+    acting_as(rig, spec, b, keys::MODULE_FAILED)
+}
+
+/// As `acting_for`, with A telling notice `key` as its thread panics.
+fn acting_as(rig: &mut Rig, spec: &'static SettingsSpec, b: &Switch, key: &'static str) -> Run {
     let run = Run::default();
     let manifest = Box::leak(Box::new(Manifest {
         id: A,
@@ -100,6 +105,7 @@ fn acting_for(rig: &mut Rig, spec: &'static SettingsSpec, b: &Switch) -> Run {
     }));
     let module = Acting {
         manifest,
+        key,
         run: Arc::clone(&run),
     };
     rig.kernel.add(Box::new(module)).unwrap();
@@ -181,6 +187,31 @@ fn settings_shows_a_crashed_module_as_failed_until_it_runs_again() {
     rig.kernel.retry(A).unwrap();
     let shown: Vec<_> = states();
     assert_eq!(shown, on);
+}
+
+#[test]
+fn a_module_that_tells_its_crash_in_its_own_words_is_listed_and_tried_again_too() {
+    for key in [
+        keys::MOUSE_STOPPED,
+        keys::SCROLL_STOPPED,
+        keys::POWER_STOPPED,
+    ] {
+        let (mut rig, got) = clerked();
+        let b = Switch::new(Mode::Succeed);
+        let run = acting_as(&mut rig, &LEVEL_SPEC, &b, key);
+        rig.kernel.boot().unwrap();
+        crash(&run);
+        let listed = desk(&got).features();
+        let failed = listed.iter().find(|f| f.state == FeatureState::Failed);
+        assert_eq!(failed.map(|f| f.id), Some(A), "{key}");
+        let again = rig.kernel.retry(A);
+        assert!(again.is_ok() && runs(&run), "{key}: {again:?}");
+        let listed = desk(&got).features();
+        assert!(
+            listed.iter().all(|f| f.state == FeatureState::On),
+            "{key}: runs again"
+        );
+    }
 }
 
 #[test]

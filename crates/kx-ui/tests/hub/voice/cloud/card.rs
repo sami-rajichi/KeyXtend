@@ -86,7 +86,7 @@ const GROQ_FACTS: [(&str, &str, &str); 7] = [
     (
         "free",
         "Free allowance",
-        "8 hours a day, 20 requests a minute",
+        "2 hours or 100 requests a day, whichever comes first",
     ),
     (
         "light",
@@ -207,7 +207,8 @@ fn a_rule_of_the_service_comes_last_on_the_price_part() {
     let rule = (
         "rule".to_owned(),
         "Terms of use".to_owned(),
-        "The free plan is for non-commercial use only, with attribution".to_owned(),
+        "Without a paid subscription, non-commercial use only, with attribution when you share"
+            .to_owned(),
         false,
     );
     let got = facts(&card_json(card));

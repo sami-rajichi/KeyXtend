@@ -1,6 +1,6 @@
-//! The shipped upload-form rows as their pages read 2026-11-17 give them, some again 2026-11-21 and `OpenRouter`'s
-//! models and prices on 2026-12-10 (research file `[X]` lines): every row offered with Groq first, each row's address,
-//! key test, form and paywall, its models with the code each wants for English, French and Arabic, and its prices.
+//! The shipped upload-form rows as their pages give them (research file `[X]` lines): every row offered with Groq
+//! first, each row's address, key test, form and paywall, its models with the code each wants for English, French and
+//! Arabic, and its prices.
 
 use super::*;
 use kx_module_api::ports::{Fact, KeyHeader};
@@ -150,9 +150,10 @@ fn amounts(fact: &Fact) -> (&str, Vec<(&str, u32)>) {
     (fact.id.as_str(), args.collect())
 }
 
-/// `OpenRouter`'s light and heavy prices, read again 2026-12-10 [R3]: Whisper Turbo's to GPT Transcribe's, dearest
-/// first, plus the fee; Qwen-Audio's price by the token is left out, as its tokens an hour are not stated.
-const PRICES: [(&str, [u32; 2], [u32; 2]); 1] = [("openrouter", [405, 16], [1620, 65])];
+/// `OpenRouter`'s light and heavy prices [R3]: Whisper Turbo's cheapest host, $0.00000333 a second in its catalogue
+/// (its model page rounds it to $0.000003), to GPT Transcribe's $0.000075, dearest first, plus the fee; Qwen-Audio's
+/// price by the token is left out, as its tokens an hour are not stated.
+const PRICES: [(&str, [u32; 2], [u32; 2]); 1] = [("openrouter", [405, 18], [1620, 72])];
 
 #[test]
 fn each_rows_prices_are_its_pages_numbers_for_light_and_heavy_use() {
