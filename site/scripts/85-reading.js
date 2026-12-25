@@ -39,6 +39,7 @@ class Reading {
     this.find = article.querySelector(".find");
     [this.input, this.empty, this.told] = ["input", "button", "output"].map((part) => this.find.querySelector(part));
     this.find.hidden = false;
+    greet(article);
     for (const key of article.querySelectorAll(".bar > button")) key.hidden = key.dataset.do === "book" && !this.back;
     this.cards = cardsOf(article);
     this.outline = new Outline(article, this.cards);
@@ -132,7 +133,9 @@ class Reading {
   list(on) {
     this.article.classList.toggle("listed", on);
     this.article.querySelector("[data-do=outline]").setAttribute("aria-expanded", on);
-    if (on) this.outline.reveal();
+    if (!on) return;
+    this.outline.reveal();
+    this.outline.keep();
   }
 
   click(event) {
@@ -196,6 +199,7 @@ class Reading {
     this.find.hidden = true;
     for (const key of this.article.querySelectorAll(".bar > button")) key.hidden = true;
     for (const way of this.article.querySelectorAll(".here")) way.remove();
+    greet(this.article, null);
     this.article = null;
   }
 

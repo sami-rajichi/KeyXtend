@@ -39,6 +39,9 @@ pub(crate) struct Install {
     pub wait_s: u32,
     pub stall_s: u32,
     pub hold_s: u32,
+    /// How often a download is tried, and the seconds between two tries.
+    pub tries: u32,
+    pub pause_s: u32,
 }
 
 impl Install {
@@ -62,7 +65,7 @@ impl Install {
     }
 
     /// Rejects a path off its root, a word of more than plain letters, a name without the version, a command that lacks
-    /// a part, and no wait.
+    /// a part, and no wait or try.
     pub(super) fn check(&self) -> Result<(), ConfigError> {
         let rel = [
             ("install.script", &self.script),
@@ -95,12 +98,14 @@ impl Install {
         if self.press.trim().is_empty() {
             return Err(ConfigError::EmptyValue("install.press"));
         }
-        let waits = [
+        let numbers = [
             ("install.wait_s", self.wait_s),
             ("install.stall_s", self.stall_s),
             ("install.hold_s", self.hold_s),
+            ("install.tries", self.tries),
+            ("install.pause_s", self.pause_s),
         ];
-        let none = waits.iter().find(|(_, seconds)| *seconds == 0);
+        let none = numbers.iter().find(|(_, number)| *number == 0);
         none.map_or(Ok(()), |(name, _)| Err(ConfigError::ZeroValue(name)))
     }
 }

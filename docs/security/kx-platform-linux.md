@@ -1,7 +1,7 @@
 # Security note: kx-platform-linux
 
 - **Owner:** product owner
-- **Last review:** 2026-12-20 (P14: the settings manager's list, against `x11/screens.rs`); 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code); 2026-12-18 (Wayland's dead keys and Caps Lock taps, the box in front before the watch and the empty clipboard, from the code); 2026-12-18 (an independent read of the code, whose eight findings are fixed); 2026-12-19 (the mouse hook, by an independent reader, whose six findings are fixed, ADR-0107)
+- **Last review:** 2026-12-25 (P14: crash files without our memory, from the code); 2026-12-20 (P14: the settings manager's list, against `x11/screens.rs`); 2026-12-17 (P15, the power dialog, the scroll target, the clipboard, the box watch, the backup's places and Snip, from the code); 2026-12-18 (the spare wrap key, from the code); 2026-12-18 (KDE's clipboard through Wayland's data control, from the code); 2026-12-18 (the selection chips and the mouse hook, from the code); 2026-12-18 (voice typing's hosts and the away watch, from the code); 2026-12-18 (Wayland's dead keys and Caps Lock taps, the box in front before the watch and the empty clipboard, from the code); 2026-12-18 (an independent read of the code, whose eight findings are fixed); 2026-12-19 (the mouse hook, by an independent reader, whose six findings are fixed, ADR-0107)
 - **Status:** Draft
 - **Scope:** `crates/kx-platform-linux`: the Linux adapter's clock, folders, `ships.toml`, memory, disk room and key guard, the session read, Qt's X11 platform, the X11 window guard and screens, X11 typing, layouts and shortcuts, Wayland typing through the RemoteDesktop portal and EIS, the tray, the system look, links and folders through the OpenURI portal, the desktop's power dialog, the scroll target, the clipboard, the focused-box watch, the selection chips, the mouse hook, the backup's places and Snip's screens and dialogs (P15). Every other port is `kx_platform::absent`, covered in `kx-platform.md`.
 
@@ -93,7 +93,7 @@
 - **Spoofing:** the clock, folders and ships table talk to no other process; the ports below say what each one reaches.
 - **Tampering:** a changed environment variable moves the per-user folder; it is the user's own account, as on Windows' known folder.
 - **Logging / repudiation:** the adapter logs only fixed texts and fault kinds, never a path, a title, a window id, a key or typed text.
-- **Information disclosure:** paths stay in memory and never reach an error message or log.
+- **Information disclosure:** paths stay in memory and never reach an error message or log. A crash file holds almost none of our memory, only what the processor's registers held (`crash.rs`, [keyxtend.md](keyxtend.md)).
 - **Denial of service:** a missing home folder stops the start with an error, never a panic.
 - **Elevation:** no new privileges; the `unsafe` blocks are listed per port below.
 

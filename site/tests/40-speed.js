@@ -3,6 +3,8 @@
 const MOST = {
   opens: { wide: 1000, big: 1500 },
   moves: { wide: 100, big: 100 },
+  // The key Search brings a whole page with all its cards, which is more than what a key does in the book.
+  page: { wide: 200, big: 200 },
   lamp: { wide: 500, big: 800 },
   // No picture of a turn between two lessons may be seen on its own.
   lesson: { wide: 33, big: null },
@@ -162,7 +164,7 @@ async function onPage(run, then) {
   return took;
 }
 
-speed("from a click on the key Search to its page", MOST.moves, async () => {
+speed("from a click on the key Search to its page", MOST.page, async () => {
   Book.reader.go("mouse-menu");
   await atRest();
   return onPage(() => document.querySelector(".now [data-key=plain]").click(), () => holds(Book.plain && isSeen(document.querySelector("#en-mouse-menu")), "the page is not there"));

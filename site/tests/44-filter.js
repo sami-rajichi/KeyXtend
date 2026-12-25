@@ -224,7 +224,9 @@ test("a browser that cannot mark words finds the pages all the same", ["wide"], 
 
 test("the browser's own search finds every word of the language one reads", ownRooms(READER, BOTH), async () => {
   const { pages } = await readingAt("#en");
-  const hidden = pages.filter((page) => page.dataset.page !== "contents").flatMap((page) => [...page.querySelectorAll("h2, h3, p, li, dt, dd")]).filter((one) => !isSeen(one) && !one.closest(".tag"));
+  const texts = pages.filter((page) => page.dataset.page !== "contents").flatMap((page) => [...page.querySelectorAll("h2, h3, p, li, dt, dd")]);
+  // A line for the readers of another system is none of this one's.
+  const hidden = texts.filter((one) => !isSeen(one) && !one.closest(".tag, [data-own]"));
   same(hidden.map((one) => one.textContent.slice(0, 30)), [], "words it would not find");
 });
 

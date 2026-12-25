@@ -106,10 +106,14 @@ fn another_folder_is_refused_before_the_pages_with_its_own_exit_code() {
 }
 
 #[test]
-fn only_after_full_powers_does_a_failed_step_name_a_certificate() {
+fn only_a_first_installs_failed_step_names_no_certificate() {
+    // The last answer alone is not enough: a try that failed once has stored "no", with the certificate still there.
+    let first = code_of("events.iss", "function InitializeSetup:");
+    let read = "WasHere := RegValueExists(HKLM64, UninstallKey, InstallFolder);";
+    assert!(first.contains(read), "{first}");
     let simple = code_of("helper.iss", "procedure GoSimpleWay;");
     let order = [
-        "if StoredFull then",
+        "if WasHere then",
         "CustomMessage('RemoveFailed')",
         "else",
         "CustomMessage('SimpleFailed')",

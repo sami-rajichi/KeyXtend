@@ -110,7 +110,8 @@ start-which =
 start-download =
     .name = Download it
     .what = Take it only from this website or its page on GitHub. A copy from anywhere else is not ours.
-    .one = Beside this book, click the big { -windows } key, then the installer.
+    .one = Beside this book, click the big { -windows } key, then “{ get.installer }”.
+    .above = Click “{ get.installer }” above.
     .held = Does the browser hold the file back? Click the three dots beside it, then “Keep”. If it asks again, “Show more” and “Keep anyway”.
     .two = Then open the file “{ -app }-Setup…”.
     .three = { -windows } may show a blue warning: click the small words “More info”, then the button “Run anyway”.
@@ -250,7 +251,8 @@ start-powers =
 start-zip =
     .name = Use it without installing
     .what = A folder that you can also carry on a USB stick.
-    .one = Beside this book, click the big { -windows } key, then the version that runs without an installer.
+    .one = Beside this book, click the big { -windows } key, then “{ get.portable }”.
+    .above = In “<a name="download">{ start-download.name }</a>”, click “{ get.portable }”.
     .two = Open the file, then click “Extract all” at the top of the window.
     .three = In the new folder, open { -app }. A blue warning? See “<a name="download">{ start-download.name }</a>”.
     .keeps-name = All in one place.
@@ -2184,7 +2186,8 @@ systems-which =
 ## Systems. The lesson: the first start on Linux, with its questions.
 systems-first =
     .name = Start on { -linux }
-    .what = The { -linux } key beside this book is the place for the download and its steps.
+    .what = Beside this book, click the big { -linux } key, then “{ get.deb }” or “{ get.copy }”.
+    .above = In “<a name="download">{ start-download.name }</a>”, click “{ get.deb }”, or copy the command.
     .one = Open the menu of programs, and click { -app }.
     .two = Your desktop may ask whether { -app } may type for you. Say yes, and let it remember.
     .three = Click in a text, then a few letters: they appear.
@@ -2259,7 +2262,7 @@ desk =
     .linux = { -linux }
     .lamp = Evening lamp
     .lamp-word = Lamp
-    .sound = Paper sounds
+    .sound = Sounds of the paper and the keys
     .sound-word = Sound
     .plain = Search and read the whole book on one page
     .plain-word = Search
@@ -2276,10 +2279,30 @@ read =
     .none = Nothing found: try another word.
     .here = Open in the book
 
-## The cards behind the two big keys: what will be there, until the downloads are ready.
-card =
-    .windows = The { -app } download for { -windows } will be here: an installer, and a version that runs without one.
-    .linux = The { -app } download for { -linux } will be here, with the steps to install it.
+## The cards of the two big keys, which bring the program, and the same on the reading page.
+get =
+    .installer = Download the installer
+    .portable = Download the ZIP folder
+    .portable-for = Needs no installation
+    .deb = Download for Ubuntu and Debian
+    .own = For this computer
+    .phone = These files are for a computer, not for a phone or a tablet.
+    .need = For { -windows } 11, with an Intel or AMD processor.
+    .from = Take it only from here or from <a name="github">our page on GitHub</a>.
+    .warns = { -windows } may show a blue warning: click “More info”, then “Run anyway”. See “<a name="download">{ start-download.name }</a>”.
+    .open = Open the file, then click “Install”. If no window comes, use the command instead.
+    .accept = By installing or using it, you accept the <a name="agreement">user agreement</a>.
+    .need-linux = For most { -linux } systems since 2022, with an Intel or AMD processor.
+    .other = For the others, such as Fedora: copy this command, paste it into the program “Terminal”, and press Enter.
+    .then = Then read “<a name="first">{ systems-first.name }</a>”.
+    .copy = Copy
+    .copied = Copied
+    .copy-winget = Copy the command for winget
+    .refused = The browser did not allow it.
+    .whole = Show the whole command, to mark it yourself
+    .mark = One click marks the whole command.
+    .winget = Or copy this command for winget. A new version reaches winget a few days after this website.
+    .support = Support us
     .close = Put the card away
 
 ## The end of the plain text: the makers' own words about the letters and signs, which are in English only.

@@ -9,6 +9,7 @@ mod made;
 mod marks;
 mod never;
 mod notices;
+mod offers;
 mod outside;
 mod personal;
 mod pictures;
@@ -27,8 +28,10 @@ use super::address::{REPOSITORY, WEBSITE};
 use super::config::SiteConfig;
 use super::facts::Project;
 use super::make::{self, Job};
+use super::offers::{Offers, Part};
 use super::shots::Need;
 use crate::devtools::paths::{SEP, join_rel};
+use crate::devtools::stage::Host;
 use crate::dist::Download;
 use crate::test_support::TempDir;
 
@@ -58,32 +61,42 @@ struct Kit {
     shots: Need,
 }
 
+/// The small site's settings.
+fn config() -> SiteConfig {
+    SiteConfig {
+        from: "site".into(),
+        out_dir: "out".into(),
+        file: "index.html".into(),
+        limit_mb: 1,
+        pictures: [("dot.svg".to_owned(), "art/dot.svg".to_owned())].into(),
+        links: vec![
+            REPOSITORY.into(),
+            WEBSITE.into(),
+            "https://www.example.org/a".into(),
+        ],
+        settings: vec!["own/{owner}".into()],
+        app_texts: "words".into(),
+        files: ["exe", "png", "toml"].map(str::to_owned).into(),
+        sounds: Vec::new(),
+        banned: ["fetch", "import", "cookie"].map(str::to_owned).into(),
+        parts: [
+            ("winget", "winget get {id}"),
+            ("support", "https://example.com/sponsors/{owner}"),
+        ]
+        .map(|(name, gives)| (name.to_owned(), Part::off(gives)))
+        .into(),
+        paper: super::config::tests::shipped().paper,
+        browser: super::config::tests::shipped().browser,
+    }
+}
+
 impl Kit {
     /// A site that builds.
     fn new() -> Self {
-        let config = SiteConfig {
-            from: "site".into(),
-            out_dir: "out".into(),
-            file: "index.html".into(),
-            limit_mb: 1,
-            pictures: [("dot.svg".to_owned(), "art/dot.svg".to_owned())].into(),
-            links: vec![
-                REPOSITORY.into(),
-                WEBSITE.into(),
-                "https://www.example.org/a".into(),
-            ],
-            settings: vec!["own/{owner}".into()],
-            app_texts: "words".into(),
-            files: ["exe", "png", "toml"].map(str::to_owned).into(),
-            sounds: Vec::new(),
-            banned: ["fetch", "import", "cookie"].map(str::to_owned).into(),
-            paper: super::config::tests::shipped().paper,
-            browser: super::config::tests::shipped().browser,
-        };
         let dir = TempDir::new("site");
         let kit = Self {
             dir,
-            config,
+            config: config(),
             tests: false,
             shots: Need::Any,
         };
@@ -157,16 +170,27 @@ impl Kit {
         };
         let download = Download {
             id: "installer",
+            host: Host::Windows,
             file: "Demo-1.2.3.exe".into(),
-            address: "https://example.com/demo/Demo-1.2.3.exe".into(),
+            address: "https://example.com/demo/releases/download/v1.2.3/Demo-1.2.3.exe".into(),
         };
+        let command = |lang: &str| (lang.to_owned(), format!("get {lang} | sh"));
+        let terms = "https://example.com/demo/blob/v1.2.3/terms";
+        let agreement = |lang: &str| (lang.to_owned(), format!("{terms}/{lang}.md"));
+        let offers = Offers {
+            files: vec![download],
+            commands: LANGS.map(command).into(),
+            agreements: LANGS.map(agreement).into(),
+            parts: self.config.parts.clone(),
+        };
+        let offers = offers.filled("A.Demo", "https://example.com/maker/demo");
         let languages = LANGS.map(str::to_owned);
         then(Job {
             root: self.dir.path(),
             config: &self.config,
             languages: &languages,
             project,
-            downloads: vec![download],
+            offers,
             tests: self.tests,
             shots: self.shots,
         })

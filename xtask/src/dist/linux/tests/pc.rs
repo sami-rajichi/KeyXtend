@@ -6,10 +6,11 @@ use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt;
 use std::process::{Child, Command, Stdio};
 
+use super::copy::Running;
 use super::*;
 
 /// The tools the script may use on every Linux; each test's PC has these and the stand-ins, and no more.
-const TOOLS: [&str; 28] = [
+const TOOLS: [&str; 30] = [
     "sh",
     "bash",
     "cat",
@@ -38,6 +39,8 @@ const TOOLS: [&str; 28] = [
     "find",
     "readlink",
     "ldd",
+    "wc",
+    "true",
 ];
 /// Copies a file from the folder `served`, as the real ones bring it; each notes its words first, and where it would send
 /// plain HTTP. It refuses one word, and tells its version, before all else.
@@ -47,8 +50,14 @@ echo "NAME $*${http_proxy:+ by $http_proxy}" >>"$LOG"
 for word; do out=$last last=$word; done
 /usr/bin/cp "$SERVED/${last##*/}" "${out#--output-document=}"
 "#;
-/// Runs the rest, as an administrator would.
-const SUDO: &str = "#!/bin/sh\necho \"sudo $*\" >>\"$LOG\"\nexec \"$@\"\n";
+/// Runs the rest, as an administrator would. It asks for a password while there is no file `$PASS`, which one leaves, and
+/// with `-n` it only tells whether it would.
+const SUDO: &str = r#"#!/bin/sh
+[ "$1" != -n ] || { [ -e "$PASS" ]; exit; }
+echo "sudo $*" >>"$LOG"
+: >"$PASS"
+exec "$@"
+"#;
 /// Notes its words and the rights of the package and its folder, and puts it in or takes it away in dpkg's stand-in.
 const APT: &str = r#"#!/bin/sh
 echo "apt-get $*" >>"$LOG"
@@ -109,6 +118,7 @@ impl Pc {
             ("LOG", path("log")),
             ("SERVED", path("served")),
             ("STATE", path("state")),
+            ("PASS", path("pass")),
             ("HAVE", "0.0.1".to_owned()),
         ];
         let script = made::script(dir.path(), &path("rule"));
@@ -154,6 +164,15 @@ impl Pc {
         self.without("curl");
         let text = NETWORK.replace("NAME", "wget");
         self.stand_in("wget", &text.replace("REFUSED", refused));
+    }
+
+    /// Puts a file that is not ours in the place of each served one, of the same size, as a smaller one counts as cut.
+    pub fn swap(&self) {
+        for name in ["k.deb", "k.tar.xz"] {
+            let file = self.at("served").join(name);
+            let size = std::fs::read(&file).unwrap().len();
+            std::fs::write(&file, vec![b'x'; size]).unwrap();
+        }
     }
 
     /// Gives the variable `name` the value `value`.
@@ -232,7 +251,7 @@ impl Pc {
     /// Starts the installed program, which here only waits.
     pub fn start(&self) -> Running {
         let program = self.root().join("bin/keyxtend");
-        Running(Command::new(program).arg("60").spawn().unwrap())
+        Running::start(&program)
     }
 
     /// Writes `text` under the home at `place`.
@@ -241,38 +260,6 @@ impl Pc {
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(&file, text).unwrap();
         file
-    }
-}
-
-/// A copy of the program that a test started; it ends with the test.
-pub(super) struct Running(Child);
-
-impl Running {
-    /// The program the kernel shows for it.
-    pub fn program(&self) -> String {
-        let link = format!("/proc/{}/exe", self.0.id());
-        paths(&std::fs::read_link(link).unwrap())
-    }
-
-    /// True once it ended by itself or by a signal, which it gets a moment for.
-    pub fn ended(&mut self) -> bool {
-        self.0.wait().is_ok_and(|s| !s.success())
-    }
-
-    /// Its process.
-    pub fn id(&self) -> u32 {
-        self.0.id()
-    }
-
-    pub fn runs(&mut self) -> bool {
-        self.0.try_wait().unwrap().is_none()
-    }
-}
-
-impl Drop for Running {
-    fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
     }
 }
 

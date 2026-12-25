@@ -116,13 +116,13 @@ test("each big key lays its card on the desk and takes it away again", EVERY, as
   for (const at of ["#en", "#ar-mouse"]) {
     await opened({ at });
     for (const id of ["windows", "linux"]) {
-      const key = clickOn(`[data-key=${id}]`);
+      const key = takeCard(id);
       const card = document.querySelector(`.now [data-card=${id}]`);
       const box = card.getBoundingClientRect();
       same([card.hidden, document.activeElement === card, key.getAttribute("aria-expanded")], [false, true, "true"]);
       holds(box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight, `the card lies at ${JSON.stringify(box)}`);
       holds(card.scrollHeight <= card.clientHeight && card.scrollWidth <= card.clientWidth, `the card's words need ${card.scrollHeight} of ${card.clientHeight}`);
-      clickOn(`[data-card=${id}] button`);
+      clickOn(`[data-card=${id}] [data-do=away]`);
       same([card.hidden, document.activeElement === key], [true, true]);
     }
     clickOn("[data-key=windows]");

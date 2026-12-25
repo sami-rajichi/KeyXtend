@@ -5,7 +5,8 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::broken::{Broken, How, Tree};
-use super::pc::{Done, Pc, Running};
+use super::copy::Running;
+use super::pc::{Done, Pc};
 use super::*;
 
 /// The sentence of a run that did not finish, which promises that the next one will, and the one on the mouse rule's file.
@@ -102,7 +103,8 @@ impl Ends {
         let mut end = |args: &[&str], refused: bool| {
             on.restore();
             let done = if refused {
-                on.run(args, "sudo 1", How::Fails)
+                // The first call only tells whether the second will ask.
+                on.run(args, "sudo 2", How::Fails)
             } else {
                 on.clean(args)
             };
@@ -174,7 +176,6 @@ impl Ends {
             }
             0 => return None,
             1 if done.said.ends_with(FAILED) => {}
-            20 if step.starts_with("curl") || step.starts_with("wget") => {}
             // A C library that does not tell its version is another one.
             11 if step.starts_with("getconf") => {}
             22 if on.state().1 => {}

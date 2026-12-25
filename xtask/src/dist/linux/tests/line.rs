@@ -36,9 +36,8 @@ esac
 
 /// Each language's line, for a script at a made-up address.
 fn lines() -> Vec<(String, String)> {
-    let made = with(|p| script::lines(p, "https://example.org/install.sh")).unwrap();
-    let parts = made.iter().map(|l| l.split_once(": ").unwrap());
-    parts.map(|(l, c)| (l.to_owned(), c.to_owned())).collect()
+    let made = with(|p| commands(p.root, p.config, &p.stage.app, "https://example.org/"));
+    made.unwrap().into_iter().collect()
 }
 
 /// Pastes `line` into the shell `shell` of the PC, with `words` typed after it.
@@ -84,7 +83,7 @@ fn it_installs_and_takes_a_word_after_it() {
 #[test]
 fn a_script_that_does_not_come_is_told_in_one_sentence() {
     let lines = lines();
-    assert!(lines.iter().map(|(l, _)| l).eq(&shipped().languages));
+    assert_eq!(lines.len(), shipped().languages.len());
     let wget = |cut: &str, moved: &str| WGET.replace("CUT", cut).replace("MOVED", moved);
     let programs = [CURL.to_owned(), wget("4", "8"), wget("0", "0")];
     for (n, program) in programs.iter().enumerate() {

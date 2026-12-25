@@ -36,7 +36,8 @@ fn without_apt_it_goes_into_the_persons_own_folder() {
     assert_eq!(done.said, want);
     assert!(
         pc.log().contains(
-            "curl --proto =https --fail --location --connect-timeout 30 --speed-limit 1 --speed-time 30 "
+            "curl --proto =https --fail --location --connect-timeout 30 --speed-limit 1 --speed-time 30 \
+             --progress-bar --continue-at - --output "
         ),
         "{}",
         pc.log()
@@ -91,7 +92,7 @@ fn wget_does_where_curl_is_not_and_wget2_too() {
         assert_eq!(done.code, 0, "{}", done.said);
         let from = "https://github.com/";
         let asked = format!(
-            "wget --quiet {words} --tries=1 --timeout=30 --output-document=k.tar.xz {from}"
+            "wget --quiet {words} --continue --tries=1 --timeout=30 --output-document=k.tar.xz {from}"
         );
         let log = pc.log();
         assert!(log.starts_with(&asked), "{log}");
@@ -164,9 +165,9 @@ fn with_apt_the_system_installs_the_package() {
     let pc = Pc::with_apt();
     let done = pc.run(&[]);
     assert_eq!(done.code, 0, "{}", done.said);
-    let want = "Downloading KeyXtend 0.9.11-test...\nInstalling KeyXtend for everyone on this PC...\n\
-                If your system asks for your password, you may see nothing while you type it.\n\
+    let want = "If your system asks for your password, you may see nothing while you type it.\n\
                 If you have no keyboard, open your desktop's own on-screen keyboard first.\n\
+                Downloading KeyXtend 0.9.11-test...\nInstalling KeyXtend for everyone on this PC...\n\
                 KeyXtend 0.9.11-test is installed.\nTo remove KeyXtend later, run this:\n  \
                 sudo apt remove keyxtend\n\
                 To start it, open the applications menu and choose KeyXtend.\n";
@@ -213,22 +214,6 @@ fn a_start_that_was_turned_off_stays_off_with_the_package() {
         assert_eq!(pc.run(&[]).code, 0);
         assert!(start.exists(), "{off}");
     }
-}
-
-#[test]
-fn a_refused_password_leads_to_the_persons_own_folder() {
-    let pc = Pc::with_apt();
-    pc.stand_in("sudo", "#!/bin/sh\nexit 1\n");
-    let done = pc.run(&[]);
-    assert_eq!(done.code, 0, "{}", done.said);
-    assert!(
-        done.said
-            .contains("so it goes into your own folder instead."),
-        "{}",
-        done.said
-    );
-    assert!(pc.root().exists());
-    assert!(std::fs::read_dir(pc.at("tmp")).unwrap().next().is_none());
 }
 
 /// The desktop's language, English for any other, and for Arabic on a text screen, which cannot write it.

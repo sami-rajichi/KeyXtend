@@ -1,5 +1,5 @@
 //! A recording written again: Cancel keeps it for Transcribe anyway, and Try again writes it with the model, or sends
-//! it to the service, the language gets now.
+//! it to the service, the language gets now. One that brings no new text gives a text only the bar held back.
 
 use kx_module_api::ports::{BarButton, BarHint, PanelButton, VoiceClick};
 
@@ -26,6 +26,9 @@ impl Flow {
         }
         take.pieces.clear();
         let iso = take.lang.iso().to_owned();
+        if self.fall_back() {
+            return;
+        }
         self.show_note(BarHint::Cancelled, Some(BarButton::Anyway), iso);
     }
 
@@ -87,8 +90,23 @@ impl Flow {
             }
             Err(lack) => {
                 let lang = take.lang.clone();
-                self.lack(lack, &lang);
+                // The note would take the place of a text nothing else keeps.
+                if !self.only_here() {
+                    self.lack(lack, &lang);
+                }
             }
         }
+    }
+
+    /// Try again ended with no text of its own: the bar it left comes back when only that one held its text, which can
+    /// be read and copied there; false when none did.
+    pub(super) fn fall_back(&mut self) -> bool {
+        let take = self.take.as_mut().filter(|t| t.alone());
+        let Some(before) = take.and_then(|t| t.before.take_if(|b| b.reads())) else {
+            return false;
+        };
+        self.state = before;
+        self.shown_at = self.now();
+        true
     }
 }

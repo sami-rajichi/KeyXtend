@@ -1,5 +1,8 @@
 //! A text the bar alone holds never fades: neither while the keyboard still types it nor once it did not go in whole
-//! and nothing else keeps it. Only Close or a new dictation ends it; a kept text and a password's dots still fade.
+//! and nothing else keeps it, nor after Undo insert, nor when Try again fails. Only Close or a new dictation ends it; a
+//! kept text and a password's dots still fade.
+
+mod again;
 
 use super::close::done_ms;
 use super::*;
@@ -98,6 +101,17 @@ fn try_agains_unkept_text_that_replaced_nothing_stays_though_no_line_says_so() {
     assert!(ask(&rig.write(&["bonsoir"])).is_none());
     assert_eq!(line(&rig), None);
     stays(&mut rig, "bonsoir");
+}
+
+#[test]
+fn an_unkept_text_that_undo_insert_took_out_of_the_box_stays() {
+    for ok in [true, false] {
+        let mut rig = unkept();
+        rig.dictate_in("bonjour");
+        let undo = ask(&rig.bar(BarButton::Undo)).unwrap();
+        answer(&mut rig, &undo, 0, ok);
+        stays(&mut rig, "bonjour");
+    }
 }
 
 #[test]

@@ -64,6 +64,8 @@ var
   WasRunning: Boolean;
   // The last install's full powers answer, read once before anything changes it.
   StoredFull: Boolean;
+  // KeyXtend was installed when this install began, so a certificate of its may be on the PC.
+  WasHere: Boolean;
 
 function GetCurrentProcessId: DWORD;
   external 'GetCurrentProcessId@kernel32.dll stdcall';

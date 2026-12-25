@@ -8,12 +8,12 @@ use super::super::*;
 use crate::dist::sha256;
 use crate::test_support::TempDir;
 
-/// Stands in for `gh`: it writes down each call, takes the notes, and answers each question from the file for it; the
-/// draft it makes is number 9.
+/// Stands in for `gh`: it writes down each call, takes the notes, and answers each question from the file for it. The
+/// draft it makes is number 9, unless `made` tells of others, and its address changes once it has its files.
 const GH: &str = r#"#!/bin/bash
 echo "$*" >>"$FAKE/asked"
 case "$*" in
-*'release create'*) cat >"$FAKE/notes"; echo https://example.org/draft ;;
+*'release create'*) cat >"$FAKE/notes"; cat "$FAKE/made" >"$FAKE/drafts"; echo https://example.org/first ;;
 *DELETE*) ;;
 *'attestation verify'*) [ ! -e "$FAKE/unsigned" ] ;;
 *'--jq .draft') cat "$FAKE/still" ;;
@@ -21,8 +21,8 @@ case "$*" in
 *workflows/*) cat "$FAKE/ran" ;;
 *'select(.draft | not)'*) cat "$FAKE/published" ;;
 *'select(.draft) | .id'*) cat "$FAKE/drafts" ;;
-*'select(.html_url == env.MADE) | .assets'*) [ "$MADE" = https://example.org/draft ] && cat "$FAKE/assets" ;;
-*'select(.html_url == env.MADE) | .id'*) [ "$MADE" = https://example.org/draft ] && echo 9 ;;
+*'releases/9 --jq .assets'*) cat "$FAKE/assets" ;;
+*'releases/9 --jq .html_url') echo https://example.org/draft ;;
 *) exit 9 ;;
 esac
 "#;
@@ -61,6 +61,7 @@ impl Place {
         place.write("commit", &commit);
         place.write("ran", "completed success\n");
         place.write("still", "true\n");
+        place.write("made", "9\n");
         for none in ["published", "drafts", "asked", "output", "summary"] {
             place.write(none, "");
         }

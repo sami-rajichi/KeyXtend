@@ -1,6 +1,7 @@
 //! Tests of a release's files, tag, notes and newest version, from the real tables and the sample facts.
 
 mod flow;
+mod guard;
 mod pages;
 #[cfg(target_os = "linux")]
 mod scripts;
@@ -13,7 +14,7 @@ use crate::dist::config::tests::shipped;
 use crate::dist::deb::tests::root;
 use crate::dist::facts::Facts;
 use crate::dist::facts::tests::sample;
-use crate::dist::version;
+use crate::dist::{script, version};
 use crate::test_support::TempDir;
 
 #[test]
@@ -25,11 +26,40 @@ fn each_file_of_a_release_has_its_name_and_address() {
         .collect();
     let base = "https://example.com/k/releases/download/v1.2.3";
     let (exe, zip) = ("KeyXtend-Setup-1.2.3.exe", "KeyXtend-1.2.3-portable.zip");
+    let deb = "KeyXtend-1.2.3-amd64.deb";
     let want = [
         ("installer", exe, format!("{base}/{exe}")),
         ("portable", zip, format!("{base}/{zip}")),
+        ("deb", deb, format!("{base}/{deb}")),
     ];
     assert_eq!(got, want.each_ref().map(|(i, f, a)| (*i, *f, a.as_str())));
+}
+
+/// What the website offers comes from this list, so a card names no file that a release lacks.
+#[test]
+fn every_file_offered_is_one_its_system_makes() {
+    let (config, facts) = (shipped(), facts("1.2.3"));
+    let offered = downloads(&config, &facts.product, "1.2.3", &facts.repository);
+    for file in offered {
+        let made = files::planned(file.host, &root(), &config, &facts).unwrap();
+        let name = Path::new(&file.file);
+        assert!(made.iter().any(|(_, f)| f == name), "{file:?}");
+        let deb = file.host == Host::Linux;
+        assert!(!deb || deb::name(&config, &facts) == name, "{file:?}");
+    }
+}
+
+/// Each lies in the project at the release's own tag, in every language a package speaks.
+#[test]
+fn each_languages_agreement_has_its_page_at_the_tag() {
+    let (config, base) = (shipped(), "https://example.com/k");
+    let pages = script::agreements(&config, base, "1.2.3");
+    assert_eq!(pages.len(), config.languages.len());
+    for lang in &config.languages {
+        let file = format!("{}/{lang}.md", config.agreement);
+        assert!(root().join(&file).is_file(), "{file}");
+        assert_eq!(pages[lang], format!("{base}/blob/v1.2.3/{file}"));
+    }
 }
 
 #[test]
@@ -80,6 +110,7 @@ fn the_notes_name_every_download_from_the_tables() {
         "/blob/v1.2.3/CHANGELOG.md",
         "gh attestation verify <file> --repo sami-rajichi/KeyXtend\n",
         "blue warning",
+        "you accept [the user agreement](https://github.com/sami-rajichi/KeyXtend/blob/v1.2.3/packaging/agreement/en.md).",
     ] {
         assert!(text.contains(said), "{said}");
     }

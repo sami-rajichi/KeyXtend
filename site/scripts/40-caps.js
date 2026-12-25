@@ -12,6 +12,10 @@ const CAP = {
   hang: 0.3,
   // The room around a cap in its picture.
   room: 3,
+  // Where the small sign in the corner of the top stands, from its side and its back.
+  second: { beside: 7, under: 8 },
+  // The small plate of a sign: how far it stands over the sign and from the edge of the cap's top, and its corner.
+  plate: { over: 3, edge: 2.5, corner: 5 },
   // In the evening its sides take the top's colour and more, as the lit page and desk shine back on them.
   shine: 2.2,
 };
@@ -156,7 +160,22 @@ function capPrint(pen, look, key, s, colour) {
     if (key.sign) sign(key.sign.id, (key.w - key.sign.size) / 2, rows.sign, key.sign.size);
     if (key.word) pen.fillText(key.word.text, key.w / 2, rows.word);
   }
-  if (key.second) sign(key.second.id, key.w - inset.side * unit - key.second.size - 7, inset.back * unit + 8, key.second.size);
+  if (key.second) printSecond(pen, look, key, s, sign);
+}
+
+// Prints the small sign in the corner of a cap's top; where it stands out, on a small plate nearer to the corner.
+function printSecond(pen, look, { w, second: { id, size, on } }, s, sign) {
+  const { inset, unit, plate } = CAP;
+  const nearer = plate.edge + plate.over;
+  const { beside, under } = on ? { beside: nearer, under: nearer } : CAP.second;
+  const [x, y] = [w - inset.side * unit - size - beside, inset.back * unit + under];
+  if (!on) return sign(id, x, y, size);
+  const { over } = plate;
+  pen.fillStyle = on.enter;
+  pen.beginPath();
+  roundBox(pen, x - over, y - over, size + 2 * over, size + 2 * over, plate.corner);
+  pen.fill();
+  return pen.drawImage(signOf(look, id, Math.round(size * s), on.enterInk), x, y, size, size);
 }
 
 // Prints a blank cap's picture: `at` is where the cap's corner is in it, in units, and `here` how bright its place is.

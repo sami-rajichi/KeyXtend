@@ -129,12 +129,14 @@ The list kept while KeyXtend was built, for the curious. P1 to P15 are its phase
 - A keyboard that hangs no longer keeps a new one from starting: start KeyXtend again, and after about ten seconds with no answer the new one ends the old and takes its place. `keyxtend --quit` ends a hanging one too (P14, ADR-0118).
 - GNOME on Wayland asks for its typing permission once, no longer again at the next sign-in (P14).
 - The desktop's list of start-up programs shows KeyXtend with its icon and what it is (P14).
-- A dictated text that was not typed in full, and that History does not keep, stays on the bar until you close it or dictate again; before, it went after nine seconds. No text goes while it is still being typed (P14).
+- A dictated text that was not typed in full, and that History does not keep, stays on the bar until you close it or dictate again, also after Undo insert or a Try again that fails; before, it went after nine seconds. No text goes while it is still being typed (P14).
 - When KeyXtend cannot start, Windows says so and tells where its own on-screen keyboard is; before, a click on the icon did nothing (P14, ADR-0122).
 - Settings lists Mouse assist, the scroll pad and Power with Try again when one of them stopped, as it does the other features (P14).
 - The Windows installer never starts KeyXtend as administrator, also when it was opened with "Run as administrator" itself, and it refuses another folder named on its command line (P14).
+- The one command for Linux goes on by itself when its download is cut, and asks for the password before the download, not after it (P14).
 
 #### Security
 - Every Windows release build loads its libraries, plugins and QML only from its own folder and the system's, and Qt keeps no compiled QML in a user's folder (P14, ADR-0108).
 - On Windows a crash of KeyXtend or its helper sends no report on its own, as one could hold text you typed, and no shipped file names the PC that built it (P14).
+- On Linux the file that a system may keep of a crash holds almost nothing of KeyXtend's memory, only the few bytes that the processor held at that moment (P14).
 - serde_json moves to 1.0.157 for RUSTSEC-2026-0649, 0650 and 0659, and the yanked serde 1.0.229 and pin-project-lite 0.2.17 move to 1.0.230 and 0.2.19 (P13).

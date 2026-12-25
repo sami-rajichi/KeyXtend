@@ -36,6 +36,8 @@ fn a_one_command_that_cannot_serve_is_refused() {
         |c| c.linux.install.wait_s = 0,
         |c| c.linux.install.stall_s = 0,
         |c| c.linux.install.hold_s = 0,
+        |c| c.linux.install.tries = 0,
+        |c| c.linux.install.pause_s = 0,
     ]);
 }
 

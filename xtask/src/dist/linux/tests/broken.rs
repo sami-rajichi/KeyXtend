@@ -4,7 +4,8 @@ use std::collections::BTreeMap;
 use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
 
-use super::pc::{Done, Pc, Running, done};
+use super::copy::Running;
+use super::pc::{Done, Pc, done};
 use super::*;
 
 /// How a call goes wrong: it does nothing and fails, it does its work and still fails, or the whole run gets the signal
@@ -104,6 +105,7 @@ impl Broken {
     pub fn restore(&mut self) {
         self.copy = None;
         self.copies("first/", "");
+        let _ = std::fs::remove_file(self.pc.at("pass"));
         for folder in ["tmp", "calls"] {
             let _ = std::fs::remove_dir_all(self.pc.at(folder));
             std::fs::create_dir(self.pc.at(folder)).unwrap();

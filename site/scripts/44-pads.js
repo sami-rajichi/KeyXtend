@@ -63,8 +63,8 @@ function capTones(look, evening) {
 const hexOf = (rgb) => `#${rgb.map((v) => lights(v).toString(16).padStart(2, "0")).join("")}`;
 
 // The caps of both pads as rows. `room` is the window's, `names` are the words on the caps, `on` the language that is
-// chosen, and `rtl` whether its words are Arabic.
-function padRows(look, { room, evening, on, sound, names, rtl }) {
+// chosen, `own` the reader's own system if it is known, and `rtl` whether its words are Arabic.
+function padRows(look, { room, evening, on, sound, names, rtl, own = null }) {
   const { pale, grey, led } = capTones(look, evening);
   const { system: size, tongue: small, tool: key } = padSizes(room);
   const arabic = '"IBM Plex Sans Arabic"';
@@ -72,7 +72,7 @@ function padRows(look, { room, evening, on, sound, names, rtl }) {
     id, ...pale, w: size.w, h: size.h, gap: size.gap, beside: room.shape !== "wide",
     sign: { id, size: size.sign },
     word: { text: names[id], size: size.word, font: "Rubik" },
-    second: { id: "download", size: size.second },
+    second: { id: "download", size: size.second, on: id === own ? look.native.light : null },
   });
   const tongue = (id) => {
     const word = id === "ar" ? { size: small.word * PADS.arabic, font: arabic } : { size: small.word, font: "Rubik" };

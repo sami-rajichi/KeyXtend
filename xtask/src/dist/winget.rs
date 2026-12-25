@@ -35,6 +35,12 @@ pub(super) struct Made {
     pub files: Vec<(PathBuf, String)>,
 }
 
+/// The name winget knows the app by, from the listing's table.
+pub(crate) fn id(root: &Path, config: &DistConfig) -> Result<String, String> {
+    let dir = paths::join_rel(root.to_path_buf(), &config.windows.winget);
+    Ok(Listing::load(&dir)?.identifier)
+}
+
 /// Makes the listing's files of the built installer, and says where they are.
 pub(super) fn run() -> Result<(), DistError> {
     let job = job::read()?;

@@ -2,7 +2,7 @@
 //! dictation. Cancel, Transcribe anyway and Try again are in `redo`.
 
 use kx_module_api::ports::{
-    BarButton, BarHint, CloudWhy, LocalUse, PanelButton, SpeechAsk, VoiceAct, VoiceClick, VoiceText,
+    BarButton, BarHint, CloudWhy, LocalUse, PanelButton, SpeechAsk, VoiceAct, VoiceClick,
 };
 
 use super::net::Engine;
@@ -163,8 +163,12 @@ impl Flow {
         self.state = State::Transcribing;
     }
 
-    /// Nothing was heard: the run ends, cancelled first when `cancel`, and Listen again is offered.
+    /// Nothing was heard: the run ends, cancelled first when `cancel`, and Listen again is offered; or Try again's text
+    /// comes back, with the run still open.
     pub(super) fn nothing(&mut self, cancel: bool, out: &mut Vec<Out>) {
+        if self.fall_back() {
+            return;
+        }
         let iso = (self.take.as_ref())
             .map_or_else(|| self.front.iso().to_owned(), |t| t.lang.iso().to_owned());
         self.end_run(cancel, out);
@@ -187,15 +191,8 @@ impl Flow {
 
     /// Copy: the text shown, never a password box's.
     fn copy(&self, out: &mut Vec<Out>) {
-        let shown = matches!(
-            &self.state,
-            State::Text {
-                text: VoiceText::Shown { .. },
-                ..
-            }
-        );
         let text = self.take.as_ref().and_then(|t| t.text.clone());
-        if let (true, Some(text)) = (shown, text) {
+        if let (true, Some(text)) = (self.state.reads(), text) {
             out.push(Out::Copy(text));
         }
     }

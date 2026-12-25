@@ -27,6 +27,8 @@ function weighsRight(lang, where) {
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
     const words = node.data.trim();
     if (words === "") continue;
+    // A command has the letters the reader's computer has for code.
+    if (node.parentElement.matches("code")) continue;
     const style = getComputedStyle(node.parentElement);
     // What is only read aloud has no letters.
     if (style.color === "rgba(0, 0, 0, 0)") continue;

@@ -30,6 +30,26 @@ const Tests = {
   },
 };
 
+// What a copy of the page's would put on the clipboard, by either way: no test touches this computer's own. With `refuse`
+// the browser lets none happen.
+const CLIPS = {
+  list: [],
+  refuse: false,
+
+  take(text) {
+    if (CLIPS.refuse) throw new Error("no copy");
+    CLIPS.list.push(text);
+    return true;
+  },
+
+  taken: () => CLIPS.list.splice(0),
+
+  // Waits until a copy that was asked for has gone its ways.
+  settled: () => new Promise((done) => setTimeout(done)),
+};
+Object.defineProperty(Navigator.prototype, "clipboard", { configurable: true, value: { writeText: async (text) => void CLIPS.take(text) } });
+Document.prototype.execCommand = () => CLIPS.take(document.activeElement.value.slice(document.activeElement.selectionStart, document.activeElement.selectionEnd));
+
 // Adds the test `name`, to run in each of `rooms`.
 function test(name, rooms, run) {
   for (const room of rooms) Tests.all.test.push({ name, room, run });

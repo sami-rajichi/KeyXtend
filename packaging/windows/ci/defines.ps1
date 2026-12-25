@@ -1,3 +1,9 @@
+# Throws anywhere but on GitHub's machines, which are thrown away: on a person's PC such a check would change or delete
+# their own KeyXtend and its data.
+function Assert-Ci {
+    if ($env:GITHUB_ACTIONS -ne 'true') { throw 'this check changes the PC it runs on, so it runs only where GITHUB_ACTIONS is true' }
+}
+
 # Reads what the made script `$Made` calls its values: every `#define Name 'value'`, with its doubled quotes made single.
 function Read-Defines([string] $Made) {
     $defines = @{}

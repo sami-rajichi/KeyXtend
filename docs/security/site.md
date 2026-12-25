@@ -1,7 +1,7 @@
 # Security note: the website's page
 
 - **Owner:** product owner
-- **Last review:** 2026-12-24 (P14, the reading page: its field looks for words in the page alone, and what is typed is never kept, told or sent; and the keys' sound, which is data inside the page)
+- **Last review:** 2026-12-25 (P14, the downloads: the cards lead only to files a release makes, the Copy key writes one command and reads nothing, and the reader's system is asked for on the spot)
 - **Status:** Reviewed
 - **Scope:** `cargo xtask site` and its commands `test`, `stills`, `speed` and `stand-ins`, the sources in `site/`, and the one HTML file made from them (ADR-0117). Publishing it is another task.
 
@@ -13,6 +13,8 @@
 | Write in `site/pictures/shots` and `site/shots.toml` (`stand-ins` only) | Drawings that stand in for pictures of the app until these are taken. One of the real app is never written over. | A new chapter cannot be laid out before its pictures are taken. |
 | Write in `target/book` (`test`, `stills`, `speed` and `stand-ins`) | The test page, the pictures, and the browsers' profiles while they run. | No proof that the book works. |
 | The page runs its own script in the reader's browser | The desk and the book, and the reading page's outline and field. | The plain text still shows, with plain links to the chapters. |
+| The Copy key writes one command to the reader's clipboard | One finger cannot mark words in the book. | The reader marks the command on the reading page. |
+| The page reads which system the browser names, and whether its screen can be touched (`navigator.userAgent`, `navigator.maxTouchPoints`) | The reader's own download stands out. | Both keys and cards look alike. |
 | The page keeps one short address, such as `#en-mouse`, in the reader's browser | The ribbon: the book opens where it was left. | The book opens at its beginning; it works all the same where storage is refused. |
 | Start Edge or Chrome of this computer (`cargo xtask site test`, `stills`, `speed` and `stand-ins` only) | The page is tested, pictured and timed in a real browser. | No proof that the book works. |
 
@@ -22,9 +24,14 @@
 | The page and its sources | Public | The repository, and the made file | No | As long as published |
 | The words typed into the reading page's field | Sensitive | The open page's memory | No | Until the field is emptied or the reader leaves the page |
 | The pages a reader came from by a name | Sensitive | The open page's memory | No | Until the reader leaves the page |
+| The system the browser names | Public | Nowhere; it is asked for each time the page needs it | No | None |
 | The last page read, as that address | Sensitive | The reader's own browser (`localStorage`, one entry) | No | Until the reader clears it |
 
-The page sets no cookie and sends nothing. The entry is read back through a strict pattern that knows only the book's languages and pages.
+The page sets no cookie and sends nothing. A click on a download is an ordinary link to the project's release on GitHub, which sees what it sees of any visitor.
+
+**The Copy key** writes only on a click, and only the command that stands in the page. It never reads the clipboard, and the page asks for no permission. Where the browser gives no clipboard, it copies through a field that is there for that moment alone; where that is refused too, the card says so and leads to the text.
+
+The entry in `localStorage` is read back through a strict pattern that knows only the book's languages and pages.
 
 ## Inputs from outside (files, IPC, OS callbacks, clipboard, network)
 | Input | Validation | Size/time limit | Fuzzed |
@@ -43,7 +50,9 @@ The page sets no cookie and sends nothing. The entry is read back through a stri
   - in a template, any element or attribute off the list (forms, frames, handlers, `style=`, `srcset` and the like), and an image that is not the site's own picture;
   - in a style, `@import`, a `url()` or `image-set()` that is not the site's own picture, a `\` outside quotes, and a quote its line leaves open;
   - in a script, an address with a scheme's or a host's two slashes in quotes, also written `\/\/` or `https:/`, and the names in the table's `banned`. A scheme may stand alone in quotes, as in a comparison, if no `+` joins it.
-- **Links:** an address off the table's `links`, one that climbs out of it (`..`, `%2e`, a tab or a line end inside), or a place in the page that does not exist.
+- **Links:** an address off the table's `links`, one that climbs out of it (`..`, a tab or a line end inside), one with a `%`, behind which any letter can hide, or a place in the page that does not exist.
+  - Under the project's releases only the files of this version's release are allowed, to the letter; the release workflow and the page take them from one list.
+- **Parts behind a switch** (`[workspace.metadata.site.parts]`): one without its switch, without its end, inside another, or that gives an id. A part that is off is read and checked like any other, and then left out of the page whole; what it gives may stand nowhere else in the page.
 - **Personal data:** an e-mail address, a person's folder, or a web address that is neither on the list nor `example.com`.
   - Every source is read, SVGs too, for a fault with its line. Every finished text is read again, so one put together from parts is found.
   - In a text any `name.ending` is a web address, unless the table's `files` lists the ending. The message never repeats what it found.

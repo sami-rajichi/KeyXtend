@@ -4,8 +4,10 @@ use sha2::{Digest, Sha256};
 
 use super::super::base64::encode;
 use super::super::config::tests::shipped;
+use super::super::offers::Offers;
 use super::super::{check, put};
 use super::{Kit, LANGS, page};
+use crate::dist::shipped_config;
 
 /// The made file in the small site's table.
 const OUT: &str = "out";
@@ -66,9 +68,7 @@ fn facts_and_settings_are_filled_in() {
     );
     let made = kit.make().unwrap();
     assert!(made.contains("<p>1.2.3 waits 1.5\u{a0}s</p>"), "{made}");
-    assert!(
-        made.contains("<a href=\"https://example.com/demo/Demo-1.2.3.exe\">Demo-1.2.3.exe</a>")
-    );
+    assert!(made.contains("/demo/releases/download/v1.2.3/Demo-1.2.3.exe\">Demo-1.2.3.exe</a>"));
     assert!(
         made.contains("{\"wait\": 1500, \"of\": \"Demo\"}"),
         "{made}"
@@ -190,17 +190,45 @@ fn a_page_that_cannot_take_its_place_leaves_no_half_file() {
     assert!(!kit.path("out/index.html.part").exists());
 }
 
-#[test]
-fn the_real_sources_are_in_order() {
+/// The page of the real sources, with each part's switch as `on`.
+fn real(on: bool) -> String {
     let mut kit = Kit::new();
     kit.config = shipped();
+    kit.config.parts.values_mut().for_each(|part| part.on = on);
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let made = kit.build(|job| super::make::page(super::Job { root: &root, ..job }));
-    let made = made.unwrap().unwrap();
+    let made = kit.build(|job| {
+        let (packages, parts) = (shipped_config(), &job.config.parts);
+        let offers = Offers::read(&root, &packages, parts, &job.project, "demo").unwrap();
+        let root = &root;
+        super::make::page(super::Job {
+            root,
+            offers,
+            ..job
+        })
+    });
+    made.unwrap().unwrap()
+}
+
+#[test]
+fn the_real_sources_are_in_order() {
+    let made = real(false);
     for lang in LANGS {
         assert!(
             made.contains(&format!("<article id=\"{lang}\" lang=\"{lang}\"")),
             "{lang}"
         );
+    }
+}
+
+/// Those who listen hear more than "Copy", also at the key of a part that waits for its switch.
+#[test]
+fn each_copy_key_of_the_real_page_says_what_it_copies() {
+    let made = real(true);
+    let buttons = made.split("<button ").skip(1);
+    let marks = buttons.map(|b| b.split('>').next().unwrap_or_default());
+    let keys: Vec<_> = marks.filter(|b| b.contains("data-do=\"copy\"")).collect();
+    assert_eq!(keys.len(), 2 * LANGS.len(), "{keys:?}");
+    for key in keys {
+        assert!(key.contains(" aria-"), "a key only says Copy: {key}");
     }
 }

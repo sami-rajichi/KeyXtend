@@ -121,7 +121,8 @@ fn the_readme_and_the_notes_lead_only_to_our_own_addresses() {
 #[test]
 fn the_readme_names_the_windows_files_as_the_tables_do() {
     let (readme, facts) = (read(README), facts("1.2.3"));
-    for file in downloads(&shipped(), &facts.product, ANY, &facts.repository) {
+    let files = downloads(&shipped(), &facts.product, ANY, &facts.repository);
+    for file in files.iter().filter(|f| f.host == Host::Windows) {
         assert!(
             readme.contains(&format!("`{}`", file.file)),
             "{}",

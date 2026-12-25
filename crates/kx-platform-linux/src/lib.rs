@@ -8,6 +8,8 @@ mod a11y;
 pub mod away;
 mod bus;
 pub mod clip;
+#[cfg(target_os = "linux")]
+pub mod crash;
 pub mod dirs;
 #[cfg(target_os = "linux")]
 pub mod disk;

@@ -135,22 +135,40 @@ test("the outline marks what one reads while the page scrolls", ownRooms(READER,
   }
 });
 
+// Whether `row` of the outline is seen in it, and the mark of the place one reads at.
+const isIn = (nav, row) => boxOf(row).top >= boxOf(nav).top - 1 && boxOf(row).bottom <= boxOf(nav).bottom + 1;
+const readingMark = (nav) => [...nav.querySelectorAll("[aria-current]")].at(-1);
+
+test("the outline shows the place one reads once the field is emptied, and when it is laid over the text", ownRooms(READER, ["wide", ...OVER]), async () => {
+  const { nav } = await readingAt("#en-title");
+  const { cards, outline } = Book.reading;
+  const beside = isSeen(nav);
+  if (beside) nav.style.height = "400px";
+  for (const card of cards.filter(({ list }) => !list)) {
+    outline.at(card);
+    if (beside) type("mouse");
+    else Book.reading.list(true);
+    if (beside) type("");
+    holds(isIn(nav, readingMark(nav)), `the mark of ${card.name} is out of view`);
+    if (!beside) Book.reading.list(false);
+  }
+  nav.style.height = "";
+});
+
 test("the outline keeps the place one reads in view, and stays where it is under the reader's pointer", ownRooms(READER, BESIDE), async () => {
   const { article, nav } = await readingAt("#en-title");
   const { cards, outline } = Book.reading;
   const over = innerHeight - nav.clientHeight;
   const names = cards.filter(({ list }) => !list);
-  const inside = (row) => boxOf(row).top >= boxOf(nav).top - 1 && boxOf(row).bottom <= boxOf(nav).bottom + 1;
-  const marked = () => [...nav.querySelectorAll("[aria-current]")].at(-1);
   // Also as high as the inside of a browser is on two common screens.
   for (const high of [innerHeight, 630, 730]) {
     nav.style.height = `${high - over}px`;
     for (const [n, card] of [...names, ...names.toReversed()].entries()) {
       const [chapter, top] = [outline.here?.chapter, nav.scrollTop];
       const row = card.chapter === chapter && nav.querySelector(`a[href="#en-${card.name}"]`);
-      const seen = row && inside(row);
+      const seen = row && isIn(nav, row);
       outline.at(card);
-      holds(inside(marked()), `${high} high, step ${n}: the mark of ${card.name} is out of view`);
+      holds(isIn(nav, readingMark(nav)), `${high} high, step ${n}: the mark of ${card.name} is out of view`);
       if (seen) same(nav.scrollTop, top, `${high} high, step ${n}: the outline moved for ${card.name}, which was in view`);
     }
   }
@@ -165,7 +183,7 @@ test("the outline keeps the place one reads in view, and stays where it is under
   }
   delete nav.matches;
   outline.at(long.at(-1));
-  holds(inside(marked()) && nav.scrollTop !== scrollTop, "the mark is out of view once the pointer has gone");
+  holds(isIn(nav, readingMark(nav)) && nav.scrollTop !== scrollTop, "the mark is out of view once the pointer has gone");
   nav.style.height = "";
   holds(article.contains(nav), "the outline left its page");
 });

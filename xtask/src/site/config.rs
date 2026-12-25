@@ -7,6 +7,7 @@ use serde::Deserialize;
 
 use super::address::{REPOSITORY, SCHEME, WEBSITE};
 use super::browser::BrowserConfig;
+use super::offers::Part;
 use super::settings::OWNER;
 use super::shots::Look;
 use crate::config::ConfigError;
@@ -33,6 +34,8 @@ pub(crate) struct SiteConfig {
     pub(in crate::site) paper: BTreeMap<Look, Rgba>,
     /// The web addresses the page may lead to, each with what lies under it.
     pub links: Vec<String>,
+    /// The parts of the page that wait for a switch, by their names.
+    pub parts: BTreeMap<String, Part>,
     /// The folders of a setting's owner, with `{owner}` for its section.
     pub settings: Vec<String>,
     /// The app's folder of `<language>.ftl` files, its own and those of its folders.
@@ -71,6 +74,9 @@ impl SiteConfig {
         }
         if !Look::ALL.iter().all(|look| self.paper.contains_key(look)) {
             return Err(ConfigError::Lacks("paper", "a colour for each lamp"));
+        }
+        if self.parts.values().any(|p| p.gives.trim().is_empty()) {
+            return Err(ConfigError::EmptyValue("parts"));
         }
         self.browser.validate()?;
         self.check_lists()
@@ -132,7 +138,7 @@ pub(super) mod tests {
 
     #[test]
     fn a_table_that_cannot_serve_is_refused() {
-        let broken: [fn(&mut SiteConfig); 11] = [
+        let broken: [fn(&mut SiteConfig); 12] = [
             |c| c.from = "../site".into(),
             |c| c.out_dir = String::new(),
             |c| c.file = "a/b.html".into(),
@@ -142,6 +148,7 @@ pub(super) mod tests {
             |c| c.settings = vec!["crates/kx-ui".into()],
             |c| c.app_texts.clear(),
             |c| c.files.clear(),
+            |c| c.parts.get_mut("winget").unwrap().gives.clear(),
             |c| c.banned.push(" ".into()),
             |c| {
                 c.pictures.insert("x.svg".into(), "../x.svg".into());

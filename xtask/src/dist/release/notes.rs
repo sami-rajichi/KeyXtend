@@ -3,7 +3,8 @@
 use super::super::config::DistConfig;
 use super::super::facts::Facts;
 use super::super::fill::{Values, fill};
-use super::super::{deb, linux};
+use super::super::linux;
+use super::super::script::agreements;
 use super::downloads;
 use crate::devtools::paths;
 
@@ -18,6 +19,9 @@ pub(super) fn text(template: &str, config: &DistConfig, facts: &Facts) -> Result
         return Err("the notes start with no title".into());
     }
     let version = &facts.version.text;
+    let first = config.languages.first().ok_or("no language")?;
+    let pages = agreements(config, &facts.repository, version);
+    let agreement = pages.get(first).ok_or("no agreement")?;
     let mut values = Values::from([
         ("product", facts.product.clone()),
         ("version", version.clone()),
@@ -25,7 +29,7 @@ pub(super) fn text(template: &str, config: &DistConfig, facts: &Facts) -> Result
         ("website", facts.website.clone()),
         ("repository", facts.repository.clone()),
         ("repo", owned(&facts.repository)),
-        ("deb", paths::text(&deb::name(config, facts))),
+        ("agreement", agreement.clone()),
         ("folder", paths::text(&linux::archive(config, facts))),
     ]);
     let files = downloads(config, &facts.product, version, &facts.repository);

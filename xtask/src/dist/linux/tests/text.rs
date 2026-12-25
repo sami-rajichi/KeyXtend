@@ -28,6 +28,7 @@ fn the_script_takes_every_value_from_its_table() {
         "WEBSITE='https://sami-rajichi.github.io/KeyXtend/'",
         "PACKAGE='k.deb'",
         &format!("PACKAGE_SUM='{sum}'"),
+        "PACKAGE_SIZE='7'",
         "PACKAGE_ROOM='2049'",
         "FOLDER='k.tar.xz'",
         "CPU='x86_64'",
@@ -35,6 +36,8 @@ fn the_script_takes_every_value_from_its_table() {
         "LIBC='libc6:amd64'",
         "WAIT='120'",
         "STALL='30'",
+        "TRIES='5'",
+        "PAUSE='5'",
         "HOLD='5'",
         "APP='keyxtend'",
         "DATA='KeyXtend'",
@@ -102,9 +105,11 @@ fn the_kept_copy_differs_only_in_the_files() {
         [
             "PACKAGE=''",
             "PACKAGE_SUM=''",
+            "PACKAGE_SIZE='0'",
             "PACKAGE_ROOM='0'",
             "FOLDER=''",
             "FOLDER_SUM=''",
+            "FOLDER_SIZE='0'",
             "FOLDER_ROOM='0'"
         ]
     );
@@ -170,10 +175,10 @@ fn a_sentence_the_shell_would_read_is_refused() {
 #[test]
 fn the_websites_line_keeps_its_quotes() {
     let address = "https://example.org/install.sh";
-    let lines = with(|p| script::lines(p, address)).unwrap();
-    assert_eq!(lines.len(), shipped().languages.len());
-    for line in lines {
-        let (_, inside) = line.split_once(": sh -c '").unwrap();
+    let lines = with(|p| commands(p.root, p.config, &p.stage.app, "https://example.org/")).unwrap();
+    assert!(lines.keys().eq(["ar", "en", "fr"]), "{lines:?}");
+    for line in lines.values() {
+        let inside = line.strip_prefix("sh -c '").unwrap();
         let (inside, after) = inside.split_once('\'').unwrap();
         assert_eq!(after, " keyxtend");
         assert_eq!(inside.matches(address).count(), 2);

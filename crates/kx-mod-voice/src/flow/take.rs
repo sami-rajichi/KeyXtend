@@ -68,7 +68,7 @@ pub(super) struct Asking {
 /// Where the last text is, beside the bar.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(super) enum Place {
-    /// Nowhere: no box took it, or only a part of it.
+    /// Nowhere: no box took it, or only a part of it, or Undo insert took it out again.
     Bar,
     /// On its way into the box, as the ask of this round.
     Going(u32),

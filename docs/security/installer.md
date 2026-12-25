@@ -2,7 +2,7 @@
 
 - **Owner:** product owner
 - **Last review:** 2026-12-25 (P14's last repairs: an installer opened as administrator, the fixed folder, the removal
-  that deletes; from the code and scratch setups that install nothing); 2026-12-23 (P14, ADR-0118: how a hanging copy is told and ended, from the code); 2026-12-21 (P14 task 15b `kx-security-check`, then its review's fix round)
+  that deletes, CI's scripts on other PCs; from the code and scratch setups that install nothing); 2026-12-23 (P14, ADR-0118: how a hanging copy is told and ended, from the code); 2026-12-21 (P14 task 15b `kx-security-check`, then its review's fix round)
 - **Status:** Reviewed by reading and a test build; the real install, update and removal wait for the owner's yes and
   for the CI job's first run
 - **Scope:** `packaging/windows/keyxtend.iss` with `code/*.iss` and `lang/*.isl` (ADR-0116), `cargo xtask dist windows`
@@ -69,6 +69,8 @@
   - The keyboard is never started elevated. Opened normally, Inno starts it as the person. Opened with "Run as
     administrator", or from an administrator's terminal, Inno would pass those rights on, so Explorer starts it; when
     Explorer cannot, nothing starts, and only who ticked "Start KeyXtend" reads so.
+    - Explorer gives its own rights. With Windows' account control off, or in the built-in Administrator account, those
+      are an administrator's, for every program there.
   - Only `--quit` runs elevated, from the uninstaller and from an installer opened as administrator, as the wait for its
     end needs it as our own child. It starts the installed program from Program Files, which reaches a running copy or
     ends at once, shows nothing, and probes and writes no data folder.
@@ -80,6 +82,9 @@
     still takes the certificate away.
   - The helper runs elevated, hidden, from the install folder only after the files are in place (`keyxtend-setup.md`).
   - The portable zip holds no helper, so nothing in it asks for elevation.
+
+- **CI's own checks:** those that install, remove or click "Delete them" throw at once unless `GITHUB_ACTIONS` is `true`,
+  so one started by hand cannot take a person's KeyXtend and its data; Linux's checks refuse the same way.
 
 ## Findings
 ### Must fix (blocks Definition of Done)
@@ -98,6 +103,10 @@
   again.
 - **`--quit` runs elevated from the uninstaller and from an installer opened as administrator:** Inno cannot run as the
   person then; the program it starts is ours, from Program Files, and ends.
+- **An Explorer that hangs holds the last page, or a silent update's end,** as the call to it has no time limit. Only an
+  installer opened as administrator asks it, and only after the files are in place.
+- **A certificate that a removal could not take away is not named by a later first install:** the removal named it, and
+  nothing on the PC tells of it afterwards.
 - **Explorer is asked across accounts only when the installer was opened as another administrator:** if Windows refuses
   that, nothing starts and the person is told.
 - **A swap between the last link check and `DelTree`:** it needs a rename of the person's `AppData\Local` (or

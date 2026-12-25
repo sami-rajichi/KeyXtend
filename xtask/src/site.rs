@@ -19,6 +19,7 @@ mod html;
 mod make;
 mod names;
 mod notices;
+mod offers;
 mod paper;
 mod personal;
 mod pictures;
@@ -43,6 +44,7 @@ pub(crate) use self::config::SiteConfig;
 use self::facts::Project;
 use self::faults::Fault;
 use self::make::Job;
+use self::offers::Offers;
 use self::shots::Need;
 use crate::devtools::paths::{self, BYTES_PER_KB, join_rel};
 use crate::devtools::{DevError, stage};
@@ -120,14 +122,14 @@ pub(crate) fn run(action: &Action) -> Result<(), SiteError> {
     let json = workspace::metadata_json()?;
     let (root, config) = (workspace::root(&json)?, load(&json)?);
     let packages = dist::load(&json)?;
-    let project = Project::read(&json, &stage::load(&json)?.app).map_err(SiteError::Fact)?;
-    let p = &project;
-    let downloads = dist::downloads(&packages, &p.product, &p.version, &p.repository);
+    let app = stage::load(&json)?.app;
+    let project = Project::read(&json, &app).map_err(SiteError::Fact)?;
+    let offers = Offers::read(&root, &packages, &config.parts, &project, &app);
     let job = Job {
         root: &root,
         config: &config,
         languages: &packages.languages,
-        downloads,
+        offers: offers.map_err(SiteError::Fact)?,
         project,
         tests: matches!(action, Action::Browse(..)),
         shots: match action {
@@ -136,6 +138,7 @@ pub(crate) fn run(action: &Action) -> Result<(), SiteError> {
             Action::Check | Action::Browse(..) => Need::Any,
         },
     };
+    let warns = no_release(&job.project.version);
     let told = match action {
         Action::Make => put(job, &config.out_dir, &config.file)?,
         Action::Check => check(job)?,
@@ -147,7 +150,16 @@ pub(crate) fn run(action: &Action) -> Result<(), SiteError> {
         }
     };
     println!("site: {told}");
+    if let (Action::Make | Action::Check, Some(why)) = (action, warns) {
+        println!("site: {why}");
+    }
     Ok(())
+}
+
+/// What to know of a page whose `version` no release has.
+fn no_release(version: &str) -> Option<String> {
+    let why = dist::unreleased(version)?;
+    Some(format!("its downloads are only to look at: {why}"))
 }
 
 /// The page of `job`, and how big it is.

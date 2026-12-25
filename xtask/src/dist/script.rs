@@ -1,6 +1,7 @@
 //! The file `packaging/windows/keyxtend.iss` takes in first: every name and value it uses as a define, its languages
 //! with their agreement, the Settings entry's name in each, and one line per file it installs.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -9,6 +10,7 @@ use kx_platform::ui::Command;
 use super::codes;
 use super::config::DistConfig;
 use super::facts::Facts;
+use super::job::DRAFT;
 
 mod entries;
 
@@ -174,8 +176,23 @@ pub(super) fn maker_page(repository: &str) -> String {
 
 /// The agreement's folder on the project at the version's tag; a language's `<language>.md` follows.
 pub(super) fn agreement_page(facts: &Facts, config: &DistConfig) -> String {
-    let tag = config.tag(&facts.version.text);
-    format!("{}/{BLOB}/{tag}/{}/", facts.repository, config.agreement)
+    agreement_folder(config, &facts.repository, &facts.version.text)
+}
+
+fn agreement_folder(config: &DistConfig, repository: &str, version: &str) -> String {
+    let tag = config.tag(version);
+    format!("{repository}/{BLOB}/{tag}/{}/", config.agreement)
+}
+
+/// The page of each language's agreement, for the release `version` of the project at `repository`.
+pub(crate) fn agreements(
+    config: &DistConfig,
+    repository: &str,
+    version: &str,
+) -> BTreeMap<String, String> {
+    let folder = agreement_folder(config, repository, version);
+    let page = |lang: &String| (lang.clone(), format!("{folder}{lang}.{DRAFT}"));
+    config.languages.iter().map(page).collect()
 }
 
 /// The name Inno gives the install `app_id` among Windows' installed programs.

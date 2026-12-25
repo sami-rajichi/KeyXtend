@@ -82,13 +82,17 @@ impl Flow {
         }
     }
 
-    /// The run let the recording go before it reached the service: the bar says so, with nothing to retry.
+    /// The run let the recording go before it reached the service: the bar says so, with nothing to retry, or
+    /// shows the text again that only it held.
     fn let_go(&mut self, out: &mut Vec<Out>) {
         let Some(take) = self.take.as_ref() else {
             return;
         };
         let iso = take.lang.iso().to_owned();
         self.end_run(false, out);
+        if self.fall_back() {
+            return;
+        }
         self.take = None;
         self.show_note(BarHint::Fault, None, iso);
     }

@@ -150,10 +150,18 @@ fn this_systems_table_reads_and_offers_the_core() {
     assert!(core.iter().all(|&id| ships.offers(id)), "{ships:?}");
 }
 
+/// The kernel tells what a crash file of this very process would hold; nothing, once the step is taken.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_crash_on_linux_leaves_our_memory_out() {
+    OsPlatform::private_crashes().unwrap();
+    let kept = std::fs::read_to_string("/proc/self/coredump_filter").unwrap();
+    assert_eq!(kept.trim().trim_matches('0'), "", "{kept}");
+}
+
 #[cfg(not(windows))]
 #[test]
-fn this_system_takes_no_os_only_step() {
-    assert!(OsPlatform::private_crashes().is_ok());
+fn this_system_takes_no_step_of_windows_alone() {
     assert!(OsPlatform::pin_dlls().is_ok());
     OsPlatform::release_now();
     assert_eq!(OsPlatform::gpu(), None);

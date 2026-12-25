@@ -217,7 +217,8 @@ impl Flow {
         }
     }
 
-    /// A cloud note: any upload is dropped and the pieces it told are never typed (edge 6); the recording stays.
+    /// A cloud note: any upload is dropped and the pieces it told are never typed (edge 6); the recording stays. A text
+    /// only the bar held comes back in its place.
     pub(super) fn cloud_note(&mut self, why: CloudWhy, out: &mut Vec<Out>) {
         self.lit = false;
         let front = self.front.iso().to_owned();
@@ -226,6 +227,11 @@ impl Flow {
         if let Some(take) = self.take.as_mut() {
             take.halt(out);
             take.pieces.clear();
+        }
+        if self.fall_back() {
+            return;
+        }
+        if let Some(take) = self.take.as_mut() {
             take.before = None;
         }
         self.show_cloud(why, iso, service);

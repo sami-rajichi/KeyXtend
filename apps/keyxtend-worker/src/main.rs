@@ -75,7 +75,8 @@ fn main() -> ExitCode {
     }
 }
 
-/// Keeps the sound, texts and passwords of a job out of Windows' crash reports; the job runs on when Windows refuses.
+/// Keeps the sound, texts and passwords of a job out of Windows' crash reports; the job runs on when Windows refuses. On
+/// Linux the worker has this from the app that starts it.
 #[cfg(windows)]
 fn private_crashes() {
     if let Err(e) = kx_platform_record::crash::keep_private() {

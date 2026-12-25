@@ -56,12 +56,13 @@ function cardsOf(article) {
   return [...all.values()];
 }
 
-// The texts on `page` that one reads there, each with its letters as one types them.
+// The texts on `page` that one reads there, each with its letters as one types them. Those for the book or for another system
+// alone are not seen there.
 function textsOf(page) {
   const walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
   const texts = [];
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-    if (node.data.trim() !== "" && !node.parentElement.closest("[aria-hidden], button")) texts.push({ node, ...asTyped(node.data) });
+    if (node.data.trim() !== "" && !node.parentElement.closest("[aria-hidden], button, [data-for=book], [data-own][hidden]")) texts.push({ node, ...asTyped(node.data) });
   }
   return texts;
 }

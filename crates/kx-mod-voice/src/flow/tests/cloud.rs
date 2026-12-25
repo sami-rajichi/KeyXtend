@@ -1,15 +1,15 @@
 //! A cloud dictation (ADR-0047): the cloud mark from Start, a listen-only run cut by the row, nothing sent before
-//! Stop, then the service's texts typed in order, kept and counted under the pick. Faults are in `faults`, the
-//! password box, the key and the service's switch in `guard`, Cancel, Try again and the local model in `redo`, a
-//! hand-over that comes after the local model took over in `late`, the card's warning while it listens in `warn`, a
-//! pick that moved in `moved`, Open service in `settle`, a used allowance's renewal in `renewal`, and a box nobody
-//! named in `unseen`.
+//! Stop, then the service's texts typed in order, kept and counted under the pick. Faults are in `faults`, a failed Try
+//! again over an unkept text in `alone`, the password box, the key and the service's switch in `guard`, Cancel, Try
+//! again and the local model in `redo`, a late hand-over in `late`, the card's warning in `warn`, a pick that
+//! moved in `moved`, Open service in `settle`, an allowance's renewal in `renewal`, an unnamed box in `unseen`.
 
 use super::*;
 use kx_module_api::ports::{
     BarMark, BarNote, CloudFault, CloudNote, CloudWhy, LocalUse, ServiceName,
 };
 
+mod alone;
 mod faults;
 mod guard;
 mod late;

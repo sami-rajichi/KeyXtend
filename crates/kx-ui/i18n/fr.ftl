@@ -365,7 +365,7 @@ notice =
 
 ## Le message du système quand { -app } ne peut pas démarrer ; aucune de nos fenêtres ne peut alors s’afficher.
 start =
-    .failed-windows = { -app } n’a pas pu démarrer. Pour écrire maintenant, activez le Clavier visuel de Windows : Paramètres, Accessibilité, Clavier.
+    .failed-windows = { -app } n’a pas pu démarrer. Pour écrire maintenant, activez le Clavier visuel de Windows : Paramètres, Accessibilité (Options d’ergonomie sous Windows 10), Clavier.
 
 ## Noms des modules, par identifiant ; un identifiant absent s’affiche tel quel.
 module =

@@ -364,7 +364,7 @@ notice =
 
 ## The system's own message when { -app } cannot start; no window of ours can show then.
 start =
-    .failed-windows = { -app } could not start. To type now, turn on the On-Screen Keyboard of Windows: Settings, Accessibility, Keyboard.
+    .failed-windows = { -app } could not start. To type now, turn on the On-Screen Keyboard of Windows: Settings, Accessibility (Ease of Access on Windows 10), Keyboard.
 
 ## Module names by module id; an id not listed shows itself.
 module =

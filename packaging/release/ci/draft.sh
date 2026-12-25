@@ -38,20 +38,21 @@ for old in $drafts; do
     echo "the older draft $old went"
 done
 
-# The address of the draft made here names it among any others.
-MADE=$(tail -n +2 <<<"$NOTES" | sed '1{/^$/d}' |
+tail -n +2 <<<"$NOTES" | sed '1{/^$/d}' |
     gh release create "$TAG" "$page"/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-        --title "${title#\# }" --notes-file -)
-export MADE
-mine='select(.html_url == env.MADE)'
+        --title "${title#\# }" --notes-file - >/dev/null
+# Its number names it from here on, as a draft's address may change. None before it is left, so it is the only one.
+id=$(releases 'select(.draft) | .id')
+[[ $id =~ ^[0-9]+$ ]] || fail "$TAG has not one draft but these: ${id:-none}"
+made() { gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq "$1"; }
 
 # GitHub tells the fingerprint of each file it took. A draft that holds anything else looks good to a person, so it goes.
 want=$(cat "$page/$LIST" <(cd "$page" && sha256sum "$LIST") | sort)
-got=$(releases "$mine | .assets[] | \"\(.digest)  \(.name)\"" | sed 's/^sha256://' | sort)
+got=$(made '.assets[] | "\(.digest)  \(.name)"' | sed 's/^sha256://' | sort)
 if [ "$want" != "$got" ]; then
     diff <(echo "$want") <(echo "$got") >&2 || true
-    id=$(releases "$mine | .id")
-    drop "${id:?no draft at $MADE to delete}"
+    drop "$id"
     fail "the draft held other files, so it was deleted"
 fi
-echo "The draft of $TAG waits for a person: $MADE" | tee -a "$GITHUB_STEP_SUMMARY"
+address=$(made .html_url)
+echo "The draft of $TAG waits for a person: $address" | tee -a "$GITHUB_STEP_SUMMARY"

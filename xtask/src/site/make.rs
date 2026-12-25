@@ -11,15 +11,15 @@ use super::facts::{Facts, Project};
 use super::faults::{self, Fault, Faults};
 use super::fill::{Inputs, Own, Template, Writer, Written};
 use super::notices;
+use super::offers::Offers;
 use super::pictures::Pictures;
 use super::settings::Settings;
 use super::shots::{FOLDER, Need, Shots};
 use super::sources::{self, File, PICTURES, Sources};
 use super::ways::Ways;
-use super::{html, policy, script, sounds, style, texts};
+use super::{escape, html, policy, script, sounds, style, texts};
 use crate::devtools::DevError;
 use crate::devtools::paths::{BYTES_PER_MB, SEP, join_rel, mb};
-use crate::dist::Download;
 
 /// What one build is made from beside the sources.
 pub(super) struct Job<'a> {
@@ -27,7 +27,7 @@ pub(super) struct Job<'a> {
     pub config: &'a SiteConfig,
     pub languages: &'a [String],
     pub project: Project,
-    pub downloads: Vec<Download>,
+    pub offers: Offers,
     /// Makes the test page: the same page with the scripts of `tests/` after its own.
     pub tests: bool,
     /// Which pictures of the app the page needs.
@@ -39,12 +39,11 @@ pub(super) fn page(job: Job) -> Result<Result<String, Vec<Fault>>, DevError> {
     let mut faults = Faults::default();
     let at @ (root, config) = (job.root, job.config);
     let dir = join_rel(root.to_path_buf(), &config.from);
-    let p = &job.project;
-    let links = Links::new(&config.links, &p.repository, &p.website, &config.files);
+    let links = links(&job);
     let found = sources::read(&dir, &config.from, job.languages, &links, &mut faults)?;
     let settings = Settings::new(root, &config.settings);
     let app = App::read(root, &config.app_texts, job.languages, &mut faults)?;
-    let facts = Facts::new(job.project, job.downloads, &found.texts, settings, app);
+    let facts = Facts::new(job.project, job.offers, &found.texts, settings, app);
     let mut pictures = pictures(&found, job.languages, &links, at, &mut faults);
     let shots = Shots::read(
         &found.shots,
@@ -75,8 +74,15 @@ pub(super) fn page(job: Job) -> Result<Result<String, Vec<Fault>>, DevError> {
     let spared = shots.without.then_some(FOLDER);
     whole(&found, &made, (&pictures, spared), &ways, &mut faults);
     notices::said(&notices, &made, &mut faults);
-    limit(config, &made.page, &mut faults);
+    finished(config, &facts, &made.page, &mut faults);
     Ok(faults.or(made.page))
+}
+
+/// The web addresses the page may lead to: those of the table, and what it offers.
+fn links(job: &Job) -> Links {
+    let (config, p) = (job.config, &job.project);
+    let links = Links::new(&config.links, &p.repository, &p.website, &config.files);
+    links.with(job.offers.addresses())
 }
 
 /// Refuses texts that differ between the languages, and whatever of the sources the page `made` does not use.
@@ -97,13 +103,19 @@ fn whole(
     }
 }
 
-/// Refuses a `page` over the table's limit.
-fn limit(config: &SiteConfig, page: &str, faults: &mut Faults) {
+/// Refuses a `page` over the table's limit, and one that holds what a part gives whose switch is off.
+fn finished(config: &SiteConfig, facts: &Facts, page: &str, faults: &mut Faults) {
+    let at = format!("{}{SEP}{}", config.out_dir, config.file);
     let bytes = u64::try_from(page.len()).unwrap_or(u64::MAX);
     if bytes > config.limit_mb.saturating_mul(BYTES_PER_MB) {
-        let at = format!("{}{SEP}{}", config.out_dir, config.file);
         let (is, most) = (mb(bytes), config.limit_mb);
-        faults.add(at, format!("{is} MB is over the limit of {most} MB"));
+        faults.add(&at, format!("{is} MB is over the limit of {most} MB"));
+    }
+    for (part, gives) in facts.waiting() {
+        if page.contains(gives) || page.contains(&*escape::text(gives)) {
+            let why = format!("holds what the part {part} gives, whose switch is off");
+            faults.add(&at, why);
+        }
     }
 }
 

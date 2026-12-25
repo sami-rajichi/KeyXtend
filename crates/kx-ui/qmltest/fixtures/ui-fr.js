@@ -280,7 +280,7 @@ var texts = {
   "sizename.l": "Grand",
   "sizename.m": "Moyen",
   "sizename.s": "Petit",
-  "start.failed": "KeyXtend n’a pas pu démarrer. Pour écrire maintenant, activez le Clavier visuel de Windows : Paramètres, Accessibilité, Clavier.",
+  "start.failed": "KeyXtend n’a pas pu démarrer. Pour écrire maintenant, activez le Clavier visuel de Windows : Paramètres, Accessibilité (Options d’ergonomie sous Windows 10), Clavier.",
   "theme.dolch": "Dolch moderne",
   "theme.et66": "ET66",
   "theme.native": "Natif adaptatif",

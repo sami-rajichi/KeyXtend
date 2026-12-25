@@ -119,6 +119,8 @@ if [ "${2:-}" = as-account ]; then
     exit
 fi
 
+# After the part above, as that one runs in the unseen session, which keeps no variable of GitHub's.
+only_ci
 refresh
 lists "$ID"
 # shellcheck disable=SC2086 # the lists are words

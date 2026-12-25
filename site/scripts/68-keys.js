@@ -23,12 +23,13 @@ class Keys {
       ...this.links.map((link) => [link.lang, link.dataset.cap]),
       ...this.buttons.map((button) => [button.dataset.key, button.dataset.word ?? button.textContent.trim()]),
     ]);
-    return padRows(look, { room, evening, on: lang, sound, names, rtl });
+    return padRows(look, { room, evening, on: lang, sound, names, rtl, own: systemOf(navigator) });
   }
 
   // Draws both plates and gives each cap to its element, with what is on said to those who listen.
   draw(rows) {
     const { layout, look, evening, lang, sound } = this.scene;
+    const own = systemOf(navigator);
     for (const link of this.links) {
       if (link.lang === lang) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
@@ -37,6 +38,9 @@ class Keys {
       const { key } = button.dataset;
       if (key === "lamp" || key === "sound") button.setAttribute("aria-pressed", key === "lamp" ? evening : sound);
       button.title = button.textContent.trim();
+      // Those who listen hear that it is their own.
+      if (key === own) button.setAttribute("aria-describedby", `${lang}-own-${key}`);
+      else button.removeAttribute("aria-describedby");
     }
     const plate = look.dolch[evening ? "dark" : "light"].plate;
     for (const [name, list] of Object.entries(rows)) this.pad(name, list, plate, layout.plates.closed[name]);

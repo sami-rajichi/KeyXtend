@@ -1,0 +1,4 @@
+# What a crash file (a core dump) of ours holds (P14), by `core(5)`: each bit of this number lets the kernel write one kind
+# of our memory into it. A child process takes the number over, so the worker has the app's.
+filter = "/proc/self/coredump_filter"
+none = "0"

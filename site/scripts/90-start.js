@@ -101,12 +101,12 @@ const Book = {
     return undefined;
   },
 
-  // Shows the reading page at the page the book lies open at, by the same lamp.
-  read() {
+  // Shows the reading page at the page `to`, else at the one the book lies open at, by the same lamp.
+  read(to = null) {
     const { reader } = Book;
     const { article } = reader.scene;
     reader.land();
-    const name = reader.machine.closed ? null : reader.page;
+    const name = to ?? (reader.machine.closed ? null : reader.page);
     reader.remove();
     Book.plain = true;
     Book.readAt(article, name, reader.wishes.evening);

@@ -1,6 +1,9 @@
 // The outline of the reading page: the book's list of chapters, with the pages of a chapter under its name, and the
 // place one reads at marked. While words are looked for it has only what was found.
 
+// Whether there is a pointer that can rest on a thing; a finger only leaves the last thing it touched marked as such.
+const RESTS = matchMedia("(hover: hover)");
+
 class Outline {
   constructor(article, cards) {
     this.article = article;
@@ -27,7 +30,7 @@ class Outline {
     this.here = card;
     if (moved && !this.found) this.open = new Set(card ? [card.chapter] : []);
     this.draw();
-    if (this.nav.matches(":hover")) return;
+    if (RESTS.matches && this.nav.matches(":hover")) return;
     if (moved && !this.found) this.reveal();
     this.keep();
   }
@@ -45,6 +48,7 @@ class Outline {
       this.draw();
     }
     this.reveal();
+    if (!found) this.keep();
   }
 
   // Opens the chapter `name` alone, or folds it if it is open; says whether it is open now.
@@ -127,7 +131,7 @@ class Outline {
 
   // Moves the outline alone, no more than it takes, so that the mark of the place one reads at is seen.
   keep() {
-    const mark = [...this.nav.querySelectorAll("[aria-current]")].at(-1);
+    const mark = [...this.nav.querySelectorAll("[aria-current]")].pop();
     if (!mark?.getClientRects().length) return;
     const [box, seen] = [mark, this.nav].map((one) => one.getBoundingClientRect());
     this.nav.scrollTop += Math.min(0, box.top - seen.top) + Math.max(0, box.bottom - seen.bottom);

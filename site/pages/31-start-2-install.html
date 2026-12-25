@@ -15,9 +15,35 @@
 <h2 id="{{ $lang }}-start-download-name">{{ start-download.name }}</h2>
 <p>{{ start-download.what }}</p>
 </div>
+<div class="offer">
+<p data-own="phone" hidden>{{ get.phone }}</p>
+<h3>{{ desk.windows }}</h3>
+<p class="own" data-own="windows" hidden>{{ get.own }}</p>
+<ul>
+<li><a href="{{ $installer-url }}">{{ get.installer }}</a> <small dir="ltr">{{ $installer }}</small></li>
+<li><a href="{{ $portable-url }}">{{ get.portable }}</a> <small>{{ get.portable-for }}</small></li>
+</ul>
+<p>{{ get.need }}</p>
+<p class="terms" link-agreement="{{ $agreement }}">{{ get.accept }}</p>
+{{ @when winget }}
+<p>{{ get.winget }} {{ get.mark }}</p>
+<code dir="ltr">{{ $winget }}</code>
+{{ @end }}
+<h3>{{ desk.linux }}</h3>
+<p class="own" data-own="linux" hidden>{{ get.own }}</p>
+<ul>
+<li><a href="{{ $deb-url }}">{{ get.deb }}</a> <small dir="ltr">{{ $deb }}</small></li>
+</ul>
+<p>{{ get.open }}</p>
+<p>{{ get.need-linux }}</p>
+<p class="terms" link-agreement="{{ $agreement }}">{{ get.accept }}</p>
+<p>{{ get.other }} {{ get.mark }}</p>
+<code dir="ltr">{{ $command }}</code>
+<p link-first="#{{ $lang }}-systems-first">{{ get.then }}</p>
+</div>
 <div class="steps">
 <ol>
-<li data-told="words">{{ start-download.one }}</li>
+<li data-told="words"><span data-for="book">{{ start-download.one }}</span><span data-for="page">{{ start-download.above }}</span></li>
 <li data-told="words">{{ start-download.held }}</li>
 <li data-told="words">{{ start-download.two }}</li>
 <li data-told="words">{{ start-download.three }}</li>

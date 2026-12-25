@@ -3,6 +3,7 @@
 param([Parameter(Mandatory)] [string] $Made)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'defines.ps1')
+Assert-Ci
 
 $defines = Read-Defines $Made
 $app = Join-Path $env:ProgramFiles $defines.Product

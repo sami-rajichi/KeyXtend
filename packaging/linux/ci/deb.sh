@@ -21,6 +21,7 @@ CHECK='package check'
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=packaging/linux/ci/lib.sh
 . "$here/lib.sh"
+only_ci
 deb=$(realpath "${1:?give the package}")
 [ ! -d "$deb" ] || deb=$(echo "$deb"/*.deb)
 older=${2:+$(realpath "$2")}

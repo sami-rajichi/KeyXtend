@@ -14,6 +14,8 @@ Coming soon: winget. Until then, use the installer.
 
 For Ubuntu and Debian, download **@deb@**; [the website](@website@) tells how to install it. For most other Linux systems since 2022, with an Intel or AMD processor, the website has one command that brings **@folder@** and sets it up.
 
+By installing or using @product@, you accept [the user agreement](@agreement@).
+
 ## Check a file
 
 GitHub built every file here from the source at this tag. `SHA256SUMS` lists their fingerprints. To see the fingerprint of your file, type `Get-FileHash <file>` in Windows' PowerShell, or `sha256sum <file>` in a Linux terminal. The two must be the same; small or capital letters make no difference.

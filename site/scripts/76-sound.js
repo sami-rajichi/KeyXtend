@@ -12,7 +12,7 @@ const KEY_SOUND = {
   // The takes of the app's key on the page, which are heard in turn.
   takes: "[id^=sound-key-]",
   // What looks like a key, and how loud it is, of the recording: less where a page turns with it, so that both are one.
-  loud: { ".book :is([data-key], [data-cap]), .reading .bar > button": 0.28, ".book :is(.notches, .contents) a": 0.2 },
+  loud: { ".book :is([data-key], [data-cap], .get, [data-do=copy]), .reading .bar > button": 0.28, ".book :is(.notches, .contents) a": 0.2 },
 };
 
 // A rustle of `long` seconds with `rate` samples a second: noise that swells and dies away, and grows duller.

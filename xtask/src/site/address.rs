@@ -15,8 +15,10 @@ const NAMESPACES: [&str; 3] = [
     "http://www.w3.org/1999/xlink",
     "http://www.w3.org/2000/svg",
 ];
-/// Steps up and marks a browser reads otherwise than they look.
-const TRICKS: [&str; 4] = ["..", "\\", "@", "%2e"];
+/// Where a project's releases lie under its page, in small letters, as GitHub reads any.
+const RELEASES: &str = "/releases/";
+/// Steps up and marks a browser reads otherwise than they look; after a `%` any letter can hide.
+const TRICKS: [&str; 4] = ["..", "\\", "@", "%"];
 /// What a host's ending starts with when it is written for machines, and the least letters of any other.
 const CODED: &str = "xn--";
 const SHORTEST: usize = 2;
@@ -24,10 +26,13 @@ const SHORTEST: usize = 2;
 const HOLDS: &str = "._-~%+@:/?#=&\\";
 const PARTS: [char; 6] = ['/', '?', '#', ':', '=', '&'];
 
-/// The allowed addresses, and the endings that make a word a file's name.
+/// The allowed addresses, the only files of a release among them, and the endings that make a word a file's name.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Links {
     allowed: Vec<String>,
+    /// Where the project's releases lie, and the files of this one.
+    releases: Option<String>,
+    offered: Vec<String>,
     files: Vec<String>,
 }
 
@@ -37,17 +42,31 @@ impl Links {
         let fill = |l: &String| l.replace(REPOSITORY, repository).replace(WEBSITE, website);
         Self {
             allowed: links.iter().map(fill).collect(),
+            releases: Some(repository.to_lowercase() + RELEASES),
+            offered: Vec::new(),
             files: files.to_vec(),
         }
     }
 
-    /// Whether the page may lead to `address`: one of the list, or what lies under it.
+    /// The same with the addresses of a release's files, `offered`, and `more` places.
+    pub(super) fn with(mut self, (offered, more): (Vec<String>, Vec<String>)) -> Self {
+        self.offered = offered;
+        self.allowed.extend(more);
+        self
+    }
+
+    /// Whether the page may lead to `address`: one of the list, or what lies under it, but under the releases only to
+    /// the files of this one.
     pub(super) fn allow(&self, address: &str) -> bool {
         let under = |l: &String| {
             let rest = address.strip_prefix(l.as_str());
             rest.is_some_and(|r| r.is_empty() || l.ends_with('/') || r.starts_with(['/', '?', '#']))
         };
         let small = address.to_lowercase();
+        let released = |r: &String| small.starts_with(r.as_str());
+        if self.releases.as_ref().is_some_and(released) {
+            return self.offered.iter().any(|o| o == address);
+        }
         // A browser drops a line end or a tab inside an address, which can hide a step up.
         let odd = |c: char| c.is_whitespace() || c.is_control();
         !small.contains(odd)

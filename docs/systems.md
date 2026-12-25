@@ -22,11 +22,13 @@ KeyXtend needs a 64-bit Intel or AMD processor and a Linux whose C library (glib
 ## Linux: installing and removing it
 
 - **On each Linux that KeyXtend runs on** you can copy one line from KeyXtend's website, paste it into a terminal and press Enter. It downloads KeyXtend, checks the file, installs it and says each step in English, French or Arabic.
-  - On Ubuntu and Debian it installs the same `.deb` as below, for everyone, and your computer asks for your password. Without a keyboard, first open the desktop's own one, as below.
+  - On Ubuntu and Debian it installs the same `.deb` as below, for everyone, and your computer asks for your password before the download, and once more if the download took long. Without a keyboard, first open the desktop's own one, as below.
   - On Fedora, Arch and others KeyXtend goes into your own folder, `~/.local/opt/keyxtend`: only you get it there, and no password is needed. On Ubuntu and Debian it goes there too when the password is refused, or when you add ` --folder` to the end of the line.
   - **To update,** use the same line again. A KeyXtend that is running stays as it is, as below. If the package takes the place of your own folder's copy, quit KeyXtend and start it again: its files have moved, so a feature you have not used since the start may not open.
   - **It needs no `sudo` in front:** it asks for the password itself. On a Debian without `sudo` it says what the administrator has to type.
-  - **If it stops halfway,** even by a power cut, run the same line again. The copy you had stays or comes back, unless you were removing it.
+  - **On a bad connection** a download that is cut goes on by itself where it stopped, a few times.
+  - **If it stops halfway,** even by a power cut, run the same line again. In your own folder the copy you had stays or comes back, unless you were removing it.
+    - On Ubuntu and Debian a power cut during the install can leave the system's own installer in the middle of its work. It then asks for one command first: type `sudo dpkg --configure -a`, then run the same line again.
   - **To remove it,** the last lines of an install say what to type. In your own folder that is `sh ~/.local/opt/keyxtend/install.sh --remove`, which needs no internet. The keyboard goes last, and your data stays.
   - This was checked by a program on Fedora 43, Arch, Debian 12, Debian 13 and Ubuntu 22.04. Nobody has used it by hand yet.
   - To paste into a terminal, right-click in it and click Paste, or press Shift+Ctrl+V.

@@ -7,6 +7,11 @@
   --bold: 600;
   /* The shadow under a thing that lies on the desk or on the page. */
   --shadow: #0006;
+  /* The front of a key that shows under its top, and the light on its upper edge. */
+  --front: #0000002e;
+  --shine: #ffffff40;
+  /* The letters of a command: those the reader's computer has for code. */
+  --code: ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
   /* How long a reader waits for the book before the plain text comes in its place. */
   --wait: 5s;
 }
@@ -39,27 +44,27 @@ button {
   width: 6rem;
 }
 
-/* A name in a text that leads to its own lesson: what one can click is larger than the name, which stands in its line as
-   any other word. */
-.way {
+/* A name in a text that leads to its own lesson, and a link on a card or to the agreement: what one can click is larger
+   than the name, which stands in its line as any other word. */
+:is(.way, .card p > a, .terms > a) {
   position: relative;
   white-space: nowrap;
 }
 
-.way::after,
-.way::before {
+:is(.way, .card p > a, .terms > a)::after,
+:is(.way, .card p > a, .terms > a)::before {
   content: "";
   position: absolute;
 }
 
 /* The words themselves lie over what belongs to the name in the line above or below. */
-.way::before {
+:is(.way, .card p > a, .terms > a)::before {
   inset: 0;
   z-index: 1;
 }
 
 /* As one piece of its own size it is not cut at the end of a column. */
-.way::after {
+:is(.way, .card p > a, .terms > a)::after {
   top: 50%;
   left: 50%;
   width: max(100%, var(--target));

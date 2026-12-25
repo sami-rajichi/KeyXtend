@@ -10,15 +10,18 @@ use serde::Deserialize;
 use super::app::App;
 use super::colours;
 use super::ftl::fill::{Fact, Give};
+use super::offers::Offers;
 use super::settings::Settings;
 use super::texts::Texts;
-use crate::dist::Download;
 
 /// The news table, whose download page is the project's website.
 const NEWS: &str = include_str!("../../../crates/kx-mod-news/news.toml");
-/// The facts' names: a language's tag and direction, and what starts a setting's, an app text's and a colour's.
+/// The facts' names: a language's tag, direction, command and agreement, and what starts a setting's, an app text's and a
+/// colour's.
 const LANG: &str = "lang";
 const DIR: &str = "dir";
+const COMMAND: &str = "command";
+const AGREEMENT: &str = "agreement";
 const SETTING: &str = "set-";
 pub(super) const APP: &str = "app-";
 pub(super) const COLOUR: &str = "kx-";
@@ -94,15 +97,19 @@ pub(super) struct Facts {
     named: BTreeMap<String, String>,
     /// Each language's direction.
     dirs: BTreeMap<String, &'static str>,
+    /// Each language's one command and the page of its agreement, and each part's switch.
+    commands: BTreeMap<String, String>,
+    agreements: BTreeMap<String, String>,
+    switches: BTreeMap<String, bool>,
     settings: Settings,
     app: App,
 }
 
 impl Facts {
-    /// The facts of `project`, its `downloads`, the languages of `texts`, the `settings` and the `app`'s texts.
+    /// The facts of `project`, what it `offers`, the languages of `texts`, the `settings` and the `app`'s texts.
     pub(super) fn new(
         project: Project,
-        downloads: Vec<Download>,
+        offers: Offers,
         texts: &[Texts],
         settings: Settings,
         app: App,
@@ -114,9 +121,14 @@ impl Facts {
             ("repository".to_owned(), project.repository),
             ("website".to_owned(), project.website),
         ]);
-        for one in downloads {
+        for one in offers.files {
             named.insert(format!("{}{ADDRESS}", one.id), one.address);
             named.insert(one.id.to_owned(), one.file);
+        }
+        let mut switches = BTreeMap::new();
+        for (name, part) in offers.parts {
+            switches.insert(name.clone(), part.on);
+            named.insert(name, part.gives);
         }
         let none = |_: &str| Err(String::new());
         let dir = |t: &Texts| {
@@ -126,9 +138,23 @@ impl Facts {
         Self {
             named,
             dirs: texts.iter().map(dir).collect(),
+            commands: offers.commands,
+            agreements: offers.agreements,
+            switches,
             settings,
             app,
         }
+    }
+
+    /// Whether the part `name` of the page shows, if there is one.
+    pub(super) fn on(&self, name: &str) -> Option<bool> {
+        self.switches.get(name).copied()
+    }
+
+    /// The parts whose switch is off, each with what it gives.
+    pub(super) fn waiting(&self) -> impl Iterator<Item = (&str, &str)> {
+        let off = self.switches.iter().filter(|(_, on)| !**on);
+        off.filter_map(|(name, _)| Some((name.as_str(), self.named.get(name)?.as_str())))
     }
 
     /// The fact `name` as a person reads it in `lang`.
@@ -171,6 +197,8 @@ impl Facts {
         let found = match name {
             LANG => Some(lang.to_owned()),
             DIR => self.dirs.get(lang).map(|&d| d.to_owned()),
+            COMMAND => self.commands.get(lang).cloned(),
+            AGREEMENT => self.agreements.get(lang).cloned(),
             _ => self.named.get(name).cloned(),
         };
         found.ok_or_else(|| format!("no fact is named {name}"))

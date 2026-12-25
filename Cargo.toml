@@ -693,6 +693,9 @@ commands = ".local/bin"
 wait_s = 120
 stall_s = 30
 hold_s = 5
+# How often a download is tried, each time from where the last one stopped, and the seconds before it goes on.
+tries = 5
+pause_s = 5
 
 [workspace.metadata.dist.release]
 # A release (ADR-0120). The folder, under the workspace root, where `cargo xtask release files` gathers one system's files
@@ -736,6 +739,13 @@ files = ["deb", "exe", "gif", "html", "json", "mp4", "png", "svg", "toml", "txt"
 sounds = ["key"]
 # Names the site's scripts may not hold: what loads or sends something, runs text as a script, or keeps a cookie.
 banned = ["EventSource", "Function", "RTCPeerConnection", "SharedWorker", "WebSocket", "WebTransport", "Worker", "XMLHttpRequest", "cookie", "eval", "fetch", "import", "importScripts", "sendBeacon", "serviceWorker"]
+
+[workspace.metadata.site.parts]
+# The parts of the page that show only once their switch here is on; while it is off the page holds nothing of them. Each
+# `gives` a command or an address, with `{id}` for winget's name of the app and `{owner}` for the project's on GitHub.
+# winget's goes on once its listing is live (ADR-0109), and the support key once the owner's page is there.
+winget = { on = false, gives = "winget install --id {id} -e" }
+support = { on = false, gives = "https://github.com/sponsors/{owner}" }
 
 [workspace.metadata.site.pictures]
 # Pictures and fonts kept elsewhere in the project, by the name the sources give them: the app's own icon, the fonts, and

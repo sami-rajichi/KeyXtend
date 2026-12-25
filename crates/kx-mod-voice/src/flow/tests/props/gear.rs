@@ -5,8 +5,8 @@ use super::*;
 
 impl Seen {
     /// Checks a gear click that found the flow `busy` (and `preparing`) or Compare `recording`: only what records gets
-    /// a Cancel, a preparing run also closes with no bar, a listening or writing one shows Cancel's note, and either is
-    /// noted as ended.
+    /// a Cancel, a preparing run also closes with no bar, a listening or writing one shows Cancel's note, or the text
+    /// again that only the bar held, and either is noted as ended.
     pub(super) fn gear(
         &mut self,
         rig: &Rig,
@@ -35,9 +35,9 @@ impl Seen {
             prop_assert_eq!(rig.shown(), VoiceBar::Hidden, "nothing was recorded");
         } else if busy {
             let hint = note(&rig.shown()).map(|(hint, _)| hint);
-            prop_assert_eq!(
-                hint,
-                Some(BarHint::Cancelled),
+            let back = matches!(rig.shown(), VoiceBar::Text(_)) && rig.flow.holds();
+            prop_assert!(
+                back || hint == Some(BarHint::Cancelled),
                 "the gear ends it as Cancel does"
             );
         }

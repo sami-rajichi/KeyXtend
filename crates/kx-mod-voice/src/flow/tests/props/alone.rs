@@ -1,4 +1,5 @@
-//! The property of a text the bar alone holds: whatever else happens, no time that passes ends it.
+//! The properties of a text the bar alone holds: whatever else happens, no time that passes ends it, and nothing but the
+//! person, a lock or a sleep takes it from the bar with no newer text there.
 
 use super::*;
 
@@ -27,5 +28,39 @@ proptest! {
                 prop_assert_eq!(rig.shown(), before, "a text nobody kept went by itself");
             }
         }
+    }
+
+    #[test]
+    fn only_the_person_a_lock_or_a_newer_text_takes_it_from_the_bar(
+        steps in vec(prop_oneof![WAITS => Just(Step::Again), WAITS => step()], 1..MAX_STEPS),
+    ) {
+        let mut rig = Rig::new();
+        rig.book.4 = false;
+        rig.field(FieldKind::None, 0);
+        rig.dictate("bonjour Maya");
+        for step in &steps {
+            if ends(step) {
+                break;
+            }
+            act(&mut rig, step, None);
+            match rig.shown() {
+                VoiceBar::Transcribing => {}
+                VoiceBar::Text(text) if text.text != VoiceText::Masked => {}
+                VoiceBar::Text(_) => break,
+                gone => prop_assert!(false, "{step:?} left {gone:?}"),
+            }
+        }
+    }
+}
+
+/// True for what may end a text by itself: a new dictation or Compare's recording, Close, a lock or a sleep, the feature
+/// turned off, or Quit.
+fn ends(step: &Step) -> bool {
+    match step {
+        Step::Key | Step::Quit | Step::On(false) => true,
+        Step::Bar(button) | Step::Late(button, _) => *button == BarButton::Close,
+        Step::Session(note) => note.away(),
+        Step::Lend(lend) => *lend != Lend::Off,
+        _ => false,
     }
 }

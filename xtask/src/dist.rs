@@ -30,7 +30,13 @@ use std::path::PathBuf;
 use sha2::{Digest, Sha256};
 
 pub(crate) use self::config::DistConfig;
+#[cfg(test)]
+pub(crate) use self::config::tests::shipped as shipped_config;
+pub(crate) use self::linux::commands;
 pub(crate) use self::release::{Download, downloads};
+pub(crate) use self::script::agreements;
+pub(crate) use self::version::unreleased;
+pub(crate) use self::winget::id as winget_id;
 use crate::cli::{DistTarget, ReleaseStep};
 use crate::devtools::DevError;
 use crate::workspace::{self, LoadError};

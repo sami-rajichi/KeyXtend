@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use super::super::config::DistConfig;
 use super::super::facts::Facts;
 use super::super::job::{self, Job};
-use super::super::{DistError, deb, linux, sbom, sha256, winget};
+use super::super::{DistError, linux, sbom, sha256, winget};
 use super::downloads;
 use crate::devtools::stage::{self, Host, StageError};
 use crate::devtools::{DevError, own, paths};
@@ -44,21 +44,20 @@ pub(super) fn planned(
     config: &DistConfig,
     facts: &Facts,
 ) -> Result<Vec<(Group, PathBuf)>, DistError> {
-    let mut files = match host {
+    let version = &facts.version.text;
+    let offered = downloads(config, &facts.product, version, &facts.repository);
+    let own = offered.into_iter().filter(|d| d.host == host);
+    let mut files: Vec<_> = own.map(|d| (Group::Packages, d.file.into())).collect();
+    match host {
         Host::Windows => {
-            let version = &facts.version.text;
-            let packages = downloads(config, &facts.product, version, &facts.repository);
-            let packages = packages.into_iter().map(|d| PathBuf::from(d.file));
             let listing = winget::planned(root, config, version)?.into_iter();
-            let packages = packages.map(|f| (Group::Packages, f));
-            packages.chain(listing.map(|f| (Group::Kept, f))).collect()
+            files.extend(listing.map(|f| (Group::Kept, f)));
         }
-        Host::Linux => vec![
-            (Group::Packages, deb::name(config, facts)),
+        Host::Linux => files.extend([
             (Group::Packages, linux::archive(config, facts)),
             (Group::Kept, config.linux.install.file()),
-        ],
-    };
+        ]),
+    }
     files.push((Group::Sbom, sbom::name(config, facts, host)));
     Ok(files)
 }

@@ -8,7 +8,7 @@ pub(super) fn script(dir: &Path, rule: &str) -> String {
     let stage = dir.join("stage");
     let real = |file: &str| match file {
         // A program that waits, so a test can see what becomes of a running copy.
-        "bin/keyxtend" => std::fs::read("/usr/bin/sleep").unwrap(),
+        "bin/keyxtend" => std::fs::read(copy::PROGRAM).unwrap(),
         _ if file.ends_with(".desktop") => {
             let name = file.rsplit('/').next().unwrap();
             std::fs::read(root().join("packaging/linux").join(name)).unwrap()

@@ -6,12 +6,13 @@ var
   DataPath: String;
   KeepOwn: Boolean;
 
-// Refuses an older version over a newer one, and reads the last install's full powers answer once.
+// Refuses an older version over a newer one, and reads once what the last install left: its answer and that it was.
 function InitializeSetup: Boolean;
 var
   Installed: String;
 begin
   StoredFull := GetPreviousData(FullName, FullNo) = FullYes;
+  WasHere := RegValueExists(HKLM64, UninstallKey, InstallFolder);
   Result := not NewerInstalled(Installed);
   if not Result then
     Tell(FmtMessage(CustomMessage('Older'), [Installed]), '', mbError);

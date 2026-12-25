@@ -6,6 +6,7 @@ mod data;
 mod from;
 mod marked;
 mod notices;
+mod part;
 mod shell;
 mod shots;
 mod tags;
@@ -52,6 +53,8 @@ pub(super) struct Writer<'a> {
     used: BTreeSet<String>,
     names: BTreeSet<String>,
     noticed: bool,
+    /// The part at hand that waits for a switch.
+    part: Option<part::Open>,
     /// The pictures of the app shown so far, by their files' names.
     shots: BTreeMap<String, Shot>,
     /// Each element's id with its place, and the ids others name, each with the place that names it.
@@ -76,6 +79,7 @@ impl<'a> Writer<'a> {
             used: BTreeSet::new(),
             names: BTreeSet::new(),
             noticed: false,
+            part: None,
             shots: BTreeMap::new(),
             ids: BTreeMap::new(),
             refs: Vec::new(),
@@ -133,7 +137,9 @@ impl<'a> Writer<'a> {
                 }
                 self.out.extend(["</", name, ">"]);
                 self.close();
+                self.part_holds(&at);
             }
+            Piece::Words(words) if !template.shell && self.part(&at, words) => {}
             Piece::Words(words) => self.words(&at, words),
             Piece::Data(data) if !self.muted => self.data(&at, data),
             Piece::Data(_) => {}
@@ -196,8 +202,11 @@ impl<'a> Writer<'a> {
                 Err("the place of a mark stands in an attribute for the script".to_owned())
             }
             Hole::Notices => Err("the notices stand between two tags".to_owned()),
-            Hole::Each | Hole::End | Hole::Pages => {
-                Err("@each, @end and @pages stand alone between two tags of the shell".to_owned())
+            Hole::Each | Hole::Pages => {
+                Err("@each and @pages stand alone between two tags of the shell".to_owned())
+            }
+            Hole::When(_) | Hole::End => {
+                Err("@when and @end stand alone between two tags".to_owned())
             }
         };
         found.unwrap_or_else(|why| {

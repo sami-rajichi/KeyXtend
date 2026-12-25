@@ -29,6 +29,9 @@ We treat security bugs as the highest priority.
   - Data first sealed with that file's key stays so after the keyring unlocks. Data sealed with the keyring's key waits until it unlocks.
   - Plain files, not encrypted, are the settings, the small log, which never holds what you type, copy or say, and the snips you save. On Linux with Wayland there is one more: the pass by which your desktop lets KeyXtend type without asking again. Only your account can read it, and each works once.
   - A screen recording is a plain file too. One you copied but did not save stays in KeyXtend's Snips folder for the days that Settings' Keep copied videos for says. One you neither copied nor saved is deleted.
+- A crash can leave a file on the disk with a program's memory in it. KeyXtend keeps its own memory, and so what you typed, out of such files.
+  - On Linux almost nothing of it is in there: only the few bytes that the processor held at that moment.
+  - On Windows a few kinds of sudden crash can still leave a small part there. A PC whose administrator switched on full crash dumps may keep all of it.
 - Releases come with SHA-256 checksums, an SBOM and GitHub build attestations (`gh attestation verify`).
 
 ## What leaves your PC

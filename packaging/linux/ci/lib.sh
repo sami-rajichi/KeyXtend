@@ -17,6 +17,12 @@ fail() {
     exit 1
 }
 
+# Stops anywhere but on GitHub's machines, which are thrown away, as a check that calls this changes the system it runs on.
+only_ci() {
+    [ "${GITHUB_ACTIONS:-}" = true ] ||
+        fail 'it changes the system it runs on; in a container of your own, set GITHUB_ACTIONS=true'
+}
+
 # Brings the lists of packages up to date. Arch has only its newest state, so it updates whole, its signing keys first,
 # as its image comes without a key ring of its own and may be older than a key.
 refresh() {

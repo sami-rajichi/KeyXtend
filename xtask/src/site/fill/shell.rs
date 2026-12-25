@@ -37,7 +37,7 @@ impl Writer<'_> {
                 (Some(Hole::Pages), Some(_)) => {
                     done = true;
                     for page in pages {
-                        page.tokens.iter().for_each(|t| self.token(page, t));
+                        self.page(page);
                     }
                 }
                 _ => self.token(shell, token),

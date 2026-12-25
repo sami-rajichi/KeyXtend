@@ -1,6 +1,7 @@
 //! A file that cannot be deleted: a disk on the network keeps the one a running program came from under another name, and
 //! some files are another account's.
 
+use super::copy::Running;
 use super::pc::Pc;
 use super::*;
 
@@ -44,7 +45,7 @@ fn held(mut pc: Pc, holder: u32) -> Pc {
 }
 
 /// A copy that runs in `pc`, which now keeps its file.
-fn keeps(pc: &Pc) -> super::pc::Running {
+fn keeps(pc: &Pc) -> Running {
     let copy = pc.start();
     std::fs::write(pc.at("held"), copy.id().to_string()).unwrap();
     copy

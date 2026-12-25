@@ -69,11 +69,11 @@ begin
   HelperStep(SignSwitch, CustomMessage('FullFailed'));
 end;
 
-// The simple way: takes away what an earlier full powers install added. Only after one can a certificate be left, so
-// nobody else reads of it.
+// The simple way: takes away what an earlier full powers install added. Over any earlier install a failure names the
+// certificate, as a failed try before may have left one; a first install has none to name.
 procedure GoSimpleWay;
 begin
-  if StoredFull then
+  if WasHere then
     HelperStep(RemoveSwitch, CustomMessage('RemoveFailed'))
   else
     HelperStep(RemoveSwitch, CustomMessage('SimpleFailed'));

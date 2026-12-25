@@ -32,12 +32,14 @@ test("with sound on each press of a key is one sound of a key, and with sound of
       if (on) soundKey().click();
       takes();
       const other = Book.langs.find((one) => one !== lang);
-      const keys = [".now [data-key=lamp]", ".now [data-key=windows]", ".now [data-key=linux]", `nav a[lang=${other}]`, `nav a[lang=${lang}]`, ".now .contents li:nth-child(3) > a", ".notches a", ".now [data-key=plain]"];
+      const keys = [".now [data-key=lamp]", ".now [data-key=windows]", ".now [data-key=linux]", ".now [data-card=linux] [data-do=copy]", `nav a[lang=${other}]`, `nav a[lang=${lang}]`, ".now .contents li:nth-child(3) > a", ".notches a", ".now [data-key=plain]"];
       for (const key of keys) {
         document.querySelector(key).click();
         same(takes().length, on ? 1 : 0, `${lang}: the sounds of ${key} with sound ${on}`);
       }
       same(made(), on ? 1 : 0, "the times sound was asked for");
+      // A file is a key too; a click on one would leave the page.
+      same(loudOf(document.querySelector(".now .get")), loudOf(soundKey()), `${lang}: the sound of a file`);
       // On the reading page the two keys of its bar are keys, and its rows are none.
       document.querySelector(".now .contents a").click();
       document.querySelector(".now .bar > a").click();

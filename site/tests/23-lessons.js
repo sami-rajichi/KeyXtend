@@ -336,7 +336,7 @@ test("a chapter's list leads to each of its lessons once, in their order, then t
 });
 
 test("every name in a text that is no lesson's own leads somewhere else", ["wide"], () => {
-  const ways = [...document.querySelectorAll("a.way")];
+  const ways = [...document.querySelectorAll("[data-page] a.way")];
   holds(ways.length > 0, "no name leads anywhere");
   for (const way of ways) {
     const { name } = readAddress(way.getAttribute("href"), Book.langs);

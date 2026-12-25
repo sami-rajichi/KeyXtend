@@ -72,3 +72,50 @@ test("each page and each key has one name", EVERY, async () => {
     holds([...document.querySelectorAll(".now .folio, .now .no, .notches")].every((one) => one.getAttribute("aria-hidden") === "true"), "a page number is read out");
   }
 });
+
+// What is said of `one`: the words of another element, its own, or those a picture has.
+const saidOf = (one) => [one.getAttribute("aria-label"), document.getElementById(one.getAttribute("aria-labelledby"))?.textContent, one.alt, one.textContent, one.title].find((words) => words?.trim()) ?? "";
+
+test("whatever one can press or follow, and every picture, has a name in each language", ["wide"], async () => {
+  await opened();
+  for (const lang of Book.langs) {
+    const all = [...document.querySelectorAll(`:is(nav, #${lang}) :is(a, button, input, img, svg, section, nav)`)];
+    const silent = all.filter((one) => !one.closest("[aria-hidden=true], [role=presentation]") && saidOf(one) === "");
+    same([all.length > 500, silent.map((one) => one.outerHTML.slice(0, 120))], [true, []], lang);
+  }
+});
+
+// The stops of the key Tab in `box`, in its order, each with its place.
+const stopsIn = (box) => [...box.querySelectorAll("a[href], button, input")].filter((one) => isSeen(one) && one.tabIndex >= 0).map((one) => ({ one, box: one.getBoundingClientRect() }));
+
+// Fails if a stop of `box` lies over the one before it, and no further on the way one reads.
+function inOrder(box, where) {
+  const stops = stopsIn(box);
+  same(stops.filter(({ one }) => one.tabIndex > 0).length, 0, `${where}: stops out of the page's own order`);
+  const on = getComputedStyle(box).direction === "rtl" ? (a, b) => b.right <= a.left : (a, b) => b.left >= a.right;
+  stops.slice(1).forEach(({ one, box: next }, n) => {
+    const { box: last } = stops[n];
+    holds(next.bottom > last.top || on(last, next), `${where}: Tab goes back up to “${saidOf(one).trim().slice(0, 40)}”`);
+  });
+  return stops.length;
+}
+
+test("the key Tab goes the way one reads, on a page, on a card and on the reading page", EVERY, async () => {
+  for (const lang of Book.langs) {
+    await opened({ at: `#${lang}-start-list` });
+    const page = document.querySelector(`#${lang}-start-list`);
+    holds(inOrder(page, `${lang}: the page`) > 5, `${lang}: a list without ways`);
+    for (const id of ["windows", "linux"]) {
+      takeCard(id);
+      const card = document.querySelector(`.now [data-card=${id}]`);
+      inOrder(card, `${lang}: the card of ${id}`);
+      holds(stopsIn(card).at(-1).one.closest(".foot"), `${lang}: the card of ${id} does not end with the way out`);
+    }
+    clickOn("[data-key=plain]");
+    allReady();
+    for (const part of [".bar", ".find", ".contents", "#start-download"]) {
+      const what = document.querySelector(part.startsWith("#") ? `#${lang}-${part.slice(1)}` : `.now ${part}`);
+      inOrder(what, `${lang}: ${part} of the reading page`);
+    }
+  }
+});

@@ -11,9 +11,15 @@ use crate::dist::tree::What;
 use crate::test_support::TempDir;
 
 #[cfg(target_os = "linux")]
+mod asks;
+#[cfg(target_os = "linux")]
 mod broken;
 #[cfg(target_os = "linux")]
 mod care;
+#[cfg(target_os = "linux")]
+mod copy;
+#[cfg(target_os = "linux")]
+mod cut;
 #[cfg(target_os = "linux")]
 mod held;
 #[cfg(target_os = "linux")]

@@ -73,8 +73,7 @@ pub trait Os: Platform + Sized + 'static {
     /// When the system's table is refused; each adapter's test proves it reads.
     fn ships() -> Result<Ships, ShipsError>;
 
-    /// Keeps the app's memory, with what a person typed, out of the system's crash reports; only
-    /// Windows has this step yet.
+    /// Keeps the app's memory, with what a person typed, out of the system's crash reports; macOS has no such step yet.
     ///
     /// # Errors
     /// When the system refuses.

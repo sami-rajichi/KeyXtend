@@ -110,11 +110,12 @@ function stale() {
   return desktop().reduce((count, point, n) => count + (point === now[n] ? 0 : 1), 0);
 }
 
-// Clicks what lies at x, y units of the room, as the reader's hand would find it.
+// Clicks what lies at x, y units of the room, as the reader's hand would find it. No test's click may leave the page.
 function clickAt(x, y) {
   const { u } = Book.reader.scene.room;
   const found = document.elementFromPoint(x * u, y * u)?.closest("a, button");
   holds(found, `nothing to click at ${x}, ${y}`);
+  holds(!found.matches('a:not([href^="#"])'), `a click at ${x}, ${y} would leave the page`);
   found.click();
   return found;
 }
@@ -124,6 +125,12 @@ const clickOn = (what) => {
   const { u } = Book.reader.scene.room;
   return clickAt((box.left + box.width / 2) / u, (box.top + box.height / 2) / u);
 };
+
+// Lays the card of the big key `id` on the desk. The one that lies there goes first, as it may lie over the key.
+function takeCard(id) {
+  if (Book.reader.scene.cards.open) pressKey("Escape");
+  return clickOn(`[data-key=${id}]`);
+}
 
 const pressKey = (key, target = document.body) => target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 

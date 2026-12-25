@@ -4,6 +4,7 @@
 param([Parameter(Mandatory)] [string] $Made)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'defines.ps1')
+Assert-Ci
 $defines = Read-Defines $Made
 
 # Windows' record of who is signed in to this session, and that person's own record of their data folder.

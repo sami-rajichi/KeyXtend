@@ -45,22 +45,31 @@ fn only_a_copy_that_ended_well_did_not_fail() {
 }
 
 #[test]
-fn the_words_name_the_app_and_windows_own_keyboard_in_the_systems_language() {
+fn the_words_name_the_app_and_both_windows_own_keyboard_in_the_systems_language() {
     let said = [
         (
             "en-US",
             false,
-            ["could not start", "Settings, Accessibility, Keyboard"],
+            [
+                "could not start",
+                "Settings, Accessibility (Ease of Access on Windows 10), Keyboard",
+            ],
         ),
         (
             "fr-FR",
             false,
-            ["n’a pas pu démarrer", "Paramètres, Accessibilité, Clavier"],
+            [
+                "n’a pas pu démarrer",
+                "Paramètres, Accessibilité (Options d’ergonomie sous Windows 10), Clavier",
+            ],
         ),
         (
             "ar-TN",
             true,
-            ["تعذّر بدء تشغيل", "ثم إمكانية الوصول، ثم لوحة المفاتيح"],
+            [
+                "تعذّر بدء تشغيل",
+                "ثم إمكانية الوصول (أو «سهولة الوصول» في Windows 10)، ثم لوحة المفاتيح",
+            ],
         ),
     ];
     for (tag, rtl, parts) in said {

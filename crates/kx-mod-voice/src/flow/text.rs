@@ -6,7 +6,7 @@ use kx_module_api::ports::{
 };
 use kx_module_api::{Redacted, Zeroizing};
 
-use super::take::{Asking, Place, Typed, secret, shown, suffixed};
+use super::take::{Asking, Place, Take, Typed, secret, shown, suffixed};
 use super::{Flow, Kept, Out, RunCall, State};
 use crate::settings::Insert;
 
@@ -17,6 +17,16 @@ pub(super) enum Look {
     Answered,
     /// No answer for a box nobody named, which may be a password box: nothing is kept or sent until a box is told.
     Silent,
+}
+
+impl State {
+    /// A text a person can read and copy, so no password's dots.
+    pub(super) fn reads(&self) -> bool {
+        let Self::Text { text, .. } = self else {
+            return false;
+        };
+        matches!(text, VoiceText::Shown { .. })
+    }
 }
 
 impl Flow {
@@ -79,13 +89,15 @@ impl Flow {
         self.shown_at = self.now();
     }
 
-    /// Only Close or a new dictation ends the text shown: it is still being typed, or the bar alone holds it. A
-    /// password's dots, which nobody can copy, fade once they are typed.
+    /// Only Close or a new dictation ends the text shown: it is still being typed, or the bar alone holds it.
     pub(super) fn holds(&self) -> bool {
-        let (State::Text { text, .. }, Some(take)) = (&self.state, &self.take) else {
-            return false;
-        };
-        take.asking.is_some() || (*text != VoiceText::Masked && take.alone())
+        let typing = self.take.as_ref().is_some_and(|t| t.asking.is_some());
+        self.only_here() || (typing && matches!(self.state, State::Text { .. }))
+    }
+
+    /// The bar alone holds the text it shows. A password's dots, which nobody can copy, never count.
+    pub(super) fn only_here(&self) -> bool {
+        self.state.reads() && self.take.as_ref().is_some_and(Take::alone)
     }
 
     /// Asks for `text` to go in, erasing the text before while Undo can: pasted when `insert` says so and the box is
@@ -201,6 +213,8 @@ impl Flow {
         take.asking = None;
         self.shown_at = now;
         if asking.undo {
+            // Out of the box again, or a part of it, so no box has it whole.
+            take.place = Place::Bar;
             return;
         }
         if take.place == Place::Going(done.round) {
@@ -209,13 +223,7 @@ impl Flow {
         if done.ok && done.count > 0 && asking.box_id == box_id {
             take.typed = Some(Typed { count: done.count });
         }
-        let shown = matches!(
-            self.state,
-            State::Text {
-                text: VoiceText::Shown { .. },
-                ..
-            }
-        );
+        let shown = self.state.reads();
         if let (false, true, State::Text { hint, .. }) = (done.ok, shown, &mut self.state) {
             let part = done.count > 0;
             *hint = Some(if part {

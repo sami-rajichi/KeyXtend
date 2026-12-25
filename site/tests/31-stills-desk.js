@@ -18,3 +18,27 @@
     }
   }
 }
+
+// The card of Linux after a browser refused the copy.
+async function refusedCopy() {
+  const { cards } = Book.reader.scene;
+  cards.turn("linux");
+  CLIPS.refuse = true;
+  await copyBy(cards.find("linux").querySelector("[data-do=copy]"), Book.reader.clock);
+  CLIPS.refuse = false;
+  cards.lay();
+}
+
+// The two cards in every window, language and lamp, and the files on the reading page.
+for (const size of SIZES) {
+  for (const lang of ["en", "fr", "ar"]) {
+    for (const lamp of ["day", "evening"]) {
+      const evening = lamp === "evening";
+      for (const id of ["windows", "linux"]) {
+        addStills({ [`get-${id}-${size}-${lang}-${lamp}`]: [size, lang, evening, closed, () => Book.reader.scene.cards.turn(id)] });
+      }
+      addStills({ [`get-refused-${size}-${lang}-${lamp}`]: [size, lang, evening, closed, refusedCopy] });
+      addStills({ [`offer-${size}-${lang}-${lamp}`]: [size, lang, evening, closed, () => Book.read("start-download")] });
+    }
+  }
+}

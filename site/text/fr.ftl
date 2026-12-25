@@ -110,7 +110,8 @@ start-which =
 start-download =
     .name = Le télécharger
     .what = Prenez-le seulement sur ce site ou sa page GitHub. Une copie d’ailleurs n’est pas la nôtre.
-    .one = À côté de ce livre, cliquez sur la grande touche { -windows }, puis sur l’installateur.
+    .one = Près du livre, cliquez sur la touche { -windows }, puis sur « { get.installer } ».
+    .above = Cliquez plus haut sur « { get.installer } ».
     .held = Le navigateur retient le fichier ? Cliquez sur les trois points à côté, puis sur « Conserver ». S’il redemande, affichez la suite et confirmez.
     .two = Ouvrez le fichier « { -app }-Setup… » reçu.
     .three = { -windows } peut afficher un avertissement bleu : cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ».
@@ -250,7 +251,8 @@ start-powers =
 start-zip =
     .name = S’en servir sans installer
     .what = Un dossier, à emporter aussi sur une clé USB.
-    .one = À côté de ce livre, cliquez sur la grande touche { -windows }, puis sur la version sans installateur.
+    .one = À côté de ce livre, cliquez sur la grande touche { -windows }, puis sur « { get.portable } ».
+    .above = Dans « <a name="download">{ start-download.name }</a> », cliquez sur « { get.portable } ».
     .two = Ouvrez le fichier, puis cliquez sur « Extraire tout » en haut de la fenêtre.
     .three = Dans le nouveau dossier, ouvrez { -app }. Un avertissement bleu ? Voir « <a name="download">{ start-download.name }</a> ».
     .keeps-name = Tout au même endroit.
@@ -2184,11 +2186,12 @@ systems-which =
 ## Systèmes. La leçon : le premier démarrage sous Linux, avec ses questions.
 systems-first =
     .name = Démarrer sous { -linux }
-    .what = La touche { -linux } à côté de ce livre est l’endroit du téléchargement et de ses étapes.
+    .what = Près du livre, cliquez sur la touche { -linux }, puis sur « { get.deb } » ou « { get.copy } ».
+    .above = Dans « <a name="download">{ start-download.name }</a> », cliquez sur « { get.deb } », ou copiez la commande.
     .one = Ouvrez le menu des programmes, et cliquez sur { -app }.
     .two = Le bureau demande si { -app } peut écrire pour vous ? Dites oui, et laissez-le s’en souvenir.
     .three = Cliquez dans un texte, puis sur quelques lettres : elles apparaissent.
-    .four = Cliquez sur { $app-label-rclick }. Si { -linux } demande le mot de passe de votre compte, donnez-le, et cliquez de nouveau sur la touche.
+    .four = Cliquez sur { $app-label-rclick }. Si { -linux } demande votre mot de passe, donnez-le, et recliquez.
     .none-name = Aucune lettre ne vient ?
     .none = Cliquez sur une touche : la question revient.
     .hands-name = Pas de vrai clavier ?
@@ -2259,7 +2262,7 @@ desk =
     .linux = { -linux }
     .lamp = Lampe du soir
     .lamp-word = Lampe
-    .sound = Son du papier
+    .sound = Sons du papier et des touches
     .sound-word = Son
     .plain = Chercher et lire tout le livre sur une seule page
     .plain-word = Chercher
@@ -2276,10 +2279,30 @@ read =
     .none = Rien trouvé : essayez un autre mot.
     .here = Ouvrir dans le livre
 
-## Les fiches des deux grandes touches : ce qui s’y trouvera, en attendant les téléchargements.
-card =
-    .windows = Le téléchargement de { -app } pour { -windows } sera ici : un programme d’installation, et une version qui s’en passe.
-    .linux = Le téléchargement de { -app } pour { -linux } sera ici, avec les étapes pour l’installer.
+## Les fiches des deux grandes touches, qui apportent le programme, et la même chose sur la page de lecture.
+get =
+    .installer = Télécharger l’installateur
+    .portable = Télécharger le dossier ZIP
+    .portable-for = Sans rien installer
+    .deb = Télécharger pour Ubuntu et Debian
+    .own = Pour cet ordinateur
+    .phone = Ces fichiers sont pour un ordinateur, pas pour un téléphone ni une tablette.
+    .need = Pour { -windows } 11, avec un processeur Intel ou AMD.
+    .from = Prenez-le seulement ici ou sur <a name="github">notre page GitHub</a>.
+    .warns = { -windows } peut afficher un avertissement bleu : cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ». Voir « <a name="download">{ start-download.name }</a> ».
+    .open = Ouvrez le fichier, puis cliquez sur « Installer ». Si aucune fenêtre ne vient, prenez plutôt la commande.
+    .accept = En l’installant ou en l’utilisant, vous acceptez le <a name="agreement">contrat d’utilisation</a>.
+    .need-linux = Pour la plupart des systèmes { -linux } depuis 2022, avec un processeur Intel ou AMD.
+    .other = Pour les autres, comme Fedora : copiez cette commande, collez-la dans le programme « Terminal », et appuyez sur Entrée.
+    .then = Lisez ensuite « <a name="first">{ systems-first.name }</a> ».
+    .copy = Copier
+    .copied = Copié
+    .copy-winget = Copier la commande pour winget
+    .refused = Le navigateur ne l’a pas permis.
+    .whole = Montrer toute la commande, pour la sélectionner
+    .mark = Un clic sélectionne toute la commande.
+    .winget = Ou copiez cette commande pour winget. Une nouvelle version y arrive quelques jours après ce site.
+    .support = Nous soutenir
     .close = Ranger la fiche
 
 ## La fin du texte simple : ce que disent les auteurs des lettres et des signes, en anglais seulement.

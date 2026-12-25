@@ -30,6 +30,7 @@ use kx_platform_linux::away::LinuxAway;
 use kx_platform_linux::clip::{
     self, LinuxClipboard, LinuxClipboardWriter, WaylandClipboard, WaylandClipboardWriter,
 };
+use kx_platform_linux::crash;
 use kx_platform_linux::disk::LinuxDiskRoom;
 use kx_platform_linux::field::LinuxFieldWatch;
 use kx_platform_linux::inject::{EisInjector, X11Injector};
@@ -53,6 +54,7 @@ use kx_platform_linux::{Desktop, Server, Session};
 use kx_platform_unix::calendar::UnixCalendar;
 use kx_platform_unix::packs::{UnixPackDisk, UnixWordPacks};
 use kx_platform_unix::worker::UnixSpawner;
+use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -74,6 +76,10 @@ impl Os for LinuxPlatform {
 
     fn ships() -> Result<Ships, ShipsError> {
         kx_platform_linux::ships()
+    }
+
+    fn private_crashes() -> io::Result<()> {
+        crash::keep_private()
     }
 
     fn qt_vars() -> QtVars {

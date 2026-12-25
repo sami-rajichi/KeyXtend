@@ -8,8 +8,9 @@ mod notes;
 
 use super::config::{DistConfig, PRODUCT, VERSION};
 use super::version::Release;
-use super::{DistError, fill, job, windows};
+use super::{DistError, deb, fill, job, windows};
 use crate::cli::ReleaseStep;
+use crate::devtools::stage::Host;
 
 /// The portable folder's extension.
 const ZIP: &str = "zip";
@@ -19,6 +20,8 @@ const ZIP: &str = "zip";
 pub(crate) struct Download {
     /// Its name in the packages' table.
     pub id: &'static str,
+    /// The system it is for.
+    pub host: Host,
     pub file: String,
     pub address: String,
 }
@@ -30,16 +33,22 @@ pub(crate) fn downloads(
     version: &str,
     repository: &str,
 ) -> Vec<Download> {
-    let one = |id, pattern: &str, ext: &str| {
+    let one = |id, host, pattern: &str, ext: &str| {
         let name = pattern.replace(PRODUCT, product).replace(VERSION, version);
         let file = format!("{name}.{ext}");
         let address = config.download(repository, version, &file);
-        Download { id, file, address }
+        Download {
+            id,
+            host,
+            file,
+            address,
+        }
     };
-    let w = &config.windows;
+    let (w, l) = (&config.windows, &config.linux);
     vec![
-        one("installer", &w.installer, windows::EXE),
-        one("portable", &w.portable, ZIP),
+        one("installer", Host::Windows, &w.installer, windows::EXE),
+        one("portable", Host::Windows, &w.portable, ZIP),
+        one("deb", Host::Linux, &l.name(&l.deb), deb::DEB),
     ]
 }
 

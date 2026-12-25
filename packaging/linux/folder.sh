@@ -100,7 +100,7 @@ folder() {
     fi
     empty
     room "$work" "$FOLDER_ROOM"
-    fetch "$FOLDER" "$FOLDER_SUM" "$work"
+    fetch "$FOLDER" "$FOLDER_SUM" "$FOLDER_SIZE" "$work"
     say "$t_own"
     # From inside, as `tar` reads a backslash or a colon in a path its own way. Each file takes today's time, or it
     # would warn about all of them on a PC whose clock is behind.

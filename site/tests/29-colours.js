@@ -1,6 +1,7 @@
-// Every text stands out from what it lies on by 4.5 to 1, by day and in the evening.
+// Every text stands out from what it lies on by 4.5 to 1, and every sign by 3 to 1, by day and in the evening.
 
 const LEAST = 4.5;
+const LEAST_SIGN = 3;
 const BEDS = 8;
 const NIGHTS = [...EVERY, "wide-dark", "phone-dark"];
 
@@ -78,7 +79,8 @@ function groundOf(element) {
 
 // Fails unless every word one can see in `box` stands out from what it lies on.
 function standsOut(box, where) {
-  const texts = [...box.querySelectorAll("h1, h2, p, a, button")].filter((text) => text.getClientRects().length > 0);
+  const own = (one) => [...one.childNodes].some((node) => node instanceof Text && node.data.trim() !== "");
+  const texts = [...box.querySelectorAll("*")].filter((one) => own(one) && isSeen(one));
   holds(texts.length > 2, `${where} shows ${texts.length} texts`);
   for (const text of texts) {
     const found = contrast(shine(rgbOf(getComputedStyle(text).color)), shine(groundOf(text)));
@@ -86,16 +88,38 @@ function standsOut(box, where) {
   }
 }
 
-test("the cards and the plain text stand out", ["wide", "wide-dark"], async () => {
+// The same for what the browser itself paints: the words found, and the one that stands in an empty field.
+function paintedStandsOut(where) {
+  const { input } = Book.reading;
+  const painted = ["found", "named"].map((name) => getComputedStyle(document.body, `::highlight(${name})`)).map((look) => [look.color, rgbOf(look.backgroundColor)]);
+  painted.push([getComputedStyle(input, "::placeholder").color, groundOf(input)]);
+  for (const [ink, ground] of painted) {
+    const found = contrast(shine(rgbOf(ink)), shine(ground));
+    holds(found >= LEAST, `${where}: ${ink} on ${ground} has ${found.toFixed(2)}`);
+  }
+}
+
+test("each chapter's sign stands out from its colour, by either lamp", ["wide"], async () => {
+  await opened();
+  for (const evening of [false, true]) {
+    for (const kind of new Set(Object.values(BOOK.sections))) {
+      const found = contrast(...keyTone(kind, Book.look, evening).map((hex) => 0.2126 * light(hex)[0] + 0.7152 * light(hex)[1] + 0.0722 * light(hex)[2]));
+      holds(found >= LEAST_SIGN, `${kind} has ${found.toFixed(2)}, evening ${evening}`);
+    }
+  }
+});
+
+test("the cards and the plain text stand out", ["wide", "wide-dark", "phone", "phone-dark"], async () => {
   for (const lang of Book.langs) {
     await opened({ at: `#${lang}` });
     for (const key of ["windows", "linux"]) {
-      clickOn(`[data-key=${key}]`);
+      takeCard(key);
       standsOut(document.querySelector(`.now [data-card=${key}]`), `the card of ${key}`);
     }
     clickOn("[data-key=plain]");
     allReady();
     standsOut(document.body, "the plain text");
+    paintedStandsOut("the plain text");
   }
 });
 

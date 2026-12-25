@@ -1,7 +1,7 @@
 //! The places a template leaves open: `{{ text.id }}`, `{{ $fact }}`, `{{ @picture name }}`, and the shell's own
 //! `{{ @each }}`, `{{ @end }}` and `{{ @pages }}`; `{{ @shot name text.id }}` is a picture of the app with its
-//! description, `{{ @mark shot name }}` the place of a thing in it, and `{{ @notices }}` what the makers of the page's
-//! parts ask to be said.
+//! description, `{{ @mark shot name }}` the place of a thing in it, `{{ @notices }}` what the makers of the page's parts
+//! ask to be said, and `{{ @when part }}` starts what a page holds only while a switch is on, up to an `{{ @end }}`.
 
 use super::ftl::is_id;
 
@@ -16,6 +16,7 @@ const PICTURE: &str = "picture";
 const SHOT: &str = "shot";
 const MARK: &str = "mark";
 const EACH: &str = "each";
+const WHEN: &str = "when";
 const END: &str = "end";
 const PAGES: &str = "pages";
 const NOTICES: &str = "notices";
@@ -33,6 +34,8 @@ pub(super) enum Hole {
     Shot(String, String),
     /// Where a thing in such a picture lies, by the picture's name and its own.
     Mark(String, String),
+    /// What follows up to `End` shows only while the switch of this name is on.
+    When(String),
     /// The shell's part up to `End` is written once per language.
     Each,
     End,
@@ -90,6 +93,7 @@ fn hole(inner: &str) -> Result<Hole, String> {
         return id.ok_or_else(unknown);
     };
     match own.split_once(char::is_whitespace) {
+        Some((WHEN, name)) => Ok(Hole::When(name.trim().to_owned())),
         Some((PICTURE, name)) => Ok(Hole::Picture(name.trim().to_owned())),
         Some((SHOT, both)) => both.split_once(' ').map(Hole::shot).ok_or_else(unknown),
         Some((MARK, both)) => both.split_once(' ').map(Hole::mark).ok_or_else(unknown),
@@ -104,7 +108,8 @@ fn hole(inner: &str) -> Result<Hole, String> {
 /// The one place `words` hold, when nothing but space is around it.
 pub(super) fn alone(words: &str) -> Option<Hole> {
     let inner = words.trim().strip_prefix(OPEN)?.strip_suffix(CLOSE)?;
-    hole(inner.trim()).ok()
+    let one = !inner.contains(OPEN);
+    one.then(|| hole(inner.trim()).ok()).flatten()
 }
 
 #[cfg(test)]
@@ -141,6 +146,8 @@ mod tests {
     fn a_block_stands_alone_among_spaces() {
         assert_eq!(alone("\n  {{ @each }}\n"), Some(Hole::Each));
         assert_eq!(alone("{{ @end }} {{ @each }}"), None);
+        assert_eq!(alone("{{ @when a }}{{ @end }}"), None);
+        assert_eq!(alone("{{ @when a }}"), Some(Hole::When("a".into())));
         assert_eq!(alone("  "), None);
     }
 }

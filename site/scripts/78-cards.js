@@ -1,12 +1,14 @@
 // The small printed cards of the two big keys. One lies on the desk at a time, beside its key's plate.
 
-// Its size, which is higher for a long text, how far it keeps from the plate and from the window's edge, and its sign's.
-const CARD = { wide: 330, high: 206, gap: 10, edge: 12, sign: 26 };
+// How wide it is in each kind of window, where a low one has it in two columns, how far it keeps from the plate and from
+// the window's edge, and its sign's size. It is as high as its text.
+const CARD = { wide: { wide: 384, upright: 400, low: 660 }, gap: 10, edge: 12, sign: 26 };
 
 class Cards {
   constructor(scene) {
     this.scene = scene;
     this.open = null;
+    for (const card of scene.article.querySelectorAll(".card")) greet(card);
   }
 
   find(id) {
@@ -21,24 +23,28 @@ class Cards {
     const card = this.find(id);
     card.hidden = false;
     this.sign(card, id);
-    this.scene.keys.place(card, this.spot(this.highOf(card)));
+    for (const key of card.querySelectorAll("[data-do=copy]")) letGo(key);
+    this.lay();
     card.tabIndex = -1;
     card.focus({ preventScroll: true });
     this.mark(id, true);
   }
 
-  // How high `card` must be for its text, in units.
-  highOf(card) {
+  // Lays the open card where it belongs, as high as its text is now.
+  lay() {
+    if (!this.open) return;
     const { keys, room } = this.scene;
-    keys.place(card, this.spot(CARD.high));
+    const card = this.find(this.open);
+    keys.place(card, this.spot(0));
     card.style.height = "auto";
-    return Math.max(CARD.high, card.offsetHeight / room.u);
+    keys.place(card, this.spot(card.offsetHeight / room.u));
   }
 
   // Over the plate of the two big keys, inside the window; the card is `high`.
   spot(high) {
     const { layout, room, rtl, shut } = this.scene;
-    const { wide, gap, edge } = CARD;
+    const { gap, edge } = CARD;
+    const wide = CARD.wide[room.shape];
     const [x, y] = layout.plates[shut ? "closed" : "open"].systems;
     const plate = this.scene.keys.sizes.systems;
     const beside = room.shape === "low";
@@ -54,7 +60,7 @@ class Cards {
     const { look, room } = this.scene;
     card.querySelector("canvas")?.remove();
     const ink = getComputedStyle(card).color;
-    card.prepend(seenOnly(signOf(look, id, Math.round(CARD.sign * room.s), ink)));
+    card.querySelector(".head").append(seenOnly(signOf(look, id, Math.round(CARD.sign * room.s), ink)));
   }
 
   mark(id, open) {

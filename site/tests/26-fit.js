@@ -8,7 +8,7 @@ const targets = () => [...document.querySelectorAll("nav a[data-cap], .now a, .n
 // The box that takes a click for `one`: its own, or the larger one around a name in a text.
 function clickBox(one) {
   const box = one.getBoundingClientRect();
-  if (!one.matches(".way")) return box;
+  if (!one.matches(".way, .card p > a, .terms > a")) return box;
   const [wide, high] = ["width", "height"].map((size) => parseFloat(getComputedStyle(one, "::after")[size]));
   return new DOMRect((box.left + box.right - wide) / 2, (box.top + box.bottom - high) / 2, wide, high);
 }
@@ -18,8 +18,8 @@ function linesIn(box, u) {
   const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   const all = [];
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-    // The numbers on a picture may stand a little over its edge.
-    if (node.parentElement.getClientRects().length > 0 && !node.parentElement.matches(".spot")) all.push(...linesOf(node));
+    // The numbers on a picture may stand a little over its edge, and of a command a card shows the beginning alone.
+    if (node.parentElement.getClientRects().length > 0 && !node.parentElement.matches(".spot, .card code")) all.push(...linesOf(node));
   }
   return inUnits(all, u);
 }
@@ -41,10 +41,10 @@ function lostOf(page) {
 }
 
 // Fails unless every page of every language is whole at every place, in a window of this `size`; names each that is not.
-async function allWhole({ size, also = () => {} } = {}) {
+async function allWhole({ size, evening = false, also = () => {} } = {}) {
   const cut = new Map();
   for (const lang of Book.langs) {
-    await opened({ at: `#${lang}-title`, size });
+    await opened({ at: `#${lang}-title`, size, evening });
     const { scene } = Book.reader;
     scene.places.forEach((place, n) => {
       scene.show({ kind: "open", at: n });
@@ -70,12 +70,16 @@ for (const size of MORE_SIZES) {
   test(`no word or picture is cut off in a window of ${size.join(" x ")} either`, ownRooms("fit", ["wide"]), () => allWhole({ size }));
 }
 
+test("in the evening no word or picture is cut off either", ownRooms("dusk", EVERY), () => allWhole({ evening: true }));
+
 test("the cards lie in the window with every word on them, in any language", SIZES, async () => {
-  for (const at of Book.langs.flatMap((lang) => [`#${lang}`, `#${lang}-start`])) {
+  // The line for a phone is the longest that a card may have on top.
+  const all = Book.langs.flatMap((lang) => [`#${lang}`, `#${lang}-start`]).flatMap((at) => ["Windows NT 10.0", "Android"].map((userAgent) => [at, userAgent]));
+  for (const [at, userAgent] of all) await asBrowser({ userAgent }, async () => {
     await opened({ at });
     const { room } = Book.reader.scene;
     for (const key of ["windows", "linux"]) {
-      clickOn(`[data-key=${key}]`);
+      takeCard(key);
       const card = document.querySelector(`.now [data-card=${key}]`);
       const [box] = inUnits([card.getBoundingClientRect()], room.u);
       holds(box.left >= 0 && box.top >= 0 && box.right <= room.wide && box.bottom <= room.high, `${at}: the card of ${key} leaves the window`);
@@ -84,7 +88,7 @@ test("the cards lie in the window with every word on them, in any language", SIZ
         holds(inside, `${at}: “${line.words}” leaves its card`);
       }
     }
-  }
+  });
 });
 
 // How far the names over a picture stay from every other text, in units.
@@ -114,8 +118,10 @@ test("every target is at least 44 pixels each way", SIZES, async () => {
   for (const at of ["#en", "#en-words", "#ar-words"]) {
     await opened({ at });
     large(at);
-    clickOn("[data-key=linux]");
-    large(`${at} with a card`);
+    for (const id of ["windows", "linux"]) {
+      takeCard(id);
+      large(`${at} with the card of ${id}`);
+    }
     clickOn("[data-key=plain]");
     allReady();
     large(`the plain text of ${at}`);

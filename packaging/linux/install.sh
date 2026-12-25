@@ -8,13 +8,15 @@ set -eu
 VERSION='@version@'
 ADDRESS='@address@'
 WEBSITE='@website@'
-# The package and the folder's archive: each one's name, the SHA-256 it must have before anything opens it, and the KiB of
-# free space it needs. The copy of this script that stays in the folder has none, so it can only remove.
+# The package and the folder's archive: each one's name, the SHA-256 it must have before anything opens it, its bytes, and
+# the KiB of free space it needs. The copy of this script that stays in the folder has none, so it can only remove.
 PACKAGE='@package_file@'
 PACKAGE_SUM='@package_sum@'
+PACKAGE_SIZE='@package_size@'
 PACKAGE_ROOM='@package_room@'
 FOLDER='@folder_file@'
 FOLDER_SUM='@folder_sum@'
+FOLDER_SIZE='@folder_size@'
 FOLDER_ROOM='@folder_room@'
 # What the PC must be: its processor, its C library, and that library's package, which tells that apt keeps this system.
 CPU='@cpu@'
@@ -24,6 +26,9 @@ LIBC='@libc@'
 WAIT='@wait@'
 STALL='@stall@'
 HOLD='@hold@'
+# How often a download is tried, and the seconds between two tries.
+TRIES='@tries@'
+PAUSE='@pause@'
 # The program, the person's folder of data, and, in their home, the program's folder and the commands'.
 APP='@app@'
 DATA='@data@'
@@ -39,7 +44,7 @@ OFF='@off@'
 # The mouse rule the app's own setup writes (ADR-0100).
 RULE='@rule@'
 
-me='' mine='' work='' told='' asked='' right=''
+me='' mine='' work='' told='' right=''
 
 @words@
 say() { printf '%s\n' "$@"; }
@@ -150,15 +155,15 @@ version() {
 }
 
 # Runs the rest as the administrator; sudo itself asks for the password, which may have to be typed before KeyXtend is
-# there.
+# there. Only when it will ask, the first time or once its pass ran out, a person reads of it. That look reads nothing, as
+# the text on its way in is for the command.
 admin() {
     if [ "$who" = 0 ]; then
         "$@"
         return
     fi
     has sudo || return 1
-    [ -n "$asked" ] || say "$t_password" "$t_keyboard"
-    asked=yes
+    sudo -n true </dev/null 2>/dev/null || say "$t_password" "$t_keyboard"
     sudo "$@"
 }
 
@@ -168,11 +173,13 @@ typed() { if has sudo; then say "  sudo $1"; else say "  su - -c '$1'"; fi; }
 # Has apt do the rest without a question, once no other install runs.
 apt() { admin env DEBIAN_FRONTEND=noninteractive apt-get -qq -o "DPkg::Lock::Timeout=$WAIT" "$@" </dev/null; }
 
-# Puts the package in for everyone; apt reads it with an account of its own, which may not look into a home.
+# Puts the package in for everyone; apt reads it with an account of its own, which may not look into a home. The password
+# comes first, as a download would be for nothing without it.
 package() {
     brought=$(mktemp -d "$temp/$APP.$me.XXXXXX") || return 1
     room "$brought" "$PACKAGE_ROOM"
-    fetch "$PACKAGE" "$PACKAGE_SUM" "$brought"
+    admin true || return 1
+    fetch "$PACKAGE" "$PACKAGE_SUM" "$PACKAGE_SIZE" "$brought"
     chmod -R a+rX "$brought"
     say "$t_everyone"
     apt install -y "$brought/$PACKAGE"

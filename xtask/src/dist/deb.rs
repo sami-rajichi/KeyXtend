@@ -23,7 +23,7 @@ use crate::devtools::own;
 use crate::devtools::stage::{OsStage, StageConfig};
 
 /// The package's extension.
-const DEB: &str = "deb";
+pub(super) const DEB: &str = "deb";
 /// The folder of the control files, the fields' and the two scripts', which run as the administrator.
 const CONTROL: &str = "DEBIAN";
 const FIELDS: &str = "control";

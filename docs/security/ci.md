@@ -52,6 +52,7 @@
 - **Tampering (release):** a poisoned cache or package. Mitigation: a release restores no cache, Qt and its Python packages come fresh and pinned, and a test refuses a step of the release that takes a cache.
   - What GitHub's machines bring themselves (Visual Studio, Ubuntu's signed packages) is not pinned; the stage's check and the round on each system look at the result only.
 - **Tampering (release):** a file swapped between two jobs. Mitigation: fingerprints travel as job outputs, apart from the files, and each later job compares them again. The draft's files are compared once more with what GitHub says it took.
+  - The draft just made is known by its number, as the tag's only one. With none or several the job stops and deletes nothing.
 - **Tampering (release):** a moved tag, or one on a commit beside `main`. Mitigation: the gate stops a mistake, and the drafting job asks again where the tag is.
   - The gate does not stop a person who may push tags. GitHub takes the workflow and the gate from the tagged commit itself, so a commit beside `main` can bring a changed gate, and its files would carry a true proof of origin.
   - Only a ruleset on who may create, move or delete a `v*` tag stops that. There is none for tags today (Should fix).

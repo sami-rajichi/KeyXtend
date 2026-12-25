@@ -8,6 +8,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'defines.ps1')
+Assert-Ci
 
 $kept = Get-KeptFile (Read-Defines (Join-Path $From 'kx.iss'))
 $had = Test-Path -LiteralPath $kept

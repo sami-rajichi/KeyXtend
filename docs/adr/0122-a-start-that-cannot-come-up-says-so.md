@@ -1,7 +1,7 @@
 # 122. A start that cannot come up says so, with the system's own message
 
 - **Date:** 2026-12-25
-- **Status:** Proposed (2026-12-25), from the last review before 1.0. Replaces one consequence of ADR-0118, "tells only standard error", and adds one exception to ADR-0013's rule that no window of ours takes the focus.
+- **Status:** Accepted (2026-12-25), from the last review before 1.0. Replaces one consequence of ADR-0118, "tells only standard error", and adds one exception to ADR-0013's rule that no window of ours takes the focus.
 
 ## Context
 

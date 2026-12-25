@@ -54,20 +54,45 @@ class Hand {
     const to = what.matches("a") ? readAddress(what.getAttribute("href"), book.langs) : null;
     if (to) {
       event.preventDefault();
-      if (what.matches(".way")) book.reader.follow(to.name, what.closest("[data-page]").dataset.page);
+      if (what.closest(".card")) this.leaveCard(to.name);
+      else if (what.matches(".way")) book.reader.follow(to.name, what.closest("[data-page]").dataset.page);
       else if (to.name) book.reader.go(to.name);
       else book.speak(to.lang);
-    } else if (deed) this.deed(deed);
+    } else if (deed) this.deed(deed, what);
     else if (key) this.press(key);
     if (key === "sound") book.reader.sound.press(what);
   }
 
-  deed(deed) {
+  // Goes from a card to the page `name`.
+  leaveCard(name) {
+    const { reader } = this.book;
+    reader.scene.cards.away(false);
+    reader.go(name);
+  }
+
+  deed(deed, what) {
     const { book } = this;
     if (deed === "return") book.reader.back();
     else if (deed === "away") book.reader.scene.cards.away(true);
+    else if (deed === "copy") this.copy(what);
+    else if (deed === "whole") this.whole(what);
     else if (deed === "note") book.reader.learnt();
     else if (book.reader.ask(deed) && TURNS.includes(deed)) book.reader.learnt();
+  }
+
+  // What is told after a copy may need a higher card.
+  copy(key) {
+    const { reader } = this.book;
+    return copyBy(key, reader.clock).then(() => reader.scene?.cards.lay()).catch(this.book.fail);
+  }
+
+  // Goes to the text, where one can mark the command that `key` stands for, with the whole of it before the reader's eyes.
+  whole(key) {
+    const { book } = this;
+    const { textContent: words } = partsOfCopy(key).box.querySelector("code");
+    book.read(key.dataset.to);
+    const all = [...book.reading.article.querySelectorAll(".offer code")];
+    all.find((one) => one.textContent === words)?.scrollIntoView({ block: "center" });
   }
 
   press(key) {

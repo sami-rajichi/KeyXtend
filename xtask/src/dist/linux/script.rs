@@ -1,13 +1,15 @@
 //! The one command's script, from its template: every name, address, folder and SHA-256 in it comes from the workspace's
 //! tables, the app's own ones, or the made files.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use kx_platform::APP_DIR_NAME;
 
 use super::{Parts, words};
-use crate::devtools::paths::SEP;
+use crate::devtools::paths::{self, SEP};
 use crate::dist::app::{App, Own, ends};
+use crate::dist::config::DistConfig;
 use crate::dist::deb;
 use crate::dist::fill::{Values, fill, template};
 use crate::dist::{DistError, sha256};
@@ -24,6 +26,8 @@ const OR: &str = " | ";
 pub(super) struct Brought {
     name: String,
     sum: String,
+    /// Its bytes.
+    size: u64,
     /// The KiB of free space it needs, itself and once opened.
     room: u64,
 }
@@ -37,6 +41,7 @@ impl Brought {
         Ok(Self {
             name: name.to_string_lossy().into_owned(),
             sum: sha256(&bytes),
+            size,
             room: size.div_ceil(KIB) + opened,
         })
     }
@@ -93,6 +98,8 @@ fn plain(p: &Parts, own: &Own) -> Result<Values, String> {
         ("libc", format!("{package}:{}", l.arch)),
         ("wait", p.install().wait_s.to_string()),
         ("stall", p.install().stall_s.to_string()),
+        ("tries", p.install().tries.to_string()),
+        ("pause", p.install().pause_s.to_string()),
         ("hold", p.install().hold_s.to_string()),
         ("app", p.stage.app.clone()),
         ("first", first.clone()),
@@ -127,31 +134,43 @@ fn folders(p: &Parts, own: &Own) -> Result<Values, String> {
     ]))
 }
 
-/// The two files' names, sums and needs, all empty in the kept copy.
+/// The two files' names, sums, sizes and needs, all empty in the kept copy.
 fn files(brought: Option<&[Brought; 2]>) -> Values {
     let marks = [
-        ["package_file", "package_sum", "package_room"],
-        ["folder_file", "folder_sum", "folder_room"],
+        [
+            "package_file",
+            "package_sum",
+            "package_size",
+            "package_room",
+        ],
+        ["folder_file", "folder_sum", "folder_size", "folder_room"],
     ];
     let mut values = Values::new();
-    for (n, [name, sum, room]) in marks.into_iter().enumerate() {
+    for (n, [name, sum, size, room]) in marks.into_iter().enumerate() {
         let file = brought.map_or_else(Brought::default, |b| b[n].clone());
         values.insert(name, file.name);
         values.insert(sum, file.sum);
+        values.insert(size, file.size.to_string());
         values.insert(room, file.room.to_string());
     }
     values
 }
 
-/// The website's line for each language, once the script lies at `address`.
-pub(super) fn lines(p: &Parts, address: &str) -> Result<Vec<String>, String> {
-    let texts = template(p.root, &p.install().texts)?;
-    let line = |lang: &String| {
+/// What a person copies from the `website` in each language to install the program `app`: its script lies there.
+pub(crate) fn commands(
+    root: &Path,
+    config: &DistConfig,
+    app: &str,
+    website: &str,
+) -> Result<BTreeMap<String, String>, String> {
+    let install = &config.linux.install;
+    let texts = template(root, &install.texts)?;
+    let address = format!("{website}{}", paths::text(&install.file()));
+    let command = |lang: &String| {
         let failed = words::failed(&texts, lang)?;
-        let command = p.install().command(address, &p.stage.app, &failed);
-        Ok(format!("{lang}: {command}"))
+        Ok((lang.clone(), install.command(&address, app, &failed)))
     };
-    p.config.languages.iter().map(line).collect()
+    config.languages.iter().map(command).collect()
 }
 
 /// What a sentence may name.

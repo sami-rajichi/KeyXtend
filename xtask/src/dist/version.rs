@@ -67,6 +67,11 @@ pub(super) fn release(version: &str) -> Result<Release, String> {
     })
 }
 
+/// Why no release has the `version`, if so.
+pub(crate) fn unreleased(version: &str) -> Option<String> {
+    release(version).err()
+}
+
 /// The version text the program `bytes` carries in its version facts, as its build writes them
 /// (`apps/keyxtend/build/res.rs`): the block keyed `ProductVersion`, whose value follows its key on a 4-byte boundary.
 pub(super) fn stamped(bytes: &[u8]) -> Option<String> {

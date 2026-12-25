@@ -42,6 +42,8 @@ test("without a script the page has the same look, all three languages, and no k
     same(document.documentElement.scrollWidth <= innerWidth, true, "nothing scrolls sideways");
     for (const lang of Book.langs) {
       const article = document.getElementById(lang);
+      const offer = article.querySelector(".offer");
+      same([[...offer.querySelectorAll("a, code")].every(isSeen), [...offer.querySelectorAll("button, [data-own]")].some(isSeen)], [true, false], `${lang}: the files`);
       const [nav, bar] = [".contents", ".bar"].map((what) => article.querySelector(what));
       same(ways(nav).map((link) => link.getAttribute("href")), BOOK.chapters.map(([name]) => `#${lang}-${name}`), `${lang}: the outline`);
       article.querySelector("[data-page=voice]").scrollIntoView();

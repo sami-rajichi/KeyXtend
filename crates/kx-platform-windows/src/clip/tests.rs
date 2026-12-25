@@ -21,6 +21,7 @@ mod gather;
 mod live;
 mod marks;
 mod own;
+mod tries;
 
 /// Made-up format ids, as Windows would give them.
 const F: Formats = Formats {

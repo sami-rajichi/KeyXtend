@@ -195,6 +195,18 @@ fn a_draft_that_took_other_files_is_told_and_goes_alone() {
     assert_eq!(gone, ["api -X DELETE repos/a/b/releases/9"], "{asked}");
 }
 
+/// With none or two, nobody can tell which one was made here, so a person looks.
+#[test]
+fn without_exactly_one_draft_nothing_is_deleted() {
+    for (label, made) in [("draft-none", ""), ("draft-two", "9\n10\n")] {
+        let place = joined(label);
+        place.write("made", made);
+        let said = place.draft().unwrap_err();
+        assert!(said.contains("has not one draft"), "{label}: {said}");
+        assert!(!place.read("asked").contains("DELETE"), "{label}");
+    }
+}
+
 #[test]
 fn a_wrong_draft_a_person_published_meanwhile_is_told_and_left_alone() {
     let place = joined("draft-other-out");

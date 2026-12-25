@@ -9,6 +9,7 @@ mod words;
 use std::path::{Path, PathBuf};
 
 use self::script::Brought;
+pub(crate) use self::script::commands;
 use super::DistError;
 use super::config::{DistConfig, Install};
 use super::deb;
@@ -67,9 +68,10 @@ pub(super) fn run() -> Result<(), DistError> {
     job::tell(&deb)?;
     job::tell(&archive)?;
     println!("{}", paths::text(&script));
-    let address = job.facts.website.clone() + &install.file().to_string_lossy();
-    for line in script::lines(&parts, &address).map_err(DistError::Command)? {
-        println!("{line}");
+    let (config, site) = (&job.config, &job.facts.website);
+    let commands = commands(&job.setup.root, config, &job.stage.app, site);
+    for (lang, command) in commands.map_err(DistError::Command)? {
+        println!("{lang}: {command}");
     }
     Ok(())
 }

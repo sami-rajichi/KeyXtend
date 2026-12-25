@@ -114,13 +114,10 @@ fn a_file_that_is_not_ours_is_never_opened() {
         }
         for old in [false, true] {
             if old {
-                std::fs::write(pc.at("served/k.tar.xz"), "").unwrap();
                 pc.write(".local/opt/keyxtend/bin/keyxtend", "old");
             }
             let before = pc.listed();
-            for file in ["k.deb", "k.tar.xz"] {
-                std::fs::write(pc.at("served").join(file), "another file").unwrap();
-            }
+            pc.swap();
             stopped(&pc, &pc.run(&[]), 21, "not the one we published", &before);
         }
         let before = pc.listed();
