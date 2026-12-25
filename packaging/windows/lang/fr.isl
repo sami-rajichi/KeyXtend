@@ -1,6 +1,9 @@
 ; Les textes propres à l'installateur de KeyXtend en français, lus après les messages d'Inno Setup.
 
 [Messages]
+SetupAppRunningError=L'installateur est déjà ouvert dans une autre fenêtre (« %1 »).%n%nFermez-la, puis cliquez sur OK pour continuer, ou sur Annuler pour quitter.
+StatusClosingApplications=Fermeture des applications...
+FinishedLabel=[name] est installé sur ce PC. Vous le trouverez dans le menu Démarrer.
 ConfirmUninstall=Désinstaller %1 de ce PC ? Il se ferme d'abord s'il est ouvert, et le clavier visuel de Windows reste disponible.
 UninstalledAll=%1 a été désinstallé de ce PC. Les données enregistrées des autres personnes qui utilisent ce PC restent dans leurs propres dossiers.
 UninstalledMost=%1 a été désinstallé de ce PC, sauf quelques fichiers que vous pouvez supprimer vous-même. Les données enregistrées des autres personnes qui utilisent ce PC restent dans leurs propres dossiers.

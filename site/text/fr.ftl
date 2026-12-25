@@ -129,6 +129,9 @@ start-install =
     .three = Laissez cochée l’ouverture avec { -windows } et cliquez sur Suivant : le clavier est toujours là.
     .four = Cliquez sur « Oui, les pleins pouvoirs » ou « Non, la manière simple », puis sur Installer. Voir « <a name="which">{ start-which.name }</a> ».
     .five = À la dernière page, laissez la case cochée et cliquez sur Terminer.
+    .signin = La page de l’installateur avec la case cochée « Démarrer { -app } à chaque ouverture de session sur ce PC » et, en bas, le bouton « Suivant ».
+    .powers = La question de l’installateur sur les pleins pouvoirs : « Oui, les pleins pouvoirs » est choisi, « Non, la manière simple » est dessous, et le bouton « Installer » est en bas.
+    .finish = La dernière page de l’installateur avec la case cochée « Démarrer { -app } » et, en bas, le bouton « Terminer ».
     .done-name = C’est réussi
     .done = quand le clavier est en bas de votre écran. { -app } et ses paramètres sont aussi dans le menu Démarrer.
     .open-name = { -app } est déjà ouvert ?

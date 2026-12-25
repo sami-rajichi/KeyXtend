@@ -131,3 +131,66 @@ fn only_a_first_installs_failed_step_names_no_certificate() {
         assert!(!line("FailStart=").contains(word), "{lang}: a blocked step");
     }
 }
+
+/// The messages of this installer whose Arabic is misspelt in Inno Setup 7.1.1's own list, so ours must stand for them.
+const MISSPELT: [&str; 21] = [
+    "SetupAppRunningError",
+    "SelectLanguageTitle",
+    "ButtonOK",
+    "WelcomeLabel1",
+    "LicenseAccepted",
+    "LicenseNotAccepted",
+    "SelectTasksLabel2",
+    "WizardInstalling",
+    "InstallingLabel",
+    "FinishedLabelNoIcons",
+    "ClickFinish",
+    "YesRadio",
+    "AbortRetryIgnoreRetry",
+    "RetryCancelRetry",
+    "StatusCreateIcons",
+    "StatusRunProgram",
+    "ErrorFunctionFailed",
+    "ErrorFunctionFailedWithMessage",
+    "ExistingFileReadOnlyKeepExisting",
+    "UninstallStatusLabel",
+    "StatusUninstalling",
+];
+
+/// Common misspellings: a hamza where none is said, one that is missing, and a tanwin left out.
+const WRONG: [&str; 12] = [
+    "إضغط",
+    "إكتمل",
+    "إختر",
+    "إحتفظ",
+    "الإتفاقية",
+    "الإنتهاء",
+    "الإنتظار",
+    "الإختصارات",
+    "الخطء",
+    "مجددا",
+    "حسنا.",
+    "جاري ",
+];
+
+#[test]
+fn no_page_shows_a_misspelling_of_innos_own_arabic() {
+    let texts = text_of("lang/ar.isl");
+    let ours = texts.split("[CustomMessages]").next().unwrap();
+    for name in MISSPELT {
+        let line = format!("\n{name}=");
+        assert!(ours.contains(&line), "{name} keeps Inno's own words");
+    }
+    for word in WRONG {
+        assert!(!texts.contains(word), "{word}");
+    }
+}
+
+#[test]
+fn the_french_last_page_names_the_start_menu_and_no_desktop() {
+    // Inno's own words tell of icons on the desktop, where this installer puts none.
+    let texts = text_of("lang/fr.isl");
+    let mut lines = texts.lines();
+    let last = lines.find(|l| l.starts_with("FinishedLabel=")).unwrap();
+    assert!(last.contains("menu Démarrer") && !last.contains("Bureau"));
+}

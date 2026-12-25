@@ -6848,6 +6848,204 @@ real = true
 switch = [371, 35, 165, 37]
 
 [[shot]]
+name = "start-setup-finish"
+lang = "ar"
+look = "day"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [133, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "ar"
+look = "evening"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [133, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "en"
+look = "day"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "en"
+look = "evening"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "fr"
+look = "day"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "fr"
+look = "evening"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "ar"
+look = "day"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [366, 11, 145, 78]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "ar"
+look = "evening"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [366, 11, 145, 78]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "en"
+look = "day"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 148, 77]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "en"
+look = "evening"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 148, 77]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "fr"
+look = "day"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 174, 77]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "fr"
+look = "evening"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 174, 77]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "ar"
+look = "day"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [190, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "ar"
+look = "evening"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [190, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "en"
+look = "day"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "en"
+look = "evening"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "fr"
+look = "day"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "fr"
+look = "evening"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
 name = "start-side"
 lang = "all"
 look = "day"

@@ -1,4 +1,5 @@
-<!-- Start: which download, then downloading and installing, all told in words, as Windows itself shows these windows. -->
+<!-- Start: which download, then downloading and installing. What Windows itself shows is told in words; the installer's own
+     pages are the pictures `start-setup-*`, which `kx-gates shots` does not take. -->
 <section class="page flow works" data-page="start-which" id="{{ $lang }}-start-which" aria-labelledby="{{ $lang }}-start-which-name">
 <h2 id="{{ $lang }}-start-which-name">{{ start-which.name }}</h2>
 <dl>
@@ -65,10 +66,39 @@
 <ol>
 <li data-told="words">{{ start-install.one }}</li>
 <li data-told="words">{{ start-install.two }}</li>
-<li data-told="words">{{ start-install.three }}</li>
-<li data-told="words" link-which="#{{ $lang }}-start-which">{{ start-install.four }}</li>
-<li data-told="words">{{ start-install.five }}</li>
 </ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot start-setup-signin start-install.signin }}
+<b class="spot" data-put="touch" data-step="3" data-at="{{ @mark start-setup-signin next }}"></b>
+</figure>
+<ol start="3">
+<li>{{ start-install.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-install-2" data-with="start-install" id="{{ $lang }}-start-install-2" aria-labelledby="{{ $lang }}-start-install-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-setup-powers start-install.powers }}
+<b class="spot" data-put="past" data-step="4" data-at="{{ @mark start-setup-powers answers }}"></b>
+</figure>
+<ol start="4">
+<li link-which="#{{ $lang }}-start-which">{{ start-install.four }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot start-setup-finish start-install.finish }}
+<b class="spot" data-put="touch" data-step="5" data-at="{{ @mark start-setup-finish finish }}"></b>
+</figure>
+<ol start="5">
+<li>{{ start-install.five }}</li>
+</ol>
+</div>
 </div>
 <div class="notes">
 <p><b>{{ start-install.done-name }}</b> {{ start-install.done }}</p>

@@ -129,6 +129,9 @@ start-install =
     .three = Leave the start with { -windows } ticked and click Next: the keyboard is then there each time you sign in.
     .four = Click “Yes, full powers” or “No, the simple way”, then Install. See “<a name="which">{ start-which.name }</a>”.
     .five = On the last page, leave the tick and click Finish.
+    .signin = The installer’s page with the tick “Start { -app } when anyone signs in to this PC” and, at its foot, the button “Next”.
+    .powers = The installer’s question about full powers: “Yes, full powers” is chosen, “No, the simple way” stands under it, and the button “Install” at its foot.
+    .finish = The installer’s last page with the tick “Start { -app }” and, at its foot, the button “Finish”.
     .done-name = It worked
     .done = when the keyboard stands at the bottom of your screen. You find { -app } and its settings in the Start menu too.
     .open-name = Is { -app } open already?

@@ -97,11 +97,11 @@ function penOf(image, paper = "transparent") {
   return pen;
 }
 
-// The points of the picture `image` that lie under `box`, in pixels of the window: how light each is, row by row.
-function pointsUnder(image, box) {
+// The points of the picture `image` on `paper` that lie under `box`, in pixels of the window: how light each is, row by row.
+function pointsUnder(image, box, paper = litPaper(Book.look, Book.reader.scene.evening)) {
   const { left, top, width, height } = image.getBoundingClientRect();
   const { naturalWidth: wide, naturalHeight: high } = image;
-  const pen = penOf(image, litPaper(Book.look, Book.reader.scene.evening));
+  const pen = penOf(image, paper);
   const [by, down] = [wide / width, high / height];
   const [x, y] = [(box.left - left) * by, (box.top - top) * down].map((v) => Math.max(0, Math.round(v)));
   const [w, h] = [Math.min(wide, (box.right - left) * by) - x, Math.min(high, (box.bottom - top) * down) - y].map(Math.round);
@@ -129,13 +129,23 @@ async function overPictures(what, look) {
   }
 }
 
+// Whether most of the picture `image` is light, as the installer's pages are in the evening too.
+function isLight(image) {
+  const all = pointsUnder(image, image.getBoundingClientRect()).flat();
+  return all.filter((light) => light > 0.4).length > all.length / 2;
+}
+
 test("a number on a picture hides no word, no arrow and no light of a key", ["wide", "phone", "low"], async () => {
   const hidden = [];
   await overPictures(".spot", (spot, image, { evening, name }) => {
+    const count = (hides, paper) => pointsUnder(image, spot.getBoundingClientRect(), paper).flat().filter(hides).length;
+    const dark = (light) => light < 0.05;
     // By day what one reads by is darker than all else, in the evening lighter.
-    const count = pointsUnder(image, spot.getBoundingClientRect()).flat().filter((light) => (evening ? light > 0.4 : light < 0.05)).length;
+    let under = count(evening ? (light) => light > 0.4 : dark);
+    // On a light picture it is dark then too, and the dark paper around it is nothing to read.
+    if (evening && under > 2 && isLight(image)) under = count(dark, "white");
     // A point or two are where a ring's line meets a file's.
-    if (count > 2) hidden.push(`${name}, ${spot.textContent}: ${count}`);
+    if (under > 2) hidden.push(`${name}, ${spot.textContent}: ${under}`);
   });
   same(hidden, [], "what the numbers hide");
 });
