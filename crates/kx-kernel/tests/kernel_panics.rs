@@ -32,6 +32,8 @@ const WILD: ModuleId = ModuleId::new("wild");
 const LOOSE: ModuleId = ModuleId::new("loose");
 /// A file value that no log line may ever show.
 const FILE_VALUE: &str = "hunter2";
+/// The check that starts the app on other Linuxes, which fails when the log tells of a failed module.
+const START_CHECK: &str = include_str!("../../../packaging/linux/ci/start.sh");
 
 /// Installs the quiet hook and the global capture before any test logs.
 fn setup() {
@@ -85,6 +87,8 @@ fn a_failed_start_logs_one_warning_with_only_the_module_and_the_error() {
         });
         let names: Vec<_> = fields.keys().copied().collect();
         assert_eq!(names, ["error", "message", "module"]);
+        let told = format!("FAILED='{}'", fields["message"]);
+        assert!(START_CHECK.lines().any(|l| l == told), "no line {told}");
     }
     assert!(warns(LOUD)[0]["error"].contains(FAILURE));
 }

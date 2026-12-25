@@ -19,7 +19,7 @@ fn only_emails_are_kept_once_each_in_any_case_in_their_order() {
     assert_eq!(texts(&saved), ["alex@x.org", "lea@z.fr"]);
     let keys: Vec<&str> = saved.keyed().map(|(key, _)| key).collect();
     assert_eq!(keys, ["alex@x.org", "lea@z.fr"], "each key in lower case");
-    assert!(texts(&notebook(&[])).is_empty());
+    assert_eq!(texts(&notebook(&[])), [""; 0]);
 }
 
 #[test]

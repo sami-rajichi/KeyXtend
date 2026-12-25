@@ -67,6 +67,10 @@ impl Sim {
                 self.model.faults.add(*queue, *fault, *n);
                 return Ok(());
             }
+            Step::NoVoice(after) => {
+                self.model.faults.refuse(*after);
+                return Ok(());
+            }
         };
         self.mixer.idle(self.now);
         self.check(&ask)

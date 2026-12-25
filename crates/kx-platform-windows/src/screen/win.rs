@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn there_is_one_primary_screen_with_a_real_area() {
         let areas = WinScreens.work_areas();
-        assert!(!areas.is_empty());
+        assert_ne!(areas, []);
         assert_eq!(areas.iter().filter(|a| a.primary).count(), 1, "{areas:?}");
         assert!(
             areas

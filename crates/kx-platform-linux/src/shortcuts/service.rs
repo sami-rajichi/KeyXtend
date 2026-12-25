@@ -49,8 +49,7 @@ impl Shortcuts for LinuxShortcuts {
     fn known(&self) -> Vec<ShortcutInfo> {
         TABLE
             .as_ref()
-            .map(|t| t.known(self.desk, |call| able(t, call)))
-            .unwrap_or_default()
+            .map_or_default(|t| t.known(self.desk, |call| able(t, call)))
     }
 
     fn send(&self, id: &ShortcutId, held: &[Scan]) -> Result<(), ShortcutError> {

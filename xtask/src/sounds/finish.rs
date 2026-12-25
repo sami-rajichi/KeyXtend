@@ -89,7 +89,7 @@ mod tests {
     fn trim_keeps_the_first_to_the_last_loud_sample() {
         let clip = [0.0, 1e-4, 0.5, -1.0, 0.2, 1e-5, 0.0];
         assert_eq!(trim(&clip, -50.0), [0.5, -1.0, 0.2]);
-        assert!(trim(&[0.0; 4], -50.0).is_empty());
+        assert_eq!(trim(&[0.0; 4], -50.0), [0.0; 0]);
     }
 
     #[test]

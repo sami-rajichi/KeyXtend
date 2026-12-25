@@ -15,7 +15,12 @@ const OFFSCREEN = "offscreen";
 function freetype(os, plugin) {
     const system = os || Qt.platform.os;
     const offscreen = (plugin || Qt.platform.pluginName) === OFFSCREEN;
-    return FREETYPE_OS.indexOf(system) >= 0 || (offscreen && CORE_TEXT_OS.indexOf(system) < 0);
+    return FREETYPE_OS.indexOf(system) >= 0 || (offscreen && !coreText(system));
+}
+
+// True when Core Text draws the text, whose soft edge may take a pixel more; `os` defaults to Qt's own system.
+function coreText(os) {
+    return CORE_TEXT_OS.indexOf(os || Qt.platform.os) >= 0;
 }
 
 // Calls `skip` with the reason when Qt's families (`have`, or Qt's own list) lack a system family that `families`

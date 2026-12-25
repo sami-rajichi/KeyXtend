@@ -141,7 +141,7 @@ fn the_end_of_input_ends_the_loop_cleanly_and_a_broken_frame_with_its_error() {
         Box::new(server),
     );
     assert!(broken.is_err());
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 #[test]

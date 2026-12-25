@@ -8,8 +8,6 @@ use kx_module_api::HostOs;
 const COMMENT: char = '#';
 /// Starts an attribute, and parts a message from it in a key.
 const ATTR: char = '.';
-/// Starts a term's name.
-const TERM: char = '-';
 /// Starts a variable's name.
 const VAR: char = '$';
 /// Opens and closes a string literal placeable.
@@ -17,9 +15,9 @@ const QUOTE: char = '"';
 /// Starts an escape inside a string literal, which this reader never reads.
 const ESCAPE: char = '\\';
 
-/// Each language's tag and its main, clipboard panel, selection strip and Snip files, which kx-ui loads into one
-/// bundle; workspace paths from this file, all of kx-ui's (checked).
-const FILES: [(&str, [&str; 4]); 3] = [
+/// Each language's tag and its main, clipboard panel, selection strip, Snip and Settings files with those of its rows, which
+/// kx-ui loads into one bundle; workspace paths from this file, all of kx-ui's (checked).
+const FILES: [(&str, [&str; 6]); 3] = [
     (
         "en",
         [
@@ -27,6 +25,8 @@ const FILES: [(&str, [&str; 4]); 3] = [
             include_str!("../../../crates/kx-ui/i18n/clip/en.ftl"),
             include_str!("../../../crates/kx-ui/i18n/sel/en.ftl"),
             include_str!("../../../crates/kx-ui/i18n/snip/en.ftl"),
+            include_str!("../../../crates/kx-ui/i18n/settings/en.ftl"),
+            include_str!("../../../crates/kx-ui/i18n/rows/en.ftl"),
         ],
     ),
     (
@@ -36,6 +36,8 @@ const FILES: [(&str, [&str; 4]); 3] = [
             include_str!("../../../crates/kx-ui/i18n/clip/fr.ftl"),
             include_str!("../../../crates/kx-ui/i18n/sel/fr.ftl"),
             include_str!("../../../crates/kx-ui/i18n/snip/fr.ftl"),
+            include_str!("../../../crates/kx-ui/i18n/settings/fr.ftl"),
+            include_str!("../../../crates/kx-ui/i18n/rows/fr.ftl"),
         ],
     ),
     (
@@ -45,6 +47,8 @@ const FILES: [(&str, [&str; 4]); 3] = [
             include_str!("../../../crates/kx-ui/i18n/clip/ar.ftl"),
             include_str!("../../../crates/kx-ui/i18n/sel/ar.ftl"),
             include_str!("../../../crates/kx-ui/i18n/snip/ar.ftl"),
+            include_str!("../../../crates/kx-ui/i18n/settings/ar.ftl"),
+            include_str!("../../../crates/kx-ui/i18n/rows/ar.ftl"),
         ],
     ),
 ];
@@ -54,8 +58,8 @@ fn bundles() -> impl Iterator<Item = (&'static str, String)> {
     FILES.iter().map(|(lang, parts)| (*lang, parts.join("\n")))
 }
 
-/// The text of `key` in `ftl`, with each `{ -term }` filled in: `group.name` names a message's attribute, a plain name
-/// a message or a term; none when it is missing.
+/// The text of `key` in `ftl`, with each term and other text it names filled in: `group.name` names a message's
+/// attribute, a plain name a message or a term; none when it is missing.
 pub fn text(ftl: &str, key: &str) -> Option<String> {
     fill(ftl, written(ftl, key)?)
 }
@@ -105,8 +109,8 @@ fn literal(term: &str) -> Option<&str> {
     (!inner.contains([QUOTE, ESCAPE])).then_some(inner)
 }
 
-/// `value` with each `{ -term }` filled from `ftl` and each `{"literal"}` by its text; none for any other placeable or
-/// a term that holds one.
+/// `value` with each `{ -term }` and `{ group.name }` filled from `ftl` and each `{"literal"}` by its text; none for any
+/// other placeable or a text named so that holds one.
 fn fill(ftl: &str, value: &str) -> Option<String> {
     let mut out = String::new();
     let mut rest = value;
@@ -115,8 +119,8 @@ fn fill(ftl: &str, value: &str) -> Option<String> {
         let close = open + rest[open..].find('}')?;
         let term = rest[open + 1..close].trim();
         let named = || {
-            let found = term.starts_with(TERM).then(|| written(ftl, term));
-            found.flatten().filter(|t| !t.contains('{'))
+            let found = written(ftl, term);
+            found.filter(|t| !t.contains('{'))
         };
         let filled = literal(term).or_else(named)?;
         out.push_str(filled);
@@ -156,6 +160,20 @@ pub fn every(key: &str) -> Result<Vec<String>, String> {
     bundles()
         .map(|(lang, ftl)| text(&ftl, key).ok_or_else(|| format!("kx-ui has no {key} in {lang}")))
         .collect()
+}
+
+/// The text of `key` in language `lang`; an error when kx-ui ships no such language or text.
+pub fn of(lang: &str, key: &str) -> Result<String, String> {
+    let found = bundles().find(|(l, _)| *l == lang);
+    let text = found.and_then(|(_, ftl)| text(&ftl, key));
+    text.ok_or_else(|| format!("kx-ui has no {key} in {lang}"))
+}
+
+/// The text of `key` in language `lang` split around `{ $var }`; an error when kx-ui ships no such language or text.
+pub fn parted(lang: &str, key: &str, var: &str) -> Result<(String, String), String> {
+    let found = bundles().find(|(l, _)| *l == lang);
+    let text = found.and_then(|(_, ftl)| split(&ftl, key, var));
+    text.ok_or_else(|| format!("kx-ui has no {key} with ${var} in {lang}"))
 }
 
 /// One piece of a text: words as shown, or the place of a variable, by its name.

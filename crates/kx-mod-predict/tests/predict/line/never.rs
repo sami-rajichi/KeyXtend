@@ -68,7 +68,7 @@ fn an_email_on_a_search_never_saves_by_a_click_a_focus_or_the_aim_leaving() {
     rig.focus(FieldKind::Text);
     rig.line(search("alex@zebra.org "));
     rig.line(PanelLine::None);
-    assert!(kept_emails(&mut rig).is_empty());
+    assert_eq!(kept_emails(&mut rig), [""; 0]);
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn a_domain_chip_on_a_search_teaches_nothing_when_its_text_comes() {
     let (_, rest) = rig.typed_words().remove(0);
     rig.line(search(&format!("alex@{rest}")));
     rig.line(PanelLine::None);
-    assert!(kept_emails(&mut rig).is_empty());
+    assert_eq!(kept_emails(&mut rig), [""; 0]);
 }
 
 #[test]
@@ -88,7 +88,7 @@ fn the_same_text_as_a_late_piece_teaches_nothing() {
     let (_, rest) = rig.typed_words().remove(0);
     rig.typed(&rest);
     rig.line(search(&format!("alex@{rest}")));
-    assert!(kept_emails(&mut rig).is_empty());
+    assert_eq!(kept_emails(&mut rig), [""; 0]);
 }
 
 #[test]

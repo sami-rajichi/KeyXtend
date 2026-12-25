@@ -252,11 +252,13 @@ impl Actor {
         if !expected {
             return;
         }
-        let key = if error == HookError::Setup {
-            self.hook.setup();
-            keys::MOUSE_HOOK_SETUP
-        } else {
-            keys::MOUSE_HOOK_FAILED
+        let key = match error {
+            HookError::Setup => {
+                self.hook.setup();
+                keys::MOUSE_HOOK_SETUP
+            }
+            HookError::NoMouse => keys::MOUSE_NONE,
+            HookError::Busy | HookError::Refused(_) | HookError::Thread => keys::MOUSE_HOOK_FAILED,
         };
         self.publish(&Notice::about(key, ID));
     }

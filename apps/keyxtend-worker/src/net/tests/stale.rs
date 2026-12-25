@@ -40,7 +40,7 @@ fn a_key_test_cancelled_while_it_waits_tells_nothing() {
     b.ask(NetAsk::Cancel { id: 21 });
     free.send(()).unwrap();
     b.one();
-    assert!(b.out.is_empty());
+    assert_eq!(b.out, []);
 }
 
 #[test]

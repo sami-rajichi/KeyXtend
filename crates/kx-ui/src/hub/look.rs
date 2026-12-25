@@ -1,10 +1,10 @@
 //! The look side of the hub: the look view QML draws, following the system look, the churn's theme step, the light or
 //! dark switch, the backdrop, and the free memory a look change leaves, which goes back to the system (ADR-0023).
 
+use super::lacks::{BACKDROP, MEMORY};
 use super::{Hub, NULL, Wake, json};
 use crate::plate::{Plate, plate_after};
 use crate::settings::{Backdrop, UiSettings};
-use kx_module_api::WriteError;
 use kx_platform::ui::{SysLook, UiError, WatchGuard};
 use kx_theme::{Mode, ModeChoice, look_view, mode_for};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -120,7 +120,9 @@ impl Hub {
         };
         let dark = mode_for(settings.mode, &sys) == Mode::Dark;
         let tried = self.ports.backdrop.apply(title, kind, dark);
-        if let Err(e) = tried {
+        if let Err(e) = tried
+            && !self.lacks(e, BACKDROP)
+        {
             tracing::warn!(error = %e, "backdrop refused; the plate stays solid");
         }
         for other in others {
@@ -159,25 +161,17 @@ impl Hub {
         let Err(e) = self.ports.memory.decommit() else {
             return;
         };
-        if !self.look.refused.swap(true, Ordering::Relaxed) {
+        if !self.lacks(e, MEMORY) && !self.look.refused.swap(true, Ordering::Relaxed) {
             tracing::warn!(error = %e, "free memory could not go back to the system");
         }
     }
 
-    /// Saves `[ui]` `key` through the module's own handle, then `apply`s it; a save that failed still holds this run.
+    /// Saves `[ui]` `key` as `save_ui` does, then wakes the look; false when it was not kept.
     fn save(&self, key: &str, value: Value, apply: impl FnOnce(&mut UiSettings)) -> bool {
-        let Some(store) = self.lock().store.clone() else {
-            return false;
-        };
-        match store.set(key, value) {
-            Ok(()) | Err(WriteError::Unsaved) => {}
-            Err(e) => {
-                tracing::warn!(key, kind = e.kind(), "a [ui] value was refused");
-                return false;
-            }
+        let kept = self.save_ui(key, value, apply);
+        if kept {
+            self.wake(Wake::Look);
         }
-        apply(&mut self.lock().settings);
-        self.wake(Wake::Look);
-        true
+        kept
     }
 }

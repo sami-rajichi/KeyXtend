@@ -1,21 +1,22 @@
-//! `Os` on Windows: every provider is the Windows adapter's own, and the uiAccess build's steps run.
+//! `Os` on Windows: every provider is the Windows adapter's own, and the pinned build's steps run.
 
-use super::Os;
+use super::{Os, Powers};
 use crate::boot::BootError;
 use crate::snip::Kit;
 use kx_crypto::{DiskRoom, KeyGuard};
 use kx_module_api::ports::{
     Boxes, Calendar, Clipboard, ClipboardWriter, CloudSpeech, FieldWatch, FolderReveal,
-    InputInjector, LayoutSource, ModelFiles, Pictures, Places, PointerHook, PowerDialog,
+    InputInjector, LayoutSource, ModelFiles, News, Pictures, Places, PointerHook, PowerDialog,
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, Speaker, SystemLook,
-    Tray, WindowGuard,
+    Alert, Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, Reveal, Screens, SignIn,
+    Speaker, SystemLook, TaskButton, Tray, WindowGuard,
 };
-use kx_platform_windows::{WindowsPlatform as Win, dll, gpu, uiaccess};
+use kx_platform_windows::{WinAlert, WindowsPlatform as Win, crash, dll, gpu, uiaccess};
+use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -28,8 +29,17 @@ impl Os for Win {
         kx_platform_windows::ships()
     }
 
+    fn private_crashes() -> io::Result<()> {
+        crash::keep_private()
+    }
+
     fn pin_dlls() -> Result<(), BootError> {
         Ok(dll::pin()?)
+    }
+
+    #[cfg(kx_pinned)]
+    fn pins() -> Option<&'static str> {
+        Some(uiaccess::switch::PINS)
     }
 
     fn release_now() {
@@ -40,8 +50,16 @@ impl Os for Win {
         gpu::low_power_adapter()
     }
 
-    fn ui_access() -> bool {
-        uiaccess::active()
+    fn alert() -> &'static dyn Alert {
+        &WinAlert
+    }
+
+    fn powers() -> Powers {
+        if uiaccess::active() {
+            Powers::Full
+        } else {
+            Powers::Simple
+        }
     }
 
     fn kit(&self) -> &dyn Kit {
@@ -133,6 +151,10 @@ impl Os for Win {
         Win::model_files(self)
     }
 
+    fn news(&self) -> Arc<dyn News> {
+        Win::news(self)
+    }
+
     fn session_watch(&self) -> Arc<dyn SessionWatch> {
         Win::session_watch(self)
     }
@@ -165,6 +187,10 @@ impl Os for Win {
         Win::tray(self)
     }
 
+    fn task(&self) -> Arc<dyn TaskButton> {
+        self.task()
+    }
+
     fn memory(&self) -> Arc<dyn Memory> {
         Win::memory(self)
     }
@@ -183,6 +209,10 @@ impl Os for Win {
 
     fn apps(&self) -> Arc<dyn OpenApps> {
         Win::apps(self)
+    }
+
+    fn sign_in(&self) -> Arc<dyn SignIn> {
+        Win::sign_in(self)
     }
 
     fn instance(&self) -> Arc<dyn Instance> {

@@ -70,6 +70,6 @@ fn the_feature_off_stops_and_ignores_the_key() {
     let out = rig.on(In::Settings(Box::new(off)));
     assert_eq!(calls(&out), [RunCall::Cancel, RunCall::Close]);
     rig.wait(1_000);
-    assert!(opened(&rig.key()).is_empty());
+    assert_eq!(opened(&rig.key()), []);
     assert_eq!(rig.shown(), VoiceBar::Hidden);
 }

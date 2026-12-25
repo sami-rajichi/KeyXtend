@@ -2,16 +2,31 @@
 //! Like the adapter, the running copy hears commands in order, one at a time, outside the lock.
 
 use crate::lock;
-use kx_platform::ui::{Claim, Command, Instance, Running, UiError};
-use std::collections::VecDeque;
+use kx_platform::ui::{Answer, Asked, Claim, Command, Handed, Instance, Running, UiError};
+use std::collections::{BTreeSet, VecDeque};
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, ThreadId};
 use std::time::Duration;
 
-/// Hears the commands a later copy sends.
-type OnCommand = Box<dyn Fn(Command) + Send>;
+mod handed;
+
+use handed::{FakeHanded, end};
+
+/// Hears the commands a later copy hands over.
+type OnCommand = Box<dyn Fn(Asked) + Send>;
+
+/// How a test has the running copy behave.
+#[derive(Clone, Copy, Default)]
+struct Bent {
+    /// An end leaves the session held until the claim drops.
+    end_lingers: bool,
+    /// No later copy may end it.
+    end_refused: bool,
+    /// It is an older version, which gives no answer.
+    older: bool,
+}
 
 /// What the copies of one fake session share.
 #[derive(Default)]
@@ -23,8 +38,11 @@ struct Session {
     /// The running copy listens, as the adapter's copy has its command window.
     listening: bool,
     listener: Option<OnCommand>,
-    /// Commands still to hear, oldest first.
-    queue: VecDeque<Command>,
+    /// Commands still to hear, oldest first, each with its ticket.
+    queue: VecDeque<(Command, u64)>,
+    /// How many commands were handed over, which numbers the next one's ticket, and the tickets answered.
+    tickets: u64,
+    answered: BTreeSet<u64>,
     /// The thread hearing commands now, if any.
     hearing: Option<ThreadId>,
     /// How many claim drops wait for that thread, so a test can see a drop wait.
@@ -33,9 +51,9 @@ struct Session {
     listen_error: Option<UiError>,
     /// The holder took Quit and stopped listening, as the adapter's copy shows its ending window.
     ending: bool,
-    /// How many stuck copies a later copy ended, and whether an end leaves the session held until the claim drops.
+    /// How many copies a later copy ended.
     ends: usize,
-    end_lingers: bool,
+    bent: Bent,
 }
 
 /// The session, and its signal: hearing stopped, or a claim drop began to wait for it.
@@ -67,7 +85,7 @@ impl FakeInstance {
         lock(&self.0.session).sent.clone()
     }
 
-    /// How many times a later copy ended a stuck one.
+    /// How many times a later copy ended one stuck after Quit or hanging.
     #[must_use]
     pub fn ends(&self) -> usize {
         lock(&self.0.session).ends
@@ -75,7 +93,17 @@ impl FakeInstance {
 
     /// Makes a later end leave the session held until the ended claim drops, as Windows may free it late.
     pub fn set_end_lingers(&self, on: bool) {
-        lock(&self.0.session).end_lingers = on;
+        lock(&self.0.session).bent.end_lingers = on;
+    }
+
+    /// Makes later ends fail, as for a copy the OS will not let this one end.
+    pub fn set_end_refused(&self, on: bool) {
+        lock(&self.0.session).bent.end_refused = on;
+    }
+
+    /// Makes the running copy an older version, which takes commands but gives no answer.
+    pub fn set_older(&self, on: bool) {
+        lock(&self.0.session).bent.older = on;
     }
 }
 
@@ -103,44 +131,49 @@ impl Instance for FakeInstance {
 
     /// Reaches the running copy only once it listens, as the adapter finds it by its window.
     /// A command sent while another is heard, from any thread, waits its turn.
-    fn send(&self, command: Command) -> Result<(), UiError> {
+    fn hand(&self, command: Command) -> Result<Box<dyn Handed>, UiError> {
         let mut session = lock(&self.0.session);
         if !session.listening {
             return Err(UiError::NoWindow);
         }
         session.sent.push(command);
-        session.queue.push_back(command);
+        session.tickets += 1;
+        let handed = FakeHanded {
+            shared: Arc::clone(&self.0),
+            holder: session.holder,
+            ticket: session.tickets,
+        };
+        session.queue.push_back((command, handed.ticket));
         if session.hearing.is_none() {
             session.hearing = Some(thread::current().id());
             hear(&self.0, session);
         }
-        Ok(())
+        Ok(Box::new(handed))
     }
 
     /// Ends the holder only once it took Quit, freeing the session at once unless an end lingers; it never waits.
     fn end_stuck(&self, _wait: Duration) -> Result<(), UiError> {
-        let mut session = lock(&self.0.session);
+        let session = lock(&self.0.session);
         if session.holder.is_none() || !session.ending {
             return Err(UiError::NoWindow);
         }
-        session.ends += 1;
-        if !session.end_lingers {
-            session.holder = None;
-            session.ending = false;
-        }
-        Ok(())
+        end(session)
     }
 }
 
 /// Hears each waiting command outside the lock, then wakes a drop that waits; a listener set meanwhile wins.
-fn hear<'a>(shared: &'a Shared, mut session: MutexGuard<'a, Session>) {
-    while let Some(command) = session.queue.pop_front() {
+fn hear<'a>(shared: &'a Arc<Shared>, mut session: MutexGuard<'a, Session>) {
+    while let Some((command, ticket)) = session.queue.pop_front() {
         let holder = session.holder;
         let Some(on) = session.listener.take() else {
             break;
         };
         drop(session);
-        let _ = catch_unwind(AssertUnwindSafe(|| on(command)));
+        let to = Arc::clone(shared);
+        let answer = Answer::new(move || {
+            lock(&to.session).answered.insert(ticket);
+        });
+        let _ = catch_unwind(AssertUnwindSafe(|| on(Asked { command, answer })));
         let mut now = lock(&shared.session);
         let stale = if now.holder == holder && now.listener.is_none() {
             now.listener = Some(on);

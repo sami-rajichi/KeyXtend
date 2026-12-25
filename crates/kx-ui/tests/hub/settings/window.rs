@@ -53,7 +53,7 @@ fn the_header_names_the_section_shown_and_its_buttons_in_the_keyboards_language(
     let v = r.view();
     let t = r.rig.hub.i18n();
     let title = v["title"].as_str().unwrap();
-    assert!(!title.is_empty());
+    assert_ne!(title, "");
     assert_eq!(v["header"], t.set_header(title).as_str());
     assert!(v["header"].as_str().unwrap().contains(title));
     let names = [SET_MINIMISE, SET_CLOSE, SET_GRIP].map(|k| Json::from(t.text(k)));

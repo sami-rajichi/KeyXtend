@@ -59,7 +59,7 @@ fn a_cap_outside_one_to_the_largest_image_is_refused_both_ways() {
     for max in [0, cap() + 1, u32::MAX] {
         let mut out = Vec::new();
         assert_eq!(make(1, max, b"p").write(&mut out), Err(BadField), "{max}");
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
         let payload = [&max.to_le_bytes()[..], b"p"].concat();
         let raw = frame(Kind::MakeDib, 1, &payload);
         assert_eq!(read_ask(&mut &raw[..]), Err(BadField), "{max}");
@@ -76,12 +76,12 @@ fn an_empty_or_oversized_png_or_dib_is_refused_both_ways() {
     for (ask, err) in asks {
         let mut out = Vec::new();
         assert_eq!(ask.write(&mut out), Err(err));
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
     for (bytes, err) in [(&[][..], Inconsistent), (&big[..], TooLong)] {
         let mut out = Vec::new();
         assert_eq!(dib(1, bytes).write(&mut out), Err(err));
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
     let short = frame(Kind::MakeDib, 1, &10u32.to_le_bytes());
     assert_eq!(read_ask(&mut &short[..]), Err(Inconsistent), "no PNG");

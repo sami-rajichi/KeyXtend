@@ -24,7 +24,7 @@ fn the_watchs_tell_only_wakes_and_the_look_runs_on_the_actors_turn() {
     let mut rig = Rig::new();
     rig.watch.focus(sel(SelKind::ReadOnly, 40));
     assert_eq!(rig.watch.calls().looks, 0, "the tell looked at nothing");
-    assert!(rig.views().is_empty());
+    assert_eq!(rig.views(), []);
     rig.pump();
     assert_eq!(rig.watch.calls().looks, 1);
     assert_eq!(rig.shown().1, [Copy, Translate]);

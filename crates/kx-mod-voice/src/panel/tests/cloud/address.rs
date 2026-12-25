@@ -62,10 +62,7 @@ fn a_long_address_says_long_and_a_host_in_capitals_is_kept_in_lower_case() {
         "https://speech.example.com/{}",
         "a".repeat(HttpsUrl::MAX_BYTES)
     );
-    assert!(
-        rig.click(&VoiceClick::SetAddress(Redacted::new(long)))
-            .is_empty()
-    );
+    assert_eq!(rig.click(&VoiceClick::SetAddress(Redacted::new(long))), []);
     assert_eq!(
         lines_sheet(&mut rig).address_fault,
         Some(AddressFault::Long)
@@ -93,9 +90,9 @@ fn an_address_outside_the_rows_domain_says_domain() {
     rig.keyed.insert("domain-test".into());
     act(&mut rig, &named("Domain Test"), CloudButton::Lines);
     let outside = "https://stt.example.org/stt";
-    assert!(
-        rig.click(&VoiceClick::SetAddress(Redacted::new(outside.into())))
-            .is_empty()
+    assert_eq!(
+        rig.click(&VoiceClick::SetAddress(Redacted::new(outside.into()))),
+        []
     );
     assert_eq!(
         lines_sheet(&mut rig).address_fault,
@@ -115,9 +112,9 @@ fn a_bad_character_after_a_good_host_says_path_and_a_bad_host_still_says_host() 
         ("https://speech.example.com/v1/صوت", AddressFault::Path),
         ("https://user@speech.example.com/v1", AddressFault::Host),
     ] {
-        assert!(
-            rig.click(&VoiceClick::SetAddress(Redacted::new(text.into())))
-                .is_empty()
+        assert_eq!(
+            rig.click(&VoiceClick::SetAddress(Redacted::new(text.into()))),
+            []
         );
         assert_eq!(lines_sheet(&mut rig).address_fault, Some(fault), "{text}");
     }

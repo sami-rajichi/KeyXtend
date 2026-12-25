@@ -1,5 +1,5 @@
-// One of the dictation bar's buttons (VoiceBar.qml): round when it leads or ends the row, or for the gear; a pill with
-// its word otherwise, as each act `under` a note's line is.
+// One of the dictation bar's buttons (VoiceBar.qml): round when it ends the row or for the gear; a pill with its word
+// otherwise, as Cancel and each act `under` a note's line are.
 import QtQuick
 
 VoiceButton {
@@ -11,7 +11,7 @@ VoiceButton {
 
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
     button: modelData
-    round: !under && (host.front.indexOf(modelData) >= 0 || modelData.id === host.names.gear || index === host.back.length - 1)
+    round: !under && (modelData.id === host.names.gear || index === host.back.length - 1)
     lk: host.lk
     res: host.res
     s: host.s

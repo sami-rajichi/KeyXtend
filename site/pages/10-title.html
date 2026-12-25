@@ -1,0 +1,14 @@
+<!-- The title page, and what a book says of itself behind its first leaf. -->
+<section class="page imprint" data-page="imprint">
+<div>
+<p>{{ imprint.version }}</p>
+<p>{{ imprint.free }}</p>
+<p>{{ imprint.letters }}</p>
+</div>
+</section>
+<section class="page title" data-page="title" aria-labelledby="{{ $lang }}-title">
+<img class="mark" src="{{ @picture icon.svg }}" alt="{{ title.icon }}">
+<h1 id="{{ $lang }}-title">{{ $product }}</h1>
+<p class="lead">{{ title.line }}</p>
+<p class="maker">{{ $maker }}</p>
+</section>

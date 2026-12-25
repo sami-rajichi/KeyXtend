@@ -1,13 +1,11 @@
 //! The host over a fake system and a scripted engine: what passes, what the engine sends, in what order, and a panic.
 
-use super::{Desk, Dev, Host, Look, refusal, stale, stalled};
+use super::{Desk, Dev, Host, Look, stale, stalled};
 use crate::pointer::frame::Raw;
 use crate::pointer::stats::Stats;
 use crate::pointer::{TABLE, Table};
 use kx_module_api::Mono;
-use kx_module_api::ports::{
-    Button, HookError, Point, PointerAct, PointerEngine, PointerEvent, Scan,
-};
+use kx_module_api::ports::{Button, Point, PointerAct, PointerEngine, PointerEvent, Scan};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
@@ -234,21 +232,6 @@ fn the_stop_lets_go_and_a_refused_write_is_counted() {
     h.stop();
     assert_eq!(released.load(Ordering::Relaxed), 1);
     assert_eq!((stats.now().events, stats.now().send_errors), (1, 2));
-}
-
-#[test]
-fn a_start_with_no_mouse_asks_for_the_setup_only_while_its_rule_is_missing() {
-    let t = table();
-    assert_eq!(refusal(t, true, true), HookError::Setup);
-    assert_eq!(
-        refusal(t, true, false),
-        HookError::Refused(t.refused.denied)
-    );
-    assert_eq!(
-        refusal(t, false, true),
-        HookError::Refused(t.refused.none),
-        "no mouse at all"
-    );
 }
 
 #[test]

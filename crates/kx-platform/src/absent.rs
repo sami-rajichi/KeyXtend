@@ -15,10 +15,10 @@ pub use text::{
     NoClipboard, NoClipboardWriter, NoFieldWatch, NoFolderReveal, NoPacks, NoSelection, NoWebLink,
 };
 pub use ui::{
-    NoApps, NoBackdrop, NoEsc, NoHidden, NoInstance, NoLook, NoMemory, NoReveal, NoScreens,
-    NoSpeaker, NoTray, NoWindowGuard,
+    NoAlert, NoApps, NoBackdrop, NoEsc, NoHidden, NoInstance, NoLook, NoMemory, NoReveal,
+    NoScreens, NoSignIn, NoSpeaker, NoTaskButton, NoTray, NoWindowGuard,
 };
-pub use voice::{NoCloud, NoModels, NoSession, NoSpeech};
+pub use voice::{NoCloud, NoModels, NoNews, NoSession, NoSpeech};
 
 /// The code an absent port refuses with where its error carries one: `kx_ipc::NOT_BUILT`, as the ports' signed code.
 pub const NOT_BUILT: i32 = kx_ipc::NOT_BUILT.cast_signed();

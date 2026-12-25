@@ -140,7 +140,7 @@ fn with_the_silence_stop_off_a_run_listens_on() {
     let mut rig = Rig::new(RATE, 1, true);
     rig.ask(start(1));
     rig.speak(&loud(SEC), CHUNK);
-    assert!(plain(&rig.speak(&silent(5 * SEC), CHUNK)).is_empty());
+    assert_eq!(plain(&rig.speak(&silent(5 * SEC), CHUNK)), []);
     assert!(rig.open());
 }
 

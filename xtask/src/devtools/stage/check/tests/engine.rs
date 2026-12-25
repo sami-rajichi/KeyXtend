@@ -11,7 +11,7 @@ use kx_platform::speech::{DETECTOR, VOICE_FILES};
 const ENGINE: [(&str, &[&str]); 5] = [
     (WORKER, &["transcribe.dll", "kernel32.dll"]),
     ("transcribe.dll", &["ggml.dll"]),
-    ("ggml.dll", &["vcruntime140.dll"]),
+    ("ggml.dll", &["user32.dll"]),
     ("ggml-cpu-x64.dll", &["ggml.dll"]),
     ("ggml-vulkan.dll", &["ggml.dll", "vulkan-1.dll"]),
 ];

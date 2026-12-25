@@ -43,7 +43,7 @@ fn close_wipes_the_recording_and_hides_the_bar() {
 #[test]
 fn the_text_fades_after_done_ms_and_wipes_the_recording() {
     let mut rig = Rig::new();
-    rig.dictate("bonjour");
+    rig.dictate_in("bonjour");
     assert!(rig.flow.deadline().is_some());
     rig.tick_after(done_ms() - 1);
     assert!(text(&rig.shown()).is_some());
@@ -85,7 +85,7 @@ fn a_new_dictation_closes_the_old_bar_first() {
 #[test]
 fn the_pointer_over_the_bar_keeps_it_open() {
     let mut rig = Rig::new();
-    rig.dictate("bonjour");
+    rig.dictate_in("bonjour");
     rig.click(VoiceClick::Over(true));
     assert_eq!(rig.flow.deadline(), None);
     rig.tick_after(done_ms());
@@ -105,7 +105,7 @@ fn the_pointer_over_a_closed_bar_does_not_keep_the_next_one() {
     rig.bar(BarButton::Close);
     rig.click(VoiceClick::Over(true));
     rig.wait(1_000);
-    rig.dictate("bonsoir");
+    rig.dictate_in("bonsoir");
     assert!(rig.flow.deadline().is_some());
     rig.tick_after(done_ms());
     assert_eq!(rig.shown(), VoiceBar::Hidden);
@@ -114,7 +114,7 @@ fn the_pointer_over_a_closed_bar_does_not_keep_the_next_one() {
 #[test]
 fn an_open_panel_keeps_the_bar_and_done_ms_starts_again_when_it_closes() {
     let mut rig = Rig::new();
-    rig.dictate("bonjour");
+    rig.dictate_in("bonjour");
     rig.on(In::Panel(Some(Box::new(panel()))));
     assert_eq!(rig.page.as_ref().unwrap().panel, Some(panel()));
     rig.tick_after(done_ms() * 2);
@@ -135,7 +135,7 @@ fn a_click_on_an_older_bar_is_dropped() {
     rig.dictate("bonsoir");
     let click = VoiceClick::Bar(BarButton::Close);
     let out = rig.on(In::Act(VoiceAct { round, click }));
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     assert_eq!(text(&rig.shown()).as_deref(), Some("bonsoir"));
     assert_eq!(calls(&rig.bar(BarButton::Close)), [RunCall::Close]);
 }
@@ -173,7 +173,7 @@ fn try_again_dims_once_idle_min_wiped_the_recording() {
     assert!(rig.flow.can_again());
     rig.tell(SpeechNote::Wiped);
     assert!(!rig.flow.can_again());
-    assert!(calls(&rig.again()).is_empty());
+    assert_eq!(calls(&rig.again()), []);
     assert!(text(&rig.shown()).is_some());
 }
 
@@ -185,5 +185,5 @@ fn transcribe_anyway_goes_once_idle_min_wiped_the_recording() {
     rig.bar(BarButton::Cancel);
     rig.tell(SpeechNote::Wiped);
     assert_eq!(note(&rig.shown()), Some((BarHint::Cancelled, None)));
-    assert!(calls(&rig.bar(BarButton::Anyway)).is_empty());
+    assert_eq!(calls(&rig.bar(BarButton::Anyway)), []);
 }

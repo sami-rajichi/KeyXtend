@@ -1,0 +1,943 @@
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [279, 560, 1362, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "board"
+
+[[stand.pop]]
+at = [610, 209]
+by = [825, 159, 163, 34]
+on = "sel.name"
+size = [296.0, 37.0]
+
+[[stand.pop]]
+at = [600, 209]
+by = [825, 159, 163, 34]
+on = "sel.name"
+size = [306.0, 37.0]
+
+[[stand.pop]]
+at = [597, 209]
+by = [825, 159, 163, 34]
+on = "sel.name"
+size = [309.0, 37.0]
+
+[[stand.pop]]
+at = [587, 209]
+by = [825, 159, 163, 34]
+on = "sel.name"
+size = [319.0, 37.0]
+
+[[stand.pop]]
+at = [635, 209]
+by = [869, 159, 182, 34]
+on = "sel.name"
+size = [325.0, 37.0]
+
+[[stand.pop]]
+at = [640, 209]
+by = [869, 159, 182, 34]
+on = "sel.name"
+size = [320.0, 37.0]
+
+[[stand.pop]]
+at = [627, 209]
+by = [869, 159, 182, 34]
+on = "sel.name"
+size = [333.0, 37.0]
+
+[[stand.pop]]
+at = [631, 209]
+by = [869, 159, 182, 34]
+on = "sel.name"
+size = [329.0, 37.0]
+
+[[stand.pop]]
+at = [721, 215]
+by = [937, 154, 133, 45]
+on = "sel.name"
+size = [282.0, 37.0]
+
+[[stand.pop]]
+at = [698, 215]
+by = [937, 154, 133, 45]
+on = "sel.name"
+size = [305.0, 37.0]
+
+[[stand.pop]]
+at = [722, 215]
+by = [937, 154, 133, 45]
+on = "sel.name"
+size = [281.0, 37.0]
+
+[[stand.pop]]
+at = [699, 215]
+by = [937, 154, 133, 45]
+on = "sel.name"
+size = [304.0, 37.0]
+
+[[stand.pop]]
+at = [891, 209]
+by = [966, 159, 2, 34]
+on = "sel.name"
+size = [76.0, 37.0]
+
+[[stand.pop]]
+at = [887, 209]
+by = [966, 159, 2, 34]
+on = "sel.name"
+size = [80.0, 37.0]
+
+[[stand.pop]]
+at = [860, 209]
+by = [939, 159, 2, 34]
+on = "sel.name"
+size = [80.0, 37.0]
+
+[[stand.pop]]
+at = [858, 209]
+by = [939, 159, 2, 34]
+on = "sel.name"
+size = [82.0, 37.0]
+
+[[stand.pop]]
+at = [977, 215]
+by = [1052, 154, 2, 45]
+on = "sel.name"
+size = [76.0, 37.0]
+
+[[stand.pop]]
+at = [979, 215]
+by = [1052, 154, 2, 45]
+on = "sel.name"
+size = [74.0, 37.0]
+
+[[stand]]
+dpi = 120
+heard = 264
+keyboard = [24, 414, 1872, 567]
+over = 10.0
+past = [0, 0]
+percent = 220
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "keys"
+
+[[stand.pop]]
+at = [1760, 860]
+on = "window.bubble"
+size = [46.0, 46.0]
+
+[[stand.pop]]
+at = [474, 45]
+by = [771, -23, 221, 46]
+on = "sel.name"
+size = [296.0, 37.0]
+
+[[stand.pop]]
+at = [205, 185]
+on = "window.notice"
+size = [539.0, 73.0]
+
+[[stand.pop]]
+at = [456, 45]
+by = [771, -23, 221, 46]
+on = "sel.name"
+size = [309.0, 37.0]
+
+[[stand.pop]]
+at = [191, 182]
+on = "window.notice"
+size = [549.0, 74.0]
+
+[[stand.pop]]
+at = [512, 45]
+by = [835, -23, 249, 46]
+on = "sel.name"
+size = [325.0, 37.0]
+
+[[stand.pop]]
+at = [178, 185]
+on = "window.notice"
+size = [559.0, 73.0]
+
+[[stand.pop]]
+at = [501, 45]
+by = [835, -23, 249, 46]
+on = "sel.name"
+size = [333.0, 37.0]
+
+[[stand.pop]]
+at = [165, 182]
+on = "window.notice"
+size = [568.0, 74.0]
+
+[[stand.pop]]
+at = [632, 54]
+by = [928, -31, 184, 63]
+on = "sel.name"
+size = [282.0, 37.0]
+
+[[stand.pop]]
+at = [299, 185]
+on = "window.notice"
+size = [471.0, 73.0]
+
+[[stand.pop]]
+at = [634, 54]
+by = [928, -31, 184, 63]
+on = "sel.name"
+size = [281.0, 37.0]
+
+[[stand.pop]]
+at = [340, 180]
+on = "window.notice"
+size = [441.0, 75.0]
+
+[[stand]]
+dpi = 120
+heard = 360
+keyboard = [0, 683, 2042, 618]
+over = 10.0
+past = [126, 285]
+percent = 300
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 0.8
+zoom = "ring"
+
+[[stand]]
+dpi = 120
+heard = 216
+keyboard = [348, 644, 1225, 371]
+over = 10.0
+past = [0, 0]
+percent = 180
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 0.8
+zoom = "menu"
+
+[[stand]]
+dpi = 120
+heard = 288
+keyboard = [143, 520, 1634, 494]
+over = 10.0
+past = [0, 0]
+percent = 240
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 0.8
+zoom = "carry"
+
+[[stand]]
+dpi = 120
+heard = 133
+keyboard = [0, 788, 756, 229]
+over = 10.0
+past = [0, 0]
+percent = 111
+pop = []
+screen = [0, 0, 1920, 1020]
+settings = [[640.0, 560.0], [1025, 7]]
+side = true
+size = 0.8
+zoom = "panel"
+
+[[stand]]
+dpi = 120
+heard = 120
+keyboard = [0, 759, 851, 258]
+over = 10.0
+past = [0, 0]
+percent = 100
+pop = []
+screen = [0, 0, 1920, 1020]
+settings = [[682.0, 560.0], [1061, 6]]
+side = true
+size = 1.0
+zoom = "row"
+
+[[stand]]
+dpi = 120
+heard = 120
+keyboard = [0, 811, 681, 206]
+over = 10.0
+past = [0, 0]
+percent = 100
+pop = []
+screen = [0, 0, 1920, 1020]
+settings = [[794.0, 560.0], [921, 6]]
+side = true
+size = 0.8
+zoom = "tiles"
+
+[[stand]]
+dpi = 120
+heard = 120
+keyboard = [0, 811, 681, 206]
+over = 10.0
+past = [0, 0]
+percent = 100
+pop = []
+screen = [0, 0, 1920, 1020]
+settings = [[706.0, 560.0], [1031, 6]]
+side = true
+size = 0.8
+zoom = "cards"
+
+[[stand]]
+dpi = 120
+heard = 120
+keyboard = [0, 811, 681, 206]
+over = 10.0
+past = [0, 0]
+percent = 100
+pop = []
+screen = [0, 0, 1920, 1020]
+settings = [[880.0, 560.0], [814, 6]]
+side = true
+size = 0.8
+zoom = "window"
+
+[[stand]]
+dpi = 120
+heard = 264
+keyboard = [211, 501, 1498, 453]
+over = 10.0
+past = [0, 0]
+percent = 220
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 0.8
+zoom = "corner"
+
+[[stand]]
+dpi = 120
+heard = 221
+keyboard = [177, 491, 1566, 474]
+over = 10.0
+past = [0, 0]
+percent = 184
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "chips"
+
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [408, 560, 1104, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+pop = []
+screen = [0, 0, 1920, 1020]
+side = false
+size = 1.0
+zoom = "narrow"
+
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [279, 560, 1362, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "native-light"
+
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [279, 560, 1362, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "native-dark"
+
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [279, 560, 1362, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "et66-light"
+
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [279, 560, 1362, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "et66-dark"
+
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [279, 560, 1362, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "dolch-light"
+
+[[stand]]
+dpi = 120
+heard = 192
+keyboard = [279, 560, 1362, 412]
+over = 10.0
+past = [0, 0]
+percent = 160
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "dolch-dark"
+
+[[stand]]
+dpi = 120
+heard = 156
+keyboard = [601, 713, 718, 268]
+over = 10.0
+past = [0, 0]
+percent = 130
+screen = [0, 0, 1920, 1020]
+side = false
+size = 0.8
+zoom = "beside"
+
+[[stand.pop]]
+at = [594, 585]
+on = "window.notice"
+size = [553.0, 86.0]
+
+[[stand.pop]]
+at = [594, 590]
+on = "window.notice"
+size = [553.0, 82.0]
+
+[[stand.pop]]
+at = [594, 575]
+on = "window.notice"
+size = [553.0, 94.0]
+
+[[stand.pop]]
+at = [594, 538]
+on = "window.notice"
+size = [553.0, 122.0]
+
+[[stand.pop]]
+at = [594, 546]
+on = "window.notice"
+size = [553.0, 116.0]
+
+[[stand.pop]]
+at = [594, 601]
+on = "window.notice"
+size = [553.0, 74.0]
+
+[[stand.pop]]
+at = [611, 642]
+on = "window.notice"
+size = [527.0, 42.0]
+
+[[stand.pop]]
+at = [606, 642]
+on = "window.notice"
+size = [534.0, 42.0]
+
+[[stand.pop]]
+at = [594, 632]
+on = "window.notice"
+size = [553.0, 50.0]
+
+[[stand.pop]]
+at = [594, 635]
+on = "window.notice"
+size = [553.0, 48.0]
+
+[[stand.pop]]
+at = [600, 642]
+on = "window.notice"
+size = [543.0, 42.0]
+
+[[stand.pop]]
+at = [631, 640]
+on = "window.notice"
+size = [496.0, 44.0]
+
+[[stand.pop]]
+at = [864, 298]
+by = [864, 586, 0, 0]
+on = "window.menu"
+size = [200.0, 177.0]
+
+[[stand.pop]]
+at = [864, 306]
+by = [864, 586, 0, 0]
+on = "window.menu"
+size = [200.0, 172.0]
+
+[[stand.pop]]
+at = [864, 282]
+by = [864, 586, 0, 0]
+on = "window.menu"
+size = [200.0, 187.0]
+
+[[stand]]
+dpi = 120
+heard = 137
+keyboard = [475, 814, 970, 294]
+over = 10.0
+past = [0, 89]
+percent = 114
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "copies"
+
+[[stand.pop]]
+at = [611, 59]
+on = "window.clip"
+size = [480.0, 519.0]
+
+[[stand.pop]]
+at = [611, 18]
+on = "window.clip"
+size = [480.0, 548.0]
+
+[[stand.pop]]
+at = [611, 11]
+on = "window.clip"
+size = [480.0, 553.0]
+
+[[stand]]
+dpi = 120
+heard = 156
+keyboard = [407, 709, 1106, 335]
+over = 10.0
+past = [0, 26]
+percent = 130
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "fill"
+
+[[stand.pop]]
+at = [464, 48]
+on = "window.fill"
+size = [600.0, 397.0]
+
+[[stand.pop]]
+at = [464, 15]
+on = "window.fill"
+size = [600.0, 417.0]
+
+[[stand]]
+dpi = 120
+heard = 156
+keyboard = [407, 646, 1106, 335]
+over = 10.0
+past = [0, 0]
+percent = 130
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "grey"
+
+[[stand]]
+dpi = 120
+heard = 120
+keyboard = [0, 811, 681, 206]
+over = 10.0
+past = [0, 0]
+percent = 100
+pop = []
+screen = [0, 0, 1920, 1020]
+settings = [[682.0, 560.0], [1061, 6]]
+side = true
+size = 0.8
+zoom = "about"
+
+[[stand]]
+dpi = 120
+heard = 162
+keyboard = [386, 871, 1149, 348]
+over = 10.0
+past = [0, 201]
+percent = 135
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "voice"
+
+[[stand.pop]]
+at = [487, 790]
+on = "window.voice"
+size = [551.0, 38.0]
+
+[[stand.pop]]
+at = [482, 790]
+on = "window.voice"
+size = [557.0, 38.0]
+
+[[stand.pop]]
+at = [488, 790]
+on = "window.voice"
+size = [550.0, 38.0]
+
+[[stand.pop]]
+at = [478, 790]
+on = "window.voice"
+size = [562.0, 38.0]
+
+[[stand.pop]]
+at = [497, 790]
+on = "window.voice"
+size = [539.0, 38.0]
+
+[[stand.pop]]
+at = [499, 790]
+on = "window.voice"
+size = [536.0, 38.0]
+
+[[stand.pop]]
+at = [403, 790]
+on = "window.voice"
+size = [650.0, 38.0]
+
+[[stand.pop]]
+at = [403, 778]
+on = "window.voice"
+size = [650.0, 45.0]
+
+[[stand.pop]]
+at = [403, 776]
+on = "window.voice"
+size = [650.0, 46.0]
+
+[[stand.pop]]
+at = [403, 771]
+on = "window.voice"
+size = [650.0, 49.0]
+
+[[stand.pop]]
+at = [445, 91]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 343.0]
+
+[[stand.pop]]
+at = [445, 42]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 362.0]
+
+[[stand.pop]]
+at = [445, 86]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 346.0]
+
+[[stand.pop]]
+at = [445, 27]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 371.0]
+
+[[stand]]
+dpi = 120
+heard = 156
+keyboard = [407, 1010, 1106, 335]
+over = 10.0
+past = [0, 327]
+percent = 130
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "voice-four"
+
+[[stand.pop]]
+at = [464, 87]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 449.0]
+
+[[stand.pop]]
+at = [464, 47]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 464.0]
+
+[[stand.pop]]
+at = [464, 79]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 454.0]
+
+[[stand.pop]]
+at = [464, 24]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 478.0]
+
+[[stand.pop]]
+at = [464, 152]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 409.0]
+
+[[stand.pop]]
+at = [464, 112]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 424.0]
+
+[[stand.pop]]
+at = [464, 144]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 414.0]
+
+[[stand.pop]]
+at = [464, 89]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 438.0]
+
+[[stand]]
+dpi = 120
+heard = 162
+keyboard = [386, 706, 1149, 348]
+over = 10.0
+past = [0, 36]
+percent = 135
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "voice-three"
+
+[[stand.pop]]
+at = [445, 88]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 247.0]
+
+[[stand.pop]]
+at = [445, 53]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 258.0]
+
+[[stand.pop]]
+at = [445, 83]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 250.0]
+
+[[stand.pop]]
+at = [445, 37]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 267.0]
+
+[[stand]]
+dpi = 120
+heard = 162
+keyboard = [386, 706, 1149, 348]
+over = 10.0
+past = [0, 36]
+percent = 135
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "voice-two"
+
+[[stand.pop]]
+at = [445, 169]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 199.0]
+
+[[stand.pop]]
+at = [445, 63]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 262.0]
+
+[[stand.pop]]
+at = [445, 140]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 206.0]
+
+[[stand.pop]]
+at = [445, 48]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 261.0]
+
+[[stand.pop]]
+at = [445, 164]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 202.0]
+
+[[stand.pop]]
+at = [445, 58]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 265.0]
+
+[[stand.pop]]
+at = [445, 125]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 215.0]
+
+[[stand.pop]]
+at = [445, 29]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 272.0]
+
+[[stand]]
+dpi = 120
+heard = 162
+keyboard = [386, 706, 1149, 348]
+over = 10.0
+past = [0, 36]
+percent = 135
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "voice-one"
+
+[[stand.pop]]
+at = [445, 63]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 262.0]
+
+[[stand.pop]]
+at = [445, 80]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 252.0]
+
+[[stand.pop]]
+at = [445, 100]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 240.0]
+
+[[stand.pop]]
+at = [445, 48]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 261.0]
+
+[[stand.pop]]
+at = [445, 64]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 251.0]
+
+[[stand.pop]]
+at = [445, 85]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 239.0]
+
+[[stand.pop]]
+at = [445, 58]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 265.0]
+
+[[stand.pop]]
+at = [445, 92]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 245.0]
+
+[[stand.pop]]
+at = [445, 93]
+on = "window.voice-panel"
+room = [650.0, 99.0]
+size = [600.0, 244.0]
+
+[[stand.pop]]
+at = [445, 29]
+on = "window.voice-panel"
+room = [650.0, 109.0]
+size = [600.0, 272.0]
+
+[[stand]]
+dpi = 120
+heard = 162
+keyboard = [386, 871, 1149, 348]
+over = 10.0
+past = [0, 201]
+percent = 135
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "snip"
+
+[[stand.pop]]
+at = [530, 483]
+on = "window.snip-panel"
+size = [500.0, 220.0]
+
+[[stand.pop]]
+at = [530, 476]
+on = "window.snip-panel"
+size = [500.0, 224.0]
+
+[[stand]]
+dpi = 120
+heard = 180
+keyboard = [322, 1009, 1276, 386]
+over = 10.0
+past = [0, 377]
+percent = 150
+pop = []
+screen = [0, 0, 1920, 1020]
+side = true
+size = 1.0
+zoom = "snip-editor"

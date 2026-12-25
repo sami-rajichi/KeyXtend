@@ -1,7 +1,7 @@
 //! `ElevenLabs`' card in each language (research [E1] to [E7]): training by default, its history kept, the free
-//! allowance in minutes agreeing with its number, its plans' light and heavy prices, its own warning naming the profile
-//! menu before the switch's own labels while the shared one names none, its mark and first sentence written once with
-//! the shared ones, and the free plan's rule under its own label.
+//! allowance in minutes agreeing with its number, its light and heavy prices by the hour, its own warning naming the
+//! profile menu before the switch's own labels while the shared one names none, its mark and first sentence written
+//! once with the shared ones, and the free plan's rule under its own label.
 
 use crate::lang;
 use kx_mod_voice::services::table;
@@ -39,9 +39,9 @@ const LINES: [(&str, &str, [&str; 3]); 3] = [
         FACT_RULE,
         "non-commercial",
         [
-            "The free plan is for non-commercial use only, with attribution",
-            "L’offre gratuite est réservée à un usage non commercial, avec mention de la source",
-            "الخطة المجانية للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة",
+            "Without a paid subscription, non-commercial use only, with attribution when you share",
+            "Sans abonnement payant, usage non commercial uniquement, avec mention de la source en cas de partage",
+            "من دون اشتراك مدفوع، للاستخدام غير التجاري فقط، مع نسب المحتوى إلى الخدمة عند مشاركته",
         ],
     ),
 ];
@@ -59,46 +59,46 @@ fn minutes(n: u32) -> Fact {
     }
 }
 
-/// Minutes a month and their words: Arabic's noun agrees with its number, after "نحو" in the genitive.
+/// Minutes a month and their words: Arabic's noun agrees with its number, after "من" in the genitive.
 const MINUTES: [(u32, [&str; 3]); 5] = [
     (
         1,
         [
-            "About 1 minute a month",
-            "Environ 1\u{a0}minute par mois",
-            "نحو دقيقة واحدة شهريًا",
+            "From 1 minute a month; its pages differ",
+            "À partir de 1\u{a0}minute par mois\u{a0}; ses pages diffèrent",
+            "ابتداءً من دقيقة واحدة شهريًا، وتختلف صفحات الخدمة في ذلك",
         ],
     ),
     (
         2,
         [
-            "About 2 minutes a month",
-            "Environ 2\u{a0}minutes par mois",
-            "نحو دقيقتين شهريًا",
+            "From 2 minutes a month; its pages differ",
+            "À partir de 2\u{a0}minutes par mois\u{a0}; ses pages diffèrent",
+            "ابتداءً من دقيقتين شهريًا، وتختلف صفحات الخدمة في ذلك",
         ],
     ),
     (
         3,
         [
-            "About 3 minutes a month",
-            "Environ 3\u{a0}minutes par mois",
-            "نحو 3 دقائق شهريًا",
+            "From 3 minutes a month; its pages differ",
+            "À partir de 3\u{a0}minutes par mois\u{a0}; ses pages diffèrent",
+            "ابتداءً من 3 دقائق شهريًا، وتختلف صفحات الخدمة في ذلك",
         ],
     ),
     (
         30,
         [
-            "About 30 minutes a month",
-            "Environ 30\u{a0}minutes par mois",
-            "نحو 30 دقيقة شهريًا",
+            "From 30 minutes a month; its pages differ",
+            "À partir de 30\u{a0}minutes par mois\u{a0}; ses pages diffèrent",
+            "ابتداءً من 30 دقيقة شهريًا، وتختلف صفحات الخدمة في ذلك",
         ],
     ),
     (
         100,
         [
-            "About 100 minutes a month",
-            "Environ 100\u{a0}minutes par mois",
-            "نحو 100 دقيقة شهريًا",
+            "From 100 minutes a month; its pages differ",
+            "À partir de 100\u{a0}minutes par mois\u{a0}; ses pages diffèrent",
+            "ابتداءً من 100 دقيقة شهريًا، وتختلف صفحات الخدمة في ذلك",
         ],
     ),
 ];
@@ -136,11 +136,10 @@ fn the_rules_label_reads_in_each_language() {
     }
 }
 
-/// Light and heavy use on the cheapest plans, Starter and Creator [E1], in hundredths, and their words: Arabic's
-/// dollars agree with their number.
+/// Light and heavy use by the hour [E1], in hundredths, and their words: Arabic's dollars agree with their number.
 const PRICES: [(u32, [&str; 3]); 2] = [
-    (600, ["$6", "6\u{a0}$", "6 دولارات"]),
-    (2200, ["$22", "22\u{a0}$", "22 دولارًا"]),
+    (300, ["$3", "3\u{a0}$", "3 دولارات"]),
+    (1200, ["$12", "12\u{a0}$", "12 دولارًا"]),
 ];
 
 /// The warning's sentence before the switch in each language, naming the profile menu, not the service's labels.

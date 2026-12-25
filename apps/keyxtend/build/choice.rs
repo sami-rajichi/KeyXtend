@@ -1,7 +1,8 @@
-//! The build script's choices, shared with its test: every release build opens no console, only a release build without
-//! a gate-only feature asks for uiAccess, and a Linux release program finds Qt through its RUNPATH, `$ORIGIN/../lib`.
+//! The build script's choices, shared with its test: every release build opens no console, every one without a
+//! gate-only feature pins the folders it loads from, and a Linux release program finds Qt through its RUNPATH,
+//! `$ORIGIN/../lib`.
 
-/// Cargo's release profile; debug builds keep a console and run unsigned, which Windows would refuse with uiAccess.
+/// Cargo's release profile; debug builds keep a console and find Qt through `PATH`.
 pub const RELEASE: &str = "release";
 /// The variables Cargo sets for the build script while a gate-only feature (`gate-input`, `gate-voice`) is on.
 pub const GATE_VARS: [&str; 2] = ["CARGO_FEATURE_GATE_INPUT", "CARGO_FEATURE_GATE_VOICE"];
@@ -11,10 +12,10 @@ pub fn no_console(profile: &str) -> bool {
     profile == RELEASE
 }
 
-/// True when the manifest asks for uiAccess: a build with no console that is no `gate` build, which runs unsigned and
-/// so must never hold uiAccess.
-pub fn ui_access(profile: &str, gate: bool) -> bool {
-    no_console(profile) && !gate
+/// True when a `profile` build loads only from the app's folder and the system's: a release build that is no `gate`
+/// build, which finds Qt through `PATH` and never ships.
+pub fn pins(profile: &str, gate: bool) -> bool {
+    profile == RELEASE && !gate
 }
 
 /// The system, as Cargo names it, whose release program finds Qt's libraries by a RUNPATH.

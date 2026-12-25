@@ -1,8 +1,9 @@
-//! Properties over any cloud run: an upload goes only from a run still listening alone, never from a password box or
-//! a take that went to one, only once its run was told to end, only to the service the language picks now with its
-//! key set and its terms confirmed, and only at that end, Transcribe anyway or Try again; a dropped or ended upload's
-//! notes do nothing; a hand-over counts nothing, even after the local model took over; and a take's text goes in
-//! fresh at most once. The steps are in `steps`, and the cases the property once shrank to in `cases`.
+//! Properties over any cloud run: an upload goes only from a run still listening alone, never from a password box, a
+//! take that went to one or a box nobody named that a look got no answer for, only once its run was told to end, only
+//! to the service the language picks now with its key set and its terms confirmed, and only at that end, Transcribe
+//! anyway or Try again; a dropped or ended upload's notes do nothing; a hand-over counts nothing, even after the local
+//! model took over; and a take's text goes in fresh at most once. The steps are in `steps`, and the cases the property
+//! once shrank to in `cases`.
 
 mod cases;
 mod steps;
@@ -86,6 +87,7 @@ impl Track {
             "sent before the speech was handed over"
         );
         prop_assert!(!rig.flow.password(), "a password box sent");
+        prop_assert!(rig.flow.look != Look::Silent, "an unnamed box sent");
         prop_assert!(!masked.contains(&up.take), "a password box's take sent");
         let now = rig.book.1.get(&up.lang);
         let fits = now.is_some_and(|n| {

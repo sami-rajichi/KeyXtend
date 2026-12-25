@@ -60,6 +60,7 @@ fn every_job_keeps_every_ui_limit_and_one_the_table_lacks_too() {
         NetFrames::JOB,
         RecordFrames::JOB,
         PickFrames::JOB,
+        NewsFrames::JOB,
     ];
     assert_eq!(
         JOBS_UI.map(|(word, _)| word),

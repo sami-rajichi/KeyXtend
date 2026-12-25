@@ -1,0 +1,75 @@
+<!-- The keys on the desk, the note about turning the pages, which is for the eye alone, and the cards of the two big keys.
+The script lays them around the book. -->
+<div class="keys" hidden>
+<button type="button" data-do="back">{{ desk.back }}</button>
+<button type="button" data-do="next">{{ desk.next }}</button>
+<button type="button" data-do="return" hidden>{{ desk.return }} <span></span></button>
+<button type="button" data-do="open">{{ desk.open }}</button>
+<button type="button" data-do="note" data-note="{{ desk.turn }}" data-alone="{{ desk.turn-alone }}" tabindex="-1" aria-hidden="true" hidden></button>
+<button type="button" data-key="windows" aria-haspopup="dialog">{{ desk.windows }}</button>
+<button type="button" data-key="linux" aria-haspopup="dialog">{{ desk.linux }}</button>
+<button type="button" data-key="lamp" data-word="{{ desk.lamp-word }}" aria-pressed="false">{{ desk.lamp }}</button>
+<button type="button" data-key="sound" data-word="{{ desk.sound-word }}" aria-pressed="false">{{ desk.sound }}</button>
+<button type="button" data-key="plain" data-word="{{ desk.plain-word }}">{{ desk.plain }}</button>
+</div>
+<section class="card" data-card="windows" role="dialog" aria-labelledby="{{ $lang }}-card-windows" hidden>
+<div class="head">
+<h2 id="{{ $lang }}-card-windows">{{ desk.windows }}</h2>
+<p class="own" id="{{ $lang }}-own-windows" data-own="windows" hidden>{{ get.own }}</p>
+<p data-own="phone" hidden>{{ get.phone }}</p>
+</div>
+<div class="files">
+<a class="get" href="{{ $installer-url }}"><b>{{ get.installer }}</b> <small dir="ltr">{{ $installer }}</small></a>
+<a class="get" href="{{ $portable-url }}"><b>{{ get.portable }}</b> <small>{{ get.portable-for }}</small></a>
+<p>{{ get.need }}</p>
+<p class="terms" link-agreement="{{ $agreement }}">{{ get.accept }}</p>
+</div>
+<div class="more">
+<p link-github="{{ $repository }}/releases">{{ get.from }}</p>
+<p link-download="#{{ $lang }}-start-download">{{ get.warns }}</p>
+{{ @when winget }}
+<p>{{ get.winget }}</p>
+<div class="command">
+<code dir="ltr">{{ $winget }}</code>
+<button type="button" data-do="copy" aria-label="{{ get.copy-winget }}"><span>{{ get.copy }}</span> <span>{{ get.copied }}</span></button>
+<output data-refused="{{ get.refused }}"></output>
+<button type="button" data-do="whole" data-to="start-download" hidden>{{ get.whole }}</button>
+</div>
+{{ @end }}
+</div>
+<div class="foot">
+<button type="button" data-do="away">{{ get.close }}</button>
+{{ @when support }}
+<a href="{{ $support }}">{{ get.support }}</a>
+{{ @end }}
+</div>
+</section>
+<section class="card" data-card="linux" role="dialog" aria-labelledby="{{ $lang }}-card-linux" hidden>
+<div class="head">
+<h2 id="{{ $lang }}-card-linux">{{ desk.linux }}</h2>
+<p class="own" id="{{ $lang }}-own-linux" data-own="linux" hidden>{{ get.own }}</p>
+<p data-own="phone" hidden>{{ get.phone }}</p>
+</div>
+<div class="files">
+<a class="get" href="{{ $deb-url }}"><b>{{ get.deb }}</b> <small dir="ltr">{{ $deb }}</small></a>
+<p>{{ get.open }}</p>
+<p class="terms" link-agreement="{{ $agreement }}">{{ get.accept }}</p>
+</div>
+<div class="more">
+<p>{{ get.need-linux }}</p>
+<p id="{{ $lang }}-command">{{ get.other }}</p>
+<div class="command">
+<code dir="ltr" aria-hidden="true">{{ $command }}</code>
+<button type="button" data-do="copy" aria-describedby="{{ $lang }}-command"><span>{{ get.copy }}</span> <span>{{ get.copied }}</span></button>
+<output data-refused="{{ get.refused }}"></output>
+<button type="button" data-do="whole" data-to="start-download" hidden>{{ get.whole }}</button>
+</div>
+<p link-first="#{{ $lang }}-systems-first">{{ get.then }}</p>
+</div>
+<div class="foot">
+<button type="button" data-do="away">{{ get.close }}</button>
+{{ @when support }}
+<a href="{{ $support }}">{{ get.support }}</a>
+{{ @end }}
+</div>
+</section>

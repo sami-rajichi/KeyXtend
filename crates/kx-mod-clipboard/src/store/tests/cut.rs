@@ -163,7 +163,7 @@ fn a_failed_put_removes_the_blobs_it_saved() {
     let mut h = History::default();
     let id = h.add(copied(X, &noon(1)));
     assert_eq!(s.put(h.get(id).unwrap(), &[text(X)]), Err(SealedError::Io));
-    assert!(names(&shelf, on(1)).is_empty());
+    assert_eq!(names(&shelf, on(1)), [""; 0]);
 }
 
 #[test]

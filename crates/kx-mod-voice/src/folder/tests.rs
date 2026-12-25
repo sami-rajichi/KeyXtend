@@ -146,7 +146,7 @@ fn a_file_whose_fingerprint_cannot_be_read_is_left_out() {
 fn a_folder_that_cannot_be_read_holds_nothing() {
     let small = row("whisper-small-q5km");
     let mut folder = scanned(&[(&small.file, small.bytes)]);
-    assert!(folder.scanned(Err(ModelError::Missing)).is_empty());
+    assert_eq!(folder.scanned(Err(ModelError::Missing)), []);
     assert_eq!(folder.of(small), None);
 }
 

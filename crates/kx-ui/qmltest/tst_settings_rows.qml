@@ -194,13 +194,16 @@ Item {
         function test_every_page_fits_and_names_its_controls_data() {
             return Kit.langs.map(t => ({ tag: t }));
         }
-        // At the window's one size, so its narrowest, no text is cut, drawn past its box or out of the window; a row's
-        // words stay in its card; every control has a name. The note a key leaves fits too, beside the pager as well.
+        // At the window's one size, so its narrowest, no text is cut, drawn past its box or out of the window, a row's
+        // words stay in its card, and every control has a name; the note a key leaves fits too, also beside the pager.
+        // Each row takes the slots that its words need, so a wider font may show a page of the fixture as two.
         function test_every_page_fits_and_names_its_controls(data) {
             const [win] = opened(data.tag);
             const tol = win.sh.page.fit_px;
             compare([win.width, win.height], win.sh.size_px, "the window's one size");
-            for (const v of Kit.every(data.tag)) {
+            const split = v => Kit.split(win, v, win.page.rows);
+            const paged = v => split(v).map(p => Object.assign(p, { page: v.page, pages: v.pages }));
+            for (const v of [].concat(...Kit.every(data.tag).map(paged))) {
                 show(win, v);
                 const at = v.title + " " + v.pageText + (v.advanced ? " advanced" : "");
                 fits(win, at);

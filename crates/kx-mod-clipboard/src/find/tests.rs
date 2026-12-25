@@ -126,5 +126,5 @@ fn a_find_lists_what_its_filter_and_query_keep_in_order() {
         [ClipKind::Text, ClipKind::Link]
     );
     assert_eq!(kinds(Filter::Media, "mp4"), [ClipKind::Media]);
-    assert!(kinds(Filter::Images, "note").is_empty());
+    assert_eq!(kinds(Filter::Images, "note"), []);
 }

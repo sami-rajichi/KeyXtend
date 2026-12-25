@@ -52,7 +52,7 @@ fn a_stale_round_sends_nothing() {
         round: old,
         index: 0,
     }));
-    assert!(rig.typed_words().is_empty());
+    assert_eq!(rig.typed_words(), []);
 }
 
 #[test]
@@ -85,7 +85,7 @@ fn a_chip_past_the_keyboards_cap_is_not_offered_on_a_search_either() {
     };
     rig.send(Msg::Mode(capped));
     rig.line(search("he"));
-    assert!(rig.words().is_empty());
+    assert_eq!(rig.words(), [""; 0]);
 }
 
 #[test]

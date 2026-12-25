@@ -3,6 +3,8 @@
 
 use windows::Win32::System::Ole::DROPEFFECT_COPY;
 
+use kx_module_api::Secret;
+
 use crate::clip::parts::wide_z;
 
 use super::*;
@@ -45,6 +47,19 @@ fn image(codec: ImageCodec, bytes: Vec<u8>) -> ClipPart {
     }
 }
 
+/// A take's answer; its text shows redacted.
+type Taken = Result<Option<Secret>, ClipError>;
+
+/// The read a put-back makes.
+fn unmarked() -> Taken {
+    WinClipboard::new().unmarked_text(WAIT, TEXT.len())
+}
+
+/// Whether `taken` is the test text; a failure must not show another app's copy.
+fn is_text(taken: &Taken) -> bool {
+    matches!(taken, Ok(Some(t)) if t.expose().as_str() == TEXT)
+}
+
 #[test]
 #[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
 fn html_rtf_and_text_come_back_in_the_order_written() {
@@ -55,8 +70,7 @@ fn html_rtf_and_text_come_back_in_the_order_written() {
         ClipPart::Rtf(Redacted::new(b"{\\rtf1 kx-test}".to_vec())),
         text(TEXT),
     ];
-    write(&parts);
-    assert!(watch.hears(&parts));
+    assert!(watch.hears(|| write(&parts), &parts));
 }
 
 #[test]
@@ -69,12 +83,11 @@ fn files_come_back_as_paths_and_say_copy() {
         dir.join("kx-test-clip-a.txt"),
         dir.join("kx-test-clip-é.txt"),
     ];
-    let files = ClipPart::Files(Redacted::new(paths));
-    write(std::slice::from_ref(&files));
-    assert!(watch.hears(&[files]));
-    let open = open::open(WAIT).unwrap();
-    let effect = open::dword(&open, &table().unwrap().drop_effect);
-    assert_eq!(effect, Some(DROPEFFECT_COPY.0));
+    let files = [ClipPart::Files(Redacted::new(paths))];
+    assert!(watch.hears(|| write(&files), &files));
+    let effect = || open::dword(&open::open(WAIT).unwrap(), &table().unwrap().drop_effect);
+    let said = read_back(|| write(&files), effect);
+    assert_eq!(said, Some(DROPEFFECT_COPY.0));
 }
 
 #[test]
@@ -82,17 +95,18 @@ fn files_come_back_as_paths_and_say_copy() {
 fn a_dib_comes_back_as_one_dib_image() {
     let _real = hold();
     let watch = Watch::own(ROOMY);
-    write(&[image(ImageCodec::Dib, dib(INFO, 1))]);
-    let note = watch.hear(|n| matches!(n, ClipNote::Copied { .. }));
-    let Some(ClipNote::Copied { parts, .. }) = note else {
-        panic!("no copy heard");
+    let one_dib = |n: &ClipNote| {
+        let ClipNote::Copied { parts, .. } = n else {
+            return false;
+        };
+        let [ClipPart::Image { codec, bytes }] = parts.as_slice() else {
+            return false;
+        };
+        let header = bytes.expose().first_chunk().map(|b| u32::from_le_bytes(*b));
+        *codec == ImageCodec::Dib && header.is_some_and(|h| DIB_HEADERS.contains(&h))
     };
-    let [ClipPart::Image { codec, bytes }] = parts.as_slice() else {
-        panic!("not one image part");
-    };
-    let header = u32::from_le_bytes(bytes.expose()[..4].try_into().unwrap());
-    assert_eq!(*codec, ImageCodec::Dib);
-    assert!(DIB_HEADERS.contains(&header), "a DIB header");
+    let written = || write(&[image(ImageCodec::Dib, dib(INFO, 1))]);
+    assert!(watch.hear(written, one_dib).is_some());
 }
 
 #[test]
@@ -101,8 +115,8 @@ fn png_is_the_one_image_kept_beside_a_dib() {
     let _real = hold();
     let watch = Watch::own(ROOMY);
     let png = image(ImageCodec::Png, small_png());
-    write(&[png.clone(), image(ImageCodec::Dib, dib(INFO, 1))]);
-    assert!(watch.hears(&[png]));
+    let both = [png.clone(), image(ImageCodec::Dib, dib(INFO, 1))];
+    assert!(watch.hears(|| write(&both), &[png]));
 }
 
 #[test]
@@ -110,8 +124,9 @@ fn png_is_the_one_image_kept_beside_a_dib() {
 fn a_big_picture_beside_short_text_is_never_fetched() {
     let _real = hold();
     let watch = Watch::own(PICTURE_CAP);
-    write(&[text(TEXT), image(ImageCodec::Dib, dib(INFO, BIG_SIDE))]);
-    assert!(watch.hears(&[text(TEXT)]), "the text alone, not too big");
+    let both = [text(TEXT), image(ImageCodec::Dib, dib(INFO, BIG_SIDE))];
+    let heard = watch.hears(|| write(&both), &[text(TEXT)]);
+    assert!(heard, "the text alone, not too big");
 }
 
 #[test]
@@ -129,18 +144,18 @@ fn a_copy_of_formats_nobody_keeps_has_no_parts() {
         }
         Ok::<_, ClipError>(())
     };
-    open::open(WAIT).and_then(|o| put(&o)).unwrap();
-    assert!(watch.hears(&[]));
+    let written = || open::open(WAIT).and_then(|o| put(&o)).unwrap();
+    assert!(watch.hears(written, &[]));
 }
 
 #[test]
 #[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
 fn a_take_reads_the_text_held_now_even_when_marked_and_refuses_past_its_cap() {
     let _real = hold();
-    write(&[text(TEXT)]);
-    let taken = WinClipboard::new().text(WAIT, TEXT.len()).unwrap();
-    assert_eq!(taken.as_ref().map(|t| t.expose().as_str()), Some(TEXT));
-    let short = WinClipboard::new().text(WAIT, TEXT.len() - 1);
+    let clip = WinClipboard::new();
+    let both = || [TEXT.len(), TEXT.len() - 1].map(|cap| clip.text(WAIT, cap));
+    let [taken, short] = read_back(|| write(&[text(TEXT)]), both);
+    assert!(is_text(&taken), "{taken:?}");
     assert_eq!(short, Err(ClipError::TooLong));
 }
 
@@ -148,17 +163,17 @@ fn a_take_reads_the_text_held_now_even_when_marked_and_refuses_past_its_cap() {
 #[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
 fn a_take_of_a_picture_alone_finds_no_text() {
     let _real = hold();
-    write(&[image(ImageCodec::Dib, dib(INFO, 1))]);
-    assert_eq!(WinClipboard::new().text(WAIT, TEXT.len()), Ok(None));
+    let picture = || write(&[image(ImageCodec::Dib, dib(INFO, 1))]);
+    let taken = read_back(picture, || WinClipboard::new().text(WAIT, TEXT.len()));
+    assert_eq!(taken, Ok(None));
 }
 
 #[test]
 #[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
 fn an_unmarked_read_takes_our_own_write_but_never_a_presence_marked_copy() {
     let _real = hold();
-    write(&[text(TEXT)]);
-    let ours = WinClipboard::new().unmarked_text(WAIT, TEXT.len()).unwrap();
-    assert_eq!(ours.as_ref().map(|t| t.expose().as_str()), Some(TEXT));
+    let ours = read_back(|| write(&[text(TEXT)]), unmarked);
+    assert!(is_text(&ours), "{ours:?}");
     let t = table().unwrap();
     let present = t
         .marks()
@@ -175,8 +190,8 @@ fn an_unmarked_read_takes_our_own_write_but_never_a_presence_marked_copy() {
         }
         open::put(open, u32::from(CF_UNICODETEXT.0), &wide_z(TEXT))
     };
-    open::open(WAIT).and_then(|o| put(&o)).unwrap();
-    let marked = WinClipboard::new().unmarked_text(WAIT, TEXT.len());
+    let written = || open::open(WAIT).and_then(|o| put(&o)).unwrap();
+    let marked = read_back(written, unmarked);
     assert_eq!(marked, Err(ClipError::Marked), "never read");
 }
 
@@ -184,8 +199,8 @@ fn an_unmarked_read_takes_our_own_write_but_never_a_presence_marked_copy() {
 #[cfg_attr(not(kx_live_clipboard), ignore = "writes the real clipboard; opt-in")]
 fn a_lent_write_carries_the_presence_markers_so_an_unmarked_read_refuses_it() {
     let _real = hold();
-    WinClipboardWriter.write_lent(&[text(TEXT)], WAIT).unwrap();
-    let lent = WinClipboard::new().unmarked_text(WAIT, TEXT.len());
+    let written = || WinClipboardWriter.write_lent(&[text(TEXT)], WAIT).unwrap();
+    let lent = read_back(written, unmarked);
     assert_eq!(lent, Err(ClipError::Marked), "never read back");
 }
 
@@ -206,8 +221,8 @@ fn a_marked_copy_with_another_runs_token_is_marked_not_ours() {
         open::put(open, open::format_id(&t.own)?, &other)?;
         open::put(open, u32::from(CF_UNICODETEXT.0), &wide_z(TEXT))
     };
-    open::open(WAIT).and_then(|o| put(&o)).unwrap();
-    assert!(watch.hear(is_marked).is_some(), "never ours");
+    let written = || open::open(WAIT).and_then(|o| put(&o)).unwrap();
+    assert!(watch.hear(written, is_marked).is_some(), "never ours");
 }
 
 #[test]
@@ -222,9 +237,7 @@ fn a_copy_with_this_runs_token_and_no_marker_is_ours() {
         open::put(open, open::format_id(own)?, token)?;
         open::put(open, u32::from(CF_UNICODETEXT.0), &wide_z(TEXT))
     };
-    open::open(WAIT).and_then(|o| put(&o)).unwrap();
-    assert!(
-        watch.hear(is_ours).is_some(),
-        "a write cut short before its markers"
-    );
+    let written = || open::open(WAIT).and_then(|o| put(&o)).unwrap();
+    let ours = watch.hear(written, is_ours);
+    assert!(ours.is_some(), "a write cut short before its markers");
 }

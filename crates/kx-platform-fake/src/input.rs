@@ -138,7 +138,7 @@ mod tests {
         assert!(!fake.types(&secret(), TextRoute::Unicode));
         let went = fake.text(&secret(), TextRoute::Unicode);
         assert_eq!(went, Err(InjectError::Unmappable));
-        assert!(fake.strokes().is_empty());
+        assert_eq!(fake.strokes(), []);
         fake.set_lacks("");
         assert!(fake.types(&secret(), TextRoute::Unicode));
     }
@@ -163,7 +163,7 @@ mod tests {
         assert_eq!(fake.chord(&[SHIFT], A), Err(InjectError::Unmappable));
         let text = fake.text(&secret(), TextRoute::Keys);
         assert_eq!(text, Err(InjectError::Unmappable));
-        assert!(fake.strokes().is_empty());
+        assert_eq!(fake.strokes(), []);
         fake.set_error(None);
         assert_eq!(fake.tap(A), Ok(()));
     }
@@ -173,7 +173,7 @@ mod tests {
         let fake = FakeInjector::new();
         fake.tap(A).unwrap();
         fake.clear();
-        assert!(fake.strokes().is_empty());
+        assert_eq!(fake.strokes(), []);
     }
 
     #[test]

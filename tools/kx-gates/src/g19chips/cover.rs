@@ -172,7 +172,7 @@ mod tests {
             ("topmost", 0x8),
         ];
         assert_eq!(named(0x8_0008 | 0x100, &names), ["layered", "topmost"]);
-        assert!(named(0, &names).is_empty());
+        assert_eq!(named(0, &names), [""; 0]);
     }
 
     #[test]

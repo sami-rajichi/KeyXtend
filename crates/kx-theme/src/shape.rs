@@ -4,7 +4,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::extras::{
     BadgeShape, CaptionShape, ChipsShape, ListShape, MenuShape, NoticeShape, PanelShape, RingShape,
-    TrayShape,
 };
 
 mod check;
@@ -20,7 +19,7 @@ mod whole;
 pub use clip::ClipShape;
 pub use fill::FillShape;
 pub use settings::{MiniFill, MiniKey, SettingsCards, SettingsShape};
-pub use settings::{SettingsLangs, SettingsLists, SettingsPreview, SettingsTiles};
+pub use settings::{SettingsAbout, SettingsLangs, SettingsLists, SettingsPreview, SettingsTiles};
 pub use settings_page::{SettingsControls, SettingsPage};
 pub use snip::SnipShape;
 pub use voice::VoiceShape;
@@ -279,8 +278,6 @@ pub struct Shape {
     pub menu: MenuShape,
     /// The language list panel.
     pub list: ListShape,
-    /// The tray icon's drawing.
-    pub tray: TrayShape,
     /// The clipboard panel.
     pub clip: ClipShape,
     /// Quick-fill.

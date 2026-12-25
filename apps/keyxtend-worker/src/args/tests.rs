@@ -1,5 +1,5 @@
-//! The command line: the media job with its count, the vault, voice, fetch, speech, record and pick jobs alone, and every
-//! other form refused.
+//! The command line: the media job with its count, the vault, voice, fetch, speech, record, pick and news jobs alone,
+//! and every other form refused.
 
 use super::*;
 
@@ -64,7 +64,7 @@ fn an_extra_argument_is_refused() {
 }
 
 #[test]
-fn the_vault_voice_fetch_speech_record_and_pick_jobs_take_nothing_after_them() {
+fn every_other_job_takes_nothing_after_it() {
     let jobs = [
         (VAULT_JOB, Job::Vault),
         (VOICE_JOB, Job::Voice),
@@ -72,6 +72,7 @@ fn the_vault_voice_fetch_speech_record_and_pick_jobs_take_nothing_after_them() {
         (NET_JOB, Job::SpeechNet),
         (RECORD_JOB, Job::Record),
         (PICK_JOB, Job::Pick),
+        (NEWS_JOB, Job::News),
     ];
     for (word, job) in jobs {
         assert_eq!(parse_all(&[word]), Ok(job));
@@ -89,6 +90,7 @@ fn the_vault_voice_fetch_speech_record_and_pick_jobs_take_nothing_after_them() {
         "probe-record",
         "probe-pick",
         "Pick",
+        "News",
     ] {
         let job = ArgError::Job(word.to_string());
         assert_eq!(parse_all(&[word]), Err(job));
@@ -109,6 +111,7 @@ fn each_refusal_is_one_short_line_naming_the_usage() {
                 NET_JOB,
                 RECORD_JOB,
                 PICK_JOB,
+                NEWS_JOB,
             ][..],
         ),
         (ArgError::Usage, &[MEDIA_JOB, MAX_PIXELS_FLAG]),
@@ -118,6 +121,7 @@ fn each_refusal_is_one_short_line_naming_the_usage() {
         (ArgError::Alone(NET_JOB), &[NET_JOB]),
         (ArgError::Alone(RECORD_JOB), &[RECORD_JOB]),
         (ArgError::Alone(PICK_JOB), &[PICK_JOB]),
+        (ArgError::Alone(NEWS_JOB), &[NEWS_JOB]),
     ];
     for (e, words) in cases {
         let line = e.to_string();

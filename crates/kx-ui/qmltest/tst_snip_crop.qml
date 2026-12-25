@@ -180,7 +180,7 @@ Item {
                 const keys = Kit.keys(s.item, "snip.crop.");
                 compare(keys.map(k => k.Accessible.name), Snip.ids.crops.map(id => Kit.text(tag, "snip.crop-" + id)), tag);
                 compare(keys.map(k => k.icon), Snip.ids.crops.map(id => N.lk.icons.snip.crop[id]));
-                compare(keys.map(k => k.tone), ["enter", "ghost"], "Crop is the main key");
+                compare(keys.map(k => k.tone), ["ghost", "enter"], "Apply is the main key, and stands last");
                 const tool = Kit.key(s.item, "snip.tool.crop");
                 verify(keys[0].mapToItem(s.item, 0, 0).y > tool.mapToItem(s.item, 0, 0).y, "on the second row");
                 compare(Kit.keys(s.item, "snip.ink.").length, 0, "the inks make room, as Crop draws none");

@@ -1,7 +1,6 @@
-//! The kernel's thread: it drains the UI's requests until Quit ends the queue. Try again restarts a failed module, an
-//! answer goes to the hidden copies asked about, Settings' writes and feature switches go to the kernel and the hub
-//! hears how each went, and Quit stops hearing later copies, stops every module, then ends the UI, even when stopping
-//! panics.
+//! The kernel's thread: it drains the UI's requests, from Try again and Settings' writes to a later copy's look at
+//! whether this thread works, and tells the hub how each went. Quit ends the queue: it stops hearing later copies,
+//! stops every module, then ends the UI, even when stopping panics.
 
 use crate::copy::Session;
 use crate::hidden::{Asked, Deletes};
@@ -57,6 +56,10 @@ pub fn drain(
             }
             Request::SetValues { owner, values } => write(&mut kernel, hub, owner, values),
             Request::SetEnabled { module, on } => switch(&mut kernel, hub, module, on),
+            Request::Alive => {
+                hub.alive();
+                continue;
+            }
             Request::Quit => {
                 let _end = EndUi(hub);
                 if let Some(session) = session {

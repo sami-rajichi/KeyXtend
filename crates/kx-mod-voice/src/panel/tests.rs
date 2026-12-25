@@ -108,10 +108,7 @@ fn nothing_acts_until_a_row_is_ticked() {
     for act in [PanelButton::Use, PanelButton::Download, PanelButton::Delete] {
         assert!(!view.acts.contains(&act), "{act:?}");
     }
-    assert!(
-        rig.click(&VoiceClick::Button(PanelButton::Download))
-            .is_empty()
-    );
+    assert_eq!(rig.click(&VoiceClick::Button(PanelButton::Download)), []);
     let at = place(&mut rig, &small.name);
     rig.click(&VoiceClick::Row(at));
     let view = rig.view().unwrap();
@@ -151,10 +148,7 @@ fn the_model_in_use_keeps_its_file() {
     rig.click(&VoiceClick::Row(at));
     let acts = rig.view().unwrap().acts;
     assert!(!acts.contains(&PanelButton::Delete) && !acts.contains(&PanelButton::Use));
-    assert!(
-        rig.click(&VoiceClick::Button(PanelButton::Delete))
-            .is_empty()
-    );
+    assert_eq!(rig.click(&VoiceClick::Button(PanelButton::Delete)), []);
 }
 
 #[test]

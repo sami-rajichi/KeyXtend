@@ -55,7 +55,7 @@ fn each_kind_starts_with_its_fields_and_their_hidden_flags() {
     assert_eq!(starts(EntryKind::Person).len(), 4);
     assert!(starts(EntryKind::Person).iter().all(|(_, hidden)| !hidden));
     assert_eq!(starts(EntryKind::Note), [table("text", false)]);
-    assert!(starts(EntryKind::Other).is_empty());
+    assert_eq!(starts(EntryKind::Other), []);
 }
 
 #[test]

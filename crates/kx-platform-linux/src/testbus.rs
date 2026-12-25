@@ -1,6 +1,6 @@
 //! A stand-in service on the test's own session bus, for the live bus tests. They share one bus and its well-known
 //! names, so run them one at a time, as CI does: `dbus-run-session -- cargo test -p kx-platform-linux --lib --
-//! --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field:: selection:: away::`.
+//! --ignored --test-threads=1 listen:: tray:: look:: open:: power:: field:: selection:: away:: wayland:: snip:: bus::`.
 #![cfg(target_os = "linux")]
 
 use crate::listen::next;
@@ -56,8 +56,5 @@ where
 
 /// The member a call names.
 pub(crate) fn member(call: &Message) -> String {
-    call.header()
-        .member()
-        .map(ToString::to_string)
-        .unwrap_or_default()
+    call.header().member().map_or_default(ToString::to_string)
 }

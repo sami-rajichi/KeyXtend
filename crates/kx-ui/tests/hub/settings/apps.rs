@@ -148,7 +148,7 @@ fn an_empty_list_says_so_and_rows_page_by_the_pages_rows() {
     let rig = apps(&[], Vec::new());
     let v = found(&rig);
     assert_eq!(v["empty"], en().text("set-lists.apps-none"));
-    assert!(each(&v, "name").is_empty());
+    assert_eq!(each(&v, "name"), Vec::<Json>::new());
     let six = ["a", "b", "c", "d", "e", "f"];
     rig.desk.set(id(OWNER), KEY, list(&six));
     assert_eq!(rig.view()["pages"], 2, "five a page");

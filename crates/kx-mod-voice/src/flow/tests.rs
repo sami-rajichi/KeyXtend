@@ -17,6 +17,7 @@ use std::time::Duration;
 use book::Book;
 use outs::{ask, calls, kept, note, opened, text};
 
+mod alone;
 mod book;
 mod cancel;
 mod close;
@@ -159,7 +160,13 @@ impl Rig {
         let mut rig = Self {
             flow,
             clock,
-            book: Book(book, BTreeMap::new(), BTreeSet::new(), BTreeMap::new()),
+            book: Book(
+                book,
+                BTreeMap::new(),
+                BTreeSet::new(),
+                BTreeMap::new(),
+                true,
+            ),
             take: 0,
             upload: None,
             page: None,
@@ -231,6 +238,14 @@ impl Rig {
         self.key();
         self.tell(SpeechNote::Stage(SpeechStage::Shut));
         self.write(&[text])
+    }
+
+    /// Dictates `text`, which the keyboard then types in full; gives the count typed.
+    fn dictate_in(&mut self, text: &str) -> u32 {
+        let ask = ask(&self.dictate(text)).unwrap();
+        let count = u32::try_from(ask.text.expose().chars().count()).unwrap();
+        self.typed(&ask, count);
+        count
     }
 
     /// Clicks `button` on the bar shown.

@@ -46,7 +46,7 @@ fn a_recording_past_voice_max_mb_or_with_history_off_writes_nothing() {
     assert!(!voice(&mut o, 1, &pieces(101, 50), &r));
     let off = Rules { voice: false, ..r };
     assert!(!voice(&mut o, 1, &pieces(10, 5), &off));
-    assert!(shelf.names_in("sounds").is_empty());
+    assert_eq!(shelf.names_in("sounds"), [""; 0]);
     assert_eq!(o.history.entries()[0].sound, None);
 }
 
@@ -60,7 +60,7 @@ fn a_failed_recording_save_leaves_no_blob() {
         .store
         .keep_sound(&mut o.history, 1, &pieces(10_000, 4_096), &r);
     assert_eq!(failed, Err(SealedError::Io));
-    assert!(shelf.names_in("sounds").is_empty());
+    assert_eq!(shelf.names_in("sounds"), [""; 0]);
     assert_eq!(o.history.entries()[0].sound, None);
 }
 

@@ -71,7 +71,7 @@ impl Board {
     /// The types the copy is offered as, over all its items.
     pub(super) fn held(&self) -> Vec<String> {
         let types = self.board.types();
-        let names = types.map(|t| t.to_vec()).unwrap_or_default();
+        let names = types.map_or_default(|t| t.to_vec());
         names.iter().map(ToString::to_string).collect()
     }
 

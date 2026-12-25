@@ -1,6 +1,7 @@
 //! Kernel tests: sample modules on a fake platform, each rig with its own temp data folder.
 
 mod control;
+mod crash;
 mod desk;
 mod desk_check;
 mod desk_probe;

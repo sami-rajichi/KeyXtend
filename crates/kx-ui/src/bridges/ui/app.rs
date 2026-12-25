@@ -1,4 +1,5 @@
-//! `Ui`'s ties to the app: the timings and paging QML reads, how the user left the keyboard, Quit, and the assets.
+//! `Ui`'s ties to the app: the timings and paging QML reads, how the user left the keyboard, the start's end, Quit, and
+//! the assets.
 
 use super::qobject;
 use crate::bridges::qs;
@@ -16,6 +17,10 @@ impl qobject::Ui {
 
     pub(super) fn keep_mode(&self, away: bool, minimised: bool) {
         self.with((), |h| h.keep_mode(Mode::of(away, minimised)));
+    }
+
+    pub(super) fn drew(&self) {
+        self.with((), Hub::drew);
     }
 
     pub(super) fn quit(&self) -> bool {

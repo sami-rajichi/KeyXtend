@@ -11,6 +11,8 @@ QtObject {
             fam: fam,
             icons: assets.icons,
             ext: assets.ext,
+            // The folder of the drawings in their own colours.
+            art: assets.art,
             tr: key => ui.text(key),
             tray: key => ui.trayText(key),
             // A pager's number, such as `1 of 3`, from the page shown (from 1) and how many.

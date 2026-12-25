@@ -4,6 +4,7 @@
 
 use super::wait::within;
 use super::{Fault, Portal};
+use crate::bus::name;
 use ashpd::desktop::remote_desktop::{
     ConnectToEISOptions, DeviceType, RemoteDesktop, SelectDevicesOptions, StartOptions,
 };
@@ -32,6 +33,7 @@ pub(super) async fn ask(t: &Portal, token: Option<&Redacted<String>>) -> Result<
         .build()
         .await
         .map_err(|_| Fault::NoPortal)?;
+    name::tell(&bus).await;
     let remote = RemoteDesktop::with_connection(bus.clone())
         .await
         .map_err(|e| fault(&e))?;
@@ -88,3 +90,6 @@ fn fault(e: &Error) -> Fault {
         _ => Fault::Other,
     }
 }
+
+#[cfg(test)]
+mod tests;

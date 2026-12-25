@@ -1,12 +1,14 @@
 //! The app's windows over one shared graphics device (ADR-0021): the device and the theme's fonts first, then the root
 //! QML; at the end the engine and its windows go before the device they draw on. A lost device's windows, or windows
 //! that could not start drawing, are made again over the same hub (ADR-0018), on a new device on the lowest-power
-//! adapter found anew, one try per turn of Qt's loop.
+//! adapter found anew, one try per turn of Qt's loop. With `[ui] software_drawing` there is no device at all.
 
 use crate::bridges::clip::{serve_app_icons, serve_clips};
 use crate::bridges::device::{Device, Watch, flush_deletes};
 use crate::bridges::fonts::QtFontBook;
-use crate::bridges::harden::{drawing_pinned, pin_adapter, pin_imports, unpin_adapter};
+use crate::bridges::harden::{
+    drawing_pinned, drawn_by_software, pin_adapter, pin_imports, unpin_adapter,
+};
 use crate::bridges::installed;
 use crate::bridges::shadows::serve_shadows;
 use crate::bridges::snips::{ShowWatch, serve_snips};
@@ -44,13 +46,13 @@ pub struct Shell {
     watch: Watch,
     /// Keeps each window of ours that shows during a capture's aside out of captures before it shows.
     _shows: ShowWatch,
-    /// The folder QML imports are pinned to, as the uiAccess build pins them.
+    /// The folder QML imports are pinned to, as a release build on Windows pins them.
     pinned: Option<PathBuf>,
     pick: Pick,
     rebuilds: Rebuilds,
     /// Why the windows wait for the next try at a device, while they do.
     waiting: Option<Cause>,
-    /// False once sharing is off for the run: Qt may draw off the GUI thread, or a frame did.
+    /// False once sharing is off for the run: Qt may draw off the GUI thread, a frame did, or no graphics card draws.
     shares: bool,
 }
 
@@ -79,7 +81,7 @@ impl Shell {
             pick,
             rebuilds: Rebuilds::default(),
             waiting: None,
-            shares: drawing_pinned(),
+            shares: drawing_pinned() && !drawn_by_software(),
         };
         shell.load().then_some(shell)
     }
@@ -259,8 +261,11 @@ impl Remake for Again {
 }
 
 /// The device every window shares, when every window draws on the GUI thread; else, or when none can be made, `None`
-/// and each window makes its own.
+/// and each window makes its own. Drawing in software needs none.
 fn shared() -> Option<Device> {
+    if drawn_by_software() {
+        return None;
+    }
     if drawing_pinned() {
         return Device::make();
     }

@@ -101,7 +101,7 @@ fn a_name_another_file_holds_offers_delete_file_not_download() {
         out,
         [Do::Remove(Path::new(&dir()).join(&small.file)), Do::Scan]
     );
-    assert!(rig.with(|p, f| p.download(&small.id, f)).is_empty());
+    assert_eq!(rig.with(|p, f| p.download(&small.id, f)), []);
     let view = rig.view().unwrap();
     assert_eq!(view.note, Some(BarHint::Taken));
     assert!(
@@ -114,7 +114,7 @@ fn a_name_another_file_holds_offers_delete_file_not_download() {
 fn no_to_the_folder_question_downloads_nothing() {
     let mut rig = Rig::new();
     rig.with(|p, f| p.download_for("en", f));
-    assert!(rig.click(&VoiceClick::Confirm(false)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Confirm(false)), []);
     assert_eq!(models(&rig.view().unwrap()).offer, None);
 }
 
@@ -169,7 +169,7 @@ fn a_folder_with_a_control_character_is_refused() {
             files: Vec::new(),
         }),
     );
-    assert!(rig.click(&VoiceClick::Row(0)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Row(0)), []);
     assert_eq!(rig.view().unwrap().note, Some(BarHint::Folder));
 }
 
@@ -179,7 +179,7 @@ fn a_read_only_folder_or_a_full_drive_downloads_nothing_and_says_so() {
     rig.with(|p, f| p.download_for("en", f));
     rig.click(&VoiceClick::Confirm(true));
     let dir = native_path(r"D:\").join(OFFER[0]).join(OFFER[1]);
-    assert!(rig.panel.made(&dir, Err(ModelError::ReadOnly)).is_empty());
+    assert_eq!(rig.panel.made(&dir, Err(ModelError::ReadOnly)), []);
     assert_eq!(rig.view().unwrap().note, Some(BarHint::Folder));
     let mut full = Rig::foldered();
     full.drives = vec![drive(r"D:\", MB_TEST)];

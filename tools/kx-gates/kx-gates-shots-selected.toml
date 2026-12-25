@@ -1,0 +1,95 @@
+# The scenes of `kx-gates shots` for the book's chapter on selected text: the strip of small keys by a made-up text in a box of
+# our own ground. `kx-gates-shots-mouse.toml` says how a scene is written. `strip` is what the test build hears of that box:
+# `marked` words, or the `caret`, beside which Paste comes only once a step clicked in the box. No step clicks Copy, Cut or
+# Paste, as they press keys and use the clipboard: { tell = "copied" } shows Copy as right after a click. Translate only asks
+# for a language, and Later closes the question.
+
+[[scene]]
+name = "selected-strip"
+zoom = "board"
+desk = [{ kind = "field", name = "bring", at = [0.5, 0.38], marked = "bread", wide = 300 }]
+pose = { strip = "marked" }
+box = { at = { thing = "bring" }, point = [0.5, 0.5], put = [240, 44], size = [480, 138] }
+steps = [
+    { until = { view = "strip-four" } },
+    "still",
+    { mark = "strip" },
+    { go = { to = { part = "sel.copy" }, at = [1.0, 1.0], by = [-7, -4] } },
+    { tell = "copied" },
+    { until = { view = "strip-done" } },
+    { mark = "done" },
+]
+
+[[scene.shot]]
+name = "selected-strip"
+about = "A line of text with a few words marked, and under them the small keys Copy, Cut, Paste and Translate"
+moment = { mark = "strip" }
+crop = { at = { window = "sel.name" }, point = [0.5, 0.0], put = [184, 48], size = [368, 112] }
+scale = 2
+pointer = "none"
+marks.text = "chosen"
+marks.copy = { by = { of = { part = "sel.copy" }, lies = "below" } }
+marks.cut = { by = { of = { part = "sel.cut" }, lies = "below" } }
+marks.paste = { by = { of = { part = "sel.paste" }, lies = "below" } }
+marks.translate = { by = { of = { part = "sel.translate" }, lies = "below" } }
+
+# The strip goes on at the right: only Copy matters here.
+[[scene.shot]]
+name = "selected-done"
+runs_on = true
+about = "The small key Copy right after the click, with its tick"
+moment = { mark = "done" }
+crop = { at = { part = "sel.copy" }, point = [0.0, 0.0], put = [10, 9], size = [176, 104] }
+scale = 1.5
+marks.done = { by = { of = { part = "sel.copy" }, lies = "below" } }
+
+[[scene]]
+name = "selected-paste"
+zoom = "board"
+desk = [{ kind = "field", name = "thanks", at = [0.5, 0.38], wide = 300 }]
+pose = { strip = "caret" }
+box = { at = { thing = "thanks" }, point = [0.5, 0.5], put = [240, 44], size = [480, 138] }
+steps = [
+    { click = { to = { thing = "thanks" }, at = [0.5, 0.5] } },
+    { until = { view = "strip-paste" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "selected-paste"
+about = "A line of text with the caret at its end, and under the caret the small key Paste"
+moment = "end"
+crop = { at = { window = "sel.name" }, point = [0.5, 0.0], put = [184, 48], size = [368, 112] }
+scale = 2
+pointer = "none"
+marks.caret = "caret"
+marks.paste = { by = { of = { part = "sel.paste" }, lies = "below" } }
+
+# The whole banner, as wide as it is in French, at one size in every language. The strip stays while the banner asks; the text
+# lies so high that it ends over the picture.
+[[scene]]
+name = "selected-ask"
+zoom = "keys"
+desk = [{ kind = "field", name = "bring", at = [0.5, 0.0], marked = "bread", wide = 300 }]
+pose = { strip = "marked" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [305, 98], size = [600, 98] }
+steps = [
+    { until = { view = "strip-four" } },
+    { click = { to = { part = "sel.translate" }, at = [0.5, 0.5] } },
+    { until = { view = "ask-translate" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "ask" },
+    { click = { to = "later", at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "selected-ask"
+about = "The question before the first translation: the app's sign, the sentence, four languages and Later"
+moment = { mark = "ask" }
+crop = { at = { window = "window.notice" }, point = [0.5, 0.5], put = [292.7, 44.5], size = [368, 56] }
+scale = 4.375
+pointer = "none"
+marks.lang = "answers"
+marks.later = "later"

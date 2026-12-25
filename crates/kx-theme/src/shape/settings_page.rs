@@ -57,8 +57,8 @@ pub struct SettingsPage {
 pub struct SettingsControls {
     /// A stepper's or a choice's button (.stp .kc): side, icon, and the gap between the stepper's parts.
     pub step_px: [f32; 3],
-    /// The value's well (.val): least width, height, padding at its sides.
-    pub well_px: [f32; 3],
+    /// The value's well (.val): least width and height, padding at its sides, least room round its words' ink.
+    pub well_px: [f32; 4],
     /// The value's and its range's text sizes.
     pub value_px: [f32; 2],
     /// The value's weight.

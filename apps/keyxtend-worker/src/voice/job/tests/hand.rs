@@ -11,8 +11,8 @@ const FULL: usize = MAX_SOUND_BYTES / SAMPLE_BYTES;
 fn a_recording_handed_in_serves_keep_and_again() {
     let mut rig = Rig::new(RATE, 1, true);
     let sound = vec![LOUD; FULL + SEC];
-    assert!(rig.ask(hand_in(5, 0, false, &sound[..FULL])).is_empty());
-    assert!(rig.ask(hand_in(5, 1, true, &sound[FULL..])).is_empty());
+    assert_eq!(rig.ask(hand_in(5, 0, false, &sound[..FULL])), []);
+    assert_eq!(rig.ask(hand_in(5, 1, true, &sound[FULL..])), []);
     let (samples, pieces) = sounds(&rig.ask(VoiceAsk::Keep { id: 5 }));
     assert_eq!(samples, sound);
     assert_eq!(
@@ -37,7 +37,7 @@ fn a_piece_out_of_order_is_out_of_step_and_drops_the_hand_in() {
     let mut rig = Rig::plain();
     let out = |id| vec![fault(id, VoiceFault::OutOfStep)];
     assert_eq!(rig.ask(hand_in(5, 1, true, &[1])), out(5));
-    assert!(rig.ask(hand_in(5, 0, false, &[1, 2])).is_empty());
+    assert_eq!(rig.ask(hand_in(5, 0, false, &[1, 2])), []);
     assert_eq!(
         rig.ask(hand_in(8, 1, true, &[3])),
         out(8),

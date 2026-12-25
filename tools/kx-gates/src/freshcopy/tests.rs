@@ -8,6 +8,7 @@ use std::path::MAIN_SEPARATOR;
 use kx_test_support::tempdir::TempDir;
 
 use super::*;
+use crate::copyend::Gone;
 
 #[test]
 fn a_run_under_ui_access_or_beside_a_running_copy_is_refused() {
@@ -26,11 +27,43 @@ fn a_run_under_ui_access_or_beside_a_running_copy_is_refused() {
 #[test]
 fn only_a_copy_owing_a_warning_has_its_log_read_and_it_must_hold_it() {
     let unread = || -> Result<String, String> { panic!("the log was read") };
-    assert_eq!(heard(None, unread, 0), Ok(()));
-    let quiet = heard(Some("gate input"), || Ok(String::new()), 0);
+    assert_eq!(heard(&[], unread, 0), Ok(()));
+    let quiet = heard(&["gate input"], || Ok(String::new()), 0);
     assert!(quiet.is_err_and(|e| e.contains("no gate warning")));
-    let gone = heard(Some("gate input"), || Err("no folder".into()), 0);
+    let gone = heard(&["gate input"], || Err("no folder".into()), 0);
     assert_eq!(gone, Err("no folder".into()));
+}
+
+#[test]
+fn every_line_a_copy_owes_must_stand_in_its_log() {
+    let log = || Ok("2026-12-22T10:00:00.000000Z WARN keyxtend: gate input\n".to_string());
+    assert_eq!(heard(&["gate input"], log, 0), Ok(()));
+    let why = heard(&["gate input", "hears nothing"], log, 0).expect_err("one is missing");
+    assert!(why.contains("hears nothing"), "{why}");
+}
+
+#[test]
+fn a_copy_is_ended_once_after_its_drive_and_after_a_panic_in_it() {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    let ends = Cell::new(0);
+    let end = || {
+        ends.set(ends.get() + 1);
+        Ended {
+            gone: Gone::Quit,
+            note: None,
+            released: Vec::new(),
+        }
+    };
+    let (got, went) = driven(|| 7, end);
+    assert_eq!(
+        (got, went.map(|e| e.gone), ends.get()),
+        (7, Some(Gone::Quit), 1)
+    );
+    let broke = catch_unwind(AssertUnwindSafe(|| {
+        driven(|| std::panic::resume_unwind(Box::new("a fault")), end)
+    }));
+    assert!(broke.is_err());
+    assert_eq!(ends.get(), 2, "no copy stays on the screen");
 }
 
 #[test]

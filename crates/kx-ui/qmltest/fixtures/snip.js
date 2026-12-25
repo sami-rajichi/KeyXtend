@@ -10,13 +10,13 @@ var texts = {
     "snip.count": "يبدأ التسجيل بعد",
     "snip.crop-cancel": "إلغاء",
     "snip.crop-ok": "تطبيق",
-    "snip.dim-bare": "لا تستطيع أداة اللقطة إخفاء أزرارها من الفيديو على هذا الحاسوب.",
+    "snip.dim-bare": "لا تستطيع أداة اللقطة إخفاء أزرارها من الفيديو على هذا الكمبيوتر.",
     "snip.dim-disk-low": "القرص ممتلئ تقريبًا.",
     "snip.dim-hidden": "هذه الجلسة لا تحفظ أي ملفات، لذا لا يمكن حفظ اللقطة.",
     "snip.dim-mic-refused": "إعدادات الخصوصية في النظام تمنع استخدام الميكروفون.",
     "snip.dim-no-mic": "لم يُعثر على ميكروفون.",
     "snip.dim-no-sound": "لم يُعثر على جهاز صوت.",
-    "snip.dim-no-video": "لا يستطيع هذا الحاسوب تسجيل الفيديو. في إصدار Windows N، أضف حزمة Media Feature Pack.",
+    "snip.dim-no-video": "لا يستطيع هذا الكمبيوتر تسجيل الفيديو. في إصدار Windows N، أضف حزمة Media Feature Pack.",
     "snip.dim-no-window": "لم يُعثر على نافذة لالتقاطها. استخدم «منطقة» بدلًا من ذلك.",
     "snip.done-copy": "تم النسخ",
     "snip.done-save": "تم الحفظ",
@@ -67,12 +67,12 @@ var texts = {
     "snip.note-freeze-failed": "لم يسمح النظام بالتقاط الشاشة.",
     "snip.note-longest": "بلغ الفيديو أقصى مدة له فتوقّف التسجيل، ويُحتفظ به.",
     "snip.note-mic-failed": "تعذّر التسجيل من الميكروفون، فأُوقف تشغيله.",
-    "snip.note-no-video": "لا يستطيع هذا الحاسوب تسجيل الفيديو.",
-    "snip.note-place-refused": "لا يمكن حفظ اللقطة في هذا المكان. اختر مجلدًا آخر على هذا الحاسوب.",
+    "snip.note-no-video": "لا يستطيع هذا الكمبيوتر تسجيل الفيديو.",
+    "snip.note-place-refused": "لا يمكن حفظ اللقطة في هذا المكان. اختر مجلدًا آخر على هذا الكمبيوتر.",
     "snip.note-play-failed": "تعذّر تشغيل الفيديو.",
     "snip.note-record-failed": "فشل التسجيل، فحُذف الفيديو.",
     "snip.note-save-failed": "تعذّر حفظ اللقطة في هذا المكان.",
-    "snip.note-sound-failed": "تعذّر تسجيل صوت الحاسوب، فأُوقف تشغيله.",
+    "snip.note-sound-failed": "تعذّر تسجيل صوت الكمبيوتر، فأُوقف تشغيله.",
     "snip.note-speed-failed": "تعذّر تغيير سرعة الفيديو، فبقي كما كان.",
     "snip.note-too-big": "الشاشات أكبر من أن تُلتقط دفعة واحدة.",
     "snip.panel-folder-change": "تغيير",
@@ -89,7 +89,7 @@ var texts = {
     "snip.panel-row-keyboard": "لوحة المفاتيح أثناء الالتقاط",
     "snip.panel-row-longest": "أقصى مدة للفيديو (بالدقائق)",
     "snip.panel-row-mic": "الميكروفون عند البدء",
-    "snip.panel-row-sound": "صوت الحاسوب عند البدء",
+    "snip.panel-row-sound": "صوت الكمبيوتر عند البدء",
     "snip.panel-say-bubble": "تنتظر على شكل فقاعة ولا تظهر في الصورة.",
     "snip.panel-say-hidden": "لا يظهر شيء من KeyXtend حتى ينتهي الالتقاط.",
     "snip.panel-say-shown": "تبقى في مكانها وتظهر في الصورة.",
@@ -97,7 +97,7 @@ var texts = {
     "snip.panel-tab-video": "الفيديو",
     "snip.rec-cancel": "إلغاء",
     "snip.rec-mic": "الميكروفون",
-    "snip.rec-sound": "صوت الحاسوب",
+    "snip.rec-sound": "صوت الكمبيوتر",
     "snip.rec-stop": "إيقاف",
     "snip.size": "%1 × %2",
     "snip.speed-times": "%1×",
@@ -109,7 +109,7 @@ var texts = {
     "snip.strip-play-say": "يفتح زر «تشغيل» الفيديو في مشغّل الفيديو لديك.",
     "snip.strip-record": "بدء التسجيل",
     "snip.strip-save": "حفظ",
-    "snip.strip-sound": "صوت الحاسوب",
+    "snip.strip-sound": "صوت الكمبيوتر",
     "snip.strip-speed": "السرعة",
     "snip.strip-wait": "جارٍ إنشاء الفيديو بهذه السرعة…",
     "snip.text-size": "حجم النص",
@@ -4139,17 +4139,17 @@ var capture = {
 };
 var ids = {
   "answers": [
-    "save",
+    "back",
     "drop",
-    "back"
+    "save"
   ],
   "capture": [
     "keyboard",
     "folder"
   ],
   "crops": [
-    "ok",
-    "cancel"
+    "cancel",
+    "ok"
   ],
   "edits": [
     "undo",

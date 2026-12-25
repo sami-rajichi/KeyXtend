@@ -33,9 +33,9 @@ use crate::{g8clip, g8lit, g8predict, g8size, g8type, g8ui, g8use};
 
 /// The name that runs G8 in weak mode.
 pub const WEAK: &str = "weak";
-/// Weak mode cannot force software drawing: the app clears every Qt variable before Qt starts (kx-ui `harden`).
-const NO_SOFTWARE: &str = "not forced, as the app clears Qt's variables: weak mode caps cores, CPU time and memory \
-     only, so its best verdict is partial. The owner accepted that for P3, and software drawing moved to P14";
+/// Weak mode leaves the drawing to the app's own switch, as the gate never writes its settings.
+const RENDERER: &str = "as the app is set: switch `[ui] software_drawing` on and start the app again before a run \
+     without the graphics card. Weak mode caps cores, CPU time and memory only, so its best verdict is partial";
 /// The shell cannot start a program paused, so the caps reach it only once it runs.
 const CAPS_LATE: &str = "from a few ms after start: the shell cannot start the product paused";
 
@@ -241,7 +241,7 @@ fn started(ctx: &Ctx, name: &str, hold: Hold) -> Result<Value, String> {
     let (to_log, log_span) = m.log.unzip();
     let mut v = json!({
         "gate": "G8", "keyboard": product::NAME, "weak": weak, "program": program, "cpu_cores": cpu_cores,
-        "renderer": weak.then_some(NO_SOFTWARE), "caps": weak.then_some(CAPS_LATE), "start_to_log_ms": to_log,
+        "renderer": weak.then_some(RENDERER), "caps": weak.then_some(CAPS_LATE), "start_to_log_ms": to_log,
         "log_to_guarded_ms": log_span, "memory_at_ms": m.memory_at_ms, "resizes": m.resizes, "presses": m.presses,
         "g2": m.g2, "churn": m.churn, "bus": bus, "frames": frames, "losses": losses, "capture_cut": cut,
         "scroll": shown(&m.scrolled), "scroll_left_open": m.scroll_left, "parts": parts,

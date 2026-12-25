@@ -1,6 +1,6 @@
-# Admin steps for KeyXtend test builds; asks Windows for admin rights when needed.
+# Admin steps for KeyXtend test builds; asks Windows for admin rights when needed. Find only reads, so it never asks.
 param(
-    [Parameter(Mandatory)][ValidateSet('Trust', 'Untrust', 'Install', 'Uninstall')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('Trust', 'Untrust', 'Install', 'Uninstall', 'Find')][string]$Action,
     [Parameter(Mandatory)][ValidateRange(1, 2147483647)][int]$CancelCode,
     [Parameter(Mandatory)][ValidateRange(1, 2147483647)][int]$FailCode,
     [string]$CertFile,
@@ -11,6 +11,9 @@ param(
     [string]$InstallDir,
     [string]$SecureEnv,
     [string]$ErrorFile,
+    [string]$RunKey,
+    [string]$RunValue,
+    [string]$RunCommand,
     [switch]$Notify,
     [switch]$ValidateOnly
 )
@@ -78,6 +81,18 @@ function Assert-Target {
     }
 }
 
+# True when the command starts a program of this install.
+function Test-Ours([string]$Command) {
+    $Command.StartsWith('"' + $Target + '\', [StringComparison]::OrdinalIgnoreCase)
+}
+
+# Refuses a start at sign-in with no plain name, or of a program outside the install.
+function Assert-SignIn {
+    if (-not $RunKey -and -not $RunCommand) { return }
+    if (-not $RunKey -or -not (Test-Plain $RunValue)) { throw 'The start at sign-in needs a key and a plain name.' }
+    if ($RunCommand -and -not (Test-Ours $RunCommand)) { throw "The start at sign-in must be of a program in $Target." }
+}
+
 # Checks the parameters of the chosen action before anything changes.
 function Assert-Arguments {
     switch ($Action) {
@@ -88,16 +103,18 @@ function Assert-Arguments {
         'Untrust' { if (-not $Subject -or -not (Get-Thumbprints)) { throw 'Untrust needs a subject and valid thumbprints.' } }
         'Install' {
             Assert-Target
+            Assert-SignIn
             if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "$Source is not a folder." }
             if (Get-ChildItem -LiteralPath $Source -Recurse -Force -Attributes ReparsePoint) { throw "$Source holds a link; the copy would follow it." }
         }
-        'Uninstall' { Assert-Target }
+        'Uninstall' { Assert-Target; Assert-SignIn }
+        'Find' { Assert-Target; Assert-SignIn }
     }
 }
 
-# Quotes one argument for the elevated command line, doubling trailing backslashes.
+# Quotes one argument for the elevated command line, escaping its quotes and doubling backslashes before any quote.
 function Format-Arg([string]$Value) {
-    '"' + ($Value -replace '(\\+)$', '$1$1') + '"'
+    '"' + (($Value -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"'
 }
 
 # True if the exception chain holds Windows' "cancelled by the user" error.
@@ -157,6 +174,24 @@ function Remove-Trust {
     Show-Result 'The KeyXtend test certificate is no longer trusted.'
 }
 
+# The command of the whole PC's start at sign-in, or nothing when it starts no program of this install.
+function Get-SignIn {
+    if (-not $RunKey) { return }
+    $held = (Get-Item -LiteralPath "HKLM:\$RunKey").GetValue($RunValue)
+    if ($held -is [string] -and (Test-Ours $held)) { $held }
+}
+
+# Writes the whole PC's start at sign-in of this install, or takes away its old one when none is asked for.
+function Set-SignIn {
+    if (-not $RunKey) { return }
+    $path = "HKLM:\$RunKey"
+    if ($RunCommand) {
+        New-ItemProperty -LiteralPath $path -Name $RunValue -Value $RunCommand -PropertyType String -Force | Out-Null
+        return
+    }
+    if (Get-SignIn) { Remove-ItemProperty -LiteralPath $path -Name $RunValue }
+}
+
 function Install-Build {
     if (Test-Path -LiteralPath $Target) { Remove-Item -LiteralPath $Target -Recurse -Force }
     New-Item -ItemType Directory -Path $Target -Force | Out-Null
@@ -169,13 +204,17 @@ function Remove-Build {
 
 try { Assert-Arguments } catch { Stop-WithError $_.Exception.Message }
 if ($ValidateOnly) { exit 0 }
+if ($Action -eq 'Find') {
+    try { Get-SignIn } catch { Stop-WithError $_.Exception.Message }
+    exit 0
+}
 if (-not (Test-Admin)) { Invoke-Elevated }
 try {
     switch ($Action) {
         'Trust' { Add-Trust }
         'Untrust' { Remove-Trust }
-        'Install' { Install-Build }
-        'Uninstall' { Remove-Build }
+        'Install' { Install-Build; Set-SignIn }
+        'Uninstall' { Set-SignIn; Remove-Build }
     }
 }
 catch { Stop-WithError $_.Exception.Message }

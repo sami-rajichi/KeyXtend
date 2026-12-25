@@ -36,7 +36,7 @@ fn a_quit_sent_already_still_stops_cleanly() {
     let kernel = drain::spawn(boot.kernel, Arc::clone(&hub), boot.requests, None, None).unwrap();
     assert!(hub.quit(), "the tray's Quit came first");
     assert!(stop(&hub, kernel));
-    assert!(rig.tray.shown().is_empty());
+    assert_eq!(rig.tray.shown(), []);
 }
 
 #[test]
@@ -46,5 +46,5 @@ fn a_kernel_thread_that_panicked_is_joined_and_the_icon_goes() {
     assert!(boot.hub.tray_show(&picture()));
     let kernel = thread::spawn(|| panic!("a module would not stop"));
     assert!(!stop(&boot.hub, kernel), "the panic is reported");
-    assert!(rig.tray.shown().is_empty());
+    assert_eq!(rig.tray.shown(), []);
 }

@@ -84,11 +84,11 @@ listed! {
 
 listed! {
     /// A key of Crop's frame, which shows only while a frame waits.
-    pub enum CropKey ("Both of Crop's keys.") {
-        /// Cut to the frame, as one step.
-        Ok,
+    pub enum CropKey ("Both of Crop's keys, in their order beside the frame's tool.") {
         /// Drop the frame.
         Cancel,
+        /// Cut to the frame, as one step.
+        Ok,
     }
 }
 

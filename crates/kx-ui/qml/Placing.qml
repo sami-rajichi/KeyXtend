@@ -1,5 +1,5 @@
 // Where the keyboard window sits: it tells the keyboard, and places the window again on a new display scale, screen,
-// screen size or corner. A change that comes while the window moves or resizes is placed once that ends.
+// screen size, work area or corner. A change that comes while the window moves or resizes is placed once that ends.
 import QtQuick
 
 Item {
@@ -11,7 +11,7 @@ Item {
     property bool placed: false
     // A change came while the window moved or resized, so it is placed again once that ends.
     property bool owed: false
-    // The screen the window is on, whose size it follows; tests give a stand-in.
+    // The screen the window is on, whose size and work area it follows; tests give a stand-in.
     property var display: win.screen
 
     // Tells the keyboard where the window is, its corner and all; the first time, it answers with the saved or home
@@ -38,6 +38,7 @@ Item {
         } else if (placed && w.st && w.st.at) {
             owed = false;
             w.redraw(w.keyboard.placed(w.st.at.x, w.st.at.y, w.wide * w.ratio, w.high * w.ratio, w.unitOverhang), true);
+            w.screened();
         }
     }
 
@@ -63,13 +64,20 @@ Item {
             Qt.callLater(placing.rescreen);
         }
     }
-    // The screen's size changed at the same scale, as with a new resolution.
+    // The screen's size changed at the same scale, as with a new resolution, or only a work area did, as with a taskbar
+    // that grows. Qt tells each screen of any screen's new work area, on every system.
     Connections {
         target: placing.display
         function onWidthChanged() {
             Qt.callLater(placing.rescreen);
         }
         function onHeightChanged() {
+            Qt.callLater(placing.rescreen);
+        }
+        function onDesktopAvailableWidthChanged() {
+            Qt.callLater(placing.rescreen);
+        }
+        function onDesktopAvailableHeightChanged() {
             Qt.callLater(placing.rescreen);
         }
     }

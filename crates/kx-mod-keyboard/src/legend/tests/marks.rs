@@ -104,7 +104,7 @@ fn readers_hear_marks_by_name_only_when_every_mark_has_one() {
         "a letter with its mark"
     );
     assert!(mark_names("\u{653}").is_empty(), "a mark with no name");
-    assert!(mark_names("").is_empty());
+    assert_eq!(mark_names(""), [""; 0]);
 }
 
 #[test]

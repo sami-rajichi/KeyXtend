@@ -93,7 +93,7 @@ fn a_failed_stop_comes_once_and_changes_nothing_else() {
     let mut run = rig.start(ask(None, false)).unwrap();
     rig.recorder.fail(RecordCall::Stop, RecordError::Gone);
     assert_eq!(run.stop(), Err(RecordError::Gone));
-    assert!(rig.notes().is_empty());
+    assert_eq!(rig.notes(), []);
     assert!(rig.recorder.runs()[0].live);
     assert_eq!(run.stop(), Ok(()), "once");
 }
@@ -106,7 +106,7 @@ fn cancel_deletes_the_video_and_tells_nothing_more() {
     run.cancel();
     assert_eq!(rig.folder.stored(run.file()), None);
     assert!(!rig.recorder.time());
-    assert!(rig.notes().is_empty());
+    assert_eq!(rig.notes(), []);
     let log = &rig.recorder.runs()[0];
     assert_eq!((log.cancels, log.live), (1, false));
 }
@@ -134,7 +134,7 @@ fn a_dropped_recording_keeps_its_video_so_far_for_the_sweep() {
     assert_eq!(rig.folder.unsaved().unwrap().len(), 1);
     let log = &rig.recorder.runs()[0];
     assert_eq!((log.dropped, log.live), (true, false));
-    assert!(rig.notes().is_empty());
+    assert_eq!(rig.notes(), []);
 }
 
 #[test]

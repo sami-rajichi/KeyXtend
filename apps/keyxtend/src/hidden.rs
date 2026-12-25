@@ -1,6 +1,7 @@
 //! A run whose saves would be hidden saves nothing (ADR-0037): it reads nothing from the data folder, keeps its words,
-//! copies, notebook and voice history in memory with Quick-fill off, makes no Snips folder, so Snip offers no Video and
-//! no Save, logs to standard error alone and shows a banner. Only a normal run asks about the hidden copies left.
+//! copies, notebook and voice history in memory with Quick-fill and the new-version look off, makes no Snips folder, so
+//! Snip offers no Video and no Save, logs to standard error alone and shows a banner; Settings leaves out the rows it
+//! has nothing for. Only a normal run asks about the hidden copies left.
 
 mod copies;
 #[cfg(test)]
@@ -10,20 +11,32 @@ pub use copies::{Asked, Deletes};
 
 use crate::log::{self, Log};
 use kx_crypto::{DiskRoom, KeyGuard, MemoryShelf, MemoryStore, SealedFiles, SealedShelfFiles};
-use kx_kernel::{Kernel, KernelError, KernelSettings};
+use kx_kernel::{KERNEL, Kernel, KernelError, KernelSettings};
 use kx_module_api::ports::{SealedShelf, SealedStore};
 use kx_module_api::{ModuleId, Notice, NoticeArg, Redacted, args, keys};
-use kx_platform::ui::{Hidden, HiddenError, Probe};
+use kx_platform::ships::NEWS;
+use kx_platform::ui::{Command, Hidden, HiddenError, Probe};
 use kx_settings::{Files, peek};
 use kx_ui::Hub;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-/// The modules a hidden run keeps off: Quick-fill, which never opens its notebook there (ADR-0037 decision 2).
+/// The modules a hidden run keeps off: Quick-fill, which never opens its notebook there (ADR-0037 decision 2), and the
+/// new-version look, whose answer could not be kept (ADR-0111).
 pub const KEPT_OFF: &[ModuleId] = &[
     #[cfg(feature = "mod-vault")]
     kx_mod_vault::ID,
+    #[cfg(feature = "mod-news")]
+    kx_mod_news::ID,
+];
+
+/// The settings rows a hidden run leaves out: Open my settings folder, as it has no data folder to show, and the
+/// new-version look's switch and Look now, as it looks for nothing and keeps no answer.
+const HIDES: [(ModuleId, &str); 3] = [
+    (KERNEL, "settings_folder"),
+    (NEWS, "look"),
+    (NEWS, "look_now"),
 ];
 
 /// What the probe made of this run.
@@ -72,6 +85,19 @@ impl Run {
         Probed { run, error }
     }
 
+    /// The run for `command`: Quit only reaches a running copy and never runs, so it probes and writes nothing, as an
+    /// installer's elevated call must leave no folder.
+    pub fn probe_for(command: Command, hidden: &dyn Hidden, data_dir: &Path) -> Probed {
+        if command == Command::Quit {
+            Probed {
+                run: Self::Normal,
+                error: None,
+            }
+        } else {
+            Self::probe(hidden, data_dir)
+        }
+    }
+
     /// A run started from inside app `app`, keeping `KEPT_OFF` off.
     #[must_use]
     pub fn hidden(app: String) -> Self {
@@ -85,6 +111,16 @@ impl Run {
     #[must_use]
     pub fn is_hidden(&self) -> bool {
         matches!(self, Self::Hidden { .. })
+    }
+
+    /// The settings rows this run leaves out: `HIDES` when it saves nothing.
+    #[must_use]
+    pub fn hides(&self) -> Vec<(ModuleId, &'static str)> {
+        if self.is_hidden() {
+            HIDES.to_vec()
+        } else {
+            Vec::new()
+        }
     }
 
     /// The table a load of `files` starts from, read without changing it, for the single-copy reach and Qt's start;

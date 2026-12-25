@@ -213,7 +213,7 @@ mod tests {
     #[test]
     fn the_shipped_settings_name_languages_and_the_help_names_the_command() {
         let cfg = settings();
-        assert!(!cfg.languages.is_empty());
+        assert_ne!(cfg.languages, [""; 0]);
         assert!(crate::usage::usage().contains(COMMAND));
     }
 }

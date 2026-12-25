@@ -106,6 +106,7 @@ Item {
         visible: !!head.view && head.view.hasAdvanced && !head.deep
         icon: head.lk.icons.settings.advanced
         text: head.view ? head.view.names.advanced : ""
+        uid: head.res.uid(head.names.ids.head, head.names.acts.advanced)
         onClicked: head.acted(head.names.acts.advanced, "", "", 0)
     }
     // Back or Advanced (.pbtn): a keycap with its icon and word.

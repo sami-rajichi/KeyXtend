@@ -25,7 +25,10 @@ fn a_move_steps_from_where_the_pointer_shows_and_a_still_one_sends_nothing() {
     let mut place = Place::at(p(100, 100));
     let out = act(t, &mut place, None, keys, PointerAct::Move(p(103, 100)));
     assert_eq!(out, vec![raw(REL, 0, 3), raw(SYN, 0, 0)]);
-    assert!(act(t, &mut place, None, keys, PointerAct::Move(p(103, 100))).is_empty());
+    assert_eq!(
+        act(t, &mut place, None, keys, PointerAct::Move(p(103, 100))),
+        []
+    );
 }
 
 #[test]

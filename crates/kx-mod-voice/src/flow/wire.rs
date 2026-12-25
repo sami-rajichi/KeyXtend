@@ -7,7 +7,7 @@ use kx_module_api::ports::{BarButton, BarHint, CloudWhy, LocalUse, SpeechAsk, Sp
 use super::acts::local_ask;
 use super::net::{self, Engine, Net, Upload};
 use super::take::Lang;
-use super::{Flow, Out, Phase, RunCall, State, Supply};
+use super::{Flow, Look, Out, Phase, RunCall, State, Supply};
 
 impl Flow {
     /// Starts a cloud dictation, listen-only and cut within the service's row; a password box takes the local model,
@@ -85,9 +85,10 @@ impl Flow {
     }
 
     /// Sends the held speech to the take's service once its run handed it over: never from a password box, nor from a
-    /// take that went to one (edge 19), nor to a service now off, without its key, or waiting on new terms.
+    /// take that went to one (edge 19), nor from a box nobody named, which may be one, nor to a service now off,
+    /// without its key, or waiting on new terms.
     pub(super) fn upload(&mut self, supply: &dyn Supply, out: &mut Vec<Out>) {
-        let password = self.password();
+        let (password, silent) = (self.password(), self.look == Look::Silent);
         let Some(take) = self.take.as_mut() else {
             return;
         };
@@ -101,6 +102,9 @@ impl Flow {
         if password || take.masked {
             take.masked = true;
             return self.write_local(CloudWhy::NoLocal, supply, out);
+        }
+        if silent {
+            return self.write_local(CloudWhy::Unseen, supply, out);
         }
         let now = supply.cloud(take.lang.iso());
         if let Some(why) = net::blocked(net, now.as_ref(), supply.on(&net.service)) {
@@ -121,9 +125,10 @@ impl Flow {
         }
     }
 
-    /// Writes the held recording with the language's local model: "Use the local model", a password box, or Try
-    /// again with no cloud pick left; with none ready, the bar shows `none`. The run no longer listens alone, so the
-    /// take stays local for good; its side stays only until a hand-over still due comes, so that end is taken in.
+    /// Writes the held recording with the language's local model: "Use the local model", a password box, a box nobody
+    /// named, or Try again with no cloud pick left; with none ready, the bar shows `none`. The run no longer listens
+    /// alone, so the take stays local for good; its side stays only until a hand-over still due comes, so that end is
+    /// taken in.
     pub(super) fn write_local(&mut self, none: CloudWhy, supply: &dyn Supply, out: &mut Vec<Out>) {
         let Some(take) = self.take.as_mut() else {
             return;
@@ -212,7 +217,8 @@ impl Flow {
         }
     }
 
-    /// A cloud note: any upload is dropped and the pieces it told are never typed (edge 6); the recording stays.
+    /// A cloud note: any upload is dropped and the pieces it told are never typed (edge 6); the recording stays. A text
+    /// only the bar held comes back in its place.
     pub(super) fn cloud_note(&mut self, why: CloudWhy, out: &mut Vec<Out>) {
         self.lit = false;
         let front = self.front.iso().to_owned();
@@ -221,6 +227,11 @@ impl Flow {
         if let Some(take) = self.take.as_mut() {
             take.halt(out);
             take.pieces.clear();
+        }
+        if self.fall_back() {
+            return;
+        }
+        if let Some(take) = self.take.as_mut() {
             take.before = None;
         }
         self.show_cloud(why, iso, service);

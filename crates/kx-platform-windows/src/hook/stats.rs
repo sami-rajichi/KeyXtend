@@ -105,7 +105,7 @@ fn bump(n: &AtomicU32) {
 /// Adds `by` to `n`, stopping at its largest value.
 fn add(n: &AtomicU32, by: u32) {
     if by > 0 {
-        let _ = n.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| {
+        let _ = n.try_update(Ordering::Relaxed, Ordering::Relaxed, |v| {
             Some(v.saturating_add(by))
         });
     }

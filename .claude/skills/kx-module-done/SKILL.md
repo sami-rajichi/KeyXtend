@@ -32,7 +32,7 @@ Run everything below and **paste the real output**. If any step fails, the modul
    - run `/code-review` and `/security-review` on the branch;
    - resolve or explicitly accept every finding in the PR description.
 7. **Docs:**
-   - `CHANGELOG.md` (Unreleased), the module `README.md`, the user-facing README section, and a new ADR if the design changed;
+   - `CHANGELOG.md` (Unreleased), the module `README.md`, the section for users in `docs/details.md`, and a new ADR if the design changed;
    - one `docs/WORKLOG.md` entry: a timestamp plus 3–4 sentences at most.
 8. **Hand off:** use `superpowers:finishing-a-development-branch`.
 

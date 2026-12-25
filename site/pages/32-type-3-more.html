@@ -1,0 +1,85 @@
+<!-- Type: two keys together, holding a key, then what works and the questions. -->
+<section class="page flow lesson" data-page="type-together" id="{{ $lang }}-type-together" aria-labelledby="{{ $lang }}-type-together-name">
+<div class="what">
+<h2 id="{{ $lang }}-type-together-name">{{ type-together.name }}</h2>
+<p>{{ type-together.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-ctrl-key mouse-several.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-ctrl-key ctrl }}"></b>
+</figure>
+<ol>
+<li>{{ type-together.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot type-c-key type-together.key }}
+<b class="spot" data-put="key" data-step="2" data-at="{{ @mark type-c-key c }}"></b>
+</figure>
+<ol start="2">
+<li>{{ type-together.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ type-together.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ type-together.win-name }}</b> {{ type-together.win }}</p>
+<p link-shortcuts="#{{ $lang }}-shortcuts"><b>{{ type-together.short-name }}</b> {{ type-together.short }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="type-hold" id="{{ $lang }}-type-hold" aria-labelledby="{{ $lang }}-type-hold-name">
+<div class="what">
+<h2 id="{{ $lang }}-type-hold-name">{{ type-hold.name }}</h2>
+<p>{{ type-hold.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot type-hold type-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark type-hold bksp }}"></b>
+</figure>
+<ol>
+<li>{{ type-hold.one }}</li>
+<li data-told="words">{{ type-hold.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot type-repeat-rows type-hold.rows }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark type-repeat-rows wait }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark type-repeat-rows speed }}"></b>
+</figure>
+<ol start="3">
+<li link-open="#{{ $lang }}-look-open">{{ type-hold.three }}</li>
+<li>{{ type-hold.four }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow works" data-page="type-works" id="{{ $lang }}-type-works" aria-labelledby="{{ $lang }}-type-works-name">
+<h2 id="{{ $lang }}-type-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ type-works.slip }}</dt><dd><b>{{ works.yes }}</b> {{ type-works.slip-how }}</dd></div>
+<div link-words="#{{ $lang }}-words-password"><dt>{{ type-works.secret }}</dt><dd><b>{{ works.yes }}</b> {{ type-works.secret-how }}</dd></div>
+<div link-open="#{{ $lang }}-look-open"><dt>{{ type-works.deaf }}</dt><dd><b>{{ works.partly }}</b> {{ type-works.deaf-how }}</dd></div>
+<div><dt>{{ type-works.home }}</dt><dd><b>{{ works.no }}</b> {{ type-works.home-how }}</dd></div>
+<div><dt>{{ type-works.asia }}</dt><dd><b>{{ works.no }}</b> {{ type-works.asia-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="type-asks" id="{{ $lang }}-type-asks" aria-labelledby="{{ $lang }}-type-asks-name">
+<h2 id="{{ $lang }}-type-asks-name">{{ mouse-asks.name }}</h2>
+<div link-shortcuts="#{{ $lang }}-shortcuts-three"><h3>{{ type-asks.fkeys }}</h3><p>{{ type-asks.fkeys-so }}</p></div>
+<div><h3>{{ type-asks.at }}</h3><p>{{ type-asks.at-so }}</p></div>
+<div><h3>{{ type-asks.saved }}</h3><p>{{ type-asks.saved-so }}</p></div>
+<div><h3>{{ type-asks.wrong }}</h3><p>{{ type-asks.wrong-so }}</p></div>
+<div><h3>{{ type-asks.real }}</h3><p>{{ type-asks.real-so }}</p></div>
+<div><h3>{{ type-asks.mine }}</h3><p>{{ type-asks.mine-so }}</p></div>
+</section>

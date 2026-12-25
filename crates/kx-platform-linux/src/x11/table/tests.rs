@@ -29,6 +29,21 @@ fn a_guarded_window_keeps_above_off_the_taskbar_and_pager_on_every_desktop() {
     }
 }
 
+/// A desktop groups the window under the file whose name or `StartupWMClass` is its class, and shows that file's icon.
+#[test]
+fn the_settings_class_is_its_desktop_files_name_class_and_icon() {
+    let class = &table().class.settings;
+    let file = format!(
+        "{}/../../packaging/linux/{class}.desktop",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(file).unwrap();
+    for key in ["StartupWMClass", "Icon"] {
+        let line = format!("{key}={class}");
+        assert!(text.lines().any(|l| l == line), "{line}");
+    }
+}
+
 #[test]
 fn the_atoms_come_back_in_the_order_they_were_asked() {
     let names = &table().atoms;
@@ -38,6 +53,7 @@ fn the_atoms_come_back_in_the_order_they_were_asked() {
     assert_eq!(atoms.check, 1, "the first name");
     let at = |name: &str| got[all.iter().position(|n| *n == name).unwrap()];
     assert_eq!(atoms.resources, at(&names.resources));
+    assert_eq!(atoms.gtk_app, at(&names.gtk_app));
     assert_eq!(atoms.keep[0], at(&names.keep[0]));
     assert_eq!(
         atoms.higher_kinds.last(),

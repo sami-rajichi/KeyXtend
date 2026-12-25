@@ -8,6 +8,8 @@
 )]
 
 #[cfg(target_os = "linux")]
+pub(crate) mod name;
+#[cfg(target_os = "linux")]
 mod session;
 
 #[cfg(target_os = "linux")]

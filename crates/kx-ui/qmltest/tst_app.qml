@@ -274,6 +274,21 @@ Item {
             verify(app.face.visible && !app.bubble.visible, "a click brings the keyboard");
         }
 
+        // A taskbar that grows moves the bubble above it too, even when the keyboard behind it stays where it was.
+        function test_a_new_work_area_places_the_bubble_again() {
+            const app = make();
+            app.keyboard.state = Object.assign({}, app.keyboard.state, { at: { x: 90, y: 60 } });
+            app.face.redraw(JSON.stringify({ state: true }));
+            app.keyboard.bubble = { x: 60, y: 90 };
+            app.minimise();
+            const behind = app.face.at;
+            app.keyboard.bubble = { x: 60, y: 30 };
+            app.face.screen.desktopGeometryChanged();
+            const spot = app.face.spots.logical(60, 30);
+            tryCompare(app.bubble, "y", spot.y, 2000, "above the taskbar");
+            compare([app.bubble.x, app.face.at], [spot.x, behind], "the keyboard stays");
+        }
+
         // With nowhere for the bubble, the keyboard itself comes back rather than nothing.
         function test_a_minimised_keyboard_with_no_bubble_spot_comes_back_itself() {
             const app = make();

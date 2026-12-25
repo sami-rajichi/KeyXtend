@@ -256,7 +256,7 @@ fn a_title_the_rules_refuse_leaves_the_entry_unnamed_and_counted() {
     let (book, done) = fresh(vec![entry("Ba\u{202e}nk", "sam", VALUE)]);
     assert_eq!(done, counts(1, 1));
     let bank = &book.entries()[0];
-    assert!(bank.name().expose().is_empty());
+    assert_eq!(bank.name().expose(), "");
     assert_eq!(
         value(bank, "password"),
         Some(VALUE),

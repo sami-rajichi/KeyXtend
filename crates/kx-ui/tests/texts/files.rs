@@ -14,9 +14,9 @@ use kx_ui::i18n::keys::{
     CHIP_LOCKED, CHIP_MORE, CHIP_NAME, CHIP_NONE, CHIP_UNDO, COMBO_JOIN, COMBO_THEN, DPAD,
     KEYS_TIP, LANG_KEY, LAYER_PAGE, LIST_AND, LIST_AND_JOIN, LIST_COUNT, LIST_JOIN, LIST_MORE,
     MARK_JOIN, MODE, MODULE, OK, PAGE_BACK, PAGE_OF, PAGE_ON, RETRY, SIZE, SIZE_NAME, SIZES, SPACE,
-    THEME, TRAY_QUIT, TRAY_SHOW, WORDS_CANCEL, WORDS_FORGET, WORDS_FORGET_SHORT, WORDS_MENU,
-    WORDS_OFF, WORDS_OFF_SHORT, WORDS_ON, WORDS_ON_SHORT, WORDS_PAUSE, WORDS_PAUSE_SHORT,
-    WORDS_RESUME, WORDS_RESUME_SHORT,
+    START_FAILED, THEME, TRAY_QUIT, TRAY_SHOW, WORDS_CANCEL, WORDS_FORGET, WORDS_FORGET_SHORT,
+    WORDS_MENU, WORDS_OFF, WORDS_OFF_SHORT, WORDS_ON, WORDS_ON_SHORT, WORDS_PAUSE,
+    WORDS_PAUSE_SHORT, WORDS_RESUME, WORDS_RESUME_SHORT,
 };
 use std::collections::BTreeSet;
 
@@ -51,6 +51,37 @@ const VIEW_KEYS: [&str; 13] = [
     "tip.snip-off",
     "tip.rclick",
     "tip.grab",
+];
+/// The keys that stand alone: the tray, notices, lists, pages, marks, badges, shortcuts and a start that failed.
+const FIXED_KEYS: [&str; 28] = [
+    TRAY_SHOW,
+    TRAY_QUIT,
+    RETRY,
+    OK,
+    START_FAILED,
+    NoticeAsk::YES_NO.yes,
+    NoticeAsk::YES_NO.no,
+    NoticeAsk::CHECK_LATER.yes,
+    NoticeAsk::CHECK_LATER.no,
+    LIST_JOIN,
+    LIST_MORE,
+    LIST_COUNT,
+    LIST_AND_JOIN,
+    LIST_AND,
+    SPACE,
+    BANNER_MORE,
+    PAGE_OF,
+    PAGE_BACK,
+    PAGE_ON,
+    MARK_JOIN,
+    BADGE_HOLDING,
+    BADGE_JOIN,
+    BADGE_SLOW,
+    BADGE_FAST,
+    COMBO_JOIN,
+    COMBO_THEN,
+    KEYS_TIP,
+    LAYER_PAGE,
 ];
 /// Keys the chip lane and its menu name (P7).
 const WORDS_KEYS: [&str; 18] = [
@@ -130,39 +161,10 @@ fn the_three_languages_have_the_same_files_and_keys() {
 
 #[test]
 fn every_notice_and_view_key_has_its_text() {
-    let fixed = [
-        TRAY_SHOW,
-        TRAY_QUIT,
-        RETRY,
-        OK,
-        NoticeAsk::YES_NO.yes,
-        NoticeAsk::YES_NO.no,
-        NoticeAsk::CHECK_LATER.yes,
-        NoticeAsk::CHECK_LATER.no,
-        LIST_JOIN,
-        LIST_MORE,
-        LIST_COUNT,
-        LIST_AND_JOIN,
-        LIST_AND,
-        SPACE,
-        BANNER_MORE,
-        PAGE_OF,
-        PAGE_BACK,
-        PAGE_ON,
-        MARK_JOIN,
-        BADGE_HOLDING,
-        BADGE_JOIN,
-        BADGE_SLOW,
-        BADGE_FAST,
-        COMBO_JOIN,
-        COMBO_THEN,
-        KEYS_TIP,
-        LAYER_PAGE,
-    ];
     for t in all() {
         let missing: Vec<&str> = ALL_KEYS
             .iter()
-            .chain(&fixed)
+            .chain(&FIXED_KEYS)
             .chain(&VIEW_KEYS)
             .chain(&WORDS_KEYS)
             .copied()
@@ -177,7 +179,9 @@ fn every_theme_bar_button_module_and_design_has_its_name() {
     let themes = Themes::shipped().expect("the tokens load");
     let bar = toml::Table::try_from(&themes.icons.bar).expect("the bar as a table");
     let named = themes.list.iter().map(|t| format!("{THEME}.{}", t.look.id));
-    let named = named.chain(bar.keys().map(|id| format!("{BAR}.{id}")));
+    // The bubble shows the app's own drawing, so it has a name there and no icon.
+    let bar = bar.keys().map(String::as_str).chain(["bubble"]);
+    let named = named.chain(bar.map(|id| format!("{BAR}.{id}")));
     let named = named.chain(MODULES.iter().map(|id| format!("{MODULE}.{id}")));
     let named: Vec<String> = named
         .chain(DESIGNS.iter().map(|id| format!("{LANG_KEY}.{id}")))

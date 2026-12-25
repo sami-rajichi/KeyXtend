@@ -207,7 +207,7 @@ fn an_empty_key_sends_nothing_and_keeps_the_latches_and_the_wait() {
     r.tap("altgr").unwrap();
     assert_eq!(r.char(0x14), Ok(Tapped::Empty), "ف has no AltGr character");
     assert!(r.typing.latches().is_on(Latch::AltGr));
-    assert!(r.sent().is_empty());
+    assert_eq!(r.sent(), []);
     let mut r = Rig::new("fr-fr", |_| ());
     r.char(0x1A).unwrap();
     r.tap("altgr").unwrap();
@@ -262,7 +262,7 @@ fn the_language_gear_and_mouse_assist_keys_send_nothing() {
         Err(TapError::UnknownKey),
         "no layer drawn"
     );
-    assert!(r.sent().is_empty());
+    assert_eq!(r.sent(), []);
 }
 
 #[test]

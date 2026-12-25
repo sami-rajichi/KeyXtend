@@ -2,6 +2,7 @@
 //! behind a window.
 
 use super::qobject;
+use crate::bridges::harden::drawn_by_software;
 use crate::bridges::qs;
 use crate::hub::{Hub, NULL};
 use cxx_qt_lib::QString;
@@ -20,8 +21,9 @@ impl qobject::Ui {
         self.with(false, Hub::flip_mode)
     }
 
+    /// No material shows behind a window drawn without the graphics card, so its plate stays solid.
     pub(super) fn backdrop(&self, title: &QString) -> bool {
         let title = title.to_string();
-        self.with(false, |h| h.backdrop(&title))
+        !drawn_by_software() && self.with(false, |h| h.backdrop(&title))
     }
 }

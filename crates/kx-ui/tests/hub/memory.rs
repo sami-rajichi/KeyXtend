@@ -27,6 +27,6 @@ fn a_refused_decommit_warns_once_and_the_next_ones_still_ask() {
     assert_eq!(warned.len(), 1, "{warned:?}");
     assert_eq!(rig.memory.calls(), 3);
     rig.memory.set_error(None);
-    assert!(warnings_of(|| rig.hub.decommit()).is_empty());
+    assert_eq!(warnings_of(|| rig.hub.decommit()), [""; 0]);
     assert_eq!(rig.memory.calls(), 4);
 }

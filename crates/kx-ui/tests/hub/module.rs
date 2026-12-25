@@ -29,7 +29,7 @@ fn it_needs_the_face_reads_the_lane_clipboard_quick_fill_the_chips_voice_and_sni
             FolderRevealKey::ID
         ]
     );
-    assert!(MANIFEST.provides.is_empty());
+    assert_eq!(MANIFEST.provides, []);
     assert_eq!(
         MANIFEST.capabilities,
         [

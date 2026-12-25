@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bus;
+mod crashed;
 mod desk;
 mod grants;
 mod host;

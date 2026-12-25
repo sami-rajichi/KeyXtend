@@ -82,7 +82,7 @@ fn numbers_come_back_and_a_damaged_one_starts_empty() {
         numbers: 1,
     };
     assert_eq!(damaged.damaged, numbers_only, "no text is named");
-    assert!(damaged.checks.rows().is_empty());
+    assert_eq!(damaged.checks.rows(), []);
     assert_eq!(damaged.counts, o.counts);
     let after = open(&shelf, MAX_BLOB_BYTES).damaged;
     assert_eq!(after, Damage::default(), "the junk was removed");

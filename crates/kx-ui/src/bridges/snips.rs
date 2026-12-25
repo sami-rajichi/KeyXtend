@@ -189,6 +189,13 @@ pub fn show_watched(title: &str) -> bool {
     ffi::show_watched(title, showing)
 }
 
+/// Whether Qt shows a window of ours titled `title` now. Debug builds only, for tests.
+#[cfg(debug_assertions)]
+#[must_use]
+pub fn titled_shown(title: &str) -> bool {
+    shown(title) > 0
+}
+
 /// Whether the window titled `title` Qt had not made is made, hidden, by the maker shields come after. Debug builds
 /// only.
 #[cfg(debug_assertions)]

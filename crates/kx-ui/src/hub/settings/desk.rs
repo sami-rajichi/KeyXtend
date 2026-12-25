@@ -30,6 +30,6 @@ impl Hub {
     /// Every owner's section on the kernel's desk, read outside the window's lock; none before the desk.
     pub(in crate::hub) fn settings_owners(&self) -> Vec<OwnerSection> {
         let desk = self.window().desk.clone();
-        desk.map(|d| d.sections()).unwrap_or_default()
+        desk.map_or_default(|d| d.sections())
     }
 }

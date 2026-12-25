@@ -51,7 +51,7 @@ fn a_chain_starts_providers_first() {
     ];
     let got = plan(&nodes, &no_platform());
     assert_eq!(got.start(), [A, B, C]);
-    assert!(got.failed().is_empty());
+    assert_eq!(got.failed(), []);
 }
 
 #[test]
@@ -112,7 +112,7 @@ fn platform_services_satisfy_requires() {
     let nodes = [node(A, &[PLATFORM], &[SA]), node(B, &[SA, PLATFORM], &[])];
     let got = plan(&nodes, &BTreeSet::from([PLATFORM]));
     assert_eq!(got.start(), [A, B]);
-    assert!(got.failed().is_empty());
+    assert_eq!(got.failed(), []);
 }
 
 #[test]
@@ -120,7 +120,7 @@ fn a_platform_service_never_waits_for_a_module() {
     let nodes = [node(A, &[PLATFORM], &[]), node(B, &[], &[PLATFORM])];
     let got = plan(&nodes, &BTreeSet::from([PLATFORM]));
     assert_eq!(got.start(), [A, B]);
-    assert!(dependents(&got, B).is_empty());
+    assert_eq!(dependents(&got, B), []);
 }
 
 #[test]
@@ -149,13 +149,13 @@ fn dependents_lists_transitive_dependents_first() {
     let got = tree();
     assert_eq!(dependents(&got, A), [D, C, B]);
     assert_eq!(dependents(&got, B), [C]);
-    assert!(dependents(&got, E).is_empty());
+    assert_eq!(dependents(&got, E), []);
 }
 
 #[test]
 fn a_failed_module_has_no_started_dependents() {
     let nodes = [node(A, &[SX], &[SA]), node(B, &[SA], &[])];
     let got = plan(&nodes, &no_platform());
-    assert!(dependents(&got, A).is_empty());
-    assert!(stop_order(&got).is_empty());
+    assert_eq!(dependents(&got, A), []);
+    assert_eq!(stop_order(&got), []);
 }

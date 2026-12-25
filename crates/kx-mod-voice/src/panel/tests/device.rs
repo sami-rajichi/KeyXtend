@@ -171,9 +171,9 @@ fn a_failed_check_shows_in_the_band_and_a_fault_only_a_note() {
         Some(Verdict::Failed)
     );
     let again = check_card(&mut rig);
-    assert!(
-        rig.with(|p, f| p.checked(&again, Err(SpeechError::Timeout), f))
-            .is_empty()
+    assert_eq!(
+        rig.with(|p, f| p.checked(&again, Err(SpeechError::Timeout), f)),
+        []
     );
     assert_eq!(
         rig.view().unwrap().note,

@@ -65,9 +65,9 @@ QtObject {
             save: "save"
         })
     readonly property var answer: ({
-            save: "save",
+            back: "back",
             drop: "drop",
-            back: "back"
+            save: "save"
         })
     readonly property var tab: ({
             capture: "capture",
@@ -113,28 +113,29 @@ QtObject {
             bottomLeft: "bottom-left",
             left: "left"
         })
-    // Crop's ✓ and ✗, shown while its frame waits.
+    // Crop's ✗ and ✓, shown while its frame waits.
     readonly property var crops: ({
-            ok: "ok",
-            cancel: "cancel"
+            cancel: "cancel",
+            ok: "ok"
         })
-    // Each list in its row's order, as tst_snip_editor checks them against the hub's.
+    // Each list in its row's order, as tst_snip_editor checks them against the hub's. They are arrays written out, as the
+    // compiled QML sorts an object's values by name.
     readonly property var ids: ({
             tools: ["crop", "pen", "highlighter", "box", "circle", "arrow", "line", "text", "cover", "steps", "eraser"],
             inks: ["red", "yellow", "green", "blue", "black", "white"],
-            edits: Object.values(edit),
-            keeps: Object.values(keep),
-            answers: Object.values(answer),
-            tabs: Object.values(tab),
-            rows: Object.values(row),
+            edits: [edit.undo, edit.redo, edit.close],
+            keeps: [keep.copy, keep.save],
+            answers: [answer.back, answer.drop, answer.save],
+            tabs: [tab.capture, tab.video],
+            rows: [row.countdown, row.fps, row.longest, row.mic, row.sound],
             keyboards: ["bubble", "hidden", "shown"],
             folders: ["change", "open"],
-            own: Object.values(own),
-            capture: Object.values(page),
-            stepped: Object.values(step),
-            whys: Object.values(why),
-            handles: Object.values(handle),
-            crops: Object.values(crops)
+            own: [own.full, own.back, own.move, own.size],
+            capture: [page.keyboard, page.folder],
+            stepped: [step.thick, step.text, step.countdown, step.longest],
+            whys: [why.undo, why.redo, why.least, why.most],
+            handles: [handle.topLeft, handle.top, handle.topRight, handle.right, handle.bottomRight, handle.bottom, handle.bottomLeft, handle.left],
+            crops: [crops.cancel, crops.ok]
         })
     // What each drawing is (`mark.kind`) and each shape, named as the tool that draws it; the tools that draw a path,
     // each with the mark it makes; and the tools that type and crop.

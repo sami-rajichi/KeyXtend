@@ -1,9 +1,13 @@
-//! Qt's variables after the clear: the adapter, drawing, garbage collection and frame timing values the app pins reach
-//! Qt in place of outside ones of the same name, and no other Qt variable from outside came back.
+//! Qt's variables after the clear: the adapter, drawing, garbage collection, QML cache and frame timing values the app
+//! pins reach Qt in place of outside ones of the same name, software drawing only by its setting, and no other Qt
+//! variable from outside came back.
 
 use crate::Outcome;
 use kx_ui::UiSettings;
-use kx_ui::harden::{DRAW_VARS, GC_VARS, LATENCY_VAR, POOL_VAR, is_qt, swap_interval, timing_vars};
+use kx_ui::harden::{
+    CACHE_VARS, DRAW_VARS, GC_VARS, LATENCY_VAR, POOL_VAR, SOFTWARE_VARS, is_qt, swap_interval,
+    timing_vars,
+};
 use std::env;
 
 /// The adapter the child pins, as the app pins the lowest-power one.
@@ -16,17 +20,27 @@ const LATE: (&str, &str) = (LATENCY_VAR, "3");
 const POOL: (&str, &str) = (POOL_VAR, "65536");
 /// Step-by-step garbage collection another program chose, which the app's whole runs must replace (ADR-0071).
 const STEPS: (&str, &str) = (GC_VARS[0].0, "5");
+/// A cache of compiled QML on the disk another program chose, which the app's own value must replace (ADR-0108).
+const CACHE: (&str, &str) = (CACHE_VARS[0].0, "aot,qmlc");
+/// The variable that forces that cache on over the one above; nothing of ours sets it, so it must stay cleared.
+const FORCED: (&str, &str) = ("QML_FORCE_DISK_CACHE", "1");
+/// Software drawing another program chose, which only the `[ui]` setting may (P14).
+const BACKEND: (&str, &str) = SOFTWARE_VARS[0];
 /// Another scene graph variable from outside; nothing of ours sets it, so it must stay cleared.
 const STRAY: (&str, &str) = ("QSG_VISUALIZE", "overdraw");
 /// The values another program chose, which the child starts with.
-pub const FROM_OUTSIDE: [(&str, &str); 5] = [OUTSIDE, LATE, POOL, STEPS, STRAY];
+pub const FROM_OUTSIDE: [(&str, &str); 8] =
+    [OUTSIDE, LATE, POOL, STEPS, CACHE, FORCED, BACKEND, STRAY];
 
-/// Pins the adapter, the drawing, the garbage collection and the frame timing in the app's order, checking each.
+/// Pins the adapter, the drawing, the garbage collection, the QML cache, the frame timing and software drawing,
+/// checking each.
 pub fn pin_all() -> Outcome {
     adapter()?;
     drawing()?;
     gc()?;
-    timing()
+    cache()?;
+    timing()?;
+    software()
 }
 
 /// After the clear, Qt reads the adapter the app pins, and only that.
@@ -90,8 +104,12 @@ fn pinned(
 /// After the clear and the pins, Qt reads exactly the adapter and the drawing variables, with the app's values, so the
 /// outside render loop is replaced.
 fn drawing() -> Outcome {
-    let names = DRAW_VARS.map(|(name, _)| name);
-    pinned(kx_ui::pin_drawing, &DRAW_VARS, OUTSIDE, &names)?;
+    pinned(
+        kx_ui::pin_drawing,
+        &DRAW_VARS,
+        OUTSIDE,
+        &names(&[&DRAW_VARS]),
+    )?;
     if !kx_ui::drawing_pinned() {
         return Err("Qt's byte read of the drawing variables differs".into());
     }
@@ -101,14 +119,24 @@ fn drawing() -> Outcome {
 /// After the drawing pins, Qt reads the app's garbage collection variables in place of an outside one, and only those
 /// beside the drawing ones.
 fn gc() -> Outcome {
-    pinned(kx_ui::pin_gc, &GC_VARS, STEPS, &ours())
+    let ours = names(&[&DRAW_VARS, &GC_VARS]);
+    pinned(kx_ui::pin_gc, &GC_VARS, STEPS, &ours)
 }
 
-/// The names of the drawing and garbage collection variables the app sets.
-fn ours() -> Vec<&'static str> {
-    DRAW_VARS
+/// After those pins, Qt uses no compiled QML on the disk, whatever cache an outside variable asked for or forced on.
+fn cache() -> Outcome {
+    pinned(kx_ui::pin_cache, &CACHE_VARS, CACHE, &names(&FIXED))
+}
+
+/// The variables the app sets to fixed values.
+const FIXED: [&[(&str, &str)]; 3] = [&DRAW_VARS, &GC_VARS, &CACHE_VARS];
+
+/// The names of the variables in `lists`.
+fn names(lists: &[&[(&'static str, &str)]]) -> Vec<&'static str> {
+    lists
         .iter()
-        .chain(&GC_VARS)
+        .copied()
+        .flatten()
         .map(|(name, _)| *name)
         .collect()
 }
@@ -143,6 +171,26 @@ fn timing() -> Outcome {
             "{wrong:?} hold other values, {kept:?} were not replaced, or the swap interval is {interval}"
         ));
     }
-    let names = ours().into_iter().chain(vars.iter().map(|(name, _)| *name));
-    exactly(&names.collect::<Vec<_>>())
+    let ours = names(&FIXED);
+    let all = ours.into_iter().chain(vars.iter().map(|(name, _)| *name));
+    exactly(&all.collect::<Vec<_>>())
+}
+
+/// With `[ui] software_drawing` off, as it ships, the outside choice stays cleared; on, Qt reads it beside every other
+/// pin, the QML cache's among them, and nothing more.
+fn software() -> Outcome {
+    let mut s = UiSettings::from_defaults().map_err(|e| e.to_string())?;
+    if !kx_ui::pin_software(&s) || kx_ui::qt_sees(BACKEND.0) || kx_ui::drawn_by_software() {
+        return Err("Qt draws in software with the setting off".into());
+    }
+    s.software_drawing = true;
+    if !kx_ui::pin_software(&s) || !kx_ui::drawn_by_software() {
+        return Err("Qt does not read the software choice".into());
+    }
+    let wrong = [unread(&SOFTWARE_VARS), unread(&CACHE_VARS)].concat();
+    if !wrong.is_empty() {
+        return Err(format!("{wrong:?} hold other values in software"));
+    }
+    let timed = timing_vars(&s).map(|(name, _)| name).to_vec();
+    exactly(&[names(&FIXED), names(&[&SOFTWARE_VARS]), timed].concat())
 }

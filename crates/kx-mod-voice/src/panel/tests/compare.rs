@@ -192,10 +192,7 @@ fn back_while_recording_cancels_the_run() {
 fn nothing_starts_while_a_dictation_runs() {
     let mut rig = on_compare();
     rig.dictating = true;
-    assert!(
-        rig.click(&VoiceClick::Compare { set: set(), at: 0 })
-            .is_empty()
-    );
+    assert_eq!(rig.click(&VoiceClick::Compare { set: set(), at: 0 }), []);
 }
 
 #[test]

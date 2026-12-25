@@ -1,0 +1,95 @@
+<!-- Word suggestions: an email ending, what is learned, and how to empty it. -->
+<section class="page flow lesson" data-page="words-ending" id="{{ $lang }}-words-ending" aria-labelledby="{{ $lang }}-words-ending-name">
+<div class="what">
+<h2 id="{{ $lang }}-words-ending-name">{{ words-ending.name }}</h2>
+<p>{{ words-ending.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot words-settings-words words-ending.line }}
+<b class="spot" data-step="2" data-at="{{ @mark words-settings-words line }}"></b>
+</figure>
+<ol start="2">
+<li>{{ words-ending.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-settings-rows words-ending.rows }}
+<b class="spot" data-put="over" data-step="3" data-at="{{ @mark words-settings-rows endings }}"></b>
+</figure>
+<ol start="3">
+<li>{{ words-ending.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="words-ending-2" data-with="words-ending" id="{{ $lang }}-words-ending-2" aria-labelledby="{{ $lang }}-words-ending-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot words-settings-typed words-ending.typed }}
+<b class="spot" data-put="over" data-step="4" data-at="{{ @mark words-settings-typed line }}"></b>
+<b class="spot" data-put="touch" data-step="5" data-at="{{ @mark words-settings-typed add }}"></b>
+</figure>
+<ol start="4">
+<li>{{ words-ending.four }}</li>
+<li>{{ words-ending.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ words-ending.more-name }}</b> {{ words-ending.more }}</p>
+</div>
+</section>
+
+<section class="page flow how" data-page="words-learns" id="{{ $lang }}-words-learns" aria-labelledby="{{ $lang }}-words-learns-name">
+<h2 id="{{ $lang }}-words-learns-name">{{ words-learns.name }}</h2>
+<p>{{ words-learns.words }}</p>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-settings-learn words-learns.rows }}
+</figure>
+<p>{{ words-learns.never }}</p>
+</div>
+<p>{{ words-learns.old }}</p>
+<p>{{ words-learns.here }}</p>
+</section>
+
+<section class="page flow lesson" data-page="words-empty" id="{{ $lang }}-words-empty" aria-labelledby="{{ $lang }}-words-empty-name">
+<div class="what">
+<h2 id="{{ $lang }}-words-empty-name">{{ words-empty.name }}</h2>
+<p>{{ words-empty.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ words-empty.one }}</li>
+</ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-settings-folder words-empty.rows }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark words-settings-folder folder }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark words-settings-folder quit }}"></b>
+</figure>
+<ol start="2">
+<li>{{ words-empty.two }}</li>
+<li>{{ words-empty.three }}</li>
+</ol>
+</div>
+<ol start="4">
+<li data-told="words">{{ words-empty.four }}</li>
+<li data-told="words">{{ words-empty.five }}</li>
+</ol>
+</div>
+</section>

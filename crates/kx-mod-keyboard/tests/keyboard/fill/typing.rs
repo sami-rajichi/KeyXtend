@@ -78,7 +78,7 @@ fn each_tab_waits_its_own_gap_and_a_last_tab_waits_nothing() {
     assert_eq!(q.strokes(), [unicode("a"), tab()]);
     q.relabel_in(gap_ms());
     assert_eq!(q.strokes(), [tab()]);
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
     q.relabel_in(gap_ms());
     assert_eq!(q.strokes(), [unicode("b"), tab()]);
     assert_eq!(q.heard(), [typed(3, true)]);
@@ -137,7 +137,7 @@ fn a_fill_the_app_refuses_at_once_answers_no_and_waits_for_nothing() {
     assert!(q.pieces().is_empty(), "nothing reached the app");
     q.b.rig.fakes.injector.set_error(None);
     q.relabel_in(1_000);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn a_waiting_dead_key_refuses_the_fill_so_no_accent_joins_it() {
     assert_eq!(q.strokes(), [Stroke::Tap(Scan::new(0x1A))], "a wait starts");
     q.b.rig.tap("shift").unwrap();
     q.fill(10, vec![line("e")]);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
     assert_eq!(q.heard(), [typed(10, false)]);
     assert!(q.on("shift"), "a refused fill touches nothing");
 }

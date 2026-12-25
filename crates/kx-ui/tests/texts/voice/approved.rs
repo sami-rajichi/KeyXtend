@@ -1,7 +1,8 @@
 //! The cloud lines as the owner approved them, word for word in each language: a key, address or model refused, an
-//! address that must use HTTPS, speech for a password box, the keep-nothing claim, the training mark, the free
-//! allowance and the least billed, on 2026-11-21 Open service, the bad port, the pick moved and both renewals, and on
-//! 2026-11-23 a management key's test answer.
+//! address that must use HTTPS, the keep-nothing claim, the training mark, the free allowance and the least billed, on
+//! 2026-11-21 Open service, the bad port, the pick moved and both renewals, and on 2026-11-23 a management key's test
+//! answer. Speech for a password box was approved too, then narrowed in P14 to the box in front, as the app cannot
+//! tell every such box; the owner has not read those words yet.
 //! No Latin run ends an Arabic line on a neutral mark, so `https://` never reads backwards.
 
 use crate::files::keys_of;
@@ -62,9 +63,9 @@ const LINES: [(&str, [&str; 3]); 14] = [
     (
         "cloud.note-no-local",
         [
-            "Speech for a password box never goes to the cloud, and no local model is ready.",
-            "Ce qui est dicté dans un champ de mot de passe ne part jamais vers le cloud, et aucun modèle local n’est prêt.",
-            "لا يُرسَل ما يُملى في حقل كلمة المرور إلى السحابة أبدًا، ولا يوجد نموذج محلي جاهز.",
+            "Speech for this password box does not go to the cloud, and no local model is ready.",
+            "Ce qui est dicté dans ce champ de mot de passe ne part pas vers le cloud, et aucun modèle local n’est prêt.",
+            "لا يُرسَل ما يُملى في حقل كلمة المرور هذا إلى السحابة، ولا يوجد نموذج محلي جاهز.",
         ],
     ),
     (

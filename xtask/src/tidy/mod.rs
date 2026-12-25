@@ -8,6 +8,7 @@ pub(crate) mod spawns;
 #[cfg(test)]
 pub(crate) mod testkit;
 pub(crate) mod texts;
+pub(crate) mod walks;
 
 use crate::text::plural;
 use crate::workspace::Workspace;
@@ -40,6 +41,9 @@ pub(crate) const F4: &str = "F4";
 pub(crate) const F5: &str = "F5";
 /// F6: a user text names a `host_words` system outside a key ending in its suffix (ADR-0065); comments are not texts.
 pub(crate) const F6: &str = "F6";
+/// F7: a file under `qml_dirs` makes a list out of an object's names, which the compiled QML sorts, by one of
+/// `name_walks` or a for-in loop. A walk split over lines slips past this line-based check.
+pub(crate) const F7: &str = "F7";
 
 /// How serious a tidy [`Violation`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,7 +74,7 @@ const WARNING: &str = "warning";
 /// The label [`summary`] prints its line under.
 const SUMMARY_LABEL: &str = "tidy";
 
-/// Runs every tidy rule against `ws`, in a fixed order: D1-D7, then F1-F6.
+/// Runs every tidy rule against `ws`, in a fixed order: D1-D7, then F1-F7.
 pub(crate) fn run(ws: &Workspace) -> Vec<Violation> {
     let mut violations = deps::d1_module_isolation(ws);
     violations.extend(deps::d2_app_only_platform_and_module(ws));
@@ -85,6 +89,7 @@ pub(crate) fn run(ws: &Workspace) -> Vec<Violation> {
     violations.extend(spawns::f4_no_spawn(ws));
     violations.extend(apart::f5_apart(ws));
     violations.extend(texts::f6_host_words(ws));
+    violations.extend(walks::f7_name_walks(ws));
     violations
 }
 

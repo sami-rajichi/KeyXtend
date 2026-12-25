@@ -173,7 +173,7 @@ fn a_bad_click_sends_nothing_and_warns_once_without_content() {
             }
         });
     });
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
     assert_eq!(warned.len(), bad.len(), "{warned:?}");
     assert!(lines.iter().all(|l| !l.contains(SECRET)), "{lines:?}");
 }
@@ -193,7 +193,7 @@ fn a_bad_caret_click_warns_without_its_number() {
             }
         });
     });
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
     assert_eq!(warned.len(), bad.len(), "{warned:?}");
     assert!(lines.iter().all(|l| !l.contains('5')), "{lines:?}");
 }

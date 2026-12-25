@@ -31,10 +31,7 @@ pub fn chain_at(auto: &IUIAutomation, p: POINT) -> At {
         let (Ok(walker), Ok(mut el)) = (auto.ControlViewWalker(), auto.ElementFromPoint(p)) else {
             return at;
         };
-        at.class = el
-            .CurrentClassName()
-            .map(|b| b.to_string())
-            .unwrap_or_default();
+        at.class = el.CurrentClassName().map_or_default(|b| b.to_string());
         loop {
             let Ok(kind) = el.CurrentControlType() else {
                 return at;

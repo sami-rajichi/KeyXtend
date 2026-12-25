@@ -90,6 +90,16 @@ listed! {
         SettingsFolder,
         /// Quits the app, as the tray's Quit does.
         Quit,
+        /// Looks for a new version now.
+        LookNow,
+        /// Opens the maker's page in the browser.
+        MakerPage,
+        /// Opens the website in the browser.
+        Website,
+        /// Opens the page of known problems in the browser, where a new one is reported.
+        ProblemPage,
+        /// Shows the folder of the licences of the parts by others in the system's file manager.
+        Licences,
     }
 }
 
@@ -110,18 +120,26 @@ listed! {
         Translate,
         /// Features on or off.
         Features,
+        /// About the app, whose rows the owners' pages give.
+        About,
     }
 }
 
 impl SubPage {
     /// True when it edits one setting of the owner, which its row's key names: Parts the owner's side block switch,
-    /// beside the ui's own top-bar parts. Features edits several, so its row's key is its own id.
+    /// beside the ui's own top-bar parts. Features edits several and About none, so their rows' keys are their own ids.
     #[must_use]
     pub const fn edits_key(self) -> bool {
         match self {
             Self::Arrange | Self::Parts | Self::Apps | Self::Endings | Self::Translate => true,
-            Self::Features => false,
+            Self::Features | Self::About => false,
         }
+    }
+
+    /// True when it shows rows of the owners' pages, as a section does; the others draw their own parts.
+    #[must_use]
+    pub const fn holds_rows(self) -> bool {
+        matches!(self, Self::About)
     }
 }
 

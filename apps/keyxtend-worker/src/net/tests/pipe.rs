@@ -126,7 +126,7 @@ fn the_end_of_input_ends_cleanly_and_a_broken_frame_with_its_error() {
     assert_eq!(run(Cursor::new(Vec::new()), &mut out, kit()), Ok(()));
     let broken = run(Cursor::new(b"not a frame at all".to_vec()), &mut out, kit());
     assert!(broken.is_err());
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 #[test]
@@ -161,5 +161,5 @@ fn a_panic_on_an_ask_tells_gone_on_it_and_on_every_live_run() {
     let mut live = live.to_vec();
     live.sort_by_key(NetNote::id);
     assert_eq!(live, [fault(1, NetFault::Gone), fault(2, NetFault::Gone)]);
-    assert!(job.live().is_empty());
+    assert_eq!(job.live(), [0; 0]);
 }

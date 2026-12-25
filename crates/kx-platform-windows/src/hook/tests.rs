@@ -176,7 +176,7 @@ fn an_injected_event_without_our_tags_never_reaches_the_engine_and_passes() {
     rig.plan().drop = true;
     assert!(!rig.injected(MOVE, A, OTHER));
     assert!(!rig.injected(LEFT_DOWN, A, 0));
-    assert!(rig.heard().is_empty());
+    assert_eq!(rig.heard(), []);
     assert_eq!(rig.stats().events, 0);
 }
 
@@ -220,7 +220,7 @@ fn in_simulated_mode_only_the_gate_tools_input_reaches_the_engine() {
     let mut rig = rig(Source::Simulated);
     rig.plan().drop = true;
     assert!(!rig.hand(MOVE, A), "the hand passes untouched");
-    assert!(rig.heard().is_empty());
+    assert_eq!(rig.heard(), []);
     assert!(rig.injected(MOVE, A, SIM_TAG));
     assert_eq!(rig.heard().len(), 1);
 }

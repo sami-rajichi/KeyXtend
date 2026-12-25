@@ -1,0 +1,118 @@
+<!-- Selected text: the lessons done in Settings. -->
+<section class="page flow lesson" data-page="selected-into" id="{{ $lang }}-selected-into" aria-labelledby="{{ $lang }}-selected-into-name">
+<div class="what">
+<h2 id="{{ $lang }}-selected-into-name">{{ selected-into.name }}</h2>
+<p>{{ selected-into.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot selected-settings-line selected-into.line }}
+<b class="spot" data-step="2" data-at="{{ @mark selected-settings-line line }}"></b>
+</figure>
+<ol start="2">
+<li>{{ selected-into.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-next mouse-sounds.next }}
+<b class="spot" data-step="3" data-at="{{ @mark mouse-settings-next next }}"></b>
+</figure>
+<ol start="3">
+<li>{{ selected-into.three }}</li>
+</ol>
+</div>
+<ol start="4">
+<li data-told="words">{{ selected-into.four }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ note.good }}</b> {{ selected-into.good }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="selected-fewer" id="{{ $lang }}-selected-fewer" aria-labelledby="{{ $lang }}-selected-fewer-name">
+<div class="what">
+<h2 id="{{ $lang }}-selected-fewer-name">{{ selected-fewer.name }}</h2>
+<p>{{ selected-fewer.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot selected-settings-line selected-into.line }}
+<b class="spot" data-step="2" data-at="{{ @mark selected-settings-line line }}"></b>
+</figure>
+<ol start="2">
+<li>{{ selected-into.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot selected-settings-keys selected-fewer.row }}
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark selected-settings-keys keys }}"></b>
+</figure>
+<ol start="3">
+<li>{{ selected-fewer.three }}</li>
+<li data-told="words">{{ selected-fewer.four }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="selected-time" id="{{ $lang }}-selected-time" aria-labelledby="{{ $lang }}-selected-time-name">
+<div class="what">
+<h2 id="{{ $lang }}-selected-time-name">{{ selected-time.name }}</h2>
+<p>{{ selected-time.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot selected-settings-line selected-into.line }}
+<b class="spot" data-step="2" data-at="{{ @mark selected-settings-line line }}"></b>
+</figure>
+<ol start="2">
+<li>{{ selected-into.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot selected-settings-time selected-time.row }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark selected-settings-time time }}"></b>
+</figure>
+<ol start="3">
+<li>{{ selected-time.three }}</li>
+</ol>
+</div>
+<ol start="4">
+<li data-told="words">{{ selected-time.four }}</li>
+</ol>
+</div>
+</section>

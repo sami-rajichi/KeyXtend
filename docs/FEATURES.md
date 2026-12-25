@@ -26,11 +26,11 @@ These are the roadmap phases (`docs/roadmap.md`), in the order they run. Each on
 | P13 | ET66 and Dolch themes, settings window, EN/FR/AR interface | Done (v0.9) |
 | P13.5 | Voice typing models: new and replaced dictation models | Done (v0.9.5) |
 | P15 | macOS, then Linux | Done (v0.9.9) |
-| P14 | Release pipeline and v1.0 | Ready |
+| P14 | Release pipeline and v1.0 | Done (v1.0) |
 
 ## Part 2 — New features after v1.0
 
-F1–F12 were chosen on 2026-09-26 and F13–F16 on 2026-09-27, to be added one by one after v1.0 works well. The product owner can reorder them or add F17 and beyond.
+F1–F12 were chosen on 2026-09-26 and F13–F16 on 2026-09-27, to be added one by one after v1.0 works well. The product owner can reorder them or add F17 and beyond. Part 1 is done, so an item is ready as soon as its needs are.
 
 | # | Feature | What it does | Needs | Size |
 |---|---|---|---|---|
@@ -51,6 +51,9 @@ F1–F12 were chosen on 2026-09-26 and F13–F16 on 2026-09-27, to be added one 
 | F15 | **Number pad and navigation panel** | An optional panel with a number pad, Home, End, PgUp, PgDn, Insert and F-keys. | P3, v1.0 | Small |
 | F16 | **Chinese, Japanese and Korean input** | An IME mode that sends key presses instead of characters, so the Windows IME can build the text. | P3, v1.0 | Medium |
 | F17 | **Add your own voice model** | Install a speech model that is not in the list, with its fingerprint, memory needs and licence checked. | P11 | Medium |
+| F18 | **Lighter for longer** | Find what keeps memory growing, run hours of typing on Windows and Linux, and shorten the start and each key press. | v1.0 | Medium |
+| F19 | **The Microsoft Store** | A second way to get KeyXtend on Windows: no warning, updates by the Store, without the full powers. | v1.0 | Medium |
+| F20 | **KeyXtend on the Mac** | A Mac package with its icon and permission texts, and a checklist for a friend's test on a real Mac; then 1.0.1 for macOS. | v1.0 | Medium |
 
 **Adding your own idea:** say "add a feature: …". Claude adds it as the next F-number with a one-line description, its needs and its size.
 

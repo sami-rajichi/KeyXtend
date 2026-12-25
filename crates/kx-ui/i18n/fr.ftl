@@ -44,7 +44,7 @@ key =
     .layer-page = Page { $page } sur { $pages }
     .empty = Touche vide
 
-## Le mot court sur la touche, ou sous son icône en grande taille, comme sur les claviers français ; celui d’un système finit par son nom.
+## Le mot court sur une touche sans icône, comme sur les claviers français ; celui d’un système finit par son nom.
 label =
     .esc = Échap
     .esc-macos = esc
@@ -209,7 +209,7 @@ chip =
     .more = Autres adresses e-mail
     .undo = Annuler
     .none = Aucune suggestion
-    .locked = Champ de mot de passe : rien n’est proposé ni appris
+    .locked = Mot de passe : ni suggéré ni retenu
 
 ## Le nom du menu des suggestions, tel que son bouton le dit et au fil d’une phrase.
 -words-menu = Menu des suggestions
@@ -291,6 +291,11 @@ button =
     .no = Non
     .check = Vérifier
     .later = Plus tard
+    .quit = Quitter
+    .open-page = Ouvrir la page
+    .close = Fermer
+    .got-it = J’ai compris
+    .no-more = Ne plus afficher
 
 ## Le bandeau des notifications : combien d’autres attendent derrière celle qu’il montre.
 ## Les formes du pluriel se choisissent selon $form, qui est $more lu par les règles CLDR ; $more vaut au moins 1.
@@ -306,7 +311,7 @@ page =
     .on = Page suivante
     .of = { $at } sur { $count }
 
-## Notifications, par clé de kx-module-api. $module est un nom de module, $keys une liste de paramètres, $lang un nom de langue, $app le nom d’une autre application et $site le nom d’un site de traduction.
+## Notifications, par clé de kx-module-api. $module est un nom de module, $keys une liste de paramètres, $lang un nom de langue, $app le nom d’une autre application, $site le nom d’un site de traduction et $version les numéros d’une version.
 notice =
     .settings-reset = Certains paramètres de « { $module } » n’étaient pas valides et ont repris leur valeur par défaut : { $keys }.
     .settings-restored = Le fichier de paramètres était endommagé ; sa dernière copie valide a été restaurée.
@@ -321,6 +326,7 @@ notice =
     .lang-not-switched = L’application au premier plan n’a pas pu changer de langue.
     .mouse-hook-failed = L’aide à la souris n’a pas pu démarrer, car le système a refusé qu’elle surveille la souris. Appuyez de nouveau sur la touche.
     .mouse-hook-setup = L’aide à la souris demande un réglage unique du système. Saisissez le mot de passe de session de cet ordinateur dans la fenêtre qui s’est ouverte, puis appuyez de nouveau sur la touche.
+    .mouse-none = L’aide à la souris n’a trouvé aucune souris, et un pavé tactile seul ne suffit pas. Connectez une souris, puis appuyez de nouveau sur la touche.
     .mouse-reset = L’aide à la souris a rencontré une erreur ; ses modes ont donc été désactivés. Appuyez sur une touche de mode pour la relancer.
     .mouse-stopped = L’aide à la souris s’est arrêtée après une erreur. Redémarrez { -app } pour l’utiliser de nouveau.
     .scroll-point = Pointez sur ce que vous voulez faire défiler, puis appuyez sur une flèche.
@@ -348,6 +354,18 @@ notice =
     .vault-backup-damaged = Les paramètres de sauvegarde du Remplissage rapide étaient endommagés ; configurez de nouveau la sauvegarde.
     .translate-ask = Traduire ouvre { $site } dans votre navigateur et lui envoie le texte sélectionné.
     .translate-failed = La page de traduction ne s’est pas ouverte.
+    .news-ask = { -app } peut-il rechercher de nouvelles versions ? Une fois par semaine, ou plus tôt si le dernier essai a échoué, il lit un petit fichier sur sa page GitHub ; GitHub voit alors l’adresse IP de cet ordinateur, comme pour toute page web. Rien n’est téléchargé ni installé.
+    .news-newer = { -app } { $version } est disponible. Vous le trouverez sur sa page de téléchargement.
+    .news-newest = Vous avez la version la plus récente de { -app }.
+    .news-unreached = { -app } n’a pas pu lire sa page et ne sait donc pas si une nouvelle version est disponible. Vérifiez la connexion Internet, puis réessayez.
+    .news-page-failed = La page de téléchargement ne s’est pas ouverte dans votre navigateur.
+    .scale-waits = L’échelle de l’affichage a changé, et { -app } n’adopte la nouvelle qu’à son démarrage : quittez { -app }, puis relancez-le depuis vos applications.
+    .simple-installed-windows = { -app } fonctionne de la manière simple : il reste sous le menu Démarrer et ne peut rien saisir dans les applications lancées en tant qu’administrateur. Pour changer cela, relancez l’installation et choisissez « Oui, les pleins pouvoirs ».
+    .simple-portable-windows = La version portable de { -app } reste sous le menu Démarrer et ne peut rien saisir dans les applications lancées en tant qu’administrateur. Pour changer cela, installez { -app } et choisissez « Oui, les pleins pouvoirs ».
+
+## Le message du système quand { -app } ne peut pas démarrer ; aucune de nos fenêtres ne peut alors s’afficher.
+start =
+    .failed-windows = { -app } n’a pas pu démarrer. Pour écrire maintenant, activez le Clavier visuel de Windows : Paramètres, Accessibilité (Options d’ergonomie sous Windows 10), Clavier.
 
 ## Noms des modules, par identifiant ; un identifiant absent s’affiche tel quel.
 module =
@@ -356,6 +374,7 @@ module =
     .keyboard = Clavier
     .layouts = Dispositions de clavier
     .mouse = Aide à la souris
+    .news = Recherche de nouvelles versions
     .power = Touche Marche/Arrêt
     .predict = Suggestions de mots
     .scroll = Pavé de défilement

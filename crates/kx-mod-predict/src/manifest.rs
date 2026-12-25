@@ -40,7 +40,7 @@ mod tests {
     fn it_needs_only_the_box_the_packs_and_the_sealed_store() {
         let want = [FieldWatchKey::ID, WordPacksKey::ID, SealedStoreKey::ID];
         assert_eq!(MANIFEST.requires, want);
-        assert!(MANIFEST.provides.is_empty());
+        assert_eq!(MANIFEST.provides, []);
     }
 
     #[test]

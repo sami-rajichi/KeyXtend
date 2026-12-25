@@ -27,12 +27,15 @@ mod order;
 #[cfg(target_os = "linux")]
 mod place;
 mod plan;
+mod scale;
 #[cfg(target_os = "linux")]
 mod screens;
 mod settle;
 #[cfg(target_os = "linux")]
 mod spot;
 mod table;
+#[cfg(target_os = "linux")]
+mod task;
 #[cfg(target_os = "linux")]
 mod wait;
 #[cfg(target_os = "linux")]
@@ -45,6 +48,8 @@ pub(crate) use conn::{Link, X, lock};
 pub use guard::X11Guard;
 #[cfg(target_os = "linux")]
 pub use screens::X11Screens;
+#[cfg(target_os = "linux")]
+pub use task::X11TaskButton;
 #[cfg(target_os = "linux")]
 pub(crate) use {
     area::short,

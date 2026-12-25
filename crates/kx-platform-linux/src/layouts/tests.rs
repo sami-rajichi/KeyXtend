@@ -228,7 +228,7 @@ fn each_slot_shows_its_level_and_altgr_only_its_own() {
         (one.base.as_str(), one.shift.as_str(), one.caps.as_str()),
         ("&", "1", "&")
     );
-    assert!(one.dead.is_empty());
+    assert_eq!(one.dead, []);
     let star = key_chars(&french(), Some(63), 0);
     assert_eq!(
         (star.base.as_str(), star.altgr.as_str()),

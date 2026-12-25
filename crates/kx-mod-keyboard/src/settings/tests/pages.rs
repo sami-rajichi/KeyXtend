@@ -77,7 +77,7 @@ fn no_pages_at_all_are_allowed() {
     let none = pages(Vec::new());
     assert_eq!(validate_as::<KeyboardSettings>(&none), Ok(()));
     let s: KeyboardSettings = parse_as(&none).unwrap();
-    assert!(s.shortcut_pages.is_empty());
+    assert_eq!(s.shortcut_pages, Vec::<Vec<ShortcutId>>::new());
 }
 
 #[test]

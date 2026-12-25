@@ -80,7 +80,7 @@ fn an_unknown_kind_or_an_argument_out_of_range_sends_nothing() {
     for (kind, arg) in bad {
         rig.hub.words_ask(kind, arg);
     }
-    assert!(sent.asks().is_empty());
+    assert_eq!(sent.asks(), []);
 }
 
 #[test]

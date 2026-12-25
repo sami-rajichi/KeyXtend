@@ -207,7 +207,7 @@ fn facts(main: MainThreadMarker, source: &CFType) -> LangFacts {
     let code = NSString::from_str(&iso);
     let native = NSLocale::localeWithLocaleIdentifier(&code).localizedStringForLanguageCode(&code);
     LangFacts {
-        native: native.map(|n| n.to_string()).unwrap_or_default(),
+        native: native.map_or_default(|n| n.to_string()),
         rtl: NSLocale::characterDirectionForLanguage(&code)
             == NSLocaleLanguageDirection::RightToLeft,
         iso,

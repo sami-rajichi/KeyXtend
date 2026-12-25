@@ -186,12 +186,12 @@ fn the_list_stops_at_its_bound_and_reads_icons_only_for_its_rows() {
         IDS[..3]
     );
     assert_eq!(desk.icons.get(), 3);
-    assert!(open(&desk, 0).is_empty());
+    assert_eq!(open(&desk, 0), []);
 }
 
 #[test]
 fn nothing_open_lists_nothing() {
-    assert!(open(&Fake::default(), MOST).is_empty());
+    assert_eq!(open(&Fake::default(), MOST), []);
 }
 
 #[test]

@@ -1,0 +1,11 @@
+<!-- The reading page's bar, and the field that finds words in the book. The script shows what needs one. -->
+<header class="bar">
+<a href="#{{ $lang }}">{{ $product }}</a>
+<button type="button" data-do="outline" aria-expanded="false" hidden>{{ read.contents }}</button>
+<button type="button" data-do="book" hidden>{{ desk.book }}</button>
+</header>
+<div class="find" role="search" data-here="{{ read.here }}" data-count="{{ read.count }}" data-none="{{ read.none }}" hidden>
+<input type="search" autocomplete="off" spellcheck="false" aria-label="{{ read.find }}" placeholder="{{ read.find }}">
+<button type="button" data-do="empty" hidden>{{ read.empty }}</button>
+<output></output>
+</div>

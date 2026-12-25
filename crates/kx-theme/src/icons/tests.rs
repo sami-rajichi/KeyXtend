@@ -60,12 +60,24 @@ fn the_icons_load_with_no_theme_button_as_settings_picks_the_theme() {
         (i.page.back.as_str(), i.page.on.as_str()),
         ("chevron-up", "chevron-down")
     );
-    assert_eq!(i.notice.icon, "keyboard");
     assert_eq!(
         (i.tray.show.as_str(), i.tray.quit.as_str()),
         ("keyboard", "power")
     );
     assert!(i.names().contains(&"palette"), "Settings' Look section");
+}
+
+/// The tray icon, the bubble and the notices show the app's own drawing, so none of them names a glyph (P14).
+#[test]
+fn the_parts_that_show_the_apps_drawing_name_no_glyph() {
+    for (table, glyph) in [
+        ("[tray]\n", "[tray]\nglyph = \"keyboard\"\n"),
+        ("[bar]\n", "[bar]\nbubble = \"keyboard\"\n"),
+        ("[tray]\n", "[notice]\nicon = \"keyboard\"\n[tray]\n"),
+    ] {
+        let e = parse(&text().replacen(table, glyph, 1)).expect_err(glyph);
+        assert!(e.contains("unknown field"), "{glyph}: {e}");
+    }
 }
 
 #[test]
@@ -111,41 +123,6 @@ fn a_bad_shortcut_or_next_icon_is_refused_with_where_it_is_used() {
     assert!(parse(&t).expect_err("a path").contains("layer.next"));
     let t = text().replacen("next = \"chevron-right\"", "nxt = \"chevron-right\"", 1);
     assert!(parse(&t).expect_err("a typo").contains("nxt"));
-}
-
-#[test]
-fn the_chip_lane_and_its_menu_show_the_controllers_icons() {
-    let i = parse(crate::ICONS).expect("icons.toml loads");
-    let w = &i.words;
-    let got = [
-        &w.domain, &w.email, &w.saved, &w.more, &w.undo, &w.locked, &w.fill, &w.menu, &w.forget,
-        &w.pause, &w.resume, &w.power, &w.cancel,
-    ];
-    let want = [
-        "at-sign",
-        "at-sign",
-        "key-round",
-        "chevron-right",
-        "undo-2",
-        "lock",
-        "key-round",
-        "square-menu",
-        "eraser",
-        "eye-off",
-        "eye",
-        "power",
-        "x",
-    ];
-    assert_eq!(got.map(String::as_str), want);
-    assert!(i.named().contains(&("words.menu".into(), "square-menu")));
-    let fill = ("words.fill".into(), "key-round");
-    assert!(i.named().contains(&fill), "the Quick-fill chip");
-}
-
-#[test]
-fn a_bad_words_icon_is_refused_with_where_it_is_used() {
-    let t = text().replacen("forget = \"eraser\"", "forget = \"Eraser\"", 1);
-    assert!(parse(&t).expect_err("a capital").contains("words.forget"));
 }
 
 #[test]
@@ -292,9 +269,13 @@ fn the_voice_panel_shows_the_mock_ups_icons() {
     );
 }
 
+/// The app's own icon and its small and gear forms.
+mod app;
 /// The Settings window's header and tray row.
 mod settings;
 /// Snip's keys, tools and tray row.
 mod snip;
 /// The system key's icon per host.
 mod system;
+/// The chip lane and its menu.
+mod words;

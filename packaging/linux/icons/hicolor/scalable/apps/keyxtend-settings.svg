@@ -1,0 +1,19 @@
+<!-- Settings' icon: app.svg's keycaps, the X as a key with two signs wears it, and a gear. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- The K keycap behind, cut where the X keycap's gap runs: sides, front, top, catch-light, letter. -->
+<path fill="#8D949A" d="M8 0H32A8 8 0 0 1 40 8V21.6H32A10.4 10.4 0 0 0 21.6 32V40H8A8 8 0 0 1 0 32V8A8 8 0 0 1 8 0Z"/>
+<path fill="#686F75" d="M0 28A8 8 0 0 0 8 36H21.6V40H8A8 8 0 0 1 0 32Z"/>
+<path fill="#E1E3E5" d="M8.6 2.4H31.4A6 6 0 0 1 37.4 8.4V21.6H32A10.4 10.4 0 0 0 21.6 32V34H8.6A6 6 0 0 1 2.6 28V8.4A6 6 0 0 1 8.6 2.4Z"/>
+<path fill="#FAFAFA" d="M2.6 8.4A6 6 0 0 1 8.6 2.4H31.4A6 6 0 0 1 37.4 8.4V9.5A6 6 0 0 0 31.4 3.5H8.6A6 6 0 0 0 2.6 9.5Z"/>
+<path fill="#2E3133" d="M8 5.7H16V14.9L21 5.7H29.4L21.9 17.3L25.9 23.58A10.4 10.4 0 0 0 21.86 29.7H21.2L16 20.6V29.7H8Z"/>
+<!-- The X keycap in front, with the same parts. -->
+<rect x="24" y="24" width="40" height="40" rx="8" fill="#004D98"/>
+<path fill="#003872" d="M24 52A8 8 0 0 0 32 60H56A8 8 0 0 0 64 52V56A8 8 0 0 1 56 64H32A8 8 0 0 1 24 56Z"/>
+<rect x="26.6" y="26.4" width="34.8" height="31.6" rx="6" fill="#0063BF"/>
+<path fill="#4A97E0" d="M26.6 32.4A6 6 0 0 1 32.6 26.4H55.4A6 6 0 0 1 61.4 32.4V33.5A6 6 0 0 0 55.4 27.5H32.6A6 6 0 0 0 26.6 33.5Z"/>
+<path fill="#FFFFFF" d="M29.33 29.33H34.63L38.66 34.16L42.7 29.33H48L41.31 37.33L48 45.33H42.7L38.66 40.5L34.63 45.33H29.33L36.02 37.33Z"/>
+<!-- The gear, as a key's second sign: its dark edge, then four bars over a disc, and its hole. -->
+<path fill="#002B57" stroke="#002B57" stroke-width="2.8" stroke-linejoin="round" d="M50.7 42.2H54.1V62.6H50.7ZM42.2 50.7H62.6V54.1H42.2ZM43.99 46.39L46.39 43.99L60.81 58.41L58.41 60.81ZM58.41 43.99L60.81 46.39L46.39 60.81L43.99 58.41ZM44.9 52.4A7.5 7.5 0 0 1 59.9 52.4A7.5 7.5 0 0 1 44.9 52.4Z"/>
+<path fill="#F2F3F4" d="M50.7 42.2H54.1V62.6H50.7ZM42.2 50.7H62.6V54.1H42.2ZM43.99 46.39L46.39 43.99L60.81 58.41L58.41 60.81ZM58.41 43.99L60.81 46.39L46.39 60.81L43.99 58.41ZM44.9 52.4A7.5 7.5 0 0 1 59.9 52.4A7.5 7.5 0 0 1 44.9 52.4Z"/>
+<circle cx="52.4" cy="52.4" r="3.4" fill="#002B57"/>
+</svg>

@@ -136,6 +136,19 @@ fn the_tray_speaks_the_systems_language_whatever_the_keyboard_speaks() {
 }
 
 #[test]
+fn another_language_of_the_system_is_the_trays_once_the_hub_looks_again() {
+    let (rig, _face, _host) = rig("fr-FR", "en", AUTO);
+    rig.wakes();
+    rig.hub.follow_system();
+    assert!(rig.wakes().is_empty(), "it speaks the same");
+    rig.look.set_language("ar-TN");
+    rig.hub.follow_system();
+    assert_eq!(rig.wakes(), [Wake::Texts]);
+    let speaks = [rig.hub.tray_i18n(), rig.hub.i18n()].map(|t| t.lang().tag);
+    assert_eq!(speaks, ["ar", "en"], "the keyboard keeps its own");
+}
+
+#[test]
 fn until_a_layout_names_its_language_the_keyboard_speaks_english() {
     let rig = Rig::new();
     rig.look.set_language("ar-TN");

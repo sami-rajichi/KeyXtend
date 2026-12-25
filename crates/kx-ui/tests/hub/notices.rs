@@ -37,7 +37,7 @@ fn notices_on_the_bus_reach_the_banner_until_the_subscription_drops() {
     assert_eq!(rig.wakes(), [Wake::Notices]);
     drop(heard);
     bus.publish(&Notice::plain(keys::SETTINGS_LOCKED)).unwrap();
-    assert!(rig.wakes().is_empty());
+    assert_eq!(rig.wakes(), []);
     assert_eq!(rig.hub.take_notices().len(), 1);
 }
 
@@ -81,7 +81,7 @@ fn an_answer_closes_the_notice_once_and_reaches_its_raiser_and_the_app() {
     assert!(!rig.hub.answer(shown[0].id, false), "closed already");
     assert_eq!(heard.lock().unwrap().len(), 1);
     assert!(rig.requests.try_recv().is_err());
-    assert!(rig.hub.shown_notices().is_empty());
+    assert_eq!(rig.hub.shown_notices(), []);
 }
 
 #[test]
@@ -102,6 +102,26 @@ fn ok_or_try_again_on_an_asking_notice_answers_no() {
         assert_eq!(rig.requests.try_recv(), Ok(request));
         assert!(rig.hub.shown_notices().is_empty(), "closed");
     }
+}
+
+/// The new-version question (ADR-0111): only its two buttons answer it.
+#[test]
+fn closing_a_question_that_may_be_skipped_answers_nothing_and_its_buttons_still_do() {
+    let rig = Rig::new();
+    let (heard, _subs) = answers(&rig);
+    let open = Notice {
+        ask: Some(&NoticeAsk::YES_NO_SKIP),
+        ..asking()
+    };
+    rig.hub.notice(open.clone());
+    rig.hub.dismiss(rig.hub.take_notices()[0].id);
+    assert!(rig.hub.shown_notices().is_empty(), "closed");
+    assert!(heard.lock().unwrap().is_empty(), "nobody answered");
+    assert!(rig.requests.try_recv().is_err());
+    rig.hub.notice(open.clone());
+    assert!(rig.hub.answer(rig.hub.take_notices()[0].id, false));
+    let no = NoticeAnswered::said(open, false);
+    assert_eq!(*heard.lock().unwrap(), [no], "the No button");
 }
 
 #[test]

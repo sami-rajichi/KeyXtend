@@ -96,12 +96,8 @@ fn a_rejected_prefix_never_merges() {
 fn a_prefix_rule_still_checks_words() {
     let with_al = dict(AFF_AL, &["بيت/A"]);
     assert_eq!(with_al.forms("البيت", Casing::root()), ["البيت"]);
-    assert!(with_al.forms("الكتاب", Casing::root()).is_empty());
-    assert!(
-        dict(AFF, &["بيت"])
-            .forms("البيت", Casing::root())
-            .is_empty()
-    );
+    assert_eq!(with_al.forms("الكتاب", Casing::root()), [""; 0]);
+    assert_eq!(dict(AFF, &["بيت"]).forms("البيت", Casing::root()), [""; 0]);
 }
 
 #[test]

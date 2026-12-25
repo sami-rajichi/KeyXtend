@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::flow::tests::cloud::renewal::renewed;
-use kx_module_api::ports::{CloudFault, CloudNote, Fact, ServiceName, Unavailable};
+use kx_module_api::ports::{CloudFault, CloudNote, Fact, FieldError, ServiceName, Unavailable};
 
 /// Each language's pick: none, Groq, Custom, Groq without its key, Groq with newer terms, a model ruled out, and
 /// Groq with its card's warning to show.
@@ -43,6 +43,8 @@ pub(super) enum Wire {
     Retry,
     /// The box in front turns into a password box when true, else into a text box.
     Box(bool),
+    /// Nobody names the box in front, and a look at it gets no answer.
+    Unseen,
 }
 
 /// What an upload may tell.
@@ -95,6 +97,7 @@ pub(super) fn wire() -> impl Strategy<Value = Wire> {
         2 => Just(Wire::Reply),
         3 => Just(Wire::Retry),
         3 => any::<bool>().prop_map(Wire::Box),
+        1 => Just(Wire::Unseen),
     ]
 }
 
@@ -250,6 +253,11 @@ fn feed_more(rig: &mut Rig, step: &Wire) -> Vec<Out> {
         Wire::Box(password) => {
             let kind = [FieldKind::Text, FieldKind::Password][usize::from(*password)];
             rig.field(kind, BOX)
+        }
+        Wire::Unseen => {
+            let mut out = rig.on(In::Field(FieldChange::UNSEEN));
+            out.extend(rig.on(In::Unseen(FieldError::TimedOut)));
+            out
         }
         _ => Vec::new(),
     }

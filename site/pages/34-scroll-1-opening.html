@@ -1,0 +1,40 @@
+<!-- Scroll: the opening, how the round pad works, and the list of the lessons. -->
+<section class="page opening" data-page="scroll" id="{{ $lang }}-scroll" aria-labelledby="{{ $lang }}-scroll-name">
+<i class="key" data-section="scroll"></i>
+<h2 id="{{ $lang }}-scroll-name">{{ scroll.name }}</h2>
+<p class="lead">{{ scroll.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="scroll-how" id="{{ $lang }}-scroll-how" aria-labelledby="{{ $lang }}-scroll-how-name">
+<h2 id="{{ $lang }}-scroll-how-name">{{ mouse-how.name }}</h2>
+<figure class="shot tagged">
+{{ @shot scroll-keyboard scroll-how.seen }}
+<b class="tag" data-at="{{ @mark scroll-keyboard pad }}">{{ $app-module-scroll }}</b>
+</figure>
+<p>{{ scroll-how.how }}</p>
+<div class="part">
+<figure class="shot">
+{{ @shot scroll-pad-slow scroll-read.pad }}
+</figure>
+<p>{{ scroll-how.slow }}</p>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot scroll-pad-fast scroll-how.two }}
+</figure>
+<p>{{ scroll-how.fast }}</p>
+</div>
+<p>{{ scroll-how.tip }}</p>
+</section>
+
+<section class="page flow" data-page="scroll-list" id="{{ $lang }}-scroll-list" aria-labelledby="{{ $lang }}-scroll-list-name">
+<h2 id="{{ $lang }}-scroll-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-scroll-read">{{ scroll-read.name }}</a></li>
+<li><a href="#{{ $lang }}-scroll-stop">{{ scroll-stop.name }}</a></li>
+<li><a href="#{{ $lang }}-scroll-side">{{ scroll-side.name }}</a></li>
+<li><a href="#{{ $lang }}-scroll-set">{{ scroll-set.name }}</a></li>
+<li><a href="#{{ $lang }}-scroll-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-scroll-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

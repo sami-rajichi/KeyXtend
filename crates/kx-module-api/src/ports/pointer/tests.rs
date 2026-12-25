@@ -38,7 +38,13 @@ fn a_passed_event_is_sent_again_as_its_own_act_and_esc_has_none() {
 
 #[test]
 fn each_error_says_something_else() {
-    let errors = [HookError::Busy, HookError::Refused(0), HookError::Thread];
+    let errors = [
+        HookError::Busy,
+        HookError::Refused(0),
+        HookError::Thread,
+        HookError::Setup,
+        HookError::NoMouse,
+    ];
     let texts: HashSet<_> = errors.iter().map(ToString::to_string).collect();
     assert_eq!(texts.len(), errors.len());
 }

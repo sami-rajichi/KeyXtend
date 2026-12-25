@@ -1,0 +1,80 @@
+# The scenes of `kx-gates shots` for the book's chapters When something goes wrong and About: a grey key with its reason, and
+# the page About KeyXtend. No step clicks a row of that page, as each opens the browser or a folder.
+
+# Mouse assist is off from the start, so its two keys are grey, and labels show, as they do for everyone.
+[[zoom]]
+name = "grey"
+app = 1.625
+keyboard = 1.0
+across = 0.5
+lift = 24
+own = { kernel = { disabled = ["mouse"] }, ui = { tips = true } }
+
+# The page of a released copy, which looks for new versions and did so a moment ago: the time is the test build's own
+# (`NOW_MS` in `apps/keyxtend/src/posed/now.rs`), which never moves on, and no look of it leaves this PC.
+[[zoom]]
+name = "about"
+app = 1.25
+keyboard = 0.8
+across = 0.0
+lift = 2
+settings = 682
+version = "1.0.0"
+own = { news = { look = "on", looked_at = 1804243320 } }
+
+[[scene]]
+name = "wrong-grey"
+zoom = "grey"
+box = { at = { id = "rclick" }, point = [0.5, 1.0], put = [120, 118], size = [240, 150] }
+steps = [
+    { go = { to = { id = "rclick" }, at = [0.62, 0.7] } },
+    { until = { view = "tip-mouse" } },
+    "still",
+]
+
+[[scene.shot]]
+name = "wrong-grey"
+about = "The grey key Right click with the pointer on it, and over it the label that says why"
+moment = "end"
+crop = { at = { id = "rclick" }, point = [0.5, 1.0], put = [108.3, 107], size = [176, 104] }
+scale = 2
+marks.key = { id = "rclick" }
+
+[[scene]]
+name = "about-page"
+zoom = "about"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.system" } } },
+    { click = { to = { part = "settings.rail.system" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.kernel.about" } } },
+    { click = { to = { part = "settings.row.kernel.about" }, at = [0.93, 0.66] } },
+    { until = { view = "about" } },
+    # On each row's small key with the arrow, under the arrow.
+    { go = { to = { act = "settings.row.kernel.maker" }, at = [0.62, 0.7] } },
+    "still",
+    { mark = "maker" },
+    { go = { to = { act = "settings.row.kernel.problems" }, at = [0.62, 0.7] } },
+    "still",
+    { mark = "problems" },
+]
+
+[[scene.shot]]
+name = "about-page"
+about = "The upper part of the page About KeyXtend: its version, Look now, Look for new versions and Made by"
+moment = { mark = "maker" }
+crop = { at = { part = "settings.row.kernel.maker" }, point = [0.5, 1.0], put = [220.8, 239], size = [368, 202] }
+scale = 1.5
+marks.version = { drawn = "version" }
+marks.now = { part = "settings.row.news.look_now" }
+marks.maker = { act = "settings.row.kernel.maker" }
+
+[[scene.shot]]
+name = "wrong-problems"
+about = "The row Report a problem of the page About KeyXtend"
+moment = { mark = "problems" }
+crop = { at = { part = "settings.row.kernel.problems" }, point = [0.5, 0.5], put = [220.8, 42], size = [368, 70] }
+scale = 1.5
+marks.button = { act = "settings.row.kernel.problems" }

@@ -3,7 +3,7 @@
 
 use super::desk::LinDesk;
 use super::guard::{Beat, guard};
-use super::host::{Host, refusal};
+use super::host::Host;
 use super::run::{Ends, work};
 use super::stats::Stats;
 use super::{TABLE, Table, edges, rule};
@@ -83,7 +83,7 @@ fn begin(
     let at = desk.pointer_at();
     let met = desk.scan(&beat);
     if desk.mice.is_empty() {
-        return Err(refusal(t, met.denied, rule::needed(&t.setup)));
+        return Err(met.refusal(rule::needed(&t.setup)));
     }
     let stats = Arc::new(Stats::default());
     let host = Host::new(desk, t, evdev, engine, at, Arc::clone(&stats));

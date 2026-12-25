@@ -115,7 +115,7 @@ fn one_times_copies_the_file_as_it_is() {
     let (got, studio, to) = copy(&temp, taped(90), 1);
     assert_eq!(got, Ok(3_000));
     assert_eq!(fs::read(to).unwrap(), b"video");
-    assert!(studio.world().log.kept.is_empty());
+    assert_eq!(studio.world().log.kept, []);
 }
 
 #[test]

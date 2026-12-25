@@ -37,7 +37,7 @@ fn rich() -> Vec<ClipPart> {
 #[test]
 fn each_write_is_recorded_with_its_parts_in_order() {
     let writer = FakeClipboardWriter::new();
-    assert!(writer.writes().is_empty());
+    assert_eq!(writer.writes(), Vec::<Vec<ClipPart>>::new());
     assert_eq!(writer.last_wait(), None);
     assert_eq!(writer.write(&rich(), WAIT), Ok(()));
     assert_eq!(writer.write(&[text("مرحبا")], WAIT), Ok(()));

@@ -1,11 +1,11 @@
 //! The real clipboard, owned briefly by one test at a time, which writes only test text kept out of Windows' history
-//! and cloud, shows no other note, and can race a copy made in another app meanwhile. These tests run only when the
-//! build saw `KX_LIVE_CLIPBOARD=1` (the build script's `LIVE_VAR`), as in CI's Windows job; otherwise each reports
-//! as ignored, so a local `cargo test` leaves the clipboard alone.
+//! and cloud and shows no other note; a copy made in another app meanwhile has it write again (`tries`). These tests
+//! run only when the build saw `KX_LIVE_CLIPBOARD=1` (the build script's `LIVE_VAR`), as in CI's Windows job; otherwise
+//! each reports as ignored, so a local `cargo test` leaves the clipboard alone.
 
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use kx_module_api::ports::{
     ClipConfig, ClipError, ClipNote, ClipRun, ClipWait, Clipboard, ClipboardWriter,
@@ -74,43 +74,22 @@ impl Watch {
         Self::start(&WinClipboard::with_marks_no_token(marks), max_bytes)
     }
 
-    /// The first note that `wants`, within `HEAR`; other notes, maybe another app's copies, are dropped, and listed with
-    /// their content redacted only when none fits, so a failure shows what came instead.
-    fn hear(&self, wants: impl Fn(&ClipNote) -> bool) -> Option<ClipNote> {
-        let end = Instant::now() + HEAR;
-        let mut other = Vec::new();
-        while let Some(left) = end.checked_duration_since(Instant::now()) {
-            match self.rx.recv_timeout(left) {
-                Ok(n) if wants(&n) => return Some(n),
-                Ok(n) => other.push(n),
-                Err(_) => break,
-            }
-        }
-        eprintln!(
-            "heard instead: {other:?}; images by codec and bytes: {:?}",
-            images(&other)
-        );
-        None
+    /// The first note that `wants` after a `write`, each within `HEAR`, as `tries::hear` bears another app's copy.
+    fn hear(&self, write: impl FnMut(), wants: impl Fn(&ClipNote) -> bool) -> Option<ClipNote> {
+        tries::hear(&self.rx, HEAR, write, wants)
     }
 
-    /// Whether a copy of exactly `want` comes, whichever app it names: the writer's window may be gone by then.
-    fn hears(&self, want: &[ClipPart]) -> bool {
-        let found = self.hear(|n| matches!(n, ClipNote::Copied { parts, .. } if parts == want));
-        found.is_some()
+    /// Whether a copy of exactly `want` comes after a `write`, whichever app it names: the writer's window may be gone
+    /// by then.
+    fn hears(&self, write: impl FnMut(), want: &[ClipPart]) -> bool {
+        let copied = |n: &ClipNote| matches!(n, ClipNote::Copied { parts, .. } if parts == want);
+        self.hear(write, copied).is_some()
     }
 }
 
-/// Each image part's codec and length in `notes`, which a failure shows to compare with what was written.
-fn images(notes: &[ClipNote]) -> Vec<(ImageCodec, usize)> {
-    let parts = |n: &ClipNote| match n {
-        ClipNote::Copied { parts, .. } => parts.clone(),
-        _ => Vec::new(),
-    };
-    let size = |p: ClipPart| match p {
-        ClipPart::Image { codec, bytes } => Some((codec, bytes.expose().len())),
-        _ => None,
-    };
-    notes.iter().flat_map(parts).filter_map(size).collect()
+/// What `read` finds of what `write` puts on the clipboard, as `tries::read` bears another app's copy.
+fn read_back<T>(write: impl FnMut(), read: impl Fn() -> T) -> T {
+    tries::read(open::sequence, write, read)
 }
 
 fn text(t: &str) -> ClipPart {
@@ -119,6 +98,10 @@ fn text(t: &str) -> ClipPart {
 
 fn is_marked(n: &ClipNote) -> bool {
     matches!(n, ClipNote::Marked { .. })
+}
+
+fn is_clear(n: &ClipNote) -> bool {
+    matches!(n, ClipNote::Cleared { .. })
 }
 
 /// Our own hidden write, told apart by this run's token.
@@ -143,8 +126,8 @@ fn ci_opts_in_to_these_tests() {
 fn a_written_text_comes_back_with_windows_line_breaks() {
     let _real = hold();
     let watch = Watch::own(ROOMY);
-    write(&[text("kx-test-clip\nline")]);
-    assert!(watch.hears(&[text("kx-test-clip\r\nline")]));
+    let two_lines = || write(&[text("kx-test-clip\nline")]);
+    assert!(watch.hears(two_lines, &[text("kx-test-clip\r\nline")]));
 }
 
 #[test]
@@ -152,10 +135,9 @@ fn a_written_text_comes_back_with_windows_line_breaks() {
 fn a_write_carries_our_marker_and_token_first_so_our_own_watch_tells_it_as_ours() {
     let _real = hold();
     let watch = Watch::shipped(ROOMY);
-    write(&[text(TEXT)]);
-    assert!(watch.hear(is_ours).is_some());
-    let open = open::open(WAIT).unwrap();
-    let held = open::formats(&open);
+    let written = || write(&[text(TEXT)]);
+    assert!(watch.hear(written, is_ours).is_some());
+    let held = read_back(written, || open::formats(&open::open(WAIT).unwrap()));
     let at = |f: u32| held.iter().position(|&h| h == f).unwrap();
     let marker = open::format_id(HISTORY).unwrap();
     let own = open::format_id(&table().unwrap().own).unwrap();
@@ -174,9 +156,12 @@ fn a_write_that_fails_part_way_still_carries_our_marker() {
         codec: ImageCodec::Png,
         bytes: Redacted::new(Vec::new()),
     };
-    let got = WinClipboardWriter.write(&[text(TEXT), empty], WAIT);
-    assert_eq!(got, Err(ClipError::Io), "Windows locks no empty memory");
-    assert!(watch.hear(is_ours).is_some());
+    let parts = [text(TEXT), empty];
+    let fail = || {
+        let got = WinClipboardWriter.write(&parts, WAIT);
+        assert_eq!(got, Err(ClipError::Io), "Windows locks no empty memory");
+    };
+    assert!(watch.hear(fail, is_ours).is_some());
 }
 
 #[test]
@@ -188,8 +173,8 @@ fn each_marker_alone_skips_a_copy_before_its_size_is_looked_at() {
         let others = shipped.names().filter(|m| *m != mark);
         let alone = others.fold(shipped.clone(), |m, other| m.without(other));
         let watch = Watch::start(&WinClipboard::with_marks(alone), 1);
-        write_text(Some(TEXT), &[mark, HISTORY], WAIT).unwrap();
-        assert!(watch.hear(is_marked).is_some(), "{mark}");
+        let marked = || write_text(Some(TEXT), &[mark, HISTORY], WAIT).unwrap();
+        assert!(watch.hear(marked, is_marked).is_some(), "{mark}");
     }
 }
 
@@ -199,8 +184,9 @@ fn an_emptied_clipboard_is_cleared_with_the_app_that_emptied_it() {
     let _real = hold();
     let watch = Watch::own(ROOMY);
     let owner = open::owner_window().unwrap();
-    let emptied = open::open_for(owner, WAIT).and_then(|o| open::empty(&o));
-    let note = watch.hear(|n| matches!(n, ClipNote::Cleared { .. }));
+    let mut emptied = Ok(());
+    let empty = || emptied = open::open_for(owner, WAIT).and_then(|o| open::empty(&o));
+    let note = watch.hear(empty, is_clear);
     open::close_window(owner);
     emptied.unwrap();
     let Some(ClipNote::Cleared { app: Some(app) }) = note else {
@@ -216,12 +202,8 @@ fn an_emptied_clipboard_is_cleared_with_the_app_that_emptied_it() {
 fn a_blank_text_is_cleared() {
     let _real = hold();
     let watch = Watch::own(ROOMY);
-    write_text(Some(" \r\n\t"), &[HISTORY], WAIT).unwrap();
-    assert!(
-        watch
-            .hear(|n| matches!(n, ClipNote::Cleared { .. }))
-            .is_some()
-    );
+    let blank = || write_text(Some(" \r\n\t"), &[HISTORY], WAIT).unwrap();
+    assert!(watch.hear(blank, is_clear).is_some());
 }
 
 #[test]
@@ -229,8 +211,8 @@ fn a_blank_text_is_cleared() {
 fn a_copy_over_the_cap_is_too_big_and_says_its_size() {
     let _real = hold();
     let watch = Watch::own(10);
-    write_text(Some("kx-test-clip-over-ten-bytes"), &[HISTORY], WAIT).unwrap();
-    let note = watch.hear(|n| matches!(n, ClipNote::TooBig { .. }));
+    let long = || write_text(Some("kx-test-clip-over-ten-bytes"), &[HISTORY], WAIT).unwrap();
+    let note = watch.hear(long, |n| matches!(n, ClipNote::TooBig { .. }));
     assert!(matches!(note, Some(ClipNote::TooBig { bytes, .. }) if bytes > 10));
 }
 

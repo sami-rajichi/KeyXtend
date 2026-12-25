@@ -142,7 +142,7 @@ fn empty_text_sends_nothing() {
     for route in [TextRoute::Unicode, TextRoute::Keys] {
         assert_eq!(type_text(&fake, &text(""), route), Ok(()));
     }
-    assert!(sends(&fake).is_empty());
+    assert_eq!(sends(&fake), Vec::<Vec<(u16, bool)>>::new());
 }
 
 #[test]
@@ -200,7 +200,7 @@ fn a_dead_key_is_followed_by_space_so_it_types_its_own_character() {
 fn a_dead_key_that_types_another_character_is_unmappable_and_nothing_is_sent() {
     let fake = Fake::default();
     assert_eq!(keys(&fake, "a`"), Err(InjectError::Unmappable));
-    assert!(sends(&fake).is_empty());
+    assert_eq!(sends(&fake), Vec::<Vec<(u16, bool)>>::new());
 }
 
 #[test]
@@ -223,7 +223,7 @@ fn the_keys_route_refuses_a_character_with_no_key_before_sending_anything() {
     for s in ["aé", "a😀", "a\u{1}"] {
         assert_eq!(keys(&fake, s), Err(InjectError::Unmappable), "{s:?}");
     }
-    assert!(sends(&fake).is_empty());
+    assert_eq!(sends(&fake), Vec::<Vec<(u16, bool)>>::new());
 }
 
 #[test]
@@ -233,7 +233,7 @@ fn with_no_app_in_front_the_keys_route_sends_nothing() {
         ..Fake::default()
     };
     assert_eq!(keys(&fake, "a"), Err(InjectError::Unmappable));
-    assert!(sends(&fake).is_empty());
+    assert_eq!(sends(&fake), Vec::<Vec<(u16, bool)>>::new());
 }
 
 #[test]

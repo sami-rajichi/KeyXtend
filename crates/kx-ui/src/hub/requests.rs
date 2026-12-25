@@ -31,6 +31,8 @@ pub enum Request {
         /// On, else off.
         on: bool,
     },
+    /// A second copy waits for its answer and no key types here: call `Hub::alive`, which shows that this thread works.
+    Alive,
     /// The user or a second copy chose Quit: stop the modules, then call `Hub::end_ui`; the queue ends after it.
     Quit,
 }
@@ -54,6 +56,7 @@ impl fmt::Debug for Request {
                 .field("module", module)
                 .field("on", on)
                 .finish(),
+            Self::Alive => f.write_str("Alive"),
             Self::Quit => f.write_str("Quit"),
         }
     }

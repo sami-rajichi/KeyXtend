@@ -1,7 +1,7 @@
-//! Each HTTP error becomes the fetch or cloud fault the host shows.
+//! Each HTTP error becomes the fetch, cloud or news fault the host shows.
 
 use crate::NetError;
-use kx_ipc::{FetchFault, NetFault};
+use kx_ipc::{FetchFault, NetFault, NewsFault};
 
 #[test]
 fn each_error_maps_to_its_fetch_fault() {
@@ -20,6 +20,26 @@ fn each_error_maps_to_its_fetch_fault() {
     ];
     for (e, fault) in cases {
         assert_eq!(FetchFault::from(e), fault, "{e:?}");
+    }
+}
+
+#[test]
+fn each_error_maps_to_its_news_fault() {
+    let cases = [
+        (NetError::NotHttps, NewsFault::NotHttps),
+        (NetError::Unlisted, NewsFault::Redirect),
+        (NetError::Hops, NewsFault::Server),
+        (NetError::Status(404), NewsFault::Server),
+        (NetError::Range, NewsFault::Server),
+        (NetError::Server, NewsFault::Server),
+        (NetError::Stall, NewsFault::Stall),
+        (NetError::Net, NewsFault::Net),
+        (NetError::Header, NewsFault::Internal),
+        (NetError::Stopped, NewsFault::Internal),
+        (NetError::Internal, NewsFault::Internal),
+    ];
+    for (e, fault) in cases {
+        assert_eq!(NewsFault::from(e), fault, "{e:?}");
     }
 }
 

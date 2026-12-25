@@ -103,7 +103,7 @@ fn a_failure_stops_automatic_on_its_own_model_and_language_alone() {
     for layout in [arabic_layout(), english_layout(), arabic_layout()] {
         rig.send(Msg::Layout(layout));
     }
-    assert!(checked(&rig).is_empty());
+    assert_eq!(checked(&rig), [""; 0]);
     rig.listen();
     assert_eq!(served(&rig), None);
 }

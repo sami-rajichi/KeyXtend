@@ -1,0 +1,238 @@
+@media screen {
+  /* A page whose parts follow each other from its head: a lesson, a list, questions. In a low window it has two columns,
+     and what does not fit goes on over the next page. */
+  .book .flow {
+    --head: 54;
+    --foot: 66;
+    padding-block: calc(var(--head) * var(--u)) calc(var(--foot) * var(--u));
+    padding-inline: calc(var(--in) * var(--u)) calc(var(--out) * var(--u));
+    columns: var(--columns);
+    column-gap: calc(var(--between) * var(--u));
+    column-fill: auto;
+  }
+
+  .book .flow.start {
+    padding-inline: calc(var(--out) * var(--u)) calc(var(--in) * var(--u));
+  }
+
+  .low .flow {
+    --head: 24;
+    --foot: 44;
+  }
+
+  .book .flow > :not(.folio) {
+    position: relative;
+    inset: auto;
+  }
+
+  /* What another part of a page that is cut shows. */
+  .book .flow .off.off,
+  .book .contents > .off.off {
+    display: none;
+  }
+
+  .book .flow h2 {
+    font-size: calc(29 * var(--u));
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .upright .flow h2 {
+    font-size: calc(25 * var(--u));
+  }
+
+  .book .flow :is(ol, ul, dl, dd, figure) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .book .flow :is(.what, .part, p, li, dl > div, .asks > div, h2, h3, figure) {
+    break-inside: avoid;
+  }
+
+  .book .flow :is(h2, h3) {
+    break-after: avoid;
+  }
+
+  .book .what > p {
+    margin-top: calc(8 * var(--u));
+  }
+
+  /* A name that leads to its own lesson. */
+  .book .flow a.way {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--chapter);
+    text-decoration-thickness: calc(1.5 * var(--u));
+    text-underline-offset: 0.2em;
+  }
+
+  /* The pictures. Their ground is the paper's colour, and their edges fade into it, as no lamp shines alike everywhere. */
+  .book .shot {
+    position: relative;
+  }
+
+  .shot > :is(img, svg) {
+    --fade: transparent, #000 calc(var(--soft-edge) * var(--u)), #000 calc(100% - var(--soft-edge) * var(--u)), transparent;
+    -webkit-mask-image: linear-gradient(to right, var(--fade)), linear-gradient(var(--fade));
+    mask-image: linear-gradient(to right, var(--fade)), linear-gradient(var(--fade));
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  /* The number of a step, in its line and on its picture: a small key in the chapter's colour. */
+  :is(.book, .plain) .spot,
+  .book .step {
+    box-sizing: border-box;
+    width: calc(21 * var(--u));
+    height: calc(21 * var(--u));
+    border-radius: calc(5 * var(--u));
+    color: var(--chapter-ink);
+    background: var(--chapter);
+    font: 600 calc(14 * var(--u)) / calc(21 * var(--u)) "IBM Plex Sans";
+    text-align: center;
+  }
+
+  :is(.book, .plain) .spot {
+    position: absolute;
+    margin: calc(-10.5 * var(--u));
+  }
+
+  /* The number stands in the first line of its step, as a picture leaves the words little room beside it. */
+  .book .steps li {
+    margin-top: calc(7 * var(--u));
+  }
+
+  .book .steps li:first-child {
+    margin-top: 0;
+  }
+
+  /* Steps without a picture. */
+  .book .steps > ol > li:first-child {
+    margin-top: calc(14 * var(--u));
+  }
+
+  /* The words that begin a page, or a part of one that is cut, stand at its top. */
+  .book .flow .first.first,
+  .book .flow > .notes:first-child > p:first-child {
+    margin-top: 0;
+  }
+
+  .book .step {
+    display: inline-block;
+    margin-inline-end: calc(9 * var(--u));
+    vertical-align: calc(1 * var(--u));
+  }
+
+  /* A picture of half the column with its steps beside it, or a large one over the whole column with its steps under it. */
+  .book .part {
+    display: grid;
+    grid-template-columns: calc(var(--half) * var(--u)) 1fr;
+    gap: calc(10 * var(--u)) calc(16 * var(--u));
+    align-items: center;
+    padding-top: calc(14 * var(--u));
+  }
+
+  .book .part.large {
+    grid-template-columns: 1fr;
+  }
+
+  /* Its number stands high over the picture, close to the words above. */
+  .book .part.airy {
+    padding-top: calc(18.5 * var(--u));
+  }
+
+  .wide .steps:first-child > .part:first-child {
+    padding-top: 0;
+  }
+
+  .book .flow {
+    --half: 176;
+  }
+
+  .upright .flow {
+    --half: 150;
+  }
+
+  /* The pictures of the shortcuts are what one looks for there, so they are larger. A row of them stands level with its
+     names in every window, which need no number then. */
+  .wide .flow :is(.row, .tall) {
+    --half: 200;
+  }
+
+  .book .flow .part.row {
+    padding-top: calc(4 * var(--u));
+  }
+
+  .wide .flow .part.row {
+    padding-top: calc(6 * var(--u));
+  }
+
+  :is(.book, .plain) .row .step {
+    display: none;
+  }
+
+  /* In a low window the first picture stands over its step in the second column, and each other one in the first column
+     with its steps in the second. A number may stand a little over its picture, and must not fall into the column
+     before. */
+  .low .flow .part {
+    display: block;
+    break-before: column;
+    break-inside: auto;
+    padding-top: calc(12 * var(--u));
+  }
+
+  /* A picture too tall to stand over its steps begins the next place, so the words before it stand alone. */
+  .low .alone::after {
+    content: "";
+    display: block;
+    height: calc(1 * var(--u));
+    break-before: column;
+  }
+
+  .low .part:not(.large) > figure {
+    width: calc(var(--half) * var(--u));
+  }
+
+  .low .part > :is(ol, p) {
+    margin-top: calc(10 * var(--u));
+  }
+
+  .low :is(.steps:first-child > .part, .part + .part, .part.under, .tall) > figure {
+    margin-inline-start: auto;
+  }
+
+  .low :is(.steps:first-child > .part, .part + .part, .part.under, .tall) > :is(ol, p) {
+    margin-top: 0;
+    break-before: column;
+  }
+
+  /* A first picture with many steps stands right under the lesson's name, and all its steps in the second column. */
+  .low .flow .part.under {
+    break-before: auto;
+    padding-top: calc(18 * var(--u));
+  }
+
+  /* The words beside a tall picture have one column, so their lines stand closer. */
+  .low .tall > ol {
+    line-height: 1.5;
+  }
+
+  .low .tall > ol > li + li {
+    margin-top: calc(1 * var(--u));
+  }
+
+  .low .flow .part.row:not(.off) {
+    --half: 128;
+
+    display: grid;
+    break-before: auto;
+    break-inside: avoid;
+  }
+
+  .low .flow .part.row > :is(figure, ol) {
+    break-before: auto;
+    margin: 0;
+  }
+}

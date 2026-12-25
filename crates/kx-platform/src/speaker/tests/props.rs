@@ -68,6 +68,8 @@ enum Step {
     Prepare(Vec<Clip>, SpeakerConfig),
     /// The fake's next calls of a kind fail with this fault, this many times.
     Fault(Queue, Fault, usize),
+    /// The fake makes this many more voices, then refuses one.
+    NoVoice(usize),
 }
 
 impl Step {
@@ -80,8 +82,14 @@ impl Step {
                 let mut state = world.state();
                 queue.of(&mut state).extend(std::iter::repeat_n(*fault, *n));
             }
+            Self::NoVoice(after) => world.state().voices.extend(refusal(*after)),
         }
     }
+}
+
+/// What the next voices give when `after` are made and one is then refused.
+fn refusal(after: usize) -> impl Iterator<Item = Option<Fault>> {
+    std::iter::repeat_n(None, after).chain([Some(NONE)])
 }
 
 /// `ms` milliseconds.
@@ -126,7 +134,7 @@ fn prepare(voices: RangeInclusive<usize>) -> impl Strategy<Value = Step> {
     })
 }
 
-/// Lost devices, other failed plays, failed engine starts, and no device.
+/// Failed plays, engine starts and voices, the first or a later one of a pool, and no device.
 fn fault() -> impl Strategy<Value = Step> {
     let n = 1..=MAX_FAULTS;
     prop_oneof![
@@ -134,6 +142,7 @@ fn fault() -> impl Strategy<Value = Step> {
         Just(Step::Fault(Queue::Plays, NONE, 1)),
         select(vec![LOST, NONE]).prop_map(|f| Step::Fault(Queue::Starts, f, 1)),
         n.prop_map(|n| Step::Fault(Queue::Masters, NONE, n)),
+        (0..=MAX_VOICES + 1).prop_map(Step::NoVoice),
     ]
 }
 
@@ -195,8 +204,8 @@ proptest! {
         sim.end()?;
     }
 
-    /// With lost devices, failed starts and plays, and no device, the rules still hold: one rebuild and one retry,
-    /// only a second loss in a row drops a play, and each warning kind once until a play sounds.
+    /// With lost devices, failed starts, plays and voices, and no device, the rules still hold: one rebuild and one
+    /// retry, only a second failure in a row drops a play, and each warning kind once until a play sounds.
     #[test]
     fn a_rough_run_rebuilds_once_and_warns_each_kind_once(steps in run(1..=MAX_VOICES, rough(1..=MAX_VOICES))) {
         let mut sim = Sim::new();

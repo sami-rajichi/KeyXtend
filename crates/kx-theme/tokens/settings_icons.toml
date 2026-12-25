@@ -1,9 +1,7 @@
 
 # The Settings window (design/settings-scene.js head(), page(), footer() and the row parts); the loader joins this file
-# after snip_icons.toml. The app tile's gear, also drawn at run time as the window's taskbar icon, then the header's
-# grip, Minimise and Close.
+# after snip_icons.toml. The header's grip, Minimise and Close; its icon is Settings' own drawing (`[app] gear`).
 [settings]
-app = "settings-2"
 grip = "grip-horizontal"
 minimise = "minus"
 close = "x"
@@ -46,8 +44,8 @@ voice = "mic"
 snip = "scissors"
 system = "blocks"
 
-# A button row's keycap, by its act: putting the size back, the settings folder, the panels it opens (.go), and Quit's
-# power, as the tray's.
+# A button row's keycap, by its act: putting the size back, the settings folder, the panels it opens (.go), Quit's
+# power, as the tray's, the look for a new version, and About's web pages and licences folder.
 [settings.acts]
 reset_size = "rotate-ccw"
 backup = "arrow-up-right"
@@ -55,6 +53,20 @@ voice_panel = "arrow-up-right"
 snip_panel = "arrow-up-right"
 settings_folder = "folder-open"
 quit = "power"
+look_now = "search"
+maker_page = "arrow-up-right"
+website = "arrow-up-right"
+problem_page = "arrow-up-right"
+licences = "folder-open"
+
+# The tile at the start of each of the About page's rows, by the row's key; the page has no mock-up.
+[settings.about]
+look = "refresh-cw"
+maker = "user"
+website = "globe"
+problems = "circle-alert"
+licence = "scale"
+parts = "file-text"
 
 # The lists (settings-pages.js appsView, appsAddView, emailsView, lineView): an app whose window shows no icon of its
 # own, an ending's tile, a ticked row's check, Remove, Add and Cancel; the typed line's check as it passes and as it
@@ -86,3 +98,4 @@ selection = "text-select"
 voice = "mic"
 snip = "scissors"
 power = "power"
+news = "refresh-cw"

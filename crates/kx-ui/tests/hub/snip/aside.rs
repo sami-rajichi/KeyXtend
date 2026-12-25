@@ -131,7 +131,7 @@ fn bubble_a_click_on_it_brings_the_keyboard_back_still_out_of_the_video() {
     assert_eq!(mode(&rig)["aside"], json!("bubble"));
     end(&rig, &heard);
     assert_eq!(rig.hub.mode(), Mode::Shown);
-    assert!(shielded(&rig).is_empty());
+    assert_eq!(shielded(&rig), [""; 0]);
 }
 
 #[test]
@@ -156,7 +156,7 @@ fn hidden_shows_nothing_of_ours_and_shown_stays_in_the_picture() {
         json!(null),
         "edge 16: Shown is in the picture"
     );
-    assert!(shown.guard.shielded().is_empty());
+    assert_eq!(shown.guard.shielded(), [""; 0]);
 }
 
 #[test]
@@ -186,7 +186,7 @@ fn a_stay_keeps_the_keyboard_and_answers_once_with_the_view_told_before_it() {
     assert_eq!(mode(&rig)["aside"], json!(null), "it stays");
     let on = rig.hub.shield_aside(&|_| {});
     rig.hub.aside_shown(on);
-    assert!(shielded(&rig).is_empty());
+    assert_eq!(shielded(&rig), [""; 0]);
     let rounds: Vec<u32> = heard.sent.acts().iter().map(|a| a.round).collect();
     assert_eq!(rounds, [7], "after the view that hid Snip's windows");
     let on = rig.hub.shield_aside(&|_| {});
@@ -205,7 +205,7 @@ fn an_aside_that_comes_after_its_wake_let_ours_back_in_waits_for_its_own_wake() 
     heard.aside(SnipAside::Bubble);
     rig.hub.aside_shown(on);
     assert_eq!(heard.sent.clicks(), [], "that wake let ours back in");
-    assert!(shielded(&rig).is_empty());
+    assert_eq!(shielded(&rig), [""; 0]);
     let on = rig.hub.shield_aside(&|_| {});
     rig.hub.aside_shown(on);
     assert_eq!(
@@ -230,7 +230,7 @@ fn interleaved_asides_keep_the_mode_from_before_the_first() {
     settle(&rig);
     end(&rig, &heard);
     assert_eq!(rig.hub.mode(), Mode::Shown, "as before the first aside");
-    assert!(shielded(&rig).is_empty());
+    assert_eq!(shielded(&rig), [""; 0]);
 }
 
 #[test]

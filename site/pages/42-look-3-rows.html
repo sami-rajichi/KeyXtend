@@ -1,0 +1,137 @@
+<!-- Look: light and dark, the sounds, the keyboard's parts, and whole features. -->
+<section class="page flow lesson" data-page="look-mode" id="{{ $lang }}-look-mode" aria-labelledby="{{ $lang }}-look-mode-name">
+<div class="what">
+<h2 id="{{ $lang }}-look-mode-name">{{ look-mode.name }}</h2>
+<p>{{ look-mode.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-bar start-bar.seen }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-bar mode }}"></b>
+</figure>
+<ol>
+<li>{{ look-mode.one }}</li>
+<li data-told="words">{{ look-mode.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-mode-row look-mode.row }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark look-mode-row auto }}"></b>
+</figure>
+<ol start="3">
+<li link-open="#{{ $lang }}-look-open">{{ look-mode.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.good }}</b> {{ look-mode.good }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="look-sounds" id="{{ $lang }}-look-sounds" aria-labelledby="{{ $lang }}-look-sounds-name">
+<div class="what">
+<h2 id="{{ $lang }}-look-sounds-name">{{ look-sounds.name }}</h2>
+<p>{{ look-sounds.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-sounds mouse-sounds.line }}
+<b class="spot" data-step="1" data-at="{{ @mark mouse-settings-sounds line }}"></b>
+</figure>
+<ol>
+<li link-open="#{{ $lang }}-look-open">{{ look-sounds.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-sound-rows look-sounds.rows }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark look-sound-rows volume }}"></b>
+<b class="spot" data-put="switch" data-step="3" data-at="{{ @mark look-sound-rows sound }}"></b>
+</figure>
+<ol start="2">
+<li>{{ look-sounds.three }}</li>
+<li>{{ look-sounds.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-sounds="#{{ $lang }}-mouse-sounds"><b>{{ look-sounds.more-name }}</b> {{ look-sounds.more }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="look-parts" id="{{ $lang }}-look-parts" aria-labelledby="{{ $lang }}-look-parts-name">
+<div class="what">
+<h2 id="{{ $lang }}-look-parts-name">{{ look-parts.name }}</h2>
+<p>{{ look-parts.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot look-line-keyboard look-parts.line }}
+<b class="spot" data-step="1" data-at="{{ @mark look-line-keyboard line }}"></b>
+</figure>
+<ol>
+<li link-open="#{{ $lang }}-look-open">{{ look-parts.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-parts-row look-parts.row }}
+<b class="spot" data-put="switch" data-step="3" data-at="{{ @mark look-parts-row switch }}"></b>
+</figure>
+<ol start="2">
+<li data-told="words">{{ look-parts.next }}</li>
+<li>{{ look-parts.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot look-narrow look-parts.narrow }}
+<b class="spot" data-put="head" data-step="4" data-at="{{ @mark look-narrow main }}"></b>
+</figure>
+<ol start="4">
+<li>{{ look-parts.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ look-parts.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="look-off" id="{{ $lang }}-look-off" aria-labelledby="{{ $lang }}-look-off-name">
+<div class="what">
+<h2 id="{{ $lang }}-look-off-name">{{ look-off.name }}</h2>
+<p>{{ look-off.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<ol start="2">
+<li data-told="words">{{ mouse-off.two }}</li>
+<li data-told="words">{{ look-off.three }}</li>
+</ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot mouse-settings-features mouse-off.row }}
+<b class="spot" data-put="switch" data-step="4" data-at="{{ @mark mouse-settings-features switch }}"></b>
+</figure>
+<ol start="4">
+<li>{{ look-off.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ look-off.seen-name }}</b> {{ look-off.seen }}</p>
+</div>
+</section>

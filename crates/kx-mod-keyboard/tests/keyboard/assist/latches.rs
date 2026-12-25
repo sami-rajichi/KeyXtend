@@ -46,7 +46,7 @@ fn a_typed_key_in_release_mode_tells_the_set_let_go_and_in_stay_mode_tells_nothi
     b.rig.tap("shift").unwrap();
     b.said();
     b.rig.tap(Q).unwrap();
-    assert!(b.said().is_empty());
+    assert_eq!(b.said(), []);
 }
 
 #[test]
@@ -108,7 +108,7 @@ fn latches_used_in_stay_mode_keeps_them_and_tells_nothing() {
     b.rig.state();
     b.said();
     b.send(&LatchesUsed);
-    assert!(b.said().is_empty());
+    assert_eq!(b.said(), []);
     assert_eq!(b.rig.act(FaceAction::Relabel), Ok(FaceReply::default()));
     assert_eq!(b.key("shift")["on"], true);
 }

@@ -39,7 +39,7 @@ fn each_part_of_windows_look_is_named_when_it_changes() {
         ..dark
     };
     assert_eq!(what_changed(&light, &accent), ["dark", "accent"]);
-    assert!(what_changed(&accent, &accent).is_empty());
+    assert_eq!(what_changed(&accent, &accent), [""; 0]);
     let moved = SysLook {
         anim_off: true,
         ..light

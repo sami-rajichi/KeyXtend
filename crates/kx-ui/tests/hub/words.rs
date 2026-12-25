@@ -156,7 +156,7 @@ fn a_pick_outside_a_round_or_a_lane_place_sends_nothing() {
     for (round, index) in [(-1, 0), (past, 0), (7, -1), (7, 256)] {
         rig.hub.pick_chip(round, index);
     }
-    assert!(sent.picks().is_empty());
+    assert_eq!(sent.picks(), []);
     rig.hub.pick_chip(i64::from(u32::MAX), 255);
     let last = ChipPicked {
         round: u32::MAX,
@@ -173,7 +173,7 @@ fn nothing_is_sent_before_the_hub_listens() {
     let keep = Arc::clone(&sent);
     let _sub = bus.subscribe(move |e: &ChipPicked| keep.picks.lock().unwrap().push(*e));
     rig.hub.pick_chip(1, 0);
-    assert!(sent.picks().is_empty());
+    assert_eq!(sent.picks(), []);
 }
 
 #[test]

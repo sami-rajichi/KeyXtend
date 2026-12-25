@@ -11,12 +11,13 @@ use kx_crypto::{DiskRoom, KeyGuard};
 use kx_module_api::Clock;
 use kx_module_api::ports::{
     Boxes, Calendar, Clipboard, ClipboardWriter, CloudSpeech, FieldWatch, FolderReveal,
-    InputInjector, LayoutSource, ModelFiles, Pictures, Places, PointerHook, PowerDialog,
+    InputInjector, LayoutSource, ModelFiles, News, Pictures, Places, PointerHook, PowerDialog,
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
 use kx_platform::boxes::WorkerBoxes;
 use kx_platform::cloud::WorkerCloud;
 use kx_platform::models::WorkerModels;
+use kx_platform::news::WorkerNews;
 use kx_platform::pictures::WorkerPictures;
 use kx_platform::speech::{Assets, WorkerSpeech};
 use kx_platform::{APP_DIR_NAME, AppDirs, Platform};
@@ -151,6 +152,13 @@ impl WindowsPlatform {
     pub fn cloud_speech(&self) -> Arc<dyn CloudSpeech> {
         let worker = WinSpawner::beside(&self.dirs.exe_dir);
         Arc::new(WorkerCloud::new(worker, Arc::new(self.clock)))
+    }
+
+    /// The newest version, read by the `news` job of the worker beside the program, to register under `NewsKey`.
+    #[must_use]
+    pub fn news(&self) -> Arc<dyn News> {
+        let worker = WinSpawner::beside(&self.dirs.exe_dir);
+        Arc::new(WorkerNews::new(worker, Arc::new(self.clock)))
     }
 
     /// Model files on this PC's drives, downloaded by the fetch worker, for the app to register under `ModelFilesKey`.

@@ -85,7 +85,7 @@ fn a_loss_while_a_pressed_key_rises_counts() {
     let at = PRESS_MS + 100.0;
     let got = read(&[row(CHAIN, at, false), row(CHAIN, at + 50.0, true)]).expect("lines up");
     assert_eq!(got.counted, [loss(at, During::Press)]);
-    assert!(got.listed.is_empty());
+    assert_eq!(got.listed, []);
 }
 
 #[test]
@@ -188,7 +188,7 @@ fn a_frame_is_replaced_only_when_the_next_present_itself_comes_within_a_refresh(
 fn a_loss_in_a_resize_is_listed_and_not_counted() {
     let at = RESIZE_MS.0 + 100.0;
     let got = read(&[row(CHAIN, at, false), row(CHAIN, at + 50.0, true)]).expect("lines up");
-    assert!(got.counted.is_empty());
+    assert_eq!(got.counted, []);
     assert_eq!(got.listed, [loss(at, During::Resize)]);
 }
 
@@ -202,7 +202,7 @@ fn a_loss_after_the_last_step_or_between_steps_is_listed_and_not_counted() {
         row(CHAIN, after + 50.0, true),
     ];
     let got = read(&rows).expect("lines up");
-    assert!(got.counted.is_empty());
+    assert_eq!(got.counted, []);
     let want = [loss(between, During::Outside), loss(after, During::Outside)];
     assert_eq!(got.listed, want);
 }

@@ -74,6 +74,12 @@ impl Pending {
         self.sent.push((owner, values));
     }
 
+    /// True while a write of `owner` sent to the app is not drained.
+    #[must_use]
+    pub fn out(&self, owner: ModuleId) -> bool {
+        self.sent.iter().any(|(o, _)| *o == owner)
+    }
+
     /// The app drained `owner`'s oldest sent write, which it gives back; its saved values show from now on.
     pub fn drained(&mut self, owner: ModuleId) -> Option<Table> {
         let at = self.sent.iter().position(|(o, _)| *o == owner)?;

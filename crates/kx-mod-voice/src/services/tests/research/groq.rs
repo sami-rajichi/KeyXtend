@@ -1,13 +1,16 @@
-//! Groq's row as its pages read 2026-11-21 give it (research file `[G…]` lines): its facts as numbers and flags with
-//! their day and source, models that know English, French and Arabic, no training, its one host and its least bill.
+//! Groq's row as its pages give it (research file `[G…]` lines): its facts as numbers and flags with their source, the
+//! free plan's two limits a day, its limit a minute, which a run keeps to, models that know English, French and Arabic,
+//! no training, its one host and its least bill.
 
 use super::*;
 
+/// The free plan's sound a day, in hours, its requests a day and its requests a minute (its rate-limits page).
+const FREE: (u32, u32, u16) = (2, 100, 10);
+
 #[test]
-fn groqs_facts_are_numbers_and_flags_with_their_day_and_source() {
+fn groqs_facts_are_numbers_and_flags_with_their_source() {
     let groq = shipped().get("groq").unwrap();
     let facts = &groq.facts;
-    assert_eq!(facts.read, Date::new(2026, 11, 21).unwrap());
     let spoken = groq
         .models
         .iter()
@@ -25,11 +28,13 @@ fn groqs_facts_are_numbers_and_flags_with_their_day_and_source() {
         facts.warn.is_none() && !facts.trains.warn,
         "Groq trains on nothing"
     );
+    let (hours, requests, per_min) = FREE;
     let counts = [
-        ("hours", &FactValue::Count(8)),
-        ("per_min", &FactValue::Count(20)),
+        ("hours", &FactValue::Count(hours)),
+        ("requests", &FactValue::Count(requests)),
     ];
     assert_eq!(values(&facts.free), ("daily", counts.to_vec()));
+    assert_eq!(groq.limits.per_min, per_min, "a run keeps to the free plan");
     let heavy: Vec<&FactValue> = facts.heavy.args.iter().map(|a| &a.value).collect();
     assert_eq!(heavy, [&usd(666), &usd(240)], "high then low, by name");
 }

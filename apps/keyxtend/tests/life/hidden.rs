@@ -81,5 +81,5 @@ fn a_hidden_run_gives_open_folder_no_folder_to_open() {
     };
     let boot = rig.load_as(&run);
     assert!(!boot.hub.open_folder(), "this run keeps no folder");
-    assert!(rig.reveal.shown().is_empty());
+    assert_eq!(rig.reveal.shown(), Vec::<PathBuf>::new());
 }

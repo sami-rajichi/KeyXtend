@@ -1,6 +1,6 @@
 //! The fake's live run: reads cut as the real adapter cuts them, and end checks as the test scripted them.
 
-use super::Shared;
+use super::{FakeFieldWatch, Shared};
 use crate::lock;
 use kx_module_api::Redacted;
 use kx_module_api::ports::{
@@ -74,6 +74,12 @@ impl FieldRun for FakeRun {
             kind: log.seen(),
             box_id: log.box_id,
         }))
+    }
+
+    fn nudge(&mut self) {
+        lock(&self.shared.log).nudges += 1;
+        let shared = Arc::clone(&self.shared);
+        FakeFieldWatch { shared }.find();
     }
 
     fn hear_caret(&mut self, moved: Box<dyn Fn() + Send>) {

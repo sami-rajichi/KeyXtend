@@ -21,6 +21,7 @@ Item {
         fam: { latin: root.sys, arabic: root.sys, mark: root.sys, ui: root.sys },
         icons: Assets.assets.icons,
         ext: Assets.assets.ext,
+        art: Assets.assets.art,
         tr: k => En.texts[k] !== undefined ? En.texts[k] : k
     })
     // Where the stand-in spot puts the banner.
@@ -177,7 +178,7 @@ Item {
                 const note = make([{ id: 1, text: text, retry: false }]);
                 tryVerify(() => note.visible, 2000, "it shows");
                 verify(waitForPolish(note), "laid out");
-                const icon = all(note.contentItem, o => o.tint !== undefined && o.icon === N.lk.icons.notice.icon)[0];
+                const icon = all(note.contentItem, o => o.gear === false)[0];
                 const ok = button(note, En.texts["button.ok"]);
                 const [i, b] = [icon, ok].map(o => o.mapToItem(note.contentItem, 0, 0).x);
                 verify(i < b, "icon " + i + ", button " + b);
@@ -241,28 +242,29 @@ Item {
             compare(note.shown.id, 2, "the next question waits to be read");
         }
 
-        function test_no_and_esc_answer_no() {
+        // Esc is neither button: the hub decides what closing a question means (ADR-0111).
+        function test_no_answers_no_and_esc_hands_the_closing_to_the_hub() {
             const note = make([asking(1), asking(2), asking(3)]);
             tryVerify(() => note.visible, 2000, "it shows");
             verify(waitForPolish(note), "laid out");
             mouseClick(button(note, En.texts["button.no"]));
             keysTo(note);
             keyClick(Qt.Key_Escape);
-            compare(note.ui.calls, ["answer 1 false", "answer 2 false"]);
+            compare(note.ui.calls, ["answer 1 false", "dismiss 2"]);
             compare(note.shown.id, 3);
         }
 
-        // Esc answers the question shown with No once: the next Esc reaches the plain notice after it, then nothing.
-        function test_esc_on_a_question_answers_no_once() {
+        // Esc closes the question shown once: the next Esc reaches the plain notice after it, then nothing.
+        function test_esc_closes_each_notice_once() {
             const note = make([asking(1), notice(2, false)]);
             tryVerify(() => note.visible, 2000, "it shows");
             keysTo(note);
             keyClick(Qt.Key_Escape);
-            compare(note.ui.calls, ["answer 1 false"]);
+            compare(note.ui.calls, ["dismiss 1"]);
             compare(note.shown.id, 2, "the plain notice after it");
             keyClick(Qt.Key_Escape);
             keyClick(Qt.Key_Escape);
-            compare(note.ui.calls, ["answer 1 false", "dismiss 2"], "each notice is answered once");
+            compare(note.ui.calls, ["dismiss 1", "dismiss 2"], "each notice closes once");
             verify(!note.visible, "nothing is left to answer");
         }
 

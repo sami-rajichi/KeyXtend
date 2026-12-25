@@ -23,12 +23,16 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: windows-version
+    id: system
     attributes:
-      label: Windows version
+      label: Your system
+      description: On Linux, choose your desktop too.
       options:
         - Windows 11
         - Windows 10
+        - Linux with GNOME (Ubuntu's own desktop)
+        - Linux with KDE
+        - Linux with another desktop
         - Other
     validations:
       required: true

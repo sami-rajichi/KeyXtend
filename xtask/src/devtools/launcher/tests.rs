@@ -7,6 +7,7 @@ const TP2: &str = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
 fn setup(root: &str) -> DevSetup {
     DevSetup {
         root: PathBuf::from(root),
+        target: PathBuf::from(root).join("target"),
         config: devtools_config(),
     }
 }

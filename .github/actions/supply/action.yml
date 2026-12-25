@@ -1,0 +1,13 @@
+name: Supply chain
+description: Checks licences, bans, sources and advisories against deny.toml, and scans for known vulnerabilities.
+
+runs:
+  using: composite
+  steps:
+    - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      with:
+        tool: cargo-deny@0.20.2,cargo-audit@0.22.2
+    - shell: bash
+      run: cargo deny --locked check
+    - shell: bash
+      run: cargo audit

@@ -18,7 +18,7 @@ fn table() -> &'static Table {
 #[test]
 fn the_shipped_table_reads_and_guards_a_models_folder_for_its_owner_alone() {
     assert_eq!(table().models.mode & 0o077, 0, "no one else's rights");
-    assert!(!table().models.hidden.is_empty());
+    assert_ne!(table().models.hidden, "");
 }
 
 #[test]
@@ -41,7 +41,7 @@ fn two_threads_of_one_core_count_once_and_an_untold_processor_is_left_out() {
     let found = pairs(dir.path(), c);
     assert_eq!(found.len(), 3, "{found:?}");
     assert_eq!(real_cores(&found), 2);
-    assert!(pairs(&dir.path().join("gone"), c).is_empty());
+    assert_eq!(pairs(&dir.path().join("gone"), c), []);
 }
 
 #[test]

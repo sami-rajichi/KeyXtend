@@ -21,6 +21,7 @@ mod gather;
 mod live;
 mod marks;
 mod own;
+mod tries;
 
 /// Made-up format ids, as Windows would give them.
 const F: Formats = Formats {
@@ -126,8 +127,8 @@ fn the_image_takes_the_place_of_the_first_image_format() {
 
 #[test]
 fn formats_nobody_keeps_give_no_parts() {
-    assert!(F.pick(&[OTHER, F.effect]).is_empty());
-    assert!(F.pick(&[]).is_empty());
+    assert_eq!(F.pick(&[OTHER, F.effect]), []);
+    assert_eq!(F.pick(&[]), []);
 }
 
 #[test]
@@ -239,7 +240,7 @@ fn free_drive() -> Option<char> {
 
 #[test]
 fn no_paths_have_no_facts() {
-    assert!(facts(&Redacted::new(Vec::<PathBuf>::new())).is_empty());
+    assert_eq!(facts(&Redacted::new(Vec::<PathBuf>::new())), []);
 }
 
 #[test]

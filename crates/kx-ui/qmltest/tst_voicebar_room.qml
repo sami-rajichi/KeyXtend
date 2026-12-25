@@ -67,7 +67,7 @@ Item {
                 text: Voice.views[src].long.bar.text,
                 hint: Voice.views[tag][n].bar.hint
             });
-            const hints = ["stopped", "copyFailed", "password"];
+            const hints = ["stopped", "stoppedHere", "noFieldHere", "copyFailed", "password"];
             const each = src => hints.map(n => view(tag, "long", { bar: long(src, n) }));
             const under = [].concat(...["en", "ar"].map(each));
             const shown = Object.keys(Voice.views[tag]).map(n => view(tag, n)).filter(v => v.bar.state !== "hidden");

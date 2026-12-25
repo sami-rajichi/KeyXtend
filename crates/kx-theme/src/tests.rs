@@ -20,9 +20,7 @@ fn owners<'a>(files: &[(&'a str, &str)]) -> Result<BTreeMap<String, &'a str>, St
 fn each_section_of_the_sizes_and_icons_sits_in_one_file_only() {
     let shape = owners(crate::SHAPE_FILES).expect("the sizes' files");
     let icons = owners(crate::ICONS_FILES).expect("the icons' files");
-    for keyboard in [
-        "bar", "legend", "dpad", "chips", "tray", "ring", "badge", "extra",
-    ] {
+    for keyboard in ["bar", "legend", "dpad", "chips", "ring", "badge", "extra"] {
         assert_eq!(shape[keyboard], "shape.toml", "[{keyboard}]");
     }
     let panels = [
@@ -32,6 +30,7 @@ fn each_section_of_the_sizes_and_icons_sits_in_one_file_only() {
         assert_eq!(shape[panel], "panels.toml", "[{panel}]");
     }
     for keyboard in [
+        "app",
         "keys",
         "system_key",
         "bar",

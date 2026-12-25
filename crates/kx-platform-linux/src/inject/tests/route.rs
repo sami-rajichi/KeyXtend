@@ -82,7 +82,7 @@ fn a_route_that_cannot_read_its_keyboard_sends_nothing() {
     assert_eq!(type_on(&route, "a", TextRoute::Unicode), Err(none_sent(1)));
     let told = types_on(&route, "ش", TextRoute::Unicode);
     assert!(told, "nothing is known to be missing");
-    assert!(route.sent().is_empty());
+    assert_eq!(route.sent(), Vec::<Vec<Op>>::new());
 }
 
 #[test]

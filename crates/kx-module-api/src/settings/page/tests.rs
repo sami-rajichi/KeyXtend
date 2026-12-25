@@ -3,11 +3,13 @@
 use super::*;
 use toml::Table;
 
+mod about;
 mod check;
 mod named;
 mod names;
 mod parse;
 mod props;
+mod shown;
 mod styles;
 mod walk;
 

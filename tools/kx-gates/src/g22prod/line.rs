@@ -120,7 +120,7 @@ fn dictate(
     eprintln!("{} {NAME}: {}", g22::GATE, case.lang);
     let (args, since) = ([g22::sound_flag(), case.path.clone()], now_us());
     let drive = |pid| one(ctx, pid, case, &line.waits);
-    let (got, ended) = fresh.with_args(&args, g.ready_ms, Some(&g.warn_line), drive);
+    let (got, ended) = fresh.with_args(&args, g.ready_ms, &[&g.warn_line], drive);
     let log = fresh.log();
     let read = (log.as_ref().map_err(Clone::clone)).and_then(|l| wrote::read(l, since));
     let (writer, fit) = wrote::judge(&read, &line.want);
@@ -131,9 +131,7 @@ fn dictate(
     let quit = ended.as_ref().is_some_and(Ended::ok);
     out["pass"] = json!(out["pass"] == true && quit && fit);
     out["copy_quit"] = json!(quit);
-    if let (Some(to), Value::Object(from)) = (out.as_object_mut(), writer) {
-        to.extend(from);
-    }
+    crate::out::join(&mut out, writer);
     if let Ok(log) = &log {
         tell(ctx, &mut out, (log, since), line);
     }

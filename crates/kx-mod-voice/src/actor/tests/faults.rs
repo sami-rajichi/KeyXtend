@@ -130,7 +130,7 @@ fn a_refused_open_tells_its_note_and_never_turns_red() {
     assert_eq!(note(&rig), Some(BarHint::Fault));
     let lits = [VoiceLit::Off, VoiceLit::Prep, VoiceLit::Off];
     assert_eq!(rig.lits(), lits, "amber, never red");
-    assert!(rig.fake.speech.runs().is_empty());
+    assert_eq!(rig.fake.speech.runs(), []);
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn a_job_that_cannot_start_tells_a_fault() {
     rig.actor.ports.spawn = |_| false;
     rig.key();
     assert_eq!(note(&rig), Some(BarHint::Fault));
-    assert!(rig.fake.speech.runs().is_empty());
+    assert_eq!(rig.fake.speech.runs(), []);
 }
 
 #[test]

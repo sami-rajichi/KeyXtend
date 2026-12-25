@@ -103,8 +103,8 @@ fn the_context_keeps_only_the_last_words() {
 fn an_erase_past_the_token_start_marks_the_context_unknown_and_asks_for_a_read() {
     let mut t = tracker(2);
     type_text(&mut t, "hi");
-    assert!(t.typed(&Piece::Erase, &knows).is_empty());
-    assert!(t.typed(&Piece::Erase, &knows).is_empty());
+    assert_eq!(t.typed(&Piece::Erase, &knows), []);
+    assert_eq!(t.typed(&Piece::Erase, &knows), []);
     assert_eq!(t.typed(&Piece::Erase, &knows), [Told::Read]);
     assert_eq!(t.context(), None);
     type_text(&mut t, "go ");
@@ -146,7 +146,7 @@ fn the_same_box_again_changes_nothing() {
     };
     assert_eq!(t.focus(change), [Told::Read]);
     type_text(&mut t, "one ");
-    assert!(t.focus(change).is_empty());
+    assert_eq!(t.focus(change), []);
     assert_eq!(t.context(), Some(owned(&["one"]).as_slice()));
 }
 

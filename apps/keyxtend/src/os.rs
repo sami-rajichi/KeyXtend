@@ -19,16 +19,18 @@ use crate::snip::Kit;
 use kx_crypto::{DiskRoom, KeyGuard};
 use kx_module_api::ports::{
     Boxes, Calendar, Clipboard, ClipboardWriter, CloudSpeech, FieldWatch, FolderReveal,
-    InputInjector, LayoutSource, ModelFiles, Pictures, Places, PointerHook, PowerDialog,
+    InputInjector, LayoutSource, ModelFiles, News, Pictures, Places, PointerHook, PowerDialog,
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
 use kx_platform::Platform;
+use kx_platform::absent::NoAlert;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::Assets;
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, Speaker,
-    SystemLook, Tray, WindowGuard,
+    Alert, Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, SignIn,
+    Speaker, SystemLook, TaskButton, Tray, WindowGuard,
 };
+use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -45,6 +47,18 @@ pub type OsPlatform = kx_platform_macos::MacPlatform;
 #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 compile_error!("KeyXtend builds for Windows, Linux and macOS only.");
 
+/// What this copy may do beyond a plain program, as the system's adapter tells.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Powers {
+    /// The system gives no copy more than another, as Linux and macOS.
+    Same,
+    /// Full powers: Windows' uiAccess, so the keyboard stays above the Start menu and types into apps run as
+    /// administrator.
+    Full,
+    /// The simple way: the system could give this copy full powers, but it runs without them.
+    Simple,
+}
+
 /// A system's adapter as the boot uses it; each system names every provider, so the compiler lists what one lacks.
 pub trait Os: Platform + Sized + 'static {
     /// The adapter, which reads the clock and the folders once.
@@ -59,12 +73,26 @@ pub trait Os: Platform + Sized + 'static {
     /// When the system's table is refused; each adapter's test proves it reads.
     fn ships() -> Result<Ships, ShipsError>;
 
-    /// Limits where libraries load from, in the uiAccess build; nothing elsewhere.
+    /// Keeps the app's memory, with what a person typed, out of the system's crash reports; macOS has no such step yet.
+    ///
+    /// # Errors
+    /// When the system refuses.
+    fn private_crashes() -> io::Result<()> {
+        Ok(())
+    }
+
+    /// Limits where libraries load from, in a pinned build; nothing elsewhere.
     ///
     /// # Errors
     /// When the system refuses.
     fn pin_dlls() -> Result<(), BootError> {
         Ok(())
+    }
+
+    /// The mark of a pinned build, for the log; the program file holds it, so an installer can tell.
+    #[must_use]
+    fn pins() -> Option<&'static str> {
+        None
     }
 
     /// Lets go of anything the mouse hook holds, for the panic hook; it never panics.
@@ -76,10 +104,18 @@ pub trait Os: Platform + Sized + 'static {
         None
     }
 
-    /// True when this process runs with uiAccess, for the log.
+    /// The system's own message window, for a start that cannot come up (ADR-0122); it needs no adapter that opened.
+    /// Only Windows has one yet.
     #[must_use]
-    fn ui_access() -> bool {
-        false
+    fn alert() -> &'static dyn Alert {
+        &NoAlert
+    }
+
+    /// What this process may do beyond a plain program, for the log and the simple way's note: Windows tells uiAccess,
+    /// and a system that gives no such powers says `Same`.
+    #[must_use]
+    fn powers() -> Powers {
+        Powers::Same
     }
 
     /// Checks that this copy, now the running one, can show its windows; a command handed to a running copy needs
@@ -96,6 +132,12 @@ pub trait Os: Platform + Sized + 'static {
     #[must_use]
     fn qt_vars() -> QtVars {
         QtVars::default()
+    }
+
+    /// False where the system may never tell a window that the pointer left it, as Wayland for our X11 windows.
+    #[must_use]
+    fn tells_leave() -> bool {
+        true
     }
 
     /// Makes Snip's ports.
@@ -165,6 +207,9 @@ pub trait Os: Platform + Sized + 'static {
     /// The voice model files and their downloads.
     fn model_files(&self) -> Arc<dyn ModelFiles>;
 
+    /// Reads which version is the newest, in the worker.
+    fn news(&self) -> Arc<dyn News>;
+
     /// Tells a lock or a sleep.
     fn session_watch(&self) -> Arc<dyn SessionWatch>;
 
@@ -189,6 +234,9 @@ pub trait Os: Platform + Sized + 'static {
     /// The tray icon.
     fn tray(&self) -> Arc<dyn Tray>;
 
+    /// The Settings window's own button in the taskbar.
+    fn task(&self) -> Arc<dyn TaskButton>;
+
     /// Gives the heaps' free pages back after a look change.
     fn memory(&self) -> Arc<dyn Memory>;
 
@@ -203,6 +251,9 @@ pub trait Os: Platform + Sized + 'static {
 
     /// The apps open now.
     fn apps(&self) -> Arc<dyn OpenApps>;
+
+    /// Tells and sets the system's start at sign-in.
+    fn sign_in(&self) -> Arc<dyn SignIn>;
 
     /// Keeps one running copy per user session.
     fn instance(&self) -> Arc<dyn Instance>;

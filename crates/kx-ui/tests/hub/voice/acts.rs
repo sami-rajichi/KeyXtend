@@ -86,7 +86,7 @@ fn the_gear_opens_the_panel_and_sends_no_click() {
     heard.shown(&rig, page(ROUND, listening_bar(), None));
     rig.hub.voice_act(GEAR, "", 0, i64::from(ROUND));
     assert_eq!(heard.sent.opens(), 1);
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
     assert!(rig.wakes().is_empty(), "the keyboard is not asked to show");
 }
 
@@ -150,7 +150,7 @@ fn a_bad_click_sends_nothing() {
     for (kind, id, arg, round) in bad {
         rig.hub.voice_act(kind, id, arg, round);
     }
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
     assert_eq!(heard.sent.opens(), 0);
 }
 
@@ -202,7 +202,7 @@ fn a_click_before_any_view_is_dropped() {
     let heard = heard(&rig);
     rig.hub.voice_act(BAR, "stop", 0, 0);
     rig.hub.voice_act(GEAR, "", 0, 0);
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
     assert_eq!(heard.sent.opens(), 0);
 }
 

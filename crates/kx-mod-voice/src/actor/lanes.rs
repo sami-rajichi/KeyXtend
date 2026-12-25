@@ -165,11 +165,12 @@ impl Actor {
         self.next_call(lane);
     }
 
-    /// A note from run `lane`, for its owner; the flow's written text comes after a look at the box when none was told.
+    /// A note from run `lane`, for its owner; the flow's written text, a broken run's too, comes after a look at the box when
+    /// none was told.
     pub(super) fn noted(&mut self, (owner, take): Lane, note: SpeechNote) {
         match owner {
             Owner::Flow => {
-                if matches!(note, SpeechNote::Done(_)) {
+                if matches!(note, SpeechNote::Done(_) | SpeechNote::Fault(_)) {
                     self.look();
                 }
                 self.step(In::Note { take, note });

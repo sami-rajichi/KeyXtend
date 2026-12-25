@@ -71,7 +71,7 @@ fn an_unpaced_text_goes_in_one_piece_with_no_wait() {
     let m = Mic::quiet(None);
     m.ask(1, 0, "bonjour", 0);
     assert_eq!(m.b.rig.fakes.injector.strokes(), [unicode("bonjour")]);
-    assert!(m.b.rig.fakes.pause.waits().is_empty());
+    assert_eq!(m.b.rig.fakes.pause.waits(), []);
     assert_eq!(m.heard(), [BREAK, done(1, 7, true)]);
 }
 
@@ -131,7 +131,7 @@ fn prediction_never_hears_the_text_or_its_erases() {
 fn an_ask_with_nothing_to_do_answers_yes_and_tells_nothing() {
     let m = Mic::quiet(None);
     m.ask(5, 0, "", 10);
-    assert!(m.b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(m.b.rig.fakes.injector.strokes(), []);
     assert_eq!(m.heard(), [done(5, 0, true)]);
 }
 
@@ -139,7 +139,7 @@ fn an_ask_with_nothing_to_do_answers_yes_and_tells_nothing() {
 fn a_text_with_a_hidden_mark_types_nothing_and_answers_no() {
     let m = Mic::quiet(None);
     m.ask(3, 2, "a\nb", 0);
-    assert!(m.b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(m.b.rig.fakes.injector.strokes(), []);
     assert_eq!(m.heard(), [done(3, 0, false)]);
 }
 
@@ -151,7 +151,7 @@ fn a_dead_key_waiting_refuses_the_text_whole() {
     m.b.rig.fakes.injector.clear();
     m.heard();
     m.ask(1, 1, "e", 0);
-    assert!(m.b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(m.b.rig.fakes.injector.strokes(), []);
     assert_eq!(m.heard(), [done(1, 0, false)]);
 }
 
@@ -160,7 +160,7 @@ fn while_the_module_is_stopped_nothing_types_and_the_answer_is_no() {
     let mut m = Mic::quiet(None);
     m.b.rig.module.stop();
     m.ask(2, 1, "ab", 0);
-    assert!(m.b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(m.b.rig.fakes.injector.strokes(), []);
     assert_eq!(m.heard(), [done(2, 0, false)]);
 }
 
@@ -176,7 +176,7 @@ fn while_a_fill_waits_its_gap_nothing_types_and_the_answer_is_no() {
     m.b.rig.fakes.injector.clear();
     m.heard();
     m.ask(2, 0, "ab", 0);
-    assert!(m.b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(m.b.rig.fakes.injector.strokes(), []);
     assert_eq!(m.heard(), [done(2, 0, false)]);
 }
 

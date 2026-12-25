@@ -1,0 +1,233 @@
+# The notices that ship in the folder beside the program: `cargo xtask licences` gathers them, `cargo xtask stage`
+# stages them, and either refuses when a shipped part has none. THIRD_PARTY.md says why each part is allowed.
+
+# The folder beside the program; Settings' About page opens it.
+folder = "licenses"
+# Standard licence texts under the workspace root, each named by its SPDX id, from the SPDX licence list as the spdx
+# crate 0.13.4 carries it.
+standard = "licenses/standard"
+# Folders whose every entry is compiled into the app, so each needs a part below whose notice is in it or is it, or whose
+# `assets` name it, or a place in `ours`.
+assets = ["assets/fonts", "assets/icons", "assets/sounds"]
+# Their entries that are our own work, all rights reserved like the code (assets/README.md).
+ours = ["assets/icons/app", "assets/icons/penguin.svg", "assets/icons/win-logo.svg", "assets/sounds/README.md", "assets/sounds/recipes.toml", "assets/sounds/voice-start.wav", "assets/sounds/voice-stop.wav"]
+# What the first file says before it lists the parts; in the parts, {qt} is Qt's version and {qt_series} its series.
+intro = """
+KeyXtend: the parts made by others
+
+KeyXtend holds the parts below, which other people made. Each keeps its own licence. The texts are in this folder, and
+beside the files themselves for the voice files and the word packs. Thank you to everyone who made them.
+"""
+
+[names]
+# The gathered files: the list of parts, the Rust crates' texts, and those of the parts inside Qt's files.
+readme = "README.txt"
+crates = "rust-crates.txt"
+qt = "qt-parts.txt"
+
+[crates]
+# What the crates' file says first.
+intro = """
+The Rust crates in KeyXtend
+
+The programs hold the crates below, unchanged, from https://crates.io, where each one's source is. After a crate's name
+and version stand its licence and the numbers of its texts, which follow the list. Where a crate offers a choice, we
+take its permissive side.
+"""
+# How the names of a crate's licence files start, in any letter case.
+files = ["licence", "license", "copying", "copyright", "notice", "unlicense"]
+# What the name of a file holds whose licence a crate offers beside one we take.
+not_taken = ["gpl"]
+# The licence whose standard text stands in for a crate that offers it but carries no file: it names no author.
+unnamed = "Apache-2.0"
+
+[crates.ours]
+# Crates whose package carries no text and that offer no such licence: our copies from the crate's own repository at
+# the shipped release's tag, under the workspace root (blake2_simd's `LICENSE` at 1.0.5, cookie-factory's
+# `LICENSES/MIT.txt` at 0.3.3).
+blake2b_simd = "licenses/blake2b_simd/LICENSE"
+cookie-factory = "licenses/cookie-factory/LICENSE"
+
+[qt]
+# What the file of Qt's parts says first.
+intro = """
+The parts inside Qt's files
+
+Qt's files that ship with KeyXtend hold the parts below, as Qt's own lists name them. After each part stand its licence,
+its source and its copyright. The licences' texts follow the list; where one has a gap such as <year> or <owner>, the
+part's copyright fills it.
+"""
+# Qt's own lists of what each file holds, under Qt's folder: every file there with this ending.
+lists = "sbom"
+ending = ".spdx.json"
+# What the name of a part holds in those lists; any other name is a module of Qt's, or a library of the system's.
+marks = ["Bundled", "_Attribution_"]
+# What the lists write where they know nothing.
+unknown = ["NOASSERTION", "unknown"]
+
+[qt.takes]
+# The texts each licence expression needs, with the side we take where it offers a choice; a new one needs a look first
+# (the kx-licence-check skill). A `LicenseRef` text comes from Qt's lists.
+"AFL-2.1 OR GPL-2.0-or-later" = ["AFL-2.1"]
+"Apache-2.0" = ["Apache-2.0"]
+"Apache-2.0 OR MIT" = ["MIT"]
+"BSD-2-Clause" = ["BSD-2-Clause"]
+"BSD-2-Clause AND Imlib2" = ["BSD-2-Clause", "Imlib2"]
+"BSD-3-Clause" = ["BSD-3-Clause"]
+"CC0-1.0" = ["CC0-1.0"]
+"CC0-1.0 OR Apache-2.0" = ["CC0-1.0"]
+"FTL OR GPL-2.0-only" = ["FTL"]
+"HPND-sell-variant" = ["HPND-sell-variant"]
+"Libpng AND libpng-2.0" = ["Libpng", "libpng-2.0"]
+"LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception" = ["LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception"]
+"LicenseRef-ICC-License" = ["LicenseRef-ICC-License"]
+"LicenseRef-Lcs-Telegraphics" = ["LicenseRef-Lcs-Telegraphics"]
+"LicenseRef-SHA1-Public-Domain" = ["LicenseRef-SHA1-Public-Domain"]
+"MIT" = ["MIT"]
+"MIT AND MIT-open-group" = ["MIT", "MIT-open-group"]
+"MPL-2.0" = ["MPL-2.0"]
+"Unicode-3.0" = ["Unicode-3.0"]
+"X11 AND HPND" = ["X11", "HPND"]
+"Zlib" = ["Zlib"]
+
+# Each part: its name, licence and source; the `systems` it ships on, all of them when left out; the `files` of its
+# notice, as their name in the folder and their place under the workspace root, or `toolchain` for a place under Rust's
+# own folder; the staged files it `covers`, by their path from the program's folder, and the entries of the asset
+# folders it is for (`assets`), a `*` standing for any ending; and what the list says about it.
+
+[[parts]]
+name = "Qt {qt}"
+licence = "LGPL-3.0-only; the parts inside it have their own, in qt-parts.txt"
+source = "https://download.qt.io/archive/qt/{qt_series}/{qt}/single/qt-everywhere-src-{qt}.tar.xz"
+files = { "LGPL-3.0.txt" = "licenses/standard/LGPL-3.0.txt" }
+note = """
+Copyright (C) The Qt Company Ltd. and other contributors.
+KeyXtend uses Qt's libraries unchanged, under the LGPL. They are separate files, so you may replace them with your own
+build of the same version: change the files, keep their names, and start KeyXtend again. In a protected folder such as
+Program Files, Windows asks for an administrator first. You may also study the program as far as you need to make such
+a change work. Qt's source for this very version is at the address above, and its history at https://code.qt.io.
+Portions of this software are copyright (c) 2026 The FreeType Project (www.freetype.org). All rights reserved.
+Qt's smooth scaling of pictures uses code from Imlib2, by Carsten Haitzler and others.
+Qt holds the Public Suffix List, under the MPL-2.0; its source is https://publicsuffix.org/list/public_suffix_list.dat.
+"""
+
+[[parts]]
+name = "Rust crates"
+licence = "each its own, in rust-crates.txt"
+source = "https://crates.io"
+covers = ["keyxtend", "keyxtend.exe", "keyxtend-worker", "keyxtend-worker.exe", "keyxtend-setup", "keyxtend-setup.exe"]
+
+[[parts]]
+name = "The Rust standard library"
+licence = "Apache-2.0 OR MIT, and those its file names"
+source = "https://github.com/rust-lang/rust"
+toolchain = { "rust-library.html" = "share/doc/rust/COPYRIGHT-library.html" }
+
+# The notices in the engine's own source files that its list leaves out are in MORE-NOTICES.txt; check its source again
+# for such notices with each new version.
+[[parts]]
+name = "transcribe.cpp with ggml, miniz, Silero VAD's timestamp code, llamafile's sgemm, YaRN and Sleef's log, the speech engine"
+licence = "MIT, and BSL-1.0 for Sleef's log"
+source = "https://github.com/handy-computer/transcribe.cpp"
+files = { "transcribe-cpp.txt" = "licenses/transcribe-cpp/LICENSE", "transcribe-cpp-parts.txt" = "licenses/transcribe-cpp/THIRD-PARTY-LICENSES.md", "transcribe-cpp-more.txt" = "licenses/transcribe-cpp/MORE-NOTICES.txt" }
+covers = ["transcribe.dll", "ggml*", "libtranscribe*", "libggml*"]
+
+[[parts]]
+name = "Vulkan-Headers, in the speech engine's graphics-card part"
+licence = "MIT"
+source = "https://github.com/KhronosGroup/Vulkan-Headers"
+systems = ["windows"]
+files = { "vulkan-headers.txt" = "licenses/vulkan-headers/LICENSE-MIT" }
+
+[[parts]]
+name = "Silero VAD, and the FLEURS speech clips that test a graphics card"
+licence = "MIT, and CC-BY-4.0 for the clips; the texts and credits are in the folder voice"
+source = "https://github.com/snakers4/silero-vad and https://huggingface.co/datasets/google/fleurs"
+covers = ["voice/*"]
+
+[[parts]]
+name = "Word packs, from wordfreq, Tatoeba, Wikipedia and others"
+licence = "CC-BY-SA-4.0; the text and every credit are in the folder words"
+source = "named in words/CREDITS.txt"
+covers = ["words/*"]
+
+[[parts]]
+name = "IBM Plex Sans"
+licence = "OFL-1.1"
+source = "https://github.com/IBM/plex"
+files = { "ibm-plex-sans.txt" = "assets/fonts/ibmplexsans/OFL.txt" }
+
+[[parts]]
+name = "IBM Plex Sans Arabic"
+licence = "OFL-1.1"
+source = "https://github.com/IBM/plex"
+files = { "ibm-plex-sans-arabic.txt" = "assets/fonts/ibmplexsansarabic/OFL.txt" }
+
+[[parts]]
+name = "Noto Sans Arabic"
+licence = "OFL-1.1"
+source = "https://github.com/notofonts/arabic"
+files = { "noto-sans-arabic.txt" = "assets/fonts/notosansarabic/OFL.txt" }
+
+[[parts]]
+name = "Rubik"
+licence = "OFL-1.1"
+source = "https://github.com/googlefonts/rubik"
+files = { "rubik.txt" = "assets/fonts/rubik/OFL.txt" }
+
+[[parts]]
+name = "Lucide icons"
+licence = "ISC, and MIT for those from Feather"
+source = "https://lucide.dev"
+files = { "lucide.txt" = "assets/icons/lucide/LICENSE" }
+
+[[parts]]
+name = "Sounds by unicaegames, 1j01 and BMacZero"
+licence = "CC0-1.0"
+source = "https://opengameart.org"
+files = { "sounds.txt" = "assets/sounds/CC0-1.0.txt" }
+assets = ["assets/sounds/cherry-key-*", "assets/sounds/mouse-*", "assets/sounds/card-down.wav"]
+
+[[parts]]
+name = "Microsoft Visual C++ runtime"
+licence = "Microsoft's own, the Distributable Code terms of Visual Studio"
+source = "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
+systems = ["windows"]
+covers = ["msvcp140*", "vcruntime140*"]
+note = """
+Copyright (c) Microsoft Corporation. All rights reserved. These libraries are Microsoft's, unchanged, and ship as a part
+of KeyXtend, as the Distributable Code terms of Visual Studio allow: https://visualstudio.microsoft.com/license-terms/
+"""
+
+[[parts]]
+name = "ICU, Unicode's library"
+licence = "Unicode-DFS-2016, with the notices in its file"
+source = "https://github.com/unicode-org/icu"
+systems = ["linux"]
+files = { "icu.txt" = "licenses/icu/LICENSE" }
+covers = ["lib/libicu*"]
+
+[[parts]]
+name = "X11's helper libraries, XCB's util family"
+licence = "MIT and MIT-style (X11, HPND)"
+source = "https://xcb.freedesktop.org"
+systems = ["linux"]
+files = { "xcb-util.txt" = "licenses/xcb-util/LICENSE" }
+covers = ["lib/libxcb-*"]
+note = """
+Ubuntu 22.04's own builds, unchanged. Another build of the same library may take the place of each file.
+"""
+
+[[parts]]
+name = "The ext-data-control protocol of Wayland"
+licence = "HPND-sell-variant"
+source = "https://gitlab.freedesktop.org/wayland/wayland-protocols"
+systems = ["linux"]
+files = { "wayland-protocols.txt" = "licenses/wayland-protocols/ext-data-control-v1.txt" }
+
+[[parts]]
+name = "The core protocol of Wayland, in wayland-client"
+licence = "MIT"
+source = "https://gitlab.freedesktop.org/wayland/wayland"
+systems = ["linux"]
+files = { "wayland.txt" = "licenses/wayland/wayland-xml.txt" }

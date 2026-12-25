@@ -1,9 +1,13 @@
-// The minimised keyboard: a round button that brings it back (mock-up .kb-bubble); it never takes focus.
+// The minimised keyboard: a round button with the app's icon that brings it back (mock-up .kb-bubble); it never takes
+// focus.
 import QtQuick
 import "floats.js" as Floats
 
 Window {
     id: bub
+
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
 
     // The look, fonts, icons and texts, how long the pointer rests before its tip shows and whether tips show at all,
     // and how its tip lifts itself in front of our windows (`Tip.lift`).
@@ -54,14 +58,11 @@ Window {
         radius: width / 2
         visible: area.containsMouse
     }
-    Icon {
+    AppIcon {
         anchors.centerIn: parent
-        icon: bub.lk.icons.bar.bubble
-        base: bub.res.icons
-        ext: bub.res.ext
+        lk: bub.lk
+        res: bub.res
         px: bub.px[1]
-        // The disc is the plate, a window, so high contrast draws the icon in WindowText.
-        tint: bub.lk.contrast ? bub.lk.palette.legend_2_plate : bub.lk.palette.legend
     }
     // It acts at let-go, wherever the pointer went (ADR-0024).
     Act {

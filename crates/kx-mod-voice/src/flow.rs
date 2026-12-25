@@ -27,6 +27,7 @@ use kx_module_api::{Clock, Mono};
 
 use crate::VoiceSettings;
 use take::{Lang, Take};
+use text::Look;
 use view::Told;
 
 /// Where the flow is; a take lives beside it from Start until its bar closes.
@@ -79,11 +80,17 @@ enum Phase {
 }
 
 /// The dictation state machine.
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "Each flag is one fact of its own, set and read apart from the others."
+)]
 pub struct Flow {
     clock: Arc<dyn Clock>,
     settings: VoiceSettings,
     /// The run's saves would be hidden (ADR-0037), so nothing is kept.
     hidden: bool,
+    /// History keeps the texts it is given, as `Supply::keeps` told with this input.
+    keeps: bool,
     state: State,
     /// The dictation from Start until its bar closes.
     take: Option<Take>,
@@ -95,6 +102,8 @@ pub struct Flow {
     front: Lang,
     /// The focused box.
     field: FieldChange,
+    /// What the last look at the box brought.
+    look: Look,
     panel: Option<VoicePanel>,
     /// The pointer is over the bar.
     over: bool,
@@ -117,15 +126,14 @@ impl Flow {
             clock,
             settings,
             hidden,
+            keeps: false,
             state: State::Idle,
             take: None,
             takes: 0,
             asks: 0,
             front: Lang::unknown(),
-            field: FieldChange {
-                kind: FieldKind::Unknown,
-                box_id: 0,
-            },
+            field: FieldChange::UNSEEN,
+            look: Look::Answered,
             panel: None,
             over: false,
             shown_at: Mono::default(),
@@ -139,6 +147,7 @@ impl Flow {
     /// Takes one input and gives the effects to carry out, in order; `supply` names the model a language gets.
     pub fn on(&mut self, input: In, supply: &dyn Supply) -> Vec<Out> {
         let mut out = Vec::new();
+        self.keeps = supply.keeps();
         match input {
             In::Key => self.key(supply, &mut out),
             In::Act(act) => self.act(&act, supply, &mut out),
@@ -154,6 +163,7 @@ impl Flow {
             } => self.sent(take, round, sent, renews, &mut out),
             In::Keys => self.recheck(supply, &mut out),
             In::Field(change) => self.field(change),
+            In::Unseen(error) => self.unseen(error),
             In::Elsewhere => self.elsewhere(),
             In::Session(note) if note.away() => self.stop_all(&mut out),
             In::Session(_) => {}
@@ -171,14 +181,12 @@ impl Flow {
                 self.panel = None;
             }
         }
-        // A hidden bar has no pointer over it, so the next bar still fades.
-        self.over &= !matches!(self.phase(), Phase::Idle | Phase::Preparing);
         self.refresh(supply);
         self.tell(&mut out);
         out
     }
 
-    /// When the next hint or fade is due, for `In::Tick`.
+    /// When the next hint or fade is due, for `In::Tick`; never while the bar `holds` its text.
     #[must_use]
     pub fn deadline(&self) -> Option<Mono> {
         let heard = self.take.as_ref().is_some_and(|t| t.heard);
@@ -187,7 +195,9 @@ impl Flow {
                 since,
                 nothing: false,
             } if !heard => Some(since.saturating_add(self.settings.nothing())),
-            State::Text { .. } | State::Note { .. } if !self.over && self.panel.is_none() => {
+            State::Text { .. } | State::Note { .. }
+                if !self.over && self.panel.is_none() && !self.holds() =>
+            {
                 Some(self.shown_at.saturating_add(self.settings.done()))
             }
             _ => None,
@@ -206,10 +216,10 @@ impl Flow {
         self.busy()
     }
 
-    /// The box told last is no box, so a written text would only show.
+    /// The box told last is no box, or one the system did not name, so it is looked at again before a text goes there.
     #[must_use]
-    pub fn no_box(&self) -> bool {
-        self.field.kind == FieldKind::None
+    pub fn unsure(&self) -> bool {
+        self.field.kind == FieldKind::None || self.field == FieldChange::UNSEEN
     }
 
     /// The box told last is a password box, so a text is always typed there, never pasted.

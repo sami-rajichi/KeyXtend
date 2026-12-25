@@ -80,7 +80,7 @@ fn a_private_line_reads_nothing_from_the_box() {
 fn the_aim_leaving_reads_the_apps_box_again_as_a_new_box() {
     let mut rig = in_box("en", &["hello", "help"], "");
     rig.line(search("xyz"));
-    assert!(rig.words().is_empty());
+    assert_eq!(rig.words(), [""; 0]);
     rig.fakes.field.set_before(Some("we said hel"));
     let reads = rig.fakes.field.before_calls();
     rig.line(PanelLine::None);

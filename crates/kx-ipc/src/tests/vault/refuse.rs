@@ -140,7 +140,7 @@ fn an_unknown_repeated_or_extra_part_is_refused_both_ways() {
     for name in ["settings", ""] {
         let mut out = Vec::new();
         assert_eq!(seal(name).write(&mut out), Err(BadField), "{name:?}");
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
 }
 
@@ -159,7 +159,7 @@ fn a_box_with_no_parts_is_refused_both_ways() {
     };
     let mut out = Vec::new();
     assert_eq!(seal.write(&mut out), Err(Inconsistent));
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
     assert_eq!(opened(1, Vec::new()).check(), Err(Inconsistent));
 }
 
@@ -177,7 +177,7 @@ fn a_part_name_is_known_and_new_or_refused() {
         parts: vec![notebook(b"x"), notebook(b"y")],
     };
     assert_eq!(ask.write(&mut out), Err(TooLong), "more parts than names");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 #[test]
@@ -190,7 +190,7 @@ fn a_work_factor_outside_the_settings_range_is_refused_both_ways() {
         };
         let mut out = Vec::new();
         assert_eq!(ask.write(&mut out), Err(BadField), "{work}");
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
         let payload = [&[work][..], &two(2), b"pw"].concat();
         let bytes = vault_frame(Kind::MakePadlock, &payload);
         assert_eq!(read_vault_ask(&mut &bytes[..]), Err(BadField), "{work}");
@@ -262,7 +262,7 @@ fn a_writer_refuses_an_empty_or_oversized_box_and_writes_nothing() {
     for (ask, err) in asks {
         let mut out = Vec::new();
         assert_eq!(ask.write(&mut out), Err(err), "{ask:?}");
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
     let reply = VaultReply::Sealed { id: 1, bytes: big };
     assert_eq!(reply.write(&mut Vec::new()), Err(TooLong));

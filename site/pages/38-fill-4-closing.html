@@ -1,0 +1,20 @@
+<!-- Quick-fill: what works and what does not, then the questions. -->
+<section class="page flow works" data-page="fill-works" id="{{ $lang }}-fill-works" aria-labelledby="{{ $lang }}-fill-works-name">
+<h2 id="{{ $lang }}-fill-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ fill-works.onedrive }}</dt><dd><b>{{ works.yes }}</b> {{ fill-works.onedrive-how }}</dd></div>
+<div><dt>{{ fill-works.google }}</dt><dd><b>{{ works.partly }}</b> {{ fill-works.google-how }}</dd></div>
+<div><dt>{{ fill-works.shared }}</dt><dd><b>{{ works.partly }}</b> {{ fill-works.shared-how }}</dd></div>
+<div><dt>{{ fill-works.browser }}</dt><dd><b>{{ works.later }}</b> {{ fill-works.browser-how }}</dd></div>
+<div><dt>{{ fill-works.forgot }}</dt><dd link-secret="#{{ $lang }}-fill-secret"><b>{{ works.no }}</b> {{ fill-works.forgot-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="fill-asks" id="{{ $lang }}-fill-asks" aria-labelledby="{{ $lang }}-fill-asks-name">
+<h2 id="{{ $lang }}-fill-asks-name">{{ mouse-asks.name }}</h2>
+<div><h3>{{ fill-asks.lock }}</h3><p>{{ fill-asks.lock-so }}</p></div>
+<div><h3>{{ fill-asks.who }}</h3><p>{{ fill-asks.who-so }}</p></div>
+<div><h3>{{ fill-asks.disk }}</h3><p>{{ fill-asks.disk-so }}</p></div>
+<div><h3>{{ fill-asks.copy }}</h3><p link-safe="#{{ $lang }}-fill-safe">{{ fill-asks.copy-so }}</p></div>
+<div><h3>{{ fill-asks.enter }}</h3><p>{{ fill-asks.enter-so }}</p></div>
+</section>

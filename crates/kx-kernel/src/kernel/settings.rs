@@ -1,4 +1,5 @@
-//! The kernel's own settings section: the switched-off modules, the log limits and the hidden copies kept.
+//! The kernel's own settings section: the switched-off modules, the start at sign-in, the log limits and the hidden
+//! copies kept.
 
 use super::{KERNEL, Kernel};
 use crate::log;
@@ -27,12 +28,14 @@ pub static SPEC: SettingsSpec = SettingsSpec {
     offers: None,
 };
 
-/// The kernel's settings: switched-off modules, the log limits and the hidden copies kept.
+/// The kernel's settings: switched-off modules, the start at sign-in, the log limits and the hidden copies kept.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct KernelSettings {
     /// Ids of the modules the user switched off.
     pub disabled: Vec<String>,
+    /// The app stays when the system's sign-in entry starts it; else that start ends at once (ADR-0110).
+    pub sign_in: bool,
     /// The least important level written, one of `log::LOG_LEVELS`.
     pub log_level: String,
     /// The largest log file, in MiB.
@@ -81,9 +84,7 @@ impl Kernel {
 
     /// The ids the user switched off, never an essential module's, even in a hand-edited file; none before load.
     pub(super) fn disabled(&self) -> Vec<String> {
-        let mut list = (self.kernel_settings())
-            .map(|s| s.disabled)
-            .unwrap_or_default();
+        let mut list = (self.kernel_settings()).map_or_default(|s| s.disabled);
         let essential = |d: &String| {
             (self.slots.iter()).any(|s| s.manifest.essential && s.manifest.id.as_str() == d)
         };

@@ -19,7 +19,7 @@ fn pick_leaves(rig: &mut Rig) {
     let out = rig.on(In::Settings(Box::new(
         VoiceSettings::from_defaults().unwrap(),
     )));
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     assert_eq!(
         rig.shown(),
         cloud_note(CloudWhy::Off, LocalUse::Ready, true)

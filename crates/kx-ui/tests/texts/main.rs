@@ -7,8 +7,14 @@
     reason = "these helpers run only in tests, where a failed setup should fail the test"
 )]
 
+#[path = "../shared/about.rs"]
+mod about;
 #[path = "../shared/board.rs"]
 mod board;
+mod booknotes;
+mod booksnip;
+mod bookview;
+mod bookvoice;
 mod clip;
 mod clipview;
 mod combo;
@@ -19,9 +25,12 @@ mod filled;
 mod fillview;
 mod hostrow;
 mod hosts;
+mod hovers;
 mod lanes;
 mod lights;
 mod markup;
+#[path = "../../../../apps/keyxtend/src/posed/now.rs"]
+mod now;
 #[path = "../shared/pages.rs"]
 mod pages;
 mod pictures;
@@ -34,6 +43,7 @@ mod sel;
 mod selview;
 mod setnotes;
 mod settings;
+mod settingsabout;
 mod settingscards;
 mod settingslists;
 mod settingsparts;

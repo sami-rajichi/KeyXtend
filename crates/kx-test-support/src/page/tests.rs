@@ -58,6 +58,24 @@ section = "look"
 order = 10
 "#;
 
+/// The demo page with its speed on the About page.
+const ABOUT: &str = r#"
+[[rows]]
+key = "speed"
+kind = "number"
+section = "sounds"
+order = 20
+unit = "count"
+step = 2
+sub = "about"
+
+[[rows]]
+key = "on"
+kind = "switch"
+section = "look"
+order = 10
+"#;
+
 /// A page with a choice its owner refuses.
 const STRAY: &str = r#"
 [[rows]]
@@ -66,6 +84,16 @@ kind = "choice"
 section = "look"
 order = 10
 choices = ["both", "words"]
+"#;
+
+/// A switch over two words, the second of which its owner refuses.
+const LOOSE: &str = r#"
+[[rows]]
+key = "look"
+kind = "switch"
+section = "look"
+order = 10
+choices = ["icons", "bothh"]
 "#;
 
 #[test]
@@ -116,7 +144,22 @@ fn a_row_in_another_section_fails() {
 }
 
 #[test]
+#[should_panic(expected = "look refuses its choice \"bothh\"")]
+fn a_switchs_word_the_owner_refuses_fails() {
+    let _ = OwnerPage::of(&spec(LOOSE));
+}
+
+#[test]
 #[should_panic(expected = "refuses its choice")]
 fn a_choice_the_owner_refuses_fails() {
     let _ = OwnerPage::of(&spec(STRAY));
+}
+
+#[test]
+fn a_row_on_a_sub_page_is_shown_there_and_on_neither_main_page() {
+    let page = OwnerPage::of(&spec(ABOUT));
+    page.assert_keys(&[(Section::Look, &["on"])], &[], &["look", "hidden"]);
+    assert_eq!(page.sub_keys(SubPage::About), ["speed"]);
+    let none = OwnerPage::of(&spec(PAGE));
+    assert_eq!(none.sub_keys(SubPage::About), [""; 0]);
 }

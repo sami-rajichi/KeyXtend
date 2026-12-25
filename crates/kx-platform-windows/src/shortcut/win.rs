@@ -1,5 +1,5 @@
 //! The Win32 side of shortcuts: the table's keys through the injector's `SendInput`, the session lock, and the history
-//! chord read in the layout of the app in front.
+//! chord read in the layout the keyboard shows.
 
 use kx_module_api::ports::{KeyName, Scan, ShortcutError, ShortcutId, ShortcutInfo, Shortcuts};
 use windows::Win32::System::Shutdown::LockWorkStation;

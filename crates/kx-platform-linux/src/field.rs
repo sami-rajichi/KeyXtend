@@ -11,7 +11,7 @@ use boxes::{Boxes, Front};
 use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldRead, FieldRun, FieldWatch,
 };
-use kx_platform::field::{Job, Probe, Reader, Shared, Tell, serve, spawn};
+use kx_platform::field::{Job, Probe, Reader, Shared, Tell, attend, spawn};
 use std::process;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
@@ -47,7 +47,7 @@ impl Probe for Read {
         self.boxes.ours(el)
     }
 
-    fn change(&self, el: &Option<Node>) -> FieldChange {
+    fn change(&self, el: &Option<Node>) -> Option<FieldChange> {
         self.boxes.change(el)
     }
 }
@@ -115,9 +115,7 @@ fn work(me: u32, inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) 
         last,
         chars: cfg.read_chars,
     };
-    for job in inbox {
-        serve(&reader, job);
-    }
+    attend(&reader, inbox, shared);
 }
 
 /// What a thing heard says of the box with the focus.

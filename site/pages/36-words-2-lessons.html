@@ -1,0 +1,166 @@
+<!-- Word suggestions: the lessons done with the row above the keys. -->
+<section class="page flow lesson" data-page="words-finish" id="{{ $lang }}-words-finish" aria-labelledby="{{ $lang }}-words-finish-name">
+<div class="what">
+<h2 id="{{ $lang }}-words-finish-name">{{ words-finish.name }}</h2>
+<p>{{ words-finish.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-finish words-how.finish-row }}
+<b class="spot" data-put="corner" data-step="2" data-at="{{ @mark words-row-finish row }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark words-row-finish first }}"></b>
+</figure>
+<ol>
+<li data-told="words">{{ words-finish.one }}</li>
+<li>{{ words-finish.two }}</li>
+<li>{{ words-finish.three }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-next words-how.next-row }}
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark words-row-next first }}"></b>
+</figure>
+<ol start="4">
+<li>{{ words-finish.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ words-finish.dot-name }}</b> {{ words-finish.dot }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="words-emails" id="{{ $lang }}-words-emails" aria-labelledby="{{ $lang }}-words-emails-name">
+<div class="what">
+<h2 id="{{ $lang }}-words-emails-name">{{ words-emails.name }}</h2>
+<p>{{ words-emails.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-endings words-emails.endings }}
+<b class="spot" data-put="corner" data-step="1" data-at="{{ @mark words-row-endings row }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark words-row-endings first }}"></b>
+</figure>
+<ol>
+<li>{{ words-emails.one }}</li>
+<li>{{ words-emails.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-known words-emails.known }}
+<b class="spot" data-put="corner" data-step="3" data-at="{{ @mark words-row-known row }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark words-row-known first }}"></b>
+</figure>
+<ol start="3">
+<li>{{ words-emails.three }}</li>
+<li>{{ words-emails.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ words-emails.more-name }}</b> {{ words-emails.more }}</p>
+<p><b>{{ words-emails.ending-name }}</b> {{ words-emails.ending }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="words-forget" id="{{ $lang }}-words-forget" aria-labelledby="{{ $lang }}-words-forget-name">
+<div class="what">
+<h2 id="{{ $lang }}-words-forget-name">{{ words-forget.name }}</h2>
+<p>{{ words-forget.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot words-menu-button words-forget.button }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark words-menu-button button }}"></b>
+</figure>
+<ol>
+<li data-told="words">{{ words-forget.one }}</li>
+<li>{{ words-forget.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-menu words-forget.open }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark words-menu forget }}"></b>
+</figure>
+<ol start="3">
+<li>{{ words-forget.three }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-forget words-forget.row }}
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark words-row-forget first }}"></b>
+</figure>
+<ol start="4">
+<li>{{ words-forget.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ words-forget.undo-name }}</b> {{ words-forget.undo }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="words-pause" id="{{ $lang }}-words-pause" aria-labelledby="{{ $lang }}-words-pause-name">
+<div class="what">
+<h2 id="{{ $lang }}-words-pause-name">{{ words-pause.name }}</h2>
+<p>{{ words-pause.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot words-menu-button words-forget.button }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark words-menu-button button }}"></b>
+</figure>
+<ol>
+<li>{{ words-pause.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-menu words-forget.open }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark words-menu pause }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark words-menu off }}"></b>
+</figure>
+<ol start="2">
+<li>{{ words-pause.two }}</li>
+<li>{{ words-pause.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ words-pause.back-name }}</b> {{ words-pause.back }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="words-password" id="{{ $lang }}-words-password" aria-labelledby="{{ $lang }}-words-password-name">
+<div class="what">
+<h2 id="{{ $lang }}-words-password-name">{{ words-password.name }}</h2>
+<p>{{ words-password.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ words-password.one }}</li>
+</ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-lock words-password.row }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark words-row-lock lock }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark words-row-lock fill }}"></b>
+</figure>
+<ol start="2">
+<li>{{ words-password.two }}</li>
+<li>{{ words-password.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-pause="#{{ $lang }}-words-pause"><b>{{ words-password.no-name }}</b> {{ words-password.no }}</p>
+</div>
+</section>

@@ -273,7 +273,7 @@ fn edge_5_a_clipboard_let_go_on_a_later_try_copies() {
     let mut rig = Rig::build(|fake, _| fake.clip.queue(Err(ClipError::Busy)));
     rig.snap();
     rig.keep(Keep::Copy);
-    assert!(rig.fake.clip.writes().is_empty());
+    assert_eq!(rig.fake.clip.writes(), Vec::<Vec<ClipPart>>::new());
     rig.advance(pause(&rig));
     assert_eq!(rig.fake.clip.writes().len(), 1);
     assert_eq!(

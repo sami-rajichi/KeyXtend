@@ -1,0 +1,66 @@
+<!-- Type: its opening, how the keys work, the list of its lessons, and writing. -->
+<section class="page opening" data-page="type" id="{{ $lang }}-type" aria-labelledby="{{ $lang }}-type-name">
+<i class="key" data-section="type"></i>
+<h2 id="{{ $lang }}-type-name">{{ type.name }}</h2>
+<p class="lead">{{ type.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="type-how" id="{{ $lang }}-type-how" aria-labelledby="{{ $lang }}-type-how-name">
+<h2 id="{{ $lang }}-type-how-name">{{ type-how.name }}</h2>
+<div class="part large">
+<figure class="shot">
+{{ @shot start-keyboard start-how.seen }}
+</figure>
+<p>{{ type-how.letters }}</p>
+</div>
+<p>{{ type-how.press }}</p>
+<p>{{ type-how.follow }}</p>
+</section>
+
+<section class="page flow" data-page="type-list" id="{{ $lang }}-type-list" aria-labelledby="{{ $lang }}-type-list-name">
+<h2 id="{{ $lang }}-type-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-type-write">{{ type-write.name }}</a></li>
+<li><a href="#{{ $lang }}-type-capitals">{{ type-capitals.name }}</a></li>
+<li><a href="#{{ $lang }}-type-signs">{{ type-signs.name }}</a></li>
+<li><a href="#{{ $lang }}-type-language">{{ type-language.name }}</a></li>
+<li><a href="#{{ $lang }}-type-langkey">{{ type-langkey.name }}</a></li>
+<li><a href="#{{ $lang }}-type-together">{{ type-together.name }}</a></li>
+<li><a href="#{{ $lang }}-type-hold">{{ type-hold.name }}</a></li>
+<li><a href="#{{ $lang }}-type-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-type-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>
+
+<section class="page flow lesson" data-page="type-write" id="{{ $lang }}-type-write" aria-labelledby="{{ $lang }}-type-write-name">
+<div class="what">
+<h2 id="{{ $lang }}-type-write-name">{{ type-write.name }}</h2>
+<p>{{ type-write.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-keyboard start-how.seen }}
+<b class="spot" data-put="left" data-step="1" data-at="{{ @mark start-keyboard main }}"></b>
+<b class="spot" data-put="below" data-step="2" data-at="{{ @mark start-keyboard space }}"></b>
+</figure>
+<ol>
+<li>{{ type-write.one }}</li>
+<li>{{ type-write.two }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot type-end type-write.end }}
+<b class="spot" data-put="right" data-step="3" data-at="{{ @mark type-end bksp }}"></b>
+<b class="spot" data-put="right" data-step="4" data-at="{{ @mark type-end enter }}"></b>
+<b class="spot" data-put="right" data-step="5" data-at="{{ @mark type-end right }}"></b>
+</figure>
+<ol start="3">
+<li>{{ type-write.three }}</li>
+<li>{{ type-write.four }}</li>
+<li>{{ type-write.five }}</li>
+</ol>
+</div>
+</div>
+</section>

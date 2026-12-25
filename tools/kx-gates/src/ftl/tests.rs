@@ -32,6 +32,15 @@ fn a_missing_message_attribute_or_term_gives_none() {
 }
 
 #[test]
+fn another_text_it_names_is_filled_in_unless_that_one_names_a_third() {
+    let ftl = "mode =\n    .light = Light\nrow = Row\n    .light = { mode.light }\n    .deep = { row.light }\n";
+    assert_eq!(text(ftl, "row.light").as_deref(), Some("Light"));
+    assert_eq!(text(ftl, "row.deep"), None);
+    let of = |lang| super::of(lang, "set-look-mode.light").expect("a word");
+    assert_eq!(["en", "fr", "ar"].map(of), ["Light", "Clair", "فاتح"]);
+}
+
+#[test]
 fn arabic_text_comes_back_as_written() {
     let ar = "-app = KeyXtend\nwindow =\n    .keyboard = لوحة مفاتيح { -app }\n";
     assert_eq!(

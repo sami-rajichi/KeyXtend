@@ -9,6 +9,19 @@ use std::io::{Read, Write};
 use std::iter;
 use zeroize::Zeroizing;
 
+/// The box's open padlock, an X25519 recipient.
+#[expect(
+    deprecated,
+    reason = "boxes hold X25519 keys; age's post-quantum ones would need a new box version"
+)]
+pub(super) type Recipient = x25519::Recipient;
+
+/// A new identity, an X25519 key as every box holds.
+#[expect(deprecated, reason = "as for `Recipient`")]
+pub(super) fn identity() -> x25519::Identity {
+    x25519::Identity::generate()
+}
+
 /// Locks `identity` under `password` at scrypt work factor `work`.
 ///
 /// # Errors
@@ -51,7 +64,7 @@ pub(super) fn unlock(locked: &[u8], password: &str) -> Result<x25519::Identity, 
 /// # Errors
 /// `Internal` for a name or part past its length's width, or when `age` fails.
 pub(super) fn seal_parts(
-    recipient: &x25519::Recipient,
+    recipient: &Recipient,
     parts: &[BoxPart<'_>],
     out: &mut Vec<u8>,
 ) -> Result<(), Fault> {
@@ -81,7 +94,7 @@ pub(super) fn open_parts(
 /// `plain` as given, sealed to `recipient` as one `age` file, for a test that forges a box's parts.
 #[cfg(test)]
 pub(super) fn seal_raw(
-    recipient: &x25519::Recipient,
+    recipient: &Recipient,
     plain: &[u8],
     out: &mut Vec<u8>,
 ) -> Result<(), Fault> {

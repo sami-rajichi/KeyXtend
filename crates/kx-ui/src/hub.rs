@@ -5,6 +5,7 @@
 
 mod app;
 mod aside;
+mod asked;
 mod assist;
 mod bus;
 mod clip;
@@ -12,13 +13,16 @@ mod drawn;
 mod face;
 mod fill;
 mod fonts;
+mod lacks;
 mod look;
 mod notices;
 mod ports;
 mod requests;
+mod scale;
 mod scroll;
 mod sel;
 mod settings;
+mod simple;
 mod snip;
 mod sound;
 mod spots;
@@ -32,6 +36,7 @@ mod wiped;
 mod words;
 
 pub use app::Mode;
+pub use asked::Starting;
 #[cfg(feature = "qt")]
 pub(crate) use clip::PICTURES;
 pub use clip::acts as clip_acts;
@@ -45,9 +50,10 @@ pub use requests::Request;
 #[cfg(feature = "qt")]
 pub(crate) use settings::{APP_ICONS, NO_WAIT};
 pub use settings::{
-    FeatureRefused, SettingsAt, SettingsWake, SettingsWaker, Ticks, acts as settings_acts,
-    lists as settings_lists,
+    About, FeatureRefused, Pages, SettingsAt, SettingsWake, SettingsWaker, Ticks,
+    acts as settings_acts, lists as settings_lists,
 };
+pub use simple::{SIMPLE_ROW, SimpleWay};
 #[cfg(feature = "qt")]
 pub(crate) use snip::SHOTS;
 pub use snip::{EditorAt, SnipCounted, SnipOpened, SnipWake, SnipWaker, acts as snip_acts};
@@ -57,7 +63,7 @@ pub use words::asks;
 
 use crate::settings::UiSettings;
 use kx_module_api::ports::KeyboardFace;
-use kx_module_api::{HostOs, SettingsError, SettingsHandle};
+use kx_module_api::{HostOs, SettingsError, SettingsHandle, WriteError};
 use kx_platform::ui::SysLook;
 use kx_theme::assets::FontFiles;
 use kx_theme::{ThemeError, Themes};
@@ -67,6 +73,7 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use texts::Texts;
 use thiserror::Error;
+use toml::Value;
 
 /// Why the hub could not start.
 #[derive(Debug, Error)]
@@ -137,6 +144,8 @@ pub struct Hub {
     fonts: Mutex<fonts::Fonts>,
     /// The windows given a material, and whether the memory port refused a give-back.
     look: look::Kept,
+    /// What the log said already that this system lacks.
+    lacks: lacks::Lacks,
     /// Each sound's cue and turn.
     sounds: sound::Sounds,
     /// The pointer overlay's state.
@@ -159,6 +168,8 @@ pub struct Hub {
     snip: snip::Snip,
     /// The Settings window: where it stands, the writes that wait, and its object's waker.
     window: settings::Window,
+    /// The answers later copies wait for.
+    owed: asked::Owed,
 }
 
 impl Hub {
@@ -181,6 +192,7 @@ impl Hub {
             tray: Mutex::default(),
             fonts: Mutex::default(),
             look: look::Kept::default(),
+            lacks: lacks::Lacks::default(),
             sounds,
             assist: assist::Assist::default(),
             scroll: scroll::Scroll::default(),
@@ -192,9 +204,12 @@ impl Hub {
             voice: voice::Voice::default(),
             snip: snip::Snip::default(),
             window: settings::Window::default(),
+            owed: asked::Owed::default(),
         };
         hub.cap_lifts();
-        Ok((Arc::new(hub), drain))
+        let hub = Arc::new(hub);
+        hub.hear_scale();
+        Ok((hub, drain))
     }
 
     fn lock(&self) -> MutexGuard<'_, Live> {
@@ -260,6 +275,23 @@ impl Hub {
         if let Some(waker) = waker {
             waker(what);
         }
+    }
+
+    /// Saves `[ui]` `key` through the `ui` module's own handle, then `apply`s it; a save that failed still holds this
+    /// run. False before the module starts, or when the value was refused.
+    fn save_ui(&self, key: &str, value: Value, apply: impl FnOnce(&mut UiSettings)) -> bool {
+        let Some(store) = self.lock().store.clone() else {
+            return false;
+        };
+        match store.set(key, value) {
+            Ok(()) | Err(WriteError::Unsaved) => {}
+            Err(e) => {
+                tracing::warn!(key, kind = e.kind(), "a [ui] value was refused");
+                return false;
+            }
+        }
+        apply(&mut self.lock().settings);
+        true
     }
 }
 

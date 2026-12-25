@@ -190,7 +190,7 @@ fn one_high_reading_at_the_start_or_the_end_does_not_decide_the_growth() {
 fn flat_or_shrinking_memory_passes_and_growth_past_the_budget_fails_the_measure_that_grew() {
     let flat = churn(mem(98.0, 138.0), mem(98.4, 138.2));
     assert!(budget::all_pass(&parts(&shipped(), &flat)));
-    assert!(failed(&churn(mem(98.0, 138.0), mem(90.0, 130.0))).is_empty());
+    assert_eq!(failed(&churn(mem(98.0, 138.0), mem(90.0, 130.0))), [""; 0]);
     let g = shipped();
     let grew = g.churn_growth_mb + 0.5;
     let commit = churn(mem(98.0, 138.0), mem(98.0, 138.0 + grew));

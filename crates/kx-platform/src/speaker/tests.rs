@@ -2,6 +2,7 @@
 //! over random runs in `props`.
 
 mod actor;
+mod device;
 mod fake;
 mod props;
 
@@ -20,8 +21,8 @@ const RATE: u32 = 8_000;
 static SAMPLES: [u8; 160] = [0; 160];
 const IDLE_MS: u32 = 500;
 /// A lost device, and no device, with the fake's codes.
-const LOST: Fault = Fault::Lost(-1);
-const NONE: Fault = Fault::Failed(-2);
+const LOST: Fault = Fault(-1);
+const NONE: Fault = Fault(-2);
 /// How long a test waits on the thread; only a failure waits this long.
 const LIMIT: Duration = Duration::from_secs(10);
 
@@ -121,7 +122,7 @@ fn a_busy_voice_is_replaced_before_it_plays_and_the_engine_stops_after_the_new_e
 }
 
 #[test]
-fn a_failed_engine_start_counts_as_a_lost_device_and_rebuilds_once() {
+fn a_failed_engine_start_rebuilds_once() {
     let (mut mixer, world) = mixer(1);
     mixer.play(KEY, 1.0, ms(0));
     mixer.idle(ms(510));

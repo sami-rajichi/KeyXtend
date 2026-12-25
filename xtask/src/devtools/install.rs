@@ -1,23 +1,13 @@
-//! `cargo xtask dev-install`: signs a test build, copies it into Program Files and adds its Start-menu shortcut.
+//! `cargo xtask dev-install`: installs a signed copy of a test build (`signed.rs`) into Program Files, starts it at
+//! sign-in and adds its Start-menu shortcut.
 
 use std::path::{Path, PathBuf};
 
 use super::cert::{CertStore, ScriptStore};
 use super::config::{self, DevSetup, DevToolsConfig};
-use super::stage::{self, StageError};
-use super::{DevError, admin, paths, ps, sdk, shortcut};
+use super::stage;
+use super::{DevError, admin, own, paths, shortcut, signed, signin};
 use crate::workspace;
-
-/// `signtool` subcommand that signs files.
-const SIGN: &str = "sign";
-/// `signtool` flag naming the current-user store that holds the key.
-const STORE_FLAG: &str = "/s";
-/// `signtool` flag choosing the certificate by thumbprint.
-const SHA1_FLAG: &str = "/sha1";
-/// `signtool` flag that sets the file digest algorithm.
-const DIGEST_FLAG: &str = "/fd";
-/// File extension of the programs that get signed.
-const EXE_EXT: &str = "exe";
 
 /// Accepts `name` only if it is one plain folder name.
 pub(crate) fn plain(name: &str) -> Result<String, DevError> {
@@ -38,37 +28,6 @@ pub(crate) fn install_name(folder: &Path) -> Result<String, DevError> {
 /// The install target: `<secure root>\<install dir>\<name>`.
 pub(crate) fn target_dir(root: &Path, config: &DevToolsConfig, name: &str) -> PathBuf {
     root.join(&config.install_dir).join(name)
-}
-
-/// `signtool` arguments that sign `exe` with the test certificate.
-pub(crate) fn sign_args(config: &DevToolsConfig, thumbprint: &str, exe: &Path) -> Vec<String> {
-    [SIGN, STORE_FLAG, &config.user_store, SHA1_FLAG, thumbprint]
-        .into_iter()
-        .chain([DIGEST_FLAG, &config.digest])
-        .map(ToString::to_string)
-        .chain([paths::text(exe)])
-        .collect()
-}
-
-/// The `.exe` files directly inside `folder`, sorted; none means the wrong folder was given.
-pub(crate) fn exes(folder: &Path) -> Result<Vec<PathBuf>, DevError> {
-    let mut found: Vec<PathBuf> = std::fs::read_dir(folder)?
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .filter(|path| path.is_file() && is_exe(path))
-        .collect();
-    if found.is_empty() {
-        return Err(StageError::NoExe(paths::text(folder)).into());
-    }
-    found.sort();
-    Ok(found)
-}
-
-/// True if `path` has the program extension, in any letter case.
-fn is_exe(path: &Path) -> bool {
-    path.extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case(EXE_EXT))
 }
 
 /// Refuses a build folder that overlaps the target, holds a link, or is larger than `max_mb`.
@@ -139,7 +98,8 @@ fn env(key: &str) -> Option<String> {
     std::env::var(key).ok()
 }
 
-/// Runs `cargo xtask dev-install <folder>`: signs every exe, copies the folder, then adds the app's shortcut.
+/// Runs `cargo xtask dev-install <folder>`: signs a copy of the folder, with the app's uiAccess on, and installs that
+/// with the app's start at sign-in, then adds its shortcut. The folder itself is only read.
 pub(crate) fn run(folder: &str) -> Result<(), DevError> {
     let source = paths::normalize(&std::path::absolute(folder)?);
     if !source.is_dir() {
@@ -150,37 +110,41 @@ pub(crate) fn run(folder: &str) -> Result<(), DevError> {
     vet(&source, &setup, &stage, env)?;
     let program = stage.program();
     let link = link_for(&source, &program, &setup.config, env)?;
-    let programs = exes(&source)?;
-    refuse_gate_builds(&programs, &stage.gate_flags())?;
-    let thumbprint = require_cert(&setup)?;
-    let signtool = sdk::find_tool(&setup.config, &setup.config.signtool)?;
-    for exe in programs {
-        let args = sign_args(&setup.config, &thumbprint, &exe);
-        ps::run(&setup.config.signtool, &paths::text(&signtool), &args)?;
-    }
-    admin::run(
-        &setup,
-        admin::build_params(&setup.config, Some(&source), &target),
-    )?;
+    refuse_gate_builds(&signed::exes(&source)?, &stage.gate_flags())?;
+    let copy = signed::copy_of(&setup, &source, &program, &require_cert(&setup)?)?;
+    let mut params = admin::build_params(&setup.config, Some(&copy), &target);
+    let app = link.is_some().then(|| target.join(&program));
+    params.extend(signin::params(app.as_deref())?);
+    let (done, gone) = (admin::run(&setup, params), own::clear(&copy));
+    done?;
     println!("Installed to {}.", paths::text(&target));
     if let Some(link) = link {
         shortcut::add(&setup, &link, &target.join(&program))?;
         println!("Start-menu shortcut: {}.", paths::text(&link));
+        println!("It starts at sign-in; the switch is in its Settings.");
     }
-    Ok(())
+    gone
 }
 
-/// Runs `cargo xtask dev-install --remove <name>`: deletes that install, with no prompt if it is absent, then its
-/// shortcut, whose path is worked out first.
+/// Runs `cargo xtask dev-install --remove <name>`: deletes that install and its start at sign-in, with no prompt if
+/// both are absent, then its shortcut, whose path is worked out first.
 pub(crate) fn remove(name: &str) -> Result<(), DevError> {
     let (setup, stage, target) = prepare(&plain(name)?)?;
     let program = stage.program();
     let link = shortcut::link(&setup.config, env)?;
-    if target.exists() {
-        admin::run(&setup, admin::build_params(&setup.config, None, &target))?;
+    let there = target.exists();
+    if there || admin::starts(&setup, &target)? {
+        let mut params = admin::build_params(&setup.config, None, &target);
+        params.extend(signin::params(None)?);
+        admin::run(&setup, params)?;
+    }
+    if there {
         println!("Removed {}.", paths::text(&target));
     } else {
-        println!("{} is not installed.", paths::text(&target));
+        println!(
+            "{} is not installed, and starts no more at sign-in.",
+            paths::text(&target)
+        );
     }
     if shortcut::remove(&setup, &link, &target.join(&program))? {
         println!("Removed its Start-menu shortcut.");

@@ -39,7 +39,7 @@ impl LinuxDesk {
 
 impl Desk for LinuxDesk {
     fn screens(&self) -> Vec<(Rect, u32)> {
-        self.link.get().map(|x| whole(&x)).unwrap_or_default()
+        self.link.get().map_or_default(|x| whole(&x))
     }
 
     fn grab(&self, screens: &[(Rect, u32)]) -> Result<Vec<FrozenScreen>, FreezeError> {

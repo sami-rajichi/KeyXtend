@@ -54,7 +54,7 @@ fn a_copy_that_ended_by_itself_gets_no_more_tries() {
     let gone = std::cell::Cell::new(false);
     let tries = ask_quit_tries(&session.clone(), 5, || gone.get(), || gone.set(true));
     assert_eq!(tries, Ok(Asked::Gone(1)), "one try, then it was gone");
-    assert!(session.sent().is_empty());
+    assert_eq!(session.sent(), []);
 }
 
 #[test]

@@ -34,7 +34,7 @@ fn a_cancel_after_an_end_its_owner_heard_keeps_the_video() {
     end(&mut route);
     assert!(!route.cancel(), "no job left to tell");
     route.leave();
-    assert!(rig.folder.removes().is_empty());
+    assert_eq!(rig.folder.removes(), []);
 }
 
 #[test]
@@ -61,5 +61,5 @@ fn a_dropped_runs_unheard_end_keeps_its_video() {
     end(&mut route);
     route.unheard();
     route.leave();
-    assert!(rig.folder.removes().is_empty());
+    assert_eq!(rig.folder.removes(), []);
 }

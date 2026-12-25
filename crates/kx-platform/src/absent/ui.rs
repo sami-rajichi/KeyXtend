@@ -1,12 +1,13 @@
-//! The UI ports where the system has none yet: no guard, screen, look, backdrop, tray, sound, reveal, Esc watch or open
-//! apps; one copy runs unchecked, and no run is hidden.
+//! The UI ports where the system has none yet: no guard, screen, look, backdrop, tray, taskbar button, sound, reveal,
+//! Esc watch, open apps, start at sign-in or alert; one copy runs unchecked, and no run is hidden.
 
 use super::NOT_BUILT;
 use crate::ui::{
-    AppsAsk, Backdrop, BackdropKind, Claim, Clip, ClipId, Command, EscWatch, FocusToken, Hidden,
-    HiddenCopy, HiddenError, Instance, Memory, OnEsc, OnTray, OpenApp, OpenApps, Probe, Reveal,
-    RevealError, Running, Screens, Speaker, SpeakerConfig, SysLook, SystemLook, Tray, TrayIcon,
-    TrayImage, UiError, WatchGuard, Watched, WindowGuard,
+    Alert, AlertText, AppsAsk, Asked, Backdrop, BackdropKind, Claim, Clip, ClipId, Command,
+    EscWatch, FocusToken, Handed, Hidden, HiddenCopy, HiddenError, Instance, Memory, OnEsc, OnTray,
+    OpenApp, OpenApps, Probe, Reveal, RevealError, Running, Screens, SignIn, SignInState, Speaker,
+    SpeakerConfig, SysLook, SystemLook, TaskButton, Tray, TrayIcon, TrayImage, UiError, WatchGuard,
+    Watched, WindowGuard,
 };
 use kx_module_api::ports::{Point, Rect, Screen};
 use std::path::Path;
@@ -117,7 +118,7 @@ impl Instance for NoInstance {
         Ok(Box::new(NoInstance))
     }
 
-    fn send(&self, _: Command) -> Result<(), UiError> {
+    fn hand(&self, _: Command) -> Result<Box<dyn Handed>, UiError> {
         Err(UiError::NoWindow)
     }
 
@@ -131,7 +132,7 @@ impl Instance for NoInstance {
 }
 
 impl Claim for NoInstance {
-    fn listen(&mut self, _: Box<dyn Fn(Command) + Send>) -> Result<(), UiError> {
+    fn listen(&mut self, _: Box<dyn Fn(Asked) + Send>) -> Result<(), UiError> {
         Err(REFUSED)
     }
 
@@ -150,6 +151,18 @@ impl Tray for NoTray {
     fn show(&self, _: &TrayImage, _: &str, _: OnTray) -> Result<Box<dyn TrayIcon>, UiError> {
         Err(REFUSED)
     }
+}
+
+/// No taskbar button of its own: the window shows as the system shows any.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoTaskButton;
+
+impl TaskButton for NoTaskButton {
+    fn dress(&self, _: &str, _: &TrayImage) -> Result<(), UiError> {
+        Err(REFUSED)
+    }
+
+    fn undress(&self, _: &str) {}
 }
 
 /// Gives nothing back, as the port's default does.
@@ -213,5 +226,45 @@ impl Hidden for NoHidden {
 
     fn remove(&self, _: &HiddenCopy) -> Result<(), HiddenError> {
         Err(HiddenError::Refused)
+    }
+}
+
+/// No message window: a start that cannot come up tells only standard error and the log.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoAlert;
+
+impl Alert for NoAlert {
+    fn offered(&self) -> bool {
+        false
+    }
+
+    fn language(&self) -> String {
+        String::new()
+    }
+
+    fn show(&self, _: &AlertText) -> Result<(), UiError> {
+        Err(REFUSED)
+    }
+}
+
+/// No start at sign-in: Settings hides its row, and each call is refused.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoSignIn;
+
+impl SignIn for NoSignIn {
+    fn offered(&self) -> bool {
+        false
+    }
+
+    fn state(&self) -> Result<SignInState, UiError> {
+        Err(REFUSED)
+    }
+
+    fn add(&self) -> Result<(), UiError> {
+        Err(REFUSED)
+    }
+
+    fn remove(&self) -> Result<(), UiError> {
+        Err(REFUSED)
     }
 }

@@ -6,6 +6,7 @@ mod fetch;
 mod hands;
 mod media;
 mod net;
+mod news;
 mod pick;
 mod pipe;
 mod record;
@@ -15,13 +16,16 @@ pub mod voice;
 pub use fetch::FetchAct;
 pub use hands::Hands;
 pub use media::Act;
+pub use news::NewsAct;
 pub use pick::PickAct;
 pub use record::RecordAct;
 pub use vault::VaultAct;
 pub use voice::VoiceAct;
 
 use super::{Frames, Heard, Launch, SpawnError, Spawner, Split, Worker};
-use kx_ipc::{CLEAN_EXIT, FetchAsk, IpcError, NetAsk, PickAsk, RecordAsk, VaultAsk, VoiceAsk};
+use kx_ipc::{
+    CLEAN_EXIT, FetchAsk, IpcError, NetAsk, NewsAsk, PickAsk, RecordAsk, VaultAsk, VoiceAsk,
+};
 use pipe::Pipe;
 use std::collections::VecDeque;
 use std::fmt::Debug;
@@ -55,8 +59,8 @@ pub trait Faked: Frames {
     }
 }
 
-/// What the host did to a worker, in order, with the waits it gave; a vault, voice, fetch, net, record or pick ask is
-/// kept whole, as its `Debug` hides its values, and `Front` is a grant of the foreground.
+/// What the host did to a worker, in order, with the waits it gave; a vault, voice, fetch, net, record, pick or news
+/// ask is kept whole, as its `Debug` hides its values, and `Front` is a grant of the foreground.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Call {
     Draw { id: u32, side: u32 },
@@ -68,6 +72,7 @@ pub enum Call {
     Net(NetAsk<'static>),
     Record(RecordAsk<'static>),
     Pick(PickAsk<'static>),
+    News(NewsAsk<'static>),
     Front,
     Bye,
     Reply { within: Duration },

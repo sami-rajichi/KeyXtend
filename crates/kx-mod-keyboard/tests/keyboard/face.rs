@@ -28,7 +28,7 @@ fn a_key_from_a_later_version_does_nothing() {
     spec.side.iter_mut().find(|k| k.id == "fill").unwrap().role = Role::Later;
     r.reface(spec);
     assert_eq!(r.tap("fill"), Ok(FaceReply::default()));
-    assert!(r.fakes.injector.strokes().is_empty());
+    assert_eq!(r.fakes.injector.strokes(), []);
     assert_eq!(r.state()["keys"]["fill"]["paint"]["fill"], "dim");
 }
 
@@ -38,7 +38,7 @@ fn an_empty_key_does_nothing_and_keeps_its_latch_lit() {
     r.tap("shift").unwrap();
     assert_eq!(r.state()["keys"]["c-0x001F"]["blank"], "key.empty", "س");
     assert_eq!(r.tap("c-0x001F"), Ok(FaceReply::default()));
-    assert!(r.fakes.injector.strokes().is_empty());
+    assert_eq!(r.fakes.injector.strokes(), []);
     assert_eq!(r.state()["keys"]["shift"]["on"], true);
 }
 

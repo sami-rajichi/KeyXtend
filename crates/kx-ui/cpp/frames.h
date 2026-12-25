@@ -8,6 +8,7 @@
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <QtGui/QGuiApplication>
+#include <QtGui/QPlatformSurfaceEvent>
 #include <QtGui/QWindow>
 #include <QtQuick/QQuickWindow>
 #include <rhi/qrhi.h>
@@ -102,6 +103,38 @@ inline rust::Vec<bool> mid_frame_draws(const QString &title)
     draw_now(title);
     QObject::disconnect(asked);
     return answers;
+}
+
+// Hands a Quick window's title to `seen` once each frame of it is out, from its first one on. Debug builds only.
+class FrameEar : public QObject
+{
+public:
+    using Seen = rust::Fn<void(const QString &title)>;
+
+    explicit FrameEar(Seen seen) : QObject(QCoreApplication::instance()), seen_(seen)
+    {
+        parent()->installEventFilter(this);
+    }
+
+    bool eventFilter(QObject *target, QEvent *event) override
+    {
+        if (event->type() != QEvent::PlatformSurface)
+            return false;
+        const auto kind = static_cast<QPlatformSurfaceEvent *>(event)->surfaceEventType();
+        auto *quick = qobject_cast<QQuickWindow *>(target);
+        if (quick && kind == QPlatformSurfaceEvent::SurfaceCreated)
+            connect(quick, &QQuickWindow::frameSwapped, this, [this, quick] { seen_(quick->title()); });
+        return false;
+    }
+
+private:
+    Seen seen_;
+};
+
+// Hears the frames of every Quick window that comes from now on, until Qt's app object goes. Debug builds only.
+inline void hear_frames(FrameEar::Seen seen)
+{
+    new FrameEar(seen);
 }
 #endif
 

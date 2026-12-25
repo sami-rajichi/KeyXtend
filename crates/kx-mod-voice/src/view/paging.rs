@@ -23,7 +23,7 @@ impl Panel {
         let count = pages.len().max(1);
         let at = held.unwrap_or(self.at).min(count - 1);
         self.at = at;
-        let page = pages.get_mut(at).map(mem::take).unwrap_or_default();
+        let page = pages.get_mut(at).map_or_default(mem::take);
         let (keys, rows): (Vec<Key>, Vec<T>) = page.into_iter().unzip();
         self.shown = keys;
         let pages = Pages {

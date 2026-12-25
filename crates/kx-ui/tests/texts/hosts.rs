@@ -1,12 +1,12 @@
 //! Per-host texts (ADR-0065): each system reads its own text, a key ending in its name, before the plain one; the
-//! bottom row's Ctrl, system key and Alt read as that system's keyboards print them; the Windows-only notice is
+//! bottom row's Ctrl, system key and Alt read as that system's keyboards print them; the Windows-only notices are
 //! Windows' alone, and Snip's no-video note gives Windows' own advice there.
 
 use crate::files::keys_of;
 use kx_module_api::HostOs::{self, Linux, MacOs, Windows};
-use kx_module_api::keys::HIDDEN_RUN;
+use kx_module_api::keys::{HIDDEN_RUN, SIMPLE_INSTALLED, SIMPLE_PORTABLE};
 use kx_module_api::ports::Dim;
-use kx_ui::i18n::keys::{SNIP_DIM, snip_dim_id};
+use kx_ui::i18n::keys::{SNIP_DIM, START_FAILED, snip_dim_id};
 use kx_ui::{I18n, LANGS};
 
 /// The bottom row's Ctrl, system key and Alt, by their board ids.
@@ -40,7 +40,7 @@ const HEARD: [(&str, HostOs, [&str; 3]); 9] = [
     ("ar", Linux, ["مفتاح Ctrl", "مفتاح Super", "مفتاح Alt"]),
 ];
 /// The texts only Windows' code raises, which have no plain text (decision 5).
-const WINDOWS_ONLY: [&str; 1] = [HIDDEN_RUN];
+const WINDOWS_ONLY: [&str; 4] = [HIDDEN_RUN, SIMPLE_INSTALLED, SIMPLE_PORTABLE, START_FAILED];
 
 /// The texts of language `tag` on `os`.
 fn on(tag: &str, os: HostOs) -> I18n {

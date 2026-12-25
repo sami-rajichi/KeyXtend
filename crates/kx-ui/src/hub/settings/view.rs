@@ -3,22 +3,25 @@
 //! it.
 
 use super::State;
+use super::about::{self, Card};
 use super::arrange::{self, ArrangeView};
 use super::features::{self, Among, FeatureRow};
 use super::held::{self, Listed};
+use super::notes::{Notes, notes};
 use super::pages::{self, Opened, Placed, Room, Spot};
 use super::parts::{self, PartsView};
 use super::rows::{self, Cx, RowView};
 use super::translate::{self, TranslateView};
 use crate::I18n;
 use crate::i18n::keys::{
-    PAGE_BACK, PAGE_ON, RETRY, SET_ADVANCED, SET_APPLIES, SET_APPS_OPEN, SET_BACK, SET_CLICK_ONLY,
-    SET_CLOSE, SET_ENDING_NEW, SET_GRIP, SET_MINIMISE, SET_NEWER, SET_REMOVE,
+    PAGE_BACK, PAGE_ON, RETRY, SET_ADVANCED, SET_APPS_OPEN, SET_BACK, SET_CLOSE, SET_ENDING_NEW,
+    SET_GRIP, SET_MINIMISE, SET_REMOVE,
 };
 use crate::i18n::spelled;
 use kx_module_api::page::{Section, SubPage};
-use kx_module_api::ports::{FaceShortcut, Feature, OwnerSection, SectionState};
+use kx_module_api::ports::{FaceShortcut, Feature, OwnerSection};
 use serde::Serialize;
+use std::iter;
 use std::ops::Range;
 
 /// What the window draws.
@@ -38,6 +41,8 @@ pub(super) struct View {
     advanced: bool,
     has_advanced: bool,
     sub: Option<SubView>,
+    /// The card the About page starts with.
+    about: Option<Card>,
     rows: Vec<RowView>,
     features: Vec<FeatureRow>,
     arrange: Option<ArrangeView>,
@@ -54,14 +59,6 @@ pub(super) struct View {
     #[serde(flatten)]
     notes: Notes,
     names: Names,
-}
-
-/// The footer's notes: the page's, and the one a key brings up, as Settings works by clicking only.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Notes {
-    note: String,
-    click_only: String,
 }
 
 /// A rail button: its section, its icon's key in the theme's Settings icons, its name, and whether it is lit.
@@ -106,22 +103,20 @@ pub(super) struct Head {
 #[must_use]
 pub(super) fn of(cx: &Cx<'_>, owners: &[OwnerSection], s: &State) -> View {
     let (t, spot) = (cx.t, &s.spot);
-    let placed = pages::rows(owners, spot.section, spot.advanced);
+    let placed = pages::at(owners, spot);
     let items = Items::of(owners, s, cx.known);
     let (all, page) = paged(spot, &placed, items, cx.room, t);
     let on = all.get(page).cloned().unwrap_or_default();
     let arrange = arrange::view(cx, owners, s, on.clone());
     let mut listed = held::view(cx, owners, s, on.clone());
     let translate = translate::view(cx, owners, s, on.clone());
+    let about = about::card(cx, spot, &placed, &on);
     let (rows, features) = shown(cx, spot.sub.as_ref(), &placed, &s.features, on);
+    about::note(cx, spot, &rows, &mut listed);
     let pages = all.len();
     let parts = parts::view(cx, owners, s);
-    let read_only = placed.iter().any(|p| p.owner.state == SectionState::Newer)
+    let read_only = placed.iter().any(|p| rows::locked(cx, *p))
         || parts.as_ref().is_some_and(PartsView::read_only);
-    let sub = spot.sub.as_ref().map(|o| SubView {
-        id: o.sub,
-        name: crumb(t, spot.section, o),
-    });
     let note = listed.note.take();
     View {
         rtl: t.lang().rtl,
@@ -131,7 +126,8 @@ pub(super) fn of(cx: &Cx<'_>, owners: &[OwnerSection], s: &State) -> View {
         header: t.set_header(&t.set_section(spot.section)),
         advanced: spot.advanced,
         has_advanced: pages::has_advanced(owners, spot.section),
-        sub,
+        sub: spot.sub.as_ref().map(|o| opened(t, spot.section, o)),
+        about,
         rows,
         features,
         arrange,
@@ -147,23 +143,15 @@ pub(super) fn of(cx: &Cx<'_>, owners: &[OwnerSection], s: &State) -> View {
     }
 }
 
-/// The footer's notes in `t`'s language: a list's own `note`, else that changes apply at once, or the newer version's
-/// when the page is `read_only`; and the click-only note a key brings up.
-fn notes(t: &I18n, note: Option<String>, read_only: bool) -> Notes {
-    let fixed = || t.text(if read_only { SET_NEWER } else { SET_APPLIES });
-    Notes {
-        note: note.filter(|_| !read_only).unwrap_or_else(fixed),
-        click_only: t.text(SET_CLICK_ONLY),
-    }
-}
-
-/// How many items an open sub-page lists: the features, Arrange's tiles, a list's rows, or Translate into's languages.
+/// How many items an open sub-page lists: the features, Arrange's tiles, a list's rows, or Translate into's languages;
+/// and About's card, which fills a slot before its rows.
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Items {
     pub features: usize,
     pub tiles: usize,
     pub list: usize,
     pub langs: usize,
+    pub card: usize,
 }
 
 impl Items {
@@ -174,6 +162,7 @@ impl Items {
             tiles: arrange::count(owners, s, known),
             list: held::count(owners, s),
             langs: translate::count(owners, s),
+            card: about::slots(s.about.as_ref()),
         }
     }
 }
@@ -185,19 +174,24 @@ pub(super) fn paged(
     spot: &Spot,
     placed: &[Placed<'_>],
     items: Items,
-    room: Room,
+    room: Room<'_>,
     t: &I18n,
 ) -> (Vec<Range<usize>>, usize) {
     let filled = |p: &Placed<'_>| {
         let noted = t.set_aside(p.row.section, &p.row.key).is_some();
-        room.filled(p.row, noted)
+        room.filled(p, noted)
     };
     let (sizes, per): (Vec<usize>, usize) = match spot.sub.as_ref().map(|o| o.sub) {
         Some(SubPage::Features) => (vec![1; items.features], room.per),
         Some(SubPage::Arrange) => (vec![1; items.tiles], room.tiles),
         Some(SubPage::Apps | SubPage::Endings) => (vec![1; items.list], room.per),
         Some(SubPage::Translate) => (vec![1; items.langs], room.langs),
-        Some(_) => (Vec::new(), room.per),
+        Some(SubPage::About) => {
+            let card = iter::repeat_n(1, items.card);
+            let rows = about::under(placed, items.card);
+            (card.chain(rows.iter().map(filled)).collect(), room.per)
+        }
+        Some(SubPage::Parts) => (Vec::new(), room.per),
         None => (placed.iter().map(filled).collect(), room.per),
     };
     let all = pages::split(&sizes, per);
@@ -205,8 +199,8 @@ pub(super) fn paged(
     (all, page)
 }
 
-/// The rows or features in range `on`: the section's rows, the features on their sub-page, and none on the other
-/// sub-pages, which draw their own parts.
+/// The rows or features in range `on`: the section's rows, About's, the features on their sub-page, and none on the
+/// other sub-pages, which draw their own parts.
 fn shown(
     cx: &Cx<'_>,
     sub: Option<&Opened>,
@@ -229,6 +223,7 @@ fn shown(
             };
             (Vec::new(), shown.iter().map(row).collect())
         }
+        Some(SubPage::About) => (about::shown(cx, placed, &on), Vec::new()),
         Some(_) => (Vec::new(), Vec::new()),
         None => {
             let shown = placed.get(on).unwrap_or_default();
@@ -238,6 +233,12 @@ fn shown(
             )
         }
     }
+}
+
+/// The open sub-page `o` of `section` with its crumb.
+fn opened(t: &I18n, section: Section, o: &Opened) -> SubView {
+    let (id, name) = (o.sub, crumb(t, section, o));
+    SubView { id, name }
 }
 
 /// The crumb of the open sub-page `o` in `section`: its Add view's name, else its opening row's.

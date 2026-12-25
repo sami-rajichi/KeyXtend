@@ -44,6 +44,9 @@ Glow {
     Window {
         id: win
 
+        // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+        readonly property bool hoverEnds: true
+
         readonly property rect screenBox: glow.pick ? glow.snips.box(glow.pick.screen) : Qt.rect(0, 0, 0, 0)
 
         // Set just after its shadow's flags, so it stays above its shadow (Glow.owns).

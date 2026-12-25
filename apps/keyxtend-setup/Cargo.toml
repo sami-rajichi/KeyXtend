@@ -1,0 +1,36 @@
+[package]
+name = "keyxtend-setup"
+description = "KeyXtend's setup helper: the installer runs it as an administrator to give the keyboard beside it uiAccess with a certificate made on this PC, and to take that back (ADR-0108, ADR-0115)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+# The program holds no unit tests, and its manifest's administrator would stop cargo from running a test build of it.
+[[bin]]
+name = "keyxtend-setup"
+path = "src/main.rs"
+test = false
+
+# The helper is Windows-only; elsewhere it builds as a program that says so.
+[target.'cfg(windows)'.dependencies]
+kx-platform-windows = { path = "../../crates/kx-platform-windows" }
+
+# The manifest that asks for an administrator and never for uiAccess, and the root manifest's list of the libraries
+# the helper delay-loads.
+[build-dependencies]
+embed-manifest.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+# The helper's table, which the tests hold to the stage's, on every system.
+kx-platform-windows = { path = "../../crates/kx-platform-windows" }
+# The root manifest's stage settings.
+toml.workspace = true
+# The built program's manifest and imports, and the folders the tests run it in.
+kx-test-support = { path = "../../crates/kx-test-support" }

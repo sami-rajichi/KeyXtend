@@ -104,7 +104,7 @@ fn the_table_reads_with_the_dead_keys_windows_shows() {
     assert_eq!(table.dead(0xfe52), Some('^'));
     assert_eq!(table.dead(0xfe57), Some('¨'));
     assert_eq!(table.dead(0x0061), None);
-    assert!(!table.mods.level3.is_empty());
+    assert_ne!(table.mods.level3, "");
     assert_eq!(table.keys.mix(table.keys.shift[0]), SHIFT);
     assert_eq!(table.keys.mix(table.keys.level3[0]), LEVEL3);
     assert_eq!(table.keys.mix(0x0061), 0);

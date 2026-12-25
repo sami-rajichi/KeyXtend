@@ -8,7 +8,8 @@ use crate::{all, lang};
 use kx_module_api::page::{Choices, Control, Row, Section, Unit};
 use kx_ui::I18n;
 use kx_ui::i18n::keys::{
-    SET_ABOVE, SET_ADD_N, SET_ARRANGE_TICKED, SET_BELOW, SET_CHORD_SAID, SET_ENDINGS, SET_FULL,
+    SET_ABOUT_MISSED, SET_ABOUT_SAID, SET_ABOUT_UNRELEASED, SET_ABOUT_VERSION, SET_ABOVE,
+    SET_ADD_N, SET_ARRANGE_TICKED, SET_BELOW, SET_CHORD_SAID, SET_ENDINGS, SET_FOLDER, SET_FULL,
     SET_HEADER, SET_LEFT_FULL, SET_LEFT_OUT, SET_MINUS, SET_NEXT, SET_PARTS_ROOM, SET_PLUS,
     SET_PREVIOUS, SET_REFUSED, SET_REMOVE_ITEM, SET_SAVE_ORDER, SET_STARTING, SET_SWITCH_REFUSED,
     SET_UNDER, SET_UNIT, SET_WAITS, SET_WAITS_OFF,
@@ -28,6 +29,8 @@ const FTL: &str = "ftl";
 const SYSTEMS: [&str; 4] = ["Windows", "macOS", "Linux", "Apple"];
 /// The Arabic-Indic digits, which no text may show.
 const EASTERN: std::ops::RangeInclusive<char> = '\u{660}'..='\u{669}';
+/// The About page's rows that name the maker or an address, which the hub fills in.
+const TOLD: [&str; 2] = ["maker", "website"];
 /// Counts that pick every plural form: zero, one, two, few, many, other, and a big one.
 const COUNTS: [usize; 7] = [0, 1, 2, 3, 11, 100, 1250];
 
@@ -115,7 +118,7 @@ fn worded(t: &I18n) -> Vec<String> {
     .collect();
     let m = "Keyboard layouts";
     texts.extend([t.set_waits(m), t.set_waits_off(m), t.set_starting(m)]);
-    texts.push(t.set_remove_item("gmail.com"));
+    texts.extend([t.set_remove_item("gmail.com"), t.set_folder("KeyXtend")]);
     for n in COUNTS {
         texts.extend([SET_SAVE_ORDER, SET_ADD_N, SET_FULL].map(|k| t.counted(k, n)));
         texts.extend([t.set_room(n), t.set_save_order(n), t.set_ticked("Copy", n)]);
@@ -130,6 +133,12 @@ fn worded(t: &I18n) -> Vec<String> {
         t.set_mark(section, &key, &id, &mark)
     };
     texts.extend(marks().into_iter().map(mark));
+    for key in TOLD {
+        let (name, hint) = t.about_row(Section::System, key, "A maker", "site.example");
+        texts.extend([name, hint]);
+    }
+    texts.extend([false, true].map(|unreleased| t.about_version("1.2.3", unreleased)));
+    texts.extend([t.about_said("1.2.3", m), t.about_missed("site.example")]);
     texts
 }
 
@@ -158,7 +167,7 @@ fn every_section_has_its_name_and_each_page_row_sits_in_one_section_once() {
 }
 
 /// The settings texts that take an argument, besides the units and the marks.
-const TAKES: [&str; 21] = [
+const TAKES: [&str; 26] = [
     SET_MINUS,
     SET_PLUS,
     SET_PREVIOUS,
@@ -168,6 +177,7 @@ const TAKES: [&str; 21] = [
     SET_UNDER,
     SET_WAITS,
     SET_WAITS_OFF,
+    SET_FOLDER,
     SET_SAVE_ORDER,
     SET_ADD_N,
     SET_FULL,
@@ -180,6 +190,10 @@ const TAKES: [&str; 21] = [
     SET_LEFT_OUT,
     SET_LEFT_FULL,
     SET_CHORD_SAID,
+    SET_ABOUT_VERSION,
+    SET_ABOUT_UNRELEASED,
+    SET_ABOUT_SAID,
+    SET_ABOUT_MISSED,
 ];
 
 #[test]
@@ -188,13 +202,18 @@ fn every_settings_text_fills_its_placeholders() {
         .into_iter()
         .map(|(section, key, id, _)| format!("{}.{id}", row_key(section, &key)))
         .collect();
+    let told: BTreeSet<String> = (TOLD.iter().map(|k| row_key(Section::System, k)))
+        .flat_map(|k| [format!("{k}.hint"), k])
+        .collect();
     for t in all() {
         let tag = t.lang().tag;
         for key in file_keys(&t) {
             let plain = t.text(&key);
             assert!(!plain.is_empty() && plain != key, "{tag}: {key}");
-            let worded =
-                TAKES.contains(&key.as_str()) || key.starts_with(SET_UNIT) || marked.contains(&key);
+            let worded = TAKES.contains(&key.as_str())
+                || key.starts_with(SET_UNIT)
+                || marked.contains(&key)
+                || told.contains(&key);
             assert!(
                 worded || !plain.contains(UNFILLED),
                 "{tag}: {key} takes an argument"

@@ -57,6 +57,9 @@ Glow {
     Window {
         id: win
 
+        // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+        readonly property bool hoverEnds: true
+
         readonly property point at: glow.place(width, height)
 
         // Set just after its shadow's flags, so it stays above its shadow (Glow.owns).

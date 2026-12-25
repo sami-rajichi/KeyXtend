@@ -191,7 +191,7 @@ fn the_file_manager_shortcut_is_a_call_with_no_keys_to_show() {
         .into_iter()
         .find(|s| s.id == id("file-explorer"))
         .unwrap();
-    assert!(files.steps.is_empty());
+    assert_eq!(files.steps, []);
     assert_eq!(
         plan(
             table(),

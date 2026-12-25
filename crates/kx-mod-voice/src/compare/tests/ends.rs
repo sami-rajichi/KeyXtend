@@ -101,7 +101,7 @@ fn a_card_failing_mid_run_drops_its_check_and_the_processor_goes_on() {
 #[test]
 fn a_start_with_no_ready_model_does_nothing() {
     let mut compare = Compare::default();
-    assert!(compare.start(plan(SET, Vec::new()), &settings()).is_empty());
+    assert_eq!(compare.start(plan(SET, Vec::new()), &settings()), []);
     assert!(!compare.busy());
 }
 

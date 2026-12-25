@@ -62,7 +62,7 @@ fn the_watch_follows_the_system_until_it_drops() {
     assert_eq!(rig.wakes(), [Wake::Look]);
     drop(watch);
     rig.look.set(SysLook::default());
-    assert!(rig.wakes().is_empty());
+    assert_eq!(rig.wakes(), []);
     assert_eq!(look(&rig)["dark"], true, "the last look heard stays");
     rig.look.set_watch_error(Some(UiError::Refused(2)));
     assert_eq!(rig.hub.watch().err(), Some(UiError::Refused(2)));
@@ -119,7 +119,7 @@ fn a_look_change_needs_the_module_and_holds_when_unsaved() {
 fn a_backdrop_is_tried_only_when_chosen_and_a_refusal_leaves_the_plate_solid() {
     let (rig, face, mut host) = Rig::with_face();
     assert!(!rig.hub.backdrop("kb"), "none by default");
-    assert!(rig.backdrop.applied().is_empty());
+    assert_eq!(rig.backdrop.applied(), []);
     let mut s = UiSettings::from_defaults().unwrap();
     s.backdrop = Backdrop::Mica;
     s.mode = ModeChoice::Dark;

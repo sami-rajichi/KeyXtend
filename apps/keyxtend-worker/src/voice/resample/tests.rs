@@ -83,7 +83,7 @@ fn common_mic_rates_become_16k() {
         assert_eq!(out.len(), 1600, "from {from} Hz");
         assert!(out.iter().all(|&y| (y - 0.5).abs() < 1e-6), "from {from}");
     }
-    assert!(whole(&[], 48_000).is_empty());
+    assert_eq!(whole(&[], 48_000), [0.0; 0]);
 }
 
 #[test]

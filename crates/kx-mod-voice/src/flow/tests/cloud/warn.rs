@@ -48,7 +48,7 @@ fn the_bar_shows_the_warning_while_it_listens_and_notes_it_seen_once() {
     assert_eq!(seen(&out), ["groq"], "noted once, as the microphone opens");
     let out = rig.hand_over();
     assert_eq!(uploads(&out).len(), 1, "nothing waits on it");
-    assert!(seen(&out).is_empty());
+    assert_eq!(seen(&out), [""; 0]);
 }
 
 #[test]
@@ -57,5 +57,5 @@ fn a_service_without_a_warning_shows_none_and_notes_nothing() {
     let out = rig.listen();
     assert!(matches!(rig.shown(), VoiceBar::Listening(_)));
     assert_eq!(shown_warn(&rig), None);
-    assert!(seen(&out).is_empty());
+    assert_eq!(seen(&out), [""; 0]);
 }

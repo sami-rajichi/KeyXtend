@@ -78,15 +78,22 @@ Item {
             tryCompare(drawn[0], "status", Image.Ready);
         }
 
+        // The page that shows row `k`, shown in `win` as a newer version's section, and its row.
+        function newer(win, k) {
+            const v = Kit.showing("en", k, false);
+            const r = Kit.row(v, k);
+            v.readOnly = true;
+            v.rows.filter(o => o.owner === r.owner && o.key !== key).forEach(o => o.readOnly = true);
+            show(win, v);
+            return r;
+        }
         // Edge 3: a newer version's section reads only, as the hub marks it (tests/hub/settings/quit.rs), yet Quit still
-        // asks, as it changes no setting.
+        // asks, as it changes no setting, on whichever page it sits.
         function test_a_newer_section_still_quits() {
             const [win, settings] = opened("en");
-            const v = Kit.showing("en", key, false);
-            const [folder, r] = [Kit.row(v, "settings_folder"), Kit.row(v, key)];
-            v.readOnly = folder.readOnly = true;
-            show(win, v);
+            const folder = newer(win, "settings_folder");
             dead(settings, control(win, folder.label, Accessible.Button), folder.key);
+            const r = newer(win, key);
             verify(!r.readOnly);
             const n = settings.calls.length;
             mouseClick(control(win, r.label, Accessible.Button));

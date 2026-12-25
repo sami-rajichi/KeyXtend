@@ -10,7 +10,7 @@ use std::process::{Command as Child, Stdio};
 /// The test the child runs, and the variable that hands it the app name.
 const CHILD: &str = "instance::win::tests::end::stuck_child";
 const CHILD_APP: &str = "KX_TEST_STUCK_APP";
-/// What the child prints once it holds the session and stopped listening.
+/// What a child prints once it holds the session as its test wants it.
 const READY: &str = "kx-stuck-ready";
 
 #[test]
@@ -41,9 +41,14 @@ fn this_process_is_never_ended() {
 
 /// A child run of this test program that claims app `test`'s session and takes Quit, then stays; and that instance.
 fn stuck_copy(test: &str) -> (std::process::Child, WinInstance) {
+    child_copy(CHILD, test)
+}
+
+/// The ignored test `copy` run as a child that holds app `test`'s session, once it is ready; and that instance.
+pub(super) fn child_copy(copy: &str, test: &str) -> (std::process::Child, WinInstance) {
     let name = format!("KeyXtendTest.{}.{test}", std::process::id());
     let mut child = Child::new(std::env::current_exe().unwrap())
-        .args([CHILD, "--exact", "--ignored", "--nocapture"])
+        .args([copy, "--exact", "--ignored", "--nocapture"])
         .env(CHILD_APP, &name)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -60,7 +65,7 @@ fn stuck_copy(test: &str) -> (std::process::Child, WinInstance) {
     if ready != Ok(true) {
         let _ = child.kill();
     }
-    assert_eq!(ready, Ok(true), "the child took Quit and holds the session");
+    assert_eq!(ready, Ok(true), "the child holds the session");
     (child, WinInstance::new(&name))
 }
 
@@ -85,15 +90,20 @@ fn an_end_that_outlasts_its_wait_still_counts_as_ended() {
 /// The stuck copy the tests above start: it claims, stops listening as Quit does, then waits on its input for good.
 #[test]
 #[ignore = "runs only as the child of the stuck-copy test"]
-#[allow(clippy::print_stdout, reason = "Tells the parent test it is ready.")]
 fn stuck_child() {
+    stay(|claim| claim.deafen());
+}
+
+/// In a child: claims the session it was named, hears commands but answers none, does `then`, and waits for good.
+#[allow(clippy::print_stdout, reason = "Tells the parent test it is ready.")]
+pub(super) fn stay(then: impl FnOnce(&mut Box<dyn Claim>)) {
     let Ok(name) = std::env::var(CHILD_APP) else {
         return;
     };
     let running = WinInstance::new(&name);
     let mut claim = running.claim().unwrap();
     claim.listen(Box::new(|_| {})).unwrap();
-    claim.deafen();
+    then(&mut claim);
     println!("{READY}");
     let mut line = String::new();
     let _ = std::io::stdin().read_line(&mut line);

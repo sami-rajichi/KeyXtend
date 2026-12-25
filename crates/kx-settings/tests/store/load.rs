@@ -49,7 +49,7 @@ fn values_valid_only_together_are_both_kept() {
         store.get(HOLD),
         Some(&defaults_with("min_ms = 6000\nmax_ms = 9000"))
     );
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     assert!(!store.needs_save());
 }
 
@@ -111,7 +111,7 @@ fn a_section_without_a_version_counts_as_current() {
     let (_dir, files) = with_file("noversion", "[hold]\nmax_ms = 900\n");
     let (store, report) = open(&files);
     assert_eq!(store.get(HOLD), Some(&defaults_with("max_ms = 900")));
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     assert_eq!(
         store.to_text().unwrap(),
         saved("[hold]\nversion = 3\nmax_ms = 900\n")
@@ -149,7 +149,7 @@ fn a_section_of_only_a_malformed_version_gives_the_defaults_and_no_notice_not_a_
     let (_dir, files) = with_file("onlyversion", "[hold]\nversion = 0\n");
     let (store, report) = open(&files);
     assert_eq!(store.get(HOLD), Some(&table(DEFAULTS)));
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     assert!(!store.needs_save(), "as for a section with no version");
 }
 
@@ -159,7 +159,7 @@ fn a_v1_section_runs_both_migrations_in_order() {
     let (mut store, report) = open(&files);
     let expected = defaults_with("min_ms = 2000\nmax_ms = 5000\nsound = false");
     assert_eq!(store.get(HOLD), Some(&expected));
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     store.save().unwrap();
     let text = fs::read_to_string(&files.settings).unwrap();
     let golden: PathBuf = [env!("CARGO_MANIFEST_DIR")]

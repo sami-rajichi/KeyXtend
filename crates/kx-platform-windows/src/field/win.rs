@@ -9,7 +9,7 @@ use std::time::Instant;
 use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldRead, FieldRun, FieldWatch,
 };
-use kx_platform::field::{Job, Probe, Reader, Shared, Tell, serve, spawn};
+use kx_platform::field::{Job, Probe, Reader, Shared, Tell, attend, spawn};
 use windows::Win32::UI::Accessibility::{IUIAutomation, IUIAutomationElement};
 
 use super::focus::handler;
@@ -47,19 +47,20 @@ impl Probe for WinProbe {
         pid(el) == self.me
     }
 
-    fn change(&self, el: &IUIAutomationElement) -> FieldChange {
-        FieldChange {
-            kind: kind_of(el),
+    fn change(&self, el: &IUIAutomationElement) -> Option<FieldChange> {
+        Some(FieldChange {
+            kind: kind_of(el)?,
             box_id: box_id(el),
-        }
+        })
     }
 }
 
 /// Reads the focused box over UI Automation, never more than `chars` characters at once.
-struct WinReader {
-    auto: IUIAutomation,
-    probe: WinProbe,
-    chars: usize,
+#[derive(Clone)]
+pub(super) struct WinReader {
+    pub(super) auto: IUIAutomation,
+    pub(super) probe: WinProbe,
+    pub(super) chars: usize,
 }
 
 impl Probe for WinReader {
@@ -69,7 +70,7 @@ impl Probe for WinReader {
         self.probe.ours(el)
     }
 
-    fn change(&self, el: &IUIAutomationElement) -> FieldChange {
+    fn change(&self, el: &IUIAutomationElement) -> Option<FieldChange> {
         self.probe.change(el)
     }
 }
@@ -106,23 +107,18 @@ fn work(inbox: &Receiver<Job>, shared: &Arc<Shared>, cfg: FieldConfig) {
     let Some(auto) = client(cfg.read_ms) else {
         return shared.fail("UI Automation did not start");
     };
-    let focus = handler(Arc::clone(shared));
-    if let Err(e) = add_focus(&auto, &focus) {
-        tracing::warn!(code = %e.code(), "UI Automation refused the field watch's focus handler");
-        return shared.fail("the focus handler was refused");
-    }
-    let chars = usize::from(cfg.read_chars);
     let reader = WinReader {
         auto,
         probe: WinProbe::new(),
-        chars,
+        chars: usize::from(cfg.read_chars),
     };
-    if let Ok(el) = reader.focused() {
-        shared.first(&reader, &el);
+    let focus = handler(Arc::clone(shared), reader.clone());
+    if let Err(e) = add_focus(&reader.auto, &focus) {
+        tracing::warn!(code = %e.code(), "UI Automation refused the field watch's focus handler");
+        return shared.fail("the focus handler was refused");
     }
-    for job in inbox {
-        serve(&reader, job);
-    }
+    shared.look(&reader);
+    attend(&reader, inbox, shared);
     // From the thread that added it, as UI Automation asks.
     if let Err(e) = remove_focus(&reader.auto, &focus) {
         tracing::warn!(error = %e, "the field watch's focus handler was not removed");

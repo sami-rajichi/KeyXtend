@@ -98,8 +98,8 @@ fn the_notice_banner_takes_the_mock_up_sizes() {
     let n = &s.notice;
     assert_eq!(
         (n.pad_px, n.gap_px, n.font_px, n.icon_px),
-        ([7.0, 14.0], 7.0, 12.5, 14.0),
-        ".toast"
+        ([7.0, 14.0], 7.0, 12.5, 24.0),
+        ".toast, whose icon is the app's own, at the smallest size that shows both keycaps"
     );
     assert_eq!(n.radius_share, 0.9, ".pop");
     assert_eq!(
@@ -244,18 +244,8 @@ fn an_odd_weight_or_share_in_a_p3_part_is_refused() {
 }
 
 #[test]
-fn an_odd_tray_share_or_label_size_is_refused() {
+fn an_odd_label_size_is_refused() {
     refused(&[
-        (
-            "glyph_share = 0.75",
-            "glyph_share = 1.5",
-            "tray.glyph_share",
-        ),
-        (
-            "radius_share = 0.22",
-            "radius_share = -1.0",
-            "tray.radius_share",
-        ),
         (
             "label_min_px = 7.0",
             "label_min_px = 0.0",

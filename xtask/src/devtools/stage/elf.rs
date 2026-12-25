@@ -1,6 +1,7 @@
-//! The libraries a Linux program or library needs and the folders it searches for them, read from its ELF dynamic
-//! section without running it; only 64-bit little-endian files read.
+//! The libraries a Linux program or library needs, the folders it searches for them and the versions it asks of them,
+//! read from its ELF dynamic section without running it; only 64-bit little-endian files read.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::StageError;
@@ -37,17 +38,29 @@ const PT_DYNAMIC: u32 = 2;
 /// A dynamic entry's length, and the place of its value after its tag.
 const DYN_LEN: usize = 16;
 const DYN_VAL_AT: usize = 8;
-/// The dynamic tags the reader takes: the end, a needed library, the string table and its size, and the two search
-/// lists.
+/// The dynamic tags the reader takes: the end, a needed library, the string table and its size, the two search lists,
+/// and the version table (`.gnu.version_r`).
 const DT_NULL: u64 = 0;
 const DT_NEEDED: u64 = 1;
 const DT_STRTAB: u64 = 5;
 const DT_STRSZ: u64 = 10;
 const DT_RPATH: u64 = 15;
 const DT_RUNPATH: u64 = 29;
+const DT_VERNEED: u64 = 0x6fff_fffe;
+/// The length of a version table's records, both of a library and of one version asked of it.
+const VER_LEN: usize = 16;
+/// Where a library's record keeps the way to its first version and to the next library, from its own start.
+const VN_AUX_AT: usize = 8;
+const VN_NEXT_AT: usize = 12;
+/// Where a version's record keeps its flags, its name and the way to the next one, from its own start.
+const VNA_FLAGS_AT: usize = 4;
+const VNA_NAME_AT: usize = 8;
+const VNA_NEXT_AT: usize = 12;
+/// The flag of a version the loader goes on without.
+const VER_FLG_WEAK: u16 = 2;
 
-/// What `bytes` asks the loader for; `None` when it is not a well-formed 64-bit little-endian ELF file. A file with no
-/// dynamic section needs nothing.
+/// What `bytes` asks the loader for; `None` when it is not a well-formed 64-bit little-endian ELF file, which names each
+/// of its tables once. A file with no dynamic section needs nothing.
 pub(crate) fn links(bytes: &[u8]) -> Option<Links> {
     let ident = (bytes.get(CLASS_AT)?, bytes.get(DATA_AT)?);
     if bytes.get(..MAGIC.len())? != MAGIC || ident != (&CLASS_64, &DATA_LE) {
@@ -58,9 +71,14 @@ pub(crate) fn links(bytes: &[u8]) -> Option<Links> {
         return Some(Links::default());
     };
     let entries = entries(bytes, dynamic)?;
-    let value = |tag: u64| entries.iter().find(|(t, _)| *t == tag).map(|(_, v)| *v);
-    let start = offset(&segments, value(DT_STRTAB)?)?;
-    let end = start.checked_add(usize::try_from(value(DT_STRSZ)?).ok()?)?;
+    // A repeated tag is malformed: the loader keeps the last one, so another could hide what the file asks for.
+    let value = |tag: u64| {
+        let mut all = entries.iter().filter(|(t, _)| *t == tag);
+        let first = all.next().map(|(_, v)| *v);
+        all.next().is_none().then_some(first)
+    };
+    let start = offset(&segments, value(DT_STRTAB)??)?;
+    let end = start.checked_add(usize::try_from(value(DT_STRSZ)??).ok()?)?;
     let table = bytes.get(start..end)?;
     let texts = |tag: u64| -> Option<Vec<String>> {
         let at = entries.iter().filter(|(t, _)| *t == tag);
@@ -70,11 +88,56 @@ pub(crate) fn links(bytes: &[u8]) -> Option<Links> {
     let list = |tag: u64| -> Option<Vec<String>> {
         Some(texts(tag)?.iter().flat_map(|l| split(l)).collect())
     };
+    let asked = match value(DT_VERNEED)? {
+        Some(at) => versions(bytes, offset(&segments, at)?, table)?,
+        None => BTreeSet::new(),
+    };
     Some(Links {
         needed: texts(DT_NEEDED)?,
         runpath: list(DT_RUNPATH)?,
         rpath: list(DT_RPATH)?,
+        versions: asked.into_iter().collect(),
     })
+}
+
+/// The versions the version table at `start` asks for, with their names in `table`, without the weak ones. A table with
+/// more records than the file has room for goes over some again, so it is malformed.
+fn versions(bytes: &[u8], start: usize, table: &[u8]) -> Option<BTreeSet<String>> {
+    let mut found = BTreeSet::new();
+    let mut room = bytes.len() / VER_LEN;
+    for lib in chain(bytes, start, VN_NEXT_AT, &mut room)? {
+        let first = lib.checked_add(way(bytes, lib, VN_AUX_AT)?)?;
+        for at in chain(bytes, first, VNA_NEXT_AT, &mut room)? {
+            let flags = u16_at(bytes, at.checked_add(VNA_FLAGS_AT)?)?;
+            let name = u32_at(bytes, at.checked_add(VNA_NAME_AT)?)?;
+            if flags & VER_FLG_WEAK == 0 {
+                found.insert(text_at(table, usize::try_from(name).ok()?)?);
+            }
+        }
+    }
+    Some(found)
+}
+
+/// The places of the version table's records from `start` on, each naming the next with its field `next`, as the loader
+/// goes from one to another; it only goes forward, so it ends. Each takes one of the records `room` has left.
+fn chain(bytes: &[u8], start: usize, next: usize, room: &mut usize) -> Option<Vec<usize>> {
+    let mut places = Vec::new();
+    let mut at = start;
+    loop {
+        *room = room.checked_sub(1)?;
+        places.push(at);
+        match way(bytes, at, next)? {
+            0 => return Some(places),
+            way => at = at.checked_add(way)?,
+        }
+    }
+}
+
+/// How far on the record at `at` points with its field `field`, zero for nowhere; a place inside the record itself is
+/// malformed.
+fn way(bytes: &[u8], at: usize, field: usize) -> Option<usize> {
+    let way = usize::try_from(u32_at(bytes, at.checked_add(field)?)?).ok()?;
+    (way == 0 || way >= VER_LEN).then_some(way)
 }
 
 /// One program header: its type, and its places and size.

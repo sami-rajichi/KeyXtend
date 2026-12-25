@@ -88,7 +88,7 @@ fn a_wheel_windows_gives_the_focus_is_posted_even_with_the_pointer_on_the_target
     let aim = r.aim().unwrap();
     r.turn(&aim, Dir::Down, NOTCH_LINES).unwrap();
     fake.with(|s| {
-        assert!(s.sent.is_empty());
+        assert_eq!(s.sent, []);
         assert_eq!(s.posted, [(APP_ID, ON_APP, Dir::Down, notch_down())]);
     });
 }

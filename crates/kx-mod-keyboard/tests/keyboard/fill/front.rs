@@ -114,7 +114,7 @@ fn an_app_switch_after_the_second_tab_drops_only_what_follows_it() {
     assert_eq!(q.strokes(), [unicode("a"), tab(), unicode("b"), tab()]);
     q.front(Some(OTHER));
     q.relabel_in(gap_ms());
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
     assert_eq!(q.heard(), [typed(3, false)]);
 }
 

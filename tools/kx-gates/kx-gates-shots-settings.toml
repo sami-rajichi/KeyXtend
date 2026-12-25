@@ -1,0 +1,221 @@
+# The scenes of `kx-gates shots` that show Settings for the book's chapters Type, Look, Shortcuts, Scroll and Word
+# suggestions: a line of its list, and rows of its pages. `kx-gates-shots-mouse.toml` says how a scene is written. Nothing is
+# clicked but the lines of the list and the pager, and the buttons of the sound volume, which has a scene of its own.
+
+# The chapter Shortcuts shows the same as `look-line-keyboard`, under a name of its own.
+[[scene]]
+name = "settings-lines"
+zoom = "panel"
+box = { at = { window = "window.settings" }, point = [0.0, 0.0], put = [1, 5], size = [642, 609] }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.look" } } },
+    { click = { to = { part = "settings.rail.look" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    "still",
+    { mark = "look" },
+    { click = { to = { part = "settings.rail.keyboard" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.keyboard.size" } } },
+    "still",
+    { mark = "keyboard" },
+    { click = { to = { part = "settings.rail.scroll" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.scroll.slow" } } },
+    "still",
+    { mark = "scroll" },
+    { click = { to = { part = "settings.rail.predict" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.predict.on" } } },
+    "still",
+    { mark = "predict" },
+]
+
+[[scene.shot]]
+name = "look-line-look"
+about = "Look in the list of Settings, just chosen, with the line under it"
+moment = { mark = "look" }
+crop = { at = { part = "settings.rail.look" }, point = [0.0, 0.0], put = [0, 6], size = [176, 78], rtl = { point = [1.0, 0.0], put = [183.5, 6] } }
+scale = 1.5
+marks.line = { part = "settings.rail.look" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "look-line-keyboard"
+about = "Keyboard in the list of Settings, just chosen"
+moment = { mark = "keyboard" }
+crop = { at = { part = "settings.rail.keyboard" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.keyboard" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "scroll-settings-scroll"
+about = "Scroll pad in the list of Settings, just chosen"
+moment = { mark = "scroll" }
+crop = { at = { part = "settings.rail.scroll" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.scroll" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "words-settings-words"
+about = "Word prediction in the list of Settings, just chosen"
+moment = { mark = "predict" }
+crop = { at = { part = "settings.rail.predict" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.predict" }
+cuts = ["line"]
+
+[[scene]]
+name = "settings-pages"
+zoom = "row"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.keyboard" } } },
+    { click = { to = { part = "settings.rail.keyboard" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.keyboard.repeat_every_ms" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "repeat" },
+    { click = { to = { part = "settings.foot.next" }, at = [0.5, 0.5] } },
+    { until = { shows = { part = "settings.row.keyboard.shortcut_pages" } } },
+    # On the row's small key with the arrow, under the arrow.
+    { go = { to = { part = "settings.row.keyboard.shortcut_pages" }, at = [0.93, 0.66] } },
+    "still",
+    { mark = "arrange" },
+    { click = { to = { part = "settings.rail.scroll" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.scroll.stop_on_press" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "scroll" },
+    { click = { to = { part = "settings.rail.predict" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.predict.domains" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "words" },
+    { go = { to = { part = "settings.row.predict.domains" }, at = [0.93, 0.66] } },
+    "still",
+    { mark = "endings" },
+]
+
+[[scene.shot]]
+name = "type-repeat-rows"
+about = "The rows Repeat wait and Repeat speed of Keyboard"
+moment = { mark = "repeat" }
+crop = { at = { part = "settings.row.keyboard.repeat_delay_ms" }, point = [0.5, 0.0], put = [220.8, 1], size = [368, 130] }
+scale = 1.5
+pointer = "none"
+marks.wait = { buttons = "settings.row.keyboard.repeat_delay_ms" }
+marks.speed = { buttons = "settings.row.keyboard.repeat_every_ms" }
+
+[[scene.shot]]
+name = "shortcuts-settings-arrange"
+about = "The row Arrange shortcuts of Keyboard with the pointer on it"
+moment = { mark = "arrange" }
+crop = { at = { part = "settings.row.keyboard.shortcut_pages" }, point = [0.5, 0.5], put = [220.8, 42], size = [368, 70] }
+scale = 1.5
+marks.row = { part = "settings.row.keyboard.shortcut_pages" }
+cuts = ["row"]
+
+[[scene.shot]]
+name = "scroll-settings-speeds"
+about = "The rows Slow speed and Fast speed of Scroll pad"
+moment = { mark = "scroll" }
+crop = { at = { part = "settings.row.scroll.slow" }, point = [0.5, 0.0], put = [220.8, 4.6], size = [368, 136] }
+scale = 1.5
+pointer = "none"
+marks.slow = { between = "settings.row.scroll.slow" }
+marks.fast = { between = "settings.row.scroll.fast" }
+
+[[scene.shot]]
+name = "scroll-settings-stops"
+about = "The three rows of Scroll pad that say when it stops by itself"
+moment = { mark = "scroll" }
+crop = { at = { part = "settings.row.scroll.limit_s" }, point = [0.5, 0.0], put = [220.8, 5.4], size = [368, 204] }
+scale = 1.5
+pointer = "none"
+marks.after = { between = "settings.row.scroll.limit_s" }
+marks.end = { button = { of = "settings.row.scroll.stop_at_end", n = 0 } }
+marks.click = { button = { of = "settings.row.scroll.stop_on_press", n = 0 } }
+
+[[scene.shot]]
+name = "words-settings-learn"
+about = "The rows Word suggestions and Learn my words of Word prediction"
+moment = { mark = "words" }
+crop = { at = { part = "settings.row.predict.on" }, point = [0.5, 0.0], put = [220.8, 4.6], size = [368, 136] }
+scale = 1.5
+pointer = "none"
+marks.on = { button = { of = "settings.row.predict.on", n = 0 } }
+marks.learn = { button = { of = "settings.row.predict.learn", n = 0 } }
+
+[[scene.shot]]
+name = "words-settings-rows"
+about = "The rows Number of chips and Email endings of Word prediction"
+moment = { mark = "endings" }
+crop = { at = { part = "settings.row.predict.chips" }, point = [0.5, 0.0], put = [220.8, 4.6], size = [368, 136] }
+scale = 1.5
+marks.chips = { between = "settings.row.predict.chips" }
+marks.endings = { part = "settings.row.predict.domains" }
+cuts = ["endings"]
+
+# Add opens the page's typed line; the letters come without a key, and nobody clicks the lit Add. The line stands at the
+# page's top and Add at its foot, so the picture leaves out what lies between.
+[[scene]]
+name = "settings-typed"
+zoom = "row"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.predict" } } },
+    { click = { to = { part = "settings.rail.predict" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.predict.domains" } } },
+    { click = { to = { part = "settings.row.predict.domains" }, at = [0.93, 0.66] } },
+    { until = { view = "endings" } },
+    { click = { to = { foot = "right" }, at = [0.5, 0.5] } },
+    { until = { view = "line" } },
+    { tell = { into = "settings", word = "ending" } },
+    { until = { view = "typed" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "words-settings-typed"
+about = "The typed line of Email endings with example.com in it and the word that it looks right, and Add under it"
+moment = "end"
+crop = { at = { foot = "right" }, point = [1.0, 1.0], put = [433, 454], size = [368, 182], split = { left = 146, of = 463.2, down = true } }
+scale = 1.5
+pointer = "none"
+marks.line = { part = "settings.field.endings" }
+marks.add = { foot = "right" }
+cuts = ["add"]
+
+# The table keeps the test build silent, so this one brings the volume to the 15 % that a new copy has and back to 0.
+[[scene]]
+name = "settings-volume"
+zoom = "row"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.sounds" } } },
+    { click = { to = { part = "settings.rail.sounds" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.ui.sound_volume" } } },
+    { click = { to = { button = { of = "settings.row.ui.sound_volume", n = 1 } }, at = [0.5, 0.5] } },
+    { again = 2 },
+    { go = { to = { button = { of = "settings.row.ui.sound_key", n = 0 } }, at = [0.85, 0.75] } },
+    "still",
+    { mark = "as-new" },
+    { click = { to = { button = { of = "settings.row.ui.sound_volume", n = 0 } }, at = [0.5, 0.5] } },
+    { again = 2 },
+]
+
+[[scene.shot]]
+name = "look-sound-rows"
+about = "The rows Sound volume and Key sound of Sounds and effects"
+moment = { mark = "as-new" }
+crop = { at = { part = "settings.row.ui.sound_volume" }, point = [0.5, 0.0], put = [220.8, 1], size = [368, 130] }
+scale = 1.5
+marks.volume = { buttons = "settings.row.ui.sound_volume" }
+marks.sound = { button = { of = "settings.row.ui.sound_key", n = 0 } }

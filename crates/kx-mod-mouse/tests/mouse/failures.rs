@@ -78,7 +78,7 @@ fn a_hook_refused_for_latches_tells_no_one_and_warns_once_per_streak() {
         rig.settle(T0);
         rig.hook.fail_next(HookError::Refused(CODE));
         rig.send(Msg::Latches(vec![SHIFT]));
-        assert!(rig.take().is_empty());
+        assert_eq!(rig.take(), []);
     });
     assert_eq!(warnings(&lines), 2, "one per streak: {lines:?}");
 }
@@ -202,7 +202,7 @@ fn a_hook_that_needs_the_system_setup_asks_for_it_only_for_a_mouse_key() {
     rig.hook.fail_next(HookError::Setup);
     rig.send(Msg::Latches(vec![SHIFT]));
     assert_eq!(rig.hook.setups(), 0, "a latch never asks for a password");
-    assert!(rig.take().is_empty());
+    assert_eq!(rig.take(), []);
     rig.send(Msg::Latches(Vec::new()));
     rig.hook.fail_next(HookError::Setup);
     rig.toggle(Toggle::RightClick);
@@ -210,4 +210,17 @@ fn a_hook_that_needs_the_system_setup_asks_for_it_only_for_a_mouse_key() {
     assert_eq!(rig.take(), [told(keys::MOUSE_HOOK_SETUP)]);
     rig.toggle(Toggle::RightClick);
     assert!(rig.hook.running(), "once set up, the key works");
+}
+
+#[test]
+fn a_start_that_finds_no_mouse_says_so_and_the_key_works_once_one_is_there() {
+    let mut rig = Rig::new();
+    rig.begin();
+    rig.take();
+    rig.hook.fail_next(HookError::NoMouse);
+    rig.toggle(Toggle::Grab);
+    assert_eq!(rig.take(), [told(keys::MOUSE_NONE)], "not a refusal");
+    assert_eq!(rig.hook.setups(), 0, "no password helps here");
+    rig.toggle(Toggle::Grab);
+    assert!(rig.hook.running(), "a mouse plugged in since is found");
 }

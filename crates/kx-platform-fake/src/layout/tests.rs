@@ -67,7 +67,7 @@ fn with_no_app_in_front_a_request_finds_no_target() {
     fake.set_foreground(None);
     assert_eq!(fake.request(ID), Err(SwitchError::NoTarget));
     assert_eq!(fake.foreground(), None);
-    assert!(fake.requests().is_empty());
+    assert_eq!(fake.requests(), []);
 }
 
 #[test]
@@ -88,7 +88,7 @@ fn a_request_can_fail() {
     assert_eq!(fake.request(OTHER), Err(SwitchError::NotInstalled));
     fake.set_error(Some(SwitchError::NoTarget));
     assert_eq!(fake.request(ID), Err(SwitchError::NoTarget));
-    assert!(fake.requests().is_empty());
+    assert_eq!(fake.requests(), []);
 }
 
 #[test]

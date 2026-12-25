@@ -13,11 +13,12 @@ workspace = true
 
 # One feature per module: the app picks the modules it ships (ARCHITECTURE.md).
 [features]
-default = ["mod-clipboard", "mod-keyboard", "mod-layouts", "mod-mouse", "mod-power", "mod-predict", "mod-scroll", "mod-selection", "mod-snip", "mod-vault", "mod-voice"]
+default = ["mod-clipboard", "mod-keyboard", "mod-layouts", "mod-mouse", "mod-news", "mod-power", "mod-predict", "mod-scroll", "mod-selection", "mod-snip", "mod-vault", "mod-voice"]
 mod-clipboard = ["dep:kx-mod-clipboard"]
 mod-keyboard = ["dep:kx-mod-keyboard"]
 mod-layouts = ["dep:kx-mod-layouts"]
 mod-mouse = ["dep:kx-mod-mouse"]
+mod-news = ["dep:kx-mod-news"]
 mod-power = ["dep:kx-mod-power"]
 mod-predict = ["dep:kx-mod-predict"]
 mod-scroll = ["dep:kx-mod-scroll"]
@@ -44,6 +45,7 @@ kx-mod-clipboard = { path = "../../crates/kx-mod-clipboard", optional = true }
 kx-mod-keyboard = { path = "../../crates/kx-mod-keyboard", optional = true }
 kx-mod-layouts = { path = "../../crates/kx-mod-layouts", optional = true }
 kx-mod-mouse = { path = "../../crates/kx-mod-mouse", optional = true }
+kx-mod-news = { path = "../../crates/kx-mod-news", optional = true }
 kx-mod-power = { path = "../../crates/kx-mod-power", optional = true }
 kx-mod-predict = { path = "../../crates/kx-mod-predict", optional = true }
 kx-mod-scroll = { path = "../../crates/kx-mod-scroll", optional = true }
@@ -101,4 +103,4 @@ required-features = ["mod-keyboard", "mod-layouts"]
 # The app from start to stop over the fake platform, without Qt.
 [[test]]
 name = "life"
-required-features = ["mod-clipboard", "mod-keyboard", "mod-layouts", "mod-mouse", "mod-power", "mod-predict", "mod-scroll", "mod-selection", "mod-snip", "mod-vault", "mod-voice"]
+required-features = ["mod-clipboard", "mod-keyboard", "mod-layouts", "mod-mouse", "mod-news", "mod-power", "mod-predict", "mod-scroll", "mod-selection", "mod-snip", "mod-vault", "mod-voice"]

@@ -1,6 +1,6 @@
-//! Why a request failed, in fixed words, and the fetch or cloud fault each error becomes.
+//! Why a request failed, in fixed words, and the fetch, cloud or news fault each error becomes.
 
-use kx_ipc::{FetchFault, NetFault};
+use kx_ipc::{FetchFault, NetFault, NewsFault};
 
 /// Why a request failed; it never holds a server's or the system's words.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, thiserror::Error)]
@@ -67,6 +67,21 @@ impl From<NetError> for NetFault {
             NetError::Stall => Self::Timeout,
             NetError::Net => Self::Network,
             NetError::Stopped | NetError::Internal => Self::Gone,
+        }
+    }
+}
+
+impl From<NetError> for NewsFault {
+    fn from(e: NetError) -> Self {
+        match e {
+            NetError::NotHttps => Self::NotHttps,
+            NetError::Unlisted => Self::Redirect,
+            NetError::Hops | NetError::Status(_) | NetError::Range | NetError::Server => {
+                Self::Server
+            }
+            NetError::Stall => Self::Stall,
+            NetError::Net => Self::Net,
+            NetError::Header | NetError::Stopped | NetError::Internal => Self::Internal,
         }
     }
 }

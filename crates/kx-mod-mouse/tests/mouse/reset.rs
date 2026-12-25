@@ -198,7 +198,7 @@ fn a_late_word_from_an_older_runs_engine_leaves_the_live_run_alone() {
     // The first run's engine, dropped with its run, says so again as the second runs.
     rig.send(Msg::Lost(1));
     assert!(rig.hook.running() && !rig.ended);
-    assert!(rig.take().is_empty());
+    assert_eq!(rig.take(), []);
 }
 
 #[test]

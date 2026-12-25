@@ -1,5 +1,6 @@
-//! Which copy stuck after Quit to end: the first process behind an ending window that is a copy of ours and still shows
-//! that window once opened. Pure over the `Os` seam, so it is tested everywhere; the Windows calls are in `win::end`.
+//! Which copy to end: the first process behind an ending window, or the one behind the command window that never
+//! answered, when it is a copy of ours that still shows that window once opened. Pure over the `Os` seam, so it is
+//! tested everywhere; the Windows calls are in `win::end`.
 
 use std::time::Duration;
 
@@ -7,7 +8,7 @@ use kx_platform::ui::UiError;
 
 /// What the end needs from the OS, so its aim is tested without it.
 pub(super) trait Os {
-    /// An ending window.
+    /// An ending or a command window.
     type Window: Copy;
     /// An open process that may be ended.
     type Process;
@@ -30,8 +31,7 @@ pub(super) trait Os {
 pub(super) fn end_first<O: Os>(os: &O, wait: Duration) -> Result<(), UiError> {
     let mut window = os.next(None);
     while let Some(at) = window {
-        if let Some(process) = aim(os, at) {
-            os.end(&process, wait);
+        if end_one(os, at, wait).is_ok() {
             return Ok(());
         }
         window = os.next(Some(at));
@@ -39,7 +39,17 @@ pub(super) fn end_first<O: Os>(os: &O, wait: Duration) -> Result<(), UiError> {
     Err(UiError::NoWindow)
 }
 
-/// The process behind `window`, opened, when it is a stuck copy of ours that still shows `window` once open.
+/// Ends the copy of ours behind `window`.
+///
+/// # Errors
+/// `NoWindow` when `window` is gone or belongs to no copy of ours that may be ended.
+pub(super) fn end_one<O: Os>(os: &O, window: O::Window, wait: Duration) -> Result<(), UiError> {
+    let process = aim(os, window).ok_or(UiError::NoWindow)?;
+    os.end(&process, wait);
+    Ok(())
+}
+
+/// The process behind `window`, opened, when it is a copy of ours that still shows `window` once open.
 fn aim<O: Os>(os: &O, window: O::Window) -> Option<O::Process> {
     let pid = os.owner(window)?;
     let process = os.open(pid)?;

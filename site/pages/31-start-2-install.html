@@ -1,0 +1,107 @@
+<!-- Start: which download, then downloading and installing. What Windows itself shows is told in words; the installer's own
+     pages are the pictures `start-setup-*`, which `kx-gates shots` does not take. -->
+<section class="page flow works" data-page="start-which" id="{{ $lang }}-start-which" aria-labelledby="{{ $lang }}-start-which-name">
+<h2 id="{{ $lang }}-start-which-name">{{ start-which.name }}</h2>
+<dl>
+<div><dt>{{ start-which.full }}</dt><dd>{{ start-which.full-how }}</dd></div>
+<div><dt>{{ start-which.simple }}</dt><dd>{{ start-which.simple-how }}</dd></div>
+<div><dt>{{ start-which.zip }}</dt><dd>{{ start-which.zip-how }}</dd></div>
+<div><dt>{{ start-which.adds }}</dt><dd>{{ start-which.adds-how }}</dd></div>
+<div link-systems="#{{ $lang }}-systems-which"><dt>{{ start-which.need }}</dt><dd>{{ start-which.need-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow lesson" data-page="start-download" id="{{ $lang }}-start-download" aria-labelledby="{{ $lang }}-start-download-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-download-name">{{ start-download.name }}</h2>
+<p>{{ start-download.what }}</p>
+</div>
+<div class="offer">
+<p data-own="phone" hidden>{{ get.phone }}</p>
+<h3>{{ desk.windows }}</h3>
+<p class="own" data-own="windows" hidden>{{ get.own }}</p>
+<ul>
+<li><a href="{{ $installer-url }}">{{ get.installer }}</a> <small dir="ltr">{{ $installer }}</small></li>
+<li><a href="{{ $portable-url }}">{{ get.portable }}</a> <small>{{ get.portable-for }}</small></li>
+</ul>
+<p>{{ get.need }}</p>
+<p class="terms" link-agreement="{{ $agreement }}">{{ get.accept }}</p>
+{{ @when winget }}
+<p>{{ get.winget }} {{ get.mark }}</p>
+<code dir="ltr">{{ $winget }}</code>
+{{ @end }}
+<h3>{{ desk.linux }}</h3>
+<p class="own" data-own="linux" hidden>{{ get.own }}</p>
+<ul>
+<li><a href="{{ $deb-url }}">{{ get.deb }}</a> <small dir="ltr">{{ $deb }}</small></li>
+</ul>
+<p>{{ get.open }}</p>
+<p>{{ get.need-linux }}</p>
+<p class="terms" link-agreement="{{ $agreement }}">{{ get.accept }}</p>
+<p>{{ get.other }} {{ get.mark }}</p>
+<code dir="ltr">{{ $command }}</code>
+<p link-first="#{{ $lang }}-systems-first">{{ get.then }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words"><span data-for="book">{{ start-download.one }}</span><span data-for="page">{{ start-download.above }}</span></li>
+<li data-told="words">{{ start-download.held }}</li>
+<li data-told="words">{{ start-download.two }}</li>
+<li data-told="words">{{ start-download.three }}</li>
+<li data-told="words">{{ start-download.four }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ start-download.why-name }}</b> {{ start-download.why }}</p>
+<p><b>{{ note.careful }}</b> {{ start-download.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-install" id="{{ $lang }}-start-install" aria-labelledby="{{ $lang }}-start-install-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-install-name">{{ start-install.name }}</h2>
+<p>{{ start-install.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ start-install.one }}</li>
+<li data-told="words">{{ start-install.two }}</li>
+</ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot start-setup-signin start-install.signin }}
+<b class="spot" data-put="touch" data-step="3" data-at="{{ @mark start-setup-signin next }}"></b>
+</figure>
+<ol start="3">
+<li>{{ start-install.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-install-2" data-with="start-install" id="{{ $lang }}-start-install-2" aria-labelledby="{{ $lang }}-start-install-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-setup-powers start-install.powers }}
+<b class="spot" data-put="past" data-step="4" data-at="{{ @mark start-setup-powers answers }}"></b>
+</figure>
+<ol start="4">
+<li link-which="#{{ $lang }}-start-which">{{ start-install.four }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot start-setup-finish start-install.finish }}
+<b class="spot" data-put="touch" data-step="5" data-at="{{ @mark start-setup-finish finish }}"></b>
+</figure>
+<ol start="5">
+<li>{{ start-install.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ start-install.done-name }}</b> {{ start-install.done }}</p>
+<p><b>{{ start-install.open-name }}</b> {{ start-install.open }}</p>
+</div>
+</section>

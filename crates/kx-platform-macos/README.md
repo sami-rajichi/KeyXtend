@@ -16,6 +16,8 @@ The macOS adapter (P15), over Apple's own frameworks through the `objc2` binding
 | `guard::MacGuard` | `WindowGuard` | Our panels lie in Apple's level for assistive tools and never bring our app forward. |
 | `screens::MacScreens` | `Screens` | Each screen's room in points, without the menu bar and the Dock, and the pointer. |
 | `tray::MacTray` | `Tray` | The menu-bar icon; a click opens our own menu. |
+| `task::MacTaskButton` | `TaskButton` | Settings' icon in the Dock while it is open, through the app's activation policy; it asks for no focus (P14, not seen on a Mac yet). |
+| `signin::MacSignIn` | `SignIn` | The start at sign-in (ADR-0110): the app's own login item through `SMAppService`, from macOS 13 and an app bundle only. |
 | `look::MacLook` | `SystemLook` | Dark mode, the accent, reduced motion and the display language, heard again at each change. |
 | `power::MacPower` | `PowerDialog` | macOS' own Shut Down dialog, asked of its login window by an Apple event (`power.toml`) and answered only by the user. |
 | `keyguard::MacKeyGuard` | `kx_crypto::KeyGuard` | One item of the login keychain holds the wrap key (ADR-0087, `keyguard.toml`); it never asks the user anything. |

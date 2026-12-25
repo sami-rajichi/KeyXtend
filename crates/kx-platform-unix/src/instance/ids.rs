@@ -3,6 +3,9 @@
 
 pub(super) use rustix::process::Uid;
 
+use std::fs::File;
+use std::io::{self, Write};
+
 /// This process's effective user id.
 pub(super) fn user() -> Uid {
     rustix::process::geteuid()
@@ -11,4 +14,10 @@ pub(super) fn user() -> Uid {
 /// This process's id.
 pub(super) fn pid() -> u32 {
     std::process::id()
+}
+
+/// Writes this process's id as all that `file` holds, so a later copy knows which process to end once it hangs.
+pub(super) fn write(mut file: &File) -> io::Result<()> {
+    file.set_len(0)?;
+    writeln!(file, "{}", pid())
 }

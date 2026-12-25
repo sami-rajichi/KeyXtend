@@ -1,0 +1,21 @@
+# Our name for the desktop's portals, which file a person's yes under it. A first yes filed without it does not count at
+# the next sign-in, when the portal reads the name off how the desktop started us, so they would ask once more.
+
+# The menu entry's file without its ending (`packaging/linux/keyxtend.desktop`).
+app = "keyxtend"
+
+# Newer portals take the name (xdg-desktop-portal's org.freedesktop.host.portal.Registry), before anything else on a
+# connection. An older one knows no such call.
+[tell]
+bus = "org.freedesktop.portal.Desktop"
+path = "/org/freedesktop/portal/desktop"
+interface = "org.freedesktop.host.portal.Registry"
+method = "Register"
+
+# An older portal reads the name off our systemd unit, such as `app-gnome-keyxtend-5378.scope`. GNOME makes that unit some
+# milliseconds after the start, so the first question waits for it: a look every `step_ms`, for `most_ms` at most.
+[unit]
+file = "/proc/self/cgroup"
+start = "app-"
+step_ms = 10
+most_ms = 2000

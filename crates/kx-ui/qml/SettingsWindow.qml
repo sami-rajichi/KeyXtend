@@ -1,13 +1,16 @@
-// The Settings window (P13, design/settings.html Layout A): a normal window in the taskbar, never on top and owned by
-// none, the only one of ours that takes the focus (ADR-0064). Its header, rail and page come from the hub's view; it
-// opens where the hub places it, at the size it fits wholly in a work area (P15), and gives the focus back as it goes;
-// its maker (SettingsHost) makes it at the first ask and keeps it.
+// The Settings window (P13, design/settings.html Layout A): a normal window with its own name, icon and taskbar button,
+// never on top and owned by none, the only one of ours that takes the focus (ADR-0064). Its header, rail and page come
+// from the hub's view; it opens where the hub places it, at the size it fits wholly in a work area (P15), and gives the
+// focus back as it goes; its maker (SettingsHost) makes it at the first ask and keeps it.
 pragma ComponentBehavior: Bound
 import QtQuick
 import "floats.js" as Floats
 
 Window {
     id: win
+
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
 
     // The hub's Settings object, the Keyboard object whose pointer the grip's move follows, the look, the fonts, icons
     // and texts, how often the move follows the pointer, in ms (`[ui] poll_ms`), and the rows a page holds
@@ -38,6 +41,8 @@ Window {
     readonly property string area: [spots.screens.length, display.name, display.virtualX, display.virtualY, display.width,
         display.height, display.desktopAvailableWidth, display.desktopAvailableHeight].join(" ")
     property string placedIn: ""
+    // What the rows were last measured for, so that a click never moves one (ADR-0119); empty for a new look or fonts.
+    property string measured: ""
     // The title, the header's names and the view as the hub last wrote them; the guard spares the window by that title
     // (ADR-0064).
     property string label: ""
@@ -50,10 +55,8 @@ Window {
     readonly property var sh: lk.shape.settings
     readonly property var p: lk.palette
     readonly property SetNames names: SetNames {}
-    // The plate, the drawn taskbar icon, the grip's move, the page, where keys reach the window and the wait for the
-    // next write, for the tests.
+    // The plate, the grip's move, the page, where keys reach the window and the wait for the next write, for the tests.
     readonly property alias plate: plate
-    readonly property alias picture: picture
     readonly property alias mover: mover
     readonly property alias page: page
     readonly property alias keys: keys
@@ -66,9 +69,9 @@ Window {
             place();
             read();
             relook();
+            dress();
             settings.open();
             showNormal();
-            Qt.callLater(drawIcon);
         } else if (visibility === Window.Minimized) {
             showNormal();
         }
@@ -78,26 +81,50 @@ Window {
     function read() {
         label = settings.title();
         headNames = JSON.parse(settings.head());
-        if (!fit())
-            view = JSON.parse(settings.view());
+        const held = told();
+        const v = grown(JSON.parse(settings.view()), held);
+        rows = held;
+        view = v;
         wait();
     }
     // Reads the themes' pictures again, as the window opens and as the system look or the look settings change.
     function relook() {
         looks = JSON.parse(settings.looks()) || ({});
     }
-    // Tells the hub the page's room, once laid out, and a note's band; a new count of slots comes with the view paged
-    // by it in one step, so rows and slots change together. True when it read the view; nothing at teardown.
+    // The slots a page holds: tells the hub the page's room, once laid out, and a note's band; the same at teardown.
+    function told() {
+        return settings && page.room > 0 ? settings.fit(page.room, page.band) : rows;
+    }
+    // View `v` at `held` slots a page: a list or a size not measured yet is, and the hub pages it anew when some of its
+    // rows need more slots than before. A window without its size yet measures nothing.
+    function grown(v, held) {
+        const at = v ? [v.header, v.advanced, v.sub ? v.sub.id : "", held, page.room, page.width, rescale.ratio].join(" ") : measured;
+        if (!settings || at === measured || page.width <= 0)
+            return v;
+        measured = at;
+        const band = page.band;
+        const needs = page.needs(JSON.parse(settings.list()) || [], held, v.rtl);
+        const more = settings.grow(JSON.stringify(needs));
+        if (page.band !== band)
+            told();
+        return more || page.band !== band ? JSON.parse(settings.view()) : v;
+    }
+    // Fits the page to its room; a new count of slots comes with the view paged by it in one step, so rows and slots
+    // change together.
     function fit() {
-        if (!settings || page.room <= 0)
-            return false;
-        const held = settings.fit(page.room, page.band);
-        if (held === rows)
-            return false;
-        const v = JSON.parse(settings.view());
+        const held = told();
+        const v = grown(view, held);
+        if (held === rows && v === view)
+            return;
+        const next = v === view ? JSON.parse(settings.view()) : v;
         rows = held;
-        view = v;
-        return true;
+        view = next;
+    }
+    // New fonts or a new look: every row is measured again.
+    function regauge() {
+        measured = "";
+        if (visible)
+            Qt.callLater(fit);
     }
     // Where the hub opens it beside the shown keyboard, wholly in a work area, and its size there; centred on its own
     // screen at the theme's size when the hub knows no screen.
@@ -138,6 +165,7 @@ Window {
         writes.stop();
         keys.shown = false;
         visible = false;
+        settings.undress();
     }
     // Minimise: the focus goes back while the window has it, then it goes to the taskbar.
     function minimise() {
@@ -165,12 +193,14 @@ Window {
         writes.interval = ms;
         writes.restart();
     }
-    // Draws the app tile at the screen's scale and hands it over as the window's taskbar icon.
-    function drawIcon() {
-        if (!visible)
-            return;
-        const side = Math.ceil(picture.side * devicePixelRatio);
-        picture.grabToImage(result => settings.setIcon(title, result.image), Qt.size(side, side));
+    // Its icon and its own taskbar button, asked for before it shows, as desktops read both then, and again on a new
+    // title or scale.
+    function dress() {
+        const at = rescale.ratio;
+        settings.dress(at);
+        // The first one makes the window, which may stand on a screen of another scale.
+        if (rescale.ratio !== at)
+            settings.dress(rescale.ratio);
     }
 
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowMinimizeButtonHint
@@ -183,14 +213,25 @@ Window {
     onAreaChanged: Qt.callLater(newArea)
     onPageRowsChanged: fit()
     onLkChanged: {
-        Qt.callLater(drawIcon);
         if (visible)
             relook();
+        regauge();
+    }
+    onResChanged: regauge()
+    onTitleChanged: {
+        if (visible)
+            dress();
     }
     // A close from the system, as the taskbar's, hides it the same way; refused, so Qt never quits on it.
     onClosing: close => {
         close.accepted = false;
         shut();
+    }
+    // It goes while open, as at Quit: its taskbar button goes first, while the system still knows the window. A
+    // Settings object that went before it has taken the button along.
+    Component.onDestruction: {
+        if (visible && settings && settings.undress)
+            settings.undress();
     }
 
     Binding {
@@ -203,7 +244,11 @@ Window {
     // Keeps the size above across display scale changes, and fits it again on a new scale.
     Rescale {
         id: rescale
-        onRatioChanged: win.refit()
+        onRatioChanged: {
+            win.refit();
+            if (win.visible)
+                win.dress();
+        }
     }
     Spots {
         id: spots
@@ -223,14 +268,6 @@ Window {
         }
     }
 
-    // The taskbar icon's tile, under the plate, so only its grab shows it.
-    SettingsIcon {
-        id: picture
-        anchors.centerIn: parent
-        lk: win.lk
-        res: win.res
-        side: win.sh.icon_px
-    }
     // Where keys reach the window: a key that would drive it brings up the click-only note.
     SetClickOnly {
         id: keys
@@ -292,6 +329,7 @@ Window {
                     onActed: (kind, owner, key, arg) => win.send(kind, owner, key, arg)
                     // A new band fits once it settles, as the view the fit reads sets the band.
                     onRoomChanged: win.fit()
+                    onWidthChanged: win.fit()
                     onBandChanged: Qt.callLater(win.fit)
                 }
             }

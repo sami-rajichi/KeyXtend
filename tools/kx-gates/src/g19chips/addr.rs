@@ -115,7 +115,7 @@ fn value(el: &IUIAutomationElement) -> Option<String> {
 
 /// A text property of `el` from `read`; empty when it does not read.
 fn text(read: windows::core::Result<BSTR>) -> String {
-    read.map(|b| b.to_string()).unwrap_or_default()
+    read.map_or_default(|b| b.to_string())
 }
 
 /// True when Edit `el` is `bar`'s address bar: its id and class read first, its name only when the row needs it.

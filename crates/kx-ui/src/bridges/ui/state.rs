@@ -19,7 +19,7 @@ pub struct UiRust {
 impl Default for UiRust {
     fn default() -> Self {
         let hub = hub();
-        let drawn = hub.as_deref().map(Hub::drawn).unwrap_or_default();
+        let drawn = hub.as_deref().map_or_default(Hub::drawn);
         Self {
             hub,
             watch: None,

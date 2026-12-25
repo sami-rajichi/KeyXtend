@@ -1,0 +1,31 @@
+<!-- Selected text: its opening, how it works, and the list of its lessons. -->
+<section class="page opening" data-page="selected" id="{{ $lang }}-selected" aria-labelledby="{{ $lang }}-selected-name">
+<i class="key" data-section="selected"></i>
+<h2 id="{{ $lang }}-selected-name">{{ selected.name }}</h2>
+<p class="lead">{{ selected.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="selected-how" id="{{ $lang }}-selected-how" aria-labelledby="{{ $lang }}-selected-how-name">
+<h2 id="{{ $lang }}-selected-how-name">{{ selected-how.name }}</h2>
+<figure class="shot">
+{{ @shot selected-strip selected-how.seen }}
+</figure>
+<p>{{ selected-how.come }}</p>
+<p>{{ selected-how.do }}</p>
+<p>{{ selected-how.go }}</p>
+</section>
+
+<section class="page flow" data-page="selected-list" id="{{ $lang }}-selected-list" aria-labelledby="{{ $lang }}-selected-list-name">
+<h2 id="{{ $lang }}-selected-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-selected-copy">{{ selected-copy.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-replace">{{ selected-replace.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-paste">{{ selected-paste.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-translate">{{ selected-translate.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-into">{{ selected-into.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-fewer">{{ selected-fewer.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-time">{{ selected-time.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-selected-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

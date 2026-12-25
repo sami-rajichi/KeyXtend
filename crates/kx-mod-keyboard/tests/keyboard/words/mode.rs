@@ -69,7 +69,7 @@ fn the_relabel_tick_tells_caps_lock_once_it_moves() {
     d.rig.act(FaceAction::Relabel).unwrap();
     assert_eq!(d.modes(), [caps()]);
     d.rig.act(FaceAction::Relabel).unwrap();
-    assert!(d.modes().is_empty());
+    assert_eq!(d.modes(), []);
 }
 
 #[test]
@@ -87,7 +87,7 @@ fn asking_for_the_latches_does_not_tell_the_mode_again_but_a_restart_does() {
     d.rig.tap("shift").unwrap();
     d.modes();
     d.bus.publish(&LatchesAsk).unwrap();
-    assert!(d.modes().is_empty());
+    assert_eq!(d.modes(), []);
     d.rig.restart(None);
     assert_eq!(d.modes(), [shift()], "the latches survive a restart");
 }
@@ -138,7 +138,7 @@ fn a_caps_click_that_never_went_out_changes_no_mode() {
     let refused = InjectError::Refused { sent: 0, total: 1 };
     d.rig.fakes.injector.set_error(Some(refused));
     d.rig.tap("caps").unwrap();
-    assert!(d.modes().is_empty());
+    assert_eq!(d.modes(), []);
 }
 
 #[test]

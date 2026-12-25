@@ -67,6 +67,7 @@ fn every_reason_and_local_state_is_distinct() {
         CloudWhy::Moved,
         CloudWhy::NoLocal,
         CloudWhy::Fault,
+        CloudWhy::Unseen,
         CloudWhy::Unavailable(Unavailable::KeepNothing),
     ];
     let names: HashSet<String> = whys.iter().map(|w| format!("{w:?}")).collect();
@@ -97,6 +98,7 @@ fn open_service_shows_on_the_five_notes_the_services_own_pages_settle() {
         CloudWhy::Moved,
         CloudWhy::NoLocal,
         CloudWhy::Fault,
+        CloudWhy::Unseen,
         CloudWhy::Unavailable(Unavailable::KeepNothing),
     ];
     assert!(

@@ -49,8 +49,9 @@ plain = ["json", "text"]
 timings = ["timestamp_granularities", "timestamps_granularity"]
 untimed = ["none"]
 
-# Groq: console.groq.com docs read 2026-11-21 (speech-to-text, rate-limits, models, billing-faqs, your-data, and the
-# services agreement section 4.2). The free plan's 20 requests a minute and 28,800 audio seconds a day; 25 MB a file.
+# Groq: console.groq.com docs read 2026-12-24 (speech-to-text, rate-limits, models, deprecations, your-data, and the
+# services agreement section 4.2). The free plan's 10 requests a minute; its 100 requests and 7,200 audio seconds a day,
+# whichever comes first, are on the card; 25 MB a file.
 [[services]]
 id = "groq"
 name = "Groq"
@@ -62,7 +63,7 @@ test = "https://api.groq.com/openai/v1/models"
 header = "bearer"
 keys = "https://console.groq.com/keys"
 # `at_once` is not stated on its pages, and no limit was met at the hands-on check, so it stays a guess.
-limits = { cap_mb = 25, max_mb = 23, max_s = 600, per_min = 20, at_once = 4 }
+limits = { cap_mb = 25, max_mb = 23, max_s = 600, per_min = 10, at_once = 4 }
 other = true
 terms = 1
 offered = true
@@ -79,13 +80,13 @@ name = "Whisper Large v3"
 langs = "whisper"
 
 [services.facts]
-read = 2026-11-21
+read = 2026-12-24
 source = "https://console.groq.com/docs/your-data"
 currency = "USD"
 place = { id = "us" }
 trains = { id = "never" }
 keeps = { id = "logs", count = { days = 30 }, text = { switch = "Settings → Data Controls" } }
-free = { id = "daily", count = { hours = 8, per_min = 20 } }
+free = { id = "daily", count = { hours = 2, requests = 100 } }
 light = { id = "free-or", money = { low = 0.60, high = 1.67 } }
 heavy = { id = "free-or", money = { low = 2.40, high = 6.66 } }
 bills = { id = "least", count = { seconds = 10 } }
@@ -115,20 +116,19 @@ free = { id = "unknown" }
 light = { id = "unknown" }
 heavy = { id = "unknown" }
 
-# OpenRouter: openrouter.ai docs read 2026-11-17 (speech-to-text, the transcriptions reference, models, pricing, ZDR,
-# provider routing, limits, errors, the key endpoint), its catalogue, ZDR list and model pages 2026-12-10. One key
-# routes to many hosts; `provider.zdr` sends only to hosts that keep nothing, on to start (edge 17); a 402 is no
-# credit and a 403 a key's spending cap; a 5.5% fee on credit.
+# OpenRouter: openrouter.ai read 2026-12-24 (speech-to-text, pricing, ZDR, the FAQ, its catalogue, ZDR list and model
+# pages). One key routes to many hosts; `provider.zdr` sends only to hosts that keep nothing, on to start (edge 17); a
+# 402 is no credit and a 403 a key's spending cap; a 5.5% fee on credit.
 [[services]]
 id = "openrouter"
 name = "OpenRouter"
 shape = "form"
 form = { lang = "language", list = false }
-# ZDR list read 2026-12-11: MAI-Transcribe 2.5's Azure and Voxtral Small's Mistral endpoints show `safety_retention`
-# false and Qwen has none; the other models' endpoints were read 2026-11-22, when GPT Transcribe had none.
+# ZDR list read 2026-12-24: GPT Transcribe and Qwen have no endpoint, and every other model's show `safety_retention`
+# false, so none of them keeps a request for safety checks either.
 keep = { name = "provider", value = '{"zdr":true}' }
 paywall = true
-# Its key reply flags a management key, which cannot transcribe (api-keys reference read 2026-11-23).
+# Its key reply flags a management key, which cannot transcribe (its key pages read 2026-12-24).
 admin = ["data.is_management_key", "data.is_provisioning_key"]
 host = "openrouter.ai"
 address = "https://openrouter.ai/api/v1/audio/transcriptions"
@@ -153,46 +153,46 @@ id = "openai/whisper-large-v3"
 name = "Whisper Large v3"
 langs = "whisper"
 
-# No ZDR endpoint serves it, so keep-nothing leaves it no host (ZDR list read 2026-11-22).
+# No ZDR endpoint serves it, so keep-nothing leaves it no host (ZDR list read 2026-12-24).
 [[services.models]]
 id = "openai/gpt-transcribe"
 name = "GPT Transcribe"
 langs = "iso-639-1"
 keeps = true
 
-# Azure serves it from a ZDR endpoint on OpenRouter (ZDR list read 2026-12-10).
+# Azure serves it from a ZDR endpoint on OpenRouter (ZDR list read 2026-12-24).
 [[services.models]]
 id = "microsoft/mai-transcribe-2.5"
 name = "MAI-Transcribe 2.5"
 langs = "en-fr-ar"
 
-# Mistral serves it from a ZDR endpoint on OpenRouter (ZDR list read 2026-11-22).
+# Mistral serves it from a ZDR endpoint on OpenRouter (ZDR list read 2026-12-24).
 [[services.models]]
 id = "mistralai/voxtral-mini-transcribe-3-0"
 name = "Voxtral Mini Transcribe 3"
 langs = "en-fr-ar"
 
-# Mistral serves it from a ZDR endpoint on OpenRouter (ZDR list read 2026-12-10).
+# Mistral serves it from a ZDR endpoint on OpenRouter (ZDR list read 2026-12-24).
 [[services.models]]
 id = "mistralai/voxtral-small-transcribe-3-0"
 name = "Voxtral Small Transcribe 3"
 langs = "en-fr-ar"
 
-# Only Alibaba Cloud Int. hosts it, with no ZDR endpoint, so keep-nothing leaves it no host (ZDR list read 2026-12-10).
+# Only Alibaba Cloud Int. hosts it, with no ZDR endpoint, so keep-nothing leaves it no host (ZDR list read 2026-12-24).
 [[services.models]]
 id = "qwen/qwen-audio-3.1-asr-flash"
 name = "Qwen-Audio-3.1-ASR Flash"
 langs = "en-fr-ar"
 keeps = true
 
-# Prices read 2026-12-10, Whisper Turbo's to GPT Transcribe's; Qwen-Audio's price by the token is not counted.
+# The range goes from Whisper Turbo's price to GPT Transcribe's; Qwen-Audio's price by the token is not counted.
 [services.facts]
-read = 2026-12-10
+read = 2026-12-24
 source = "https://openrouter.ai/docs/guides/features/zdr"
 currency = "USD"
 place = { id = "host" }
 trains = { id = "host" }
 keeps = { id = "host" }
 free = { id = "small" }
-light = { id = "range-fee", number = { fee = 5.5 }, money = { low = 0.16, high = 4.05 } }
-heavy = { id = "range-fee", number = { fee = 5.5 }, money = { low = 0.65, high = 16.20 } }
+light = { id = "range-fee", number = { fee = 5.5 }, money = { low = 0.18, high = 4.05 } }
+heavy = { id = "range-fee", number = { fee = 5.5 }, money = { low = 0.72, high = 16.20 } }

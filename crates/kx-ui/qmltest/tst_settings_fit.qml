@@ -14,6 +14,8 @@ import "fixtures/settingslists.js" as Lists
 import "fixtures/settingstranslate.js" as Tr
 import "fixtures/ui-en.js" as En
 import "../../kx-theme/fixtures/look-native-light.js" as N
+import "../../kx-theme/fixtures/look-et66-light.js" as E
+import "../../kx-theme/fixtures/look-dolch-light.js" as D
 
 Item {
     id: root
@@ -32,9 +34,10 @@ Item {
         readonly property string screenAt: "import QtQuick; QtObject { property string name: 'A'; property real virtualX: 0; property real virtualY: 0; property real width: 1920; property real height: 1080; property real desktopAvailableWidth: 1920; property real desktopAvailableHeight: 1040 }"
         readonly property var sizes: [cut, { x: 243, y: 8, w: sh.size_px[0], h: 448 }, { x: 0, y: 0, w: sh.least_px[0], h: sh.least_px[1] }]
 
-        // The window in language `tag`, at the place and size `at` the hub answers, the fit capped as the hub caps it.
-        function fitted(tag, at) {
-            const [win, settings] = opened(tag);
+        // The window in language `tag` with look `lk` (Native light by default), at the place and size `at` the hub answers,
+        // the fit capped as the hub caps it.
+        function fitted(tag, at, lk) {
+            const [win, settings] = opened(tag, lk);
             settings.capped = true;
             settings.spotJson = JSON.stringify(at);
             win.place();
@@ -94,7 +97,9 @@ Item {
             const parts = Kit.all(win.page, o => drawn(o) && under.indexOf(o) < 0);
             const room = { x: 0, y: 0, w: win.width, h: top.y };
             compare(parts.filter(o => !within(span(win, o), room, tol)).map(o => said(o) + " " + JSON.stringify(span(win, o))), [], at + ": above the footer, inside the window");
-            const cut = parts.filter(o => !heard(o) && ownerOf(win, o) && !within(span(win, o), span(win, ownerOf(win, o)), tol));
+            // A text may also pass its control by a device pixel, as `SetWords.lines` lets a line miss by less than that.
+            const loose = o => o.font !== undefined ? tol + 1 / win.devicePixelRatio : tol;
+            const cut = parts.filter(o => !heard(o) && ownerOf(win, o) && !within(span(win, o), span(win, ownerOf(win, o)), loose(o)));
             compare(cut.map(said), [], at + ": whole in its control");
             const shrunk = parts.filter(o => o.font !== undefined && !pictured(o) && Math.abs(span(win, o).h - o.height) > tol);
             compare(shrunk.map(said), [], at + ": text at its size");
@@ -111,9 +116,9 @@ Item {
         function slotted(win, at) {
             verify(win.page.slot >= sh.page.slot_least_px - sh.page.fit_px, at + ": a slot of " + win.page.slot);
         }
-        // View `v`'s rows split as the hub pages them at `per` slots, a note taking `note`, each page a view; the lists
-        // cut to `per` rows and Translate's languages to `langs`.
-        function pagesOf(v, per, note, langs) {
+        // View `v`'s rows in `win` split as the hub pages them at `per` slots, each page a view; the lists cut to `per` rows
+        // and Translate's languages to `langs`.
+        function pagesOf(win, v, per, langs) {
             if (v.translate)
                 v.translate.rows = v.translate.rows.slice(0, langs);
             for (const r of v.apps ? v.apps.rows : [])
@@ -123,18 +128,7 @@ Item {
                     l.rows = l.rows.slice(0, per);
             if (v.features)
                 v.features = v.features.slice(0, per);
-            const out = [[]];
-            let used = 0;
-            for (const r of v.rows) {
-                const n = r.slots + (r.aside ? note : 0);
-                if (used > 0 && used + n > per) {
-                    out.push([]);
-                    used = 0;
-                }
-                out[out.length - 1].push(r);
-                used += n;
-            }
-            return out.map(rows => Object.assign(Kit.copy(v), { rows: rows }));
+            return Kit.split(win, v, per);
         }
         // Shows each of `views` in `win` paged as the hub pages it, and checks each page.
         function each(win, views, at) {
@@ -142,7 +136,7 @@ Item {
             // The languages of their least height that fit under Translate's band, as the hub counts them.
             const langs = Math.max(1, Math.floor((win.page.room - sh.langs.band_px[0]) / (sh.page.slot_least_px + sh.lists.row_px[1])));
             for (const v of views)
-                for (const p of pagesOf(v, win.page.rows, Math.ceil(win.page.band / step), Math.min(win.page.rows, langs))) {
+                for (const p of pagesOf(win, v, win.page.rows, Math.min(win.page.rows, langs))) {
                     show(win, p);
                     const named = at + " " + p.title + " " + p.pageText + " " + p.rows.map(r => r.key);
                     placed(win, named);
@@ -171,6 +165,31 @@ Item {
             each(win, of(Parts.views[data.lang]).concat(of(Lists.views[data.lang]), of(tr), tr.pages.map(Kit.copy)), data.tag);
         }
 
+        function test_abouts_texts_stand_whole_at_the_least_size_data() {
+            return [N, E, D].reduce((all, l) => all.concat(Kit.langs.map(t => ({ tag: l.lk.look.id + " " + t, lang: t, lk: l.lk }))), []);
+        }
+        // P14: a tile and a control narrow About's rows, so each look and language has texts short enough to stand whole
+        // there, and the switch's name takes one line; so do a page that did not open, its line the address alone, and
+        // a folder that did not open, its note whole. The heading alone may cut the section's name and the page's.
+        function test_abouts_texts_stand_whole_at_the_least_size(data) {
+            const [win] = fitted(data.lang, sizes[sizes.length - 1], data.lk);
+            const seen = [];
+            const missed = ["missed", "folder"].map(n => Kit.caseView(data.lang, n));
+            for (const v of [Kit.about(data.lang, 0), Kit.about(data.lang, 1)].concat(missed))
+                for (const p of pagesOf(win, v, win.page.rows, win.page.rows)) {
+                    show(win, p);
+                    const cut = Kit.all(win.page, o => o.visible && o.truncated === true && [p.title, p.sub.name].indexOf(o.text) < 0);
+                    compare(cut.map(o => o.text), [], "cut");
+                    seen.push(...p.rows.map(r => r.key));
+                    for (const r of p.rows.filter(r => r.key === "look"))
+                        compare(Kit.texts(rowOf(win, r).words, r.label).map(o => o.lineCount), [1], r.label);
+                    for (const r of p.rows.filter(r => !!r.note))
+                        compare(Kit.texts(rowOf(win, r).words, r.note).length, 1, r.note);
+                }
+            const [rows, last] = [["look", "maker", "website", "problems"], ["licence", "parts"]];
+            compare(seen, rows.concat(last, rows, last));
+        }
+
         function test_each_feature_keeps_its_words_whole_beside_its_controls_data() {
             return sized();
         }
@@ -179,7 +198,7 @@ Item {
         function test_each_feature_keeps_its_words_whole_beside_its_controls(data) {
             const [win] = fitted(data.lang, data.at);
             const v = Lists.views[data.lang].features;
-            show(win, pagesOf(Kit.copy(v), win.page.rows, 0, win.page.rows)[0]);
+            show(win, pagesOf(win, Kit.copy(v), win.page.rows, win.page.rows)[0]);
             const worded = [];
             for (const card of Kit.all(win.page, o => o.visible && o.item === true && o.f !== undefined)) {
                 const at = data.tag + " " + card.f.id;

@@ -53,7 +53,8 @@ macro_rules! atoms {
 
 atoms!(
     one: check, supported, stacking, active, restack, state, hidden, kind, pid, name, on_desktop, frame, shadow,
-        workarea, geometry, desktop, gtk_workareas, protocols, take_focus, resources;
+        workarea, geometry, desktop, gtk_workareas, protocols, take_focus, resources, utf8,
+        desktop_file, gtk_app;
     many: keep, untypable, higher_states, higher_kinds
 );
 
@@ -63,18 +64,30 @@ atoms!(
 pub(crate) struct Table {
     /// The atom names.
     pub atoms: Names,
+    /// Our windows' classes.
+    pub class: Class,
     /// EWMH request numbers.
     pub ewmh: Ewmh,
     /// ICCCM field numbers.
     pub icccm: Icccm,
     /// The X resources' DPI line.
     pub resources: Resources,
+    /// The settings manager.
+    pub settings: Settings,
     /// Mutter's per-monitor work areas.
     pub gtk: Gtk,
     /// Read limits.
     pub limits: Limits,
     /// Refusal codes.
     pub codes: Codes,
+}
+
+/// Our windows' classes, where one differs from what Qt gives them all.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Class {
+    /// The Settings window's, after its own desktop file.
+    pub settings: String,
 }
 
 /// EWMH request numbers.
@@ -107,6 +120,18 @@ pub(crate) struct Resources {
     pub dpi: String,
     /// How long after a new DPI our windows are nudged, in ms.
     pub nudge_ms: u64,
+}
+
+/// The settings manager, by its XSETTINGS names.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Settings {
+    /// The selection the manager owns.
+    pub owner: String,
+    /// The property on its window that holds its list.
+    pub list: String,
+    /// The list's entry that gives the DPI.
+    pub dpi: String,
 }
 
 /// Mutter's per-monitor work areas.

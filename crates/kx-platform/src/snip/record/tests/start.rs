@@ -99,7 +99,7 @@ fn a_fault_before_the_first_time_is_the_starts_error_telling_nothing_and_leaving
         faults.len(),
         "each video named goes"
     );
-    assert!(rig.folder.files().is_empty());
+    assert_eq!(rig.folder.files(), []);
 }
 
 #[test]

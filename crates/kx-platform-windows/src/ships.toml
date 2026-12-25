@@ -5,6 +5,7 @@ modules = [
     "mouse",
     "scroll",
     "power",
+    "news",
     "predict",
     "clipboard",
     "vault",

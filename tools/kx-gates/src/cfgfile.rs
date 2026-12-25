@@ -28,12 +28,45 @@ pub const P11_FILE: &str = "kx-gates-p11.toml";
 pub const P12_FILE: &str = "kx-gates-p12.toml";
 /// File name of the settings P13 adds; it is read only from the folder of `FILE`.
 pub const P13_FILE: &str = "kx-gates-p13.toml";
+/// A file of `shots` by the rest of its name after `kx-gates-shots`, with its text.
+macro_rules! shots {
+    ($rest:literal) => {
+        (
+            concat!("kx-gates-shots", $rest, ".toml"),
+            include_str!(concat!("../kx-gates-shots", $rest, ".toml")),
+        )
+    };
+}
+/// The table of `shots`, then the scenes that it plays, chapter by chapter, with what only they need (`cfgload.rs`); a new
+/// chapter adds a file. They are built in, so an edit of the repo never reaches a run of an earlier build.
+pub const SHOTS: [(&str, &str); 20] = [
+    shots!(""),
+    shots!("-zooms"),
+    shots!("-mouse"),
+    shots!("-mouse-settings"),
+    shots!("-start"),
+    shots!("-beside"),
+    shots!("-shortcuts"),
+    shots!("-settings"),
+    shots!("-look"),
+    shots!("-words"),
+    shots!("-scroll"),
+    shots!("-tools"),
+    shots!("-made"),
+    shots!("-copies"),
+    shots!("-fill"),
+    shots!("-selected"),
+    shots!("-wrong"),
+    shots!("-voice"),
+    shots!("-voice-pages"),
+    shots!("-snip"),
+];
 /// This PC's own values, git-ignored and optional; read only from the folder of `FILE`, so with uiAccess only beside
 /// the exe, never from the user-writable repo.
 pub const LOCAL_FILE: &str = "kx-gates.local.toml";
 /// The only keys `LOCAL_FILE` may set, by section; a tracked file never sets them.
 pub const LOCAL_KEYS: [(&str, &str); 2] = [("g22_bench", "models_dir"), ("g22_cloud", "daily_dir")];
-/// kx-gates' own settings files, in the order they are read.
+/// kx-gates' own settings files that it reads, in their order.
 pub const OWN: [&str; 11] = [
     FILE, P3_FILE, P4_FILE, P5_FILE, P7_FILE, P8_FILE, P9_FILE, P10_FILE, P11_FILE, P12_FILE,
     P13_FILE,

@@ -3,22 +3,23 @@
 //! kernel's bus before the settings load, so no notice is missed; the app opens its log between load and start.
 
 use crate::hidden::Run;
-use crate::snip;
-use kx_kernel::{Kernel, KernelError, Policy};
+use crate::{about, signin, snip};
+use kx_kernel::{KERNEL, Kernel, KernelError, Policy};
+use kx_module_api::page::SIGN_IN;
 use kx_module_api::ports::{
     Boxes, BoxesKey, Calendar, CalendarKey, Clipboard, ClipboardKey, ClipboardWriter,
     ClipboardWriterKey, CloudSpeech, CloudSpeechKey, FieldWatch, FieldWatchKey, FolderReveal,
     FolderRevealKey, InputInjector, InputInjectorKey, LayoutSource, LayoutSourceKey, ModelFiles,
-    ModelFilesKey, Pictures, PicturesKey, Places, PlacesKey, PointerHook, PointerHookKey,
-    PowerDialog, PowerDialogKey, Random, RandomKey, ScrollTarget, ScrollTargetKey, SealedShelf,
-    SealedShelfKey, SealedStore, SealedStoreKey, SelectionWatch, SelectionWatchKey, SessionWatch,
-    SessionWatchKey, Shortcuts, ShortcutsKey, Speech, SpeechKey, VaultStoreKey, VoiceShelfKey,
-    WebLink, WebLinkKey, WordPacks, WordPacksKey,
+    ModelFilesKey, News, NewsKey, Pictures, PicturesKey, Places, PlacesKey, PointerHook,
+    PointerHookKey, PowerDialog, PowerDialogKey, Random, RandomKey, ScrollTarget, ScrollTargetKey,
+    SealedShelf, SealedShelfKey, SealedStore, SealedStoreKey, SelectionWatch, SelectionWatchKey,
+    SessionWatch, SessionWatchKey, Shortcuts, ShortcutsKey, Speech, SpeechKey, VaultStoreKey,
+    VoiceShelfKey, WebLink, WebLinkKey, WordPacks, WordPacksKey,
 };
 use kx_module_api::{HostOs, Module, ModuleId, Subscription};
 use kx_platform::ships::{CLIPBOARD, SNIP, Ships};
 use kx_platform::{AppDirs, Platform};
-use kx_ui::{Hub, Request, UiModule, UiPorts};
+use kx_ui::{Hub, Request, SIMPLE_ROW, SimpleWay, UiModule, UiPorts};
 use std::error::Error;
 use std::io::ErrorKind;
 use std::sync::Arc;
@@ -70,7 +71,7 @@ pub struct Services {
     pub places: Arc<dyn Places>,
     /// Watches the focused box's selection, for the selection chips.
     pub selection: Arc<dyn SelectionWatch>,
-    /// Opens Translate's page in the user's browser.
+    /// Opens a page in the user's browser: Translate's, a cloud service's or the download page.
     pub link: Arc<dyn WebLink>,
     /// Shows the voice models folder in the file manager (ADR-0046).
     pub folders: Arc<dyn FolderReveal>,
@@ -80,6 +81,8 @@ pub struct Services {
     pub cloud: Arc<dyn CloudSpeech>,
     /// Lists, downloads and checks the voice model files, in the worker's `fetch` job.
     pub models: Arc<dyn ModelFiles>,
+    /// Reads which version is the newest, in the worker's `news` job (ADR-0111).
+    pub news: Arc<dyn News>,
     /// Tells a lock or a sleep, so a dictation stops and wipes.
     pub session: Arc<dyn SessionWatch>,
     /// Keeps voice typing's history, recordings and counts sealed in its own folder, under its own key.
@@ -127,6 +130,10 @@ fn picked(run: &Run, host: HostOs, ships: &Ships) -> Vec<Box<dyn Module>> {
     list.push(Box::new(kx_mod_scroll::ScrollModule::default()));
     #[cfg(feature = "mod-power")]
     list.push(Box::new(kx_mod_power::PowerModule::default()));
+    #[cfg(feature = "mod-news")]
+    if let Some(mine) = crate::news::mine() {
+        list.push(Box::new(kx_mod_news::NewsModule::new(mine)));
+    }
     #[cfg(feature = "mod-predict")]
     list.push(Box::new(kx_mod_predict::PredictModule::default()));
     #[cfg(feature = "mod-clipboard")]
@@ -187,6 +194,7 @@ fn provide(kernel: &mut Kernel, services: Services) -> Result<(), KernelError> {
     kernel.provide_platform::<SpeechKey>(services.speech)?;
     kernel.provide_platform::<CloudSpeechKey>(services.cloud)?;
     kernel.provide_platform::<ModelFilesKey>(services.models)?;
+    kernel.provide_platform::<NewsKey>(services.news)?;
     kernel.provide_platform::<SessionWatchKey>(services.session)?;
     kernel.provide_platform::<VoiceShelfKey>(services.voice_shelf)?;
     services.snip.provide(kernel)
@@ -206,12 +214,15 @@ pub struct Boot {
     pub no_clip_dir: Option<ErrorKind>,
     /// Why the Snips folder or its unsaved part could not be made; the run says so too.
     pub no_snip_dir: Option<ErrorKind>,
+    /// The simple way's note this copy shows once its modules started; none where it never applies.
+    pub simple: Option<SimpleWay>,
 }
 
 impl Boot {
-    /// Makes the hub on `host` with the history chord's keys and the data folder, and the folders of the shipped
-    /// clipboard history and Snip unless `run` is hidden. Then readies the kernel for `run` with `services` and every
-    /// module the system `ships`, hides the settings rows that do nothing there, and loads the settings; nothing starts.
+    /// Makes the hub on `host` with the history chord's keys, what the About page tells and the data folder, and the
+    /// folders of the shipped clipboard history and Snip unless `run` is hidden. Then readies the kernel for `run` with
+    /// `services` and every module the system `ships`, hides the settings rows that do nothing there, the `simple` way's
+    /// switch too where this copy shows no note, and loads the settings; nothing starts.
     ///
     /// # Errors
     /// When the hub's compiled-in data is broken, or the kernel or its bus refuses a step.
@@ -222,7 +233,9 @@ impl Boot {
         run: &Run,
         host: HostOs,
         ships: &Ships,
+        simple: Option<SimpleWay>,
     ) -> Result<Self, BootError> {
+        let no_entry = (!signin::offered(&*ports.sign_in, run)).then_some((KERNEL, SIGN_IN));
         let (hub, requests) = Hub::new(ports, host)?;
         let chord = services.shortcuts.history_keys();
         let no_chord = chord.is_none().then_some((CLIPBOARD, HISTORY_ROW));
@@ -230,6 +243,7 @@ impl Boot {
         if !run.is_hidden() {
             hub.set_settings_folder(platform.dirs().data_dir().path().to_path_buf());
         }
+        let no_about = about::hand(&hub, &platform.dirs().exe_dir, &services.link);
         let modules = modules(&hub, run, ships);
         let shipped = |id: ModuleId| modules.iter().any(|m| m.manifest().id == id);
         let no_clip_dir = shipped(CLIPBOARD).then(|| clip_dir(&hub, run, platform.dirs()));
@@ -242,7 +256,12 @@ impl Boot {
         for module in modules {
             kernel.add(module)?;
         }
-        for (owner, key) in ships.hides().chain(no_chord) {
+        let no_simple = simple.is_none().then_some((kx_ui::ID, SIMPLE_ROW));
+        let no_rows = [no_chord, no_entry, no_simple]
+            .into_iter()
+            .flatten()
+            .chain(no_about);
+        for (owner, key) in ships.hides().chain(no_rows).chain(run.hides()) {
             kernel.hide_row(owner, key)?;
         }
         let heard = hub.listen(&kernel.bus())?;
@@ -254,14 +273,20 @@ impl Boot {
             heard,
             no_clip_dir,
             no_snip_dir,
+            simple,
         })
     }
 
-    /// Starts every module it can; their notices went to the hub already.
+    /// Starts every module it can, their notices gone to the hub already, then shows the simple way's note where this
+    /// copy has one and `[ui]` says so.
     ///
     /// # Errors
     /// `WrongPhase` when the modules started already.
     pub fn start(&mut self) -> Result<(), KernelError> {
-        self.kernel.start().map(drop)
+        self.kernel.start()?;
+        if let Some(way) = self.simple {
+            self.hub.tell_simple(way);
+        }
+        Ok(())
     }
 }

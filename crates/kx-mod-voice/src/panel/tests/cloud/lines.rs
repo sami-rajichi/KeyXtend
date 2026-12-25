@@ -87,12 +87,12 @@ fn paste_sets_the_clipboards_text_as_the_key_which_shows_only_as_dots() {
     let [Do::Take { round: again, .. }] = out[..] else {
         panic!("no take: {out:?}");
     };
-    assert!(
-        rig.with(|p, f| p.pasted(round, ClipText::Text(secret(&key)), f))
-            .is_empty()
+    assert_eq!(
+        rig.with(|p, f| p.pasted(round, ClipText::Text(secret(&key)), f)),
+        []
     );
     let out = rig.with(|p, f| p.pasted(again, ClipText::Empty, f));
-    assert!(out.is_empty());
+    assert_eq!(out, []);
     let sheet = lines_sheet(&mut rig);
     let empty = Some((CloudLine::Key, PasteFault::Empty));
     assert_eq!(sheet.pasted, empty, "its note");
@@ -118,7 +118,7 @@ fn paste_on_the_address_line_puts_the_clipboards_text_there_ready_for_save() {
     let out = rig.click(&VoiceClick::Save(CloudLine::Address));
     assert!(!out.is_empty(), "Save keeps it");
     let model = ClipText::Text(secret("whisper-1"));
-    assert!(paste(&mut rig, CloudLine::Model, model).is_empty());
+    assert_eq!(paste(&mut rig, CloudLine::Model, model), []);
     assert_eq!(lines_sheet(&mut rig).model.expose(), "whisper-1");
 }
 

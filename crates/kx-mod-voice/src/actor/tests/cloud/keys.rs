@@ -19,12 +19,12 @@ fn a_damaged_key_sends_nothing_types_nothing_and_keeps_the_recording() {
         rig.fake.cloud.calls().runs.is_empty(),
         "no request, so never an empty key"
     );
-    assert!(rig.asks().is_empty());
+    assert_eq!(rig.asks(), []);
     assert_eq!(rig.bar(), cloud_note(CloudWhy::Key));
     assert!(rig.fake.speech.runs()[0].held, "the recording stays");
     // The shelf set the damaged blob aside, so Try again finds no key until one is set again.
     rig.act(VoiceClick::Bar(BarButton::Again));
-    assert!(rig.fake.cloud.calls().runs.is_empty());
+    assert_eq!(rig.fake.cloud.calls().runs, []);
     set_key(&rig.fake, &key());
     rig.fake
         .cloud
@@ -41,7 +41,7 @@ fn a_blob_that_holds_no_key_sends_nothing_and_the_local_model_writes_the_speech(
         .shelf
         .plant(&folder, &name, b"not a key\n".to_vec());
     rig.dictate();
-    assert!(rig.fake.cloud.calls().runs.is_empty());
+    assert_eq!(rig.fake.cloud.calls().runs, []);
     assert_eq!(rig.bar(), cloud_note(CloudWhy::Key));
     rig.act(VoiceClick::Local);
     let agains = rig.fake.speech.runs()[0].agains.clone();
@@ -53,7 +53,7 @@ fn a_blob_that_holds_no_key_sends_nothing_and_the_local_model_writes_the_speech(
     rig.tell(SpeechNote::Piece { index: 0, text });
     rig.tell(SpeechNote::Done(done(1)));
     assert_eq!(rig.typed_texts(), ["hello"]);
-    assert!(rig.fake.cloud.calls().runs.is_empty());
+    assert_eq!(rig.fake.cloud.calls().runs, []);
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn a_hidden_run_offers_no_service_and_touches_no_key() {
     });
     rig.tell(SpeechNote::Done(done(1)));
     assert_eq!(rig.typed_texts(), ["hello"]);
-    assert!(rig.fake.cloud.calls().runs.is_empty());
+    assert_eq!(rig.fake.cloud.calls().runs, []);
     assert_eq!(
         reads(&rig),
         before,

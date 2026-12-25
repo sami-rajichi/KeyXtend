@@ -90,6 +90,7 @@ set-feature =
     .voice = Speak to type.
     .snip = Screen snips and recordings.
     .power = The power key: sleep, restart, shut down.
+    .news = Tells you when a newer version is out.
 
 ## The window's header: its line before the section's name, Minimise, Close and the grip.
 set-window =
@@ -105,13 +106,17 @@ set-chord =
     .join = {" + "}
     .said = { $lead }: { $keys }
 
-## The notes: the footer's, a newer section's, the one a key brings up, a refused or tied value's, a list's refusals
-## and a feature's state.
+## The notes: the footer's, a newer section's, the one a key brings up, a refused or tied value's, a list's refusals,
+## a feature's state and a folder that did not open.
 set-note =
     .applies = Changes apply at once.
     .newer = A newer { -app } saved these settings, so they are read-only.
     .click-only = Settings works by clicking only: arrows, Enter and Esc do nothing.
     .refused = Not changed: this value was refused.
+    .sign-in-off = Turned off in the desktop's startup apps. Turn it on again there.
+    .sign-in-off-windows = Turned off in the system. To turn it on: Settings, Apps, Startup.
+    .sign-in-off-macos = Turned off in the system. To turn it on: System Settings, General, Login Items.
+    .sign-in-refused = The system did not let { -app } check or change this.
     .above = Stays above { $row }
     .below = Stays below { $row }
     .under = Turns on with { $row }.
@@ -130,6 +135,18 @@ set-note =
     .waits-off = Waits for { $module }, which is off. Switch it on first.
     .switch-refused = Not changed: switching it on or off was refused.
     .starting = Starting { $module }…
+    .looking = Looking…
+    .folder = The folder { $folder } did not open.
+
+## About: the version, or that no release was made of it, that line with what Look now does, the footer's note, and a page
+## the browser did not open, as readers hear it on its row and the footer says it.
+set-about =
+    .version = Version { $version }
+    .unreleased = Development build { $version }
+    .said = { $version } · { $note }
+    .browser = Pages open in your browser.
+    .missed = { $address } did not open in the browser.
+    .failed = The page did not open.
 
 ## A value's units, by the page's unit names, and a range from its lowest to its highest value.
 set-unit =

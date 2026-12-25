@@ -61,8 +61,9 @@ QtObject {
             onPutAway: app.hide()
             onRunningChanged: app.follow()
             onTouched: trayMenu.shut()
-            // A minimised keyboard placed again, as on a new scale, puts its bubble back from its new place.
+            // A minimised keyboard placed again puts its bubble back from its new place, and inside a new work area.
             onAtChanged: if (bubble.visible) Qt.callLater(app.rebubble)
+            onScreened: Qt.callLater(app.rebubble)
         }
     }
     // Not owned by the keyboard's shadow, so it can show while the keyboard is hidden.
@@ -178,6 +179,10 @@ QtObject {
     property Aside aside: Aside {
         app: app
     }
+    // Tells the hub that the start is over.
+    property FirstFrame firstFrame: FirstFrame {
+        app: app
+    }
     // Draws the tray icon's picture in the look and hands it to the Ui object.
     property TrayPicture trayPicture: TrayPicture {
         ui: app.ui
@@ -272,7 +277,8 @@ QtObject {
     }
 
     // The keyboard module stopped: everything hides. It runs again: the keyboard shows, or its bubble when minimised
-    // (the keyboard if the bubble has nowhere to go), and a closed keyboard stays closed.
+    // (the keyboard if the bubble has nowhere to go), and a closed keyboard stays closed. With neither shown, none of
+    // their frames comes, so the start is over.
     function follow() {
         if (!restored)
             return;
@@ -284,6 +290,8 @@ QtObject {
         } else if (!away || (minimised && !minimise())) {
             open();
         }
+        if (!face.visible && !bubble.visible)
+            firstFrame.tell();
     }
 
     // After every handler here has run, so the keyboard has its place, it shows, stays away or gets its bubble, as the

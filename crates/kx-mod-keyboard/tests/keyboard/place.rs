@@ -98,7 +98,7 @@ fn a_saved_place_off_every_screen_starts_home_and_is_kept_for_its_screen() {
     let mut p = Placer::new(&settings, host.handle());
     assert_eq!(p.start(PLATE, &screens()), home(PLATE, &screens()));
     assert_eq!(p.saved(), Some(at(9000, 0)), "the screen may come back");
-    assert!(keys(&host).is_empty());
+    assert_eq!(keys(&host), Vec::<Vec<String>>::new());
 }
 
 #[test]
@@ -160,5 +160,5 @@ fn with_no_screen_a_move_saves_nothing() {
     let mut p = placer(&mut host);
     assert_eq!(p.moved(at(10, 20), PLATE, &[]), Ok(None));
     assert_eq!(p.start(PLATE, &[]), None);
-    assert!(keys(&host).is_empty());
+    assert_eq!(keys(&host), Vec::<Vec<String>>::new());
 }

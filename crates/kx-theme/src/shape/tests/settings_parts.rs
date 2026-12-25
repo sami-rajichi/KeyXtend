@@ -152,3 +152,24 @@ fn an_empty_grid_a_bare_block_or_a_size_of_0_is_refused() {
     s.preview.chip_px[1] = -1.0;
     assert!(s.check().unwrap_err().contains("settings.preview.chip_px"));
 }
+
+#[test]
+fn the_about_card_draws_the_apps_icon_and_name_larger_than_a_rows() {
+    let mut s = load().expect("shape.toml loads").settings;
+    let about = &s.about;
+    assert!(about.app_px > s.lists.tile_px[0], "the icon over a tile");
+    assert!(about.name_px > s.page.label_px[0], "the name over a label");
+    assert!(
+        about.app_px <= s.page.slot_least_px,
+        "the icon fits the least row"
+    );
+    s.about.app_px = 0.0;
+    assert!(s.check().unwrap_err().contains("settings.about.app_px"));
+    let mut s = load().expect("shape.toml loads").settings;
+    s.about.name_weight = 950;
+    assert!(
+        s.check()
+            .unwrap_err()
+            .contains("settings.about.name_weight")
+    );
+}

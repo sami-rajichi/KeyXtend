@@ -56,7 +56,7 @@ fn fields(width: u32, height: u32, stride: u32, pixels: usize) -> Vec<u8> {
 fn refused(ask: &Ask, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(ask.write(&mut out), Err(err), "{ask:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 #[test]

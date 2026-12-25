@@ -198,7 +198,7 @@ fn the_top_bar_and_the_language_list_play_nothing() {
     }
     rig.hub.panel_key("right");
     assert!(rig.hub.flip_mode() && rig.hub.step_theme());
-    assert!(rig.speaker.plays().is_empty());
+    assert_eq!(rig.speaker.plays(), []);
 }
 
 #[test]
@@ -241,7 +241,7 @@ fn a_hold_starting_ending_or_a_cancelled_carry_plays_nothing() {
     for note in [start, AssistNote::HoldEnd, AssistNote::Cancelled] {
         bus.publish(&note).unwrap();
     }
-    assert!(rig.speaker.plays().is_empty());
+    assert_eq!(rig.speaker.plays(), []);
 }
 
 #[test]
@@ -263,7 +263,7 @@ fn volume_0_never_plays_and_50_plays_at_half_each_gain() {
     let (rig, _face, _host) = rig_with(|s| s.sound_volume = 0);
     rig.hub.sent(tap("a"), || {});
     sound_all(&rig);
-    assert!(rig.speaker.plays().is_empty());
+    assert_eq!(rig.speaker.plays(), []);
     let (rig, _face, _host) = rig_with(|s| s.sound_volume = 50);
     sound_all(&rig);
     let half = SWITCHED.into_iter().map(cue);

@@ -41,7 +41,7 @@ fn a_feature_waiting_for_a_provider_switched_off_says_to_switch_it_on() {
         !rig.act(acts::RETRY, waits.as_str(), "", 0),
         "nothing to try again"
     );
-    assert!(rig.sent().is_empty());
+    assert_eq!(rig.sent(), []);
 }
 
 #[test]

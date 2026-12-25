@@ -1,0 +1,49 @@
+# The start at sign-in on Linux (ADR-0110), compiled in: a desktop entry in an autostart folder, which GNOME, KDE and the
+# others start with the session (freedesktop.org's autostart and desktop entry specifications).
+
+# The entry's file, under one name in every folder, so the person's own hides the package's.
+file = "keyxtend.desktop"
+# What a half-written one is called until it is whole.
+temp = "keyxtend.desktop.tmp"
+# The folder inside each config folder.
+folder = "autostart"
+# The whole PC's config folders, the most important first: the variable's list, else this one. The person's own config
+# folder comes before them all (`layouts.toml` `[config]`).
+dirs_var = "XDG_CONFIG_DIRS"
+dirs_split = ":"
+dirs = "/etc/xdg"
+# The variable whose folders a program named without one is looked up in.
+path_var = "PATH"
+# The one command's own script (ADR-0112), which it leaves in the folder above the program's: only such a copy, which no
+# package brought, adds the start by itself, at its first start ever.
+kept = "install.sh"
+# The most bytes of an entry read.
+max_bytes = 65536
+# The entry we write, and the package brings; `{exec}` stands for the quoted program and the flag, `{program}` for the
+# program, without which desktops skip the entry, and `{shown}` for the lines of `[shown]`.
+entry = """
+[Desktop Entry]
+Type=Application
+{shown}
+TryExec={program}
+Exec={exec}
+Terminal=false
+"""
+
+[shown]
+# How a desktop's own page shows the entry: each key, and the one of the menu entry (`packaging/linux/keyxtend.desktop`)
+# whose lines it takes, in every language, so the two never differ.
+Name = "Name"
+Comment = "GenericName"
+Icon = "Icon"
+
+[keys]
+# The group that counts, and its keys: the command, then each way a desktop's own page turns an entry off.
+group = "[Desktop Entry]"
+exec = "Exec"
+hidden = "Hidden"
+enabled = "X-GNOME-Autostart-enabled"
+only = "OnlyShowIn"
+not = "NotShowIn"
+# What splits a list of desktops.
+split = ";"

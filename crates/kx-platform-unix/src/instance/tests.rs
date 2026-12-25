@@ -1,4 +1,5 @@
 use super::*;
+use kx_platform::ui::Answer;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The shipped table, which must parse.
@@ -29,7 +30,7 @@ fn each_command_reads_back_from_its_shared_name() {
     for command in Command::ALL {
         assert_eq!(decode(command.name().as_bytes()), Some(command));
     }
-    assert_eq!(limit(), 5, "one past the longest name");
+    assert_eq!(limit(), 9, "one past the longest name");
 }
 
 #[test]
@@ -106,6 +107,12 @@ fn no_socket_or_none_listening_is_no_window_and_the_rest_is_refused() {
     assert_eq!(reach_error(ErrorKind::Other, None), UiError::Refused(0));
 }
 
+/// `command` as a later copy that waits for no answer hands it over.
+fn asked(command: Command) -> Asked {
+    let answer = Answer::new(|| {});
+    Asked { command, answer }
+}
+
 /// A slot whose listener counts its calls.
 fn counting() -> (Slot, Arc<AtomicUsize>) {
     let count = Arc::new(AtomicUsize::new(0));
@@ -119,26 +126,26 @@ fn counting() -> (Slot, Arc<AtomicUsize>) {
 #[test]
 fn a_heard_command_reaches_the_listener_which_stays() {
     let (slot, count) = counting();
-    heard(&slot, Command::Show);
-    heard(&slot, Command::Quit);
+    heard(&slot, asked(Command::Show));
+    heard(&slot, asked(Command::Quit));
     assert_eq!(count.load(Ordering::SeqCst), 2);
     assert!(lock(&slot).is_some());
-    heard(&Slot::default(), Command::Show);
+    heard(&Slot::default(), asked(Command::Show));
 }
 
 #[test]
 fn a_panicking_listener_stays_and_a_new_one_set_during_the_call_wins() {
     let slot = Slot::default();
     *lock(&slot) = Some(Box::new(|_| panic!("a listener's bug")));
-    heard(&slot, Command::Show);
+    heard(&slot, asked(Command::Show));
     assert!(lock(&slot).is_some(), "kept after its panic");
     let (fresh, count) = counting();
     let swap = Slot::clone(&slot);
     let taken = Mutex::new(lock(&fresh).take());
     let set: OnCommand = Box::new(move |_| *lock(&swap) = lock(&taken).take());
     *lock(&slot) = Some(set);
-    heard(&slot, Command::Show);
-    heard(&slot, Command::Quit);
+    heard(&slot, asked(Command::Show));
+    heard(&slot, asked(Command::Quit));
     assert_eq!(
         count.load(Ordering::SeqCst),
         1,

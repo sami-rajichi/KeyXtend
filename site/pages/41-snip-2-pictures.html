@@ -1,0 +1,226 @@
+<!-- Snip: the lessons about pictures of the screen. -->
+<section class="page flow lesson" data-page="snip-part" id="{{ $lang }}-snip-part" aria-labelledby="{{ $lang }}-snip-part-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-part-name">{{ snip-part.name }}</h2>
+<p>{{ snip-part.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot snip-key snip-part.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark snip-key snip }}"></b>
+</figure>
+<ol>
+<li>{{ snip-part.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-frame snip-part.frame }}
+<b class="spot" data-put="left" data-step="2" data-at="{{ @mark snip-frame from }}"></b>
+<b class="spot" data-put="right" data-step="3" data-at="{{ @mark snip-frame to }}"></b>
+<b class="spot" data-put="before" data-step="4" data-at="{{ @mark snip-frame copy }}"></b>
+</figure>
+<ol start="2">
+<li>{{ snip-part.two }}</li>
+<li>{{ snip-part.three }}</li>
+<li>{{ snip-part.four }}</li>
+<li data-told="words">{{ snip-part.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.linux }}</b> {{ snip-part.linux }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-window" id="{{ $lang }}-snip-window" aria-labelledby="{{ $lang }}-snip-window-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-window-name">{{ snip-window.name }}</h2>
+<p>{{ snip-window.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot snip-bar-pictures snip-how.left }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark snip-bar-pictures window }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark snip-bar-pictures full }}"></b>
+</figure>
+<ol>
+<li>{{ snip-window.one }}</li>
+<li data-told="words">{{ snip-window.two }}</li>
+<li>{{ snip-window.three }}</li>
+<li data-told="words">{{ snip-window.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ snip-window.frame-name }}</b> {{ snip-window.frame }}</p>
+<p><b>{{ note.linux }}</b> {{ snip-window.linux }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-save" id="{{ $lang }}-snip-save" aria-labelledby="{{ $lang }}-snip-save-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-save-name">{{ snip-save.name }}</h2>
+<p>{{ snip-save.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot snip-strip snip-save.strip }}
+<b class="spot" data-put="below" data-step="2" data-at="{{ @mark snip-strip save }}"></b>
+</figure>
+<ol>
+<li data-told="words">{{ snip-save.one }}</li>
+<li>{{ snip-save.two }}</li>
+<li data-told="words">{{ snip-save.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-panel="#{{ $lang }}-snip-panel"><b>{{ snip-save.where-name }}</b> {{ snip-save.where }}</p>
+<p><b>{{ note.careful }}</b> {{ snip-save.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-draw" id="{{ $lang }}-snip-draw" aria-labelledby="{{ $lang }}-snip-draw-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-draw-name">{{ snip-draw.name }}</h2>
+<p>{{ snip-draw.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-strip snip-save.strip }}
+<b class="spot" data-put="below" data-step="1" data-at="{{ @mark snip-strip edit }}"></b>
+</figure>
+<ol>
+<li>{{ snip-draw.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-editor snip-draw.editor }}
+<b class="spot" data-put="left" data-step="2" data-at="{{ @mark snip-editor tools }}"></b>
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark snip-editor inks }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark snip-editor drawn }}"></b>
+<b class="spot" data-put="above" data-step="5" data-at="{{ @mark snip-editor keeps }}"></b>
+</figure>
+<ol start="2">
+<li>{{ snip-draw.two }}</li>
+<li>{{ snip-draw.three }}</li>
+<li>{{ snip-draw.four }}</li>
+<li>{{ snip-draw.five }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-tools" id="{{ $lang }}-snip-tools" aria-labelledby="{{ $lang }}-snip-tools-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-tools-name">{{ snip-tools.name }}</h2>
+<p>{{ snip-tools.what }}</p>
+</div>
+<div class="steps">
+<div class="part row">
+<figure class="shot">
+{{ @shot snip-tools-1 snip-tools.row }}
+</figure>
+<ol>
+<li data-told="words">{{ snip-tools.one }}</li>
+</ol>
+</div>
+<div class="part row">
+<figure class="shot">
+{{ @shot snip-tools-2 snip-tools.row }}
+</figure>
+<ol start="2">
+<li data-told="words">{{ snip-tools.two }}</li>
+</ol>
+</div>
+<div class="part row">
+<figure class="shot">
+{{ @shot snip-tools-3 snip-tools.row }}
+</figure>
+<ol start="3">
+<li data-told="words">{{ snip-tools.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ snip-tools.shapes-name }}</b> {{ snip-tools.shapes }}</p>
+<p><b>{{ snip-tools.pens-name }}</b> {{ snip-tools.pens }}</p>
+<p><b>{{ snip-tools.words-name }}</b> {{ snip-tools.words }}</p>
+<p><b>{{ snip-tools.steps-name }}</b> {{ snip-tools.steps }}</p>
+<p><b>{{ snip-tools.eraser-name }}</b> {{ snip-tools.eraser }}</p>
+<p><b>{{ snip-tools.crop-name }}</b> {{ snip-tools.crop }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-cover" id="{{ $lang }}-snip-cover" aria-labelledby="{{ $lang }}-snip-cover-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-cover-name">{{ snip-cover.name }}</h2>
+<p>{{ snip-cover.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot snip-tools-3 snip-cover.key }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark snip-tools-3 cover }}"></b>
+</figure>
+<ol>
+<li>{{ snip-cover.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-cover snip-cover.hidden }}
+<b class="spot" data-put="corner" data-step="2" data-at="{{ @mark snip-cover cover }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark snip-cover cover }}"></b>
+</figure>
+<ol start="2">
+<li>{{ snip-cover.two }}</li>
+<li>{{ snip-cover.three }}</li>
+<li data-told="words">{{ snip-cover.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ snip-cover.careful }}</p>
+<p link-copies="#{{ $lang }}-copies-delete"><b>{{ snip-cover.old-name }}</b> {{ snip-cover.old }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-close" id="{{ $lang }}-snip-close" aria-labelledby="{{ $lang }}-snip-close-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-close-name">{{ snip-close.name }}</h2>
+<p>{{ snip-close.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot snip-bar-end snip-close.end }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark snip-bar-end close }}"></b>
+</figure>
+<ol>
+<li>{{ snip-close.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-ask snip-close.ask }}
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark snip-ask drop }}"></b>
+<b class="spot" data-put="before" data-step="4" data-at="{{ @mark snip-ask back }}"></b>
+</figure>
+<ol start="2">
+<li data-told="words">{{ snip-close.two }}</li>
+<li>{{ snip-close.three }}</li>
+<li>{{ snip-close.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ snip-close.bubble-name }}</b> {{ snip-close.bubble }}</p>
+</div>
+</section>

@@ -185,6 +185,6 @@ mod tests {
         hidden.set_copies(Err(HiddenError::Unreadable));
         assert_eq!(hidden.copies(), Err(HiddenError::Unreadable));
         assert_eq!(hidden.remove(&copy("a")), Err(HiddenError::Unreadable));
-        assert!(hidden.removed().is_empty());
+        assert_eq!(hidden.removed(), []);
     }
 }

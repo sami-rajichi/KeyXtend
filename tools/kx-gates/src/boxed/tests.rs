@@ -15,7 +15,7 @@ fn takes_the_cap_the_program_and_its_arguments_in_order() {
 #[test]
 fn a_program_with_no_arguments_is_fine() {
     let b = of(&["--mb", "64", r"C:\tools\probe.exe"]).expect("valid");
-    assert!(b.args.is_empty());
+    assert_eq!(b.args, [""; 0]);
 }
 
 #[test]

@@ -1,0 +1,45 @@
+/* On paper: the whole plain text of the language at hand, dark on white, wherever the reader is. */
+@media print {
+  /* The script gives the reading page the lamp's colours. */
+  :root {
+    color-scheme: light !important;
+  }
+
+  body {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  [data-page][hidden] {
+    display: block;
+  }
+
+  body > nav,
+  body > canvas,
+  body > article:not(.now),
+  .keys,
+  .card,
+  .bar,
+  .find,
+  .contents[data-page],
+  .here,
+  .notices,
+  .notches {
+    display: none;
+  }
+
+  /* Where no script runs, no language is at hand, so all are printed. */
+  body:not(.book, .plain) > article {
+    display: block;
+  }
+
+  h1,
+  h2 {
+    break-after: avoid;
+  }
+
+  :focus {
+    outline: none;
+  }
+}

@@ -108,8 +108,8 @@ fn before_the_power_module_speaks_the_key_is_dim_says_so_and_does_nothing() {
     let p = Power::quiet();
     assert_eq!(p.key(), off());
     assert_eq!(p.b.rig.tap(KEY), Ok(FaceReply::default()));
-    assert!(p.heard().is_empty());
-    assert!(p.b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(p.heard(), []);
+    assert_eq!(p.b.rig.fakes.injector.strokes(), []);
 }
 
 #[test]
@@ -130,7 +130,7 @@ fn a_power_module_that_stops_dims_the_key_again_and_its_clicks_do_nothing() {
     p.b.send(&PowerChanged::OFF);
     assert_eq!(p.key(), off());
     p.b.rig.tap(KEY).unwrap();
-    assert!(p.heard().is_empty());
+    assert_eq!(p.heard(), []);
 }
 
 #[test]
@@ -140,8 +140,8 @@ fn a_power_click_sends_nothing_to_the_app_and_keeps_the_latches() {
     p.b.rig.tap("shift").unwrap();
     p.b.rig.tap(KEY).unwrap();
     assert_eq!(p.b.key("shift")["on"], true);
-    assert!(p.b.rig.fakes.injector.strokes().is_empty());
-    assert!(p.b.rig.fakes.shortcuts.sent().is_empty());
+    assert_eq!(p.b.rig.fakes.injector.strokes(), []);
+    assert_eq!(p.b.rig.fakes.shortcuts.sent(), []);
 }
 
 #[test]

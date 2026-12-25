@@ -211,6 +211,9 @@ pub enum HookError {
     /// The system needs a one-time setup, with its own password, before the hook may start (ADR-0100).
     #[error("the pointer hook needs a one-time system setup")]
     Setup,
+    /// The system has no mouse the hook may take, as with a touchpad alone on Linux (ADR-0100).
+    #[error("the pointer hook found no mouse")]
+    NoMouse,
 }
 
 /// A running hook. Dropping it is the only way to stop, and the drop returns once the host has called `release` (never
@@ -229,7 +232,7 @@ pub trait PointerHook: Send + Sync {
     ///
     /// # Errors
     /// `Busy` when a hook already runs, `Refused` when the OS refuses it, `Thread` when its thread fails, `Setup` when
-    /// the system must first be set up.
+    /// the system must first be set up, `NoMouse` when it has no mouse the hook may take.
     fn start(
         &self,
         engine: Box<dyn PointerEngine>,

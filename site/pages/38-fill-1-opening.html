@@ -1,0 +1,37 @@
+<!-- Quick-fill: its opening, how it works, and the list of its lessons. -->
+<section class="page opening" data-page="fill" id="{{ $lang }}-fill" aria-labelledby="{{ $lang }}-fill-name">
+<i class="key" data-section="fill"></i>
+<h2 id="{{ $lang }}-fill-name">{{ fill.name }}</h2>
+<p class="lead">{{ fill.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="fill-how" id="{{ $lang }}-fill-how" aria-labelledby="{{ $lang }}-fill-how-name">
+<h2 id="{{ $lang }}-fill-how-name">{{ fill-how.name }}</h2>
+<figure class="shot">
+{{ @shot fill-list fill-how.seen }}
+</figure>
+<p>{{ fill-how.keep }}</p>
+<p>{{ fill-how.use }}</p>
+<p>{{ fill-how.lock }}</p>
+</section>
+
+<section class="page flow" data-page="fill-list" id="{{ $lang }}-fill-list" aria-labelledby="{{ $lang }}-fill-list-name">
+<h2 id="{{ $lang }}-fill-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways many">
+<li><a href="#{{ $lang }}-fill-save">{{ fill-save.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-make">{{ fill-make.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-login">{{ fill-login.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-one">{{ fill-one.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-find">{{ fill-find.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-change">{{ fill-change.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-safe">{{ fill-safe.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-see">{{ fill-see.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-way">{{ fill-way.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-secret">{{ fill-secret.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-bring">{{ fill-bring.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-keepass">{{ fill-keepass.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-off">{{ fill-off.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-fill-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

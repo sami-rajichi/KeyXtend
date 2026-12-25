@@ -6,6 +6,7 @@ use serde::Deserialize;
 use super::StageError;
 use super::engine::Engine;
 use super::os::{Host, OsStage};
+use super::private::PrivateConfig;
 use super::voice::Voice;
 use crate::config::ConfigError;
 use crate::devtools::config::first_failing;
@@ -31,12 +32,16 @@ pub(crate) struct StageConfig {
     pub qml_dir: String,
     /// Folder names the stage must never hold.
     pub banned: Vec<String>,
+    /// Extensions of the files the stage must never hold: QML and script source, which Qt would compile and run.
+    pub banned_ext: Vec<String>,
     /// The gate-only build's flag; the check refuses a program that holds its text.
     pub gate_flag: String,
     /// The worker's gate-only feature; the check refuses a program holding the sound flag only it takes.
     pub worker_gate: Gate,
     /// The voice files, staged in the platform's folder beside the worker (ADR-0044).
     pub voice: Voice,
+    /// The building PC's folders, which no shipped file may name.
+    pub private: PrivateConfig,
     /// Windows' files and loader rules.
     pub windows: OsStage,
     /// Linux's files and loader rules.
@@ -82,6 +87,13 @@ impl StageConfig {
             paths::is_plain_name,
             ConfigError::NotPlain,
         )?;
+        each(
+            "banned_ext",
+            &self.banned_ext,
+            paths::is_plain_name,
+            ConfigError::NotPlain,
+        )?;
+        self.private.validate()?;
         self.windows.validate()?;
         self.linux.validate()?;
         self.check_worker()?;
@@ -110,6 +122,11 @@ impl StageConfig {
         }
     }
 
+    /// The name of the system the stage runs for, or `NoTable` for one without a table.
+    pub(crate) fn system(&self) -> Result<&'static str, StageError> {
+        self.host.map(Host::name).ok_or(StageError::NoTable)
+    }
+
     /// Every gate-only flag no staged or signed program may hold: the app's own, and the sound flag its voice gate
     /// build passes the gate worker, which takes it too.
     pub(crate) fn gate_flags(&self) -> [&str; 2] {
@@ -128,7 +145,7 @@ impl StageConfig {
 }
 
 /// The program file name of package `name`.
-fn exe(name: &str) -> String {
+pub(super) fn exe(name: &str) -> String {
     format!("{name}{}", std::env::consts::EXE_SUFFIX)
 }
 

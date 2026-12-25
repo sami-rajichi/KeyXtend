@@ -77,7 +77,7 @@
   - Files copied to another PC or account open nothing, as the key is wrapped by the OS (ADR-0010).
   - A hidden run never opens the notebook: the module stays off (`a_hidden_run_keeps_quick_fill_off_with_its_note_and_writes_nothing`).
   - The box names only itself; opening it offline needs the password against scrypt at `box_work`, at least `box_min_chars` characters.
-  - No value reaches a log, the clipboard or an unsealed file: the panic hook logs only a place (`apps/keyxtend/src/quiet.rs:16-19`), the module holds no `WriteClipboard`, a temp file holds sealed bytes, and the worker writes nothing. A crash dump is the one gap (`keyxtend.md`).
+  - No value reaches a log, the clipboard or an unsealed file: the panic hook logs only a place (`apps/keyxtend/src/quiet.rs:16-19`), the module holds no `WriteClipboard`, a temp file holds sealed bytes, and the worker writes nothing. A crash dump of Windows or macOS is the one gap (`keyxtend.md`).
 - **Denial of service:**
   - A crafted box or KeePass file hurts neither side. Each is capped before the worker (`read` in `crates/kx-platform/src/places/file.rs`), each frame before its payload (`crates/kx-ipc/src/frame.rs:70`), and age's work and the KDF's cost before any key (`keyxtend-worker.md`). A panic or a dead worker answers `Failed`, and what comes back passes the store's caps.
   - Every box call blocks up to `vault_ms`, so jobs run one at a time on the `kx-vault-box` thread, never on the bus's or the actor's; a stop lets the running job end, runs no queued one, and wipes their passwords.

@@ -50,7 +50,7 @@ fn no_view_shows_until_the_ui_tells_its_rows() {
     let mut rig = Rig::new();
     rig.send(Msg::Open);
     assert_eq!(rig.panels(), [true]);
-    assert!(rig.views().is_empty());
+    assert_eq!(rig.views(), []);
     rig.send(Msg::Act(FillAct {
         round: 0,
         click: FillClick::Rows(rig::ROWS),

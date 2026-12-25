@@ -118,7 +118,7 @@ pub fn parse(text: &str, file: &Path) -> Result<TargetConfig, ConfigError> {
         source,
     })?;
     check(&cfg, file)?;
-    let dir = file.parent().map(Path::to_path_buf).unwrap_or_default();
+    let dir = file.parent().map_or_default(Path::to_path_buf);
     cfg.log = dir.join(&cfg.log);
     Ok(cfg)
 }

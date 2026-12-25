@@ -9,11 +9,13 @@ use crate::page::ChoiceSource;
 pub struct NoticeAsk {
     /// The main button's text, which answers Yes.
     pub yes: &'static str,
-    /// The other button's text, which answers No, as closing the notice does.
+    /// The other button's text, which answers No, as closing the notice does unless it may be skipped.
     pub no: &'static str,
     /// The source of the asker's own list whose values stand in for Yes; a pick answers Yes with its value. `None` asks
     /// Yes or No.
     pub picks: Option<ChoiceSource>,
+    /// Closing the notice by neither button answers nothing, so its raiser may ask again another day.
+    pub skip: bool,
 }
 
 impl NoticeAsk {
@@ -22,20 +24,47 @@ impl NoticeAsk {
         yes: "button.yes",
         no: "button.no",
         picks: None,
+        skip: false,
+    };
+
+    /// Yes and No for a question that stays open when it is closed by neither.
+    pub const YES_NO_SKIP: Self = Self {
+        skip: true,
+        ..Self::YES_NO
     };
 
     /// A memory check's Check and Later.
     pub const CHECK_LATER: Self = Self {
         yes: "button.check",
         no: "button.later",
-        picks: None,
+        ..Self::YES_NO
     };
 
     /// An offer's Yes and Later.
     pub const YES_LATER: Self = Self {
         yes: Self::YES_NO.yes,
-        no: Self::CHECK_LATER.no,
+        ..Self::CHECK_LATER
+    };
+
+    /// News of a page: a button that opens it, and Close.
+    pub const OPEN_CLOSE: Self = Self {
+        yes: "button.open-page",
+        no: "button.close",
+        ..Self::YES_NO
+    };
+
+    /// A change that waits for the next start: Quit, or Later.
+    pub const QUIT_LATER: Self = Self {
+        yes: "button.quit",
+        ..Self::CHECK_LATER
+    };
+
+    /// A note: Got it closes it for this run, as closing it by neither button does, and Don't show again for good.
+    pub const GOT_IT_NO_MORE: Self = Self {
+        yes: "button.got-it",
+        no: "button.no-more",
         picks: None,
+        skip: true,
     };
 
     /// The user's languages from the asker's own, then Later.

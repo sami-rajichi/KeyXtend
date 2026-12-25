@@ -1,14 +1,14 @@
 # Security note: kx-platform-net
 
 - **Owner:** product owner
-- **Last review:** 2026-12-18 (P15: `TlsHttp` for Linux and macOS and its HTTP/1.1 part, from the code); 2026-11-20 (T23 fix wave: every request pins Windows' sign-in off with the other `PINNED` options, and WinHTTP's own copies of a call's head and sound are accepted); 2026-11-20 (P11 part 2 task 22: the `speech-net` job's POST added from the code, the crate's README and the task 8 report); 2026-11-16 (P11 task 29 `kx-security-check`: a first address needs a host listed by name; final). Earlier reviews are in git.
+- **Last review:** 2026-12-20 (P14 task 6: the `news` job as a third caller, and its faults' map); 2026-12-18 (P15: `TlsHttp` for Linux and macOS and its HTTP/1.1 part, from the code); 2026-11-20 (T23 fix wave: every request pins Windows' sign-in off with the other `PINNED` options, and WinHTTP's own copies of a call's head and sound are accepted); 2026-11-20 (P11 part 2 task 22: the `speech-net` job's POST added from the code, the crate's README and the task 8 report); 2026-11-16 (P11 task 29 `kx-security-check`: a first address needs a host listed by name; final). Earlier reviews are in git.
 - **Status:** Reviewed
-- **Scope:** `crates/kx-platform-net`, used only by `keyxtend-worker`'s `fetch` and `speech-net` jobs (ADR-0004, ADR-0043 decision 8, ADR-0047 decision 6). It holds the `Http` port with its address, redirect and range rules, the one-request `Call` (GET or POST, `Field`, `Verb`, `SEND_CHUNK`) the speech job sends, the WinHTTP adapter (`WinHttp`), the rustls one for Linux and macOS (`TlsHttp`, ADR-0102) and a scripted fake behind the `fake` feature. The `keyxtend` app never depends on it; P11 task 22 adds it to tidy's `banned_network` list.
+- **Scope:** `crates/kx-platform-net`, used only by `keyxtend-worker`'s `fetch`, `speech-net` and `news` jobs (ADR-0004, ADR-0043 decision 8, ADR-0047 decision 6, ADR-0111). It holds the `Http` port with its address, redirect and range rules, the one-request `Call` (GET or POST, `Field`, `Verb`, `SEND_CHUNK`) the speech job sends, the WinHTTP adapter (`WinHttp`), the rustls one for Linux and macOS (`TlsHttp`, ADR-0102) and a scripted fake behind the `fake` feature. The `keyxtend` app never depends on it; P11 task 22 adds it to tidy's `banned_network` list.
 
 ## Capabilities
 | Capability | Why needed | What breaks without it |
 |---|---|---|
-| None held | A library: the worker's `fetch` and `speech-net` jobs call it, and the module that asks for a download or a cloud dictation holds `Network` behind the `ModelFiles` and `CloudSpeech` ports (ADR-0042, ADR-0047). | N/A |
+| None held | A library: the worker's `fetch`, `speech-net` and `news` jobs call it, and the module that asks for a download, a cloud dictation or a look holds `Network` behind the `ModelFiles`, `CloudSpeech` and `News` ports (ADR-0042, ADR-0047, ADR-0111). | N/A |
 
 ## Data handled
 | Data | Class (Secret/Sensitive/Public) | Stored where | Encrypted | Retention |

@@ -111,6 +111,6 @@ mod tests {
             [true, false]
         );
         assert!(got.iter().all(|s| s.dpi == BASE_DPI));
-        assert!(rooms(900.0, &[]).is_empty());
+        assert_eq!(rooms(900.0, &[]), []);
     }
 }

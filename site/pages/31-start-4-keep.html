@@ -1,0 +1,117 @@
+<!-- Start: putting the keyboard away, moving it, and its start with Windows. -->
+<section class="page flow lesson" data-page="start-away" id="{{ $lang }}-start-away" aria-labelledby="{{ $lang }}-start-away-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-away-name">{{ start-away.name }}</h2>
+<p>{{ start-away.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-bar start-bar.seen }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark start-bar minimise }}"></b>
+</figure>
+<ol>
+<li>{{ start-away.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot start-bubble start-away.bubble }}
+<b class="spot" data-step="2" data-at="{{ @mark start-bubble bubble }}"></b>
+</figure>
+<ol start="2">
+<li>{{ start-away.two }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p link-open="#{{ $lang }}-look-open"><b>{{ start-away.side-name }}</b> {{ start-away.side }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-away-2" data-with="start-away" id="{{ $lang }}-start-away-2" aria-labelledby="{{ $lang }}-start-away-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot start-bar start-bar.seen }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark start-bar close }}"></b>
+</figure>
+<ol start="3">
+<li>{{ start-away.three }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot start-tray-menu start-how.menu }}
+<b class="spot" data-put="above" data-step="5" data-at="{{ @mark start-tray-menu show }}"></b>
+</figure>
+<ol start="4">
+<li data-told="words">{{ start-away.four }}</li>
+<li>{{ start-away.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ start-away.lost-name }}</b> {{ start-away.lost }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-move" id="{{ $lang }}-start-move" aria-labelledby="{{ $lang }}-start-move-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-move-name">{{ start-move.name }}</h2>
+<p>{{ start-move.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot start-grip start-move.grip }}
+<b class="spot" data-step="1" data-at="{{ @mark start-grip grip }}"></b>
+</figure>
+<ol>
+<li>{{ start-move.one }}</li>
+</ol>
+</div>
+<ol start="2">
+<li data-told="words">{{ start-move.two }}</li>
+<li data-told="words">{{ start-move.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ note.good }}</b> {{ start-move.good }}</p>
+<p link-size="#{{ $lang }}-look-size"><b>{{ start-move.size-name }}</b> {{ start-move.size }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="start-auto" id="{{ $lang }}-start-auto" aria-labelledby="{{ $lang }}-start-auto-name">
+<div class="what">
+<h2 id="{{ $lang }}-start-auto-name">{{ start-auto.name }}</h2>
+<p>{{ start-auto.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<ol start="2">
+<li data-told="words">{{ mouse-off.two }}</li>
+</ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot start-settings-signin start-auto.row }}
+<b class="spot" data-put="switch" data-step="3" data-at="{{ @mark start-settings-signin switch }}"></b>
+</figure>
+<ol start="3">
+<li>{{ start-auto.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ start-auto.quit-name }}</b> {{ start-auto.quit }}</p>
+<p><b>{{ note.careful }}</b> {{ start-auto.careful }}</p>
+</div>
+</section>

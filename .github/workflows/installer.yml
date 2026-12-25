@@ -1,0 +1,128 @@
+name: Installer
+
+# The Windows installer on a clean runner (ADR-0116): two builds at test versions, a silent install of the first, an
+# update to the second and a removal, then a check that nothing of ours is left, and once more a removal that also takes
+# the person's data; once the simple way, once with full powers. It runs when the installer or what it installs changes,
+# and by hand.
+"on":
+  pull_request:
+    paths:
+      - packaging/windows/**
+      - packaging/agreement/**
+      - xtask/src/dist.rs
+      - xtask/src/dist/**
+      - apps/keyxtend/**
+      - apps/keyxtend-setup/**
+      - crates/kx-platform-windows/src/sign.toml
+      - crates/kx-platform-windows/src/sign/**
+      - crates/kx-platform-windows/src/uiaccess/**
+      - crates/kx-platform-windows/src/signin.toml
+      - crates/kx-platform-windows/src/names.rs
+      - .github/workflows/installer.yml
+      - .github/actions/inno/**
+      - .github/actions/engine/**
+      # The dist table and the version.
+      - Cargo.toml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # The two test versions, the second newer, and where their installers and made scripts go.
+  FIRST: 0.99.1-ci
+  SECOND: 0.99.2-ci
+  BUILDS: ${{ github.workspace }}/../builds
+
+jobs:
+  round:
+    name: install, update, remove (${{ matrix.way }})
+    # The release's own Windows, whose Visual Studio 2022 has the C++ runtime that ships.
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - way: simple
+            switch: ""
+          - way: full powers
+            # The dist table's `full_powers`; a silent update without it keeps the last answer.
+            switch: /FULLPOWERS
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - id: qt
+        uses: ./.github/actions/qt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: qt-${{ steps.qt.outputs.version }}
+      # The cache keeps neither the engine's DLL copies nor a reason to copy them again; this makes it copy them.
+      - uses: ./.github/actions/engine
+      - uses: ./.github/actions/vulkan
+        timeout-minutes: 15
+      - uses: ./.github/actions/inno
+      - name: Build the first and the second version
+        shell: pwsh
+        run: |
+          ./packaging/windows/ci/build.ps1 -Version $env:FIRST -Out "$env:BUILDS/first"
+          ./packaging/windows/ci/build.ps1 -Version $env:SECOND -Out "$env:BUILDS/second"
+      - name: Another folder is refused before anything is written
+        shell: pwsh
+        env:
+          OTHER: C:\Elsewhere
+        run: |
+          . ./packaging/windows/ci/defines.ps1
+          $made = "$env:BUILDS/first/kx.iss"
+          $code = (Read-Defines $made).OtherFolderExit
+          ./packaging/windows/ci/install.ps1 -From "$env:BUILDS/first" -More "/DIR=$env:OTHER" -Refused $code
+          if (Test-Path -LiteralPath $env:OTHER) { throw "$env:OTHER was made" }
+          ./packaging/windows/ci/left.ps1 -Made $made
+          if ($LASTEXITCODE) { throw 'the refused install left something behind' }
+      - name: Install the first version without questions
+        shell: pwsh
+        env:
+          SWITCH: ${{ matrix.switch }}
+        run: ./packaging/windows/ci/install.ps1 -From "$env:BUILDS/first" -More $env:SWITCH
+      - name: Check the first install
+        shell: pwsh
+        env:
+          WAY: ${{ matrix.way }}
+        run: ./packaging/windows/ci/installed.ps1 -Made "$env:BUILDS/first/kx.iss" -Full:($env:WAY -ne 'simple')
+      # In French over the runner's English, so the check after it also sees that the English Settings entry went, and with
+      # the fixed folder named by hand, which passes.
+      - name: Update to the second version without questions
+        shell: pwsh
+        run: |
+          . ./packaging/windows/ci/defines.ps1
+          $app = Join-Path $env:ProgramFiles (Read-Defines "$env:BUILDS/second/kx.iss").Product
+          ./packaging/windows/ci/install.ps1 -From "$env:BUILDS/second" -More '/LANG=fr', "/DIR=`"$app`""
+      - name: Check the update
+        shell: pwsh
+        env:
+          WAY: ${{ matrix.way }}
+        run: ./packaging/windows/ci/installed.ps1 -Made "$env:BUILDS/second/kx.iss" -Full:($env:WAY -ne 'simple')
+      - name: An older version over the newer one is refused
+        shell: pwsh
+        env:
+          WAY: ${{ matrix.way }}
+        run: |
+          # Inno's own code when the script stops the installer at its start.
+          ./packaging/windows/ci/install.ps1 -From "$env:BUILDS/first" -Refused 1
+          ./packaging/windows/ci/installed.ps1 -Made "$env:BUILDS/second/kx.iss" -Full:($env:WAY -ne 'simple')
+      - name: Remove it without questions, and only the person's data stays
+        shell: pwsh
+        run: ./packaging/windows/ci/remove.ps1 -Made "$env:BUILDS/second/kx.iss"
+      - name: Install it again, and remove it with the person's data
+        shell: pwsh
+        env:
+          SWITCH: ${{ matrix.switch }}
+        run: |
+          ./packaging/windows/ci/install.ps1 -From "$env:BUILDS/second" -More $env:SWITCH
+          ./packaging/windows/ci/delete.ps1 -Made "$env:BUILDS/second/kx.iss"

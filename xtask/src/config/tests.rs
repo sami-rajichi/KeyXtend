@@ -37,10 +37,13 @@ fn each_required_list_must_not_be_empty() {
     emptied("spawn_extensions", |c| c.spawn_extensions.clear());
     emptied("banned_spawns", |c| c.banned_spawns.clear());
     emptied("host_words", |c| c.host_words.clear());
+    emptied("qml_dirs", |c| c.qml_dirs.clear());
+    emptied("qml_extensions", |c| c.qml_extensions.clear());
+    emptied("name_walks", |c| c.name_walks.clear());
 }
 
 /// Each list of the tidy config, by name.
-fn lists(c: &mut TidyConfig) -> [(&'static str, &mut Vec<String>); 13] {
+fn lists(c: &mut TidyConfig) -> [(&'static str, &mut Vec<String>); 16] {
     [
         ("extensions", &mut c.extensions),
         ("scan_dirs", &mut c.scan_dirs),
@@ -55,6 +58,9 @@ fn lists(c: &mut TidyConfig) -> [(&'static str, &mut Vec<String>); 13] {
         ("banned_spawns", &mut c.banned_spawns),
         ("build_scripts", &mut c.build_scripts),
         ("spawn_allowed", &mut c.spawn_allowed),
+        ("qml_dirs", &mut c.qml_dirs),
+        ("qml_extensions", &mut c.qml_extensions),
+        ("name_walks", &mut c.name_walks),
     ]
 }
 
@@ -186,6 +192,10 @@ fn error_messages_name_their_values() {
         ConfigError::BlankEntry("a").to_string(),
         "a must hold no blank entry"
     );
+    assert_eq!(
+        ConfigError::Lacks("tag", "{version}").to_string(),
+        "tag must hold {version}"
+    );
 }
 
 #[test]
@@ -201,7 +211,8 @@ fn tidy_config_rejects_unknown_field() {
         "deny_attr": "y", "root_kinds": [], "test_only": [], "bridge_crate": "b",
         "bridge_dir": "d", "safety_tag": "t", "spawn_dirs": [], "spawn_extensions": [],
         "banned_spawns": [], "build_scripts": [], "apart": [], "text_dir": "i18n",
-        "text_ext": "ftl", "host_words": [], "bogus": 1
+        "text_ext": "ftl", "host_words": [], "qml_dirs": [], "qml_extensions": [],
+        "name_walks": [], "bogus": 1
     }"#;
     assert!(serde_json::from_str::<TidyConfig>(json).is_err());
     let known = json.replace(r#", "bogus": 1"#, "");
@@ -291,4 +302,12 @@ fn a_file_allowed_to_spawn_outside_the_workspace_is_rejected() {
         let want = Err(ConfigError::NotRelative("spawn_allowed"));
         assert_eq!(config.validate(), want, "{bad}");
     }
+}
+
+#[test]
+fn a_qml_folder_outside_the_workspace_is_rejected() {
+    let mut config = tidy();
+    config.qml_dirs.push("../qml".to_string());
+    let want = Err(ConfigError::NotRelative("qml_dirs"));
+    assert_eq!(config.validate(), want);
 }

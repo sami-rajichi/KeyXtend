@@ -30,7 +30,7 @@ Versions are pre-1.0 until the Windows feature set is complete.
    - contrast is ≥ 4.5:1 in light and dark.
 6. **Manual Windows check:** the module's checklist has been run on a real Windows 11 PC and saved in `docs/test-reports/`.
 7. **Review:** `kx-review` passes on every changed file (no hardcoded values, short texts, small files). `/code-review` and `/security-review` have run, and findings are resolved.
-8. **Docs:** the user-facing README section and `CHANGELOG.md` are updated. There is a `docs/WORKLOG.md` entry (timestamp + 3–4 sentences).
+8. **Docs:** the section in `docs/details.md` and `CHANGELOG.md` are updated. There is a `docs/WORKLOG.md` entry (timestamp + 3–4 sentences).
 
 ---
 
@@ -132,7 +132,7 @@ Versions are pre-1.0 until the Windows feature set is complete.
 - `kx-platform-windows`: `SendInput` Unicode + VK, `dwExtraInfo` tag, the key-press route for `key_apps`, the no-activate topmost window and its guard, per-monitor DPI v2, the system look, backdrops, one running copy and the tray icon.
 - `kx-theme`: all three themes' tokens from the spike, the look view, WCAG contrast and the high-contrast palette, with no Qt (ADR-0016).
 - `kx-ui` (Qt Quick, ADR-0013): the keyboard view in all three themes (light + soft dark), top bar with a theme button (a trial, dropped in P13 for Settings' Look section), sun/moon, move (click, move, click), resize, minimise to bubble, size S/M/L plus steps, tips, the notice banner, the tray menu, and EN/FR/AR texts in the keyboard's language (ADR-0017, ADR-0020).
-- `apps/keyxtend`: the app over the kernel and Qt, with the log, the panic hook, `--show` and `--quit`, and a hardened Qt start for the uiAccess build.
+- `apps/keyxtend`: the app over the kernel and Qt, with the log, the panic hook, `--show` and `--quit`, and a hardened Qt start.
 - **Moves in:** the keyboard, layouts, window guard, theme and Qt face parts of the spike (move map, P3).
 - **Gates to pass here:** G8 budgets (development PC and weak mode), G9 window flags, G10 Narrator and NVDA, G11 DPI, G13 live following of accent, dark mode and high contrast plus the frosted-glass tries, G26 other languages. G1–G4 and G25's language part run on the product.
 - **Remembers its state:** size, position, theme, light or dark and mode survive a restart or shutdown (`kx-settings`); the bubble sits in a bottom corner of the screen.
@@ -275,18 +275,17 @@ Versions are pre-1.0 until the Windows feature set is complete.
 
 ## Phase 14 — Release pipeline — v1.0 (Windows)
 
-- G14 soak: 4 hours of automatic typing; memory does not grow and nothing crashes.
+- G14 soak: moved after v1.0 to F18 (owner, 2026-12-20).
 - A tag triggers CI:
   - deny, audit;
-  - `cargo auditable build --release`;
-  - CycloneDX SBOM;
+  - CycloneDX SBOM (`cargo xtask sbom`, ADR-0120);
   - the installer;
   - `actions/attest`;
   - SHA-256 checksums;
-  - a GitHub Release.
-- Sign releases with a paid signature, as the free SignPath route needs an open-source licence (ADR-0030): Azure Artifact Signing, a certificate authority or the Microsoft Store. Until then: unsigned releases with a clear README.
-- winget manifest; Scoop Extras.
+  - a draft GitHub Release, which the owner publishes.
+- No paid signature (ADR-0108): the full install signs the program on each PC, after a clear yes. The simple way runs the same program without uiAccess. The Microsoft Store comes after 1.0 (F19), and the Mac package with a friend's test (F20).
+- winget manifest.
 
 ## After v1.0
 
-New features F1–F16 are listed and numbered in `docs/FEATURES.md`. Start one with `/kx-feature F<n>`.
+New features F1–F20 are listed and numbered in `docs/FEATURES.md`. Start one with `/kx-feature F<n>`.

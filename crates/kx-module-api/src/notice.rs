@@ -67,6 +67,8 @@ pub mod args {
     pub const APP: &str = "app";
     /// A translate site's name, as the module's site table gives it.
     pub const SITE: &str = "site";
+    /// The newer version's three numbers.
+    pub const VERSION: &str = "version";
 }
 
 impl Event for Notice {
@@ -101,9 +103,11 @@ pub mod keys {
     pub const MOUSE_HOOK_FAILED: &str = "notice.mouse-hook-failed";
     /// The mouse module needs a one-time system setup; its password prompt opened, and the next toggle tries again.
     pub const MOUSE_HOOK_SETUP: &str = "notice.mouse-hook-setup";
+    /// The mouse module found no mouse, so its modes stay off; once one is connected, the next toggle finds it.
+    pub const MOUSE_NONE: &str = "notice.mouse-none";
     /// An error turned the mouse modes off for this session; a tap on a mode key starts them again.
     pub const MOUSE_RESET: &str = "notice.mouse-reset";
-    /// The mouse module stopped after an error; it comes back when the app restarts.
+    /// The mouse module stopped after an error; it comes back at Try again in Settings, or when the app restarts.
     pub const MOUSE_STOPPED: &str = "notice.mouse-stopped";
     /// A pad tap came before the pointer left the keyboard, so there is nothing to scroll yet.
     pub const SCROLL_POINT: &str = "notice.scroll-point";
@@ -113,11 +117,11 @@ pub mod keys {
     pub const SCROLL_END: &str = "notice.scroll-end";
     /// The platform's scroll target did not open at a pad tap; the next tap tries again.
     pub const SCROLL_FAILED: &str = "notice.scroll-failed";
-    /// The scroll module stopped after an error; it comes back when the app restarts.
+    /// The scroll module stopped after an error; it comes back as the mouse module does.
     pub const SCROLL_STOPPED: &str = "notice.scroll-stopped";
     /// The system's power dialog did not open.
     pub const POWER_FAILED: &str = "notice.power-failed";
-    /// The power module stopped after an error; it comes back when the app restarts.
+    /// The power module stopped after an error; it comes back as the mouse module does.
     pub const POWER_STOPPED: &str = "notice.power-stopped";
     /// The learned words or emails were damaged, so learning starts again from empty.
     pub const WORDS_DAMAGED: &str = "notice.words-damaged";
@@ -155,9 +159,29 @@ pub mod keys {
     pub const TRANSLATE_ASK: &str = "notice.translate-ask";
     /// The translate page did not open.
     pub const TRANSLATE_FAILED: &str = "notice.translate-failed";
+    /// Asks once a start whether the app may look for new versions, with Yes and No.
+    pub const NEWS_ASK: &str = "notice.news-ask";
+    /// A newer version exists, with a button that opens its page.
+    pub const NEWS_NEWER: &str = "notice.news-newer";
+    /// A look the user asked for found this copy to be the newest.
+    pub const NEWS_NEWEST: &str = "notice.news-newest";
+    /// A look the user asked for could not read the page.
+    pub const NEWS_UNREACHED: &str = "notice.news-unreached";
+    /// The new version's page did not open in the browser.
+    pub const NEWS_PAGE_FAILED: &str = "notice.news-page-failed";
+
+    /// The system's scale changed and only a new start takes it, with a button that quits.
+    pub const SCALE_WAITS: &str = "notice.scale-waits";
+    /// An installed copy runs the simple way: what it cannot do, and that the installer's full powers add it.
+    pub const SIMPLE_INSTALLED: &str = "notice.simple-installed";
+    /// A portable copy runs the simple way: what it cannot do, and that an install with full powers adds it.
+    pub const SIMPLE_PORTABLE: &str = "notice.simple-portable";
+
+    /// What a module tells as its own thread crashes: the kernel lists it as failed, so it can be tried again.
+    pub const CRASHED: [&str; 4] = [MODULE_FAILED, MOUSE_STOPPED, SCROLL_STOPPED, POWER_STOPPED];
 
     /// Every notice key, so the UI can check that each has its text.
-    pub const ALL_KEYS: [&str; 40] = [
+    pub const ALL_KEYS: [&str; 49] = [
         SETTINGS_RESET,
         SETTINGS_RESTORED,
         SETTINGS_DEFAULTS,
@@ -171,6 +195,7 @@ pub mod keys {
         LANG_NOT_SWITCHED,
         MOUSE_HOOK_FAILED,
         MOUSE_HOOK_SETUP,
+        MOUSE_NONE,
         MOUSE_RESET,
         MOUSE_STOPPED,
         SCROLL_POINT,
@@ -198,6 +223,14 @@ pub mod keys {
         VAULT_BACKUP_DAMAGED,
         TRANSLATE_ASK,
         TRANSLATE_FAILED,
+        NEWS_ASK,
+        NEWS_NEWER,
+        NEWS_NEWEST,
+        NEWS_UNREACHED,
+        NEWS_PAGE_FAILED,
+        SCALE_WAITS,
+        SIMPLE_INSTALLED,
+        SIMPLE_PORTABLE,
     ];
 }
 

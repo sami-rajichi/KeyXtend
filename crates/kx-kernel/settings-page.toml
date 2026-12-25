@@ -1,5 +1,12 @@
-# The [kernel] rows of the Settings window (ADR-0063, design "Sections and rows"): Features and system.
+# The [kernel] rows of the Settings window (ADR-0063, design "Sections and rows"): Features and system, and About.
 # Ranges stay in src/kernel/settings.rs and the log's levels; a step the check refuses is skipped.
+
+# Its shown state is the system's own entry's too, never this value alone (ADR-0110).
+[[rows]]
+key = "sign_in"
+kind = "switch"
+section = "system"
+order = 5
 
 # One switch per feature; it writes through set_enabled, never as a value.
 [[rows]]
@@ -23,6 +30,53 @@ kind = "button"
 section = "system"
 order = 25
 action = "quit"
+
+# The last row opens the About page (P14), whose rows follow; the new-version module puts its own two before them.
+[[rows]]
+key = "about"
+kind = "page"
+section = "system"
+order = 28
+opens = "about"
+
+[[rows]]
+key = "maker"
+kind = "button"
+section = "system"
+sub = "about"
+order = 30
+action = "maker_page"
+
+[[rows]]
+key = "website"
+kind = "button"
+section = "system"
+sub = "about"
+order = 40
+action = "website"
+
+[[rows]]
+key = "problems"
+kind = "button"
+section = "system"
+sub = "about"
+order = 50
+action = "problem_page"
+
+[[rows]]
+key = "licence"
+kind = "text"
+section = "system"
+sub = "about"
+order = 60
+
+[[rows]]
+key = "parts"
+kind = "button"
+section = "system"
+sub = "about"
+order = 70
+action = "licences"
 
 [[rows]]
 key = "log_level"

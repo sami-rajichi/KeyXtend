@@ -1,4 +1,5 @@
-//! The `[ui]` page file against the design's Look and Sounds and effects rows and the owner's review.
+//! The `[ui]` page file against the design's Look and Sounds and effects rows, the owner's review, and the simple
+//! way's switch on Features and system's Advanced page (P14).
 
 use super::*;
 use kx_module_api::page::Section;
@@ -20,13 +21,18 @@ const MAIN: &[Expected<'static>] = &[
     ),
 ];
 /// The design's Advanced rows by section, in order.
-const ADVANCED: &[Expected<'static>] = &[(Section::Sounds, &["mode_badge", "tips"])];
+const ADVANCED: &[Expected<'static>] = &[
+    (Section::Look, &["software_drawing"]),
+    (Section::Sounds, &["mode_badge", "tips"]),
+    (Section::System, &["simple_note"]),
+];
 /// The owner's Hide picks, and the keys the window keeps off its pages (the parts page, the window and the guard).
-const ABSENT: [&str; 39] = [
+const ABSENT: [&str; 41] = [
     "follow_accent",
     "backdrop",
     "reduced_motion",
     "tip_ms",
+    "pointer_gone_ms",
     "page_rows",
     "open_apps",
     "app_icon_wait_ms",
@@ -41,6 +47,7 @@ const ABSENT: [&str; 39] = [
     "send_wait_ms",
     "end_wait_ms",
     "kill_wait_ms",
+    "start_wait_ms",
     "tray_grace_ms",
     "device_rebuilds",
     "device_retry_ms",

@@ -328,15 +328,18 @@ fn a_terminal_is_known_until_it_is_left_or_the_watch_ends() {
 #[ignore = "needs a session bus of its own: run under dbus-run-session"]
 fn a_registry_slower_than_a_read_still_tells_the_focus() {
     let app = App::new(ENTRY, "hello");
-    // No call is as fast as that, so only the registry's own wait lets the watch start.
-    let (_run, told) = started(OTHER, 0);
+    // No call is as fast as that, so only the registry's own wait lets the watch start, and no box says what it is.
+    let (mut run, told) = started(OTHER, 0);
     let until = Instant::now() + LONG;
-    let mut seen = 0;
-    while seen == 0 {
-        assert!(Instant::now() < until, "no box was told");
+    let seen = loop {
+        assert!(Instant::now() < until, "no focus was told");
         app.focuses();
-        seen = told.recv_timeout(SHORT).map_or(0, |change| change.box_id);
-    }
+        if let Ok(change) = told.recv_timeout(SHORT) {
+            break change;
+        }
+    };
+    assert_eq!(seen, FieldChange::UNSEEN);
+    assert_eq!(run.look(), Err(FieldError::TimedOut), "the watch lives");
 }
 
 /// The element at `path` of the app named `app`.

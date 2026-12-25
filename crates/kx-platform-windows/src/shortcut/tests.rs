@@ -139,6 +139,18 @@ fn with_no_app_in_front_a_shortcut_maps_its_keys_in_the_keyboards_own_layout() {
 }
 
 #[test]
+fn with_settings_in_front_a_shortcut_maps_its_keys_in_settings_layout() {
+    let fake = Fake {
+        ours: true,
+        ..Fake::default()
+    };
+    assert_eq!(
+        shown(&keys(&fake, "select-all", &[])),
+        down_up(&[CTRL_KEY, OWN_A])
+    );
+}
+
+#[test]
 fn a_latched_ctrl_and_copys_ctrl_are_one_press() {
     let fake = Fake::default();
     let got = keys(&fake, "copy", &[CTRL]);

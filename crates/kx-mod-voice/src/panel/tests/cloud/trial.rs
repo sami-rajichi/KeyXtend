@@ -90,7 +90,7 @@ fn while_compare_records_its_picks_and_warning_show_the_plan_and_a_click_ticks_n
     assert_eq!(ready(&mut rig), want, "while the microphone opens");
     rig.with(|p, _| p.compare_note(take, SpeechNote::Heard));
     let ticks = rig.panel.ticks.clone();
-    assert!(rig.click(&VoiceClick::Row(0)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Row(0)), []);
     assert_eq!(rig.panel.ticks, ticks, "the plan is fixed at Start");
     assert_eq!(ready(&mut rig), want, "while the user reads");
 }

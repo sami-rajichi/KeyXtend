@@ -18,6 +18,10 @@ Moved from [ARCHITECTURE.md](../../ARCHITECTURE.md), which keeps the overview, t
 - A hidden window shows again at its old place, so a pop-up's guard run names it as `top` to land in front.
 - Arabic flips text only: no window or control mirrors, and Arabic text reads right to left in the theme's Arabic font (ADR-0020).
 - Every window draws on one shared graphics device, on the GUI thread (Qt's basic render loop) and without a depth buffer; a lost device, or a window that cannot draw, brings the windows back over the same hub, with the keyboard shown, closed or minimised as the user left it, up to `[ui] device_rebuilds` times, and Qt's loop runs between tries (ADR-0021).
+- With `[ui] software_drawing` on, read at start, Qt Quick draws every window without the graphics card (`harden::SOFTWARE_VARS`), so no adapter is picked and no device is made.
+  - Soft shadows and glows are shaders, which Qt leaves out there: each window keeps its thin sharp ring. The backdrop stays off, so the plate is solid.
+  - Windows then hands a window only the clicks on what it painted, so `Catch.qml` paints its faintest step.
 - Keys, tips and the typing field draw text as curves; Settings' text, the Look page's previews and the clipboard titles draw by distance field with grey edges (`LongLabel.qml`, ADR-0069).
+- Qt takes compiled QML only from the program and its libraries: `harden::CACHE_VARS` sets `QML_DISK_CACHE=aot` after the clear, so no `.qmlc` file is read or written (ADR-0108).
 - Each JS garbage collection runs whole: `harden::GC_VARS` sets `QV4_GC_TIMELIMIT=0` after the clear, as Qt 6.11.2's step runs can free a new window's children while Qt makes it (ADR-0071).
 - Only the shown theme's bundled fonts stay in Qt's font list: the hub loads them from the resources before the QML and again on each theme switch (ADR-0021).

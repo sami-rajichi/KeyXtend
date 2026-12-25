@@ -34,7 +34,7 @@ fn fake() -> FakeShortcuts {
 
 #[test]
 fn known_is_what_the_test_set() {
-    assert!(FakeShortcuts::new().known().is_empty());
+    assert_eq!(FakeShortcuts::new().known(), []);
     assert_eq!(fake().known(), [info("copy", "c"), info("f5", "f5")]);
 }
 
@@ -67,7 +67,7 @@ fn a_set_error_refuses_every_later_send_until_cleared() {
     assert_eq!(fake.send(&id("copy"), &[]), Err(refused));
     assert_eq!(fake.send(&id("f5"), &[]), Err(refused));
     assert_eq!(fake.send(&id("paste"), &[]), Err(ShortcutError::Unknown));
-    assert!(fake.sent().is_empty());
+    assert_eq!(fake.sent(), []);
     fake.set_error(None);
     assert_eq!(fake.send(&id("copy"), &[]), Ok(()));
     assert_eq!(fake.sent().len(), 1);
@@ -78,7 +78,7 @@ fn clear_forgets_the_sends_but_not_the_ids() {
     let fake = fake();
     fake.send(&id("copy"), &[]).unwrap();
     fake.clear();
-    assert!(fake.sent().is_empty());
+    assert_eq!(fake.sent(), []);
     assert_eq!(fake.known().len(), 2);
 }
 

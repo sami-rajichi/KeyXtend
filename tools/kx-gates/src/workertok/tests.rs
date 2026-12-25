@@ -45,7 +45,7 @@ fn only_a_passing_verdict_passes_only_a_broad_one_fails_and_each_says_why() {
     for v in [Verdict::Skipped, Verdict::Broad, Verdict::NoWorker] {
         assert!(!v.ok(), "{v:?}");
         assert_eq!(v.fails(), v == Verdict::Broad, "{v:?}");
-        assert!(!v.why().is_empty());
+        assert_ne!(v.why(), "");
     }
     assert!(Verdict::Skipped.why().contains("uiAccess"));
 }

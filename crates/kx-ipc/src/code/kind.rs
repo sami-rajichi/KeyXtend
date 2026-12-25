@@ -162,6 +162,14 @@ pub(crate) enum Kind {
     RecordLost = 77,
     /// The dialog answered a path the ask's check refuses.
     PickRefused = 78,
+    /// The host asks which version is the newest.
+    NewsLook = 79,
+    /// The host tells the news job to end.
+    NewsBye = 80,
+    /// The news job sends the newest version's numbers.
+    NewsFound = 81,
+    /// The news job read no version, for a fixed reason.
+    NewsFailed = 82,
 }
 
 impl Code for Kind {
@@ -244,6 +252,10 @@ impl Code for Kind {
         Self::RecordSwitched,
         Self::RecordLost,
         Self::PickRefused,
+        Self::NewsLook,
+        Self::NewsBye,
+        Self::NewsFound,
+        Self::NewsFailed,
     ];
 
     fn code(self) -> u8 {

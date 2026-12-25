@@ -184,7 +184,7 @@ mod tests {
         assert!(switches.mic.iter().all(|p| !p.key.is_empty()));
         assert!(!switches.deny.is_empty() && !switches.value.is_empty());
         let media = table::table().expect("the recorder's table parses");
-        assert!(!media.media_dlls.is_empty());
+        assert_ne!(media.media_dlls, [""; 0]);
     }
 
     #[test]

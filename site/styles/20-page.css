@@ -1,0 +1,186 @@
+@media screen {
+  /* A page of the book, laid on its place on the desk. `--u` is one unit, so all keeps its place when the window grows. */
+  .book .page {
+    box-sizing: border-box;
+    position: fixed;
+    z-index: 2;
+    top: calc(var(--top) * var(--u));
+    left: calc(var(--fold) * var(--u));
+    width: calc(var(--page-w) * var(--u));
+    height: calc(var(--page-h) * var(--u));
+    margin: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font: 400 calc(var(--text) * var(--u)) / 1.53 "IBM Plex Sans";
+    font-kerning: normal;
+    hanging-punctuation: first last;
+    pointer-events: none;
+  }
+
+  .book .page.left {
+    left: calc((var(--fold) - var(--page-w)) * var(--u));
+  }
+
+  .book .page.spread {
+    width: calc(2 * var(--page-w) * var(--u));
+  }
+
+  .book .page[hidden] {
+    display: none;
+  }
+
+  .book .page.unseen {
+    visibility: hidden;
+  }
+
+  /* A letter of a font, to read where its foot stands. */
+  .probe {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+
+  .probe i {
+    display: inline-block;
+  }
+
+  .book .page a {
+    pointer-events: auto;
+  }
+
+  .book [lang="ar"] .page {
+    font-family: "IBM Plex Sans Arabic";
+    font-size: calc(var(--text) * var(--arabic) * var(--u));
+    line-height: 1.7;
+  }
+
+  .book .page h1,
+  .book .page h2 {
+    margin: 0;
+    font-family: "Rubik", "IBM Plex Sans Arabic";
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .book .page p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* The page's edges: wide outside, where the thumb notches are, and at the foot. */
+  .book .page > * {
+    position: absolute;
+    inset-inline: calc(var(--in) * var(--u)) calc(var(--out) * var(--u));
+  }
+
+  .book .page.start > *,
+  .book .page.spread > * {
+    inset-inline: calc(var(--out) * var(--u)) calc(var(--in) * var(--u));
+  }
+
+  .book .page > .folio {
+    display: block;
+    bottom: calc(38 * var(--u));
+    font-size: calc(14.5 * var(--u));
+    line-height: 1;
+    text-align: end;
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .book .page.start > .folio,
+  .book .page.spread > .folio {
+    text-align: start;
+  }
+
+  /* The title page. */
+  .book .title > .mark {
+    top: calc(64 * var(--u));
+    width: calc(84 * var(--u));
+  }
+
+  .book .title > h1 {
+    top: calc(292 * var(--u));
+    font-size: calc(60 * var(--u));
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+
+  .book .title > .lead {
+    top: calc(368 * var(--u));
+  }
+
+  .book .title > .maker {
+    bottom: calc(38 * var(--u));
+    line-height: 1;
+  }
+
+  .book .page .lead {
+    font-size: 1.27em;
+    line-height: 1.45;
+  }
+
+  .book [lang="ar"] .page .lead {
+    line-height: 1.62;
+  }
+
+  .book .imprint > div {
+    bottom: calc(38 * var(--u));
+    font-size: 0.88em;
+    line-height: 1.6;
+    color: var(--soft);
+  }
+
+  /* In a small window the imprint is on the title's page: over its last line, which begins with the way back. */
+  .upright .imprint > div {
+    bottom: calc(62 * var(--u));
+  }
+
+  .upright .title > .maker,
+  .low .title > .maker {
+    text-align: end;
+  }
+
+  /* A section's opening page. */
+  .book .opening > .key {
+    top: calc(76 * var(--u));
+    width: calc(var(--key) * var(--u));
+  }
+
+  .book .opening > h2 {
+    top: calc(318 * var(--u));
+    font-size: calc(43 * var(--u));
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+
+  /* The page is narrower there, and its longest word must still fit. */
+  .upright .opening > h2 {
+    font-size: calc(41 * var(--u));
+  }
+
+  .book .opening > .lead {
+    top: calc(var(--lead-at, 384) * var(--u));
+    max-width: 19em;
+  }
+
+  .book [lang="ar"] .page h2 {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  /* A key printed on the page: its picture holds the room its shadow needs, so it reaches past the box. */
+  .book .key {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+  }
+
+  .book .key > canvas {
+    position: absolute;
+    top: calc(100% * var(--key-over-top));
+    left: calc(100% * var(--key-over));
+    width: calc(100% * (1 - 2 * var(--key-over)));
+    height: calc(100% * (1 - var(--key-over) - var(--key-over-top)));
+  }
+}

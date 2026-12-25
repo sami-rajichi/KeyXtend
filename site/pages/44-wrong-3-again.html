@@ -1,0 +1,88 @@
+<!-- Wrong: quitting and starting again, writing without it, the download or installer that stops, and telling the maker. -->
+<section class="page flow lesson" data-page="wrong-still" id="{{ $lang }}-wrong-still" aria-labelledby="{{ $lang }}-wrong-still-name">
+<div class="what">
+<h2 id="{{ $lang }}-wrong-still-name">{{ wrong-still.name }}</h2>
+<p>{{ wrong-still.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ wrong-still.one }}</li>
+</ol>
+<div class="part">
+<figure class="shot">
+{{ @shot wrong-tray-quit wrong-still.menu }}
+<b class="spot" data-put="entry" data-step="2" data-at="{{ @mark wrong-tray-quit quit }}"></b>
+</figure>
+<ol start="2">
+<li>{{ wrong-still.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ wrong-still.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ wrong-still.hang-name }}</b> {{ wrong-still.hang }}</p>
+<p link-open="#{{ $lang }}-look-open"><b>{{ wrong-still.none-name }}</b> {{ wrong-still.none }}</p>
+<p><b>{{ wrong-still.stuck-name }}</b> {{ wrong-still.stuck }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="wrong-open" id="{{ $lang }}-wrong-open" aria-labelledby="{{ $lang }}-wrong-open-name">
+<div class="what">
+<h2 id="{{ $lang }}-wrong-open-name">{{ wrong-open.name }}</h2>
+<p>{{ wrong-open.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words">{{ wrong-open.one }}</li>
+<li data-told="words">{{ wrong-open.two }}</li>
+<li data-told="words">{{ wrong-open.three }}</li>
+<li data-told="words">{{ wrong-open.four }}</li>
+<li data-told="words" link-download="#{{ $lang }}-start-download">{{ wrong-open.five }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ wrong-open.lock-name }}</b> {{ wrong-open.lock }}</p>
+</div>
+</section>
+
+<section class="page flow works" data-page="wrong-installer" id="{{ $lang }}-wrong-installer" aria-labelledby="{{ $lang }}-wrong-installer-name">
+<h2 id="{{ $lang }}-wrong-installer-name">{{ wrong-installer.name }}</h2>
+<dl>
+<div><dt>{{ wrong-installer.edge }}</dt><dd>{{ wrong-installer.edge-how }}</dd></div>
+<div link-download="#{{ $lang }}-start-download"><dt>{{ wrong-installer.blue }}</dt><dd>{{ wrong-installer.blue-how }}</dd></div>
+<div><dt>{{ wrong-installer.close }}</dt><dd>{{ wrong-installer.close-how }}</dd></div>
+<div><dt>{{ wrong-installer.virus }}</dt><dd>{{ wrong-installer.virus-how }}</dd></div>
+<div link-download="#{{ $lang }}-start-download"><dt>{{ wrong-installer.other }}</dt><dd>{{ wrong-installer.other-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow lesson" data-page="wrong-tell" id="{{ $lang }}-wrong-tell" aria-labelledby="{{ $lang }}-wrong-tell-name">
+<div class="what">
+<h2 id="{{ $lang }}-wrong-tell-name">{{ wrong-tell.name }}</h2>
+<p>{{ wrong-tell.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words" link-open="#{{ $lang }}-look-open">{{ wrong-tell.one }}</li>
+<li data-told="words">{{ wrong-tell.two }}</li>
+</ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot wrong-problems wrong-tell.row }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark wrong-problems button }}"></b>
+</figure>
+<ol start="3">
+<li>{{ wrong-tell.three }}</li>
+</ol>
+</div>
+<ol start="4">
+<li data-told="words">{{ wrong-tell.four }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ wrong-tell.careful }}</p>
+<p><b>{{ wrong-tell.safe-name }}</b> {{ wrong-tell.safe }}</p>
+</div>
+</section>

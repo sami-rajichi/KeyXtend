@@ -57,7 +57,7 @@ pub(super) fn held(owners: &[OwnerSection], s: &State) -> Option<Held> {
         return None;
     }
     let placed = pages::find(owners, opened.owner.as_str(), &opened.key)?;
-    let read = |v: &toml::Table| v.get(&opened.key).map(lists::items).unwrap_or_default();
+    let read = |v: &toml::Table| v.get(&opened.key).map_or_default(lists::items);
     let values = shown_values(placed, &s.pending.over(opened.owner));
     Some(Held {
         sub: opened.sub,

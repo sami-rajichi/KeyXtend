@@ -1,5 +1,5 @@
-//! Each job's frames from `kx-ipc`: the media and vault jobs' asks and replies, and the voice, fetch and speech-net
-//! jobs' asks and the notes they send on their own; Snip's record and pick jobs are in `snip`.
+//! Each job's frames from `kx-ipc`: the media, vault and news jobs' asks and replies, and the voice, fetch and
+//! speech-net jobs' asks and the notes they send on their own; Snip's record and pick jobs are in `snip`.
 
 mod snip;
 
@@ -8,8 +8,9 @@ pub use snip::{PickFrames, RecordFrames};
 
 use super::{Frames, Streams};
 use kx_ipc::{
-    Ask, FETCH_JOB, FetchAsk, FetchNote, IpcError, MEDIA_JOB, NET_JOB, NetAsk, NetNote, Reply,
-    Stage, VAULT_JOB, VOICE_JOB, VaultAsk, VaultReply, VoiceAsk, VoiceNote, png_most,
+    Ask, FETCH_JOB, FetchAsk, FetchNote, IpcError, MEDIA_JOB, NET_JOB, NEWS_JOB, NetAsk, NetNote,
+    NewsAsk, NewsReply, Reply, Stage, VAULT_JOB, VOICE_JOB, VaultAsk, VaultReply, VoiceAsk,
+    VoiceNote, png_most,
 };
 use kx_module_api::ports::SpeechError;
 use std::io::{Read, Write};
@@ -78,6 +79,32 @@ impl Frames for VaultFrames {
 
     fn read<R: Read + ?Sized>(r: &mut R) -> Result<VaultReply, IpcError> {
         VaultReply::read(r)
+    }
+}
+
+/// The news job's frames (ADR-0111): one look, and the newest version or why none was read.
+#[derive(Debug)]
+pub struct NewsFrames;
+
+impl Frames for NewsFrames {
+    const JOB: &'static str = NEWS_JOB;
+    type Ask = NewsAsk<'static>;
+    type Reply = NewsReply;
+
+    fn bye() -> NewsAsk<'static> {
+        NewsAsk::Bye
+    }
+
+    fn id(reply: &NewsReply) -> u32 {
+        reply.id()
+    }
+
+    fn write<W: Write + ?Sized>(ask: &NewsAsk<'static>, w: &mut W) -> Result<(), IpcError> {
+        ask.write(w)
+    }
+
+    fn read<R: Read + ?Sized>(r: &mut R) -> Result<NewsReply, IpcError> {
+        NewsReply::read(r)
     }
 }
 

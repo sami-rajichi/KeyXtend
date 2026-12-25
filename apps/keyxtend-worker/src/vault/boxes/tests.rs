@@ -14,6 +14,8 @@ use std::sync::OnceLock;
 const PASSWORD: &str = "zebra quartz كلمة";
 /// The notebook the tests seal.
 const NOTEBOOK: &[u8] = b"{\"entries\":[]} with \xd9\x85 bytes";
+/// A box of them that `age` 0.11.5 wrote, as `KeyXtend` up to v0.9.9 did; never write it again.
+const OLD_BOX: &[u8] = include_bytes!("tests/age-0.11.kxbox");
 
 /// One padlock for every test, made once at the lowest work factor.
 fn padlock_once() -> &'static Padlock {
@@ -48,6 +50,15 @@ fn a_box_opens_with_its_password_to_its_parts_and_padlock() {
     assert_eq!(opened.padlock.locked, p.locked);
     assert_eq!(opened.parts, [notebook(NOTEBOOK)]);
     assert!(p.recipient.starts_with("age1"), "an age X25519 recipient");
+}
+
+#[test]
+fn a_box_an_older_version_wrote_opens_and_its_padlock_seals_new_ones() {
+    let old = open(OLD_BOX, PASSWORD).unwrap();
+    assert_eq!(old.parts, [notebook(NOTEBOOK)]);
+    let Padlock { recipient, locked } = &old.padlock;
+    let new = seal(recipient, locked, &[notebook(b"new")]).unwrap();
+    assert_eq!(open(&new, PASSWORD).unwrap().parts, [notebook(b"new")]);
 }
 
 #[test]

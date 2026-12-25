@@ -51,7 +51,7 @@ fn a_system_without_a_microphone_refuses_before_any_worker_starts() {
     let speech = WorkerSpeech::new(turns, clock, assets(), Arc::new(Quiet));
     let opened = speech.open(ask(Some(FILE_A)), ear().0);
     assert_eq!(opened.err(), Some(SpeechError::NoMic));
-    assert!(script.calls().is_empty());
+    assert_eq!(script.calls(), []);
 }
 
 #[test]

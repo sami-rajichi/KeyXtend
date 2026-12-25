@@ -1,6 +1,7 @@
 //! Our windows out of every capture while the keyboard is aside (P12, edge 16): the keyboard, its bubble and every other
 //! window of ours but Snip's, all or none. One Qt shows later is shielded as it shows, and a refused shield hides ours.
 
+use super::super::lacks::SHIELD;
 use super::super::{Hub, Wake};
 use super::Aside;
 use crate::i18n::keys::{TRAY_WINDOWS, WINDOW_BUBBLE, WINDOW_KEYBOARD, WINDOWS};
@@ -29,7 +30,9 @@ impl Hub {
                 // A window never made has nothing to let back in, and one Qt shows later is shielded as it shows.
                 Err(UiError::NoWindow) if !on || !own => {}
                 Err(e) => {
-                    tracing::warn!(error = %e, on, "a window's capture shield did not change");
+                    if !self.lacks(e, SHIELD) {
+                        tracing::warn!(error = %e, on, "a window's capture shield did not change");
+                    }
                     if on {
                         self.aside_bare(false);
                         break;
@@ -48,7 +51,9 @@ impl Hub {
             return;
         }
         if let Err(e) = self.ports.guard.shield(title, true) {
-            tracing::warn!(error = %e, "a window shown during a capture could not be kept out of it");
+            if !self.lacks(e, SHIELD) {
+                tracing::warn!(error = %e, "a window shown during a capture could not be kept out of it");
+            }
             self.aside_bare(true);
         }
     }

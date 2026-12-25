@@ -1,7 +1,8 @@
 //! One graphics device for every window (ADR-0021), over the app's QML and a hub with a fake face: the shared device,
-//! the release and give-back after a look, language or clipboard change, the soft shadows' adopter, losses, failed
-//! windows, fonts and the fallback, each step told in `rig::run`. Qt wants its app object on the main thread, so this
-//! binary runs without the test harness, and its probes exist only in debug builds, so release builds check nothing.
+//! the end of a start, the release and give-back after a look, language or clipboard change, the soft shadows' adopter,
+//! losses, failed windows, fonts and the fallback, each step told in `rig::run`, then a second run with no device
+//! (`software`). Qt wants its app object on the main thread, so this binary runs without the test harness, and its
+//! probes exist only in debug builds, so release builds check nothing.
 
 #![allow(
     clippy::expect_used,
@@ -27,6 +28,10 @@ mod logs;
 mod rebuild;
 #[cfg(debug_assertions)]
 mod rig;
+#[cfg(debug_assertions)]
+mod software;
+#[cfg(debug_assertions)]
+mod start;
 
 use std::process::ExitCode;
 
@@ -51,7 +56,12 @@ fn main() -> ExitCode {
         );
         return ExitCode::SUCCESS;
     }
-    match rig::run() {
+    let outcome = if software::asked() {
+        software::run()
+    } else {
+        rig::run().and_then(|()| software::again())
+    };
+    match outcome {
         Ok(()) => ExitCode::SUCCESS,
         Err(why) => {
             eprintln!("{why}");

@@ -153,7 +153,7 @@ fn the_lane_chip_and_the_history_chord_close_the_other_too() {
     t.q.b.rig.tap("win").unwrap();
     t.q.b.rig.press("c-0x002F").unwrap();
     assert_eq!(t.shown(), (true, false), "the history chord");
-    assert!(t.q.strokes().is_empty());
+    assert_eq!(t.q.strokes(), []);
 }
 
 #[test]

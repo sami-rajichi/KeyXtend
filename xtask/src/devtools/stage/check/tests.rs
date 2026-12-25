@@ -6,13 +6,14 @@ mod engine;
 mod gate;
 mod linux;
 mod listed;
+mod runtime;
 
 use super::*;
 use crate::devtools::paths;
 use crate::test_support::{TempDir, make_dir_link, stage_config};
 
 /// Libraries the fake system folder holds, in lower case.
-const SYSTEM: [&str; 2] = ["kernel32.dll", "vcruntime140.dll"];
+const SYSTEM: [&str; 3] = ["kernel32.dll", "user32.dll", "vcruntime140.dll"];
 /// The app's program in the fake stages.
 const PROGRAM: &str = "keyxtend.exe";
 /// The media worker's program in the fake stages.
@@ -120,6 +121,25 @@ fn banned_folders_match_in_any_letter_case_and_depth() {
 }
 
 #[test]
+fn qml_and_script_files_are_refused_anywhere_even_when_listed() {
+    let mut config = settings();
+    config.windows.qml.push("QtQuick/Listed.qml".to_string());
+    let packed = format!("{}/x.mjs", kx_module_api::ports::PACK_DIR);
+    for file in [
+        "main.qml",
+        "qml/QtQuick/Listed.qml",
+        "qml/QtQuick/x.JS",
+        &packed,
+    ] {
+        let stage = Fake::new(&[(PROGRAM, &[]), (file, &[])]);
+        let source = Some(StageError::Source(shown(file)));
+        assert_eq!(refusal(stage.check_with(&config)), source, "{file}");
+    }
+    let stage = Fake::new(&[(PROGRAM, &[]), ("qml/QtQuick/qmldir", &[])]);
+    assert!(stage.check().is_ok(), "a module's list still ships");
+}
+
+#[test]
 fn the_check_refuses_a_network_library_nothing_imports() {
     let stage = Fake::new(&[
         (PROGRAM, &["Qt6Core.dll"]),
@@ -139,7 +159,7 @@ fn a_network_library_only_the_listed_libraries_import_passes() {
         ("Qt6Network.dll", &["Qt6Core.dll"]),
         (
             "Qt6Core.dll",
-            &["VCRUNTIME140.dll", "api-ms-win-crt-heap-l1-1-0.dll"],
+            &["USER32.dll", "api-ms-win-crt-heap-l1-1-0.dll"],
         ),
     ]);
     let summary = stage.check().unwrap();

@@ -125,6 +125,9 @@ Item {
             const live = make(view(d.t, "listening"), d.t);
             verify(!!label(live, by("listening").bar.lang.name), "the language's chip");
             verify(!!label(live, "0:01"), "the timer, from 1.2 s in");
+            const cancel = withId(live, "voice.cancel");
+            compare(["cancel", "gear", "stop"].map(id => withId(live, "voice." + id).round), [false, true, true]);
+            verify(!!Board.all(cancel, o => o.visible && o.text === cancel.button.label)[0], "Cancel shows its word");
         }
 
         function test_stop_is_dark_and_stays_in_place_dimmed_while_it_writes() {
@@ -166,7 +169,7 @@ Item {
 
         // Each line a text can carry shows under it, and Copy goes on after a refused copy.
         function test_a_texts_lines_show_under_it() {
-            for (const name of ["stopped", "copyFailed", "password"]) {
+            for (const name of ["stopped", "stoppedHere", "noFieldHere", "copyFailed", "password"]) {
                 const v = view("fr", name);
                 const bar = make(v, "fr");
                 compare(note(bar).hint.text, v.bar.hint.text, name);

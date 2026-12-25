@@ -51,7 +51,7 @@ fn a_paste_on_the_find_line_asks_nothing_so_no_answer_changes_the_page() {
         ClipText::Busy,
     ];
     for clip in clips {
-        assert!(rig.with(|p, f| p.pasted(round, clip, f)).is_empty());
+        assert_eq!(rig.with(|p, f| p.pasted(round, clip, f)), []);
         assert_eq!(lines_sheet(&mut rig), before);
     }
 }

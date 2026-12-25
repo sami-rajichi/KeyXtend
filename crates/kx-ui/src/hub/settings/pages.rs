@@ -1,6 +1,7 @@
 //! Where the window stands, and the rows a section's page holds: every owner's rows merged by section and order, main
 //! or Advanced, paged by the slots of `[ui] page_rows` they take.
 
+use super::grown::{self, Grown};
 use kx_module_api::ModuleId;
 use kx_module_api::page::{Page, Row, Section, Style, SubPage};
 use kx_module_api::ports::{OwnerSection, SectionState};
@@ -56,14 +57,31 @@ pub(super) struct Placed<'a> {
     pub row: &'a Row,
 }
 
-/// The rows of `section`'s main or `advanced` page, by order; rows of equal order keep the owners' order.
+/// The rows of the page at `spot`: those of its open sub-page when it holds rows, else those of its section's main or
+/// Advanced page, as under a sub-page that draws its own parts.
+#[must_use]
+pub(super) fn at<'a>(owners: &'a [OwnerSection], spot: &Spot) -> Vec<Placed<'a>> {
+    let sub = spot.sub.as_ref().map(|o| o.sub).filter(|s| s.holds_rows());
+    if sub.is_some() {
+        return by_order(owners, |row| row.sub == sub);
+    }
+    rows(owners, spot.section, spot.advanced)
+}
+
+/// The rows of `section`'s main or `advanced` page.
 #[must_use]
 pub(super) fn rows(owners: &[OwnerSection], section: Section, advanced: bool) -> Vec<Placed<'_>> {
+    let on = |row: &Row| row.sub.is_none() && row.advanced == advanced;
+    by_order(owners, |row| row.section == section && on(row))
+}
+
+/// Every owner's rows that `on` takes, by order; rows of equal order keep the owners' order.
+fn by_order(owners: &[OwnerSection], on: impl Fn(&Row) -> bool) -> Vec<Placed<'_>> {
     let mut found: Vec<Placed<'_>> = owners
         .iter()
         .filter_map(|owner| owner.page.as_deref().map(|page| (owner, page)))
         .flat_map(|(owner, page)| page.rows.iter().map(move |row| Placed { owner, page, row }))
-        .filter(|p| p.row.section == section && p.row.advanced == advanced)
+        .filter(|p| on(p.row))
         .collect();
     found.sort_by_key(|p| p.row.order);
     found
@@ -97,9 +115,9 @@ pub(super) fn has_advanced(owners: &[OwnerSection], section: Section) -> bool {
 }
 
 /// How rows fill a page: `per` slots, `[ui] page_rows`, a choice drawn as cards or keys taking `span` more for them,
-/// the cards' `[settings.cards] span` the window draws them with.
+/// the cards' `[settings.cards] span` the window draws them with, and a row as many as its words need.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Room {
+pub(super) struct Room<'a> {
     /// The slots a page holds.
     pub per: usize,
     /// The slots a choice's cards take.
@@ -110,19 +128,29 @@ pub(super) struct Room {
     pub note: usize,
     /// The languages a Translate into page holds.
     pub langs: usize,
+    /// The rows that need more slots than their own.
+    pub grown: &'a [Grown],
 }
 
-impl Room {
-    /// The slots `row` takes: its head's, if it has one, and its cards'.
+impl Room<'_> {
+    /// The slots `placed` takes: its head's, if it has one, and its cards', or what its words need, a page at most.
     #[must_use]
-    pub fn slots(self, row: &Row) -> usize {
-        usize::from(headed(row)) + if carded(row) { self.span } else { 0 }
+    pub fn slots(self, placed: &Placed<'_>) -> usize {
+        let row = placed.row;
+        let own = usize::from(headed(row)) + if carded(row) { self.span } else { 0 };
+        grown::find(self.grown, placed).map_or(own, |g| own.max(g.slots.min(self.per)))
     }
 
-    /// The slots `row` fills a page with: its own, and its note's when it is `noted`.
+    /// True when the control of `placed` goes under its words.
     #[must_use]
-    pub fn filled(self, row: &Row, noted: bool) -> usize {
-        self.slots(row) + if noted { self.note } else { 0 }
+    pub fn under(self, placed: &Placed<'_>) -> bool {
+        grown::find(self.grown, placed).is_some_and(|g| g.under)
+    }
+
+    /// The slots `placed` fills a page with: its own, and its note's when it is `noted`.
+    #[must_use]
+    pub fn filled(self, placed: &Placed<'_>, noted: bool) -> usize {
+        self.slots(placed) + if noted { self.note } else { 0 }
     }
 }
 

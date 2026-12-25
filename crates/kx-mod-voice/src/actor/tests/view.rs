@@ -35,6 +35,8 @@ fn the_text_fades_at_the_flows_deadline() {
     let mut rig = Rig::new();
     rig.speak("hello");
     assert!(matches!(rig.bar(), VoiceBar::Text(_)));
+    assert_eq!(rig.actor.wait(), None, "it is still being typed");
+    rig.typed();
     let done = rig.actor.settings().done();
     assert_eq!(rig.actor.wait(), Some(done));
     rig.advance(done.checked_sub(Duration::from_millis(1)).unwrap());

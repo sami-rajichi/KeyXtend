@@ -1,10 +1,11 @@
-//! Loads and checks `kx-gates.toml` and the files each phase adds (`kx-gates-p3.toml` to `kx-gates-p13.toml`);
-//! `cfgfile` finds their folder and `cfgload` reads them.
+//! Loads and checks `kx-gates.toml`, the files each phase adds (`kx-gates-p3.toml` to `kx-gates-p13.toml`) and the
+//! table of `shots` with its scenes, which are built in; `cfgfile` finds their folder and `cfgload` reads them.
 #![cfg(windows)]
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use kx_theme::Themes;
 use serde::Deserialize;
 
 use crate::boxed::BoxProofs;
@@ -29,6 +30,7 @@ use crate::p10cfg::{self, G19Product};
 use crate::p12cfg::{self, G24};
 use crate::p13cfg::{self, G7, G8Lang, SettingsLook};
 use crate::probecfg::{Probes, Sim};
+use crate::shots::table::Shots;
 use crate::text::Charsets;
 use crate::weakcfg::Weak;
 
@@ -143,6 +145,8 @@ pub struct GatesConfig {
     pub g8_lang: G8Lang,
     /// The Settings window's Look section, where G8 picks themes.
     pub settings_look: SettingsLook,
+    /// What `shots` takes for the book.
+    pub shots: Shots,
     /// Folder the file was read from; relative paths start here.
     #[serde(skip)]
     pub dir: PathBuf,
@@ -249,7 +253,7 @@ impl GatesConfig {
 /// Loads and parses the settings: `kx-gates.toml`, then each phase's file from its folder.
 pub fn load() -> Result<GatesConfig, String> {
     let file = cfgfile::path()?;
-    let dir = file.parent().map(Path::to_path_buf).unwrap_or_default();
+    let dir = file.parent().map_or_default(Path::to_path_buf);
     let mut config: GatesConfig = cfgload::read(&dir)?
         .try_into()
         .map_err(|e| format!("{} ({}): {e}", dir.display(), OWN.join(", ")))?;
@@ -279,6 +283,8 @@ pub fn load() -> Result<GatesConfig, String> {
     config.g22_cloud.check()?;
     config.g22_staged.check(&config.g22_bench)?;
     config.boxed.check()?;
+    let themes = Themes::shipped().map_err(|e| format!("the shipped themes: {e}"))?;
+    config.shots.check(&themes)?;
     Ok(config)
 }
 

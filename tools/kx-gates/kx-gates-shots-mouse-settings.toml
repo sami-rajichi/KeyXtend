@@ -1,0 +1,144 @@
+# The scenes of `kx-gates shots` for the book's chapter on the mouse that show Settings. `kx-gates-shots-mouse.toml` says
+# how a scene is written.
+
+# Settings in parts. Its box is all of its window, whose place is known before it opens, and the ground right around it.
+[[scene]]
+name = "settings"
+zoom = "panel"
+box = { at = { window = "window.settings" }, point = [0.0, 0.0], put = [1, 5], size = [642, 609] }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.mouse" } } },
+    { click = { to = { part = "settings.rail.mouse" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.mouse.hold_ms" } } },
+    "still",
+    { mark = "mouse" },
+    { click = { to = { part = "settings.rail.system" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.kernel.features" } } },
+    "still",
+    { mark = "system" },
+    { click = { to = { part = "settings.rail.sounds" }, at = [0.8, 0.45], rtl = { at = [0.28, 0.45] } } },
+    { until = { shows = { part = "settings.row.ui.sound_rclick" } } },
+    "still",
+    { mark = "sounds" },
+    { go = { to = { part = "settings.foot.next" }, at = [0.62, 0.66] } },
+    "still",
+    { mark = "next" },
+    # Beside its word, in the room at its right end, which every language has there.
+    { go = { to = { part = "settings.head.advanced" }, at = [1.0, 0.5], by = [-10, 0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "mouse-settings-mouse"
+about = "Mouse assist in the list of Settings, just chosen"
+moment = { mark = "mouse" }
+crop = { at = { part = "settings.rail.mouse" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.mouse" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "mouse-settings-system"
+about = "Features and system in the list of Settings, just chosen"
+moment = { mark = "system" }
+crop = { at = { part = "settings.rail.system" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.system" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "mouse-settings-sounds"
+about = "Sounds and effects in the list of Settings, just chosen"
+moment = { mark = "sounds" }
+crop = { at = { part = "settings.rail.sounds" }, point = [0.0, 1.0], put = [0, 77], size = [176, 78], rtl = { point = [1.0, 1.0], put = [183.5, 77] } }
+scale = 1.5
+marks.line = { part = "settings.rail.sounds" }
+cuts = ["line"]
+
+[[scene.shot]]
+name = "mouse-settings-next"
+about = "The foot of a page of Settings with the pointer on the right arrow"
+moment = { mark = "next" }
+crop = { at = { part = "settings.foot.next" }, point = [0.0, 0.0], put = [119, 20], size = [176, 104] }
+scale = 1.5
+marks.next = { part = "settings.foot.next" }
+
+[[scene.shot]]
+name = "mouse-settings-advanced"
+about = "The upper right corner of Settings with the pointer on Advanced"
+moment = "end"
+# In Arabic the window's title stands there and would be cut, so the picture begins below it.
+crop = { at = { part = "settings.head.advanced" }, point = [1.0, 0.0], put = [180.27, 52], size = [176, 104], rtl = { point = [1.0, 0.0], put = [180.27, 8.3] } }
+scale = 1.5
+marks.advanced = { part = "settings.head.advanced" }
+
+# Its last steps, for the film alone, take the hold time from 1.5 to 0.8 seconds and back.
+[[scene]]
+name = "settings-rows"
+zoom = "row"
+film = true
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.system" } } },
+    { click = { to = { part = "settings.rail.system" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.kernel.features" } } },
+    { click = { to = { part = "settings.row.kernel.features" }, at = [0.5, 0.5] } },
+    { until = { shows = { part = "settings.row.features.mouse" } } },
+    { go = { to = { button = { of = "settings.row.features.mouse", n = 0 } }, at = [0.85, 0.75] } },
+    "still",
+    { mark = "features" },
+    { click = { to = { part = "settings.rail.sounds" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.ui.sound_rclick" } } },
+    { go = { to = { button = { of = "settings.row.ui.sound_rclick", n = 0 } }, at = [0.85, 0.75] } },
+    "still",
+    { mark = "rclick-sound" },
+    { click = { to = { part = "settings.rail.mouse" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.mouse.hold_ms" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "hold-time" },
+    { go = { to = { button = { of = "settings.row.mouse.hold_ms", n = 0 } }, at = [0.62, 0.66] } },
+    "film",
+    { again = 7 },
+    "still",
+    { mark = "hold-short" },
+    { go = { to = { button = { of = "settings.row.mouse.hold_ms", n = 1 } }, at = [0.62, 0.66] } },
+    { again = 7 },
+    "still",
+]
+
+[[scene.shot]]
+name = "mouse-settings-hold"
+about = "The row Hold time of Mouse assist"
+moment = { mark = "hold-time" }
+crop = { at = { part = "settings.row.mouse.hold_ms" }, point = [0.5, 0.5], put = [220.8, 42], size = [368, 70] }
+scale = 1.5
+pointer = "none"
+marks.less = { button = { of = "settings.row.mouse.hold_ms", n = 0 } }
+marks.more = { button = { of = "settings.row.mouse.hold_ms", n = 1 } }
+marks.time = { buttons = "settings.row.mouse.hold_ms" }
+
+[[scene.shot]]
+name = "mouse-settings-features"
+about = "The row Mouse assist of the page that turns features on or off"
+moment = { mark = "features" }
+crop = { at = { part = "settings.row.features.mouse" }, point = [0.5, 0.5], put = [220.8, 42], size = [368, 70] }
+scale = 1.5
+marks.switch = { button = { of = "settings.row.features.mouse", n = 0 } }
+
+[[scene.shot]]
+name = "mouse-settings-rclick"
+about = "The row Right-click sound of Sounds and effects"
+moment = { mark = "rclick-sound" }
+crop = { at = { part = "settings.row.ui.sound_rclick" }, point = [0.5, 0.5], put = [220.8, 42], size = [368, 70] }
+scale = 1.5
+marks.switch = { button = { of = "settings.row.ui.sound_rclick", n = 0 } }
+
+[[scene.still]]
+name = "hold-short"
+about = "The hold time at 0.8 seconds after seven clicks on less"
+moment = { mark = "hold-short" }

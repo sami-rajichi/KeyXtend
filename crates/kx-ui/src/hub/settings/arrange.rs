@@ -128,7 +128,7 @@ impl Hub {
     /// The shortcuts the keyboard knows, in its order; none while no face is attached.
     pub(super) fn shortcuts(&self) -> Vec<FaceShortcut> {
         let face = self.lock().face.clone();
-        face.map(|f| f.shortcuts()).unwrap_or_default()
+        face.map_or_default(|f| f.shortcuts())
     }
 
     /// Ticks tile `key`, clears the ticks or saves their order, as `act` asks, on the open Arrange page; false when

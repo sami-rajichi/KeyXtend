@@ -24,7 +24,7 @@ fn a_busy_clipboard_on_paste_shows_busy_on_the_key_line_and_no_fault_band() {
         panic!("no take: {out:?}");
     };
     let out = rig.with(|p, f| p.pasted(round, ClipText::Busy, f));
-    assert!(out.is_empty());
+    assert_eq!(out, []);
     let busy = Some((CloudLine::Key, PasteFault::Busy));
     assert_eq!(lines_sheet(&mut rig).pasted, busy);
     assert_eq!(rig.view().unwrap().note, None, "no general fault band");
@@ -50,7 +50,7 @@ fn a_refused_other_model_stays_on_its_line_with_why_until_the_page_changes() {
         (sheet.model.expose().as_str(), sheet.model_refused),
         ("my-model", false)
     );
-    assert!(typed(&mut rig, bad).is_empty());
+    assert_eq!(typed(&mut rig, bad), []);
     reopen(&mut rig);
     assert!(
         !lines_sheet(&mut rig).model_refused,
@@ -174,6 +174,6 @@ fn a_paste_answer_from_before_a_close_never_lands_on_the_key_page_opened_again()
     rig.click(&VoiceClick::Open(VoiceTab::Cloud));
     act(&mut rig, &shown("groq"), CloudButton::Lines);
     assert_ne!(paste(&mut rig), old, "the round goes on across the close");
-    assert!(rig.with(|p, f| p.pasted(old, ClipText::Busy, f)).is_empty());
+    assert_eq!(rig.with(|p, f| p.pasted(old, ClipText::Busy, f)), []);
     assert_eq!(lines_sheet(&mut rig).check, KeyCheck::Untested);
 }

@@ -149,15 +149,14 @@ Item {
             compare(letters.map(l => l.font.weight), sizeButtons(win).map(b => b.lit ? win.lk.shape.bar.lit_weight : win.lk.shape.bar.weight));
         }
 
-        // The bubble's disc is the plate, a window, so high contrast draws its icon in WindowText, not ButtonText.
-        function test_the_bubble_icon_takes_the_plate_text_colour_in_high_contrast() {
+        // The app's drawing keeps its own colours in every look, so nothing tints it.
+        function test_the_bubble_shows_the_apps_own_icon_in_every_look() {
             const win = make();
-            const tint = lk => {
+            for (const lk of [win.lk, H.lk]) {
                 const b = createTemporaryObject(bubC, root, { lk: lk, res: win.res, tipMs: win.cfg.tipMs, tips: win.cfg.tips, lift: t => true });
-                return all(b.contentItem, o => o.icon === lk.icons.bar.bubble && o.tint !== undefined)[0].tint;
-            };
-            verify(Qt.colorEqual(tint(win.lk), win.lk.palette.legend), "the legend colour");
-            verify(Qt.colorEqual(tint(H.lk), H.lk.palette.legend_2_plate), "WindowText on Window");
+                const marks = all(b.contentItem, o => o.gear !== undefined);
+                compare(marks.map(m => [m.gear, m.px]), [[false, lk.shape.extra.bubble_px[1]]]);
+            }
         }
 
         // The gates find the top bar's buttons and the bubble by these ids, whatever the language.

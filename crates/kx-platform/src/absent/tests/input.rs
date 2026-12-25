@@ -86,7 +86,7 @@ fn no_mouse_hook_starts_and_no_scroll_run_opens() {
 #[test]
 fn no_shortcut_is_known_or_sent_and_no_power_dialog_shows() {
     let copy = ShortcutId::new("copy").unwrap();
-    assert!(NoShortcuts.known().is_empty());
+    assert_eq!(NoShortcuts.known(), []);
     assert_eq!(NoShortcuts.send(&copy, &[]), Err(ShortcutError::Unknown));
     assert!(!NoShortcuts.is_history(&[KEY], KEY));
     assert_eq!(NoShortcuts.history_keys(), None);

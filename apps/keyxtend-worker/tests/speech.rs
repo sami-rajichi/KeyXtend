@@ -100,7 +100,7 @@ fn the_speech_job_refuses_without_the_network_until_bye() {
     assert!(stdout.is_empty(), "nothing more is told");
     let code = out.status.code();
     assert_eq!(code, Some(i32::from(CLEAN_EXIT)), "{:?}", out.stderr);
-    assert!(out.stderr.is_empty());
+    assert_eq!(out.stderr, b"");
 }
 
 #[test]
@@ -110,7 +110,7 @@ fn the_speech_job_fails_a_broken_frame_with_one_line() {
     { input }.write_all(b"not a frame at all").unwrap();
     let out = job.wait_with_output().unwrap();
     assert_eq!(out.status.code(), Some(i32::from(REFUSED_EXIT)));
-    assert!(out.stdout.is_empty());
+    assert_eq!(out.stdout, b"");
     let text = String::from_utf8_lossy(&out.stderr);
     assert!(
         text.lines().count() == 1 && text.ends_with('\n'),

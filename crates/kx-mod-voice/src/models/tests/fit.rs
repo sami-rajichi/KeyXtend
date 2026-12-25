@@ -86,7 +86,7 @@ fn the_usable_models_follow_the_order_and_none_usable_is_empty() {
         usable(1024, "en").is_empty(),
         "none usable: the panel says so"
     );
-    assert!(usable(65_536, "kl").is_empty());
+    assert_eq!(usable(65_536, "kl"), [""; 0]);
 }
 
 #[test]

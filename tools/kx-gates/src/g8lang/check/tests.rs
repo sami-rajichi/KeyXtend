@@ -140,5 +140,5 @@ fn only_checks_whose_keys_named_another_layout_or_none_are_behind() {
     ];
     let lags: Vec<usize> = behind(&checks).iter().map(|c| c.check).collect();
     assert_eq!(lags, [2, 3]);
-    assert!(behind(&checks[..1]).is_empty());
+    assert_eq!(behind(&checks[..1]), []);
 }

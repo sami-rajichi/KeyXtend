@@ -1,0 +1,21 @@
+# Windows' start at sign-in (ADR-0110), compiled in. `cargo xtask dev-install` reads this table too, so every writer
+# keeps one value in one form.
+
+# The value's name in both places.
+value = "KeyXtend"
+# The value's text: the program's full path, then the flag only this entry gives.
+command = '"{program}" {flag}'
+
+[keys]
+# The programs Windows starts at sign-in: for everyone under the machine's hive, for one person under their own.
+run = 'Software\Microsoft\Windows\CurrentVersion\Run'
+# The marks Windows' own Startup page and Task Manager keep for those values, each in its value's own hive.
+marks = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+
+[limits]
+# A mark is bytes: a number, then the time it was turned off. Only the number counts: an odd one means off.
+off_bit = 1
+# The longest mark read, as today's hold 12 bytes; a longer one is refused, so the row says the system did not tell.
+mark_bytes = 1024
+# The longest entry Windows runs, in UTF-16 units with the ending null; a longer one is neither read nor written.
+units = 261

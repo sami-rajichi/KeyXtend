@@ -1,0 +1,111 @@
+<!-- Snip: the lessons about videos, and the panel with its choices. -->
+<section class="page flow lesson" data-page="snip-video" id="{{ $lang }}-snip-video" aria-labelledby="{{ $lang }}-snip-video-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-video-name">{{ snip-video.name }}</h2>
+<p>{{ snip-video.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-bar-videos snip-how.right }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark snip-bar-videos region }}"></b>
+</figure>
+<ol>
+<li>{{ snip-video.one }}</li>
+<li data-told="words">{{ snip-video.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-record snip-video.strip }}
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark snip-record mic }}"></b>
+<b class="spot" data-put="below" data-step="4" data-at="{{ @mark snip-record record }}"></b>
+</figure>
+<ol start="3">
+<li>{{ snip-video.three }}</li>
+<li>{{ snip-video.four }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-video-2" data-with="snip-video" id="{{ $lang }}-snip-video-2" aria-labelledby="{{ $lang }}-snip-video-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-recording snip-video.bar }}
+<b class="spot" data-put="above" data-step="5" data-at="{{ @mark snip-recording stop }}"></b>
+</figure>
+<ol start="5">
+<li>{{ snip-video.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ snip-video.more-name }}</b> {{ snip-video.more }}</p>
+<p><b>{{ note.careful }}</b> {{ snip-video.careful }}</p>
+<p><b>{{ snip-video.long-name }}</b> {{ snip-video.long }}</p>
+<p><b>{{ note.linux }}</b> {{ snip-video.linux }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-play" id="{{ $lang }}-snip-play" aria-labelledby="{{ $lang }}-snip-play-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-play-name">{{ snip-play.name }}</h2>
+<p>{{ snip-play.what }}</p>
+</div>
+<div class="steps">
+<div class="part large under">
+<figure class="shot">
+{{ @shot snip-done snip-play.strip }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark snip-done play }}"></b>
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark snip-done speed }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark snip-done save }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark snip-done copy }}"></b>
+</figure>
+<ol>
+<li>{{ snip-play.one }}</li>
+<li>{{ snip-play.two }}</li>
+<li>{{ snip-play.three }}</li>
+<li>{{ snip-play.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ snip-play.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="snip-panel" id="{{ $lang }}-snip-panel" aria-labelledby="{{ $lang }}-snip-panel-name">
+<div class="what">
+<h2 id="{{ $lang }}-snip-panel-name">{{ snip-panel.name }}</h2>
+<p>{{ snip-panel.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot snip-bar-end snip-close.end }}
+<b class="spot" data-put="above" data-step="1" data-at="{{ @mark snip-bar-end settings }}"></b>
+</figure>
+<ol>
+<li>{{ snip-panel.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-panel snip-panel.seen }}
+<b class="spot" data-put="below" data-step="2" data-at="{{ @mark snip-panel open }}"></b>
+<b class="spot" data-put="below" data-step="3" data-at="{{ @mark snip-panel change }}"></b>
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark snip-panel shown }}"></b>
+</figure>
+<ol start="2">
+<li>{{ snip-panel.two }}</li>
+<li>{{ snip-panel.three }}</li>
+<li>{{ snip-panel.four }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ snip-panel.other-name }}</b> {{ snip-panel.other }}</p>
+</div>
+</section>

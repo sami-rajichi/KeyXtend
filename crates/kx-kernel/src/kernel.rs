@@ -12,6 +12,7 @@ mod settings;
 mod wait;
 
 use crate::bus::{KernelBus, announce};
+use crate::crashed::Crashed;
 use crate::desk::Desk;
 use crate::grants::Policy;
 use crate::host::Held;
@@ -21,7 +22,7 @@ use crate::registry::{Owner, Registry};
 use crate::shared::Shared;
 use kx_module_api::{
     Bus, Manifest, Module, ModuleId, ModuleState, ModuleStateChanged, Notice, ServiceError,
-    ServiceId, ServiceKey,
+    ServiceId, ServiceKey, Subscription,
 };
 use kx_platform::Platform;
 use kx_settings::StoreError;
@@ -48,7 +49,7 @@ pub enum KernelError {
     /// The id is the kernel's own, which is no module and cannot be switched off.
     #[error("{0} is the kernel's own id")]
     Reserved(ModuleId),
-    /// Only a failed module can be tried again.
+    /// Only a failed module, or one whose own thread crashed, can be tried again.
     #[error("module {0} has not failed")]
     NotFailed(ModuleId),
     /// The module is switched off, waits for a switched-off provider, or cannot start at all.
@@ -113,6 +114,9 @@ pub struct Kernel {
     store: Shared,
     /// The Settings desk it serves, over the same store, showing the features it posts.
     desk: Arc<Desk>,
+    /// The modules whose own thread crashed, and the guard that hears of them.
+    crashed: Crashed,
+    _heard: Option<Subscription>,
     /// The settings rows the desk leaves out, as they do nothing on this system.
     hidden: BTreeSet<(ModuleId, String)>,
     /// The modules kept off in a run that reads and saves no settings file; `None` in a normal run.
@@ -126,16 +130,19 @@ impl Kernel {
     pub fn new(platform: Arc<dyn Platform>, policy: Policy) -> Self {
         let bus = Bus::new(Arc::new(KernelBus::new()));
         let store = Shared::new(bus.clone());
+        let (crashed, heard) = Crashed::hear(&bus);
         let mut kernel = Self {
             platform,
             policy,
-            desk: Arc::new(Desk::new(store.clone())),
+            desk: Arc::new(Desk::new(store.clone(), crashed.clone())),
             store,
             bus,
             registry: Registry::new(),
             platform_ids: BTreeSet::new(),
             slots: Vec::new(),
             plan: order::plan(&[], &BTreeSet::new()),
+            crashed,
+            _heard: heard,
             hidden: BTreeSet::new(),
             fresh: None,
             phase: Phase::Setup,

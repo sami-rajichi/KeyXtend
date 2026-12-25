@@ -17,8 +17,8 @@ use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 
-/// Folders under `assets/` that hold icons: Lucide's, then our own drawings.
-pub const ICON_DIRS: [&str; 2] = ["icons/lucide", "icons"];
+/// Folders under `assets/` that hold icons: Lucide's, our own drawings, then the app's own icon.
+pub const ICON_DIRS: [&str; 3] = ["icons/lucide", "icons", "icons/app"];
 /// The icon file type.
 pub const ICON_EXT: &str = "svg";
 /// The folder under `assets/` with one folder per font family.

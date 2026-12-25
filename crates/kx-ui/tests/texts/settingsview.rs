@@ -1,20 +1,22 @@
 //! The Settings window's views the Qt Quick tests draw (`qmltest/fixtures/settings.js`), as the hub writes them over
 //! every owner's real page and defaults: the first section in each language with the window's title, every page of
-//! every section, the cases the row parts show (a tie, the ends, a row not live, a newer section, Custom), and every
-//! click kind QML sends to `Settings.act`, by the name QML holds each under. The theme cards' pictures go in their own
-//! fixture as the hub hands them over, so a part a picture reads that the hub leaves out fails there too (review M6).
+//! every section, the cases the row parts show (a tie, the ends, a row not live, a newer section, Custom, and About's
+//! own in `settingsabout.rs`), and every click kind QML sends to `Settings.act`, by the name QML holds each under. The theme
+//! cards' pictures go in their own fixture as the hub hands them over, so a part a picture reads that the hub leaves out
+//! fails there too (review M6).
 
+use crate::about::RELEASED;
 use crate::pages::owners;
 use crate::qml::{HEAD, LANGS, fixture, hub, var};
 use crate::rule::{Rule, sane, scroll};
+use crate::settingsabout::{about_pages, cases as about_cases, of_version};
 use kx_module_api::page::Section;
 use kx_module_api::ports::{Feature, OwnerSection, SectionState, SettingsDesk};
-use kx_module_api::{ModuleId, Mono, SettingsError};
-use kx_platform_fake::FakeClock;
+use kx_module_api::{ModuleId, SettingsError};
 use kx_ui::Hub;
 use kx_ui::i18n::spelled;
 use kx_ui::settings_acts as acts;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use std::sync::Arc;
 use toml::Table;
 
@@ -28,9 +30,9 @@ const ACTS: &str = include_str!("../../src/hub/settings/acts.rs");
 const REFUSED: &str = "refused by the fixture's rule";
 
 /// Every owner's page with the values a case sets, checked by the tests' rule; no feature to switch.
-struct Desk {
-    owners: Vec<OwnerSection>,
-    rule: Rule,
+pub struct Desk {
+    pub owners: Vec<OwnerSection>,
+    pub rule: Rule,
 }
 
 impl SettingsDesk for Desk {
@@ -57,7 +59,7 @@ impl SettingsDesk for Desk {
 
 /// A case: its name, the section and whether its Advanced page shows, a row its page shows, the owner it changes, the
 /// values it sets as TOML, and whether that owner's section is newer.
-struct Case {
+pub struct Case {
     name: &'static str,
     at: (Section, bool),
     key: &'static str,
@@ -129,7 +131,7 @@ const CASES: [Case; 7] = [
 ];
 
 /// The desk over every owner's real page, `case` laid over it; ids are leaked, as the kernel's are static.
-fn desk(case: Option<&Case>) -> Arc<Desk> {
+pub fn desk(case: Option<&Case>) -> Arc<Desk> {
     let section = |o: crate::pages::Owner| OwnerSection {
         owner: if o.id == kx_ui::ID.as_str() {
             kx_ui::ID
@@ -189,12 +191,9 @@ pub fn defaults() -> Arc<dyn SettingsDesk> {
     desk(None)
 }
 
-/// A hub in language `tag` with the Settings window open over `desk`.
+/// A released copy's hub in language `tag` with the Settings window open over `desk`.
 pub fn opened(tag: &str, desk: Arc<dyn SettingsDesk>) -> Arc<Hub> {
-    let (hub, _host) = hub(tag);
-    hub.settings_attach(desk, Arc::new(FakeClock::new(Mono::from_us(0))));
-    hub.settings_open();
-    hub
+    of_version(RELEASED, tag, desk, |_| Ok(()))
 }
 
 /// A hub in language `tag` with the Settings window open over every owner's defaults.
@@ -227,7 +226,7 @@ fn shown(tag: &str) -> Value {
     json!({ "title": hub.settings_title(), "head": head, "view": view(&hub) })
 }
 
-/// Every page of every section in language `tag`: its main pages, then its Advanced pages.
+/// Every page of every section in language `tag`: its main pages, then its Advanced pages; the About page is the last.
 fn every(tag: &str) -> Vec<Value> {
     let (hub, mut out) = (opened(tag, desk(None)), Vec::new());
     for section in Section::ALL {
@@ -242,6 +241,7 @@ fn every(tag: &str) -> Vec<Value> {
             }
         }
     }
+    out.extend(about_pages(&hub));
     out
 }
 
@@ -276,7 +276,7 @@ fn the_settings_fixture_matches_the_hub() {
     };
     let named = |tag: &str| -> Value {
         let all = CASES.iter().map(|c| (c.name.to_owned(), case_view(tag, c)));
-        Value::Object(all.collect::<Map<String, Value>>())
+        Value::Object(all.chain(about_cases(tag)).collect())
     };
     let text = format!(
         "{HEAD}{}{}{}{}",

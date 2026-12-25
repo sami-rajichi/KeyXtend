@@ -99,7 +99,7 @@ fn a_file_check_past_check_ms_stops_the_insert_and_its_late_answer_is_dropped() 
         0,
         "the late answer pastes nothing"
     );
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
 }
 
 #[test]

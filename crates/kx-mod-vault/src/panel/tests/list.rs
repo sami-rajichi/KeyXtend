@@ -169,7 +169,7 @@ fn the_search_folds_and_never_matches_a_hidden_value() {
     assert_eq!(r.names(), ["École du soir"], "a shown value");
     r.key(&PanelKey::Esc);
     r.text("secret");
-    assert!(r.names().is_empty());
+    assert_eq!(r.names(), [""; 0]);
 }
 
 #[test]

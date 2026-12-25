@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc bfd35361ab3e6b6eef7522c559260ad33762f32e030e38694003313ae681d106 # shrinks to turns = [Replaced, StopsHearing], command = Show

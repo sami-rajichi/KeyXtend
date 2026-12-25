@@ -2,6 +2,7 @@
 //! the hand's Esc is heard then, which Snip takes as our keyboard's Esc.
 
 use crate::hub::Hub;
+use crate::hub::lacks::ESC;
 use crate::i18n::keys::{SNIP_WINDOWS, WINDOW_SNIP_PANEL};
 use kx_module_api::ports::{SnipClick, SnipPage};
 use kx_platform::ui::{UiError, WatchGuard};
@@ -79,7 +80,8 @@ impl Hub {
         }
     }
 
-    /// Starts the watch, which holds the hub weakly; a refusal warns once for these frozen screens.
+    /// Starts the watch, which holds the hub weakly; a refusal warns once for these frozen screens, or once a run on a
+    /// system that hears no Esc.
     fn snip_watch(&self, me: Weak<Self>) -> Listen {
         let on = Box::new(move || {
             if let Some(hub) = me.upgrade() {
@@ -89,7 +91,9 @@ impl Hub {
         match self.ports.esc.watch(on) {
             Ok(guard) => Listen::On { _guard: guard },
             Err(e) => {
-                tracing::warn!(error = %e, "the Esc key cannot end a snip");
+                if !self.lacks(e, ESC) {
+                    tracing::warn!(error = %e, "the Esc key cannot end a snip");
+                }
                 Listen::Refused
             }
         }

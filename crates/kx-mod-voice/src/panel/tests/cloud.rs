@@ -211,7 +211,7 @@ fn newer_terms_ask_again_and_a_no_switches_the_service_off_its_picks_waiting_and
     let at = usize::from(row_of(&mut rig, &router));
     assert_eq!(cloud_sheet(&mut rig).rows[at].mark, ServiceMark::Off);
     let out = act(&mut rig, &router, CloudButton::On);
-    assert!(out.is_empty());
+    assert_eq!(out, []);
     let out = rig.click(&VoiceClick::Confirm(true));
     apply(&mut rig, &out);
     assert_eq!(

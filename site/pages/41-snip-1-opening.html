@@ -1,0 +1,48 @@
+<!-- Snip: the opening, how the bar at the top works, and the list of the lessons. -->
+<section class="page opening" data-page="snip" id="{{ $lang }}-snip" aria-labelledby="{{ $lang }}-snip-name">
+<i class="key" data-section="snip"></i>
+<h2 id="{{ $lang }}-snip-name">{{ snip.name }}</h2>
+<p class="lead">{{ snip.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="snip-how" id="{{ $lang }}-snip-how" aria-labelledby="{{ $lang }}-snip-how-name">
+<h2 id="{{ $lang }}-snip-how-name">{{ mouse-how.name }}</h2>
+<p>{{ snip-how.how }}</p>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-bar-pictures snip-how.left }}
+</figure>
+<p>{{ snip-how.pictures }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot snip-bar-videos snip-how.right }}
+</figure>
+<p>{{ snip-how.videos }}</p>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot start-bubble snip-how.round }}
+</figure>
+<p>{{ snip-how.bubble }}</p>
+</div>
+<p>{{ snip-how.keep }}</p>
+</section>
+
+<section class="page flow" data-page="snip-list" id="{{ $lang }}-snip-list" aria-labelledby="{{ $lang }}-snip-list-name">
+<h2 id="{{ $lang }}-snip-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways many">
+<li><a href="#{{ $lang }}-snip-part">{{ snip-part.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-window">{{ snip-window.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-save">{{ snip-save.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-draw">{{ snip-draw.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-tools">{{ snip-tools.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-cover">{{ snip-cover.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-close">{{ snip-close.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-video">{{ snip-video.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-play">{{ snip-play.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-panel">{{ snip-panel.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-snip-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

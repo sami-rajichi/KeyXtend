@@ -41,7 +41,7 @@ fn the_chord_opens_our_panel_only_while_the_module_wants_it() {
     c.b.rig.tap("win").unwrap();
     assert_eq!(c.b.rig.press(V_KEY), Ok(STATE));
     assert_eq!(c.heard(), [Heard::Open]);
-    assert!(c.strokes().is_empty());
+    assert_eq!(c.strokes(), []);
     assert!(!c.on("win"), "Win let go as after a key");
     c.want(false);
     win_v(&c);
@@ -57,7 +57,7 @@ fn the_chord_toggles_the_open_panel_and_v_alone_still_searches() {
     c.b.rig.press(V_KEY).unwrap();
     win_v(&c);
     assert_eq!(c.heard(), [text("v"), Heard::Open]);
-    assert!(c.strokes().is_empty());
+    assert_eq!(c.strokes(), []);
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn another_chord_or_a_platform_without_one_goes_to_the_app() {
     c.b.rig.fakes.shortcuts.set_history(None);
     win_v(&c);
     assert_eq!(c.strokes(), sent());
-    assert!(c.heard().is_empty());
+    assert_eq!(c.heard(), []);
 }
 
 #[test]

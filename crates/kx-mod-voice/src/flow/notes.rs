@@ -172,17 +172,21 @@ impl Flow {
         }
     }
 
-    /// A fault ended a busy run: the pieces written stay with Copy under the fault's line, else its note shows.
+    /// A fault ended a busy run: the pieces written stay with Copy under the fault's line, else its note shows. A whole
+    /// text that only the bar held comes back instead of either.
     fn broke(&mut self, error: SpeechError, out: &mut Vec<Out>) {
         let Some(take) = &self.take else {
             return;
         };
         let pieces = take.joined();
-        let bytes = take.engine.ready().map(|r| r.bytes).unwrap_or_default();
+        let bytes = take.engine.ready().map_or_default(|r| r.bytes);
         let lang = take.lang.clone();
         self.end_run(false, out);
         if error == SpeechError::NoFile {
             out.push(Out::Lost);
+        }
+        if self.fall_back() {
+            return;
         }
         let (hint, act) = fault_note(error, &lang, bytes);
         if !pieces.is_empty() {

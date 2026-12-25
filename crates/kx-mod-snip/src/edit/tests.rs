@@ -165,7 +165,7 @@ fn a_new_editor_shows_the_whole_picture_with_nothing_drawn() {
         h: i32::try_from(H).unwrap(),
     };
     assert_eq!(view.crop.rect(), whole);
-    assert!(view.drawings.is_empty());
+    assert_eq!(view.drawings, []);
     assert_eq!((view.tool, view.ink), (TOOL, INK));
     assert_eq!((view.pending, view.typing, view.frame), (None, None, None));
     assert!(!view.undo && !view.redo, "nothing to take back or redo");

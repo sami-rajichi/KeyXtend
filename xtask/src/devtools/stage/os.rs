@@ -1,5 +1,6 @@
 //! One system's stage table, `[workspace.metadata.stage.<system>]`: how its programs are read, where Qt's files come
-//! from and go, the network rule, the libraries every target system has, and whether the worker and the packs ship.
+//! from and go, the network rule, the libraries every target system has, and whether the worker, the packs and the
+//! setup helper ship.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -7,9 +8,14 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use super::config::each;
+use super::desktop::Desktop;
 use super::engine::Engine;
 use super::qt::QtDirs;
+use super::runtime::Runtime;
+use super::setup::Setup;
+use super::system::{self, Base, System};
 use super::walk::Links;
+use super::xcb::Xcb;
 use super::{Copy, check, elf, pe};
 use crate::config::ConfigError;
 use crate::devtools::config::first_failing;
@@ -25,6 +31,17 @@ pub(crate) enum Host {
 }
 
 impl Host {
+    /// Every system with a stage table.
+    pub(crate) const ALL: [Self; 2] = [Self::Windows, Self::Linux];
+
+    /// The system's name, as its stage table and the table of notices name it.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Windows => "windows",
+            Self::Linux => "linux",
+        }
+    }
+
     /// The system xtask is built for, if it has a stage table.
     pub(crate) fn here() -> Option<Self> {
         if cfg!(windows) {
@@ -162,9 +179,18 @@ pub(crate) struct OsStage {
     /// Windows' system folder, under the Windows folder.
     #[serde(default)]
     pub system_dir: Option<String>,
-    /// Libraries every target system has, by name.
+    /// Libraries every target system has, by name, each with its packages.
     #[serde(default)]
-    pub system: Vec<String>,
+    pub system: System,
+    /// The oldest Linux an ELF stage starts on, which bounds the versions its files ask for.
+    #[serde(default)]
+    pub base: Option<Base>,
+    /// X11's helper libraries, which ship beside Qt's.
+    #[serde(default)]
+    pub xcb: Option<Xcb>,
+    /// The compiler's runtime, which ships beside the program where the system has none of its own.
+    #[serde(default)]
+    pub runtime: Option<Runtime>,
     /// What of the worker ships beside the program.
     pub worker: WorkerPart,
     /// The speech engine's parts and build, which ship when `worker` speaks (ADR-0101).
@@ -172,11 +198,17 @@ pub(crate) struct OsStage {
     pub engine: Option<Engine>,
     /// The word packs ship beside the program.
     pub words: bool,
+    /// What the system's desktop shows the app by, where it reads files for that.
+    #[serde(default)]
+    pub desktop: Option<Desktop>,
+    /// The installer's helper, where it ships beside the app (ADR-0115).
+    #[serde(default)]
+    pub setup: Option<Setup>,
 }
 
 impl OsStage {
     /// Rejects empty or unplain lists, a library of another format, network names off the lists, a format's missing
-    /// system rule, a layout off the stage, and a speaking worker without a valid engine.
+    /// system rule, a layout or desktop folder off the stage, and a speaking worker without a valid engine.
     pub(crate) fn validate(&self) -> Result<(), ConfigError> {
         let named = [("libs_from", &self.libs_from)];
         first_failing(&named, |v| !v.trim().is_empty(), ConfigError::EmptyValue)?;
@@ -184,7 +216,15 @@ impl OsStage {
         self.check_network()?;
         self.check_system()?;
         self.check_layout()?;
-        self.check_engine()
+        self.check_engine()?;
+        self.runtime.as_ref().map_or(Ok(()), Runtime::validate)?;
+        self.xcb
+            .as_ref()
+            .map_or(Ok(()), |x| x.validate(self.format))?;
+        self.setup
+            .as_ref()
+            .map_or(Ok(()), |s| s.validate(self.format))?;
+        self.desktop.as_ref().map_or(Ok(()), Desktop::validate)
     }
 
     /// Every list must hold plain names or relative paths, and libraries and plugins must be of the table's format.
@@ -227,7 +267,7 @@ impl OsStage {
         }
     }
 
-    /// A PE table names its API sets and system folder; an ELF table, its system libraries.
+    /// A PE table names its API sets and system folder; an ELF table, its system libraries and base.
     fn check_system(&self) -> Result<(), ConfigError> {
         let filled = |v: &str| !v.trim().is_empty();
         match self.format {
@@ -240,12 +280,7 @@ impl OsStage {
                     Err(ConfigError::NotRelative("system_dir"))
                 }
             }
-            Format::Elf => each(
-                "system",
-                &self.system,
-                paths::is_plain_name,
-                ConfigError::NotPlain,
-            ),
+            Format::Elf => system::validate(&self.system, self.base.as_ref()),
         }
     }
 
@@ -270,6 +305,11 @@ impl OsStage {
     /// The engine's parts and build, when the worker ships with them.
     pub(crate) fn speaking(&self) -> Option<&Engine> {
         self.engine.as_ref().filter(|_| self.worker.speaks())
+    }
+
+    /// True if `lib` is the compiler runtime's, which ships, so the PC's own copy does not count.
+    pub(crate) fn ships_itself(&self, lib: &str) -> bool {
+        self.runtime.as_ref().is_some_and(|r| r.owns(lib))
     }
 
     /// The programs' folder in the stage.

@@ -1,0 +1,111 @@
+@media screen {
+  /* The opening's right page: the picture with the names of its things, how the tool works, and the ways to its lessons. */
+  .book .flow .tagged {
+    margin-top: calc(36 * var(--u));
+  }
+
+  /* An Arabic heading begins over the names, and its letters reach lower. */
+  .book [lang="ar"] .flow .tagged {
+    margin-top: calc(42 * var(--u));
+  }
+
+  .book .tag {
+    display: block;
+    position: absolute;
+    /* `--room` is what is left of the picture past the thing. The name begins over it, or earlier if it is long. */
+    right: 0;
+    bottom: calc(100% + 3 * var(--u));
+    min-width: calc((var(--room) + 3) * var(--u));
+    margin-inline-start: 0;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  /* The name of the thing before it ends over its own thing, or earlier, so that the two never touch. */
+  .book .tag > .tag {
+    right: max(100% + 7 * var(--u), (var(--room) + 0.75) * var(--u));
+    bottom: 0;
+    min-width: 0;
+  }
+
+  .book .line {
+    display: block;
+    position: absolute;
+    top: calc(-3 * var(--u));
+    width: calc(1.5 * var(--u));
+    margin-left: calc(-0.75 * var(--u));
+    padding-top: calc(3 * var(--u));
+    background: var(--chapter);
+  }
+
+  .book .how > p {
+    margin-top: calc(14 * var(--u));
+  }
+
+  .book .flow .ways {
+    margin-top: calc(14 * var(--u));
+  }
+
+  /* A list longer than a page is high. */
+  .wide .flow .ways.many,
+  .tight .flow .ways {
+    columns: 2;
+    column-gap: calc(16 * var(--u));
+  }
+
+  .book .ways a {
+    display: grid;
+    grid-template-columns: 1fr calc(30 * var(--u));
+    align-items: center;
+    min-height: max(var(--target), calc(46 * var(--u)));
+    border-top: calc(1 * var(--u)) solid var(--hair);
+    color: inherit;
+    text-decoration: none;
+    line-height: 1.3;
+  }
+
+  .book .ways .no {
+    display: block;
+    color: var(--soft);
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  /* The notes: each begins with its own word. */
+  .book .notes > p {
+    margin-top: calc(8 * var(--u));
+  }
+
+  .book .notes > p:first-child {
+    margin-top: calc(16 * var(--u));
+  }
+
+  /* What works and what does not, and the questions. */
+  .book .works dl {
+    margin-top: calc(14 * var(--u));
+  }
+
+  .book .works dl > div {
+    padding-block: calc(7 * var(--u)) calc(8 * var(--u));
+    border-top: calc(1 * var(--u)) solid var(--hair);
+  }
+
+  .book .works dl > div:last-child {
+    padding-bottom: 0;
+  }
+
+  .book .works dt {
+    font-weight: 500;
+  }
+
+  .book .asks > div {
+    padding-top: calc(13 * var(--u));
+  }
+
+  .book .asks > div > h3 {
+    margin: 0;
+    font: 500 1em / 1.45 "Rubik", "IBM Plex Sans Arabic";
+  }
+}

@@ -8,6 +8,8 @@ mod a11y;
 pub mod away;
 mod bus;
 pub mod clip;
+#[cfg(target_os = "linux")]
+pub mod crash;
 pub mod dirs;
 #[cfg(target_os = "linux")]
 pub mod disk;
@@ -34,6 +36,7 @@ pub mod selection;
 pub mod session;
 mod ships;
 pub mod shortcuts;
+pub mod signin;
 pub mod snip;
 pub mod sound;
 #[cfg(test)]

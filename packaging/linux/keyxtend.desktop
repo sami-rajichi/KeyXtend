@@ -1,0 +1,15 @@
+# KeyXtend in Linux's app menus; started while it runs, it brings the keyboard back and that second copy ends with no
+# window, so no busy cursor waits for one.
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=KeyXtend
+GenericName=On-screen keyboard
+GenericName[fr]=Clavier visuel
+GenericName[ar]=لوحة مفاتيح على الشاشة
+Exec=keyxtend
+Icon=keyxtend
+Terminal=false
+StartupNotify=false
+Categories=Utility;Accessibility;
+SingleMainWindow=true

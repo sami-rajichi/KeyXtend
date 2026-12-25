@@ -46,8 +46,7 @@ impl Shortcuts for MacShortcuts {
         let there = |t: &Table, call| place(t, call).is_some_and(|p| p.is_dir());
         TABLE
             .as_ref()
-            .map(|t| t.known(|call| there(t, call)))
-            .unwrap_or_default()
+            .map_or_default(|t| t.known(|call| there(t, call)))
     }
 
     fn send(&self, id: &ShortcutId, held: &[Scan]) -> Result<(), ShortcutError> {

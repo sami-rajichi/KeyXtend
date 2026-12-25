@@ -20,7 +20,7 @@ fn a_keepass_file_past_its_cap_is_refused_both_ways_and_a_box_that_size_is_not()
     let big = vec![0; MAX_KEEPASS_BYTES + 1];
     let mut out = Vec::new();
     assert_eq!(keepass(&big).write(&mut out), Err(TooLong));
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
     let largest = keepass(&big[1..]);
     assert_eq!(
         VaultAsk::read(&mut &vault_ask_bytes(&largest)[..]),
@@ -81,7 +81,7 @@ fn too_many_entries_or_custom_fields_are_refused_both_ways() {
         assert_eq!(reply.check(), Err(TooLong));
         let mut out = Vec::new();
         assert_eq!(reply.write(&mut out), Err(TooLong));
-        assert!(out.is_empty());
+        assert_eq!(out, b"");
     }
 }
 

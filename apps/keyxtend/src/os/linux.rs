@@ -9,7 +9,7 @@ use crate::snip::Kit;
 use kx_crypto::{DiskRoom, KeyGuard};
 use kx_module_api::ports::{
     Boxes, Calendar, Clipboard, ClipboardWriter, CloudSpeech, FieldWatch, FolderReveal,
-    InputInjector, LayoutSource, ModelFiles, Pictures, Places, PointerHook, PowerDialog,
+    InputInjector, LayoutSource, ModelFiles, News, Pictures, Places, PointerHook, PowerDialog,
     ScrollTarget, SelectionWatch, SessionWatch, Shortcuts, Speech, WebLink, WordPacks,
 };
 use kx_platform::Platform;
@@ -17,18 +17,20 @@ use kx_platform::absent;
 use kx_platform::boxes::WorkerBoxes;
 use kx_platform::cloud::WorkerCloud;
 use kx_platform::models::WorkerModels;
+use kx_platform::news::WorkerNews;
 use kx_platform::pictures::WorkerPictures;
 use kx_platform::ships::{Ships, ShipsError};
 use kx_platform::speech::{Assets, WorkerSpeech};
 use kx_platform::ui::{
-    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, Speaker,
-    SystemLook, Tray, WindowGuard,
+    Backdrop, EscWatch, Hidden, Instance, Memory, OpenApps, QtVars, Reveal, Screens, SignIn,
+    Speaker, SystemLook, TaskButton, Tray, WindowGuard,
 };
 use kx_platform_linux::LinuxPlatform;
 use kx_platform_linux::away::LinuxAway;
 use kx_platform_linux::clip::{
     self, LinuxClipboard, LinuxClipboardWriter, WaylandClipboard, WaylandClipboardWriter,
 };
+use kx_platform_linux::crash;
 use kx_platform_linux::disk::LinuxDiskRoom;
 use kx_platform_linux::field::LinuxFieldWatch;
 use kx_platform_linux::inject::{EisInjector, X11Injector};
@@ -43,14 +45,16 @@ use kx_platform_linux::power::LinuxPower;
 use kx_platform_linux::scroll::LinuxScroll;
 use kx_platform_linux::selection::LinuxSelectionWatch;
 use kx_platform_linux::shortcuts::LinuxShortcuts;
+use kx_platform_linux::signin::LinuxSignIn;
 use kx_platform_linux::sound::LinuxSpeaker;
 use kx_platform_linux::tray::LinuxTray;
 use kx_platform_linux::voice::{LinuxDisk, LinuxHardware};
-use kx_platform_linux::x11::{X11Guard, X11Screens};
+use kx_platform_linux::x11::{X11Guard, X11Screens, X11TaskButton};
 use kx_platform_linux::{Desktop, Server, Session};
 use kx_platform_unix::calendar::UnixCalendar;
 use kx_platform_unix::packs::{UnixPackDisk, UnixWordPacks};
 use kx_platform_unix::worker::UnixSpawner;
+use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -74,8 +78,16 @@ impl Os for LinuxPlatform {
         kx_platform_linux::ships()
     }
 
+    fn private_crashes() -> io::Result<()> {
+        crash::keep_private()
+    }
+
     fn qt_vars() -> QtVars {
         kx_platform_linux::qt::qt_vars()
+    }
+
+    fn tells_leave() -> bool {
+        Session::read().map_or(true, Session::tells_leave)
     }
 
     fn kit(&self) -> &dyn Kit {
@@ -207,6 +219,10 @@ impl Os for LinuxPlatform {
         ))
     }
 
+    fn news(&self) -> Arc<dyn News> {
+        Arc::new(WorkerNews::new(worker(self), self.clock()))
+    }
+
     /// logind's lock flag for this session and its sleep signal, which stop a dictation.
     fn session_watch(&self) -> Arc<dyn SessionWatch> {
         Arc::new(LinuxAway::default())
@@ -242,6 +258,10 @@ impl Os for LinuxPlatform {
         Arc::new(LinuxTray)
     }
 
+    fn task(&self) -> Arc<dyn TaskButton> {
+        Arc::new(X11TaskButton::default())
+    }
+
     fn memory(&self) -> Arc<dyn Memory> {
         Arc::new(LinuxMemory)
     }
@@ -260,6 +280,10 @@ impl Os for LinuxPlatform {
 
     fn apps(&self) -> Arc<dyn OpenApps> {
         Arc::new(absent::NoApps)
+    }
+
+    fn sign_in(&self) -> Arc<dyn SignIn> {
+        Arc::new(LinuxSignIn::current())
     }
 
     fn instance(&self) -> Arc<dyn Instance> {

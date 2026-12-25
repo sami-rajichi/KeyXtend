@@ -1,0 +1,84 @@
+<!-- Look: its opening, the Settings window, the list of its lessons, and how to find a setting. -->
+<section class="page opening" data-page="look" id="{{ $lang }}-look" aria-labelledby="{{ $lang }}-look-name">
+<i class="key" data-section="look"></i>
+<h2 id="{{ $lang }}-look-name">{{ look.name }}</h2>
+<p class="lead">{{ look.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="look-how" id="{{ $lang }}-look-how" aria-labelledby="{{ $lang }}-look-how-name">
+<h2 id="{{ $lang }}-look-how-name">{{ look-how.name }}</h2>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-window look-how.seen }}
+</figure>
+<p>{{ look-how.how }}</p>
+</div>
+<p link-bar="#{{ $lang }}-start-bar">{{ look-how.quick }}</p>
+</section>
+
+<section class="page flow" data-page="look-list" id="{{ $lang }}-look-list" aria-labelledby="{{ $lang }}-look-list-name">
+<h2 id="{{ $lang }}-look-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-look-open">{{ look-open.name }}</a></li>
+<li><a href="#{{ $lang }}-look-where">{{ look-where.name }}</a></li>
+<li><a href="#{{ $lang }}-look-theme">{{ look-theme.name }}</a></li>
+<li><a href="#{{ $lang }}-look-size">{{ look-size.name }}</a></li>
+<li><a href="#{{ $lang }}-look-mode">{{ look-mode.name }}</a></li>
+<li><a href="#{{ $lang }}-look-sounds">{{ look-sounds.name }}</a></li>
+<li><a href="#{{ $lang }}-look-parts">{{ look-parts.name }}</a></li>
+<li><a href="#{{ $lang }}-look-off">{{ look-off.name }}</a></li>
+<li><a href="#{{ $lang }}-look-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-look-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>
+
+<section class="page flow lesson" data-page="look-open" id="{{ $lang }}-look-open" aria-labelledby="{{ $lang }}-look-open-name">
+<div class="what">
+<h2 id="{{ $lang }}-look-open-name">{{ look-open.name }}</h2>
+<p>{{ look-open.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot look-line-look look-theme.line }}
+<b class="spot" data-step="2" data-at="{{ @mark look-line-look line }}"></b>
+</figure>
+<ol start="2">
+<li>{{ look-open.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot look-size-rows look-size.rows }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark look-size-rows size }}"></b>
+</figure>
+<ol start="3">
+<li>{{ look-open.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ look-open.shut-name }}</b> {{ look-open.shut }}</p>
+</div>
+</section>
+
+<section class="page flow works" data-page="look-where" id="{{ $lang }}-look-where" aria-labelledby="{{ $lang }}-look-where-name">
+<h2 id="{{ $lang }}-look-where-name">{{ look-where.name }}</h2>
+<dl>
+<div><dt>{{ look-where.more }}</dt><dd>{{ look-where.more-how }}</dd></div>
+<div><dt>{{ look-where.rare }}</dt><dd>{{ look-where.rare-how }}</dd></div>
+<div><dt>{{ look-where.grey }}</dt><dd>{{ look-where.grey-how }}</dd></div>
+<div link-shortcuts="#{{ $lang }}-shortcuts-order"><dt>{{ look-where.order }}</dt><dd>{{ look-where.order-how }}</dd></div>
+<div><dt>{{ look-where.other }}</dt><dd>{{ look-where.other-how }}</dd></div>
+<div><dt>{{ look-where.window }}</dt><dd>{{ look-where.window-how }}</dd></div>
+</dl>
+</section>

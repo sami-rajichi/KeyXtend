@@ -140,7 +140,7 @@ fn maximised_it_takes_its_screens_work_area_and_the_module_keeps_its_box_under_i
     rig.screens.set_areas(Vec::new());
     assert_eq!(rig.hub.editor_full(kept), None, "no screen");
     assert_eq!(rig.hub.editor_placed(kept), None);
-    assert!(heard.sent.acts().is_empty());
+    assert_eq!(heard.sent.acts(), []);
 }
 
 #[test]

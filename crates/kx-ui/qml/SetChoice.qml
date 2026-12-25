@@ -17,6 +17,8 @@ Row {
     property bool many: false
     property var icons: ({})
     property bool sunk: false
+    // The width it may take; where its icons and words do not fit in it, the words stand alone.
+    property real most: Infinity
 
     // The choice at `at` was clicked.
     signal picked(int at)
@@ -25,6 +27,16 @@ Row {
     readonly property var sg: c.segment_px
     readonly property var sel: c.selector_px
     readonly property bool crowded: row.choices.length >= c.crowd
+    readonly property bool plain: across() + 2 * set.pad > most
+
+    // How wide the keys are with their icons and words.
+    function across() {
+        let sum = -keys.spacing;
+        for (let i = 0; i < keys.children.length; i++)
+            if (keys.children[i].wide !== undefined)
+                sum += keys.children[i].wide + keys.spacing;
+        return sum;
+    }
 
     spacing: sg[3]
 
@@ -67,6 +79,7 @@ Row {
                     lk: ch.lk
                     res: ch.res
                     icon: ch.icons[modelData.id] || ""
+                    iconed: !ch.plain
                     text: modelData.label
                     iconPx: ch.sg[5]
                     textPx: ch.sg[4]

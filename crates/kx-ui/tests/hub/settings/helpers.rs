@@ -65,7 +65,7 @@ fn add_names_each_refusal_and_remove_drops_one_item() {
     );
     assert_eq!(remove(&three, 9, endings(3)), None);
     assert_eq!(items(&value(&three)), three);
-    assert!(items(&Value::Integer(1)).is_empty());
+    assert_eq!(items(&Value::Integer(1)), [""; 0]);
 }
 
 #[test]

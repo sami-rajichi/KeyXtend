@@ -10,8 +10,8 @@ use std::sync::{Mutex, PoisonError};
 #[cxx_qt::bridge]
 mod ffi {
     // SAFETY: `frames.h` and `framelog.h` declare exactly these items with these types; QString is cxx-qt-lib's own
-    // binding. QML and the app call them on the Qt GUI thread, and `draw_now` refuses inside a frame; the watch calls
-    // back on that thread, so its plain Rust functions run where Qt draws.
+    // binding. QML and the app call them on the Qt GUI thread, and `draw_now` refuses inside a frame; the watch and
+    // `hear_frames` call back on that thread, so their plain Rust functions run where Qt draws.
     unsafe extern "C++" {
         include!("kx-ui/cpp/frames.h");
         include!("kx-ui/cpp/framelog.h");
@@ -28,6 +28,11 @@ mod ffi {
         #[cfg(debug_assertions)]
         #[namespace = "kxui"]
         fn mid_frame_draws(title: &QString) -> Vec<bool>;
+
+        /// Hands the title of each Quick window that comes from now on to `seen` once each frame of it is out.
+        #[cfg(debug_assertions)]
+        #[namespace = "kxui"]
+        fn hear_frames(seen: fn(title: &QString));
 
         /// Times each press and frame of our Quick windows while it lives.
         #[namespace = "kxui"]
@@ -75,6 +80,13 @@ pub fn draw_window(title: &str) -> bool {
 #[must_use]
 pub fn mid_frame_draws(title: &str) -> Vec<bool> {
     ffi::mid_frame_draws(&QString::from(title))
+}
+
+/// Hands the title of each Quick window that comes from now on to `seen` once each frame of it is out, on the GUI
+/// thread; call it once Qt's app object exists. Debug builds only, for tests.
+#[cfg(debug_assertions)]
+pub fn hear_frames(seen: fn(title: &QString)) {
+    ffi::hear_frames(seen);
 }
 
 /// The frame log: while it lives, each press and each frame of our windows logs one line of times (`[ui] frame_log`).

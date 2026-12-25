@@ -38,6 +38,6 @@ fn the_gear_key_is_live_and_sends_nothing_to_the_app_and_keeps_the_latches() {
     b.rig.tap("shift").unwrap();
     b.rig.tap(KEY).unwrap();
     assert_eq!(b.key("shift")["on"], true);
-    assert!(b.rig.fakes.injector.strokes().is_empty());
-    assert!(b.rig.fakes.shortcuts.sent().is_empty());
+    assert_eq!(b.rig.fakes.injector.strokes(), []);
+    assert_eq!(b.rig.fakes.shortcuts.sent(), []);
 }

@@ -241,7 +241,7 @@ fn still_recording(rec: Option<&Recorder>, secs: u64) -> String {
             r.pid()
         )
     };
-    rec.map(note).unwrap_or_default()
+    rec.map_or_default(note)
 }
 
 /// Runs G12 on the product's test build: target-window opens, every grid point is pressed under the overlay, both

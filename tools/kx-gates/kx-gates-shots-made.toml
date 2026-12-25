@@ -1,0 +1,139 @@
+# What `kx-gates shots` lays into the test build's own lists for the pictures of the panels, and where their marks lie. All of it
+# is made up: no person, place or brand, and no address but example.com. The test build keeps it in memory alone, and
+# kx-ui's own test (`crates/kx-ui/tests/texts/bookview.rs`) draws the panels with the same lists.
+
+# The addresses that every test build knows from its start, the last used first, for the row over the keys after two @ signs.
+known = ["lina@example.com", "club@example.org"]
+
+# The two panels as large as one can read their words, each with so much of the keyboard past the work area's edge that the
+# key which opens it still shows.
+[[zoom]]
+name = "copies"
+app = 1.425
+keyboard = 1.0
+across = 0.5
+lift = -62
+
+[[zoom]]
+name = "fill"
+app = 1.625
+keyboard = 1.0
+across = 0.5
+lift = -14.5
+
+# The marks and the room that no thing itself takes, in app units: between two parts of one panel that a picture shows side by
+# side, between a row's words and the mark in the room they leave free, and at a row's left end for its tick and its picture.
+[aside]
+out = 12
+free = 16
+lead = 75
+# A thin box on the ground, on whose upper edge the middle of a step's number stands: right or left of a panel, at the height
+# of its button, and under a button; `ends` is the empty right end of a line. `panel` counts across from the panel's edge; a
+# width of 0 is the button's own.
+[aside.lies]
+beside = { panel = true, at = [1.0, 0.5], by = [6, 0], size = [20, 4] }
+before = { panel = true, at = [0.0, 0.5], by = [-26, 0], size = [20, 4] }
+under = { at = [0.0, 1.0], by = [0, 19], size = [0, 4] }
+below = { at = [0.0, 1.0], by = [0, 15], size = [0, 4] }
+ends = { at = [1.0, 0.0], by = [-26, 0], size = [20, 34] }
+
+# The copies: the pinned ones first, then the newest; an empty one is the picture that the test build draws itself.
+# `many` fills more than one page, and only two of them hold the letters that `find` types; `four` leaves the last place of
+# the page empty; `five` has none pinned.
+[made.many.en]
+copies = [
+    "Milk, bread, apples, coffee",
+    "Lunch is at noon on Friday.",
+    "",
+    "Bread for Friday evening",
+    "Dear Anna, thank you.",
+    "The library opens at nine.",
+    "Water the plants on Monday.",
+    "Two tickets for the museum",
+    "Open the window, please.",
+    "Call the school before ten.",
+    "Soup, rice and a green salad",
+]
+pinned = 1
+
+[made.many.fr]
+copies = [
+    "Lait, pain, pommes, café",
+    "Le repas est vendredi à midi.",
+    "",
+    "Du pain pour vendredi soir",
+    "Chère Anna, merci.",
+    "La bibliothèque ouvre à neuf heures.",
+    "Arroser les plantes lundi.",
+    "Deux billets pour le musée",
+    "Ouvre la fenêtre, s’il te plaît.",
+    "Appeler l’école avant dix heures.",
+    "Soupe, riz et salade verte",
+]
+pinned = 1
+
+[made.many.ar]
+copies = [
+    "حليب، خبز، قهوة",
+    "الغداء ظهر يوم الجمعة.",
+    "",
+    "خبز لمساء الجمعة",
+    "عزيزتي سلمى، شكرًا.",
+    "تفتح المكتبة في التاسعة.",
+    "سقي النباتات يوم الاثنين.",
+    "تذكرتان للمتحف",
+    "افتح النافذة من فضلك.",
+    "الاتصال بالمدرسة قبل العاشرة.",
+    "حساء وأرز وسلطة خضراء",
+]
+pinned = 1
+
+[made.four.en]
+copies = ["Milk, bread, apples, coffee", "", "Bread for Friday evening", "Lunch is at noon on Friday."]
+pinned = 1
+
+[made.four.fr]
+copies = ["Lait, pain, pommes, café", "", "Du pain pour vendredi soir", "Le repas est vendredi à midi."]
+pinned = 1
+
+[made.four.ar]
+copies = ["حليب، خبز، قهوة", "", "خبز لمساء الجمعة", "الغداء ظهر يوم الجمعة."]
+pinned = 1
+
+[made.five.en]
+copies = [
+    "",
+    "Bread for Friday evening",
+    "Lunch is at noon on Friday.",
+    "Milk, bread, apples, coffee",
+    "Dear Anna, thank you.",
+]
+
+[made.five.fr]
+copies = [
+    "",
+    "Du pain pour vendredi soir",
+    "Le repas est vendredi à midi.",
+    "Lait, pain, pommes, café",
+    "Chère Anna, merci.",
+]
+
+[made.five.ar]
+copies = ["", "خبز لمساء الجمعة", "الغداء ظهر يوم الجمعة.", "حليب، خبز، قهوة", "عزيزتي سلمى، شكرًا."]
+
+# Quick-fill's entries: a login with its user and a password that every picture hides, and a person with an address. The list
+# goes from A to Z, and in each language the login comes first. Then the two places for a backup, which lead nowhere.
+[made.saved.en]
+logins = [["Flower shop", "ali@example.com", "not-real"]]
+people = [["Home", "ali@example.com"]]
+places = [["stick", "BACKUP (E:)"], ["folder", "Papers"]]
+
+[made.saved.fr]
+logins = [["Fleuriste", "ali@example.com", "not-real"]]
+people = [["Maison", "ali@example.com"]]
+places = [["stick", "BACKUP (E:)"], ["folder", "Papiers"]]
+
+[made.saved.ar]
+logins = [["متجر الزهور", "ali@example.com", "not-real"]]
+people = [["منزلي", "ali@example.com"]]
+places = [["stick", "BACKUP (E:)"], ["folder", "أوراق"]]

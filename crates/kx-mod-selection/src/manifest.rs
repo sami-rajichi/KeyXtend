@@ -39,7 +39,7 @@ mod tests {
     #[test]
     fn it_needs_the_watch_and_the_link_and_provides_nothing() {
         assert_eq!(MANIFEST.requires, [SelectionWatchKey::ID, WebLinkKey::ID]);
-        assert!(MANIFEST.provides.is_empty());
+        assert_eq!(MANIFEST.provides, []);
     }
 
     #[test]

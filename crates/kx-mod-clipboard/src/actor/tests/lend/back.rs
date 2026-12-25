@@ -37,7 +37,7 @@ fn a_copy_another_app_marked_private_is_never_read_or_written_back() {
     lend(&mut rig);
     assert_eq!((lent(&rig), rig.fakes.writer.tries()), (vec![false], 0));
     assert_eq!(rig.fakes.clip.takes(), takes, "never read");
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
     rig.fakes.clip.set_text(Some("after"));
     rig.text("after");
     lend(&mut rig);

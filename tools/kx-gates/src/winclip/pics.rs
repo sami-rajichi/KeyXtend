@@ -107,7 +107,7 @@ mod tests {
             [(0, i64::MAX)],
             "never past the end"
         );
-        assert!(padded(&[], 5).is_empty());
+        assert_eq!(padded(&[], 5), []);
     }
 
     #[test]

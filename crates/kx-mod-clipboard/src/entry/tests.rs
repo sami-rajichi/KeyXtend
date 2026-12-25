@@ -118,7 +118,7 @@ fn a_file_entry_keeps_its_paths_and_shows_its_names() {
     assert_eq!(e.title.expose(), "Report.pdf École.txt");
     assert!(e.search.expose().contains("ecole.txt"));
     assert!(!e.search.expose().contains("y/"), "names only, not folders");
-    assert!(entry(&[text("x")]).files.expose().is_empty());
+    assert_eq!(*entry(&[text("x")]).files.expose(), Vec::<PathBuf>::new());
 }
 
 #[test]

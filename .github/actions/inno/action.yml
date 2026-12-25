@@ -1,0 +1,60 @@
+name: Inno Setup
+description: Installs the Inno Setup the dist table pins, checked by its SHA-256, and names its folder for `cargo xtask dist`.
+
+inputs:
+  cache:
+    description: For a release, `false`, which restores and saves no cache.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    # The version, the address, the hash and the env var come from `[workspace.metadata.dist.windows] inno`.
+    - id: pin
+      shell: pwsh
+      run: |
+        $meta = cargo metadata --format-version 1 --no-deps --locked | ConvertFrom-Json
+        if ($LASTEXITCODE) { throw 'cargo metadata failed' }
+        $inno = $meta.metadata.dist.windows.inno
+        "url=$($inno.url)" >> $env:GITHUB_OUTPUT
+        "sha256=$($inno.sha256)" >> $env:GITHUB_OUTPUT
+        "env=$($inno.env)" >> $env:GITHUB_OUTPUT
+
+    # Only an installer whose hash matched is ever saved, and the hash is checked again after each restore.
+    - id: restore
+      if: inputs.cache == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/innosetup.exe
+        key: innosetup-${{ steps.pin.outputs.sha256 }}
+
+    - if: steps.restore.outputs.cache-hit != 'true'
+      shell: pwsh
+      env:
+        URL: ${{ steps.pin.outputs.url }}
+      run: Invoke-WebRequest $env:URL -OutFile (Join-Path $env:RUNNER_TEMP 'innosetup.exe')
+
+    - shell: pwsh
+      env:
+        SHA256: ${{ steps.pin.outputs.sha256 }}
+      run: |
+        $hash = (Get-FileHash (Join-Path $env:RUNNER_TEMP 'innosetup.exe') -Algorithm SHA256).Hash
+        if ($hash -ne $env:SHA256) { throw "Inno Setup's installer has SHA-256 $hash, not the pinned one" }
+
+    - if: inputs.cache == 'true' && steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/innosetup.exe
+        key: innosetup-${{ steps.pin.outputs.sha256 }}
+
+    # Installed for this account only, into the job's own folder; only the named env var points at it.
+    - shell: pwsh
+      env:
+        VAR: ${{ steps.pin.outputs.env }}
+      run: |
+        $root = Join-Path $env:RUNNER_TEMP 'InnoSetup'
+        $opts = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', "/DIR=$root"
+        $p = Start-Process (Join-Path $env:RUNNER_TEMP 'innosetup.exe') -ArgumentList $opts -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "Inno Setup's installer exited with $($p.ExitCode)" }
+        if (-not (Test-Path (Join-Path $root 'ISCC.exe'))) { throw 'Inno Setup has no ISCC.exe' }
+        "$env:VAR=$root" >> $env:GITHUB_ENV

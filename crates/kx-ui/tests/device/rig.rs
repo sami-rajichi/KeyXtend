@@ -2,14 +2,14 @@
 
 use crate::face::Face;
 use crate::logs::Lines;
-use crate::{board, checks, give, lang, left, rebuild};
+use crate::{board, checks, give, lang, left, rebuild, start};
 use cxx::UniquePtr;
 use cxx_qt_lib::{QByteArray, QGuiApplication, QQmlApplicationEngine, QUrl};
 use kx_module_api::HostOs;
 use kx_module_api::ports::{BASE_DPI, Point, Rect, Screen};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
-    FakeSystemLook, FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSignIn,
+    FakeSpeaker, FakeSystemLook, FakeTaskButton, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::host::FakeHost;
 use kx_ui::{Hub, MANIFEST, Pick, Shell, UiPorts, UiSettings};
@@ -24,6 +24,12 @@ const SCREEN: Rect = Rect {
     y: 0,
     w: 1920,
     h: 1040,
+};
+/// That screen, at 100 %.
+const MAIN: Screen = Screen {
+    rect: SCREEN,
+    dpi: BASE_DPI,
+    primary: true,
 };
 /// Where the tray icon is clicked: on the taskbar below that work area, this far in from its corner.
 const TRAY_IN: i32 = 10;
@@ -61,7 +67,7 @@ pub(crate) const TICKS: usize = 250;
 /// Ticks a step runs to see that nothing happened meanwhile: many frames long.
 pub(crate) const QUIET: usize = 10;
 /// The rebuilds the loss and failure steps take: two tries for the first, one for each other.
-const REBUILDS: u32 = 7;
+const REBUILDS: u32 = 9;
 /// The wait before the next try at a device, many ticks long, so Qt's loop must run through it.
 const RETRY_MS: u64 = 200;
 
@@ -92,6 +98,8 @@ pub(crate) struct Rig {
     pub(crate) tray: Arc<FakeTray>,
     /// The memory port that hears each give-back.
     pub(crate) memory: Arc<FakeMemory>,
+    /// The port that puts a material behind a window.
+    pub(crate) backdrop: Arc<FakeBackdrop>,
     /// The host behind the face's settings.
     pub(crate) host: FakeHost,
     /// Every log line so far.
@@ -100,29 +108,25 @@ pub(crate) struct Rig {
 
 impl Rig {
     /// A hub over fresh fakes with the fake face attached, as the `ui` module attaches the keyboard's, room for every
-    /// loss step's rebuilds, and a wait between tries.
-    fn new(lines: Lines) -> Result<Self, String> {
-        let screen = Screen {
-            rect: SCREEN,
-            dpi: BASE_DPI,
-            primary: true,
-        };
-        let (tray, guard) = (
-            Arc::new(FakeTray::new(TRAY_PX)),
-            Arc::new(FakeWindowGuard::new(GUARDED)),
-        );
+    /// loss step's rebuilds, and a wait between tries. Its start began, on a clock that never moves.
+    pub(crate) fn new(lines: Lines) -> Result<Self, String> {
+        let tray = Arc::new(FakeTray::new(TRAY_PX));
+        let guard = Arc::new(FakeWindowGuard::new(GUARDED));
         let memory = Arc::new(FakeMemory::new());
+        let backdrop = Arc::new(FakeBackdrop::new());
         let ports = UiPorts {
             guard: guard.clone(),
-            screens: Arc::new(FakeScreens::new(vec![screen], Point { x: 0, y: 0 })),
+            screens: Arc::new(FakeScreens::new(vec![MAIN], Point { x: 0, y: 0 })),
             look: Arc::new(FakeSystemLook::new()),
-            backdrop: Arc::new(FakeBackdrop::new()),
+            backdrop: backdrop.clone(),
             tray: tray.clone(),
+            task: Arc::new(FakeTaskButton::new()),
             memory: memory.clone(),
             speaker: Arc::new(FakeSpeaker::new()),
             reveal: Arc::new(FakeReveal::new()),
             esc: Arc::new(FakeEscWatch::new()),
             apps: Arc::new(FakeOpenApps::default()),
+            sign_in: Arc::new(FakeSignIn::new()),
         };
         let (hub, _requests) = Hub::new(ports, HostOs::current()).map_err(|e| e.to_string())?;
         let mut rig = Self {
@@ -131,10 +135,12 @@ impl Rig {
             guard,
             tray,
             memory,
+            backdrop,
             host: FakeHost::new(&MANIFEST),
             lines,
         };
         let s = UiSettings::from_defaults().map_err(|e| e.to_string())?;
+        start::begin(&rig.hub, &s);
         rig.show(UiSettings {
             device_rebuilds: REBUILDS,
             device_retry_ms: RETRY_MS,
@@ -147,6 +153,14 @@ impl Rig {
     pub(crate) fn show(&mut self, settings: UiSettings) {
         let face = self.face.clone();
         self.hub.attach(settings, face, self.host.handle());
+    }
+
+    /// No second `Ui` object took the hub's wakes from a live one in the whole run.
+    fn one_ui(&self) -> Outcome {
+        match self.lines.count(Level::WARN, SECOND_UI) {
+            0 => Ok(()),
+            n => Err(format!("{n} Ui objects took the wakes from a live one")),
+        }
     }
 }
 
@@ -221,10 +235,10 @@ pub(crate) fn ticks_ms(n: usize) -> u64 {
     u64::try_from(n).map_or(u64::MAX, |n| n.saturating_mul(u64::from(TICK_MS)))
 }
 
-/// Starts Qt as the app does, then checks the shared device, a theme picked through the wake, a window hiding before
-/// it draws one, a new language under `auto` and under a set one, a used latch's wake and the clipboard panel's close
-/// over a bus heard for those two only, the losses, a window that cannot draw, the fonts, losses past the most,
-/// sharing turned off, the fallback and the End.
+/// Starts Qt as the app does, then checks the start's end, the shared device, a theme picked through the wake, a window
+/// hiding before it draws one, a new language under `auto` and under a set one, a used latch's wake and the clipboard
+/// panel's close over a bus heard for those two only, the losses, the start each makes, a window that cannot draw, the
+/// fonts, losses past the most, sharing turned off, the fallback and the End.
 pub(crate) fn run() -> Outcome {
     let lines = Lines::install().ok_or("a log capture was set already")?;
     if !kx_ui::pin_drawing() || !kx_ui::pin_gc() || (PINS && !kx_ui::pin_adapter(GONE)) {
@@ -236,16 +250,20 @@ pub(crate) fn run() -> Outcome {
     }
     let mut app = QGuiApplication::new();
     let mut tick = ticker()?;
+    start::listen(&rig);
     let mut shell = Shell::open(None, PICK).ok_or("the root QML did not load")?;
     if PINS && kx_ui::qt_sees(kx_ui::ADAPTER_VAR) {
         return Err("the pin to a gone adapter stayed".into());
     }
+    start::first(&mut app, &rig)?;
     checks::shared(&mut app, &shell, &rig)?;
     checks::relooked(&mut app, &mut rig)?;
     checks::hid(&mut app, &mut rig)?;
     lang::relanged(&mut app, &mut rig)?;
     give::heard(&mut app, &mut rig)?;
     let kept = rebuild::once(&mut app, &mut shell, &rig, &mut tick)?;
+    start::again(&mut app, &mut shell, &rig)?;
+    start::untrayed(&mut app, &mut shell, &rig)?;
     left::away(&mut app, &mut shell, &rig)?;
     left::minimised(&mut app, &mut shell, &rig)?;
     left::theme(&mut app, &mut shell, &mut rig)?;
@@ -261,8 +279,5 @@ pub(crate) fn run() -> Outcome {
     checks::ends(&mut app, &rig)?;
     drop(shell);
     drop(app);
-    match rig.lines.count(Level::WARN, SECOND_UI) {
-        0 => Ok(()),
-        n => Err(format!("{n} Ui objects took the wakes from a live one")),
-    }
+    rig.one_ui()
 }

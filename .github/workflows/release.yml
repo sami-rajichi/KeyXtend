@@ -1,0 +1,276 @@
+name: Release
+
+# Builds every file of a release from a pushed version tag, without a cache or a secret of ours, and leaves them in a
+# draft that only a person publishes (ADR-0120). A pull request that changes how this works builds and checks the same
+# files at a test version, without a right to write.
+"on":
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/actions/base/**
+      - .github/actions/inno/**
+      - .github/actions/qt/**
+      - .github/actions/release-files/**
+      - .github/actions/rustup/**
+      - .github/actions/supply/**
+      - .github/actions/vulkan/**
+      - packaging/release/**
+      - packaging/linux/ci/**
+      - packaging/windows/ci/**
+
+permissions:
+  contents: read
+
+# A newer push of the same pull request ends its older trial; nothing ends a release's run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # A trial's version, as no package carries 0.0.0; a release's is the workspace's own.
+  TRIAL: ${{ github.event_name == 'pull_request' && '0.99.1-ci' || '' }}
+  # How long GitHub keeps the files that stay with the run, in days.
+  KEEP: ${{ github.event_name == 'pull_request' && '3' || '90' }}
+
+# Each machine is named by its version, as a `-latest` one may move between the trial and the tag. docs/security/ci.md
+# says when to take a newer one.
+jobs:
+  # Nothing is built for a tag that is not this version's, or whose commit is not on main with its checks passed.
+  check:
+    name: the tag and the supply chain
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # To ask whether CI passed for the commit.
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every branch, to look for the commit on main.
+          fetch-depth: 0
+      - run: rustup toolchain install
+      - if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: cargo xtask release tag "$TAG"
+      - if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash packaging/release/ci/gate.sh
+      - uses: ./.github/actions/supply
+      - run: cargo xtask tidy
+
+  # The installer and the portable folder, winget's listing and the list of parts, then one round of the installer.
+  windows:
+    name: Windows' files
+    needs: check
+    runs-on: windows-2022
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      BUILD: ${{ github.workspace }}/../build
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: ./.github/actions/qt
+        with:
+          fresh: "true"
+      - uses: ./.github/actions/vulkan
+        with:
+          cache: "false"
+      - uses: ./.github/actions/inno
+        with:
+          cache: "false"
+      - run: ./packaging/windows/ci/build.ps1 -Version $env:TRIAL -Out $env:BUILD
+      - run: cargo xtask dist winget
+      - run: cargo xtask sbom
+      - run: cargo xtask release files
+      - id: sums
+        # GitHub's own choice of a Bash; the one PowerShell finds first is Windows' Linux.
+        shell: bash
+        run: bash packaging/release/ci/output.sh sums target/release-files.sha256
+      # The simple way alone, as the Installer workflow goes both ways and through an update.
+      - name: The installer installs and removes
+        run: |
+          ./packaging/windows/ci/install.ps1 -From $env:BUILD
+          ./packaging/windows/ci/installed.ps1 -Made "$env:BUILD/kx.iss"
+          ./packaging/windows/ci/remove.ps1 -Made "$env:BUILD/kx.iss"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows
+          path: target/release-files/
+          if-no-files-found: error
+          retention-days: ${{ env.KEEP }}
+
+  # The `.deb`, the folder for every other Linux, the one command's script and the list of parts, made on the oldest
+  # Linux they start on, as CI's own stage is.
+  linux:
+    name: Linux's files
+    needs: check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
+    container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      # What a bare Ubuntu lacks of GitHub's machines before any other step: git for the checkout and for pip, and curl.
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/base
+        with:
+          fresh: "true"
+      - run: bash packaging/linux/ci/build.sh "$TRIAL"
+      - run: cargo xtask sbom
+      - run: cargo xtask release files
+      - id: sums
+        run: bash packaging/release/ci/output.sh sums target/release-files.sha256
+      # The text beside the files, made here, as the names in it need the version.
+      - run: cargo xtask release notes > target/notes.md
+      - id: notes
+        run: bash packaging/release/ci/output.sh notes target/notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-linux
+          path: target/release-files/
+          if-no-files-found: error
+          retention-days: ${{ env.KEEP }}
+
+  # The `.deb` and the one command on another Linux than the one they were made on, as CI's start checks do.
+  deb:
+    name: Linux's files on Debian 12
+    needs: linux
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    container:
+      image: debian:12@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
+      # So root sees which program another account runs, as on a PC; without it the check could look at nothing.
+      options: --cap-add SYS_PTRACE
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-linux
+          path: release/files
+      # In one folder, as `cargo xtask dist linux` leaves them.
+      - run: |
+          mkdir release/dist
+          cp release/files/linux/packages/* release/files/linux/kept/* release/dist/
+      - run: bash packaging/linux/ci/deb.sh release/dist
+      - run: bash packaging/linux/ci/command.sh release/dist
+
+  # Every file in one place, held to the fingerprint its own job gave. A trial ends here.
+  collect:
+    name: every file, by its fingerprint
+    needs: [windows, linux, deb]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: files
+        uses: ./.github/actions/release-files
+        with:
+          sums: |
+            ${{ needs.windows.outputs.sums }}
+            ${{ needs.linux.outputs.sums }}
+      - env:
+          PAGE: ${{ steps.files.outputs.page }}
+          NOTES: ${{ needs.linux.outputs.notes }}
+        run: |
+          {
+            echo "$NOTES"
+            echo '```'
+            ls -l "$PAGE"
+            cat "$PAGE/SHA256SUMS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # GitHub's signed word that this workflow made each file from this commit, and what is in the packages. This job alone
+  # may sign, and it runs none of our programs.
+  attest:
+    name: the proof of origin
+    if: github.ref_type == 'tag'
+    needs: [windows, linux, collect]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: files
+        uses: ./.github/actions/release-files
+        with:
+          sums: |
+            ${{ needs.windows.outputs.sums }}
+            ${{ needs.linux.outputs.sums }}
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            ${{ steps.files.outputs.page }}/*
+            ${{ steps.files.outputs.kept }}
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.files.outputs.windows }}/*
+          sbom-path: ${{ steps.files.outputs.windows-sbom }}
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.files.outputs.linux }}/*
+          sbom-path: ${{ steps.files.outputs.linux-sbom }}
+
+  # The draft, which only a person publishes. This job alone may write to the project, and it runs none of our programs.
+  draft:
+    name: the draft
+    if: github.ref_type == 'tag'
+    needs: [windows, linux, attest]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      # To check the proof of each file before it goes into the draft.
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: files
+        uses: ./.github/actions/release-files
+        with:
+          sums: |
+            ${{ needs.windows.outputs.sums }}
+            ${{ needs.linux.outputs.sums }}
+      - env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ needs.linux.outputs.notes }}
+          PAGE: ${{ steps.files.outputs.page }}
+        run: bash packaging/release/ci/draft.sh "$PAGE"

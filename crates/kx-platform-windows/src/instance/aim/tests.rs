@@ -84,6 +84,25 @@ fn only_the_first_stuck_copy_found_is_ended() {
 }
 
 #[test]
+fn only_the_copy_behind_the_window_that_never_answered_is_ended() {
+    let d = desk(&[7, 8], &[7, 8]);
+    assert_eq!(end_one(&d, 1, WAIT), Ok(()));
+    assert_eq!(*d.ended.borrow(), [8]);
+}
+
+#[test]
+fn a_window_of_another_program_or_one_gone_by_the_open_ends_nobody() {
+    let gone = Desk {
+        gone_on_open: Some(7),
+        ..desk(&[7], &[7])
+    };
+    for d in [desk(&[9], &[7]), gone] {
+        assert_eq!(end_one(&d, 0, WAIT), Err(UiError::NoWindow));
+        assert!(d.ended.borrow().is_empty());
+    }
+}
+
+#[test]
 fn with_no_ending_window_of_ours_nothing_is_ended() {
     for d in [desk(&[], &[7]), desk(&[9], &[7])] {
         assert_eq!(end_first(&d, WAIT), Err(UiError::NoWindow));

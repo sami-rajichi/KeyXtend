@@ -3,9 +3,9 @@
 use super::{
     APP_ICON_WAIT_MS, APP_LIST_WAIT_MS, APPLY_MS, BAR_TWICE, BUFFER_POOL_BYTES, DEVICE_REBUILDS,
     DEVICE_RETRY_MS, END_WAIT_MS, FRAME_LATENCY, GIVE_BACK_MS, GUARD_DELAY_MS, GUARD_TRIES,
-    KILL_WAIT_MS, LIFT_MAX, LIFT_WINDOW_S, OPEN_APPS, PAGE_ROWS, POLL_MS, PRESS_FRAME_MS,
-    SEND_TRIES, SEND_WAIT_MS, SOUND_IDLE_MS, SOUND_VOLUME, TIP_MS, TRAY_GRACE_MS, UPDATE_IDLE_MS,
-    UiSettings,
+    KILL_WAIT_MS, LIFT_MAX, LIFT_WINDOW_S, OPEN_APPS, PAGE_ROWS, POINTER_GONE_MS, POLL_MS,
+    PRESS_FRAME_MS, SEND_TRIES, SEND_WAIT_MS, SOUND_IDLE_MS, SOUND_VOLUME, START_WAIT_MS, TIP_MS,
+    TRAY_GRACE_MS, UPDATE_IDLE_MS, UiSettings,
 };
 use kx_module_api::{SettingsError, refuse_if, within};
 
@@ -26,6 +26,7 @@ impl UiSettings {
     /// Every timing and count lies in its range.
     pub(super) fn check_numbers(&self) -> Result<(), SettingsError> {
         within("tip_ms", self.tip_ms, &TIP_MS)?;
+        within("pointer_gone_ms", self.pointer_gone_ms, &POINTER_GONE_MS)?;
         within("poll_ms", self.poll_ms, &POLL_MS)?;
         within("guard_delay_ms", self.guard_delay_ms, &GUARD_DELAY_MS)?;
         within("guard_tries", self.guard_tries, &GUARD_TRIES)?;
@@ -33,6 +34,7 @@ impl UiSettings {
         within("send_wait_ms", self.send_wait_ms, &SEND_WAIT_MS)?;
         within("end_wait_ms", self.end_wait_ms, &END_WAIT_MS)?;
         within("kill_wait_ms", self.kill_wait_ms, &KILL_WAIT_MS)?;
+        within("start_wait_ms", self.start_wait_ms, &START_WAIT_MS)?;
         within("tray_grace_ms", self.tray_grace_ms, &TRAY_GRACE_MS)?;
         within("device_rebuilds", self.device_rebuilds, &DEVICE_REBUILDS)?;
         within("device_retry_ms", self.device_retry_ms, &DEVICE_RETRY_MS)?;

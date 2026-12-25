@@ -147,7 +147,7 @@ fn rig(policy: Policy) -> (Rig, Arc<FakeInjector>, Arc<Mutex<Seen>>) {
 fn with_inject_input_a_module_gets_the_injector_and_the_layouts() {
     let policy = Policy::new().allow(LAYOUTS, INJECT).allow(TYPIST, INJECT);
     let (mut rig, injector, seen) = rig(policy);
-    assert!(rig.kernel.boot().unwrap().is_empty());
+    assert_eq!(rig.kernel.boot().unwrap(), []);
     assert_eq!([LAYOUTS, TYPIST].map(|m| rig.state(m)), [Some(Active); 2]);
     let seen = seen.lock().unwrap();
     assert_eq!(
@@ -169,5 +169,5 @@ fn without_inject_input_both_are_refused_and_the_module_fails() {
     let refused = |key| Some(ServiceError::NotGranted(key, InjectInput));
     let want = [refused(InputInjectorKey::ID), refused(LayoutsKey::ID)];
     assert_eq!(seen.lock().unwrap().refused, want);
-    assert!(injector.strokes().is_empty());
+    assert_eq!(injector.strokes(), []);
 }

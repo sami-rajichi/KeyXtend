@@ -15,7 +15,7 @@ use crate::words::read::held_file;
 /// The index text listing `isos`, which serve no other code; none lists nothing, which the index refuses.
 fn index_text(isos: &[&str]) -> String {
     let index = PackIndex::new(isos, &std::collections::BTreeMap::new());
-    index.map(|i| i.text()).unwrap_or_default()
+    index.map_or_default(|i| i.text())
 }
 
 /// A packs folder holding the tiny pack of each language of `index`, which its index lists, and held sentences for

@@ -29,7 +29,16 @@ fn started(user: &TempDir, shortcuts: Arc<dyn Shortcuts>) -> Boot {
     services.shortcuts = shortcuts;
     let ships = Ships::parse(TABLE).unwrap();
     let platform = Arc::new(PlainPlatform::new(dirs));
-    let mut boot = Boot::load(platform, services, ports(), &run, HostOs::Linux, &ships).unwrap();
+    let mut boot = Boot::load(
+        platform,
+        services,
+        ports(),
+        &run,
+        HostOs::Linux,
+        &ships,
+        None,
+    )
+    .unwrap();
     boot.start().unwrap();
     boot
 }

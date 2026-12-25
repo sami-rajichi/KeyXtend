@@ -54,7 +54,7 @@ fn quit_still_quits_on_a_section_a_newer_version_saved() {
     r.go("system");
     assert_eq!(r.view()["readOnly"], true);
     assert_eq!(r.row("settings_folder")["readOnly"], true);
-    assert_eq!(r.row(QUIT)["readOnly"], false);
+    assert_eq!(r.find(QUIT)["readOnly"], false);
     assert!(quit(&r));
     assert_eq!(r.sent(), [Request::Quit]);
 }

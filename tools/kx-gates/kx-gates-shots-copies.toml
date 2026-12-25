@@ -1,0 +1,151 @@
+# The scenes of `kx-gates shots` for the book's chapter on the clipboard history: its panel with the made-up copies of
+# `kx-gates-shots-made.toml`. `kx-gates-shots-mouse.toml` says how a scene is written. No step clicks Insert, Pin, Delete or
+# the Yes of the question. A row is 6 units higher in the evening look than in the day's, so what holds rows and buttons goes
+# by the middle between both. Where the panel's whole width shows, some of the ground does too.
+
+# Its box begins at the work area's upper edge, as the panel in the evening look does nearly, and its
+# middle is the panel's: 5 units left of the keyboard's, whose corner hangs 10 units over the plate that a panel goes by.
+[[scene]]
+name = "copies-panel"
+zoom = "copies"
+pose = { lists = "many" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [257, 570], size = [504, 562] }
+steps = [
+    { click = { to = { id = "clip" }, at = [0.5, 0.5] } },
+    { until = { view = "copies-many" } },
+    { go = { to = { part = "clip.delete-all" }, at = [1.0, 0.6], by = [-9, 0] } },
+    "still",
+    { mark = "head" },
+    { click = { to = { part = "clip.delete-all" }, at = [1.0, 0.6], by = [-9, 0] } },
+    { until = { view = "copies-ask" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "ask" },
+    { click = { to = { part = "clip.no" }, at = [0.5, 0.5] } },
+    { until = { view = "copies-many" } },
+    { click = { to = { part = "clip.row-1" }, at = [0.7, 0.5] } },
+    { until = { view = "copies-panel" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "panel" },
+    { click = { to = { part = "clip.close" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "copies-head"
+about = "The right end of the panel's head: Delete all with the pointer on it, and the cross"
+moment = { mark = "head" }
+crop = { at = { window = "window.clip" }, point = [1.0, 0.0], put = [208.1, 5], size = [176, 52] }
+scale = 1.75
+marks.all = { part = "clip.delete-all" }
+
+[[scene.shot]]
+name = "copies-ask"
+about = "The question before every copy is deleted, with No and Yes"
+moment = { mark = "ask" }
+crop = { at = { parts = ["clip.no", "clip.yes"] }, point = [0.5, 1.0], put = [226, 106], size = [368, 112] }
+scale = 1.75
+pointer = "none"
+marks.no = { part = "clip.no" }
+marks.yes = { part = "clip.yes" }
+
+# The panel with ground around it, down to its buttons: the line about the disk under them is left out.
+[[scene.shot]]
+name = "copies-panel"
+about = "The panel of the clipboard history with five made-up copies, the first pinned and the second ticked"
+moment = { mark = "panel" }
+crop = { at = { parts = ["clip.preview", "clip.insert"] }, point = [0.0, 1.0], put = [22.1, 511], size = [368, 384] }
+scale = 1.9375
+pointer = "none"
+marks.search = { part = "clip.search" }
+marks.chips = { parts = ["clip.filter-all", "clip.filter-text", "clip.filter-images", "clip.filter-files", "clip.filter-media"] }
+marks.row = { free = { of = "clip.row-1" } }
+marks.preview = { part = "clip.preview" }
+marks.pin = { part = "clip.pin" }
+marks.delete = { part = "clip.delete" }
+marks.insert = { part = "clip.insert" }
+
+# Only two of the copies hold the letters, so nothing lies under the second row.
+[[scene]]
+name = "copies-find"
+zoom = "copies"
+pose = { lists = "many" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [257, 570], size = [504, 562] }
+steps = [
+    { click = { to = { id = "clip" }, at = [0.5, 0.5] } },
+    { until = { view = "copies-many" } },
+    { tell = { into = "clip", word = "find" } },
+    { until = { view = "copies-find" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "find" },
+    { click = { to = { part = "clip.close" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "copies-find"
+about = "The search line with three letters in it, the kinds under it, and the two copies that hold the letters"
+moment = { mark = "find" }
+crop = { at = { part = "clip.search" }, point = [0.0, 0.0], put = [10, 8], size = [368, 180], rtl = { point = [1.0, 0.0], put = [442.9, 8] } }
+scale = 1.75
+pointer = "none"
+marks.search = { part = "clip.search" }
+marks.chips = { parts = ["clip.filter-all", "clip.filter-text", "clip.filter-images", "clip.filter-files", "clip.filter-media"] }
+cuts = ["search", "chips"]
+
+[[scene]]
+name = "copies-tick"
+zoom = "copies"
+pose = { lists = "four" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [257, 570], size = [504, 562] }
+steps = [
+    { click = { to = { id = "clip" }, at = [0.5, 0.5] } },
+    { until = { view = "copies-four" } },
+    { click = { to = { part = "clip.row-3" }, at = [0.7, 0.5] } },
+    { until = { view = "copies-tick" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "tick" },
+    { click = { to = { part = "clip.close" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "copies-tick"
+about = "One ticked copy over the buttons, with an empty place between them"
+moment = { mark = "tick" }
+crop = { at = { parts = ["clip.row-3", "clip.insert"] }, point = [0.0, 0.5], put = [18.1, 96.4], size = [368, 144] }
+scale = 1.9375
+pointer = "none"
+marks.row = { free = { of = "clip.row-3" } }
+marks.preview = { part = "clip.preview" }
+marks.pin = { part = "clip.pin" }
+marks.delete = { part = "clip.delete" }
+marks.insert = { part = "clip.insert" }
+
+[[scene]]
+name = "copies-rows"
+zoom = "copies"
+pose = { lists = "five" }
+box = { at = "keyboard", point = [0.5, 0.0], put = [257, 570], size = [504, 562] }
+steps = [
+    { click = { to = { id = "clip" }, at = [0.5, 0.5] } },
+    { until = { view = "copies-five" } },
+    { click = { to = { part = "clip.row-2" }, at = [0.7, 0.5] } },
+    { click = { to = { part = "clip.row-3" }, at = [0.7, 0.5] } },
+    { click = { to = { part = "clip.row-4" }, at = [0.7, 0.5] } },
+    { until = { view = "copies-rows" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "rows" },
+    { click = { to = { part = "clip.close" }, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "copies-rows"
+about = "Three copies ticked 1, 2 and 3, and the button Insert that says how many"
+moment = { mark = "rows" }
+crop = { at = { parts = ["clip.row-2", "clip.insert"] }, point = [0.0, 0.5], put = [18.1, 127.5], size = [368, 192] }
+scale = 1.9375
+pointer = "none"
+marks.first = { free = { of = "clip.row-2" } }
+marks.insert = { part = "clip.insert" }

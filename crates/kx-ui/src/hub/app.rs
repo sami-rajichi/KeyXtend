@@ -5,6 +5,7 @@
 use super::aside::Way;
 use super::notices::retry_of;
 use super::{Hub, Live, Request, Wake, Waker, json};
+use super::{scale, simple};
 use kx_module_api::ports::{Board, FaceAction};
 use kx_module_api::{Notice, NoticeAnswered};
 use kx_platform::ui::Command;
@@ -106,10 +107,12 @@ impl Hub {
         self.rewake_aside();
     }
 
-    /// Lets the waker go before the windows are made again: `Show` and `End` wait for the next `Ui` object, and an `End`
-    /// already sent goes to it again, as the last one may not have run it. The new keyboard's guard run starts afresh.
+    /// Lets the waker go before the windows are made again: `Show` and `End` wait for the next `Ui` object, and an
+    /// `End` already sent goes to it again, as the last one may not have run it. The new keyboard's guard run starts
+    /// afresh, and later copies are answered as at a start.
     pub fn drop_waker(&self) {
         self.forget_guard_end();
+        self.owed.again();
         let mut live = self.lock();
         live.waker = None;
         if live.ended && !live.pending.contains(&Wake::End) {
@@ -123,13 +126,15 @@ impl Hub {
         self.lock().ended
     }
 
-    /// A second copy's `command`: Show goes to the UI, Quit to the app, as the user's Quit does.
+    /// A second copy's `command`, or the one this copy started with: Show goes to the UI, Quit to the app, as the
+    /// user's Quit does, and Settings opens its window, as the tray's row does.
     pub fn command(&self, command: Command) {
         match command {
             Command::Show => self.wake_or_wait(Wake::Show),
             Command::Quit => {
                 let _ = self.quit();
             }
+            Command::Settings => self.settings_ask(),
         }
     }
 
@@ -174,13 +179,22 @@ impl Hub {
         })
     }
 
-    /// Yes or No on shown notice `id`: it closes, and one that asks tells its answer; false for a plain or unknown one.
+    /// Yes or No on shown notice `id`: it closes, and one that asks tells its answer, a yes to the new scale's Quit then
+    /// quitting and a no to the simple way's note turning it off; false for a plain or unknown one.
     pub fn answer(&self, id: u64, yes: bool) -> bool {
         let mut live = self.lock();
         let Some(notice) = live.notices.close(id).filter(|n| n.ask.is_some()) else {
             return false;
         };
+        let quits = yes && scale::quits(&notice);
+        let hushes = !yes && simple::hushes(&notice);
         self.answered(live, notice, yes, None);
+        if quits {
+            let _ = self.quit();
+        }
+        if hushes {
+            self.hush_simple();
+        }
         true
     }
 
@@ -202,7 +216,7 @@ impl Hub {
             Some(value) => NoticeAnswered::picked(notice, value),
             None => NoticeAnswered::said(notice, yes),
         };
-        self.send_answer(&answer);
+        self.send_gated(&answer, "a notice's answer was not sent");
     }
 
     /// Wakes the UI with `what`, or keeps it until the waker is set; an `End` is noted under the same lock.

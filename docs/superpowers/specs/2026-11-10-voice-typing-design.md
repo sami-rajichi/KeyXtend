@@ -69,7 +69,7 @@ Decided with the owner on 2026-11-09 and 2026-11-10, after two research rounds, 
 | Note | one line saying what happened and what to do | the action it names, gear, Close |
 
 - **The wave** shows the real sound level sent by the worker, smoothed over `wave_ms`; it rises with speech and lies flat in silence. With reduced motion it is a plain level meter (designer).
-- **Text** stays for `done_ms`, then the bar fades; the pointer over it keeps it open. While the Voice panel is open the bar stays, and `done_ms` starts again when the panel closes (designer). A long text shows its first lines; the whole text is in History.
+- **Text** stays for `done_ms` once it is typed, then the bar fades; the pointer over it keeps it open. A text the bar alone holds, as History did not keep it and no box took it whole, stays until Close or a new dictation (P14, 2026-12-25). While the Voice panel is open the bar stays, and `done_ms` starts again when the panel closes (designer). A long text shows its first lines; the whole text is in History.
 - **Notes** cover: nothing heard, no microphone, microphone in use or refused by the system, no model yet (with Download), the model does not know this language (with the gear), the model does not fit, and a worker fault. A note never hides the red dot while the microphone is open (P11 item note).
 
 ### The gear and the Voice panel

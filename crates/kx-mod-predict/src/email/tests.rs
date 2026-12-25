@@ -104,7 +104,7 @@ fn alex_at_g_lists_gmail_first_and_never_the_domain_already_typed() {
         seen(&domains("GM", &cfg, lane)),
         [("gmail.com", ChipKind::Domain)]
     );
-    assert!(domains("gmail.com", &cfg, lane).is_empty());
+    assert_eq!(domains("gmail.com", &cfg, lane), []);
     let all = domains("", &cfg, lane);
     let texts: Vec<&str> = seen(&all).iter().map(|s| s.0).collect();
     assert_eq!(texts, cfg.domains);
@@ -124,10 +124,10 @@ fn the_start_of_a_known_email_shows_it_from_two_characters_and_before_any_at() {
         seen(&typed(&emails).starting("AL", &cfg, lane)),
         [("alex@x.org", ChipKind::Email)]
     );
-    assert!(typed(&emails).starting("a", &cfg, lane).is_empty());
-    assert!(typed(&emails).starting("alex@", &cfg, lane).is_empty());
-    assert!(typed(&emails).starting("alex@x.org", &cfg, lane).is_empty());
-    assert!(typed(&emails).starting("ax", &cfg, lane).is_empty());
+    assert_eq!(typed(&emails).starting("a", &cfg, lane), []);
+    assert_eq!(typed(&emails).starting("alex@", &cfg, lane), []);
+    assert_eq!(typed(&emails).starting("alex@x.org", &cfg, lane), []);
+    assert_eq!(typed(&emails).starting("ax", &cfg, lane), []);
 }
 
 #[test]
@@ -148,7 +148,7 @@ fn a_typed_at_at_lists_known_emails_most_recent_first_with_more_past_the_lane() 
             .iter()
             .all(|c| c.kind == ChipKind::Email)
     );
-    assert!(typed(&emails).all(0).is_empty());
+    assert_eq!(typed(&emails).all(0), []);
 }
 
 #[test]

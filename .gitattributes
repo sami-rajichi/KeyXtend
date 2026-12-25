@@ -1,9 +1,13 @@
 # Text files use LF in the repository and in the working tree.
 * text=auto eol=lf
+# The program's manifest, kept byte for byte as the linker writes it (ADR-0108).
+*.manifest -text
 
 *.png binary
 *.ico binary
+*.icns binary
 *.ttf binary
 *.woff2 binary
 *.wav binary
 *.kxw binary
+*.kxbox binary

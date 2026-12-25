@@ -3,15 +3,6 @@
 
 use super::*;
 
-/// A dictation of `text` that the keyboard typed in full; gives the count typed.
-fn typed_in(rig: &mut Rig, text: &str) -> u32 {
-    let out = rig.dictate(text);
-    let ask = ask(&out).unwrap();
-    let count = u32::try_from(ask.text.expose().chars().count()).unwrap();
-    rig.typed(&ask, count);
-    count
-}
-
 /// Undo insert acts on the bar shown.
 fn undo_lit(rig: &Rig) -> bool {
     match rig.shown() {
@@ -23,7 +14,7 @@ fn undo_lit(rig: &Rig) -> bool {
 #[test]
 fn undo_erases_exactly_the_text_typed() {
     let mut rig = Rig::new();
-    let count = typed_in(&mut rig, "bonjour");
+    let count = rig.dictate_in("bonjour");
     assert!(undo_lit(&rig));
     let out = rig.bar(BarButton::Undo);
     let undo = ask(&out).unwrap();
@@ -45,7 +36,7 @@ fn undo_waits_for_the_keyboard_to_finish_typing() {
 #[test]
 fn a_key_or_a_click_elsewhere_dims_undo() {
     let mut rig = Rig::new();
-    typed_in(&mut rig, "bonjour");
+    rig.dictate_in("bonjour");
     rig.on(In::Elsewhere);
     assert!(!undo_lit(&rig));
     assert!(ask(&rig.bar(BarButton::Undo)).is_none());
@@ -54,7 +45,7 @@ fn a_key_or_a_click_elsewhere_dims_undo() {
 #[test]
 fn another_box_taking_focus_dims_undo() {
     let mut rig = Rig::new();
-    typed_in(&mut rig, "bonjour");
+    rig.dictate_in("bonjour");
     rig.field(FieldKind::Text, BOX + 1);
     assert!(!undo_lit(&rig));
 }
@@ -114,7 +105,7 @@ fn a_refused_text_stays_on_the_bar_with_copy_and_no_undo() {
 #[test]
 fn try_again_replaces_the_text_while_undo_can_act() {
     let mut rig = Rig::new();
-    let count = typed_in(&mut rig, "bonjour");
+    let count = rig.dictate_in("bonjour");
     rig.book.0.insert("fr".into(), Ok(ready("cohere", "fr")));
     assert!(rig.flow.can_again());
     let out = rig.again();
@@ -135,7 +126,7 @@ fn try_again_replaces_the_text_while_undo_can_act() {
 #[test]
 fn try_again_after_other_typing_leaves_the_new_text_on_the_bar() {
     let mut rig = Rig::new();
-    typed_in(&mut rig, "bonjour");
+    rig.dictate_in("bonjour");
     rig.on(In::Elsewhere);
     rig.again();
     let out = rig.write(&["bonsoir"]);
@@ -160,7 +151,7 @@ fn history_keeps_the_newest_text_of_a_dictation_only() {
 #[test]
 fn try_again_that_writes_nothing_brings_the_text_back() {
     let mut rig = Rig::new();
-    let count = typed_in(&mut rig, "bonjour");
+    let count = rig.dictate_in("bonjour");
     rig.again();
     let out = rig.write(&[]);
     assert!(calls(&out).is_empty() && kept(&out).is_empty() && ask(&out).is_none());
@@ -175,18 +166,18 @@ fn try_again_needs_a_text_on_the_bar() {
     rig.key();
     rig.speak();
     assert!(!rig.flow.can_again());
-    assert!(calls(&rig.again()).is_empty());
+    assert_eq!(calls(&rig.again()), []);
 }
 
 #[test]
 fn try_again_without_a_model_now_shows_its_note() {
     let mut rig = Rig::new();
-    typed_in(&mut rig, "bonjour");
+    rig.dictate_in("bonjour");
     rig.book
         .0
         .insert("fr".into(), Err(Lack::Missing { bytes: BYTES }));
     let out = rig.again();
-    assert!(calls(&out).is_empty());
+    assert_eq!(calls(&out), []);
     let hint = BarHint::NoModel {
         lang: french(),
         bytes: BYTES,

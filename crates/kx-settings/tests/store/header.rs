@@ -43,7 +43,7 @@ fn save_load_save_gives_the_same_text_with_one_header() {
 fn a_hand_written_file_without_the_header_loads_and_gains_it_on_save() {
     let (_dir, files) = with_file("headerless", "[hold]\nmax_ms = 900\n");
     let (mut store, report) = open(&files);
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     assert_eq!(store.get(HOLD), Some(&defaults_with("max_ms = 900")));
     store.save().unwrap();
     let text = fs::read_to_string(&files.settings).unwrap();

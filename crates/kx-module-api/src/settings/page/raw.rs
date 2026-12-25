@@ -25,6 +25,8 @@ enum Kind {
     Button,
     /// Opens a sub-page.
     Page,
+    /// Only says something.
+    Text,
 }
 
 /// One `[[rows]]` table, every field the file may hold.
@@ -37,6 +39,7 @@ pub(super) struct RawRow {
     order: u16,
     #[serde(default)]
     advanced: bool,
+    sub: Option<SubPage>,
     under: Option<String>,
     tie: Option<String>,
     style: Option<Style>,
@@ -73,13 +76,14 @@ impl Kind {
     /// The fields this kind may hold beyond the common ones.
     const fn takes(self) -> &'static [&'static str] {
         match self {
-            Self::Switch => &[STYLE],
+            Self::Switch => &[STYLE, CHOICES],
             Self::Number => &[STEPS, STEP, STEP_KEY, UNIT, NEVER],
             Self::Choice => &[CHOICES, CHOICES_FROM, STYLE, NAMES],
             Self::Chips => &[CHOICES, UNIT],
             Self::Toggles => &[KEYS],
             Self::List | Self::Page => &[OPENS],
             Self::Button => &[ACTION, RESETS],
+            Self::Text => &[],
         }
     }
 
@@ -100,6 +104,7 @@ impl TryFrom<RawRow> for Row {
             section: raw.section,
             order: raw.order,
             advanced: raw.advanced,
+            sub: raw.sub,
             under: raw.under,
             tie: raw.tie,
             style,
@@ -116,6 +121,7 @@ impl RawRow {
         if let Some(field) = self.stray() {
             return Err(format!("a {} row takes no {field}", self.kind.name()));
         }
+        self.placed()?;
         let style = self.style()?;
         let control = self.control()?;
         let names = self.names(&control)?;
@@ -137,6 +143,20 @@ impl RawRow {
             return Err(format!("{NAMES} must not be empty"));
         }
         once(Some(names), NAMES, String::new)
+    }
+
+    /// Refuses a row on a sub-page that holds none, on a sub-page and the Advanced page at once, or on a sub-page while it
+    /// opens another, as the way back leads to the section.
+    fn placed(&self) -> Result<(), String> {
+        match self.sub {
+            Some(sub) if !sub.holds_rows() => Err(format!("{} holds no rows", spelled(sub))),
+            Some(_) if self.advanced => Err("a row on a sub-page is not advanced".to_owned()),
+            Some(_) if matches!(self.kind, Kind::List | Kind::Page) => Err(format!(
+                "a {} row opens a sub-page, so it sits on none",
+                self.kind.name()
+            )),
+            _ => Ok(()),
+        }
     }
 
     /// The first field given that the row's kind does not take.
@@ -181,7 +201,7 @@ impl RawRow {
         let kind = self.kind;
         let need = |field: &str| format!("a {} row needs {field}", kind.name());
         Ok(match kind {
-            Kind::Switch => Control::Switch,
+            Kind::Switch => self.switch()?,
             Kind::Number => Control::Number {
                 walk: self.walk()?,
                 unit: self.unit.ok_or_else(|| need(UNIT))?,
@@ -196,7 +216,23 @@ impl RawRow {
             Kind::List => Control::List(self.opens.ok_or_else(|| need(OPENS))?),
             Kind::Button => Control::Button(self.action.ok_or_else(|| need(ACTION))?),
             Kind::Page => Control::Opens(self.opens.ok_or_else(|| need(OPENS))?),
+            Kind::Text => Control::Text,
         })
+    }
+
+    /// A plain switch, or one over the two words it lists.
+    fn switch(&mut self) -> Result<Control, String> {
+        match self.choices.take().as_deref() {
+            None => Ok(Control::Switch),
+            Some([Value::String(off), Value::String(on)]) if off != on => Ok(Control::Worded {
+                off: off.clone(),
+                on: on.clone(),
+            }),
+            Some(_) => Err(format!(
+                "a {} row's {CHOICES} are its off word, then its on word",
+                self.kind.name()
+            )),
+        }
     }
 
     /// The number's one walk: rising steps, a positive step or a step key.

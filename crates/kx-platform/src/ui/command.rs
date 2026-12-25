@@ -4,13 +4,20 @@
 use super::Command;
 
 /// Each command and its name; its flag is `FLAG` then the name, as in `--quit`.
-const NAMES: [(Command, &str); 2] = [(Command::Show, "show"), (Command::Quit, "quit")];
+const NAMES: [(Command, &str); 3] = [
+    (Command::Show, "show"),
+    (Command::Quit, "quit"),
+    (Command::Settings, "settings"),
+];
 /// What starts a command's flag on the command line.
 const FLAG: &str = "--";
+/// The flag only the system's own sign-in entry gives (ADR-0110). It shows the keyboard as `--show` does, unless the
+/// person turned the start off; it is no command, so no copy ever sends it to another.
+pub const SIGN_IN_FLAG: &str = "--sign-in";
 
 impl Command {
     /// Every command, in the table's order.
-    pub const ALL: [Self; 2] = [Self::Show, Self::Quit];
+    pub const ALL: [Self; 3] = [Self::Show, Self::Quit, Self::Settings];
 
     /// The command named `name`, such as `show`; anything else is refused.
     #[must_use]
@@ -48,6 +55,7 @@ mod tests {
         }
         assert_eq!(Command::parse("show"), Some(Command::Show));
         assert_eq!(Command::parse("quit"), Some(Command::Quit));
+        assert_eq!(Command::parse("settings"), Some(Command::Settings));
         for text in ["", "Show", "stop", " quit"] {
             assert_eq!(Command::parse(text), None, "{text:?}");
         }
@@ -62,6 +70,14 @@ mod tests {
         for text in ["quit", "-quit", "--", "--stop", "---quit"] {
             assert_eq!(Command::from_flag(text), None, "{text:?}");
         }
+    }
+
+    #[test]
+    fn the_sign_in_flag_is_a_flag_but_no_command() {
+        let name = SIGN_IN_FLAG.strip_prefix(FLAG).expect("a flag");
+        assert!(!name.is_empty() && !name.contains(char::is_whitespace));
+        assert_eq!(Command::from_flag(SIGN_IN_FLAG), None);
+        assert_eq!(Command::parse(name), None);
     }
 
     proptest::proptest! {

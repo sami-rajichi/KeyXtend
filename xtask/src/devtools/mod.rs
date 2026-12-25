@@ -6,12 +6,16 @@ pub(crate) mod check;
 pub(crate) mod config;
 pub(crate) mod install;
 pub(crate) mod launcher;
+pub(crate) mod own;
 pub(crate) mod paths;
 pub(crate) mod ps;
 pub(crate) mod script;
 pub(crate) mod sdk;
 pub(crate) mod shortcut;
+pub(crate) mod signed;
+pub(crate) mod signin;
 pub(crate) mod stage;
+pub(crate) mod uiaccess;
 
 use std::fmt;
 
@@ -72,6 +76,8 @@ pub(crate) enum DevError {
     },
     /// The build folder holds a link or junction, which the copy would follow.
     Link(String),
+    /// A folder to empty holds this file, which these tools did not put there.
+    Foreign(String),
     /// The stage, or the build folder an install copies, was refused.
     Stage(StageError),
     /// The stage failed and was removed, so it never looks installable.
@@ -109,9 +115,16 @@ impl fmt::Display for DevError {
             Self::NoCert => write!(f, "no test certificate; run `cargo xtask {DEV_CERT}` first"),
             Self::NotAFolder(path) => write!(f, "{path} is not a folder"),
             Self::NotAFile(path) => write!(f, "{path} is not a file"),
-            Self::Overlap(path) => write!(f, "{path} overlaps the install target; build elsewhere"),
+            Self::Overlap(path) => write!(
+                f,
+                "{path} overlaps the install or its signed copy; build elsewhere"
+            ),
             Self::TooBig { mb, max } => write!(f, "{mb} MB is over the {max} MB limit"),
             Self::Link(path) => write!(f, "{path} is a link; remove it from the build folder"),
+            Self::Foreign(path) => write!(
+                f,
+                "{path} was not put there by this tool; move it away first, nothing was deleted"
+            ),
             Self::Stage(why) => write!(f, "{why}"),
             Self::StageRemoved(why) => write!(f, "{why}; the stage was removed"),
             Self::NotInProfile(path) => write!(f, "{path} is outside the user's profile"),

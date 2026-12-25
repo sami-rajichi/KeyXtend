@@ -2,7 +2,7 @@
 //! check takes every listed choice and chip, its keys sit on the pages expected, and each number row's steps reach both
 //! ends of its range through that check.
 
-use kx_module_api::page::{Choices, Control, Page, Row, Section};
+use kx_module_api::page::{Choices, Control, Page, Row, Section, SubPage};
 use kx_module_api::{SettingsError, SettingsSpec};
 use std::collections::BTreeSet;
 use std::ops::RangeInclusive;
@@ -98,8 +98,8 @@ pub struct OwnerPage {
 }
 
 impl OwnerPage {
-    /// Reads `spec`'s page, checks it against the defaults, and asserts the owner's check takes every listed choice
-    /// and every chip alone.
+    /// Reads `spec`'s page, checks it against the defaults, and asserts the owner's check takes every listed choice,
+    /// both words of a switch and every chip alone.
     ///
     /// # Panics
     /// With the reason, when the owner has no page or one of those fails.
@@ -142,7 +142,7 @@ impl OwnerPage {
     #[must_use]
     pub fn keys(&self, advanced: bool) -> Pages<'_> {
         let mut rows: Vec<&Row> = (self.page.rows.iter())
-            .filter(|r| r.advanced == advanced)
+            .filter(|r| r.advanced == advanced && r.sub.is_none())
             .collect();
         rows.sort_by_key(|r| (rail(r.section), r.order));
         let mut pages: Pages<'_> = Vec::new();
@@ -155,8 +155,17 @@ impl OwnerPage {
         pages
     }
 
+    /// The keys sub-page `sub` shows, in row order, which `assert_keys` counts as shown.
+    #[must_use]
+    pub fn sub_keys(&self, sub: SubPage) -> Vec<&str> {
+        let on = |r: &&Row| r.sub == Some(sub);
+        let mut rows: Vec<&Row> = self.page.rows.iter().filter(on).collect();
+        rows.sort_by_key(|r| r.order);
+        rows.into_iter().flat_map(shown).collect()
+    }
+
     /// Asserts the main and Advanced pages show exactly `main` and `advanced`, section by section and in that order, no
-    /// two rows of a section share an order, nothing shows an `absent` key, and every setting is shown or `absent`, so
+    /// two rows of a place share an order, nothing shows an `absent` key, and every setting is shown or `absent`, so
     /// a new one needs a decision.
     ///
     /// # Panics
@@ -165,12 +174,14 @@ impl OwnerPage {
         let (on_main, on_advanced) = (self.keys(false), self.keys(true));
         assert_eq!(on_main, owned(main), "the main pages");
         assert_eq!(on_advanced, owned(advanced), "the Advanced pages");
-        let places: BTreeSet<(usize, u16)> = (self.page.rows.iter())
-            .map(|r| (rail(r.section), r.order))
+        let places: BTreeSet<(usize, Option<usize>, u16)> = (self.page.rows.iter())
+            .map(|r| (rail(r.section), r.sub.map(sub_place), r.order))
             .collect();
         assert_eq!(places.len(), self.page.rows.len(), "two rows share a place");
+        let on_subs = SubPage::ALL.into_iter().flat_map(|s| self.sub_keys(s));
         let shown: BTreeSet<&str> = (on_main.into_iter().chain(on_advanced))
             .flat_map(|(_, keys)| keys)
+            .chain(on_subs)
             .collect();
         let leaked: Vec<&&str> = absent.iter().filter(|k| shown.contains(**k)).collect();
         assert!(leaked.is_empty(), "absent keys shown: {leaked:?}");
@@ -240,6 +251,7 @@ impl OwnerPage {
                     .iter()
                     .map(|c| Value::Array(vec![c.clone()]))
                     .collect(),
+                Control::Worded { off, on } => [off, on].map(|w| Value::String(w.clone())).to_vec(),
                 _ => continue,
             };
             for value in tried {
@@ -272,10 +284,17 @@ fn owned<'a>(expected: &[Expected<'a>]) -> Pages<'a> {
 
 /// Where `section` sits on the rail.
 fn rail(section: Section) -> usize {
-    Section::ALL
-        .iter()
-        .position(|s| *s == section)
-        .unwrap_or(usize::MAX)
+    place(&Section::ALL, section)
+}
+
+/// Where `sub` sits among the sub-pages.
+fn sub_place(sub: SubPage) -> usize {
+    place(&SubPage::ALL, sub)
+}
+
+/// Where `one` sits in `all`.
+fn place<T: Copy + PartialEq>(all: &[T], one: T) -> usize {
+    (all.iter().position(|o| *o == one)).unwrap_or(usize::MAX)
 }
 
 #[cfg(test)]

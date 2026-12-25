@@ -1,0 +1,44 @@
+<!-- Dictation: the opening, how it works, and the list of the lessons. -->
+<section class="page opening" data-page="voice" id="{{ $lang }}-voice" aria-labelledby="{{ $lang }}-voice-name">
+<i class="key" data-section="voice"></i>
+<h2 id="{{ $lang }}-voice-name">{{ voice.name }}</h2>
+<p class="lead">{{ voice.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="voice-how" id="{{ $lang }}-voice-how" aria-labelledby="{{ $lang }}-voice-how-name">
+<h2 id="{{ $lang }}-voice-how-name">{{ mouse-how.name }}</h2>
+<div class="part">
+<figure class="shot">
+{{ @shot voice-key voice-how.key }}
+</figure>
+<p>{{ voice-how.how }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot voice-bar voice-how.listens }}
+</figure>
+<p>{{ voice-how.bar }}</p>
+</div>
+<p>{{ voice-how.model }}</p>
+<p>{{ voice-how.after }}</p>
+</section>
+
+<section class="page flow" data-page="voice-list" id="{{ $lang }}-voice-list" aria-labelledby="{{ $lang }}-voice-list-name">
+<h2 id="{{ $lang }}-voice-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways many">
+<li><a href="#{{ $lang }}-voice-first">{{ voice-first.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-say">{{ voice-say.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-mend">{{ voice-mend.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-panel">{{ voice-panel.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-other">{{ voice-other.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-folder">{{ voice-folder.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-history">{{ voice-history.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-options">{{ voice-options.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-compare">{{ voice-compare.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-cloud">{{ voice-cloud.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-leave">{{ voice-leave.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-card">{{ voice-card.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-voice-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

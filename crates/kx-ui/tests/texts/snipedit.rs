@@ -124,18 +124,18 @@ fn the_editor_question_and_panel_say_the_mock_ups_words() {
 }
 
 #[test]
-fn crops_keys_say_apply_and_cancel_in_words_no_other_key_uses() {
+fn crops_keys_say_cancel_and_apply_in_words_no_other_key_uses() {
     let words = |tag: &str| {
         let t = lang(tag);
         CropKey::ALL.map(|k| t.text(&format!("{SNIP_CROP}{}", snip_crop_id(k))))
     };
-    assert_eq!(words("en"), ["Apply", "Cancel"], "the owner's words");
+    assert_eq!(words("en"), ["Cancel", "Apply"], "the owner's words");
     assert_eq!(
         words("fr"),
-        ["Appliquer", "Abandonner"],
+        ["Abandonner", "Appliquer"],
         "Undo keeps Annuler"
     );
-    assert_eq!(words("ar"), ["تطبيق", "إلغاء"]);
+    assert_eq!(words("ar"), ["إلغاء", "تطبيق"]);
 }
 
 #[test]
@@ -191,6 +191,6 @@ fn each_reason_is_one_sentence() {
                 .count();
             assert_eq!(sentences, 1, "{}: {said}", t.lang().tag);
         }
-        assert!(!t.text(WINDOW_SNIP_ASK).is_empty());
+        assert_ne!(t.text(WINDOW_SNIP_ASK), "");
     }
 }

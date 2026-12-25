@@ -12,7 +12,8 @@ mod stream;
 pub(crate) use backoff::ms;
 pub(crate) use frames::sound_fault;
 pub use frames::{
-    FetchFrames, MediaFrames, NetFrames, PickFrames, RecordFrames, VaultFrames, VoiceFrames,
+    FetchFrames, MediaFrames, NetFrames, NewsFrames, PickFrames, RecordFrames, VaultFrames,
+    VoiceFrames,
 };
 pub(crate) use host::Host;
 pub use piped::{Child, Piped};

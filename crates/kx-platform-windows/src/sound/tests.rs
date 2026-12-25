@@ -1,15 +1,6 @@
-//! Tests of the `XAudio2` side: error kinds, the voices' format, and the factory call itself, which plays nothing.
+//! Tests of the `XAudio2` side: the voices' format, and the factory call itself, which plays nothing.
 
 use super::*;
-use windows::Win32::Foundation::E_FAIL;
-
-#[test]
-fn a_lost_or_changed_device_is_a_loss_and_any_other_error_a_failure() {
-    for code in LOST {
-        assert_eq!(fault(&code.into()), Fault::Lost(code.0));
-    }
-    assert_eq!(fault(&E_FAIL.into()), Fault::Failed(E_FAIL.0));
-}
 
 #[test]
 fn the_voices_take_mono_pcm16_at_the_clip_rate_and_every_rate_the_port_names() {

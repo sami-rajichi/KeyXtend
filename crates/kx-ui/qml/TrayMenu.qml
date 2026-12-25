@@ -8,6 +8,9 @@ import "floats.js" as Floats
 Window {
     id: menu
 
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
+
     // The look, fonts, icons and texts (`res.tray`), and where a `w` by `h` menu goes for a click at physical
     // (x, y): a Qt point or null.
     required property var lk

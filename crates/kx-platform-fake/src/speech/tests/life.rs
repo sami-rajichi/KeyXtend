@@ -65,7 +65,7 @@ fn a_failure_set_for_a_call_fails_it_once_and_tells_nothing() {
     fake.fail(SpeechCall::Open, down);
     fake.on(SpeechCall::Open, vec![SpeechNote::Heard]);
     assert_eq!(fake.open(ask(), Box::new(|_| {})).err(), Some(down));
-    assert!(fake.runs().is_empty());
+    assert_eq!(fake.runs(), []);
     let (mut run, heard) = opened(&fake);
     assert_eq!(notes(&heard), [SpeechNote::Heard], "the cue waited");
     fake.fail(SpeechCall::Again, down);
@@ -95,7 +95,7 @@ fn a_failed_gone_or_timeout_kills_the_worker_as_the_host_does() {
         assert_eq!(run.stop(), Err(SpeechError::Gone));
         assert_eq!(run.keep().err(), Some(SpeechError::NoSound));
         assert!(!fake.tell(piece(0)), "a dead worker tells no more");
-        assert!(notes(&heard).is_empty());
+        assert_eq!(notes(&heard), []);
         let life = &fake.runs()[0];
         assert!(life.dead && !life.held && life.stops == 0);
     }
@@ -162,7 +162,7 @@ fn close_wipes_the_sound_and_ends_the_notes() {
     assert_eq!(run.keep().err(), Some(SpeechError::NoSound));
     assert_eq!(run.again(ask()), Err(SpeechError::NoSound));
     assert!(!fake.tell(SpeechNote::Heard));
-    assert!(notes(&heard).is_empty());
+    assert_eq!(notes(&heard), []);
     let life = &fake.runs()[0];
     assert!(life.closed && !life.held && !life.dead);
     let (mut next, next_heard) = opened(&fake);

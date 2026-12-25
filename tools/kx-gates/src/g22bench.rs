@@ -122,7 +122,7 @@ impl<'a> Bench<'a> {
         let default = models().ok().and_then(|t| t.default_for(lang));
         let mut row = Row {
             lang: lang.to_owned(),
-            model: default.map(|r| r.name.clone()).unwrap_or_default(),
+            model: default.map_or_default(|r| r.name.clone()),
             weak,
             cores,
             cap: None,

@@ -129,7 +129,7 @@ fn the_next_key_has_its_icon_name_and_page_dots_and_no_steps() {
 #[test]
 fn a_shortcut_with_no_known_steps_names_none() {
     let v = layered(&shown(), &[], 1.0);
-    assert!(key(&v, "sc-copy").steps.is_empty());
+    assert_eq!(key(&v, "sc-copy").steps, Vec::<Vec<KeyName>>::new());
 }
 
 #[test]

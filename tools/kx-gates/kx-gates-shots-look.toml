@@ -1,0 +1,277 @@
+# The scenes of `kx-gates shots` that show what the book's chapter on the look needs besides the rows of
+# `kx-gates-shots-settings.toml`: the keyboard in each of its six looks and without its side block, the whole Settings window,
+# its cards and the rows beside them. `kx-gates-shots-mouse.toml` says how a scene is written. Nothing is clicked but the
+# lines of the list, the pager and the row that opens the parts of the keyboard.
+
+# Each look is taken on both grounds: the keyboard is the same in both, and only the page around it differs.
+[[scene]]
+name = "look-native-light"
+zoom = "native-light"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "look-native-light"
+about = "The whole keyboard at rest in the look Native, light"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+[[scene]]
+name = "look-native-dark"
+zoom = "native-dark"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "look-native-dark"
+about = "The whole keyboard at rest in the look Native, dark"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+[[scene]]
+name = "look-et66-light"
+zoom = "et66-light"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "look-et66-light"
+about = "The whole keyboard at rest in the look ET66, light"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+[[scene]]
+name = "look-et66-dark"
+zoom = "et66-dark"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "look-et66-dark"
+about = "The whole keyboard at rest in the look ET66, dark"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+[[scene]]
+name = "look-dolch-light"
+zoom = "dolch-light"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "look-dolch-light"
+about = "The whole keyboard at rest in the look Modern Dolch, light"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+[[scene]]
+name = "look-dolch-dark"
+zoom = "dolch-dark"
+box = { fit = "keyboard", rim = 0.02 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "look-dolch-dark"
+about = "The whole keyboard at rest in the look Modern Dolch, dark"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+[[scene]]
+name = "look-narrow"
+zoom = "narrow"
+box = { fit = "keyboard", rim = 0.03 }
+steps = ["still"]
+
+[[scene.shot]]
+name = "look-narrow"
+about = "The whole keyboard without its side block"
+moment = "end"
+crop = { fit = "keyboard", rim = 0.0136, wide = 176 }
+scale = 2
+pointer = "none"
+marks.main = { all = ["esc", "bksp", "ctrl", "right"] }
+
+# Its parts reach into the edges that the page fades, as the window fills the picture; no number stands on them. The page
+# Look has no second page, so no arrows.
+[[scene]]
+name = "look-window"
+zoom = "window"
+box = { fit = { window = "window.settings" }, rim = 0.0046 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.row.ui.mode" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "look-window"
+about = "The whole Settings window as it opens, on the page Look"
+moment = "end"
+crop = { fit = { window = "window.settings" }, rim = 0.0036, wide = 368 }
+scale = 2
+pointer = "none"
+marks.list = { parts = ["settings.rail.look", "settings.rail.system"] }
+marks.rows = { parts = ["settings.theme.native", "settings.theme.dolch", "settings.row.ui.mode"] }
+marks.advanced = { part = "settings.head.advanced" }
+marks.close = { part = "settings.head.close" }
+cuts = ["list", "rows", "advanced", "close"]
+
+[[scene]]
+name = "settings-look"
+zoom = "row"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.row.ui.mode" } } },
+    # On the picture of the third card, over its name.
+    { go = { to = { part = "settings.theme.dolch" }, at = [0.72, 0.2] } },
+    "still",
+    { mark = "cards" },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "mode" },
+]
+
+[[scene.shot]]
+name = "look-cards"
+about = "The three cards of the looks with their names"
+moment = { mark = "cards" }
+crop = { at = { part = "settings.theme.native" }, point = [0.0, 0.0], put = [0.8, 1.8], size = [368, 198] }
+scale = 1.5
+marks.native = { part = "settings.theme.native" }
+marks.et66 = { part = "settings.theme.et66" }
+marks.dolch = { part = "settings.theme.dolch" }
+cuts = ["native", "et66", "dolch"]
+
+# The note under the row belongs to it and is cut in this width, so the picture goes by its top and ends above the note. The cards above it come first among the choices.
+[[scene.shot]]
+name = "look-mode-row"
+about = "The row Light or dark of Look, following the system"
+moment = { mark = "mode" }
+crop = { at = { part = "settings.row.ui.mode" }, point = [0.5, 0.0], put = [220.8, 5], size = [368, 70] }
+scale = 1.5
+pointer = "none"
+marks.auto = { choice = 5 }
+
+[[scene]]
+name = "settings-keyboard"
+zoom = "row"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.keyboard" } } },
+    { click = { to = { part = "settings.rail.keyboard" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.keyboard.reset_size" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "size" },
+    { click = { to = { part = "settings.foot.next" }, at = [0.5, 0.5] } },
+    { until = { shows = { part = "settings.row.keyboard.side" } } },
+    { click = { to = { part = "settings.row.keyboard.side" }, at = [0.5, 0.5] } },
+    { until = { shows = { part = "settings.row.ui.sizes" } } },
+    { go = { to = { button = { of = "settings.row.keyboard.side", n = 0 } }, at = [0.85, 0.2] } },
+    "still",
+    { mark = "side" },
+]
+
+[[scene.shot]]
+name = "look-size-rows"
+about = "The rows Size and Reset size of Keyboard"
+moment = { mark = "size" }
+crop = { at = { part = "settings.row.keyboard.size" }, point = [0.5, 0.0], put = [220.8, 1], size = [368, 130] }
+scale = 1.5
+pointer = "none"
+marks.size = { buttons = "settings.row.keyboard.size" }
+marks.reset = { act = "settings.row.keyboard.reset_size" }
+
+[[scene.shot]]
+name = "look-parts-row"
+about = "The row Side block of the page Keyboard parts"
+moment = { mark = "side" }
+crop = { at = { part = "settings.row.keyboard.side" }, point = [0.5, 0.0], put = [220.8, 0.8], size = [368, 48] }
+scale = 1.5
+marks.switch = { button = { of = "settings.row.keyboard.side", n = 0 } }
+
+[[scene]]
+name = "settings-languages"
+zoom = "cards"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.languages" } } },
+    { click = { to = { part = "settings.rail.languages" }, at = [0.8, 0.45] } },
+    { until = { shows = { choice = 2 } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "type-langkey"
+about = "The three cards of the language key's designs"
+moment = "end"
+crop = { at = { choice = 0 }, point = [0.0, 0.0], put = [8.3, 3.5], size = [368, 192] }
+scale = 1.625
+pointer = "none"
+marks.carousel = { choice = 0 }
+marks.cycle = { choice = 1 }
+marks.list = { choice = 2 }
+cuts = ["carousel", "cycle", "list"]
+
+# Both rows act on this PC, so the pointer only rests there. The test build hears that its start at sign-in is on.
+[[scene]]
+name = "settings-system"
+zoom = "row"
+box = { fit = { window = "window.settings" }, rim = 0.0 }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.system" } } },
+    { click = { to = { part = "settings.rail.system" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.kernel.sign_in" } } },
+    { go = { to = { button = { of = "settings.row.kernel.sign_in", n = 0 } }, at = [0.85, 0.75] } },
+    "still",
+    { mark = "sign-in" },
+    { go = { to = { act = "settings.row.kernel.settings_folder" }, at = [0.7, 0.55] } },
+    "still",
+    { mark = "folder" },
+]
+
+[[scene.shot]]
+name = "start-settings-signin"
+about = "The row Start at sign-in of Features and system, on"
+moment = { mark = "sign-in" }
+crop = { at = { part = "settings.row.kernel.sign_in" }, point = [0.5, 0.5], put = [220.8, 42], size = [368, 70] }
+scale = 1.5
+marks.switch = { button = { of = "settings.row.kernel.sign_in", n = 0 } }
+
+[[scene.shot]]
+name = "words-settings-folder"
+about = "The rows Open my settings folder and Quit KeyXtend"
+moment = { mark = "folder" }
+crop = { at = { part = "settings.row.kernel.settings_folder" }, point = [0.5, 0.0], put = [220.8, 4.6], size = [368, 136] }
+scale = 1.5
+marks.folder = { act = "settings.row.kernel.settings_folder" }
+marks.quit = { act = "settings.row.kernel.quit" }

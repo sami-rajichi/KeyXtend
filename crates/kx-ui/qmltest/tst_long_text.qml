@@ -27,6 +27,8 @@ Item {
     Component { id: kbWinC; KbWindow {} }
 
     TestCase {
+        id: test
+
         name: "long_text"
         when: windowShown
 
@@ -66,13 +68,14 @@ Item {
                     r.icon = r.icon ? Clip.picture : null;
             return all;
         }
-        // The Settings window in language `tag`, shown.
+        // The Settings window in language `tag`, shown at its size, so it asks for no view of its own any more.
         function settings(tag) {
             const ui = tag === "ar" ? Ar : En;
             const s = createTemporaryObject(setC, root, { lang: tag });
             const win = createTemporaryObject(setWinC, root, { settings: s, keyboard: createTemporaryObject(kbC, root), lk: N.lk, res: Board.resOf(N.lk, ui), pollMs: 10, pageRows: En.settings.pageRows, tips: En.settings.tips });
             win.ask();
             tryVerify(() => win.visible, 2000, "it shows");
+            Pointer.sized(test, win);
             return win;
         }
 

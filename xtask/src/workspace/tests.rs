@@ -68,7 +68,7 @@ fn minimal_fixture_loads_the_declared_feature_table() {
     let workspace = load(MINIMAL).unwrap();
     let declared = &workspace.packages[0].declared;
     assert_eq!(declared["default"], vec!["std".to_string()]);
-    assert!(declared["std"].is_empty());
+    assert_eq!(declared["std"], [""; 0]);
 }
 
 #[test]

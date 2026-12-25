@@ -1,0 +1,368 @@
+# The scenes of `kx-gates shots` for the book's chapter on Snip. The test build shows Snip's windows over a picture of our
+# own ground (`apps/keyxtend/src/posed/snip.rs`) while its own Snip module is off: it looks at no screen, records nothing
+# and reaches no file, clipboard or microphone, and no step clicks in them. kx-ui's own test
+# (`crates/kx-ui/tests/texts/booksnip.rs`) draws the same pages over the same boxes. `kx-gates-shots-mouse.toml` says how a
+# scene is written.
+
+# The bars, the strips and the panel; then the window in which one draws. Most of the keyboard lies past the screen's edge.
+[[zoom]]
+name = "snip"
+app = 1.6875
+keyboard = 1.0
+across = 0.5
+lift = -118
+own = { kernel = { disabled = ["snip"] } }
+
+[[zoom]]
+name = "snip-editor"
+app = 1.875
+keyboard = 1.0
+across = 0.5
+lift = -200
+own = { kernel = { disabled = ["snip"] } }
+
+[[scene]]
+name = "snip-key"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.012 }
+steps = [{ go = { to = { id = "snip" }, at = [0.72, 0.7] } }, "still"]
+
+[[scene.shot]]
+name = "snip-key"
+about = "The right end of the side block with the pointer on Snip"
+once = true
+moment = "end"
+crop = { at = { id = "snip" }, point = [0.0, 0.0], put = [42, 17.2], size = [176, 104] }
+scale = 1.625
+marks.snip = { id = "snip" }
+
+# The boxes of `snap` count in units from the scene's own box, which the frozen ground covers: the part that is taken, and
+# where the editor opens.
+
+# Right after the click on Snip: the ground is dark and the bar stands at its top.
+[[scene]]
+name = "snip-bar"
+zoom = "snip"
+snap = { part = [275, 70, 300, 40] }
+box = { at = "keyboard", point = [0.5, 0.0], put = [430, 160], size = [850, 130] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "pick" } },
+    { until = { view = "snip-pick" } },
+    "still",
+    { mark = "bar" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-bar-pictures"
+about = "The left half of the bar on the dark ground: Region, chosen, Window and Full screen"
+moment = { mark = "bar" }
+crop = { at = { part = "snip.bar.full" }, point = [1.0, 0.0], put = [372.6, 13.5], size = [368, 64] }
+scale = 1.75
+pointer = "none"
+marks.region = { part = "snip.bar.region" }
+marks.window = { part = "snip.bar.window" }
+marks.full = { part = "snip.bar.full" }
+
+[[scene.shot]]
+name = "snip-bar-videos"
+about = "The right half of the bar: Video region and Video full screen with their red lights, the settings key and Close"
+moment = { mark = "bar" }
+crop = { at = { part = "snip.bar.video-region" }, point = [0.0, 0.0], put = [9, 13.5], size = [368, 64] }
+scale = 1.75
+pointer = "none"
+marks.region = { part = "snip.bar.video-region" }
+marks.full = { part = "snip.bar.video-full" }
+marks.settings = { part = "snip.bar.settings" }
+marks.close = { part = "snip.bar.close" }
+
+[[scene]]
+name = "snip-bar-end"
+zoom = "snip"
+snap = { part = [275, 70, 300, 40] }
+box = { at = "keyboard", point = [0.5, 0.0], put = [430, 160], size = [850, 130] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "pick" } },
+    { until = { view = "snip-pick" } },
+    "still",
+    { mark = "bar" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-bar-end"
+about = "The end of the bar: the settings key and Close"
+once = true
+moment = { mark = "bar" }
+crop = { at = { part = "snip.bar.close" }, point = [1.0, 0.0], put = [76, 13.5], size = [176, 74] }
+scale = 1.5
+pointer = "none"
+marks.settings = { part = "snip.bar.settings" }
+marks.close = { part = "snip.bar.close" }
+
+# After the second corner: the part is clear, with its frame and the small keys under it.
+[[scene]]
+name = "snip-frame"
+zoom = "snip"
+snap = { part = [60, 50, 300, 40] }
+desk = [{ kind = "letter", name = "letter", at = [0.5, 0.5] }]
+box = { at = { thing = "letter" }, point = [0.5, 0.5], put = [210, 100], size = [420, 160] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "frame" } },
+    { until = { view = "snip-frame" } },
+    "still",
+    { mark = "frame" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-frame"
+about = "The dark ground with one clear part: its dashed edge with the eight squares, and under it Copy, Edit, Save and Close"
+moment = { mark = "frame" }
+crop = { at = { drawn = "part" }, point = [0.0, 0.0], put = [50, 32], size = [368, 124] }
+scale = 1.75
+pointer = "none"
+marks.from = { grown = { of = { drawn = "from" }, by = 4 } }
+marks.to = { grown = { of = { drawn = "to" }, by = 4 } }
+marks.copy = { part = "snip.strip.copy" }
+
+# The small keys under a picture, the question before one goes, and the small keys before and after a video.
+[[scene]]
+name = "snip-strip"
+zoom = "snip"
+snap = { part = [170, 20, 300, 180] }
+desk = [{ kind = "letter", name = "letter", at = [0.5, 0.5] }]
+box = { at = { thing = "letter" }, point = [0.5, 0.5], put = [320, 110], size = [640, 270] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "strip" } },
+    { until = { view = "snip-strip" } },
+    "still",
+    { mark = "strip" },
+    { tell = { snip = "ask" } },
+    { until = { view = "snip-ask" } },
+    "still",
+    { mark = "ask" },
+    { tell = { snip = "ready" } },
+    { until = { view = "snip-ready" } },
+    "still",
+    { mark = "ready" },
+    { tell = { snip = "done" } },
+    { until = { view = "snip-done" } },
+    "still",
+    { mark = "done" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-strip"
+about = "The small keys under a picture: Copy, Edit, Save and Close"
+moment = { mark = "strip" }
+crop = { at = { window = "window.snip-strip" }, point = [0.5, 0.0], put = [190.8, 8.4], size = [368, 64] }
+scale = 1.75
+pointer = "none"
+marks.copy = { part = "snip.strip.copy" }
+marks.edit = { part = "snip.strip.edit" }
+marks.save = { part = "snip.strip.save" }
+marks.close = { part = "snip.strip.close" }
+
+[[scene.shot]]
+name = "snip-ask"
+about = "The question before a picture goes: Back, Don't save and Save"
+moment = { mark = "ask" }
+crop = { at = { window = "window.snip-ask" }, point = [0.5, 0.0], put = [218, 6], size = [368, 116] }
+scale = 2
+pointer = "none"
+marks.save = { part = "snip.ask.save" }
+marks.drop = { part = "snip.ask.drop" }
+marks.back = { part = "snip.ask.back" }
+
+[[scene.shot]]
+name = "snip-record"
+about = "The small keys before a video: Record, Mic, Sound and Close"
+moment = { mark = "ready" }
+crop = { at = { window = "window.snip-strip" }, point = [0.5, 0.0], put = [218, 5.9], size = [368, 55] }
+scale = 2
+pointer = "none"
+marks.record = { part = "snip.strip.record" }
+marks.mic = { part = "snip.strip.mic" }
+marks.sound = { part = "snip.strip.sound" }
+marks.close = { part = "snip.strip.close" }
+
+[[scene.shot]]
+name = "snip-done"
+about = "The small keys after a video: its length, Play, Speed, Copy, Save and Close"
+moment = { mark = "done" }
+crop = { at = { window = "window.snip-strip" }, point = [0.5, 0.0], put = [259, 14], size = [368, 48] }
+scale = 2.375
+pointer = "none"
+marks.play = { part = "snip.strip.play" }
+marks.speed = { part = "snip.strip.speed" }
+marks.copy = { part = "snip.strip.copy" }
+marks.save = { part = "snip.strip.save" }
+
+# While a video records its red dot breathes, so no step can wait until the screen rests; the ground is as light as ever, as
+# the product films it.
+[[scene]]
+name = "snip-video"
+zoom = "snip"
+snap = { part = [110, 80, 340, 90] }
+desk = [{ kind = "letter", name = "letter", at = [0.5, 0.5] }]
+box = { at = { thing = "letter" }, point = [0.5, 0.5], put = [280, 125], size = [560, 240] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { go = { to = "park", at = [0.0, 0.0], by = [0, 60] } },
+    { tell = { snip = "recording" } },
+    { until = { view = "snip-recording" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { mark = "recording" },
+    { go = { to = "park", at = [0.0, 0.0], by = [0, 60] } },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-recording"
+about = "A part of our ground with the red edge while it is recorded, and over it the small bar with Stop"
+moment = { mark = "recording" }
+crop = { at = { window = "window.snip-record" }, point = [0.5, 0.0], put = [190.8, 12], size = [368, 136] }
+scale = 1.75
+pointer = "none"
+marks.stop = { part = "snip.rec.stop" }
+
+# The window in which one draws, as Edit opens it from the strip.
+[[scene]]
+name = "snip-editor"
+zoom = "snip-editor"
+snap = { part = [180, 20, 420, 170], editor = [20, 10, 740, 420] }
+desk = [{ kind = "letter", name = "letter", at = [0.5, 0.4], wide = 400 }]
+box = { at = { thing = "letter" }, point = [0.5, 0.5], put = [390, 105], size = [780, 380] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "strip" } },
+    "still",
+    { tell = { snip = "editor" } },
+    { until = { view = "snip-editor" } },
+    "still",
+    { mark = "editor" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-editor"
+about = "The window in which one draws: the tools with Copy and Save, the colours and sizes, and the sheet with an arrow and the numbers 1 and 2"
+moment = { mark = "editor" }
+crop = { at = { window = "window.snip-editor" }, point = [0.0, 0.0], put = [14, 7], size = [368, 176] }
+scale = 3.875
+pointer = "none"
+marks.tools = { drawn = "tools" }
+marks.inks = { drawn = "inks" }
+marks.drawn = { drawn = "arrow" }
+marks.keeps = { part = "snip.keep.copy" }
+
+# The row of tools in three pictures. One tool is always chosen, so the last four are taken with another one than the rest.
+[[scene]]
+name = "snip-tools"
+zoom = "snip-editor"
+snap = { part = [180, 20, 420, 170], editor = [20, 10, 740, 420] }
+desk = [{ kind = "letter", name = "letter", at = [0.5, 0.4], wide = 400, bare = true }]
+box = { at = { thing = "letter" }, point = [0.5, 0.5], put = [390, 105], size = [780, 380] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "strip" } },
+    "still",
+    { tell = { snip = "editor" } },
+    { until = { view = "snip-editor" } },
+    "still",
+    { mark = "steps" },
+    { tell = { snip = "tools" } },
+    { until = { view = "snip-tools" } },
+    "still",
+    { mark = "pen" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-tools-1"
+about = "The tools Crop, Pen, Highlighter and Box"
+once = true
+moment = { mark = "steps" }
+crop = { at = { part = "snip.tool.crop" }, point = [0.0, 0.0], put = [6, 5], size = [200, 56] }
+scale = 1.5
+pointer = "none"
+marks = {}
+
+[[scene.shot]]
+name = "snip-tools-2"
+about = "The tools Circle, Arrow, Line and Text"
+once = true
+moment = { mark = "steps" }
+crop = { at = { part = "snip.tool.circle" }, point = [0.0, 0.0], put = [6, 5], size = [200, 56] }
+scale = 1.5
+pointer = "none"
+marks = {}
+
+# Undo stands farther from the tools than they from each other, so this one is a little smaller.
+[[scene.shot]]
+name = "snip-tools-3"
+about = "The tools Cover, Steps and Eraser, and Undo"
+once = true
+moment = { mark = "pen" }
+crop = { at = { part = "snip.tool.cover" }, point = [0.0, 0.0], put = [10, 10], size = [200, 56] }
+scale = 1.75
+pointer = "none"
+marks.cover = { part = "snip.tool.cover" }
+
+# A line of a made-up letter in the editor, whose name lies under a cover.
+[[scene]]
+name = "snip-cover"
+zoom = "snip-editor"
+snap = { part = [200, 40, 380, 70], editor = [20, -120, 740, 420], cover = 2 }
+desk = [{ kind = "line", name = "meal", at = [0.5, 0.5], marked = "guest" }]
+box = { at = { thing = "meal" }, point = [0.5, 0.5], put = [390, 75], size = [780, 200] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "strip" } },
+    "still",
+    { tell = { snip = "cover" } },
+    { until = { view = "snip-cover" } },
+    "still",
+    { mark = "cover" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-cover"
+about = "One line of a made-up letter whose name lies under a cover in one colour"
+moment = { mark = "cover" }
+crop = { at = { drawn = "sheet" }, point = [0.5, 0.5], put = [147.2, 25.6], size = [368, 64] }
+scale = 1.5
+pointer = "none"
+marks.cover = { drawn = "cover" }
+
+[[scene]]
+name = "snip-panel"
+zoom = "snip"
+snap = { part = [20, 20, 40, 40] }
+box = { at = "keyboard", point = [0.5, 0.0], put = [285, 260], size = [560, 256] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { snip = "panel" } },
+    { until = { view = "snip-panel" } },
+    "still",
+    { mark = "panel" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "snip-panel"
+about = "The Snip panel from its tabs to the folder: the keyboard during a capture, and Change and Open folder"
+moment = { mark = "panel" }
+crop = { at = { part = "snip.tab.capture" }, point = [0.0, 0.0], put = [17, 4], size = [368, 136] }
+scale = 2.375
+pointer = "none"
+marks.shown = { part = "snip.keyboard.shown" }
+marks.change = { part = "snip.folder.change" }
+marks.open = { part = "snip.folder.open" }

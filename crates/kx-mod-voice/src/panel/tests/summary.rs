@@ -118,10 +118,7 @@ fn own() -> Fingerprint {
 fn the_summary_acts_on_compare_only_for_a_language_with_texts() {
     let mut rig = on_compare(Vec::new());
     assert!(offered(&mut rig));
-    assert!(
-        rig.click(&VoiceClick::Button(PanelButton::Summary))
-            .is_empty()
-    );
+    assert_eq!(rig.click(&VoiceClick::Button(PanelButton::Summary)), []);
     assert_eq!(summary(&mut rig), Some(Vec::new()), "none read yet");
     assert!(!offered(&mut rig), "not on the Summary itself");
     let mut rig = on_compare(Vec::new());
@@ -216,7 +213,7 @@ fn back_returns_to_compare_with_its_ticks_and_text() {
     let ready = sheet(&mut rig);
     let ticked = rig.view().unwrap().ticked;
     rig.click(&VoiceClick::Button(PanelButton::Summary));
-    assert!(rig.click(&VoiceClick::Button(PanelButton::Back)).is_empty());
+    assert_eq!(rig.click(&VoiceClick::Button(PanelButton::Back)), []);
     assert_eq!(rig.panel.page(), Some(super::Page::Tab(VoiceTab::Compare)));
     assert_eq!(
         sheet(&mut rig),
@@ -235,10 +232,7 @@ fn while_the_summary_shows_start_and_a_text_tap_do_nothing() {
     let round = rig.round;
     rig.click(&VoiceClick::Button(PanelButton::Summary));
     let set = Redacted::new(SET.to_owned());
-    assert!(
-        rig.click_at(round, &VoiceClick::Compare { set, at: 0 })
-            .is_empty()
-    );
+    assert_eq!(rig.click_at(round, &VoiceClick::Compare { set, at: 0 }), []);
     rig.click(&VoiceClick::Text(2));
     assert!(summary(&mut rig).is_some());
     assert!(rig.panel.compare().plan().is_none(), "no run");

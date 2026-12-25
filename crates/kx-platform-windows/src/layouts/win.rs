@@ -73,6 +73,11 @@ pub fn ask(window: HWND, layout: LayoutId) -> Result<(), SwitchError> {
     super::request(&Win32, front::focus_of(window), layout)
 }
 
+/// The layout that decides what keys sent now type, for the injector.
+pub(crate) fn sent_to() -> Option<LayoutId> {
+    super::target(&Win32)
+}
+
 /// `ToUnicodeEx` for `key` (virtual key `vk`) in `state`, changing no keyboard state, for the
 /// injector's check of the Keys route: the count (negative for a dead key) and the text in `buf`.
 pub(crate) fn to_unicode(
@@ -205,7 +210,7 @@ mod tests {
     #[test]
     fn every_layout_names_its_language_and_the_golden_ones_type_letters() {
         let list = WinLayouts.installed();
-        assert!(!list.is_empty());
+        assert_ne!(list, []);
         let mut checked = 0;
         for layout in list {
             assert!(!WinLayouts.facts(layout).iso.is_empty(), "{layout}");
@@ -264,6 +269,6 @@ mod tests {
     fn the_source_is_a_port_other_threads_can_use() {
         let port: Arc<dyn LayoutSource> = Arc::new(WinLayouts);
         let list = std::thread::spawn(move || port.installed()).join().unwrap();
-        assert!(!list.is_empty());
+        assert_ne!(list, []);
     }
 }

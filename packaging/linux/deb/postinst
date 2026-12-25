@@ -1,0 +1,7 @@
+#!/bin/sh
+# Has the system apply the mouse rule this package brought (ADR-0100), so KeyXtend never asks for the password itself.
+# It reads no input. Without a running udev, as in a container, the next start of the system applies it.
+set -e
+if [ "$1" = configure ] && [ -e @control@ ]; then
+    { @apply@; } || echo "@product@: the mouse rule counts from the next restart" >&2
+fi

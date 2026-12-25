@@ -42,7 +42,7 @@ fn cancel_with_no_speech_offers_nothing_to_write() {
     rig.tell(SpeechNote::Stage(SpeechStage::Open));
     rig.bar(BarButton::Cancel);
     assert_eq!(note(&rig.shown()), Some((BarHint::Cancelled, None)));
-    assert!(calls(&rig.bar(BarButton::Anyway)).is_empty());
+    assert_eq!(calls(&rig.bar(BarButton::Anyway)), []);
 }
 
 #[test]

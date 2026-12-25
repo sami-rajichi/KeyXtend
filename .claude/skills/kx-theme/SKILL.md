@@ -9,8 +9,8 @@ description: Use when adding or changing a KeyXtend keyboard theme or any colour
   - the `themes/` folder: each theme's colours for light and dark, fonts and shape, a file per theme (`native.toml`, `et66.toml`, `dolch.toml`) after `common.toml`;
   - `shape.toml`: sizes all themes share, joined with `panels.toml`, `snip.toml` and `settings.toml`;
   - `motion.toml`: each animation's length and curve, plus the reduced set;
-  - `icons.toml`: the icon each part shows (Lucide files in `assets/icons/lucide/`), joined with `panels_icons.toml`,
-    `snip_icons.toml` and `settings_icons.toml`;
+  - `icons.toml`: the icon each part shows (Lucide files in `assets/icons/lucide/`, the app's icon in
+    `assets/icons/app/`), joined with `panels_icons.toml`, `snip_icons.toml` and `settings_icons.toml`;
   - `sounds.toml`: the sound format, how the speaker plays, and each event's files (in `assets/sounds/`);
   - `font_files.toml`: each bundled font family's files (in `assets/fonts/`, ADR-0021) and each system's own families
     (ADR-0079).

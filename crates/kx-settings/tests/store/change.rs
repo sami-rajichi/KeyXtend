@@ -195,7 +195,7 @@ fn a_change_saved_then_loaded_gives_the_same_settings() {
     store.save().unwrap();
     assert!(!store.needs_save());
     let (again, report) = open(&files);
-    assert!(report.notices.is_empty());
+    assert_eq!(report.notices, []);
     assert_eq!(again.get(HOLD), store.get(HOLD));
     assert_eq!(again.to_text().unwrap(), store.to_text().unwrap());
     assert_eq!(

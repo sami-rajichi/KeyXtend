@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn a_list_asked_for_no_rows_or_no_icon_side_has_none() {
-        assert!(WinApps.list(ask(0, PX)).is_empty());
+        assert_eq!(WinApps.list(ask(0, PX)), []);
         let rows = WinApps.list(ask(MOST, 0));
         assert!(rows.iter().all(|r| r.icon.is_none()));
     }

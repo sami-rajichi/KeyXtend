@@ -1,9 +1,12 @@
 //! The run with scripted thread bodies: closed boxes send no read, reads come back or time out, an ended thread is
-//! unavailable, a dropped run tells nothing more, a dead watch tells Unknown, and our own focus keeps the last box.
+//! unavailable, a dropped run tells nothing more, and a dead watch tells Unknown.
 
+use super::super::script::{Heard, Script, change, hearing, other, own};
 use super::*;
+use crate::lock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+mod again;
 mod ends;
 mod look;
 
@@ -19,42 +22,6 @@ const LONG_MS: u32 = 5000;
 /// A `read_chars` for these runs, which only the adapter's reads use.
 const CHARS: u16 = 64;
 
-/// What a test heard from its run's `tell`.
-type Heard = Arc<Mutex<Vec<FieldChange>>>;
-
-/// A scripted element: whether it is ours, and its box.
-type El = (bool, FieldChange);
-
-/// A probe over scripted elements.
-struct Script;
-
-impl Probe for Script {
-    type El = El;
-
-    fn ours(&self, el: &El) -> bool {
-        el.0
-    }
-
-    fn change(&self, el: &El) -> FieldChange {
-        el.1
-    }
-}
-
-/// A box of `kind` with id `box_id`.
-fn change(kind: FieldKind, box_id: u64) -> FieldChange {
-    FieldChange { kind, box_id }
-}
-
-/// An element of another app: a box of `kind` with id `box_id`.
-fn other(kind: FieldKind, box_id: u64) -> El {
-    (false, change(kind, box_id))
-}
-
-/// One of our own elements.
-fn own(kind: FieldKind, box_id: u64) -> El {
-    (true, change(kind, box_id))
-}
-
 /// A run over `body` with `read_ms`, the shared box its thread got, and what its `tell` heard.
 fn started<B>(read_ms: u32, body: B) -> (Box<dyn FieldRun>, Arc<Shared>, Heard)
 where
@@ -68,9 +35,7 @@ fn with_shared<B>(read_ms: u32, body: B) -> (Box<dyn FieldRun>, Arc<Shared>, Hea
 where
     B: FnOnce(&Receiver<Job>, &Arc<Shared>) + Send + 'static,
 {
-    let heard = Heard::default();
-    let log = Arc::clone(&heard);
-    let tell: Tell = Box::new(move |change| lock(&log).push(change));
+    let (tell, heard) = hearing();
     let (give, got) = mpsc::channel();
     let body = move |inbox: &Receiver<Job>, shared: &Arc<Shared>, _: FieldConfig| {
         let _ = give.send(Arc::clone(shared));
@@ -105,6 +70,7 @@ fn answers(inbox: &Receiver<Job>) {
             Ask::Look { reply, .. } => {
                 let _ = reply.send(Ok(Some(change(FieldKind::Text, LOOKED))));
             }
+            Ask::Wake => {}
         }
     }
 }
@@ -229,27 +195,6 @@ fn a_watch_that_failed_to_start_tells_unknown_once_and_reads_nothing() {
     assert_eq!(*lock(&heard), [change(FieldKind::Unknown, 0)]);
     assert_eq!(read(run.as_mut(), 2), Err(FieldError::Unavailable));
     assert_eq!(ends(run.as_mut()), ended(FieldKind::Unknown, Some(false)));
-}
-
-#[test]
-fn the_start_up_look_never_overwrites_a_newer_focus_change() {
-    let (_run, shared, heard) = started(LONG_MS, answers);
-    shared.first(&Script, &other(FieldKind::Text, 1));
-    shared.moved(&Script, &other(FieldKind::Password, 2));
-    shared.first(&Script, &other(FieldKind::Text, 3));
-    let told = [change(FieldKind::Text, 1), change(FieldKind::Password, 2)];
-    assert_eq!(*lock(&heard), told);
-    assert_eq!(shared.kind(), FieldKind::Password);
-}
-
-#[test]
-fn focus_in_our_own_process_keeps_the_last_box() {
-    let (_run, shared, heard) = started(LONG_MS, answers);
-    shared.first(&Script, &own(FieldKind::Text, 1));
-    shared.moved(&Script, &other(FieldKind::Password, 2));
-    shared.moved(&Script, &own(FieldKind::Text, 3));
-    assert_eq!(*lock(&heard), [change(FieldKind::Password, 2)]);
-    assert_eq!(shared.kind(), FieldKind::Password);
 }
 
 #[test]

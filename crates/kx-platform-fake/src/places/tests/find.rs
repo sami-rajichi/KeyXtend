@@ -46,7 +46,7 @@ fn find_skips_a_vanished_subfolder_and_a_file_deleted_by_hand() {
     places.plant(&box_in(USB), boxed(OLD), 2);
     places.vanish(&sub);
     places.delete_by_hand(&box_in(USB));
-    assert!(places.find().is_empty());
+    assert_eq!(places.find(), []);
     places.come_back(&sub);
     assert_eq!(places.find().len(), 1);
 }

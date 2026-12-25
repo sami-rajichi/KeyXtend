@@ -40,7 +40,7 @@ The module handles no typed text, no point, no key and no user data.
   - A panic in an open or in the actor says at once that the module is off, so the key dims, and `notice.power-stopped` says to restart (`lib.rs:80-87`; `an_open_that_panics_says_at_once_the_module_is_off`).
 - **Elevation:** with uiAccess, the port could reach the shell above our integrity level, which is why `PowerDialogKey` needs `Power`, held only by this module. The module calls only `PowerDialog::open`, which shows Windows' own Shut Down Windows dialog (`kx-platform-windows.md`); no code path shuts down, restarts or confirms, and no test opens the real dialog.
   - The app grants `Power` only to this module (`the_power_dialog_reaches_only_the_power_module`), and the crate forbids `unsafe` (`lib.rs:4`).
-  - The shell object behind the dialog loads in-process, so P14's COM check covers its class (`keyxtend.md`).
+  - The shell object behind the dialog loads in-process, and a per-user registration of its class is not read there (tried in P14, `keyxtend.md`).
 
 ## Findings
 ### Must fix (blocks Definition of Done)

@@ -1,5 +1,5 @@
-//! The Win32 side of injection: `SendInput` with our tag, and the layout lookups of the app in front.
-//! The layout in front, Caps Lock and `ToUnicodeEx` come from the layout source, read one way only.
+//! The Win32 side of injection: `SendInput` with our tag, and the layout lookups of the window that gets the keys.
+//! The layouts, Caps Lock and `ToUnicodeEx` come from the layout source, read one way only.
 
 use kx_module_api::Redacted;
 use kx_module_api::ports::{InjectError, InputInjector, LayoutId, LayoutSource, Scan, TextRoute};
@@ -50,6 +50,10 @@ impl Os for Win32 {
     }
 
     fn layout(&self) -> Option<LayoutId> {
+        layouts::sent_to()
+    }
+
+    fn shown(&self) -> Option<LayoutId> {
         WinLayouts.foreground()
     }
 
@@ -131,7 +135,7 @@ pub fn send_keys(events: &[KeyEvent]) -> Result<(), InjectError> {
     deliver(&Win32, events)
 }
 
-/// Virtual key `vk` with its scan code in the layout of the app in front, else this thread's.
+/// Virtual key `vk` with its scan code in the layout of the window that gets the keys, else this thread's.
 #[must_use]
 pub fn vk_key(vk: u16) -> Key {
     Key::vk(vk, map_vk(vk, Win32.layout().and_then(hkl)))

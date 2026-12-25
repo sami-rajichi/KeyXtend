@@ -103,10 +103,7 @@ impl Draft {
     /// A new entry of `kind`, unnamed, with its kind's starter fields, empty, hidden as their labels start.
     #[must_use]
     pub fn new(kind: EntryKind) -> Self {
-        let ids = tables()
-            .kind(kind)
-            .map(|r| r.fields.as_slice())
-            .unwrap_or_default();
+        let ids = tables().kind(kind).map_or_default(|r| r.fields.as_slice());
         let fields = ids.iter().map(|id| Field {
             label: Label::Table(id.clone()),
             value: Redacted::new(Zeroizing::default()),

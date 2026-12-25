@@ -113,7 +113,7 @@ fn picks_come_in_turn_then_cancel_and_another_kind_is_refused() {
         "Cancel once none is left"
     );
     assert_eq!(ask.saves(), vec![asked; 4]);
-    assert!(folder.files().is_empty());
+    assert_eq!(folder.files(), []);
 }
 
 #[test]

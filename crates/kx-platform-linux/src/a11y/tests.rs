@@ -73,6 +73,7 @@ fn an_app_that_tells_half_leaves_the_box_unknown() {
     ];
     for facts in half {
         assert_eq!(kind(facts.boxed(t), || false), FieldKind::Unknown);
+        assert!(!facts.told(), "so the look at it is a miss");
     }
 }
 

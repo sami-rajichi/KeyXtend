@@ -9,7 +9,7 @@ use kx_platform::clip::{Kept, carries, fresh, kept};
 #[test]
 fn the_shipped_table_names_our_own_format_and_the_tokens_length() {
     let t = Table::parse(TABLE).unwrap();
-    assert!(!t.own.trim().is_empty());
+    assert_ne!(t.own.trim(), "");
     assert!(!t.marks().has(&t.own), "our format is no marker");
     assert!(t.own_bytes > 0);
 }

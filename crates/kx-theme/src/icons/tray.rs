@@ -1,13 +1,11 @@
-//! The tray icon's drawing and its menu's items.
+//! The tray menu's items; the icon itself shows the app's own drawing (`AppIcons`).
 
 use serde::{Deserialize, Serialize};
 
-/// The tray icon's drawing and its menu's items.
+/// The tray menu's items.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct TrayIcons {
-    /// Drawn on the tray icon.
-    pub glyph: String,
     /// Show keyboard.
     pub show: String,
     /// Dictation, which opens the Voice panel.
@@ -22,9 +20,8 @@ pub struct TrayIcons {
 
 impl TrayIcons {
     /// Every name with where it is used, such as `tray.show`.
-    pub(super) fn named(&self) -> [(&'static str, &String); 6] {
+    pub(super) fn named(&self) -> [(&'static str, &String); 5] {
         [
-            ("tray.glyph", &self.glyph),
             ("tray.show", &self.show),
             ("tray.voice", &self.voice),
             ("tray.quit", &self.quit),

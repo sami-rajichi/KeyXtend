@@ -144,7 +144,7 @@ FakeClipUi {
     function assets() {
         const at = rel => Qt.resolvedUrl(Assets.root + "/" + rel).toString();
         const a = Assets.assets;
-        return JSON.stringify({ icons: a.icons, ext: a.ext, fonts: a.fonts.map(at) });
+        return JSON.stringify({ icons: a.icons, ext: a.ext, art: a.art, fonts: a.fonts.map(at) });
     }
     function text(key) {
         return said.texts[key] !== undefined ? said.texts[key] : key;
@@ -255,6 +255,10 @@ FakeClipUi {
     }
     function keepMode(away, minimised) {
         mode = { away: away, minimised: minimised };
+    }
+    // The start is over, noted as `drew`.
+    function drew() {
+        note("drew");
     }
     function backdrop(title) {
         note("backdrop " + title);

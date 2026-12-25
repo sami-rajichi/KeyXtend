@@ -35,7 +35,7 @@ fn a_complete_part_with_a_bad_fingerprint_is_deleted_without_asking() {
     take(&mut job, get(1, &dir), &mut out);
     drive(&mut job, &mut out);
     assert_eq!(out, [progress(1, 40), fault(1, FetchFault::BadHash)]);
-    assert!(server.seen().is_empty());
+    assert_eq!(server.seen(), []);
     assert_eq!(dir.files(), (None, None));
 }
 
@@ -123,7 +123,7 @@ fn a_path_the_part_cannot_sit_beside_is_a_disk_fault_before_any_request() {
         assert!(!job.busy());
         assert_eq!(out.pop(), Some(fault(id, FetchFault::Disk)), "{id}");
     }
-    assert!(server.seen().is_empty());
+    assert_eq!(server.seen(), []);
     assert!(!Path::new("m.gguf.part").exists());
     assert_eq!(dir.files(), (None, None), "nothing climbs into the folder");
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
@@ -136,7 +136,7 @@ fn a_name_already_taken_is_never_replaced() {
     fs::write(dir.file(), b"the user's own file").unwrap();
     take(&mut job, get(1, &dir), &mut out);
     assert_eq!(out, [fault(1, FetchFault::Disk)], "refused at once");
-    assert!(server.seen().is_empty());
+    assert_eq!(server.seen(), []);
     fs::remove_file(dir.file()).unwrap();
     take(&mut job, get(2, &dir), &mut out);
     fs::write(dir.file(), b"made meanwhile").unwrap();
@@ -164,7 +164,7 @@ fn a_folder_or_a_link_at_the_parts_name_is_never_followed() {
         assert_eq!(out.last(), Some(&fault(2, FetchFault::Disk)));
         assert_eq!(fs::read(&target).unwrap(), b"another file");
     }
-    assert!(server.seen().is_empty());
+    assert_eq!(server.seen(), []);
 }
 
 /// Makes `at` a link to the file `target`; false where the system refuses, as Windows does outside developer mode.

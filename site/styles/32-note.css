@@ -1,0 +1,101 @@
+@media screen {
+  /* The note about turning the pages: its picture lies over the paper one clicks. It is lifted off when the reader knows. */
+  .book {
+    --leave: 0.4s;
+    --show: 0.15s;
+  }
+
+  .keys > [data-do="note"] {
+    z-index: 4;
+  }
+
+  .keys > [data-do="note"] > canvas {
+    transition: transform var(--leave) ease-in, opacity var(--leave) ease-in;
+  }
+
+  .keys > [data-do="note"].gone {
+    visibility: hidden;
+    transition: visibility 0s var(--leave);
+  }
+
+  .keys > [data-do="note"].gone > canvas {
+    opacity: 0;
+    transform: translateY(calc(-26 * var(--u))) rotate(-6deg);
+  }
+
+  /* The round arrow at the outer lower corner of the half that a pointer is on: which way a click there turns. */
+  .keys > :is([data-do="next"], [data-do="back"]) {
+    --disc: 33;
+    --tip: 9;
+    /* From the corner to the disc's middle. */
+    --side: 35;
+    --foot: 45;
+  }
+
+  .keys > :is([data-do="next"], [data-do="back"])::before,
+  .keys > [data-do="next"]::after,
+  .wide .keys > [data-do="back"]::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    bottom: calc((var(--foot) - var(--wide) / 2) * var(--u));
+    inset-inline: auto calc((var(--side) - var(--wide) / 2) * var(--u));
+    width: calc(var(--wide) * var(--u));
+    height: calc(var(--wide) * var(--u));
+    opacity: 0;
+    transition: opacity var(--show);
+  }
+
+  .keys > :is([data-do="next"], [data-do="back"])::before {
+    --wide: var(--disc);
+    border-radius: 50%;
+    background: var(--kx-native-light-enter);
+    box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) var(--shadow);
+  }
+
+  .keys > [data-do="next"]::after,
+  .wide .keys > [data-do="back"]::after {
+    --wide: var(--tip);
+    border: solid var(--kx-native-light-enter_ink);
+    border-width: calc(2.2 * var(--u)) calc(2.2 * var(--u)) 0 0;
+    transform: translateX(calc(-1.5 * var(--u))) rotate(45deg);
+  }
+
+  .wide .keys > [data-do="back"]::before,
+  .wide .keys > [data-do="back"]::after {
+    inset-inline: calc((var(--side) - var(--wide) / 2) * var(--u)) auto;
+  }
+
+  .wide .keys > [data-do="back"]::after,
+  [lang="ar"] .keys > [data-do="next"]::after {
+    transform: translateX(calc(1.5 * var(--u))) rotate(-135deg);
+  }
+
+  .wide [lang="ar"] .keys > [data-do="back"]::after {
+    transform: translateX(calc(-1.5 * var(--u))) rotate(45deg);
+  }
+
+  /* On a page that lies alone the way back has its small arrow at all times, so the disc comes under it. */
+  :is(.upright, .low) .keys > [data-do="back"]::before {
+    inset-inline: calc((var(--in) + 8 - var(--wide) / 2) * var(--u)) auto;
+  }
+
+  .low .keys > :is([data-do="next"], [data-do="back"]) {
+    --foot: 28;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .keys > :is([data-do="next"], [data-do="back"]):hover::before,
+    .keys > :is([data-do="next"], [data-do="back"]):hover::after {
+      border-color: var(--kx-native-light-enter_ink);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book {
+      --leave: 0s;
+      --show: 0s;
+    }
+  }
+}

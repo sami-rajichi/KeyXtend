@@ -141,7 +141,7 @@ fn with_no_tick_start_does_nothing_and_the_count_says_0() {
         set: Redacted::new(SET.to_owned()),
         at: 0,
     };
-    assert!(rig.click(&set).is_empty());
+    assert_eq!(rig.click(&set), []);
     assert!(rig.panel.compare.plan().is_none());
 }
 

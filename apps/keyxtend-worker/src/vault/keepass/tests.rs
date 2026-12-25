@@ -44,7 +44,7 @@ fn a_field_an_entry_lacks_is_empty() {
     let (entries, _) = read(&Kdbx::sample().save(), PASSWORD).unwrap();
     let wifi = &entries[2];
     assert!(wifi.user.is_empty() && wifi.address.is_empty() && wifi.notes.is_empty());
-    assert!(wifi.custom.is_empty());
+    assert_eq!(wifi.custom, []);
 }
 
 #[test]

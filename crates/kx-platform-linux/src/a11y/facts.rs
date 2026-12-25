@@ -27,6 +27,11 @@ impl Facts {
         }
     }
 
+    /// True when the app told both, so its element says what it is.
+    pub(crate) fn told(self) -> bool {
+        self.role.is_some() && self.states.is_some()
+    }
+
     /// The kind the chips see: closed when the app told half, for a password box, or for one line that `hides` its text;
     /// a terminal by its role; editable by its state, focused or not; else read-only, as a page.
     pub(crate) fn chips(self, t: &Table, hides: impl FnOnce() -> bool) -> SelKind {

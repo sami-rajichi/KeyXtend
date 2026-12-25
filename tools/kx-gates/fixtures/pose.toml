@@ -1,0 +1,38 @@
+backed = true
+before = '« le "jar'
+copied = true
+copies = ["Milk", ""]
+emails = ["lina@example.com", "club@example.org"]
+logins = [["Shop", "anna@example.com", "none"]]
+marked = [30, 40, 90, 20]
+menu = [40, 50]
+note = "stopped"
+number = 7
+page = [10, 20, 300, 200]
+past = [5, 60]
+people = [["Home", "anna@example.com"]]
+pinned = 1
+places = [["stick", "BACKUP (E:)"], ["folder", "Papers"]]
+screen = [0, 0, 1920, 1032, 120]
+secret = true
+speaks = "ar"
+typed = ["clip", "jar"]
+version = "1.0.0"
+
+[snip]
+cover = [150, 80, 60, 20]
+dpi = 144
+editor = [90, 40, 300, 180]
+part = [120, 60, 200, 80]
+picture = "ground.raw"
+screen = [100, 50, 400, 200]
+shows = "strip"
+
+[voice]
+card = "A card"
+folder = "D:/models"
+iso = "en"
+later = "Two."
+name = "English"
+said = "One."
+shows = "home"

@@ -172,9 +172,7 @@ impl<S: Sources> LayoutSource for Shared<S> {
 
     fn facts(&self, layout: LayoutId) -> LangFacts {
         let seen = self.0.seen();
-        seen.layout(layout)
-            .map(|l| l.facts.clone())
-            .unwrap_or_default()
+        seen.layout(layout).map_or_default(|l| l.facts.clone())
     }
 
     fn caps_on(&self) -> bool {

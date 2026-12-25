@@ -35,6 +35,19 @@ fn the_history_key_is_found_in_the_app_layout_else_the_keyboards_own() {
     assert!(history(&away, &t, &[WIN], Scan::new(OWN_A)), "QWERTY's A");
 }
 
+/// The user clicks the key the keyboard draws, so its layout counts, not Settings' own.
+#[test]
+fn with_settings_in_front_the_history_key_is_the_one_the_keyboard_shows() {
+    let names = "win = 0x5B\na = 0x41";
+    let text = "history = [\"win\", \"a\"]\nshortcuts = [{ id = \"x\", steps = [[\"a\"]] }]";
+    let t = Table::parse(text, names).unwrap();
+    let ours = Fake {
+        ours: true,
+        ..Fake::default()
+    };
+    assert!(history(&ours, &t, &[WIN], Scan::new(A)), "AZERTY's A");
+}
+
 #[test]
 fn a_table_without_a_history_chord_never_takes_one_and_a_broken_one_is_refused() {
     let names = "win = 0x5B\nv = 0x56";

@@ -17,6 +17,7 @@ mod cloud;
 mod eleven;
 mod find;
 mod gemini;
+mod groq;
 mod icons;
 mod lines;
 mod money;
@@ -59,7 +60,9 @@ fn hints() -> Vec<BarHint> {
         BarHint::Pieces,
         BarHint::TooLong,
         BarHint::NoField,
+        BarHint::NoFieldHere,
         BarHint::Stopped,
+        BarHint::StoppedHere,
         BarHint::CopyFailed,
         BarHint::Password,
         BarHint::Fell,
@@ -96,7 +99,7 @@ fn keys() -> Vec<String> {
 #[test]
 fn every_id_the_hub_words_has_its_text_in_each_language() {
     let keys = keys();
-    assert_eq!(hints().len(), 24, "every hint is listed");
+    assert_eq!(hints().len(), 26, "every hint is listed");
     for t in all() {
         let missing: Vec<&String> = keys.iter().filter(|k| !t.has(k)).collect();
         assert!(missing.is_empty(), "{}: {missing:?}", t.lang().tag);

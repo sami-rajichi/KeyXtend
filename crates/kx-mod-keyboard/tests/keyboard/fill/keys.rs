@@ -34,7 +34,7 @@ fn with_quick_fill_open_space_ticks_backspace_erases_delete_deletes_and_the_move
     ];
     assert_eq!(q.heard(), keys.map(Heard::Key));
     assert!(q.strokes().is_empty(), "nothing reaches the app");
-    assert!(q.b.rig.fakes.shortcuts.sent().is_empty());
+    assert_eq!(q.b.rig.fakes.shortcuts.sent(), []);
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn letters_go_to_its_line_in_the_layout_shown_with_shift_caps_and_altgr() {
     q.b.rig.tap("c-0x0010").unwrap();
     let want = [text("q"), text("W"), text("E"), text("€"), text("ض")];
     assert_eq!(q.heard(), want);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
 }
 
 #[test]
@@ -74,7 +74,7 @@ fn ctrl_alt_or_win_latched_sends_a_letter_to_the_app_as_usual() {
         let chord = Stroke::Chord(scans(&[code]), Scan::new(0x2E));
         assert_eq!(q.strokes(), [chord], "{latch}");
     }
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn keys_it_does_not_take_type_as_usual() {
     let q = Quick::opened(None);
     q.b.rig.tap("tab").unwrap();
     assert_eq!(q.strokes(), [Stroke::Tap(Scan::new(0x0F))]);
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
 }
 
 #[test]
@@ -92,7 +92,7 @@ fn with_quick_fill_shut_space_backspace_delete_and_letters_type_as_usual() {
     for id in ["space", "bksp", "del", "c-0x0010"] {
         q.b.rig.tap(id).unwrap();
     }
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
     let tap = |code| Stroke::Tap(Scan::new(code));
     assert_eq!(
         q.strokes(),

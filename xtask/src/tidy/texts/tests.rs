@@ -93,7 +93,7 @@ fn each_shipped_host_words_suffix_ends_its_hosts_own_texts() {
         .clone()
         .try_into()
         .unwrap();
-    assert!(!tidy.host_words.is_empty());
+    assert_ne!(tidy.host_words, []);
     for h in &tidy.host_words {
         let host = HostOs::ALL
             .into_iter()

@@ -24,7 +24,7 @@ impl Probe for Pinned {
         false
     }
 
-    fn change(&self, el: &IUIAutomationElement) -> FieldChange {
+    fn change(&self, el: &IUIAutomationElement) -> Option<FieldChange> {
         WinProbe::new().change(el)
     }
 }
@@ -63,8 +63,8 @@ impl Probe for Told {
         false
     }
 
-    fn change(&self, change: &FieldChange) -> FieldChange {
-        *change
+    fn change(&self, change: &FieldChange) -> Option<FieldChange> {
+        Some(*change)
     }
 }
 

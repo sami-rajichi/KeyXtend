@@ -99,13 +99,13 @@ fn a_capped_read_that_cleaning_shortened_still_ends_at_a_whole_word() {
 #[test]
 fn a_blank_selection_opens_nothing_and_tells_nothing() {
     let mut rig = agreed(|_| {});
-    assert!(translate(&mut rig, " \n\t\u{200b} ").is_empty());
+    assert_eq!(translate(&mut rig, " \n\t\u{200b} "), [""; 0]);
     assert_eq!(
         rig.reads().len(),
         1,
         "the one read at the click finds it blank"
     );
-    assert!(rig.notices().is_empty());
+    assert_eq!(rig.notices(), []);
     assert_eq!(rig.view(), ChipsView::Hidden);
 }
 
@@ -113,7 +113,7 @@ fn a_blank_selection_opens_nothing_and_tells_nothing() {
 fn a_failed_read_says_the_page_did_not_open() {
     let mut rig = agreed(|_| {});
     rig.watch.fail_reads(SelError::TimedOut);
-    assert!(translate(&mut rig, "hello").is_empty());
+    assert_eq!(translate(&mut rig, "hello"), [""; 0]);
     assert_eq!(rig.keys(), [keys::TRANSLATE_FAILED]);
     assert_eq!(rig.view(), ChipsView::Hidden);
 }
@@ -131,7 +131,7 @@ fn a_refused_open_says_the_page_did_not_open_and_shows_no_tick() {
 fn an_open_whose_thread_did_not_start_says_the_page_did_not_open() {
     let mut rig = agreed(|_| {});
     rig.no_threads();
-    assert!(translate(&mut rig, "hello").is_empty());
+    assert_eq!(translate(&mut rig, "hello"), [""; 0]);
     assert_eq!(rig.keys(), [keys::TRANSLATE_FAILED]);
     assert_eq!(rig.view(), ChipsView::Hidden);
 }
@@ -154,7 +154,7 @@ fn a_failed_open_for_an_older_strip_still_tells_the_user() {
 fn a_selection_gone_by_the_click_is_never_read() {
     let mut rig = agreed(|_| {});
     rig.watch.set_still(Some(false));
-    assert!(translate(&mut rig, "hello").is_empty());
-    assert!(rig.reads().is_empty());
+    assert_eq!(translate(&mut rig, "hello"), [""; 0]);
+    assert_eq!(rig.reads(), []);
     assert_eq!(rig.keys(), [keys::TRANSLATE_FAILED]);
 }

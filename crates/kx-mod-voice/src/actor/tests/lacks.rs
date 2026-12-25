@@ -74,6 +74,6 @@ fn a_password_boxs_rest_is_never_pasted() {
     rig.pump();
     rig.speak("cœur");
     stop(&mut rig, 1);
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
     assert_eq!(rig.asks().len(), 1);
 }

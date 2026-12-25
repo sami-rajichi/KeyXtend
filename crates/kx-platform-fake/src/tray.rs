@@ -5,7 +5,7 @@ use kx_module_api::ports::Point;
 use kx_platform::ui::{OnTray, Tray, TrayEvent, TrayIcon, TrayImage, UiError};
 use std::collections::BTreeMap;
 use std::fmt;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
 /// One shown icon: its picture, its tooltip and its listener.
@@ -31,7 +31,7 @@ impl Shared {
 
 /// A tray the test drives; each event calls every icon that still shows.
 pub struct FakeTray {
-    px: u32,
+    px: AtomicU32,
     next: AtomicU64,
     shared: Arc<Shared>,
 }
@@ -41,10 +41,15 @@ impl FakeTray {
     #[must_use]
     pub fn new(px: u32) -> Self {
         Self {
-            px,
+            px: AtomicU32::new(px),
             next: AtomicU64::default(),
             shared: Arc::default(),
         }
+    }
+
+    /// Asks for pictures `px` pixels square from now on; 0 is a system with no tray.
+    pub fn set_px(&self, px: u32) {
+        self.px.store(px, Ordering::SeqCst);
     }
 
     /// Refuses later `show` and `set` calls with `error`, or takes them again with `None`.
@@ -90,7 +95,7 @@ impl fmt::Debug for FakeTray {
 
 impl Tray for FakeTray {
     fn icon_px(&self) -> u32 {
-        self.px
+        self.px.load(Ordering::SeqCst)
     }
 
     fn show(&self, image: &TrayImage, tip: &str, on: OnTray) -> Result<Box<dyn TrayIcon>, UiError> {
@@ -163,7 +168,7 @@ mod tests {
         let want = [TrayEvent::Click(Point { x: 5, y: 6 }), TrayEvent::Away];
         assert_eq!(*seen.lock().unwrap(), want);
         drop(icon);
-        assert!(tray.shown().is_empty());
+        assert_eq!(tray.shown(), []);
         tray.away();
         assert_eq!(seen.lock().unwrap().len(), 2, "nothing after the drop");
     }
@@ -189,7 +194,7 @@ mod tests {
         tray.set_error(Some(UiError::Refused(5)));
         let shown = tray.show(&image(1), "a", Box::new(|_| {}));
         assert!(matches!(shown, Err(UiError::Refused(5))));
-        assert!(tray.shown().is_empty());
+        assert_eq!(tray.shown(), []);
     }
 
     #[test]

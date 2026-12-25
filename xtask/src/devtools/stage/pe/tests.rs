@@ -1,6 +1,10 @@
 use proptest::prelude::*;
 
 use super::*;
+use crate::devtools::uiaccess::pe::{
+    ALIGNMENT_AT, COFF_LEN, DIR_COUNT_LEN, DIR_LEN, DIRS_AT_32, DIRS_AT_64, DOS_MAGIC, OPT_SIZE_AT,
+    PE_AT, PE_MAGIC, PE32, PE64, RAW_AT, RAW_SIZE_AT, SECTIONS_AT, V_SIZE_AT, VA_AT,
+};
 
 /// Where the test image puts its parts: section start in the file and in memory, tables and names.
 const RAW: usize = 0x200;
@@ -72,6 +76,7 @@ fn image(imports: &[&str], delayed: &[&str], wide: bool, flags: u32) -> Vec<u8> 
     put16(&mut b, coff + OPT_SIZE_AT, u16::try_from(opt_len).unwrap());
     let opt = coff + COFF_LEN;
     put16(&mut b, opt, magic);
+    put32(&mut b, opt + ALIGNMENT_AT, VA);
     put32(&mut b, opt + dirs - DIR_COUNT_LEN, DIR_COUNT);
     put32(
         &mut b,
@@ -102,6 +107,13 @@ fn imports_then_delayed_imports_are_read() {
 fn a_32_bit_image_is_read_too() {
     let b = image(&["A.dll"], &[], false, RVA_FLAG);
     assert_eq!(imports(&b), Some(vec!["A.dll".to_string()]));
+}
+
+#[test]
+fn direct_imports_leave_the_delayed_ones_out() {
+    let b = image(&["A.dll", "B.dll"], &["C.dll"], true, RVA_FLAG);
+    assert_eq!(direct(&b), Some(vec!["A.dll".into(), "B.dll".into()]));
+    assert_eq!(direct(b"MZ"), None);
 }
 
 #[test]

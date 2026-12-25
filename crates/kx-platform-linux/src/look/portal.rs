@@ -63,8 +63,7 @@ impl SystemLook for LinuxLook {
     fn ui_language(&self) -> String {
         TABLE
             .as_ref()
-            .map(|t| language(t, |name| std::env::var_os(name)))
-            .unwrap_or_default()
+            .map_or_default(|t| language(t, |name| std::env::var_os(name)))
     }
 }
 

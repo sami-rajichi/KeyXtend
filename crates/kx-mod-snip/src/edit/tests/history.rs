@@ -34,7 +34,7 @@ fn undo_drops_a_gesture_under_way_first() {
     assert_eq!(c.view().pending, None);
     assert_eq!(drawn(&c).len(), 1, "the step stays");
     assert_eq!(c.undo(), Did::Change);
-    assert!(drawn(&c).is_empty());
+    assert_eq!(drawn(&c), []);
 }
 
 #[test]

@@ -123,7 +123,7 @@ fn no_keeps_the_copy_for_good_so_the_next_run_does_not_ask() {
     let mut asked = run.ask();
     run.answer_all(&mut asked, false);
     assert_eq!(run.kept(), [PACKAGE]);
-    assert!(run.port.removed().is_empty());
+    assert_eq!(run.port.removed(), []);
     let next = NormalRun::over(run.bed, vec![copy(PACKAGE, APP)]);
     let _asked = next.ask();
     assert!(
@@ -156,7 +156,7 @@ fn a_failed_list_asks_nothing() {
     let run = NormalRun::new(Vec::new());
     run.port.set_copies(Err(HiddenError::Unreadable));
     let _asked = run.ask();
-    assert!(run.hub.take_notices().is_empty());
+    assert_eq!(run.hub.take_notices(), []);
 }
 
 #[test]

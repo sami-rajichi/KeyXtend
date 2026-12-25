@@ -35,8 +35,8 @@ fn the_start_of_a_saved_email_shows_it_as_saved() {
         seen(&offer.starting("LE", &cfg, 5)),
         [("leo@y.com", Email), ("lea@z.fr", Kept)]
     );
-    assert!(offer.starting("lea@", &cfg, 5).is_empty());
-    assert!(offer.starting("l", &cfg, 5).is_empty());
+    assert_eq!(offer.starting("lea@", &cfg, 5), []);
+    assert_eq!(offer.starting("l", &cfg, 5), []);
 }
 
 #[test]

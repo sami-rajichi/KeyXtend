@@ -1,9 +1,9 @@
-//! The stage check: no banned plugin, no gate-only build, the import walk (`walk.rs`: every import found in the stage
-//! or the system, the network library imported only by the listed Qt files and the graphics driver only by the card
-//! part, no library that nothing imports), no file off the list, and the download budget: the files deflated, a
-//! conservative stand-in for the installer's LZMA2, within `max_mb`. The packs folder is the words check's
-//! (`words::check`), the worker's manifest the worker check's (`worker::check`), and the floor part and voice files the
-//! engine's and voice checks'.
+//! The stage check: no banned plugin, no QML or script source, no gate-only build, the import walk (`walk.rs`: every
+//! import found in the stage or the system, the network library imported only by the listed Qt files and the graphics
+//! driver only by the card part, no library that nothing imports), no file off the list, and the download budget: the
+//! files deflated, a conservative stand-in for the installer's LZMA2, within `max_mb`. The packs folder is the words
+//! check's (`words::check`), the worker's manifest the worker check's (`worker::check`), and the floor part and voice
+//! files the engine's and voice checks'.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -85,6 +85,7 @@ pub(crate) fn check_links(
 ) -> Result<Summary, DevError> {
     let (os, files) = (config.os()?, paths::files(stage)?);
     refuse_banned(&files, &config.banned)?;
+    refuse_source(&files, &config.banned_ext)?;
     let program = os.bin().join(config.program());
     if !files.contains(&program) {
         return Err(StageError::NoExe(paths::text(stage)).into());
@@ -165,6 +166,17 @@ fn refuse_banned(files: &[PathBuf], banned: &[String]) -> Result<(), DevError> {
         .iter()
         .find(|f| f.parent().is_some_and(|dir| dir.iter().any(is_banned)));
     found.map_or(Ok(()), |f| Err(StageError::Banned(paths::text(f)).into()))
+}
+
+/// Fails on the first file with one of the `banned` extensions, in any letter case, listed or not: QML or a script Qt
+/// would compile and run from the disk.
+fn refuse_source(files: &[PathBuf], banned: &[String]) -> Result<(), DevError> {
+    let is_banned = |f: &&PathBuf| {
+        let ext = f.extension().map(|e| e.to_string_lossy());
+        ext.is_some_and(|ext| banned.iter().any(|b| b.eq_ignore_ascii_case(&ext)))
+    };
+    let found = files.iter().find(is_banned);
+    found.map_or(Ok(()), |f| Err(StageError::Source(paths::text(f)).into()))
 }
 
 /// Reads the program at `path` and fails, naming it `exe`, when it holds any of the gate-only `flags`.

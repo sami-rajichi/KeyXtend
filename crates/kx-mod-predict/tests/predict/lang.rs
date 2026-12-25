@@ -134,7 +134,7 @@ fn with_prediction_off_no_pack_or_learner_opens_and_nothing_is_told_until_it_tur
     rig.lang("en");
     assert_eq!(rig.fakes.packs.opens("en"), 0);
     assert_eq!(rig.fakes.store.loads(), loads, "no learner loaded");
-    assert!(rig.notices().is_empty());
+    assert_eq!(rig.notices(), [""; 0]);
     rig.ask(WordsAsk::Power(true));
     assert_eq!(rig.fakes.packs.opens("en"), 1);
     assert_eq!(rig.notices(), [keys::WORDS_MISSING]);

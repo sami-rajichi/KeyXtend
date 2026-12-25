@@ -2,8 +2,8 @@
 //! fake injector and layouts on the captured EN, FR and AR tables, the fake mouse hook, scroll target, shortcuts, power
 //! dialog, box watch, word packs, sealed store, clipboard, shelf, pictures and calendar, Quick-fill's notebook in
 //! memory with seeded random bytes, boxes and places, the selection watch and web link, voice typing's speech, cloud
-//! speech, model files, session watch and shelf, Snip's fakes (`snip`), and the shared fake UI ports with a reveal and
-//! a look the rig keeps; a waker keeps every wake.
+//! speech, model files, session watch and shelf, the new-version look, Snip's fakes (`snip`), and the shared fake UI
+//! ports with a reveal and a look the rig keeps; a waker keeps every wake.
 
 pub mod snip;
 
@@ -19,14 +19,14 @@ use kx_platform::ships::Ships;
 use kx_platform::{AppDirs, PORTABLE_DIR};
 use kx_platform_fake::{
     FakeBoxes, FakeCalendar, FakeClipboard, FakeClipboardWriter, FakeClock, FakeCloud,
-    FakeFieldWatch, FakeFolderReveal, FakeInjector, FakeLayoutSource, FakeModelFiles, FakePictures,
-    FakePlaces, FakePlatform, FakePointerHook, FakePowerDialog, FakeRandom, FakeReveal,
-    FakeScrollTarget, FakeSealedStore, FakeSelectionWatch, FakeSessionWatch, FakeShelf,
-    FakeShortcuts, FakeSpeech, FakeSystemLook, FakeTray, FakeWebLink, FakeWordPacks,
+    FakeFieldWatch, FakeFolderReveal, FakeInjector, FakeLayoutSource, FakeModelFiles, FakeNews,
+    FakePictures, FakePlaces, FakePlatform, FakePointerHook, FakePowerDialog, FakeRandom,
+    FakeReveal, FakeScrollTarget, FakeSealedStore, FakeSelectionWatch, FakeSessionWatch, FakeShelf,
+    FakeShortcuts, FakeSignIn, FakeSpeech, FakeSystemLook, FakeTray, FakeWebLink, FakeWordPacks,
 };
 use kx_settings::Files;
 use kx_test_support::tempdir::TempDir;
-use kx_ui::Wake;
+use kx_ui::{UiPorts, Wake};
 use snip::Snips;
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
@@ -106,10 +106,14 @@ pub struct Rig {
     pub cloud: FakeCloud,
     /// Behind the model files, with no drive until a test adds one.
     pub files: FakeModelFiles,
+    /// Behind the new-version look, offline until a test names a version.
+    pub news: FakeNews,
     /// Behind the session watch, which tells a lock or a sleep on cue.
     pub session: FakeSessionWatch,
     /// Behind voice typing's sealed shelf, empty.
     pub voice: FakeShelf,
+    /// Behind the start at sign-in, with no entry until a test writes one.
+    pub sign_in: Arc<FakeSignIn>,
     /// Behind Snip's ports, for either run.
     pub snip: Snips,
 }
@@ -152,8 +156,10 @@ impl Rig {
             speech: FakeSpeech::new(),
             cloud: FakeCloud::new(),
             files: FakeModelFiles::new(),
+            news: FakeNews::new(),
             session: FakeSessionWatch::new(),
             voice: FakeShelf::new(),
+            sign_in: Arc::new(FakeSignIn::new()),
         }
     }
 
@@ -189,11 +195,43 @@ impl Rig {
 
     /// The app loaded over `services` as `run` says on `host`, with the rig's UI ports.
     pub fn load_with(&self, run: &Run, services: Services, host: HostOs) -> Boot {
-        let mut ports = ports(self.tray.clone());
-        ports.reveal = self.reveal.clone();
-        ports.look = self.look.clone();
-        ports.esc = self.snip.esc.clone();
-        Boot::load(self.platform(), services, ports, run, host, &Ships::every()).unwrap()
+        self.load_of(run, services, host, &Ships::every())
+    }
+
+    /// As `load_with`, for a copy that offers `ships` alone.
+    pub fn load_of(&self, run: &Run, services: Services, host: HostOs, ships: &Ships) -> Boot {
+        self.load_over(self.windows(), (run, host), services, ships)
+    }
+
+    /// The app loaded in a normal run on `screens`.
+    #[cfg(feature = "gate-input")]
+    pub fn load_on(&self, screens: Arc<dyn kx_platform::ui::Screens>) -> Boot {
+        let (run, mut windows) = (Run::Normal, self.windows());
+        windows.screens = screens;
+        let on = (&run, HostOs::Windows);
+        self.load_over(windows, on, self.services(&run), &Ships::every())
+    }
+
+    /// The app loaded as `run` says on `host`, over `windows`.
+    fn load_over(
+        &self,
+        windows: UiPorts,
+        (run, host): (&Run, HostOs),
+        services: Services,
+        ships: &Ships,
+    ) -> Boot {
+        Boot::load(self.platform(), services, windows, run, host, ships, None).unwrap()
+    }
+
+    /// The shared fake UI ports with those the rig keeps.
+    fn windows(&self) -> UiPorts {
+        UiPorts {
+            reveal: self.reveal.clone(),
+            look: self.look.clone(),
+            esc: self.snip.esc.clone(),
+            sign_in: self.sign_in.clone(),
+            ..ports(self.tray.clone())
+        }
     }
 
     /// The services over the rig's fakes for `run`; Snip's follow the run, as the app's do.
@@ -223,6 +261,7 @@ impl Rig {
             speech: Arc::new(self.speech.clone()),
             cloud: Arc::new(self.cloud.clone()),
             models: Arc::new(self.files.clone()),
+            news: Arc::new(self.news.clone()),
             session: Arc::new(self.session.clone()),
             voice_shelf: Arc::new(self.voice.clone()),
             snip: self.snip.ports(run),
@@ -245,10 +284,7 @@ impl Rig {
 
 /// Fresh program and user folders, with an empty portable data folder in the first, and the app's view of them.
 fn folders() -> (TempDir, TempDir, AppDirs) {
-    let (exe, user) = (
-        TempDir::new("app-exe").unwrap(),
-        TempDir::new("app-user").unwrap(),
-    );
+    let [exe, user] = ["app-exe", "app-user"].map(|name| TempDir::new(name).unwrap());
     std::fs::create_dir(exe.path().join(PORTABLE_DIR)).unwrap();
     let dirs = AppDirs {
         exe_dir: exe.path().to_path_buf(),
@@ -266,9 +302,7 @@ fn calendar() -> FakeCalendar {
 /// Sends every `E` published on `bus` to the returned channel.
 pub fn hear<E: Event + Clone>(bus: &Bus) -> (Subscription, Receiver<E>) {
     let (tx, rx) = mpsc::channel();
-    let ear = bus.subscribe(move |e: &E| {
-        let _ = tx.send(e.clone());
-    });
+    let ear = bus.subscribe(move |e: &E| drop(tx.send(e.clone())));
     (ear.unwrap(), rx)
 }
 

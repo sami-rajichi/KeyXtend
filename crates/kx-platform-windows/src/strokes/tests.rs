@@ -80,7 +80,7 @@ fn each_unit_is_pressed_and_released_so_a_surrogate_pair_stays_whole() {
         want.extend([(unit, false, false), (unit, true, false)]);
     }
     assert_eq!(got, want);
-    assert!(unicode("").is_empty());
+    assert_eq!(unicode(""), []);
 }
 
 #[test]
@@ -94,8 +94,8 @@ fn debug_output_never_shows_what_was_typed() {
 
 #[test]
 fn nothing_is_still_down_after_a_whole_chord() {
-    assert!(still_down(&combo(&scans(&[CTRL, SHIFT, T]))).is_empty());
-    assert!(still_down(&[]).is_empty());
+    assert_eq!(still_down(&combo(&scans(&[CTRL, SHIFT, T]))), []);
+    assert_eq!(still_down(&[]), []);
 }
 
 #[test]
@@ -132,7 +132,7 @@ fn letting_go_of_alt_or_win_taps_the_mask_key_first() {
 fn letting_go_of_other_keys_needs_no_mask() {
     let events = combo(&scans(&[CTRL, SHIFT, T]));
     assert_eq!(releases(&events[..3]), still_down(&events[..3]));
-    assert!(releases(&events).is_empty());
+    assert_eq!(releases(&events), []);
 }
 
 fn key() -> impl Strategy<Value = Key> {

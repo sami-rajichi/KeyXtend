@@ -1,19 +1,18 @@
-//! The watch's run: the box told last, the module's callback until the run drops, and reads handed to the watch's
-//! thread, each answered within `read_ms` or given up.
+//! The watch's run: its thread, and the reads and looks handed to it, each answered within `read_ms` or given up.
 
-use crate::lock;
+use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use kx_module_api::Redacted;
 use kx_module_api::ports::{
     FieldChange, FieldConfig, FieldEnds, FieldError, FieldKind, FieldRead, FieldRun,
 };
+use kx_module_api::{Clock, Redacted};
 
-use super::Probe;
-use crate::deadline;
+use super::shared::{Moved, Shared};
+use super::sight::gaps;
+use crate::{SteadyClock, deadline};
 
 /// The watch thread's name.
 const THREAD: &str = "kx-field";
@@ -24,7 +23,7 @@ pub type Tell = Box<dyn Fn(FieldChange) + Send>;
 /// Where a read answers: what it read, `None` when focus is in our own process or the box does not tell.
 pub(super) type Reply<T> = Sender<Result<Option<T>, FieldError>>;
 
-/// One read for the watch's thread, which hands it to `serve`; one past its deadline is answered `TimedOut` unstarted.
+/// One job for the watch's thread, which hands it to `serve`; one past its deadline is answered `TimedOut` unstarted.
 pub struct Job(pub(super) Ask);
 
 /// What a job asks.
@@ -46,103 +45,8 @@ pub(super) enum Ask {
         by: Instant,
         reply: Reply<FieldChange>,
     },
-}
-
-/// The box told last, how many focus changes were told, and whether the watch failed to start.
-struct State {
-    last: FieldChange,
-    count: u64,
-    dead: bool,
-}
-
-/// The module's callback for each move of the caret.
-type Moved = Box<dyn Fn() + Send>;
-
-/// What the focus handler and the run share: the state, and the callbacks until the run drops.
-pub struct Shared {
-    state: Mutex<State>,
-    tell: Mutex<Option<Tell>>,
-    moved: Mutex<Option<Moved>>,
-}
-
-impl Shared {
-    /// Keeps and tells box `el`, which took the focus; focus in our own process keeps the last box.
-    pub fn moved<P: Probe>(&self, probe: &P, el: &P::El) {
-        if !probe.ours(el) {
-            self.told(probe.change(el));
-        }
-    }
-
-    /// Like `moved`, unless a focus change was told already, so the start-up look never overwrites a newer event.
-    pub fn first<P: Probe>(&self, probe: &P, el: &P::El) {
-        if !probe.ours(el) {
-            self.tell_if(probe.change(el), |state| state.count == 0);
-        }
-    }
-
-    /// Tells that the caret moved in box `el`, which has the focus, unless it is ours; only to a run that asked.
-    pub fn caret<P: Probe>(&self, probe: &P, el: &P::El) {
-        if let Some(moved) = lock(&self.moved).as_ref()
-            && !probe.ours(el)
-        {
-            moved();
-        }
-    }
-
-    /// Marks the watch dead after the step `why` failed at start-up: it logs and tells `Unknown` once, and no read
-    /// runs from then on.
-    pub fn fail(&self, why: &'static str) {
-        let tell = lock(&self.tell);
-        let mut state = lock(&self.state);
-        if state.dead {
-            return;
-        }
-        tracing::warn!(cause = why, "no field watch: every box reads as unknown");
-        state.dead = true;
-        state.last.kind = FieldKind::Unknown;
-        let change = state.last;
-        drop(state);
-        if let Some(tell) = tell.as_ref() {
-            tell(change);
-        }
-    }
-
-    /// The kind of the box told last; `Unknown` once the watch is dead.
-    pub fn kind(&self) -> FieldKind {
-        lock(&self.state).last.kind
-    }
-
-    /// Keeps `change` as the box with focus and tells it; a dead watch or a dropped run does neither.
-    fn told(&self, change: FieldChange) {
-        self.tell_if(change, |_| true);
-    }
-
-    /// Keeps and tells `change` when the watch lives, the run holds the callback, and `when` agrees.
-    fn tell_if(&self, change: FieldChange, when: impl FnOnce(&State) -> bool) {
-        let tell = lock(&self.tell);
-        let Some(tell) = tell.as_ref() else {
-            return;
-        };
-        let mut state = lock(&self.state);
-        if state.dead || !when(&state) {
-            return;
-        }
-        state.last = change;
-        state.count = state.count.saturating_add(1);
-        drop(state);
-        tell(change);
-    }
-
-    /// Whether the watch failed to start.
-    fn dead(&self) -> bool {
-        lock(&self.state).dead
-    }
-
-    /// Lets go of the callbacks, so nothing is told or kept from now on.
-    fn stop(&self) {
-        let gone = (lock(&self.tell).take(), lock(&self.moved).take());
-        drop(gone);
-    }
+    /// Nothing: the thread wakes to see when it is to look again.
+    Wake,
 }
 
 /// Starts `body` as the watch's thread with `cfg`, never waiting for it: reads queue behind its start, each within
@@ -154,21 +58,22 @@ pub fn spawn<B>(cfg: FieldConfig, tell: Tell, body: B) -> Result<Box<dyn FieldRu
 where
     B: FnOnce(&Receiver<Job>, &Arc<Shared>, FieldConfig) + Send + 'static,
 {
-    let none = FieldChange {
-        kind: FieldKind::None,
-        box_id: 0,
-    };
-    let state = State {
-        last: none,
-        count: 0,
-        dead: false,
-    };
-    let shared = Arc::new(Shared {
-        state: Mutex::new(state),
-        tell: Mutex::new(Some(tell)),
-        moved: Mutex::default(),
-    });
+    start(cfg, Arc::new(SteadyClock::new()), gaps(), tell, body)
+}
+
+/// Like `spawn`, with the clock and the waits the looks after a miss go by.
+fn start<B>(
+    cfg: FieldConfig,
+    clock: Arc<dyn Clock>,
+    gaps: &'static [Duration],
+    tell: Tell,
+    body: B,
+) -> Result<Box<dyn FieldRun>, FieldError>
+where
+    B: FnOnce(&Receiver<Job>, &Arc<Shared>, FieldConfig) + Send + 'static,
+{
     let (jobs, inbox) = mpsc::channel();
+    let shared = Arc::new(Shared::new(tell, jobs.clone(), clock, gaps));
     let theirs = Arc::clone(&shared);
     let started = thread::Builder::new()
         .name(THREAD.to_owned())
@@ -261,8 +166,12 @@ impl FieldRun for Run {
         self.ask(|reply, by| Ask::Look { by, reply })
     }
 
+    fn nudge(&mut self) {
+        self.shared.nudge();
+    }
+
     fn hear_caret(&mut self, moved: Moved) {
-        *lock(&self.shared.moved) = Some(moved);
+        self.shared.hear_caret(moved);
     }
 }
 

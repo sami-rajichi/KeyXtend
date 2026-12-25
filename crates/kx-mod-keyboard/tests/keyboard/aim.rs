@@ -102,7 +102,7 @@ fn unaimed_a_held_key_starts_its_hold_as_usual() {
     q.away();
     assert_eq!(q.b.rig.press(LETTER), Ok(HELD));
     assert_eq!(q.strokes(), [unicode("q")]);
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
 }
 
 #[test]
@@ -206,7 +206,7 @@ fn a_language_switch_keeps_the_aim() {
     q.b.rig.switch("ar-tn");
     q.b.rig.tap(LETTER).unwrap();
     assert_eq!(q.heard(), [text("ض")], "the search survives it");
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
 }
 
 #[test]
@@ -238,7 +238,7 @@ fn a_paste_takes_the_aim() {
     c.b.send(&PasteAsk { round: 1 });
     c.heard();
     c.b.rig.tap(LETTER).unwrap();
-    assert!(c.heard().is_empty());
+    assert_eq!(c.heard(), []);
     assert_eq!(c.strokes().len(), 1, "the letter reaches the app");
 }
 

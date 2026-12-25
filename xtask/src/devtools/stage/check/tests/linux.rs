@@ -3,6 +3,9 @@
 //! takes QML plugins by name, neither the worker nor the packs ship by default, and a speaking worker finds its engine
 //! beside it in `bin`.
 
+mod base;
+mod xcb;
+
 use super::*;
 use crate::test_support::{linux_config, linux_speaking};
 use kx_module_api::ports::PACK_DIR;
@@ -22,6 +25,7 @@ fn asks(needed: &[&str], runpath: &str, rpath: &str) -> Links {
         needed: needed.iter().map(ToString::to_string).collect(),
         runpath: list(runpath),
         rpath: list(rpath),
+        versions: Vec::new(),
     }
 }
 

@@ -144,7 +144,7 @@ fn a_damaged_text_goes_with_its_recording_and_is_counted() {
     assert_eq!(back.history.len(), 1);
     let kept = o.history.entries()[0].id.to_string();
     assert_eq!(shelf.names_in("texts"), [kept]);
-    assert!(shelf.names_in("sounds").is_empty());
+    assert_eq!(shelf.names_in("sounds"), [""; 0]);
     assert!(back.history.next() > 5, "no id a blob still named is used");
 }
 
@@ -155,7 +155,7 @@ fn a_failed_write_is_tried_again_with_the_next_change() {
     shelf.saves(Some(0));
     let edit = o.history.keep(kept(1, "plus tard"), at(1), &r);
     assert_eq!(o.store.apply(&o.history, edit), Err(SealedError::Io));
-    assert!(shelf.names_in("texts").is_empty());
+    assert_eq!(shelf.names_in("texts"), [""; 0]);
     shelf.saves(None);
     assert_eq!(o.store.apply(&o.history, Edit::default()), Ok(()));
     assert_eq!(open(&shelf, MAX_BLOB_BYTES).history.len(), 1);
@@ -199,7 +199,7 @@ fn a_text_too_large_for_a_blob_is_refused_once_and_not_tried_again() {
     let edit = o.history.keep(kept(1, &"mot ".repeat(40)), at(1), &r);
     assert_eq!(o.store.apply(&o.history, edit), Err(SealedError::Io));
     assert_eq!(o.store.apply(&o.history, Edit::default()), Ok(()));
-    assert!(shelf.names_in("texts").is_empty());
+    assert_eq!(shelf.names_in("texts"), [""; 0]);
 }
 
 #[test]
@@ -216,7 +216,7 @@ fn delete_all_removes_the_texts_and_recordings_it_asked_about() {
     let edit = o.history.delete_all(asked);
     o.store.apply(&o.history, edit).unwrap();
     assert_eq!(shelf.names_in("texts"), [pinned.to_string()]);
-    assert!(shelf.names_in("sounds").is_empty());
+    assert_eq!(shelf.names_in("sounds"), [""; 0]);
 }
 
 #[test]

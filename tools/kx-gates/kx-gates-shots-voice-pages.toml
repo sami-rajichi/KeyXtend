@@ -1,0 +1,215 @@
+# More scenes of `kx-gates shots` for the book's chapter on Dictation: the pages of the Voice panel that need zooms with
+# fewer rows to a page. `kx-gates-shots-voice.toml` holds those zooms, the texts and what keeps these scenes safe.
+
+# The page Models with a model ticked that is still to come, then with one whose file is there.
+[[scene]]
+name = "voice-models"
+zoom = "voice-four"
+box = { at = "keyboard", point = [0.5, 0.0], put = [325, 610], size = [640, 505] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { voice = "models" } },
+    { until = { view = "voice-models" } },
+    "still",
+    { mark = "models" },
+    { tell = { voice = "file" } },
+    { until = { view = "voice-file" } },
+    "still",
+    { mark = "file" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "voice-models"
+about = "Two rows of the page Models: the model in use, and one that is ticked"
+moment = { mark = "models" }
+crop = { at = { part = "voice.list" }, point = [0.0, 0.0], put = [10, 12], size = [368, 96], split = { left = 252, of = 558 }, rtl = { point = [0.0, 0.0], put = [10, 12], split = { left = 46, of = 558 } }, own = { "ar evening" = { point = [0.0, 0.0], put = [10, 6], split = { left = 46, of = 558 } } } }
+scale = 1.9375
+pointer = "none"
+marks.row = { free = { of = "voice.row-1", line = 0, wide = 30 } }
+
+[[scene.shot]]
+name = "voice-models-use"
+about = "Two buttons under the models: Download, and Use for this language"
+moment = { mark = "models" }
+crop = { at = { part = "voice.download" }, point = [0.0, 0.0], put = [9.6, 10], size = [368, 48], split = { left = 127, of = 500 }, own = { fr = { point = [0.0, 0.0], put = [9.6, 10], split = { left = 127, of = 447 } } } }
+scale = 1.9375
+pointer = "none"
+marks.download = { part = "voice.download" }
+marks.use = { part = "voice.use" }
+
+[[scene.shot]]
+name = "voice-models-folder"
+about = "The line under the models: the folder where they lie, its free room, and Open"
+moment = { mark = "models" }
+crop = { at = { part = "voice.open" }, point = [1.0, 0.0], put = [564, 12.2], size = [368, 48], split = { left = 304, of = 574, fade = 4 }, rtl = { point = [1.0, 0.0], put = [453.5, 12.2], split = { left = 320.2, of = 462.7, fade = 4 } } }
+scale = 1.8125
+pointer = "none"
+marks.folder = { drawn = "folder" }
+marks.open = { part = "voice.open" }
+
+[[scene.shot]]
+name = "voice-models-delete"
+about = "The left end of the panel's foot with a model ticked that is there: Delete file"
+moment = { mark = "file" }
+crop = { at = { part = "voice.delete" }, point = [0.0, 0.0], put = [14, 10], size = [272, 48] }
+scale = 1.9375
+pointer = "none"
+marks.delete = { part = "voice.delete" }
+
+# The question of the first download, and the page Compare models. Neither is answered or started.
+[[scene]]
+name = "voice-ask"
+zoom = "voice-four"
+box = { at = "keyboard", point = [0.5, 0.0], put = [325, 610], size = [640, 505] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { voice = "ask" } },
+    { until = { view = "voice-ask" } },
+    "still",
+    { mark = "ask" },
+    { tell = { voice = "compare" } },
+    { until = { view = "voice-compare" } },
+    "still",
+    { mark = "read" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "voice-ask"
+about = "The foot of the page Models at the first download: the free room, the folder, and Yes"
+moment = { mark = "ask" }
+crop = { at = { window = "window.voice-panel" }, point = [0.0, 1.0], put = [2, 55], size = [368, 48], split = { left = 356, of = 598, fade = 6 }, rtl = { point = [0.0, 1.0], put = [-90.2, 55] } }
+scale = 2.25
+pointer = "none"
+marks.yes = { part = "voice.yes" }
+
+# In English and French the picture begins between the two models, past the end of the foot's line; the rim of the first
+# model fades there.
+[[scene.shot]]
+name = "voice-read"
+runs_on = true
+about = "The page Compare models: its models with their ticks, and Start reading"
+moment = { mark = "read" }
+crop = { at = { part = "voice.start" }, point = [1.0, 0.0], put = [388.7, 78.5], size = [368, 112], rtl = { point = [1.0, 0.0], put = [393, 76.5] }, own = { "en evening" = { point = [1.0, 0.0], put = [381.9, 83.4] }, "fr evening" = { point = [1.0, 0.0], put = [381.9, 83.4] }, "ar evening" = { point = [1.0, 0.0], put = [393, 80.5] } } }
+scale = 1.8125
+pointer = "none"
+marks.models = { part = "voice.row-1" }
+marks.start = { part = "voice.start" }
+
+[[scene]]
+name = "voice-card"
+zoom = "voice-three"
+box = { at = "keyboard", point = [0.5, 0.0], put = [325, 410], size = [640, 320] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { voice = "device" } },
+    { until = { view = "voice-device" } },
+    "still",
+    { mark = "card" },
+    { tell = "away" },
+]
+
+# From edge to edge, as in Arabic the row's words stand over the ground between the two buttons.
+[[scene.shot]]
+name = "voice-card"
+about = "The page Device with a made-up graphics card ticked that passed its check, and Check and Use"
+moment = { mark = "card" }
+crop = { at = { part = "voice.row-2" }, point = [0.0, 0.0], put = [14.6, 8.5], size = [368, 80] }
+scale = 2.8125
+pointer = "none"
+marks.row = { free = { of = "voice.row-2", line = 0, wide = 30 } }
+marks.check = { part = "voice.check" }
+marks.use = { part = "voice.use" }
+
+[[scene]]
+name = "voice-history"
+zoom = "voice-two"
+box = { at = "keyboard", point = [0.5, 0.0], put = [325, 410], size = [640, 305] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { voice = "history" } },
+    { until = { view = "voice-history" } },
+    "still",
+    { mark = "history" },
+    { tell = { voice = "service" } },
+    { until = { view = "voice-service" } },
+    "still",
+    { mark = "service" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "voice-history"
+about = "The last row of History, ticked, and the buttons under it: Copy, Pin and Insert"
+moment = { mark = "history" }
+crop = { at = { part = "voice.row-1" }, point = [0.0, 0.0], put = [8, 7], size = [368, 88], split = { left = 308, of = 599, fade = 4 }, rtl = { point = [0.0, 0.0], put = [8, 7], split = { left = 160, of = 598.6, fade = 4 } } }
+scale = 2.25
+pointer = "none"
+marks.row = { free = { of = "voice.row-1", line = 0, wide = 30 } }
+marks.pin = { part = "voice.pin" }
+marks.insert = { part = "voice.insert" }
+
+# The panel from edge to edge, so the box of the tick is whole in every language. The row over this one ends so close that a
+# feather of its words may show, faded.
+[[scene.shot]]
+name = "voice-cloud-foot"
+runs_on = true
+about = "The page Cloud services with a service ticked that bears no name, and Switch on"
+moment = { mark = "service" }
+crop = { at = { part = "voice.on" }, point = [1.0, 0.0], put = [586.7, 88.4], size = [368, 84], own = { "ar evening" = { point = [1.0, 0.0], put = [586.7, 86.0] } } }
+scale = 2.75
+pointer = "none"
+marks.on = { part = "voice.on" }
+
+# The page Cloud services with one service to a page, that service's card, and its lines with the dots of a key that nobody
+# has: the test build says that one is there.
+[[scene]]
+name = "voice-cloud"
+zoom = "voice-one"
+box = { at = "keyboard", point = [0.5, 0.0], put = [325, 410], size = [692, 305] }
+steps = [
+    { go = { to = "park", at = [0.0, 0.0] } },
+    { tell = { voice = "cloud" } },
+    { until = { view = "voice-cloud" } },
+    "still",
+    { mark = "cloud" },
+    { tell = { voice = "card" } },
+    { until = { view = "voice-card" } },
+    "still",
+    { mark = "card" },
+    { tell = { voice = "key" } },
+    { until = { view = "voice-key" } },
+    "still",
+    { mark = "key" },
+    { tell = "away" },
+]
+
+[[scene.shot]]
+name = "voice-cloud-top"
+runs_on = true
+about = "The page Cloud services: the switch Use cloud services, on, and under it the first service"
+moment = { mark = "cloud" }
+crop = { at = { part = "voice.cloud" }, point = [0.0, 0.0], put = [8, 6], size = [368, 60] }
+scale = 2.75
+pointer = "none"
+marks.switch = { free = { of = "voice.cloud", line = 0, wide = 30 } }
+
+# The two buttons alone: the lines beside them end just before the left edge, and the page says what they say.
+[[scene.shot]]
+name = "voice-cloud-card"
+about = "The end of a service's card: Cancel and Confirm"
+moment = { mark = "card" }
+crop = { at = { part = "voice.yes" }, point = [1.0, 0.0], put = [141.85, 12], size = [200, 64], rtl = { point = [1.0, 0.0], put = [103.4, 12] }, own = { fr = { point = [1.0, 0.0], put = [163.5, 12] } } }
+scale = 1.5
+pointer = "none"
+marks.confirm = { part = "voice.yes" }
+
+[[scene.shot]]
+name = "voice-cloud-key"
+about = "The line Key of a service with dots alone, and Paste and Test at its end"
+moment = { mark = "key" }
+crop = { at = { part = "voice.line-key" }, point = [0.0, 0.0], put = [14, 13.6], size = [368, 47], split = { left = 209.5, of = 595.2 }, rtl = { point = [0.0, 0.0], put = [14, 13.6], split = { left = 113.6, of = 595.2 } } }
+scale = 2
+pointer = "none"
+marks.paste = { part = "voice.paste-key" }

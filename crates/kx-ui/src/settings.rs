@@ -1,5 +1,6 @@
 //! The `[ui]` settings: the look, the language, tips, timings, paging, sounds, effects, the top bar's parts, the
-//! guard's lift-back cap and the Settings window's place and write pause, with every number's limits in one place.
+//! guard's lift-back cap, the Settings window's place and write pause, and the simple way's note, with every number's
+//! limits in one place.
 
 mod checks;
 mod kinds;
@@ -19,6 +20,8 @@ use toml::Table;
 
 /// How long the pointer may rest before a tip shows, in ms.
 pub(crate) const TIP_MS: RangeInclusive<u64> = 1..=10_000;
+/// How much longer a still pointer may lie before it counts as gone, in ms.
+pub(crate) const POINTER_GONE_MS: RangeInclusive<u64> = 1_000..=60_000;
 /// How often a move or resize, or the pointer overlay, may follow the pointer, in ms.
 pub(crate) const POLL_MS: RangeInclusive<u64> = 1..=1_000;
 /// How long the window guard may wait before each try, in ms.
@@ -29,10 +32,12 @@ pub(crate) const GUARD_TRIES: RangeInclusive<u32> = 1..=100;
 pub(crate) const SEND_TRIES: RangeInclusive<u32> = 1..=100;
 /// How long a second copy may wait between tries, in ms.
 pub(crate) const SEND_WAIT_MS: RangeInclusive<u64> = 1..=10_000;
-/// How long a second copy may go on trying while the running copy ends, in ms; 0 ends a stuck one after the tries.
+/// How long a second copy may wait for the running one to answer or to go, in ms; 0 leaves only the tries.
 pub(crate) const END_WAIT_MS: RangeInclusive<u64> = 0..=60_000;
-/// How long a second copy may wait for a stuck copy it ended to go, in ms.
+/// How long a second copy may wait for a hanging copy it ended to go, in ms.
 pub(crate) const KILL_WAIT_MS: RangeInclusive<u64> = 1..=10_000;
+/// How long a starting copy may answer a second copy at once, in ms: no shorter than a slow start takes.
+pub(crate) const START_WAIT_MS: RangeInclusive<u64> = 10_000..=600_000;
 /// How long the tray menu may ignore a new front window after it opens, in ms; 0 turns that off.
 pub(crate) const TRAY_GRACE_MS: RangeInclusive<u64> = 0..=5_000;
 /// How many times one run may make the windows again after the graphics device is lost; 0 never does.
@@ -110,6 +115,9 @@ pub struct UiSettings {
     pub language: String,
     /// How long the pointer rests before a tip shows, in ms.
     pub tip_ms: u64,
+    /// How much longer than `tip_ms` the pointer lies still before it counts as gone, in ms, only where the system may
+    /// never tell that it left; read at start.
+    pub pointer_gone_ms: u64,
     /// How often a move or resize follows the pointer, and the least time between the pointer overlay's reads, in ms.
     pub poll_ms: u64,
     /// How long the window guard waits before each try, in ms.
@@ -120,10 +128,12 @@ pub struct UiSettings {
     pub send_tries: u32,
     /// How long a second copy waits between tries, in ms.
     pub send_wait_ms: u64,
-    /// How long a second copy goes on trying while the running copy ends, in ms, before it ends a stuck one.
+    /// How long a second copy waits for the running one to answer or to go, in ms, before it ends a hanging one.
     pub end_wait_ms: u64,
-    /// How long a second copy waits for a stuck copy it ended to go, in ms.
+    /// How long a second copy waits for a hanging copy it ended to go, in ms.
     pub kill_wait_ms: u64,
+    /// How long a copy that starts, or makes its windows again, answers a second copy at once, in ms.
+    pub start_wait_ms: u64,
     /// How long the tray menu ignores a new front window after it opens, in ms, as the hidden icons' pop-up closing
     /// can bring one.
     pub tray_grace_ms: u64,
@@ -131,6 +141,8 @@ pub struct UiSettings {
     pub device_rebuilds: u32,
     /// How long to wait before trying again at a new graphics device that could not be made, as a driver resets, in ms.
     pub device_retry_ms: u64,
+    /// Qt Quick draws every window without the graphics card (`QT_QUICK_BACKEND`), read at start (P14).
+    pub software_drawing: bool,
     /// How many frames Qt lets queue before it waits at a frame's start (`QT_D3D_MAX_FRAME_LATENCY`); 0 drops that wait.
     pub frame_latency: u32,
     /// Frames start on the screen's refresh (Qt's vblank thread); false starts them on Qt's update timer.
@@ -200,6 +212,8 @@ pub struct UiSettings {
     /// The user moved the Settings window, so `settings_x` and `settings_y` hold; else it centres on the keyboard's
     /// screen.
     pub settings_placed: bool,
+    /// A start without the full powers the system could give shows the simple way's note (P14, ADR-0108).
+    pub simple_note: bool,
 }
 
 impl UiSettings {

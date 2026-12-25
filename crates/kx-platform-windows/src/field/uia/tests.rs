@@ -55,10 +55,10 @@ fn a_plain_box_is_text_and_an_edit_box_with_the_password_style_is_a_password_box
         TestEdit::start(LATIN, 0),
         TestEdit::start(LATIN, ES_PASSWORD),
     );
-    assert_eq!(kind_of(&plain.element(&auto)), FieldKind::Text);
+    assert_eq!(kind_of(&plain.element(&auto)), Some(FieldKind::Text));
     let facts = facts(&secret.element(&auto));
     assert_eq!((facts.class.as_str(), facts.style & PW), ("Edit", PW));
-    assert_eq!(kind_of(&secret.element(&auto)), FieldKind::Password);
+    assert_eq!(kind_of(&secret.element(&auto)), Some(FieldKind::Password));
 }
 
 #[test]
@@ -179,7 +179,7 @@ fn a_read_only_box_is_unknown_and_never_read() {
     let fixed_box = TestEdit::start(LATIN, ES_READONLY);
     let fixed = fixed_box.element(&auto);
     assert!(facts(&fixed).read_only);
-    assert_eq!(kind_of(&fixed), FieldKind::Unknown);
+    assert_eq!(kind_of(&fixed), Some(FieldKind::Unknown));
     assert_eq!(
         before_cursor(&fixed, 2, far(), chars()),
         Ok(closed(FieldKind::Unknown))

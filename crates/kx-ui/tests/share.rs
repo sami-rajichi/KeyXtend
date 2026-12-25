@@ -192,7 +192,7 @@ fn rebuilds_add_up_over_a_run() {
 fn with_no_rebuilds_the_first_loss_leaves_each_window_its_own() {
     let mut fake = Fake::default();
     assert_eq!(Rebuilds::default().next(0, LOST, &mut fake), Next::Own);
-    assert!(fake.steps.is_empty());
+    assert_eq!(fake.steps, []);
 }
 
 #[test]
@@ -228,7 +228,7 @@ fn a_window_that_cannot_draw_once_the_tries_are_used_ends_the_app() {
         Next::End,
         "none left"
     );
-    assert!(fake.steps.is_empty());
+    assert_eq!(fake.steps, []);
 }
 
 #[cfg(feature = "qt")]

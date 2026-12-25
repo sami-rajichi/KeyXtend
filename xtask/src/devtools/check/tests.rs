@@ -1,5 +1,5 @@
 use super::*;
-use crate::test_support::{TempDir, devtools_config};
+use crate::test_support::TempDir;
 
 const TAG: &str = "requestedExecutionLevel";
 const ATTR: &str = "uiAccess";
@@ -111,11 +111,10 @@ fn an_empty_attribute_name_finds_nothing() {
 
 #[test]
 fn only_true_passes_the_manifest_check() {
-    let config = devtools_config();
     let xml = |v: &str| format!(r#"<requestedExecutionLevel uiAccess="{v}"/>"#);
-    assert!(manifest_check(&xml("true"), &config).passed);
-    assert!(!manifest_check(&xml("false"), &config).passed);
-    let missing = manifest_check("<requestedExecutionLevel/>", &config);
+    assert!(manifest_check(&xml("true")).passed);
+    assert!(!manifest_check(&xml("false")).passed);
+    let missing = manifest_check("<requestedExecutionLevel/>");
     assert!(!missing.passed);
     assert_eq!(missing.detail, "uiAccess=");
 }
@@ -162,6 +161,7 @@ fn a_failed_step_fails_the_check_but_not_the_run() {
 #[cfg(windows)]
 mod windows {
     use super::*;
+    use crate::test_support::devtools_config;
 
     fn env(key: &str) -> Option<String> {
         (key == "ProgramFiles").then(|| "C:\\Program Files".to_string())

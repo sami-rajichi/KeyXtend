@@ -62,7 +62,7 @@ fn the_find_row_starts_with_all_alone_not_aimed_and_empty() {
     let row = FindRow::default();
     assert_eq!(row.chips, [ModelChip::All]);
     assert_eq!(row.chip, 0);
-    assert!(row.text.expose().is_empty());
+    assert_eq!(row.text.expose(), "");
     assert_eq!(*row.caret.expose(), 0);
     assert!(!row.aimed && !row.none);
 }

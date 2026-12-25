@@ -38,6 +38,7 @@ fn the_defaults_are_the_plan_v1_values() {
     assert_eq!((s.guard_tries, s.page_rows), (10, 5));
     assert_eq!((s.send_tries, s.send_wait_ms), (10, 100));
     assert_eq!((s.end_wait_ms, s.kill_wait_ms), (10_000, 2_000));
+    assert_eq!(s.start_wait_ms, 60_000);
     assert_eq!((s.device_rebuilds, s.device_retry_ms), (3, 500));
     assert!((s.min_contrast - WCAG_AA).abs() < f32::EPSILON);
     assert_eq!(SPEC.version, 1);
@@ -136,6 +137,27 @@ fn timings_and_rows_past_their_range_are_refused() {
     assert!(invalid(&with("page_rows", past(rows))));
     let top = i64::try_from(*TIP_MS.end()).unwrap();
     assert_eq!(validate_as::<UiSettings>(&with("tip_ms", top)), Ok(()));
+}
+
+#[test]
+fn a_start_answers_at_once_only_for_a_time_of_its_range() {
+    for (ms, fits) in [
+        (9_999, false),
+        (10_000, true),
+        (600_000, true),
+        (600_001, false),
+    ] {
+        let read = validate_as::<UiSettings>(&with("start_wait_ms", ms));
+        assert_eq!(read.is_ok(), fits, "{ms}: {read:?}");
+    }
+}
+
+#[test]
+fn a_still_pointer_counts_as_gone_only_in_a_time_of_its_range() {
+    for (ms, fits) in [(999, false), (1_000, true), (60_000, true), (60_001, false)] {
+        let read = validate_as::<UiSettings>(&with("pointer_gone_ms", ms));
+        assert_eq!(read.is_ok(), fits, "{ms}: {read:?}");
+    }
 }
 
 #[test]

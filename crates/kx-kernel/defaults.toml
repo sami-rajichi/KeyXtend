@@ -1,5 +1,7 @@
 # Ids of the modules the user switched off.
 disabled = []
+# The app stays when the system starts it at sign-in; false ends that start at once (ADR-0110).
+sign_in = true
 # The least important log level written.
 log_level = "info"
 # The largest log file, in MiB.

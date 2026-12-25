@@ -1,0 +1,10644 @@
+# The pictures of the running app on the book's pages, written by the tool that takes them, and by
+# `cargo xtask site stand-ins` for those not taken yet, which have `real = false`. A mark is x, y, width, height.
+
+[[shot]]
+name = "about-page"
+lang = "ar"
+look = "day"
+size = [552, 303]
+scale = 1.5
+real = true
+
+[shot.marks]
+maker = [491, 230, 45, 45]
+now = [412, 27, 123, 52]
+version = [290, 61, 105, 23]
+
+[[shot]]
+name = "about-page"
+lang = "ar"
+look = "evening"
+size = [552, 303]
+scale = 1.5
+real = true
+
+[shot.marks]
+maker = [491, 230, 45, 45]
+now = [408, 27, 127, 52]
+version = [286, 63, 105, 25]
+
+[[shot]]
+name = "about-page"
+lang = "en"
+look = "day"
+size = [552, 303]
+scale = 1.5
+real = true
+
+[shot.marks]
+maker = [491, 230, 45, 45]
+now = [416, 27, 120, 52]
+version = [94, 60, 102, 20]
+
+[[shot]]
+name = "about-page"
+lang = "en"
+look = "evening"
+size = [552, 303]
+scale = 1.5
+real = true
+
+[shot.marks]
+maker = [491, 230, 45, 45]
+now = [414, 27, 121, 52]
+version = [94, 60, 109, 20]
+
+[[shot]]
+name = "about-page"
+lang = "fr"
+look = "day"
+size = [552, 303]
+scale = 1.5
+real = true
+
+[shot.marks]
+maker = [491, 230, 45, 45]
+now = [327, 27, 208, 52]
+version = [94, 60, 102, 20]
+
+[[shot]]
+name = "about-page"
+lang = "fr"
+look = "evening"
+size = [552, 303]
+scale = 1.5
+real = true
+
+[shot.marks]
+maker = [491, 230, 45, 45]
+now = [319, 27, 216, 52]
+version = [94, 60, 109, 20]
+
+[[shot]]
+name = "copies-ask"
+lang = "ar"
+look = "day"
+size = [644, 196]
+scale = 1.75
+real = true
+
+[shot.marks]
+no = [238, 106, 69, 45]
+yes = [321, 106, 85, 45]
+
+[[shot]]
+name = "copies-ask"
+lang = "ar"
+look = "evening"
+size = [644, 196]
+scale = 1.75
+real = true
+
+[shot.marks]
+no = [239, 106, 68, 45]
+yes = [319, 106, 85, 45]
+
+[[shot]]
+name = "copies-ask"
+lang = "en"
+look = "day"
+size = [644, 196]
+scale = 1.75
+real = true
+
+[shot.marks]
+no = [232, 106, 84, 45]
+yes = [326, 106, 85, 45]
+
+[[shot]]
+name = "copies-ask"
+lang = "en"
+look = "evening"
+size = [644, 196]
+scale = 1.75
+real = true
+
+[shot.marks]
+no = [231, 106, 81, 45]
+yes = [325, 106, 88, 45]
+
+[[shot]]
+name = "copies-ask"
+lang = "fr"
+look = "day"
+size = [644, 196]
+scale = 1.75
+real = true
+
+[shot.marks]
+no = [225, 106, 94, 45]
+yes = [331, 106, 88, 45]
+
+[[shot]]
+name = "copies-ask"
+lang = "fr"
+look = "evening"
+size = [644, 196]
+scale = 1.75
+real = true
+
+[shot.marks]
+no = [227, 106, 91, 45]
+yes = [331, 106, 86, 45]
+
+[[shot]]
+name = "copies-find"
+lang = "ar"
+look = "day"
+size = [644, 315]
+scale = 1.75
+real = true
+
+[shot.marks]
+chips = [0, 68, 431, 39]
+search = [0, 11, 630, 48]
+
+[[shot]]
+name = "copies-find"
+lang = "ar"
+look = "evening"
+size = [644, 315]
+scale = 1.75
+real = true
+
+[shot.marks]
+chips = [0, 68, 412, 39]
+search = [0, 11, 630, 48]
+
+[[shot]]
+name = "copies-find"
+lang = "en"
+look = "day"
+size = [644, 315]
+scale = 1.75
+real = true
+
+[shot.marks]
+chips = [14, 68, 372, 39]
+search = [14, 11, 630, 48]
+
+[[shot]]
+name = "copies-find"
+lang = "en"
+look = "evening"
+size = [644, 315]
+scale = 1.75
+real = true
+
+[shot.marks]
+chips = [14, 68, 385, 39]
+search = [14, 11, 630, 48]
+
+[[shot]]
+name = "copies-find"
+lang = "fr"
+look = "day"
+size = [644, 315]
+scale = 1.75
+real = true
+
+[shot.marks]
+chips = [14, 68, 425, 39]
+search = [14, 11, 630, 48]
+
+[[shot]]
+name = "copies-find"
+lang = "fr"
+look = "evening"
+size = [644, 315]
+scale = 1.75
+real = true
+
+[shot.marks]
+chips = [14, 68, 443, 39]
+search = [14, 11, 630, 48]
+
+[[shot]]
+name = "copies-head"
+lang = "ar"
+look = "day"
+size = [308, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+all = [98, 18, 129, 45]
+
+[[shot]]
+name = "copies-head"
+lang = "ar"
+look = "evening"
+size = [308, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+all = [97, 21, 131, 45]
+
+[[shot]]
+name = "copies-head"
+lang = "en"
+look = "day"
+size = [308, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+all = [93, 18, 135, 45]
+
+[[shot]]
+name = "copies-head"
+lang = "en"
+look = "evening"
+size = [308, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+all = [93, 17, 135, 45]
+
+[[shot]]
+name = "copies-head"
+lang = "fr"
+look = "day"
+size = [308, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+all = [46, 18, 182, 45]
+
+[[shot]]
+name = "copies-head"
+lang = "fr"
+look = "evening"
+size = [308, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+all = [47, 17, 180, 45]
+
+[[shot]]
+name = "copies-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+clip = [116, 47, 99, 74]
+
+[[shot]]
+name = "copies-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+clip = [116, 47, 96, 71]
+
+[[shot]]
+name = "copies-panel"
+lang = "ar"
+look = "day"
+size = [713, 744]
+scale = 1.9375
+real = true
+
+[shot.marks]
+chips = [29, 188, 456, 39]
+delete = [257, 683, 95, 45]
+insert = [566, 683, 115, 45]
+pin = [147, 683, 98, 45]
+preview = [31, 683, 104, 45]
+row = [133, 322, 232, 83]
+search = [29, 131, 655, 48]
+
+[[shot]]
+name = "copies-panel"
+lang = "ar"
+look = "evening"
+size = [713, 744]
+scale = 1.9375
+real = true
+
+[shot.marks]
+chips = [29, 146, 437, 39]
+delete = [252, 683, 96, 45]
+insert = [563, 683, 118, 45]
+pin = [144, 683, 96, 45]
+preview = [31, 683, 101, 45]
+row = [133, 288, 235, 91]
+search = [29, 89, 655, 48]
+
+[[shot]]
+name = "copies-panel"
+lang = "en"
+look = "day"
+size = [713, 744]
+scale = 1.9375
+real = true
+
+[shot.marks]
+chips = [29, 188, 372, 39]
+delete = [264, 683, 111, 45]
+insert = [550, 683, 131, 45]
+pin = [167, 683, 85, 45]
+preview = [31, 683, 123, 45]
+row = [402, 322, 223, 83]
+search = [29, 131, 655, 48]
+
+[[shot]]
+name = "copies-panel"
+lang = "en"
+look = "evening"
+size = [713, 744]
+scale = 1.9375
+real = true
+
+[shot.marks]
+chips = [29, 146, 385, 39]
+delete = [264, 683, 111, 45]
+insert = [547, 683, 133, 45]
+pin = [167, 683, 85, 45]
+preview = [31, 683, 123, 45]
+row = [402, 288, 222, 91]
+search = [29, 89, 655, 48]
+
+[[shot]]
+name = "copies-panel"
+lang = "fr"
+look = "day"
+size = [713, 744]
+scale = 1.9375
+real = true
+
+[shot.marks]
+chips = [29, 188, 425, 39]
+delete = [298, 683, 143, 45]
+insert = [542, 683, 139, 45]
+pin = [160, 683, 126, 45]
+preview = [31, 683, 116, 45]
+row = [415, 322, 209, 83]
+search = [29, 131, 655, 48]
+
+[[shot]]
+name = "copies-panel"
+lang = "fr"
+look = "evening"
+size = [713, 744]
+scale = 1.9375
+real = true
+
+[shot.marks]
+chips = [29, 146, 443, 39]
+delete = [297, 683, 143, 45]
+insert = [537, 683, 143, 45]
+pin = [160, 683, 125, 45]
+preview = [31, 683, 116, 45]
+row = [419, 288, 205, 91]
+search = [29, 89, 655, 48]
+
+[[shot]]
+name = "copies-rows"
+lang = "ar"
+look = "day"
+size = [713, 372]
+scale = 1.9375
+real = true
+
+[shot.marks]
+first = [133, 22, 232, 83]
+insert = [563, 297, 118, 45]
+
+[[shot]]
+name = "copies-rows"
+lang = "ar"
+look = "evening"
+size = [713, 372]
+scale = 1.9375
+real = true
+
+[shot.marks]
+first = [133, 9, 235, 91]
+insert = [563, 310, 118, 45]
+
+[[shot]]
+name = "copies-rows"
+lang = "en"
+look = "day"
+size = [713, 372]
+scale = 1.9375
+real = true
+
+[shot.marks]
+first = [402, 22, 223, 83]
+insert = [549, 297, 132, 45]
+
+[[shot]]
+name = "copies-rows"
+lang = "en"
+look = "evening"
+size = [713, 372]
+scale = 1.9375
+real = true
+
+[shot.marks]
+first = [402, 9, 222, 91]
+insert = [547, 310, 133, 45]
+
+[[shot]]
+name = "copies-rows"
+lang = "fr"
+look = "day"
+size = [713, 372]
+scale = 1.9375
+real = true
+
+[shot.marks]
+first = [415, 22, 209, 83]
+insert = [539, 297, 142, 45]
+
+[[shot]]
+name = "copies-rows"
+lang = "fr"
+look = "evening"
+size = [713, 372]
+scale = 1.9375
+real = true
+
+[shot.marks]
+first = [419, 9, 205, 91]
+insert = [537, 310, 143, 45]
+
+[[shot]]
+name = "copies-settings-days"
+lang = "ar"
+look = "day"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [242, 128, 58, 58]
+more = [478, 128, 58, 58]
+time = [242, 128, 294, 58]
+
+[[shot]]
+name = "copies-settings-days"
+lang = "ar"
+look = "evening"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [242, 135, 58, 58]
+more = [478, 135, 58, 58]
+time = [242, 135, 294, 58]
+
+[[shot]]
+name = "copies-settings-days"
+lang = "en"
+look = "day"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [242, 125, 58, 58]
+more = [478, 125, 58, 58]
+time = [242, 125, 294, 58]
+
+[[shot]]
+name = "copies-settings-days"
+lang = "en"
+look = "evening"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [242, 124, 58, 58]
+more = [478, 124, 58, 58]
+time = [242, 124, 294, 58]
+
+[[shot]]
+name = "copies-settings-days"
+lang = "fr"
+look = "day"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [242, 125, 58, 58]
+more = [478, 125, 58, 58]
+time = [242, 125, 294, 58]
+
+[[shot]]
+name = "copies-settings-days"
+lang = "fr"
+look = "evening"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [242, 124, 58, 58]
+more = [478, 124, 58, 58]
+time = [242, 124, 294, 58]
+
+[[shot]]
+name = "copies-settings-line"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "copies-settings-line"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "copies-settings-line"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "copies-settings-line"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "copies-settings-line"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "copies-settings-line"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "copies-tick"
+lang = "ar"
+look = "day"
+size = [713, 279]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [257, 209, 95, 45]
+insert = [566, 209, 115, 45]
+pin = [147, 209, 98, 45]
+preview = [31, 209, 104, 45]
+row = [133, 19, 232, 83]
+
+[[shot]]
+name = "copies-tick"
+lang = "ar"
+look = "evening"
+size = [713, 279]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [252, 218, 96, 45]
+insert = [563, 218, 118, 45]
+pin = [144, 218, 96, 45]
+preview = [31, 218, 101, 45]
+row = [133, 11, 235, 91]
+
+[[shot]]
+name = "copies-tick"
+lang = "en"
+look = "day"
+size = [713, 279]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [264, 209, 111, 45]
+insert = [550, 209, 131, 45]
+pin = [167, 209, 85, 45]
+preview = [31, 209, 123, 45]
+row = [402, 19, 223, 83]
+
+[[shot]]
+name = "copies-tick"
+lang = "en"
+look = "evening"
+size = [713, 279]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [264, 218, 111, 45]
+insert = [547, 218, 133, 45]
+pin = [167, 218, 85, 45]
+preview = [31, 218, 123, 45]
+row = [402, 11, 222, 91]
+
+[[shot]]
+name = "copies-tick"
+lang = "fr"
+look = "day"
+size = [713, 279]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [298, 209, 143, 45]
+insert = [542, 209, 139, 45]
+pin = [160, 209, 126, 45]
+preview = [31, 209, 116, 45]
+row = [415, 19, 209, 83]
+
+[[shot]]
+name = "copies-tick"
+lang = "fr"
+look = "evening"
+size = [713, 279]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [297, 218, 143, 45]
+insert = [537, 218, 143, 45]
+pin = [160, 218, 125, 45]
+preview = [31, 218, 116, 45]
+row = [419, 11, 205, 91]
+
+[[shot]]
+name = "fill-backup"
+lang = "ar"
+look = "day"
+size = [644, 175]
+scale = 1.75
+real = true
+
+[shot.marks]
+state = [271, 44, 49, 26]
+
+[[shot]]
+name = "fill-backup"
+lang = "ar"
+look = "evening"
+size = [644, 175]
+scale = 1.75
+real = true
+
+[shot.marks]
+state = [276, 44, 49, 29]
+
+[[shot]]
+name = "fill-backup"
+lang = "en"
+look = "day"
+size = [644, 175]
+scale = 1.75
+real = true
+
+[shot.marks]
+state = [306, 44, 49, 26]
+
+[[shot]]
+name = "fill-backup"
+lang = "en"
+look = "evening"
+size = [644, 175]
+scale = 1.75
+real = true
+
+[shot.marks]
+state = [312, 46, 49, 26]
+
+[[shot]]
+name = "fill-backup"
+lang = "fr"
+look = "day"
+size = [644, 175]
+scale = 1.75
+real = true
+
+[shot.marks]
+state = [389, 44, 49, 26]
+
+[[shot]]
+name = "fill-backup"
+lang = "fr"
+look = "evening"
+size = [644, 175]
+scale = 1.75
+real = true
+
+[shot.marks]
+state = [396, 46, 49, 26]
+
+[[shot]]
+name = "fill-backup-foot"
+lang = "ar"
+look = "day"
+size = [690, 150]
+scale = 1.875
+real = true
+
+[shot.marks]
+change = [20, 94, 203, 7]
+
+[[shot]]
+name = "fill-backup-foot"
+lang = "ar"
+look = "evening"
+size = [690, 150]
+scale = 1.875
+real = true
+
+[shot.marks]
+change = [20, 94, 188, 7]
+
+[[shot]]
+name = "fill-backup-foot"
+lang = "en"
+look = "day"
+size = [690, 150]
+scale = 1.875
+real = true
+
+[shot.marks]
+change = [20, 94, 229, 7]
+
+[[shot]]
+name = "fill-backup-foot"
+lang = "en"
+look = "evening"
+size = [690, 150]
+scale = 1.875
+real = true
+
+[shot.marks]
+change = [20, 94, 227, 7]
+
+[[shot]]
+name = "fill-backup-foot"
+lang = "fr"
+look = "day"
+size = [690, 150]
+scale = 1.875
+real = true
+
+[shot.marks]
+change = [20, 94, 292, 7]
+
+[[shot]]
+name = "fill-backup-foot"
+lang = "fr"
+look = "evening"
+size = [690, 150]
+scale = 1.875
+real = true
+
+[shot.marks]
+change = [20, 94, 289, 7]
+
+[[shot]]
+name = "fill-entry"
+lang = "ar"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+edit = [681, 35, 33, 7]
+insert = [681, 97, 33, 7]
+
+[[shot]]
+name = "fill-entry"
+lang = "ar"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+edit = [681, 35, 33, 7]
+insert = [681, 100, 33, 7]
+
+[[shot]]
+name = "fill-entry"
+lang = "en"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+edit = [681, 35, 33, 7]
+insert = [681, 97, 33, 7]
+
+[[shot]]
+name = "fill-entry"
+lang = "en"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+edit = [681, 35, 33, 7]
+insert = [681, 100, 33, 7]
+
+[[shot]]
+name = "fill-entry"
+lang = "fr"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+edit = [681, 35, 33, 7]
+insert = [681, 97, 33, 7]
+
+[[shot]]
+name = "fill-entry"
+lang = "fr"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+edit = [681, 35, 33, 7]
+insert = [681, 100, 33, 7]
+
+[[shot]]
+name = "fill-form"
+lang = "ar"
+look = "day"
+size = [782, 221]
+scale = 2.125
+real = true
+
+[shot.marks]
+lines = [416, 77, 33, 55]
+make = [748, 172, 33, 7]
+save = [748, 43, 33, 7]
+
+[[shot]]
+name = "fill-form"
+lang = "ar"
+look = "evening"
+size = [782, 221]
+scale = 2.125
+real = true
+
+[shot.marks]
+lines = [421, 80, 33, 55]
+make = [748, 181, 33, 7]
+save = [748, 43, 33, 7]
+
+[[shot]]
+name = "fill-form"
+lang = "en"
+look = "day"
+size = [782, 221]
+scale = 2.125
+real = true
+
+[shot.marks]
+lines = [334, 77, 33, 55]
+make = [748, 172, 33, 7]
+save = [748, 43, 33, 7]
+
+[[shot]]
+name = "fill-form"
+lang = "en"
+look = "evening"
+size = [782, 221]
+scale = 2.125
+real = true
+
+[shot.marks]
+lines = [341, 80, 33, 55]
+make = [748, 181, 33, 7]
+save = [748, 43, 33, 7]
+
+[[shot]]
+name = "fill-form"
+lang = "fr"
+look = "day"
+size = [782, 221]
+scale = 2.125
+real = true
+
+[shot.marks]
+lines = [381, 78, 33, 55]
+make = [748, 172, 33, 7]
+save = [748, 44, 33, 7]
+
+[[shot]]
+name = "fill-form"
+lang = "fr"
+look = "evening"
+size = [782, 221]
+scale = 2.125
+real = true
+
+[shot.marks]
+lines = [390, 81, 33, 55]
+make = [748, 182, 33, 7]
+save = [748, 44, 33, 7]
+
+[[shot]]
+name = "fill-head"
+lang = "ar"
+look = "day"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+backup = [108, 20, 196, 52]
+
+[[shot]]
+name = "fill-head"
+lang = "ar"
+look = "evening"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+backup = [113, 20, 191, 52]
+
+[[shot]]
+name = "fill-head"
+lang = "en"
+look = "day"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+backup = [170, 20, 134, 52]
+
+[[shot]]
+name = "fill-head"
+lang = "en"
+look = "evening"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+backup = [168, 20, 136, 52]
+
+[[shot]]
+name = "fill-head"
+lang = "fr"
+look = "day"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+backup = [129, 20, 175, 52]
+
+[[shot]]
+name = "fill-head"
+lang = "fr"
+look = "evening"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+backup = [129, 20, 175, 52]
+
+[[shot]]
+name = "fill-keepass"
+lang = "ar"
+look = "day"
+size = [782, 85]
+scale = 2.125
+real = true
+
+[shot.marks]
+bring = [733, 47, 33, 7]
+
+[[shot]]
+name = "fill-keepass"
+lang = "ar"
+look = "evening"
+size = [782, 85]
+scale = 2.125
+real = true
+
+[shot.marks]
+bring = [734, 47, 33, 7]
+
+[[shot]]
+name = "fill-keepass"
+lang = "en"
+look = "day"
+size = [782, 85]
+scale = 2.125
+real = true
+
+[shot.marks]
+bring = [733, 47, 33, 7]
+
+[[shot]]
+name = "fill-keepass"
+lang = "en"
+look = "evening"
+size = [782, 85]
+scale = 2.125
+real = true
+
+[shot.marks]
+bring = [733, 47, 33, 7]
+
+[[shot]]
+name = "fill-keepass"
+lang = "fr"
+look = "day"
+size = [782, 85]
+scale = 2.125
+real = true
+
+[shot.marks]
+bring = [733, 47, 33, 7]
+
+[[shot]]
+name = "fill-keepass"
+lang = "fr"
+look = "evening"
+size = [782, 85]
+scale = 2.125
+real = true
+
+[shot.marks]
+bring = [734, 47, 33, 7]
+
+[[shot]]
+name = "fill-key"
+lang = "all"
+look = "day"
+size = [286, 143]
+scale = 1.625
+real = true
+
+[shot.marks]
+fill = [77, 39, 99, 74]
+
+[[shot]]
+name = "fill-key"
+lang = "all"
+look = "evening"
+size = [286, 143]
+scale = 1.625
+real = true
+
+[shot.marks]
+fill = [77, 39, 96, 71]
+
+[[shot]]
+name = "fill-list"
+lang = "ar"
+look = "day"
+size = [1012, 407]
+scale = 2.75
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "fill-list"
+lang = "ar"
+look = "evening"
+size = [1012, 407]
+scale = 2.75
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "fill-list"
+lang = "en"
+look = "day"
+size = [1012, 407]
+scale = 2.75
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "fill-list"
+lang = "en"
+look = "evening"
+size = [1012, 407]
+scale = 2.75
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "fill-list"
+lang = "fr"
+look = "day"
+size = [1012, 407]
+scale = 2.75
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "fill-list"
+lang = "fr"
+look = "evening"
+size = [1012, 407]
+scale = 2.75
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "fill-new"
+lang = "ar"
+look = "day"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+new = [55, 20, 105, 52]
+
+[[shot]]
+name = "fill-new"
+lang = "ar"
+look = "evening"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+new = [55, 20, 108, 52]
+
+[[shot]]
+name = "fill-new"
+lang = "en"
+look = "day"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+new = [55, 20, 110, 52]
+
+[[shot]]
+name = "fill-new"
+lang = "en"
+look = "evening"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+new = [55, 20, 108, 52]
+
+[[shot]]
+name = "fill-new"
+lang = "fr"
+look = "day"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+new = [55, 20, 151, 52]
+
+[[shot]]
+name = "fill-new"
+lang = "fr"
+look = "evening"
+size = [396, 99]
+scale = 2.25
+real = true
+
+[shot.marks]
+new = [55, 20, 147, 52]
+
+[[shot]]
+name = "fill-password"
+lang = "ar"
+look = "day"
+size = [736, 142]
+scale = 2
+real = true
+
+[shot.marks]
+done = [681, 102, 33, 7]
+line = [13, 39, 33, 7]
+
+[[shot]]
+name = "fill-password"
+lang = "ar"
+look = "evening"
+size = [736, 142]
+scale = 2
+real = true
+
+[shot.marks]
+done = [681, 102, 33, 7]
+line = [13, 39, 33, 7]
+
+[[shot]]
+name = "fill-password"
+lang = "en"
+look = "day"
+size = [736, 142]
+scale = 2
+real = true
+
+[shot.marks]
+done = [681, 102, 33, 7]
+line = [13, 39, 33, 7]
+
+[[shot]]
+name = "fill-password"
+lang = "en"
+look = "evening"
+size = [736, 142]
+scale = 2
+real = true
+
+[shot.marks]
+done = [681, 102, 33, 7]
+line = [13, 39, 33, 7]
+
+[[shot]]
+name = "fill-password"
+lang = "fr"
+look = "day"
+size = [736, 142]
+scale = 2
+real = true
+
+[shot.marks]
+done = [681, 102, 33, 7]
+line = [13, 39, 33, 7]
+
+[[shot]]
+name = "fill-password"
+lang = "fr"
+look = "evening"
+size = [736, 142]
+scale = 2
+real = true
+
+[shot.marks]
+done = [681, 102, 33, 7]
+line = [13, 39, 33, 7]
+
+[[shot]]
+name = "fill-places"
+lang = "ar"
+look = "day"
+size = [736, 172]
+scale = 2
+real = true
+
+[shot.marks]
+pick = [681, 106, 33, 7]
+
+[[shot]]
+name = "fill-places"
+lang = "ar"
+look = "evening"
+size = [736, 172]
+scale = 2
+real = true
+
+[shot.marks]
+pick = [681, 115, 33, 7]
+
+[[shot]]
+name = "fill-places"
+lang = "en"
+look = "day"
+size = [736, 172]
+scale = 2
+real = true
+
+[shot.marks]
+pick = [681, 106, 33, 7]
+
+[[shot]]
+name = "fill-places"
+lang = "en"
+look = "evening"
+size = [736, 172]
+scale = 2
+real = true
+
+[shot.marks]
+pick = [681, 115, 33, 7]
+
+[[shot]]
+name = "fill-places"
+lang = "fr"
+look = "day"
+size = [736, 172]
+scale = 2
+real = true
+
+[shot.marks]
+pick = [681, 106, 33, 7]
+
+[[shot]]
+name = "fill-places"
+lang = "fr"
+look = "evening"
+size = [736, 172]
+scale = 2
+real = true
+
+[shot.marks]
+pick = [681, 115, 33, 7]
+
+[[shot]]
+name = "fill-row"
+lang = "ar"
+look = "day"
+size = [828, 90]
+scale = 2.25
+real = true
+
+[shot.marks]
+both = [565, 18, 118, 52]
+open = [697, 18, 95, 52]
+
+[[shot]]
+name = "fill-row"
+lang = "ar"
+look = "evening"
+size = [828, 90]
+scale = 2.25
+real = true
+
+[shot.marks]
+both = [567, 21, 117, 52]
+open = [697, 21, 95, 52]
+
+[[shot]]
+name = "fill-row"
+lang = "en"
+look = "day"
+size = [828, 90]
+scale = 2.25
+real = true
+
+[shot.marks]
+both = [554, 18, 112, 52]
+open = [679, 18, 117, 52]
+
+[[shot]]
+name = "fill-row"
+lang = "en"
+look = "evening"
+size = [828, 90]
+scale = 2.25
+real = true
+
+[shot.marks]
+both = [555, 21, 110, 52]
+open = [680, 21, 115, 52]
+
+[[shot]]
+name = "fill-row"
+lang = "fr"
+look = "day"
+size = [828, 90]
+scale = 2.25
+real = true
+
+[shot.marks]
+both = [513, 18, 147, 52]
+open = [674, 18, 126, 52]
+
+[[shot]]
+name = "fill-row"
+lang = "fr"
+look = "evening"
+size = [828, 90]
+scale = 2.25
+real = true
+
+[shot.marks]
+both = [515, 21, 147, 52]
+open = [676, 21, 125, 52]
+
+[[shot]]
+name = "fill-search"
+lang = "ar"
+look = "day"
+size = [828, 135]
+scale = 2.25
+real = true
+
+[shot.marks]
+kinds = [782, 102, 33, 7]
+search = [782, 39, 33, 7]
+
+[[shot]]
+name = "fill-search"
+lang = "ar"
+look = "evening"
+size = [828, 135]
+scale = 2.25
+real = true
+
+[shot.marks]
+kinds = [782, 102, 33, 7]
+search = [782, 39, 33, 7]
+
+[[shot]]
+name = "fill-search"
+lang = "en"
+look = "day"
+size = [828, 135]
+scale = 2.25
+real = true
+
+[shot.marks]
+kinds = [2, 102, 33, 7]
+search = [2, 39, 33, 7]
+
+[[shot]]
+name = "fill-search"
+lang = "en"
+look = "evening"
+size = [828, 135]
+scale = 2.25
+real = true
+
+[shot.marks]
+kinds = [2, 102, 33, 7]
+search = [2, 39, 33, 7]
+
+[[shot]]
+name = "fill-search"
+lang = "fr"
+look = "day"
+size = [828, 135]
+scale = 2.25
+real = true
+
+[shot.marks]
+kinds = [2, 102, 33, 7]
+search = [2, 39, 33, 7]
+
+[[shot]]
+name = "fill-search"
+lang = "fr"
+look = "evening"
+size = [828, 135]
+scale = 2.25
+real = true
+
+[shot.marks]
+kinds = [2, 102, 33, 7]
+search = [2, 39, 33, 7]
+
+[[shot]]
+name = "fill-settings-backup"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+open = [491, 30, 45, 45]
+
+[[shot]]
+name = "fill-settings-backup"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+open = [491, 30, 45, 45]
+
+[[shot]]
+name = "fill-settings-backup"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+open = [491, 30, 45, 45]
+
+[[shot]]
+name = "fill-settings-backup"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+open = [491, 30, 45, 45]
+
+[[shot]]
+name = "fill-settings-backup"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+open = [491, 30, 45, 45]
+
+[[shot]]
+name = "fill-settings-backup"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+open = [491, 30, 45, 45]
+
+[[shot]]
+name = "fill-settings-line"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "fill-settings-line"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "fill-settings-line"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "fill-settings-line"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "fill-settings-line"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "fill-settings-line"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "look-cards"
+lang = "ar"
+look = "day"
+size = [552, 297]
+scale = 1.5
+real = true
+
+[shot.marks]
+dolch = [376, 2, 175, 292]
+et66 = [188, 2, 175, 292]
+native = [1, 2, 175, 292]
+
+[[shot]]
+name = "look-cards"
+lang = "ar"
+look = "evening"
+size = [552, 297]
+scale = 1.5
+real = true
+
+[shot.marks]
+dolch = [376, 2, 175, 292]
+et66 = [188, 2, 175, 292]
+native = [1, 2, 175, 292]
+
+[[shot]]
+name = "look-cards"
+lang = "en"
+look = "day"
+size = [552, 297]
+scale = 1.5
+real = true
+
+[shot.marks]
+dolch = [376, 2, 175, 292]
+et66 = [188, 2, 175, 292]
+native = [1, 2, 175, 292]
+
+[[shot]]
+name = "look-cards"
+lang = "en"
+look = "evening"
+size = [552, 297]
+scale = 1.5
+real = true
+
+[shot.marks]
+dolch = [376, 2, 175, 292]
+et66 = [188, 2, 175, 292]
+native = [1, 2, 175, 292]
+
+[[shot]]
+name = "look-cards"
+lang = "fr"
+look = "day"
+size = [552, 297]
+scale = 1.5
+real = true
+
+[shot.marks]
+dolch = [376, 2, 175, 292]
+et66 = [188, 2, 175, 292]
+native = [1, 2, 175, 292]
+
+[[shot]]
+name = "look-cards"
+lang = "fr"
+look = "evening"
+size = [552, 297]
+scale = 1.5
+real = true
+
+[shot.marks]
+dolch = [376, 2, 175, 292]
+et66 = [188, 2, 175, 292]
+native = [1, 2, 175, 292]
+
+[[shot]]
+name = "look-dolch-dark"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-dark"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-dark"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-dark"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-dark"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-dark"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-light"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-light"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-light"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-light"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-light"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-dolch-light"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 557, 161]
+
+[[shot]]
+name = "look-et66-dark"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-dark"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-dark"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-dark"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-dark"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-dark"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-light"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-light"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-light"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-light"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-light"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-et66-light"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "look-line-keyboard"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "look-line-keyboard"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "look-line-keyboard"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "look-line-keyboard"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "look-line-keyboard"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "look-line-keyboard"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "look-line-look"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 8, 255, 49]
+
+[[shot]]
+name = "look-line-look"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 8, 255, 49]
+
+[[shot]]
+name = "look-line-look"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 8, 264, 49]
+
+[[shot]]
+name = "look-line-look"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 8, 264, 49]
+
+[[shot]]
+name = "look-line-look"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 8, 264, 49]
+
+[[shot]]
+name = "look-line-look"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 8, 264, 49]
+
+[[shot]]
+name = "look-mode-row"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+auto = [421, 30, 112, 45]
+
+[[shot]]
+name = "look-mode-row"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+auto = [429, 30, 106, 45]
+
+[[shot]]
+name = "look-mode-row"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+auto = [361, 30, 172, 45]
+
+[[shot]]
+name = "look-mode-row"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+auto = [366, 30, 170, 45]
+
+[[shot]]
+name = "look-mode-row"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+auto = [366, 30, 167, 45]
+
+[[shot]]
+name = "look-mode-row"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+auto = [369, 30, 166, 45]
+
+[[shot]]
+name = "look-narrow"
+lang = "ar"
+look = "day"
+size = [352, 137]
+scale = 2
+real = true
+
+[shot.marks]
+main = [10, 27, 326, 94]
+
+[[shot]]
+name = "look-narrow"
+lang = "ar"
+look = "evening"
+size = [352, 137]
+scale = 2
+real = true
+
+[shot.marks]
+main = [11, 28, 325, 93]
+
+[[shot]]
+name = "look-narrow"
+lang = "en"
+look = "day"
+size = [352, 137]
+scale = 2
+real = true
+
+[shot.marks]
+main = [10, 27, 326, 94]
+
+[[shot]]
+name = "look-narrow"
+lang = "en"
+look = "evening"
+size = [352, 137]
+scale = 2
+real = true
+
+[shot.marks]
+main = [11, 28, 325, 93]
+
+[[shot]]
+name = "look-narrow"
+lang = "fr"
+look = "day"
+size = [352, 137]
+scale = 2
+real = true
+
+[shot.marks]
+main = [10, 27, 326, 94]
+
+[[shot]]
+name = "look-narrow"
+lang = "fr"
+look = "evening"
+size = [352, 137]
+scale = 2
+real = true
+
+[shot.marks]
+main = [11, 28, 325, 93]
+
+[[shot]]
+name = "look-native-dark"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-dark"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-dark"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-dark"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-dark"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-dark"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-light"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-light"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-light"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-light"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-light"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-native-light"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "look-parts-row"
+lang = "ar"
+look = "day"
+size = [552, 72]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 22, 155, 27]
+
+[[shot]]
+name = "look-parts-row"
+lang = "ar"
+look = "evening"
+size = [552, 72]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 17, 165, 37]
+
+[[shot]]
+name = "look-parts-row"
+lang = "en"
+look = "day"
+size = [552, 72]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 22, 155, 27]
+
+[[shot]]
+name = "look-parts-row"
+lang = "en"
+look = "evening"
+size = [552, 72]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 17, 165, 37]
+
+[[shot]]
+name = "look-parts-row"
+lang = "fr"
+look = "day"
+size = [552, 72]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 22, 155, 27]
+
+[[shot]]
+name = "look-parts-row"
+lang = "fr"
+look = "evening"
+size = [552, 72]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 17, 165, 37]
+
+[[shot]]
+name = "look-size-rows"
+lang = "ar"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+reset = [491, 124, 45, 45]
+size = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-size-rows"
+lang = "ar"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+reset = [491, 124, 45, 45]
+size = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-size-rows"
+lang = "en"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+reset = [491, 124, 45, 45]
+size = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-size-rows"
+lang = "en"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+reset = [491, 124, 45, 45]
+size = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-size-rows"
+lang = "fr"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+reset = [491, 124, 45, 45]
+size = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-size-rows"
+lang = "fr"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+reset = [491, 124, 45, 45]
+size = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-sound-rows"
+lang = "ar"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+sound = [381, 134, 155, 27]
+volume = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-sound-rows"
+lang = "ar"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+sound = [371, 129, 165, 37]
+volume = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-sound-rows"
+lang = "en"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+sound = [381, 134, 155, 27]
+volume = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-sound-rows"
+lang = "en"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+sound = [371, 129, 165, 37]
+volume = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-sound-rows"
+lang = "fr"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+sound = [381, 134, 155, 27]
+volume = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-sound-rows"
+lang = "fr"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+sound = [371, 129, 165, 37]
+volume = [271, 21, 264, 52]
+
+[[shot]]
+name = "look-window"
+lang = "ar"
+look = "day"
+size = [736, 470]
+scale = 2
+real = true
+
+[shot.marks]
+advanced = [616, 42, 108, 28]
+close = [698, 8, 30, 27]
+list = [11, 40, 176, 419]
+rows = [195, 77, 529, 296]
+
+[[shot]]
+name = "look-window"
+lang = "ar"
+look = "evening"
+size = [736, 470]
+scale = 2
+real = true
+
+[shot.marks]
+advanced = [620, 42, 104, 28]
+close = [698, 8, 30, 27]
+list = [11, 40, 176, 419]
+rows = [195, 77, 529, 297]
+
+[[shot]]
+name = "look-window"
+lang = "en"
+look = "day"
+size = [736, 470]
+scale = 2
+real = true
+
+[shot.marks]
+advanced = [639, 42, 85, 28]
+close = [698, 8, 30, 27]
+list = [11, 40, 176, 419]
+rows = [195, 77, 529, 294]
+
+[[shot]]
+name = "look-window"
+lang = "en"
+look = "evening"
+size = [736, 470]
+scale = 2
+real = true
+
+[shot.marks]
+advanced = [638, 42, 87, 28]
+close = [698, 8, 30, 27]
+list = [11, 40, 176, 419]
+rows = [195, 77, 529, 294]
+
+[[shot]]
+name = "look-window"
+lang = "fr"
+look = "day"
+size = [736, 470]
+scale = 2
+real = true
+
+[shot.marks]
+advanced = [652, 42, 73, 28]
+close = [698, 8, 30, 27]
+list = [11, 40, 176, 419]
+rows = [195, 77, 529, 294]
+
+[[shot]]
+name = "look-window"
+lang = "fr"
+look = "evening"
+size = [736, 470]
+scale = 2
+real = true
+
+[shot.marks]
+advanced = [650, 42, 74, 28]
+close = [698, 8, 30, 27]
+list = [11, 40, 176, 419]
+rows = [195, 77, 529, 294]
+
+[[shot]]
+name = "mouse-carry"
+lang = "ar"
+look = "day"
+size = [552, 225]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [258, 151, 255, 57]
+file = [159, 33, 102, 126]
+folder = [18, 15, 102, 126]
+from = [402, 15, 102, 126]
+
+[[shot]]
+name = "mouse-carry"
+lang = "ar"
+look = "evening"
+size = [552, 225]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [258, 151, 252, 57]
+file = [159, 33, 102, 126]
+folder = [18, 15, 102, 126]
+from = [402, 15, 102, 126]
+
+[[shot]]
+name = "mouse-carry"
+lang = "en"
+look = "day"
+size = [552, 225]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [306, 151, 219, 57]
+file = [207, 33, 102, 126]
+folder = [420, 15, 102, 126]
+from = [36, 15, 102, 126]
+
+[[shot]]
+name = "mouse-carry"
+lang = "en"
+look = "evening"
+size = [552, 225]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [306, 151, 210, 57]
+file = [207, 33, 102, 126]
+folder = [420, 15, 102, 126]
+from = [36, 15, 102, 126]
+
+[[shot]]
+name = "mouse-carry"
+lang = "fr"
+look = "day"
+size = [552, 225]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [306, 151, 162, 57]
+file = [207, 33, 102, 126]
+folder = [420, 15, 102, 126]
+from = [36, 15, 102, 126]
+
+[[shot]]
+name = "mouse-carry"
+lang = "fr"
+look = "evening"
+size = [552, 225]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [306, 151, 165, 57]
+file = [207, 33, 102, 126]
+folder = [420, 15, 102, 126]
+from = [36, 15, 102, 126]
+
+[[shot]]
+name = "mouse-ctrl-key"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+ctrl = [17, 86, 101, 74]
+shift = [17, 1, 101, 74]
+
+[[shot]]
+name = "mouse-ctrl-key"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+ctrl = [17, 89, 99, 71]
+shift = [17, 3, 99, 71]
+
+[[shot]]
+name = "mouse-ctrl-key"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+ctrl = [17, 86, 101, 74]
+shift = [17, 1, 101, 74]
+
+[[shot]]
+name = "mouse-ctrl-key"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+ctrl = [17, 89, 99, 71]
+shift = [17, 3, 99, 71]
+
+[[shot]]
+name = "mouse-ctrl-key"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+ctrl = [17, 86, 101, 74]
+shift = [17, 1, 101, 74]
+
+[[shot]]
+name = "mouse-ctrl-key"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+ctrl = [17, 89, 99, 71]
+shift = [17, 3, 99, 71]
+
+[[shot]]
+name = "mouse-dropped"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+file = [110, 10, 66, 31]
+folder = [96, 27, 94, 116]
+
+[[shot]]
+name = "mouse-dropped"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+file = [110, 10, 66, 31]
+folder = [96, 27, 94, 116]
+
+[[shot]]
+name = "mouse-files"
+lang = "ar"
+look = "day"
+size = [552, 174]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [405, 12, 126, 150]
+second = [149, 12, 126, 150]
+
+[[shot]]
+name = "mouse-files"
+lang = "ar"
+look = "evening"
+size = [552, 174]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [405, 12, 126, 150]
+second = [149, 12, 126, 150]
+
+[[shot]]
+name = "mouse-files"
+lang = "en"
+look = "day"
+size = [552, 174]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [21, 12, 126, 150]
+second = [277, 12, 126, 150]
+
+[[shot]]
+name = "mouse-files"
+lang = "en"
+look = "evening"
+size = [552, 174]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [21, 12, 126, 150]
+second = [277, 12, 126, 150]
+
+[[shot]]
+name = "mouse-files"
+lang = "fr"
+look = "day"
+size = [552, 174]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [21, 12, 126, 150]
+second = [277, 12, 126, 150]
+
+[[shot]]
+name = "mouse-files"
+lang = "fr"
+look = "evening"
+size = [552, 174]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [21, 12, 126, 150]
+second = [277, 12, 126, 150]
+
+[[shot]]
+name = "mouse-grab-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grab = [161, 14, 99, 74]
+rclick = [51, 14, 99, 74]
+
+[[shot]]
+name = "mouse-grab-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grab = [161, 14, 96, 71]
+rclick = [51, 14, 96, 71]
+
+[[shot]]
+name = "mouse-keyboard"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+grab = [628, 46, 38, 28]
+rclick = [585, 46, 39, 28]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "mouse-keyboard"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+grab = [629, 47, 37, 27]
+rclick = [586, 47, 38, 27]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "mouse-keyboard"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+grab = [628, 46, 38, 28]
+rclick = [585, 46, 39, 28]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "mouse-keyboard"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+grab = [629, 47, 37, 27]
+rclick = [586, 47, 38, 27]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "mouse-keyboard"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+grab = [628, 46, 38, 28]
+rclick = [585, 46, 39, 28]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "mouse-keyboard"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+grab = [629, 47, 37, 27]
+rclick = [586, 47, 38, 27]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "mouse-menu-open"
+lang = "ar"
+look = "day"
+size = [352, 286]
+scale = 2
+real = true
+
+[shot.marks]
+burst = [192, 28, 98, 98]
+file = [198, 29, 77, 95]
+menu = [15, 77, 226, 177]
+open = [15, 77, 226, 59]
+
+[[shot]]
+name = "mouse-menu-open"
+lang = "ar"
+look = "evening"
+size = [352, 286]
+scale = 2
+real = true
+
+[shot.marks]
+burst = [192, 28, 98, 98]
+file = [198, 29, 77, 95]
+menu = [15, 77, 226, 177]
+open = [15, 77, 226, 59]
+
+[[shot]]
+name = "mouse-menu-open"
+lang = "en"
+look = "day"
+size = [352, 286]
+scale = 2
+real = true
+
+[shot.marks]
+burst = [28, 28, 98, 98]
+file = [34, 29, 77, 95]
+menu = [77, 77, 217, 177]
+open = [77, 77, 217, 59]
+
+[[shot]]
+name = "mouse-menu-open"
+lang = "en"
+look = "evening"
+size = [352, 286]
+scale = 2
+real = true
+
+[shot.marks]
+burst = [28, 28, 98, 98]
+file = [34, 29, 77, 95]
+menu = [77, 77, 217, 177]
+open = [77, 77, 217, 59]
+
+[[shot]]
+name = "mouse-menu-open"
+lang = "fr"
+look = "day"
+size = [352, 286]
+scale = 2
+real = true
+
+[shot.marks]
+burst = [28, 28, 98, 98]
+file = [34, 29, 77, 95]
+menu = [77, 77, 252, 177]
+open = [77, 77, 252, 59]
+
+[[shot]]
+name = "mouse-menu-open"
+lang = "fr"
+look = "evening"
+size = [352, 286]
+scale = 2
+real = true
+
+[shot.marks]
+burst = [27, 27, 101, 101]
+file = [34, 29, 77, 95]
+menu = [77, 77, 252, 177]
+open = [77, 77, 252, 59]
+
+[[shot]]
+name = "mouse-rclick-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grab = [161, 14, 99, 74]
+rclick = [51, 14, 99, 74]
+
+[[shot]]
+name = "mouse-rclick-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grab = [161, 14, 96, 71]
+rclick = [51, 14, 96, 71]
+
+[[shot]]
+name = "mouse-ring"
+lang = "all"
+look = "day"
+size = [552, 294]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [335, 211, 101, 71]
+file = [204, 65, 128, 158]
+ring = [134, 2, 285, 285]
+
+[[shot]]
+name = "mouse-ring"
+lang = "all"
+look = "evening"
+size = [552, 294]
+scale = 1.5
+real = true
+
+[shot.marks]
+badge = [335, 211, 101, 71]
+file = [204, 65, 128, 158]
+ring = [134, 2, 285, 285]
+
+[[shot]]
+name = "mouse-settings-advanced"
+lang = "ar"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+advanced = [70, 11, 180, 47]
+
+[[shot]]
+name = "mouse-settings-advanced"
+lang = "ar"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+advanced = [76, 11, 174, 47]
+
+[[shot]]
+name = "mouse-settings-advanced"
+lang = "en"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+advanced = [108, 72, 142, 47]
+
+[[shot]]
+name = "mouse-settings-advanced"
+lang = "en"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+advanced = [105, 72, 145, 47]
+
+[[shot]]
+name = "mouse-settings-advanced"
+lang = "fr"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+advanced = [128, 72, 122, 47]
+
+[[shot]]
+name = "mouse-settings-advanced"
+lang = "fr"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+advanced = [126, 72, 124, 47]
+
+[[shot]]
+name = "mouse-settings-features"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "mouse-settings-features"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "mouse-settings-features"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "mouse-settings-features"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "mouse-settings-features"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "mouse-settings-features"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "mouse-settings-hold"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 27, 52, 52]
+more = [483, 27, 52, 52]
+time = [271, 27, 264, 52]
+
+[[shot]]
+name = "mouse-settings-hold"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 27, 52, 52]
+more = [483, 27, 52, 52]
+time = [271, 27, 264, 52]
+
+[[shot]]
+name = "mouse-settings-hold"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 27, 52, 52]
+more = [483, 27, 52, 52]
+time = [271, 27, 264, 52]
+
+[[shot]]
+name = "mouse-settings-hold"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 27, 52, 52]
+more = [483, 27, 52, 52]
+time = [271, 27, 264, 52]
+
+[[shot]]
+name = "mouse-settings-hold"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 27, 52, 52]
+more = [483, 27, 52, 52]
+time = [271, 27, 264, 52]
+
+[[shot]]
+name = "mouse-settings-hold"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 27, 52, 52]
+more = [483, 27, 52, 52]
+time = [271, 27, 264, 52]
+
+[[shot]]
+name = "mouse-settings-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+settings = [93, 51, 99, 74]
+
+[[shot]]
+name = "mouse-settings-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+settings = [93, 51, 96, 71]
+
+[[shot]]
+name = "mouse-settings-mouse"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "mouse-settings-mouse"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "mouse-settings-mouse"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-mouse"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-mouse"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-mouse"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-next"
+lang = "ar"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [165, 28, 72, 55]
+
+[[shot]]
+name = "mouse-settings-next"
+lang = "ar"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [165, 28, 72, 55]
+
+[[shot]]
+name = "mouse-settings-next"
+lang = "en"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [165, 28, 72, 55]
+
+[[shot]]
+name = "mouse-settings-next"
+lang = "en"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [165, 28, 72, 55]
+
+[[shot]]
+name = "mouse-settings-next"
+lang = "fr"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [165, 28, 72, 55]
+
+[[shot]]
+name = "mouse-settings-next"
+lang = "fr"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [165, 28, 72, 55]
+
+[[shot]]
+name = "mouse-settings-rclick"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "mouse-settings-rclick"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "mouse-settings-rclick"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "mouse-settings-rclick"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "mouse-settings-rclick"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "mouse-settings-rclick"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "mouse-settings-sounds"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "mouse-settings-sounds"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "mouse-settings-sounds"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-sounds"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-sounds"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-sounds"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-system"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "mouse-settings-system"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "mouse-settings-system"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-system"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-system"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-settings-system"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "mouse-text"
+lang = "ar"
+look = "day"
+size = [736, 240]
+scale = 2
+real = true
+
+[shot.marks]
+badge = [414, 144, 255, 57]
+from = [608, 56, 6, 67]
+text = [386, 56, 228, 67]
+to = [386, 56, 6, 67]
+
+[[shot]]
+name = "mouse-text"
+lang = "ar"
+look = "evening"
+size = [736, 240]
+scale = 2
+real = true
+
+[shot.marks]
+badge = [414, 144, 252, 57]
+from = [608, 56, 6, 67]
+text = [386, 56, 228, 67]
+to = [386, 56, 6, 67]
+
+[[shot]]
+name = "mouse-text"
+lang = "en"
+look = "day"
+size = [736, 240]
+scale = 2
+real = true
+
+[shot.marks]
+badge = [497, 145, 219, 57]
+from = [134, 65, 6, 50]
+text = [134, 65, 311, 50]
+to = [439, 65, 6, 50]
+
+[[shot]]
+name = "mouse-text"
+lang = "en"
+look = "evening"
+size = [736, 240]
+scale = 2
+real = true
+
+[shot.marks]
+badge = [497, 145, 210, 57]
+from = [134, 65, 6, 50]
+text = [134, 65, 311, 50]
+to = [439, 65, 6, 50]
+
+[[shot]]
+name = "mouse-text"
+lang = "fr"
+look = "day"
+size = [736, 240]
+scale = 2
+real = true
+
+[shot.marks]
+badge = [533, 145, 162, 57]
+from = [76, 65, 6, 50]
+text = [76, 65, 405, 50]
+to = [475, 65, 6, 50]
+
+[[shot]]
+name = "mouse-text"
+lang = "fr"
+look = "evening"
+size = [736, 240]
+scale = 2
+real = true
+
+[shot.marks]
+badge = [533, 145, 165, 57]
+from = [76, 65, 6, 50]
+text = [76, 65, 405, 50]
+to = [475, 65, 6, 50]
+
+[[shot]]
+name = "scroll-keyboard"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+pad = [585, 85, 82, 81]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "scroll-keyboard"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+pad = [586, 86, 81, 80]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "scroll-keyboard"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+pad = [585, 85, 82, 81]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "scroll-keyboard"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+pad = [586, 86, 81, 80]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "scroll-keyboard"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+pad = [585, 85, 82, 81]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "scroll-keyboard"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+pad = [586, 86, 81, 80]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "scroll-pad-fast"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+foot = [63, 132, 159, 31]
+stop = [114, 29, 57, 57]
+
+[[shot]]
+name = "scroll-pad-fast"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+foot = [63, 131, 159, 31]
+stop = [112, 28, 57, 57]
+
+[[shot]]
+name = "scroll-pad-right"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+left = [37, 49, 71, 66]
+right = [177, 49, 71, 66]
+stop = [114, 55, 57, 57]
+
+[[shot]]
+name = "scroll-pad-right"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+left = [38, 48, 71, 66]
+right = [173, 48, 71, 66]
+stop = [112, 54, 57, 57]
+
+[[shot]]
+name = "scroll-pad-slow"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+foot = [63, 132, 159, 31]
+stop = [114, 29, 57, 57]
+
+[[shot]]
+name = "scroll-pad-slow"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+foot = [63, 131, 159, 31]
+stop = [112, 28, 57, 57]
+
+[[shot]]
+name = "scroll-pad-stop"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+foot = [63, 132, 159, 31]
+stop = [114, 29, 57, 57]
+
+[[shot]]
+name = "scroll-pad-stop"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+foot = [63, 131, 159, 31]
+stop = [112, 28, 57, 57]
+
+[[shot]]
+name = "scroll-page"
+lang = "ar"
+look = "day"
+size = [920, 245]
+scale = 2.5
+real = true
+
+[shot.marks]
+frame = [75, 15, 770, 216]
+heading = [107, 27, 706, 45]
+
+[[shot]]
+name = "scroll-page"
+lang = "ar"
+look = "evening"
+size = [920, 245]
+scale = 2.5
+real = true
+
+[shot.marks]
+frame = [75, 15, 770, 216]
+heading = [107, 27, 706, 45]
+
+[[shot]]
+name = "scroll-page"
+lang = "en"
+look = "day"
+size = [920, 245]
+scale = 2.5
+real = true
+
+[shot.marks]
+frame = [75, 15, 770, 216]
+heading = [107, 27, 706, 34]
+
+[[shot]]
+name = "scroll-page"
+lang = "en"
+look = "evening"
+size = [920, 245]
+scale = 2.5
+real = true
+
+[shot.marks]
+frame = [75, 15, 770, 216]
+heading = [107, 27, 706, 34]
+
+[[shot]]
+name = "scroll-page"
+lang = "fr"
+look = "day"
+size = [920, 245]
+scale = 2.5
+real = true
+
+[shot.marks]
+frame = [75, 15, 770, 216]
+heading = [107, 27, 706, 34]
+
+[[shot]]
+name = "scroll-page"
+lang = "fr"
+look = "evening"
+size = [920, 245]
+scale = 2.5
+real = true
+
+[shot.marks]
+frame = [75, 15, 770, 216]
+heading = [107, 27, 706, 34]
+
+[[shot]]
+name = "scroll-settings-scroll"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "scroll-settings-scroll"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "scroll-settings-scroll"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "scroll-settings-scroll"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "scroll-settings-scroll"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "scroll-settings-scroll"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "scroll-settings-speeds"
+lang = "ar"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+fast = [323, 126, 160, 52]
+slow = [323, 26, 160, 52]
+
+[[shot]]
+name = "scroll-settings-speeds"
+lang = "ar"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+fast = [323, 126, 160, 52]
+slow = [323, 26, 160, 52]
+
+[[shot]]
+name = "scroll-settings-speeds"
+lang = "en"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+fast = [323, 126, 160, 52]
+slow = [323, 26, 160, 52]
+
+[[shot]]
+name = "scroll-settings-speeds"
+lang = "en"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+fast = [323, 126, 160, 52]
+slow = [323, 26, 160, 52]
+
+[[shot]]
+name = "scroll-settings-speeds"
+lang = "fr"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+fast = [323, 126, 160, 52]
+slow = [323, 26, 160, 52]
+
+[[shot]]
+name = "scroll-settings-speeds"
+lang = "fr"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+fast = [323, 126, 160, 52]
+slow = [323, 26, 160, 52]
+
+[[shot]]
+name = "scroll-settings-stops"
+lang = "ar"
+look = "day"
+size = [552, 306]
+scale = 1.5
+real = true
+
+[shot.marks]
+after = [323, 27, 160, 52]
+click = [381, 240, 155, 27]
+end = [381, 140, 155, 27]
+
+[[shot]]
+name = "scroll-settings-stops"
+lang = "ar"
+look = "evening"
+size = [552, 306]
+scale = 1.5
+real = true
+
+[shot.marks]
+after = [323, 27, 160, 52]
+click = [371, 235, 165, 37]
+end = [371, 135, 165, 37]
+
+[[shot]]
+name = "scroll-settings-stops"
+lang = "en"
+look = "day"
+size = [552, 306]
+scale = 1.5
+real = true
+
+[shot.marks]
+after = [323, 27, 160, 52]
+click = [381, 240, 155, 27]
+end = [381, 140, 155, 27]
+
+[[shot]]
+name = "scroll-settings-stops"
+lang = "en"
+look = "evening"
+size = [552, 306]
+scale = 1.5
+real = true
+
+[shot.marks]
+after = [323, 27, 160, 52]
+click = [371, 235, 165, 37]
+end = [371, 135, 165, 37]
+
+[[shot]]
+name = "scroll-settings-stops"
+lang = "fr"
+look = "day"
+size = [552, 306]
+scale = 1.5
+real = true
+
+[shot.marks]
+after = [323, 27, 160, 52]
+click = [381, 240, 155, 27]
+end = [381, 140, 155, 27]
+
+[[shot]]
+name = "scroll-settings-stops"
+lang = "fr"
+look = "evening"
+size = [552, 306]
+scale = 1.5
+real = true
+
+[shot.marks]
+after = [323, 27, 160, 52]
+click = [371, 235, 165, 37]
+end = [371, 135, 165, 37]
+
+[[shot]]
+name = "selected-ask"
+lang = "ar"
+look = "day"
+size = [1610, 245]
+scale = 4.375
+real = true
+
+[shot.marks]
+lang = [529, 126, 739, 77]
+later = [1288, 126, 123, 77]
+
+[[shot]]
+name = "selected-ask"
+lang = "ar"
+look = "evening"
+size = [1610, 245]
+scale = 4.375
+real = true
+
+[shot.marks]
+lang = [476, 124, 751, 82]
+later = [1246, 124, 123, 82]
+
+[[shot]]
+name = "selected-ask"
+lang = "en"
+look = "day"
+size = [1610, 245]
+scale = 4.375
+real = true
+
+[shot.marks]
+lang = [585, 126, 761, 77]
+later = [1368, 126, 137, 77]
+
+[[shot]]
+name = "selected-ask"
+lang = "en"
+look = "evening"
+size = [1610, 245]
+scale = 4.375
+real = true
+
+[shot.marks]
+lang = [590, 128, 773, 77]
+later = [1379, 128, 140, 77]
+
+[[shot]]
+name = "selected-ask"
+lang = "fr"
+look = "day"
+size = [1610, 245]
+scale = 4.375
+real = true
+
+[shot.marks]
+lang = [551, 126, 764, 77]
+later = [1334, 126, 198, 77]
+
+[[shot]]
+name = "selected-ask"
+lang = "fr"
+look = "evening"
+size = [1610, 245]
+scale = 4.375
+real = true
+
+[shot.marks]
+lang = [560, 128, 770, 77]
+later = [1349, 128, 198, 77]
+
+[[shot]]
+name = "selected-done"
+lang = "ar"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+done = [20, 110, 176, 8]
+
+[[shot]]
+name = "selected-done"
+lang = "ar"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+done = [20, 110, 178, 8]
+
+[[shot]]
+name = "selected-done"
+lang = "en"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+done = [20, 110, 160, 8]
+
+[[shot]]
+name = "selected-done"
+lang = "en"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+done = [20, 110, 164, 8]
+
+[[shot]]
+name = "selected-done"
+lang = "fr"
+look = "day"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+done = [20, 110, 146, 8]
+
+[[shot]]
+name = "selected-done"
+lang = "fr"
+look = "evening"
+size = [264, 156]
+scale = 1.5
+real = true
+
+[shot.marks]
+done = [20, 110, 150, 8]
+
+[[shot]]
+name = "selected-paste"
+lang = "ar"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+caret = [366, 34, 2, 45]
+paste = [298, 194, 140, 8]
+
+[[shot]]
+name = "selected-paste"
+lang = "ar"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+caret = [366, 34, 2, 45]
+paste = [300, 194, 136, 8]
+
+[[shot]]
+name = "selected-paste"
+lang = "en"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+caret = [366, 45, 2, 34]
+paste = [298, 194, 140, 8]
+
+[[shot]]
+name = "selected-paste"
+lang = "en"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+caret = [366, 45, 2, 34]
+paste = [294, 194, 148, 8]
+
+[[shot]]
+name = "selected-paste"
+lang = "fr"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+caret = [366, 45, 2, 34]
+paste = [295, 194, 146, 8]
+
+[[shot]]
+name = "selected-paste"
+lang = "fr"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+caret = [367, 45, 2, 34]
+paste = [292, 194, 152, 8]
+
+[[shot]]
+name = "selected-settings-keys"
+lang = "ar"
+look = "day"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+keys = [84, 121, 452, 49]
+
+[[shot]]
+name = "selected-settings-keys"
+lang = "ar"
+look = "evening"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+keys = [92, 125, 444, 49]
+
+[[shot]]
+name = "selected-settings-keys"
+lang = "en"
+look = "day"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+keys = [60, 118, 475, 49]
+
+[[shot]]
+name = "selected-settings-keys"
+lang = "en"
+look = "evening"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+keys = [48, 118, 487, 49]
+
+[[shot]]
+name = "selected-settings-keys"
+lang = "fr"
+look = "day"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+keys = [136, 118, 400, 49]
+
+[[shot]]
+name = "selected-settings-keys"
+lang = "fr"
+look = "evening"
+size = [552, 228]
+scale = 1.5
+real = true
+
+[shot.marks]
+keys = [127, 118, 409, 49]
+
+[[shot]]
+name = "selected-settings-line"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "selected-settings-line"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "selected-settings-line"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "selected-settings-line"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "selected-settings-line"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "selected-settings-line"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "selected-settings-time"
+lang = "ar"
+look = "day"
+size = [552, 123]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 36, 52, 52]
+more = [483, 36, 52, 52]
+time = [271, 36, 264, 52]
+
+[[shot]]
+name = "selected-settings-time"
+lang = "ar"
+look = "evening"
+size = [552, 123]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 36, 52, 52]
+more = [483, 36, 52, 52]
+time = [271, 36, 264, 52]
+
+[[shot]]
+name = "selected-settings-time"
+lang = "en"
+look = "day"
+size = [552, 123]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 36, 52, 52]
+more = [483, 36, 52, 52]
+time = [271, 36, 264, 52]
+
+[[shot]]
+name = "selected-settings-time"
+lang = "en"
+look = "evening"
+size = [552, 123]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 36, 52, 52]
+more = [483, 36, 52, 52]
+time = [271, 36, 264, 52]
+
+[[shot]]
+name = "selected-settings-time"
+lang = "fr"
+look = "day"
+size = [552, 123]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 36, 52, 52]
+more = [483, 36, 52, 52]
+time = [271, 36, 264, 52]
+
+[[shot]]
+name = "selected-settings-time"
+lang = "fr"
+look = "evening"
+size = [552, 123]
+scale = 1.5
+real = true
+
+[shot.marks]
+less = [271, 36, 52, 52]
+more = [483, 36, 52, 52]
+time = [271, 36, 264, 52]
+
+[[shot]]
+name = "selected-strip"
+lang = "ar"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [93, 194, 130, 8]
+cut = [223, 194, 132, 8]
+paste = [355, 194, 140, 8]
+text = [302, 34, 133, 45]
+translate = [495, 194, 148, 8]
+
+[[shot]]
+name = "selected-strip"
+lang = "ar"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [95, 194, 132, 8]
+cut = [227, 194, 132, 8]
+paste = [359, 194, 136, 8]
+text = [302, 34, 133, 45]
+translate = [495, 194, 146, 8]
+
+[[shot]]
+name = "selected-strip"
+lang = "en"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [78, 194, 140, 8]
+cut = [218, 194, 122, 8]
+paste = [340, 194, 140, 8]
+text = [287, 45, 163, 34]
+translate = [480, 194, 178, 8]
+
+[[shot]]
+name = "selected-strip"
+lang = "en"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [66, 194, 142, 8]
+cut = [208, 194, 124, 8]
+paste = [332, 194, 148, 8]
+text = [287, 45, 163, 34]
+translate = [480, 194, 190, 8]
+
+[[shot]]
+name = "selected-strip"
+lang = "fr"
+look = "day"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [52, 194, 154, 8]
+cut = [206, 194, 162, 8]
+paste = [368, 194, 146, 8]
+text = [277, 45, 182, 34]
+translate = [514, 194, 170, 8]
+
+[[shot]]
+name = "selected-strip"
+lang = "fr"
+look = "evening"
+size = [736, 224]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [41, 194, 158, 8]
+cut = [199, 194, 166, 8]
+paste = [365, 194, 152, 8]
+text = [276, 45, 182, 34]
+translate = [517, 194, 178, 8]
+
+[[shot]]
+name = "shortcuts-arrange-tiles"
+lang = "ar"
+look = "day"
+size = [552, 393]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [197, 2, 165, 155]
+save = [359, 331, 177, 50]
+
+[[shot]]
+name = "shortcuts-arrange-tiles"
+lang = "ar"
+look = "evening"
+size = [552, 393]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [197, 4, 165, 153]
+save = [363, 331, 173, 50]
+
+[[shot]]
+name = "shortcuts-arrange-tiles"
+lang = "en"
+look = "day"
+size = [552, 393]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [197, 16, 165, 147]
+save = [373, 331, 163, 50]
+
+[[shot]]
+name = "shortcuts-arrange-tiles"
+lang = "en"
+look = "evening"
+size = [552, 393]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [197, 15, 165, 148]
+save = [368, 331, 168, 50]
+
+[[shot]]
+name = "shortcuts-arrange-tiles"
+lang = "fr"
+look = "day"
+size = [552, 393]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [196, 16, 165, 147]
+save = [321, 331, 215, 50]
+
+[[shot]]
+name = "shortcuts-arrange-tiles"
+lang = "fr"
+look = "evening"
+size = [552, 393]
+scale = 1.5
+real = true
+
+[shot.marks]
+first = [197, 15, 165, 148]
+save = [314, 331, 222, 50]
+
+[[shot]]
+name = "shortcuts-copy-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+copy = [51, 14, 99, 74]
+paste = [161, 14, 99, 74]
+
+[[shot]]
+name = "shortcuts-copy-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+copy = [51, 14, 96, 71]
+paste = [161, 14, 96, 71]
+
+[[shot]]
+name = "shortcuts-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shortcuts = [165, 14, 99, 74]
+
+[[shot]]
+name = "shortcuts-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shortcuts = [165, 14, 96, 71]
+
+[[shot]]
+name = "shortcuts-keyboard"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+shortcuts = [671, 46, 38, 28]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "shortcuts-keyboard"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+shortcuts = [671, 47, 37, 27]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "shortcuts-keyboard"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+shortcuts = [671, 46, 38, 28]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "shortcuts-keyboard"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+shortcuts = [671, 47, 37, 27]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "shortcuts-keyboard"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+shortcuts = [671, 46, 38, 28]
+side = [585, 46, 124, 159]
+
+[[shot]]
+name = "shortcuts-keyboard"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+shortcuts = [671, 47, 37, 27]
+side = [586, 47, 122, 158]
+
+[[shot]]
+name = "shortcuts-next"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+next = [165, 51, 99, 74]
+
+[[shot]]
+name = "shortcuts-next"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+next = [165, 51, 96, 71]
+
+[[shot]]
+name = "shortcuts-page-1"
+lang = "all"
+look = "day"
+size = [350, 441]
+scale = 1.75
+real = true
+
+[shot.marks]
+key = [14, 183, 99, 74]
+next = [237, 354, 99, 74]
+shortcuts = [237, 13, 99, 74]
+
+[[shot]]
+name = "shortcuts-page-1"
+lang = "all"
+look = "evening"
+size = [350, 441]
+scale = 1.75
+real = true
+
+[shot.marks]
+key = [14, 183, 96, 71]
+next = [234, 354, 96, 71]
+shortcuts = [234, 13, 96, 71]
+
+[[shot]]
+name = "shortcuts-page-1-row-1"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 209, 74]
+
+[[shot]]
+name = "shortcuts-page-1-row-1"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 206, 71]
+
+[[shot]]
+name = "shortcuts-page-1-row-2"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 322, 74]
+
+[[shot]]
+name = "shortcuts-page-1-row-2"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 316, 71]
+
+[[shot]]
+name = "shortcuts-page-1-row-3"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 322, 74]
+
+[[shot]]
+name = "shortcuts-page-1-row-3"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 316, 71]
+
+[[shot]]
+name = "shortcuts-page-1-row-4"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 322, 74]
+
+[[shot]]
+name = "shortcuts-page-1-row-4"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 316, 71]
+
+[[shot]]
+name = "shortcuts-page-1-row-5"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 209, 74]
+
+[[shot]]
+name = "shortcuts-page-1-row-5"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 206, 71]
+
+[[shot]]
+name = "shortcuts-page-2-row-1"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 209, 74]
+
+[[shot]]
+name = "shortcuts-page-2-row-1"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 206, 71]
+
+[[shot]]
+name = "shortcuts-page-2-row-2"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 322, 74]
+
+[[shot]]
+name = "shortcuts-page-2-row-2"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 316, 71]
+
+[[shot]]
+name = "shortcuts-page-2-row-3"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 322, 74]
+
+[[shot]]
+name = "shortcuts-page-2-row-3"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 316, 71]
+
+[[shot]]
+name = "shortcuts-page-2-row-4"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 322, 74]
+
+[[shot]]
+name = "shortcuts-page-2-row-4"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 316, 71]
+
+[[shot]]
+name = "shortcuts-page-2-row-5"
+lang = "all"
+look = "day"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 99, 74]
+
+[[shot]]
+name = "shortcuts-page-2-row-5"
+lang = "all"
+look = "evening"
+size = [350, 91]
+scale = 1.75
+real = true
+
+[shot.marks]
+row = [14, 8, 96, 71]
+
+[[shot]]
+name = "shortcuts-page-3"
+lang = "all"
+look = "day"
+size = [350, 441]
+scale = 1.75
+real = true
+
+[shot.marks]
+key = [237, 98, 99, 74]
+next = [237, 354, 99, 74]
+shortcuts = [237, 13, 99, 74]
+
+[[shot]]
+name = "shortcuts-page-3"
+lang = "all"
+look = "evening"
+size = [350, 441]
+scale = 1.75
+real = true
+
+[shot.marks]
+key = [234, 98, 96, 71]
+next = [234, 354, 96, 71]
+shortcuts = [234, 13, 96, 71]
+
+[[shot]]
+name = "shortcuts-power-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+power = [165, 51, 99, 74]
+
+[[shot]]
+name = "shortcuts-power-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+power = [165, 51, 96, 71]
+
+[[shot]]
+name = "shortcuts-settings-arrange"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+row = [1, 7, 550, 92]
+
+[[shot]]
+name = "shortcuts-settings-arrange"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+row = [1, 7, 550, 92]
+
+[[shot]]
+name = "shortcuts-settings-arrange"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+row = [1, 7, 550, 92]
+
+[[shot]]
+name = "shortcuts-settings-arrange"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+row = [1, 7, 550, 92]
+
+[[shot]]
+name = "shortcuts-settings-arrange"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+row = [1, 7, 550, 92]
+
+[[shot]]
+name = "shortcuts-settings-arrange"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+row = [1, 7, 550, 92]
+
+[[shot]]
+name = "shortcuts-switch-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+switch-app = [51, 14, 99, 74]
+
+[[shot]]
+name = "shortcuts-switch-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+switch-app = [51, 14, 96, 71]
+
+[[shot]]
+name = "snip-ask"
+lang = "ar"
+look = "day"
+size = [736, 232]
+scale = 2
+real = true
+
+[shot.marks]
+back = [26, 97, 113, 54]
+drop = [149, 97, 160, 54]
+save = [321, 97, 109, 54]
+
+[[shot]]
+name = "snip-ask"
+lang = "ar"
+look = "evening"
+size = [736, 232]
+scale = 2
+real = true
+
+[shot.marks]
+back = [26, 101, 113, 54]
+drop = [149, 101, 160, 54]
+save = [318, 101, 109, 54]
+
+[[shot]]
+name = "snip-ask"
+lang = "en"
+look = "day"
+size = [736, 232]
+scale = 2
+real = true
+
+[shot.marks]
+back = [26, 97, 116, 54]
+drop = [152, 97, 172, 54]
+save = [333, 97, 114, 54]
+
+[[shot]]
+name = "snip-ask"
+lang = "en"
+look = "evening"
+size = [736, 232]
+scale = 2
+real = true
+
+[shot.marks]
+back = [26, 97, 118, 54]
+drop = [154, 97, 168, 54]
+save = [331, 97, 116, 54]
+
+[[shot]]
+name = "snip-ask"
+lang = "fr"
+look = "day"
+size = [736, 232]
+scale = 2
+real = true
+
+[shot.marks]
+back = [26, 97, 135, 54]
+drop = [171, 97, 244, 54]
+save = [426, 97, 175, 54]
+
+[[shot]]
+name = "snip-ask"
+lang = "fr"
+look = "evening"
+size = [736, 232]
+scale = 2
+real = true
+
+[shot.marks]
+back = [26, 97, 133, 54]
+drop = [169, 97, 243, 54]
+save = [424, 97, 175, 54]
+
+[[shot]]
+name = "snip-bar-end"
+lang = "all"
+look = "day"
+size = [264, 111]
+scale = 1.5
+real = true
+
+[shot.marks]
+close = [71, 23, 57, 57]
+settings = [14, 23, 57, 57]
+
+[[shot]]
+name = "snip-bar-end"
+lang = "all"
+look = "evening"
+size = [264, 111]
+scale = 1.5
+real = true
+
+[shot.marks]
+close = [71, 23, 57, 57]
+settings = [13, 23, 57, 57]
+
+[[shot]]
+name = "snip-bar-pictures"
+lang = "ar"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+full = [454, 23, 175, 57]
+region = [206, 23, 131, 57]
+window = [338, 23, 116, 57]
+
+[[shot]]
+name = "snip-bar-pictures"
+lang = "ar"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+full = [459, 23, 170, 57]
+region = [217, 23, 124, 57]
+window = [342, 23, 116, 57]
+
+[[shot]]
+name = "snip-bar-pictures"
+lang = "en"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+full = [461, 23, 168, 57]
+region = [176, 23, 136, 57]
+window = [313, 23, 148, 57]
+
+[[shot]]
+name = "snip-bar-pictures"
+lang = "en"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+full = [454, 23, 175, 57]
+region = [166, 23, 138, 57]
+window = [304, 23, 150, 57]
+
+[[shot]]
+name = "snip-bar-pictures"
+lang = "fr"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+full = [457, 23, 172, 57]
+region = [196, 23, 119, 57]
+window = [316, 23, 141, 57]
+
+[[shot]]
+name = "snip-bar-pictures"
+lang = "fr"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+full = [451, 23, 178, 57]
+region = [182, 23, 121, 57]
+window = [304, 23, 146, 57]
+
+[[shot]]
+name = "snip-bar-videos"
+lang = "ar"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [501, 23, 57, 57]
+full = [202, 23, 231, 57]
+region = [15, 23, 187, 57]
+settings = [443, 23, 57, 57]
+
+[[shot]]
+name = "snip-bar-videos"
+lang = "ar"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [486, 23, 57, 57]
+full = [194, 23, 224, 57]
+region = [15, 23, 178, 57]
+settings = [429, 23, 57, 57]
+
+[[shot]]
+name = "snip-bar-videos"
+lang = "en"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [496, 23, 57, 57]
+full = [206, 23, 222, 57]
+region = [15, 23, 190, 57]
+settings = [439, 23, 57, 57]
+
+[[shot]]
+name = "snip-bar-videos"
+lang = "en"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [503, 23, 57, 57]
+full = [206, 23, 229, 57]
+region = [15, 23, 190, 57]
+settings = [445, 23, 57, 57]
+
+[[shot]]
+name = "snip-bar-videos"
+lang = "fr"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [545, 23, 57, 57]
+full = [246, 23, 231, 57]
+region = [15, 23, 231, 57]
+settings = [487, 23, 57, 57]
+
+[[shot]]
+name = "snip-bar-videos"
+lang = "fr"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [550, 23, 57, 57]
+full = [248, 23, 234, 57]
+region = [15, 23, 232, 57]
+settings = [492, 23, 57, 57]
+
+[[shot]]
+name = "snip-cover"
+lang = "ar"
+look = "day"
+size = [552, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+cover = [219, 27, 113, 41]
+
+[[shot]]
+name = "snip-cover"
+lang = "ar"
+look = "evening"
+size = [552, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+cover = [219, 27, 113, 41]
+
+[[shot]]
+name = "snip-cover"
+lang = "en"
+look = "day"
+size = [552, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+cover = [219, 27, 113, 41]
+
+[[shot]]
+name = "snip-cover"
+lang = "en"
+look = "evening"
+size = [552, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+cover = [219, 27, 113, 41]
+
+[[shot]]
+name = "snip-cover"
+lang = "fr"
+look = "day"
+size = [552, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+cover = [219, 27, 113, 41]
+
+[[shot]]
+name = "snip-cover"
+lang = "fr"
+look = "evening"
+size = [552, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+cover = [219, 27, 113, 41]
+
+[[shot]]
+name = "snip-done"
+lang = "ar"
+look = "day"
+size = [874, 114]
+scale = 2.375
+real = true
+
+[shot.marks]
+copy = [469, 28, 111, 57]
+play = [175, 28, 131, 57]
+save = [580, 28, 114, 57]
+speed = [307, 28, 162, 57]
+
+[[shot]]
+name = "snip-done"
+lang = "ar"
+look = "evening"
+size = [874, 114]
+scale = 2.375
+real = true
+
+[shot.marks]
+copy = [473, 28, 111, 57]
+play = [183, 28, 128, 57]
+save = [584, 28, 113, 57]
+speed = [311, 28, 162, 57]
+
+[[shot]]
+name = "snip-done"
+lang = "en"
+look = "day"
+size = [874, 114]
+scale = 2.375
+real = true
+
+[shot.marks]
+copy = [450, 28, 121, 57]
+play = [177, 28, 111, 57]
+save = [571, 28, 116, 57]
+speed = [288, 28, 162, 57]
+
+[[shot]]
+name = "snip-done"
+lang = "en"
+look = "evening"
+size = [874, 114]
+scale = 2.375
+real = true
+
+[shot.marks]
+copy = [455, 28, 121, 57]
+play = [171, 28, 114, 57]
+save = [576, 28, 119, 57]
+speed = [286, 28, 168, 57]
+
+[[shot]]
+name = "snip-done"
+lang = "fr"
+look = "day"
+size = [874, 114]
+scale = 2.375
+real = true
+
+[shot.marks]
+copy = [411, 28, 133, 57]
+play = [136, 28, 106, 57]
+save = [545, 28, 170, 57]
+speed = [243, 28, 168, 57]
+
+[[shot]]
+name = "snip-done"
+lang = "fr"
+look = "evening"
+size = [874, 114]
+scale = 2.375
+real = true
+
+[shot.marks]
+copy = [415, 28, 135, 57]
+play = [128, 28, 109, 57]
+save = [550, 28, 177, 57]
+speed = [238, 28, 177, 57]
+
+[[shot]]
+name = "snip-editor"
+lang = "ar"
+look = "day"
+size = [1426, 682]
+scale = 3.875
+real = true
+
+[shot.marks]
+drawn = [799, 519, 143, 96]
+inks = [41, 171, 829, 60]
+keeps = [1147, 92, 118, 60]
+tools = [41, 92, 951, 60]
+
+[[shot]]
+name = "snip-editor"
+lang = "ar"
+look = "evening"
+size = [1426, 682]
+scale = 3.875
+real = true
+
+[shot.marks]
+drawn = [799, 519, 143, 96]
+inks = [41, 171, 824, 60]
+keeps = [1147, 92, 118, 60]
+tools = [41, 92, 951, 60]
+
+[[shot]]
+name = "snip-editor"
+lang = "en"
+look = "day"
+size = [1426, 682]
+scale = 3.875
+real = true
+
+[shot.marks]
+drawn = [799, 519, 143, 96]
+inks = [41, 171, 885, 60]
+keeps = [1126, 92, 133, 60]
+tools = [41, 92, 951, 60]
+
+[[shot]]
+name = "snip-editor"
+lang = "en"
+look = "evening"
+size = [1426, 682]
+scale = 3.875
+real = true
+
+[shot.marks]
+drawn = [799, 519, 143, 96]
+inks = [41, 171, 896, 60]
+keeps = [1126, 92, 131, 60]
+tools = [41, 92, 951, 60]
+
+[[shot]]
+name = "snip-editor"
+lang = "fr"
+look = "day"
+size = [1426, 682]
+scale = 3.875
+real = true
+
+[shot.marks]
+drawn = [799, 519, 143, 96]
+inks = [41, 171, 935, 60]
+keeps = [1044, 92, 148, 60]
+tools = [41, 92, 951, 60]
+
+[[shot]]
+name = "snip-editor"
+lang = "fr"
+look = "evening"
+size = [1426, 682]
+scale = 3.875
+real = true
+
+[shot.marks]
+drawn = [799, 519, 143, 96]
+inks = [41, 171, 943, 60]
+keeps = [1046, 92, 146, 60]
+tools = [41, 92, 951, 60]
+
+[[shot]]
+name = "snip-frame"
+lang = "ar"
+look = "day"
+size = [644, 217]
+scale = 1.75
+real = true
+
+[shot.marks]
+copy = [98, 142, 111, 57]
+from = [68, 38, 31, 31]
+to = [575, 106, 31, 31]
+
+[[shot]]
+name = "snip-frame"
+lang = "ar"
+look = "evening"
+size = [644, 217]
+scale = 1.75
+real = true
+
+[shot.marks]
+copy = [106, 142, 111, 57]
+from = [69, 38, 31, 31]
+to = [575, 106, 31, 31]
+
+[[shot]]
+name = "snip-frame"
+lang = "en"
+look = "day"
+size = [644, 217]
+scale = 1.75
+real = true
+
+[shot.marks]
+copy = [102, 142, 121, 57]
+from = [69, 38, 31, 31]
+to = [575, 106, 31, 31]
+
+[[shot]]
+name = "snip-frame"
+lang = "en"
+look = "evening"
+size = [644, 217]
+scale = 1.75
+real = true
+
+[shot.marks]
+copy = [96, 142, 121, 57]
+from = [68, 38, 31, 31]
+to = [574, 106, 31, 31]
+
+[[shot]]
+name = "snip-frame"
+lang = "fr"
+look = "day"
+size = [644, 217]
+scale = 1.75
+real = true
+
+[shot.marks]
+copy = [37, 142, 133, 57]
+from = [68, 38, 31, 31]
+to = [574, 106, 31, 31]
+
+[[shot]]
+name = "snip-frame"
+lang = "fr"
+look = "evening"
+size = [644, 217]
+scale = 1.75
+real = true
+
+[shot.marks]
+copy = [35, 142, 135, 57]
+from = [69, 38, 31, 31]
+to = [575, 106, 31, 31]
+
+[[shot]]
+name = "snip-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+snip = [116, 47, 99, 74]
+
+[[shot]]
+name = "snip-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+snip = [116, 47, 96, 71]
+
+[[shot]]
+name = "snip-panel"
+lang = "ar"
+look = "day"
+size = [874, 323]
+scale = 2.375
+real = true
+
+[shot.marks]
+change = [567, 196, 111, 54]
+open = [689, 196, 156, 54]
+shown = [756, 74, 89, 54]
+
+[[shot]]
+name = "snip-panel"
+lang = "ar"
+look = "evening"
+size = [874, 323]
+scale = 2.375
+real = true
+
+[shot.marks]
+change = [571, 200, 106, 54]
+open = [687, 200, 158, 54]
+shown = [760, 75, 86, 54]
+
+[[shot]]
+name = "snip-panel"
+lang = "en"
+look = "day"
+size = [874, 323]
+scale = 2.375
+real = true
+
+[shot.marks]
+change = [508, 196, 141, 54]
+open = [660, 196, 185, 54]
+shown = [744, 74, 101, 54]
+
+[[shot]]
+name = "snip-panel"
+lang = "en"
+look = "evening"
+size = [874, 323]
+scale = 2.375
+real = true
+
+[shot.marks]
+change = [513, 196, 141, 54]
+open = [665, 196, 180, 54]
+shown = [744, 74, 101, 54]
+
+[[shot]]
+name = "snip-panel"
+lang = "fr"
+look = "day"
+size = [874, 323]
+scale = 2.375
+real = true
+
+[shot.marks]
+change = [459, 196, 150, 54]
+open = [620, 196, 226, 54]
+shown = [746, 74, 99, 54]
+
+[[shot]]
+name = "snip-panel"
+lang = "fr"
+look = "evening"
+size = [874, 323]
+scale = 2.375
+real = true
+
+[shot.marks]
+change = [463, 196, 148, 54]
+open = [621, 196, 224, 54]
+shown = [744, 74, 101, 54]
+
+[[shot]]
+name = "snip-record"
+lang = "ar"
+look = "day"
+size = [736, 110]
+scale = 2
+real = true
+
+[shot.marks]
+close = [577, 15, 119, 57]
+mic = [208, 15, 167, 57]
+record = [34, 15, 173, 57]
+sound = [375, 15, 202, 57]
+
+[[shot]]
+name = "snip-record"
+lang = "ar"
+look = "evening"
+size = [736, 110]
+scale = 2
+real = true
+
+[shot.marks]
+close = [572, 15, 116, 57]
+mic = [219, 15, 162, 57]
+record = [45, 15, 173, 57]
+sound = [381, 15, 190, 57]
+
+[[shot]]
+name = "snip-record"
+lang = "en"
+look = "day"
+size = [736, 110]
+scale = 2
+real = true
+
+[shot.marks]
+close = [494, 15, 123, 57]
+mic = [253, 15, 108, 57]
+record = [116, 15, 136, 57]
+sound = [361, 15, 133, 57]
+
+[[shot]]
+name = "snip-record"
+lang = "en"
+look = "evening"
+size = [736, 110]
+scale = 2
+real = true
+
+[shot.marks]
+close = [494, 15, 126, 57]
+mic = [253, 15, 108, 57]
+record = [113, 15, 140, 57]
+sound = [361, 15, 133, 57]
+
+[[shot]]
+name = "snip-record"
+lang = "fr"
+look = "day"
+size = [736, 110]
+scale = 2
+real = true
+
+[shot.marks]
+close = [524, 15, 138, 57]
+mic = [230, 15, 126, 57]
+record = [71, 15, 158, 57]
+sound = [357, 15, 167, 57]
+
+[[shot]]
+name = "snip-record"
+lang = "fr"
+look = "evening"
+size = [736, 110]
+scale = 2
+real = true
+
+[shot.marks]
+close = [524, 15, 141, 57]
+mic = [229, 15, 126, 57]
+record = [65, 15, 163, 57]
+sound = [356, 15, 168, 57]
+
+[[shot]]
+name = "snip-recording"
+lang = "ar"
+look = "day"
+size = [644, 238]
+scale = 1.75
+real = true
+
+[shot.marks]
+stop = [352, 26, 113, 54]
+
+[[shot]]
+name = "snip-recording"
+lang = "ar"
+look = "evening"
+size = [644, 238]
+scale = 1.75
+real = true
+
+[shot.marks]
+stop = [356, 26, 108, 54]
+
+[[shot]]
+name = "snip-recording"
+lang = "en"
+look = "day"
+size = [644, 238]
+scale = 1.75
+real = true
+
+[shot.marks]
+stop = [356, 26, 106, 54]
+
+[[shot]]
+name = "snip-recording"
+lang = "en"
+look = "evening"
+size = [644, 238]
+scale = 1.75
+real = true
+
+[shot.marks]
+stop = [356, 26, 108, 54]
+
+[[shot]]
+name = "snip-recording"
+lang = "fr"
+look = "day"
+size = [644, 238]
+scale = 1.75
+real = true
+
+[shot.marks]
+stop = [346, 26, 126, 54]
+
+[[shot]]
+name = "snip-recording"
+lang = "fr"
+look = "evening"
+size = [644, 238]
+scale = 1.75
+real = true
+
+[shot.marks]
+stop = [344, 26, 131, 54]
+
+[[shot]]
+name = "snip-strip"
+lang = "ar"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [437, 19, 119, 57]
+copy = [86, 19, 111, 57]
+edit = [198, 19, 124, 57]
+save = [322, 19, 114, 57]
+
+[[shot]]
+name = "snip-strip"
+lang = "ar"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [434, 19, 116, 57]
+copy = [89, 19, 111, 57]
+edit = [200, 19, 121, 57]
+save = [321, 19, 113, 57]
+
+[[shot]]
+name = "snip-strip"
+lang = "en"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [433, 19, 123, 57]
+copy = [85, 19, 121, 57]
+edit = [207, 19, 109, 57]
+save = [316, 19, 116, 57]
+
+[[shot]]
+name = "snip-strip"
+lang = "en"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [433, 19, 126, 57]
+copy = [80, 19, 121, 57]
+edit = [202, 19, 111, 57]
+save = [313, 19, 119, 57]
+
+[[shot]]
+name = "snip-strip"
+lang = "fr"
+look = "day"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [478, 19, 138, 57]
+copy = [24, 19, 133, 57]
+edit = [158, 19, 150, 57]
+save = [308, 19, 170, 57]
+
+[[shot]]
+name = "snip-strip"
+lang = "fr"
+look = "evening"
+size = [644, 112]
+scale = 1.75
+real = true
+
+[shot.marks]
+close = [482, 19, 141, 57]
+copy = [18, 19, 135, 57]
+edit = [153, 19, 151, 57]
+save = [305, 19, 177, 57]
+
+[[shot]]
+name = "snip-tools-1"
+lang = "all"
+look = "day"
+size = [300, 84]
+scale = 1.5
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "snip-tools-1"
+lang = "all"
+look = "evening"
+size = [300, 84]
+scale = 1.5
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "snip-tools-2"
+lang = "all"
+look = "day"
+size = [300, 84]
+scale = 1.5
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "snip-tools-2"
+lang = "all"
+look = "evening"
+size = [300, 84]
+scale = 1.5
+real = true
+
+[shot.marks]
+
+[[shot]]
+name = "snip-tools-3"
+lang = "all"
+look = "day"
+size = [350, 98]
+scale = 1.75
+real = true
+
+[shot.marks]
+cover = [19, 19, 60, 60]
+
+[[shot]]
+name = "snip-tools-3"
+lang = "all"
+look = "evening"
+size = [350, 98]
+scale = 1.75
+real = true
+
+[shot.marks]
+cover = [19, 19, 60, 60]
+
+[[shot]]
+name = "start-ask"
+lang = "ar"
+look = "day"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+no = [663, 57, 39, 39]
+yes = [601, 57, 53, 39]
+
+[[shot]]
+name = "start-ask"
+lang = "ar"
+look = "evening"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+no = [664, 54, 37, 40]
+yes = [602, 54, 52, 40]
+
+[[shot]]
+name = "start-ask"
+lang = "en"
+look = "day"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+no = [650, 57, 52, 39]
+yes = [588, 57, 53, 39]
+
+[[shot]]
+name = "start-ask"
+lang = "en"
+look = "evening"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+no = [651, 62, 48, 37]
+yes = [588, 62, 55, 37]
+
+[[shot]]
+name = "start-ask"
+lang = "fr"
+look = "day"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+no = [640, 57, 61, 39]
+yes = [576, 57, 55, 39]
+
+[[shot]]
+name = "start-ask"
+lang = "fr"
+look = "evening"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+no = [643, 62, 58, 37]
+yes = [580, 62, 53, 37]
+
+[[shot]]
+name = "start-bar"
+lang = "ar"
+look = "day"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+bigger = [475, 33, 66, 60]
+close = [629, 33, 66, 60]
+l = [398, 33, 66, 60]
+m = [321, 33, 66, 60]
+minimise = [552, 33, 66, 60]
+mode = [90, 33, 66, 60]
+s = [244, 33, 66, 60]
+smaller = [167, 33, 66, 60]
+
+[[shot]]
+name = "start-bar"
+lang = "ar"
+look = "evening"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+bigger = [475, 33, 66, 60]
+close = [629, 33, 66, 60]
+l = [398, 33, 66, 60]
+m = [321, 33, 66, 60]
+minimise = [552, 33, 66, 60]
+mode = [90, 33, 66, 60]
+s = [244, 33, 66, 60]
+smaller = [167, 33, 66, 60]
+
+[[shot]]
+name = "start-bar"
+lang = "en"
+look = "day"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+bigger = [475, 33, 66, 60]
+close = [629, 33, 66, 60]
+l = [398, 33, 66, 60]
+m = [321, 33, 66, 60]
+minimise = [552, 33, 66, 60]
+mode = [90, 33, 66, 60]
+s = [244, 33, 66, 60]
+smaller = [167, 33, 66, 60]
+
+[[shot]]
+name = "start-bar"
+lang = "en"
+look = "evening"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+bigger = [475, 33, 66, 60]
+close = [629, 33, 66, 60]
+l = [398, 33, 66, 60]
+m = [321, 33, 66, 60]
+minimise = [552, 33, 66, 60]
+mode = [90, 33, 66, 60]
+s = [244, 33, 66, 60]
+smaller = [167, 33, 66, 60]
+
+[[shot]]
+name = "start-bar"
+lang = "fr"
+look = "day"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+bigger = [475, 33, 66, 60]
+close = [629, 33, 66, 60]
+l = [398, 33, 66, 60]
+m = [321, 33, 66, 60]
+minimise = [552, 33, 66, 60]
+mode = [90, 33, 66, 60]
+s = [244, 33, 66, 60]
+smaller = [167, 33, 66, 60]
+
+[[shot]]
+name = "start-bar"
+lang = "fr"
+look = "evening"
+size = [736, 144]
+scale = 2
+real = true
+
+[shot.marks]
+bigger = [475, 33, 66, 60]
+close = [629, 33, 66, 60]
+l = [398, 33, 66, 60]
+m = [321, 33, 66, 60]
+minimise = [552, 33, 66, 60]
+mode = [90, 33, 66, 60]
+s = [244, 33, 66, 60]
+smaller = [167, 33, 66, 60]
+
+[[shot]]
+name = "start-bubble"
+lang = "all"
+look = "day"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+bubble = [196, 52, 127, 127]
+
+[[shot]]
+name = "start-bubble"
+lang = "all"
+look = "evening"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+bubble = [196, 52, 127, 127]
+
+[[shot]]
+name = "start-corner"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+corner = [154, 66, 44, 44]
+
+[[shot]]
+name = "start-corner"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+corner = [154, 66, 44, 44]
+
+[[shot]]
+name = "start-grip"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grip = [30, 31, 66, 60]
+
+[[shot]]
+name = "start-grip"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grip = [30, 31, 66, 60]
+
+[[shot]]
+name = "start-grip"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grip = [30, 31, 66, 60]
+
+[[shot]]
+name = "start-grip"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grip = [30, 31, 66, 60]
+
+[[shot]]
+name = "start-grip"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grip = [30, 31, 66, 60]
+
+[[shot]]
+name = "start-grip"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+grip = [30, 31, 66, 60]
+
+[[shot]]
+name = "start-keyboard"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+bar = [15, 15, 697, 23]
+grab = [628, 46, 38, 28]
+main = [17, 46, 556, 159]
+rclick = [585, 46, 39, 28]
+side = [585, 46, 124, 159]
+space = [192, 177, 241, 28]
+
+[[shot]]
+name = "start-keyboard"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+bar = [15, 15, 697, 23]
+grab = [629, 47, 37, 27]
+main = [18, 47, 555, 158]
+rclick = [586, 47, 38, 27]
+side = [586, 47, 122, 158]
+space = [193, 178, 240, 27]
+
+[[shot]]
+name = "start-keyboard"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+bar = [15, 15, 697, 23]
+grab = [628, 46, 38, 28]
+main = [17, 46, 556, 159]
+rclick = [585, 46, 39, 28]
+side = [585, 46, 124, 159]
+space = [192, 177, 241, 28]
+
+[[shot]]
+name = "start-keyboard"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+bar = [15, 15, 697, 23]
+grab = [629, 47, 37, 27]
+main = [18, 47, 555, 158]
+rclick = [586, 47, 38, 27]
+side = [586, 47, 122, 158]
+space = [193, 178, 240, 27]
+
+[[shot]]
+name = "start-keyboard"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+bar = [15, 15, 697, 23]
+grab = [628, 46, 38, 28]
+main = [17, 46, 556, 159]
+rclick = [585, 46, 39, 28]
+side = [585, 46, 124, 159]
+space = [192, 177, 241, 28]
+
+[[shot]]
+name = "start-keyboard"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+bar = [15, 15, 697, 23]
+grab = [629, 47, 37, 27]
+main = [18, 47, 555, 158]
+rclick = [586, 47, 38, 27]
+side = [586, 47, 122, 158]
+space = [193, 178, 240, 27]
+
+[[shot]]
+name = "start-settings-signin"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "start-settings-signin"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "start-settings-signin"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "start-settings-signin"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "start-settings-signin"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [381, 40, 155, 27]
+
+[[shot]]
+name = "start-settings-signin"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+switch = [371, 35, 165, 37]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "ar"
+look = "day"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [133, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "ar"
+look = "evening"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [133, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "en"
+look = "day"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "en"
+look = "evening"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "fr"
+look = "day"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-finish"
+lang = "fr"
+look = "evening"
+size = [552, 141]
+scale = 1.5
+real = true
+
+[shot.marks]
+finish = [267, 73, 152, 57]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "ar"
+look = "day"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [366, 11, 145, 78]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "ar"
+look = "evening"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [366, 11, 145, 78]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "en"
+look = "day"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 148, 77]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "en"
+look = "evening"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 148, 77]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "fr"
+look = "day"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 174, 77]
+
+[[shot]]
+name = "start-setup-powers"
+lang = "fr"
+look = "evening"
+size = [552, 198]
+scale = 1.5
+real = true
+
+[shot.marks]
+answers = [41, 11, 174, 77]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "ar"
+look = "day"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [190, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "ar"
+look = "evening"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [190, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "en"
+look = "day"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "en"
+look = "evening"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "fr"
+look = "day"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
+name = "start-setup-signin"
+lang = "fr"
+look = "evening"
+size = [552, 150]
+scale = 1.5
+real = true
+
+[shot.marks]
+next = [210, 82, 152, 57]
+
+[[shot]]
+name = "start-side"
+lang = "all"
+look = "day"
+size = [352, 340]
+scale = 2
+real = true
+
+[shot.marks]
+first = [36, 12, 234, 54]
+last = [36, 260, 234, 54]
+middle = [36, 74, 234, 178]
+
+[[shot]]
+name = "start-side"
+lang = "all"
+look = "evening"
+size = [352, 340]
+scale = 2
+real = true
+
+[shot.marks]
+first = [36, 12, 230, 52]
+last = [36, 260, 230, 52]
+middle = [36, 74, 230, 176]
+
+[[shot]]
+name = "start-simple"
+lang = "ar"
+look = "day"
+size = [736, 180]
+scale = 2
+real = true
+
+[shot.marks]
+got = [472, 93, 69, 39]
+never = [552, 93, 149, 39]
+
+[[shot]]
+name = "start-simple"
+lang = "ar"
+look = "evening"
+size = [736, 180]
+scale = 2
+real = true
+
+[shot.marks]
+got = [477, 103, 69, 40]
+never = [555, 103, 146, 40]
+
+[[shot]]
+name = "start-simple"
+lang = "en"
+look = "day"
+size = [736, 180]
+scale = 2
+real = true
+
+[shot.marks]
+got = [458, 93, 71, 39]
+never = [539, 93, 162, 39]
+
+[[shot]]
+name = "start-simple"
+lang = "en"
+look = "evening"
+size = [736, 180]
+scale = 2
+real = true
+
+[shot.marks]
+got = [466, 98, 69, 37]
+never = [544, 98, 157, 37]
+
+[[shot]]
+name = "start-simple"
+lang = "fr"
+look = "day"
+size = [736, 180]
+scale = 2
+real = true
+
+[shot.marks]
+got = [424, 71, 118, 39]
+never = [552, 71, 149, 39]
+
+[[shot]]
+name = "start-simple"
+lang = "fr"
+look = "evening"
+size = [736, 180]
+scale = 2
+real = true
+
+[shot.marks]
+got = [425, 78, 120, 37]
+never = [554, 78, 147, 37]
+
+[[shot]]
+name = "start-text"
+lang = "ar"
+look = "day"
+size = [552, 120]
+scale = 1.5
+real = true
+
+[shot.marks]
+end = [219, 27, 3, 67]
+text = [225, 27, 270, 67]
+
+[[shot]]
+name = "start-text"
+lang = "ar"
+look = "evening"
+size = [552, 120]
+scale = 1.5
+real = true
+
+[shot.marks]
+end = [219, 27, 3, 67]
+text = [225, 27, 270, 67]
+
+[[shot]]
+name = "start-text"
+lang = "en"
+look = "day"
+size = [552, 120]
+scale = 1.5
+real = true
+
+[shot.marks]
+end = [374, 35, 3, 50]
+text = [57, 35, 314, 50]
+
+[[shot]]
+name = "start-text"
+lang = "en"
+look = "evening"
+size = [552, 120]
+scale = 1.5
+real = true
+
+[shot.marks]
+end = [374, 35, 3, 50]
+text = [57, 35, 314, 50]
+
+[[shot]]
+name = "start-text"
+lang = "fr"
+look = "day"
+size = [552, 120]
+scale = 1.5
+real = true
+
+[shot.marks]
+end = [311, 35, 3, 50]
+text = [57, 35, 251, 50]
+
+[[shot]]
+name = "start-text"
+lang = "fr"
+look = "evening"
+size = [552, 120]
+scale = 1.5
+real = true
+
+[shot.marks]
+end = [311, 35, 3, 50]
+text = [57, 35, 251, 50]
+
+[[shot]]
+name = "start-tray-menu"
+lang = "ar"
+look = "day"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 288]
+show = [19, 18, 312, 52]
+
+[[shot]]
+name = "start-tray-menu"
+lang = "ar"
+look = "evening"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 2, 325, 304]
+show = [19, 8, 312, 55]
+
+[[shot]]
+name = "start-tray-menu"
+lang = "en"
+look = "day"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 288]
+show = [19, 18, 312, 52]
+
+[[shot]]
+name = "start-tray-menu"
+lang = "en"
+look = "evening"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 280]
+show = [19, 18, 312, 50]
+
+[[shot]]
+name = "start-tray-menu"
+lang = "fr"
+look = "day"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 288]
+show = [19, 18, 312, 52]
+
+[[shot]]
+name = "start-tray-menu"
+lang = "fr"
+look = "evening"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 280]
+show = [19, 18, 312, 50]
+
+[[shot]]
+name = "type-altgr"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+altgr = [103, 37, 79, 74]
+
+[[shot]]
+name = "type-altgr"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+altgr = [103, 37, 77, 71]
+
+[[shot]]
+name = "type-altgr"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+altgr = [103, 37, 79, 74]
+
+[[shot]]
+name = "type-altgr"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+altgr = [103, 37, 77, 71]
+
+[[shot]]
+name = "type-altgr"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+altgr = [103, 37, 79, 74]
+
+[[shot]]
+name = "type-altgr"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+altgr = [103, 37, 77, 71]
+
+[[shot]]
+name = "type-c-key"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+c = [103, 55, 79, 74]
+
+[[shot]]
+name = "type-c-key"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+c = [103, 55, 77, 71]
+
+[[shot]]
+name = "type-c-key"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+c = [103, 55, 79, 74]
+
+[[shot]]
+name = "type-c-key"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+c = [103, 55, 77, 71]
+
+[[shot]]
+name = "type-c-key"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+c = [103, 55, 79, 74]
+
+[[shot]]
+name = "type-c-key"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+c = [103, 55, 77, 71]
+
+[[shot]]
+name = "type-capitals"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "type-capitals"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "type-capitals"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "type-capitals"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "type-capitals"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "type-capitals"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "type-caps"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+caps = [21, 29, 148, 74]
+
+[[shot]]
+name = "type-caps"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+caps = [21, 29, 145, 71]
+
+[[shot]]
+name = "type-caps"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+caps = [21, 29, 148, 74]
+
+[[shot]]
+name = "type-caps"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+caps = [21, 29, 145, 71]
+
+[[shot]]
+name = "type-caps"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+caps = [21, 29, 148, 74]
+
+[[shot]]
+name = "type-caps"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+caps = [21, 29, 145, 71]
+
+[[shot]]
+name = "type-end"
+lang = "ar"
+look = "day"
+size = [352, 328]
+scale = 2
+real = true
+
+[shot.marks]
+bksp = [184, 12, 124, 54]
+enter = [102, 136, 206, 54]
+right = [250, 260, 58, 54]
+
+[[shot]]
+name = "type-end"
+lang = "ar"
+look = "evening"
+size = [352, 328]
+scale = 2
+real = true
+
+[shot.marks]
+bksp = [186, 12, 122, 52]
+enter = [102, 136, 204, 52]
+right = [252, 260, 56, 52]
+
+[[shot]]
+name = "type-end"
+lang = "en"
+look = "day"
+size = [352, 328]
+scale = 2
+real = true
+
+[shot.marks]
+bksp = [184, 12, 124, 54]
+enter = [102, 136, 206, 54]
+right = [250, 260, 58, 54]
+
+[[shot]]
+name = "type-end"
+lang = "en"
+look = "evening"
+size = [352, 328]
+scale = 2
+real = true
+
+[shot.marks]
+bksp = [186, 12, 122, 52]
+enter = [102, 136, 204, 52]
+right = [252, 260, 56, 52]
+
+[[shot]]
+name = "type-end"
+lang = "fr"
+look = "day"
+size = [352, 328]
+scale = 2
+real = true
+
+[shot.marks]
+bksp = [184, 12, 124, 54]
+enter = [102, 136, 206, 54]
+right = [250, 260, 58, 54]
+
+[[shot]]
+name = "type-end"
+lang = "fr"
+look = "evening"
+size = [352, 328]
+scale = 2
+real = true
+
+[shot.marks]
+bksp = [186, 12, 122, 52]
+enter = [102, 136, 204, 52]
+right = [252, 260, 56, 52]
+
+[[shot]]
+name = "type-hold"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+bksp = [113, 55, 170, 74]
+
+[[shot]]
+name = "type-hold"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+bksp = [113, 55, 167, 71]
+
+[[shot]]
+name = "type-hold"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+bksp = [113, 55, 170, 74]
+
+[[shot]]
+name = "type-hold"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+bksp = [113, 55, 167, 71]
+
+[[shot]]
+name = "type-hold"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+bksp = [113, 55, 170, 74]
+
+[[shot]]
+name = "type-hold"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+bksp = [113, 55, 167, 71]
+
+[[shot]]
+name = "type-lang-key"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+lang = [69, 33, 148, 74]
+langBack = [69, 33, 49, 74]
+langNext = [168, 33, 49, 74]
+
+[[shot]]
+name = "type-lang-key"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+lang = [69, 33, 145, 71]
+langBack = [69, 33, 48, 71]
+langNext = [166, 33, 48, 71]
+
+[[shot]]
+name = "type-lang-key"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+lang = [69, 33, 148, 74]
+langBack = [69, 33, 49, 74]
+langNext = [168, 33, 49, 74]
+
+[[shot]]
+name = "type-lang-key"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+lang = [69, 33, 145, 71]
+langBack = [69, 33, 48, 71]
+langNext = [166, 33, 48, 71]
+
+[[shot]]
+name = "type-lang-key"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+lang = [69, 33, 148, 74]
+langBack = [69, 33, 49, 74]
+langNext = [168, 33, 49, 74]
+
+[[shot]]
+name = "type-lang-key"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+lang = [69, 33, 145, 71]
+langBack = [69, 33, 48, 71]
+langNext = [166, 33, 48, 71]
+
+[[shot]]
+name = "type-langkey"
+lang = "ar"
+look = "day"
+size = [598, 312]
+scale = 1.625
+real = true
+
+[shot.marks]
+carousel = [10, 4, 185, 292]
+cycle = [207, 4, 185, 292]
+list = [405, 4, 185, 292]
+
+[[shot]]
+name = "type-langkey"
+lang = "ar"
+look = "evening"
+size = [598, 312]
+scale = 1.625
+real = true
+
+[shot.marks]
+carousel = [10, 4, 185, 292]
+cycle = [207, 4, 185, 292]
+list = [405, 4, 185, 292]
+
+[[shot]]
+name = "type-langkey"
+lang = "en"
+look = "day"
+size = [598, 312]
+scale = 1.625
+real = true
+
+[shot.marks]
+carousel = [10, 4, 185, 292]
+cycle = [207, 4, 185, 292]
+list = [405, 4, 185, 292]
+
+[[shot]]
+name = "type-langkey"
+lang = "en"
+look = "evening"
+size = [598, 312]
+scale = 1.625
+real = true
+
+[shot.marks]
+carousel = [10, 4, 185, 292]
+cycle = [207, 4, 185, 292]
+list = [405, 4, 185, 292]
+
+[[shot]]
+name = "type-langkey"
+lang = "fr"
+look = "day"
+size = [598, 312]
+scale = 1.625
+real = true
+
+[shot.marks]
+carousel = [10, 4, 185, 292]
+cycle = [207, 4, 185, 292]
+list = [405, 4, 185, 292]
+
+[[shot]]
+name = "type-langkey"
+lang = "fr"
+look = "evening"
+size = [598, 312]
+scale = 1.625
+real = true
+
+[shot.marks]
+carousel = [10, 4, 185, 292]
+cycle = [207, 4, 185, 292]
+list = [405, 4, 185, 292]
+
+[[shot]]
+name = "type-other"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "type-other"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "type-other"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "type-other"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "type-other"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [17, 46, 556, 159]
+
+[[shot]]
+name = "type-other"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+main = [18, 47, 555, 158]
+
+[[shot]]
+name = "type-repeat-rows"
+lang = "ar"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+speed = [271, 121, 264, 52]
+wait = [271, 21, 264, 52]
+
+[[shot]]
+name = "type-repeat-rows"
+lang = "ar"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+speed = [271, 121, 264, 52]
+wait = [271, 21, 264, 52]
+
+[[shot]]
+name = "type-repeat-rows"
+lang = "en"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+speed = [271, 121, 264, 52]
+wait = [271, 21, 264, 52]
+
+[[shot]]
+name = "type-repeat-rows"
+lang = "en"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+speed = [271, 121, 264, 52]
+wait = [271, 21, 264, 52]
+
+[[shot]]
+name = "type-repeat-rows"
+lang = "fr"
+look = "day"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+speed = [271, 121, 264, 52]
+wait = [271, 21, 264, 52]
+
+[[shot]]
+name = "type-repeat-rows"
+lang = "fr"
+look = "evening"
+size = [552, 195]
+scale = 1.5
+real = true
+
+[shot.marks]
+speed = [271, 121, 264, 52]
+wait = [271, 21, 264, 52]
+
+[[shot]]
+name = "type-shift"
+lang = "ar"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shift = [21, 26, 101, 74]
+
+[[shot]]
+name = "type-shift"
+lang = "ar"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shift = [21, 26, 99, 71]
+
+[[shot]]
+name = "type-shift"
+lang = "en"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shift = [21, 26, 101, 74]
+
+[[shot]]
+name = "type-shift"
+lang = "en"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shift = [21, 26, 99, 71]
+
+[[shot]]
+name = "type-shift"
+lang = "fr"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shift = [21, 26, 101, 74]
+
+[[shot]]
+name = "type-shift"
+lang = "fr"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+shift = [21, 26, 99, 71]
+
+[[shot]]
+name = "type-signs"
+lang = "ar"
+look = "day"
+size = [330, 195]
+scale = 1.875
+real = true
+
+[shot.marks]
+sign = [130, 115, 27, 29]
+
+[[shot]]
+name = "type-signs"
+lang = "ar"
+look = "evening"
+size = [330, 195]
+scale = 1.875
+real = true
+
+[shot.marks]
+sign = [130, 115, 26, 27]
+
+[[shot]]
+name = "type-signs"
+lang = "en"
+look = "day"
+size = [330, 195]
+scale = 1.875
+real = true
+
+[shot.marks]
+sign = [130, 115, 27, 29]
+
+[[shot]]
+name = "type-signs"
+lang = "en"
+look = "evening"
+size = [330, 195]
+scale = 1.875
+real = true
+
+[shot.marks]
+sign = [130, 115, 26, 27]
+
+[[shot]]
+name = "type-signs"
+lang = "fr"
+look = "day"
+size = [330, 195]
+scale = 1.875
+real = true
+
+[shot.marks]
+sign = [130, 115, 27, 29]
+
+[[shot]]
+name = "type-signs"
+lang = "fr"
+look = "evening"
+size = [330, 195]
+scale = 1.875
+real = true
+
+[shot.marks]
+sign = [130, 115, 26, 27]
+
+[[shot]]
+name = "voice-ask"
+lang = "ar"
+look = "day"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+yes = [680, 25, 67, 52]
+
+[[shot]]
+name = "voice-ask"
+lang = "ar"
+look = "evening"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+yes = [684, 25, 66, 52]
+
+[[shot]]
+name = "voice-ask"
+lang = "en"
+look = "day"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+yes = [675, 25, 64, 52]
+
+[[shot]]
+name = "voice-ask"
+lang = "en"
+look = "evening"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+yes = [673, 26, 68, 52]
+
+[[shot]]
+name = "voice-ask"
+lang = "fr"
+look = "day"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+yes = [661, 25, 67, 52]
+
+[[shot]]
+name = "voice-ask"
+lang = "fr"
+look = "evening"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+yes = [663, 26, 66, 52]
+
+[[shot]]
+name = "voice-bar"
+lang = "ar"
+look = "day"
+size = [989, 129]
+scale = 2.6875
+real = true
+
+[shot.marks]
+cancel = [43, 53, 111, 54]
+dot = [164, 69, 24, 24]
+settings = [825, 53, 54, 54]
+stop = [889, 53, 54, 54]
+wave = [676, 61, 82, 41]
+
+[[shot]]
+name = "voice-bar"
+lang = "ar"
+look = "evening"
+size = [989, 129]
+scale = 2.6875
+real = true
+
+[shot.marks]
+cancel = [48, 53, 111, 54]
+dot = [168, 69, 24, 24]
+settings = [821, 53, 54, 54]
+stop = [885, 53, 54, 54]
+wave = [672, 61, 81, 41]
+
+[[shot]]
+name = "voice-bar"
+lang = "en"
+look = "day"
+size = [989, 129]
+scale = 2.6875
+real = true
+
+[shot.marks]
+cancel = [28, 53, 133, 54]
+dot = [169, 69, 24, 24]
+settings = [840, 53, 54, 54]
+stop = [904, 53, 54, 54]
+wave = [681, 61, 82, 41]
+
+[[shot]]
+name = "voice-bar"
+lang = "en"
+look = "evening"
+size = [989, 129]
+scale = 2.6875
+real = true
+
+[shot.marks]
+cancel = [28, 53, 135, 54]
+dot = [172, 69, 24, 24]
+settings = [840, 53, 54, 54]
+stop = [904, 53, 54, 54]
+wave = [689, 61, 81, 41]
+
+[[shot]]
+name = "voice-bar"
+lang = "fr"
+look = "day"
+size = [989, 129]
+scale = 2.6875
+real = true
+
+[shot.marks]
+cancel = [29, 53, 146, 54]
+dot = [184, 69, 24, 24]
+settings = [839, 53, 54, 54]
+stop = [903, 53, 54, 54]
+wave = [680, 61, 82, 41]
+
+[[shot]]
+name = "voice-bar"
+lang = "fr"
+look = "evening"
+size = [989, 129]
+scale = 2.6875
+real = true
+
+[shot.marks]
+cancel = [24, 53, 145, 54]
+dot = [179, 69, 24, 24]
+settings = [844, 53, 54, 54]
+stop = [908, 53, 54, 54]
+wave = [693, 61, 81, 41]
+
+[[shot]]
+name = "voice-bar-none"
+lang = "ar"
+look = "day"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+download = [554, 34, 256, 54]
+
+[[shot]]
+name = "voice-bar-none"
+lang = "ar"
+look = "evening"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+download = [544, 34, 266, 54]
+
+[[shot]]
+name = "voice-bar-none"
+lang = "en"
+look = "day"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+download = [552, 34, 258, 54]
+
+[[shot]]
+name = "voice-bar-none"
+lang = "en"
+look = "evening"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+download = [557, 34, 253, 54]
+
+[[shot]]
+name = "voice-bar-none"
+lang = "fr"
+look = "day"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+download = [540, 34, 270, 54]
+
+[[shot]]
+name = "voice-bar-none"
+lang = "fr"
+look = "evening"
+size = [828, 108]
+scale = 2.25
+real = true
+
+[shot.marks]
+download = [544, 34, 266, 54]
+
+[[shot]]
+name = "voice-bar-text"
+lang = "ar"
+look = "day"
+size = [736, 96]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [254, 27, 109, 54]
+undo = [373, 27, 210, 54]
+
+[[shot]]
+name = "voice-bar-text"
+lang = "ar"
+look = "evening"
+size = [736, 96]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [242, 26, 113, 54]
+undo = [365, 26, 219, 54]
+
+[[shot]]
+name = "voice-bar-text"
+lang = "en"
+look = "day"
+size = [736, 96]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [271, 26, 119, 54]
+undo = [401, 26, 182, 54]
+
+[[shot]]
+name = "voice-bar-text"
+lang = "en"
+look = "evening"
+size = [736, 96]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [276, 26, 118, 54]
+undo = [405, 26, 178, 54]
+
+[[shot]]
+name = "voice-bar-text"
+lang = "fr"
+look = "day"
+size = [736, 96]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [192, 26, 133, 54]
+undo = [335, 26, 248, 54]
+
+[[shot]]
+name = "voice-bar-text"
+lang = "fr"
+look = "evening"
+size = [736, 96]
+scale = 2
+real = true
+
+[shot.marks]
+copy = [197, 26, 131, 54]
+undo = [339, 26, 244, 54]
+
+[[shot]]
+name = "voice-bar-words"
+lang = "ar"
+look = "day"
+size = [407, 111]
+scale = 2.3125
+real = true
+
+[shot.marks]
+words = [151, 36, 237, 54]
+
+[[shot]]
+name = "voice-bar-words"
+lang = "ar"
+look = "evening"
+size = [407, 111]
+scale = 2.3125
+real = true
+
+[shot.marks]
+words = [174, 38, 214, 54]
+
+[[shot]]
+name = "voice-bar-words"
+lang = "en"
+look = "day"
+size = [407, 111]
+scale = 2.3125
+real = true
+
+[shot.marks]
+words = [87, 35, 280, 54]
+
+[[shot]]
+name = "voice-bar-words"
+lang = "en"
+look = "evening"
+size = [407, 111]
+scale = 2.3125
+real = true
+
+[shot.marks]
+words = [87, 35, 280, 54]
+
+[[shot]]
+name = "voice-bar-words"
+lang = "fr"
+look = "day"
+size = [407, 111]
+scale = 2.3125
+real = true
+
+[shot.marks]
+words = [87, 35, 296, 54]
+
+[[shot]]
+name = "voice-bar-words"
+lang = "fr"
+look = "evening"
+size = [407, 111]
+scale = 2.3125
+real = true
+
+[shot.marks]
+words = [87, 35, 302, 54]
+
+[[shot]]
+name = "voice-card"
+lang = "ar"
+look = "day"
+size = [1035, 225]
+scale = 2.8125
+real = true
+
+[shot.marks]
+check = [32, 117, 119, 54]
+row = [644, 22, 51, 32]
+use = [865, 117, 138, 54]
+
+[[shot]]
+name = "voice-card"
+lang = "ar"
+look = "evening"
+size = [1035, 225]
+scale = 2.8125
+real = true
+
+[shot.marks]
+check = [32, 124, 119, 54]
+row = [650, 22, 51, 35]
+use = [864, 124, 140, 54]
+
+[[shot]]
+name = "voice-card"
+lang = "en"
+look = "day"
+size = [1035, 225]
+scale = 2.8125
+real = true
+
+[shot.marks]
+check = [32, 117, 128, 54]
+row = [398, 24, 51, 30]
+use = [899, 117, 104, 54]
+
+[[shot]]
+name = "voice-card"
+lang = "en"
+look = "evening"
+size = [1035, 225]
+scale = 2.8125
+real = true
+
+[shot.marks]
+check = [32, 123, 128, 54]
+row = [405, 28, 51, 29]
+use = [897, 123, 106, 54]
+
+[[shot]]
+name = "voice-card"
+lang = "fr"
+look = "day"
+size = [1035, 225]
+scale = 2.8125
+real = true
+
+[shot.marks]
+check = [32, 117, 128, 54]
+row = [423, 24, 51, 30]
+use = [865, 117, 138, 54]
+
+[[shot]]
+name = "voice-card"
+lang = "fr"
+look = "evening"
+size = [1035, 225]
+scale = 2.8125
+real = true
+
+[shot.marks]
+check = [32, 123, 129, 54]
+row = [424, 28, 51, 29]
+use = [865, 123, 138, 54]
+
+[[shot]]
+name = "voice-cloud-card"
+lang = "ar"
+look = "day"
+size = [300, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+confirm = [96, 20, 78, 54]
+
+[[shot]]
+name = "voice-cloud-card"
+lang = "ar"
+look = "evening"
+size = [300, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+confirm = [96, 20, 78, 54]
+
+[[shot]]
+name = "voice-cloud-card"
+lang = "en"
+look = "day"
+size = [300, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+confirm = [128, 20, 111, 54]
+
+[[shot]]
+name = "voice-cloud-card"
+lang = "en"
+look = "evening"
+size = [300, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+confirm = [127, 20, 112, 54]
+
+[[shot]]
+name = "voice-cloud-card"
+lang = "fr"
+look = "day"
+size = [300, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+confirm = [145, 20, 131, 54]
+
+[[shot]]
+name = "voice-cloud-card"
+lang = "fr"
+look = "evening"
+size = [300, 96]
+scale = 1.5
+real = true
+
+[shot.marks]
+confirm = [145, 20, 131, 54]
+
+[[shot]]
+name = "voice-cloud-foot"
+lang = "ar"
+look = "day"
+size = [1012, 231]
+scale = 2.75
+real = true
+
+[shot.marks]
+on = [868, 149, 122, 54]
+
+[[shot]]
+name = "voice-cloud-foot"
+lang = "ar"
+look = "evening"
+size = [1012, 231]
+scale = 2.75
+real = true
+
+[shot.marks]
+on = [873, 145, 117, 54]
+
+[[shot]]
+name = "voice-cloud-foot"
+lang = "en"
+look = "day"
+size = [1012, 231]
+scale = 2.75
+real = true
+
+[shot.marks]
+on = [830, 149, 160, 54]
+
+[[shot]]
+name = "voice-cloud-foot"
+lang = "en"
+look = "evening"
+size = [1012, 231]
+scale = 2.75
+real = true
+
+[shot.marks]
+on = [827, 149, 163, 54]
+
+[[shot]]
+name = "voice-cloud-foot"
+lang = "fr"
+look = "day"
+size = [1012, 231]
+scale = 2.75
+real = true
+
+[shot.marks]
+on = [853, 149, 137, 54]
+
+[[shot]]
+name = "voice-cloud-foot"
+lang = "fr"
+look = "evening"
+size = [1012, 231]
+scale = 2.75
+real = true
+
+[shot.marks]
+on = [852, 149, 138, 54]
+
+[[shot]]
+name = "voice-cloud-key"
+lang = "ar"
+look = "day"
+size = [736, 94]
+scale = 2
+real = true
+
+[shot.marks]
+paste = [511, 24, 113, 54]
+
+[[shot]]
+name = "voice-cloud-key"
+lang = "ar"
+look = "evening"
+size = [736, 94]
+scale = 2
+real = true
+
+[shot.marks]
+paste = [514, 25, 109, 54]
+
+[[shot]]
+name = "voice-cloud-key"
+lang = "en"
+look = "day"
+size = [736, 94]
+scale = 2
+real = true
+
+[shot.marks]
+paste = [497, 25, 121, 54]
+
+[[shot]]
+name = "voice-cloud-key"
+lang = "en"
+look = "evening"
+size = [736, 94]
+scale = 2
+real = true
+
+[shot.marks]
+paste = [494, 25, 123, 54]
+
+[[shot]]
+name = "voice-cloud-key"
+lang = "fr"
+look = "day"
+size = [736, 94]
+scale = 2
+real = true
+
+[shot.marks]
+paste = [431, 25, 126, 54]
+
+[[shot]]
+name = "voice-cloud-key"
+lang = "fr"
+look = "evening"
+size = [736, 94]
+scale = 2
+real = true
+
+[shot.marks]
+paste = [431, 25, 126, 54]
+
+[[shot]]
+name = "voice-cloud-top"
+lang = "ar"
+look = "day"
+size = [1012, 165]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [530, 25, 51, 30]
+
+[[shot]]
+name = "voice-cloud-top"
+lang = "ar"
+look = "evening"
+size = [1012, 165]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [527, 22, 51, 35]
+
+[[shot]]
+name = "voice-cloud-top"
+lang = "en"
+look = "day"
+size = [1012, 165]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [254, 27, 51, 27]
+
+[[shot]]
+name = "voice-cloud-top"
+lang = "en"
+look = "evening"
+size = [1012, 165]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [261, 27, 51, 27]
+
+[[shot]]
+name = "voice-cloud-top"
+lang = "fr"
+look = "day"
+size = [1012, 165]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [313, 27, 51, 27]
+
+[[shot]]
+name = "voice-cloud-top"
+lang = "fr"
+look = "evening"
+size = [1012, 165]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [322, 27, 51, 27]
+
+[[shot]]
+name = "voice-history"
+lang = "ar"
+look = "day"
+size = [828, 198]
+scale = 2.25
+real = true
+
+[shot.marks]
+insert = [701, 115, 109, 54]
+pin = [140, 115, 116, 54]
+row = [431, 20, 51, 32]
+
+[[shot]]
+name = "voice-history"
+lang = "ar"
+look = "evening"
+size = [828, 198]
+scale = 2.25
+real = true
+
+[shot.marks]
+insert = [701, 121, 109, 54]
+pin = [140, 121, 114, 54]
+row = [453, 20, 51, 35]
+
+[[shot]]
+name = "voice-history"
+lang = "en"
+look = "day"
+size = [828, 198]
+scale = 2.25
+real = true
+
+[shot.marks]
+insert = [685, 115, 124, 54]
+pin = [154, 115, 101, 54]
+row = [366, 22, 51, 30]
+
+[[shot]]
+name = "voice-history"
+lang = "en"
+look = "evening"
+size = [828, 198]
+scale = 2.25
+real = true
+
+[shot.marks]
+insert = [681, 122, 128, 54]
+pin = [152, 122, 101, 54]
+row = [367, 26, 51, 29]
+
+[[shot]]
+name = "voice-history"
+lang = "fr"
+look = "day"
+size = [828, 198]
+scale = 2.25
+real = true
+
+[shot.marks]
+insert = [673, 115, 136, 54]
+pin = [167, 115, 150, 54]
+row = [382, 22, 51, 30]
+
+[[shot]]
+name = "voice-history"
+lang = "fr"
+look = "evening"
+size = [828, 198]
+scale = 2.25
+real = true
+
+[shot.marks]
+insert = [670, 122, 140, 54]
+pin = [166, 122, 148, 54]
+row = [387, 26, 51, 29]
+
+[[shot]]
+name = "voice-home"
+lang = "ar"
+look = "day"
+size = [736, 352]
+scale = 2
+real = true
+
+[shot.marks]
+next = [645, 236, 64, 78]
+row = [374, 102, 51, 32]
+
+[[shot]]
+name = "voice-home"
+lang = "ar"
+look = "evening"
+size = [736, 352]
+scale = 2
+real = true
+
+[shot.marks]
+next = [645, 243, 64, 78]
+row = [383, 97, 51, 35]
+
+[[shot]]
+name = "voice-home"
+lang = "en"
+look = "day"
+size = [736, 352]
+scale = 2
+real = true
+
+[shot.marks]
+next = [645, 236, 64, 78]
+row = [288, 104, 51, 30]
+
+[[shot]]
+name = "voice-home"
+lang = "en"
+look = "evening"
+size = [736, 352]
+scale = 2
+real = true
+
+[shot.marks]
+next = [645, 242, 64, 78]
+row = [293, 104, 51, 29]
+
+[[shot]]
+name = "voice-home"
+lang = "fr"
+look = "day"
+size = [736, 352]
+scale = 2
+real = true
+
+[shot.marks]
+next = [645, 236, 64, 78]
+row = [287, 104, 51, 30]
+
+[[shot]]
+name = "voice-home"
+lang = "fr"
+look = "evening"
+size = [736, 352]
+scale = 2
+real = true
+
+[shot.marks]
+next = [645, 242, 64, 78]
+row = [293, 104, 51, 29]
+
+[[shot]]
+name = "voice-key"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+mic = [116, 47, 99, 74]
+
+[[shot]]
+name = "voice-key"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+mic = [116, 47, 96, 71]
+
+[[shot]]
+name = "voice-models"
+lang = "ar"
+look = "day"
+size = [713, 186]
+scale = 1.9375
+real = true
+
+[shot.marks]
+row = [324, 106, 49, 31]
+
+[[shot]]
+name = "voice-models"
+lang = "ar"
+look = "evening"
+size = [713, 186]
+scale = 1.9375
+real = true
+
+[shot.marks]
+row = [331, 102, 49, 34]
+
+[[shot]]
+name = "voice-models"
+lang = "en"
+look = "day"
+size = [713, 186]
+scale = 1.9375
+real = true
+
+[shot.marks]
+row = [266, 108, 49, 29]
+
+[[shot]]
+name = "voice-models"
+lang = "en"
+look = "evening"
+size = [713, 186]
+scale = 1.9375
+real = true
+
+[shot.marks]
+row = [268, 117, 49, 28]
+
+[[shot]]
+name = "voice-models"
+lang = "fr"
+look = "day"
+size = [713, 186]
+scale = 1.9375
+real = true
+
+[shot.marks]
+row = [266, 108, 49, 29]
+
+[[shot]]
+name = "voice-models"
+lang = "fr"
+look = "evening"
+size = [713, 186]
+scale = 1.9375
+real = true
+
+[shot.marks]
+row = [268, 117, 49, 28]
+
+[[shot]]
+name = "voice-models-delete"
+lang = "ar"
+look = "day"
+size = [527, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [23, 16, 165, 52]
+
+[[shot]]
+name = "voice-models-delete"
+lang = "ar"
+look = "evening"
+size = [527, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [23, 16, 164, 52]
+
+[[shot]]
+name = "voice-models-delete"
+lang = "en"
+look = "day"
+size = [527, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [23, 16, 158, 52]
+
+[[shot]]
+name = "voice-models-delete"
+lang = "en"
+look = "evening"
+size = [527, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [23, 16, 161, 52]
+
+[[shot]]
+name = "voice-models-delete"
+lang = "fr"
+look = "day"
+size = [527, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [23, 16, 244, 52]
+
+[[shot]]
+name = "voice-models-delete"
+lang = "fr"
+look = "evening"
+size = [527, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+delete = [23, 16, 247, 52]
+
+[[shot]]
+name = "voice-models-folder"
+lang = "ar"
+look = "day"
+size = [667, 87]
+scale = 1.8125
+real = true
+
+[shot.marks]
+folder = [220, 34, 177, 26]
+open = [557, 20, 95, 52]
+
+[[shot]]
+name = "voice-models-folder"
+lang = "ar"
+look = "evening"
+size = [667, 87]
+scale = 1.8125
+real = true
+
+[shot.marks]
+folder = [201, 30, 197, 33]
+open = [557, 20, 95, 52]
+
+[[shot]]
+name = "voice-models-folder"
+lang = "en"
+look = "day"
+size = [667, 87]
+scale = 1.8125
+real = true
+
+[shot.marks]
+folder = [134, 33, 162, 24]
+open = [534, 20, 117, 52]
+
+[[shot]]
+name = "voice-models-folder"
+lang = "en"
+look = "evening"
+size = [667, 87]
+scale = 1.8125
+real = true
+
+[shot.marks]
+folder = [135, 34, 167, 24]
+open = [536, 20, 115, 52]
+
+[[shot]]
+name = "voice-models-folder"
+lang = "fr"
+look = "day"
+size = [667, 87]
+scale = 1.8125
+real = true
+
+[shot.marks]
+folder = [192, 33, 162, 24]
+open = [525, 20, 126, 52]
+
+[[shot]]
+name = "voice-models-folder"
+lang = "fr"
+look = "evening"
+size = [667, 87]
+scale = 1.8125
+real = true
+
+[shot.marks]
+folder = [196, 34, 167, 24]
+open = [526, 20, 125, 52]
+
+[[shot]]
+name = "voice-models-use"
+lang = "ar"
+look = "day"
+size = [713, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+download = [16, 16, 110, 52]
+use = [447, 16, 229, 52]
+
+[[shot]]
+name = "voice-models-use"
+lang = "ar"
+look = "evening"
+size = [713, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+download = [16, 16, 107, 52]
+use = [454, 16, 224, 52]
+
+[[shot]]
+name = "voice-models-use"
+lang = "en"
+look = "day"
+size = [713, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+download = [16, 16, 162, 52]
+use = [413, 16, 263, 52]
+
+[[shot]]
+name = "voice-models-use"
+lang = "en"
+look = "evening"
+size = [713, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+download = [16, 16, 159, 52]
+use = [421, 16, 256, 52]
+
+[[shot]]
+name = "voice-models-use"
+lang = "fr"
+look = "day"
+size = [713, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+download = [16, 16, 173, 52]
+use = [377, 16, 300, 52]
+
+[[shot]]
+name = "voice-models-use"
+lang = "fr"
+look = "evening"
+size = [713, 93]
+scale = 1.9375
+real = true
+
+[shot.marks]
+download = [16, 16, 173, 52]
+use = [383, 16, 295, 52]
+
+[[shot]]
+name = "voice-options"
+lang = "ar"
+look = "day"
+size = [1012, 264]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [493, 25, 51, 32]
+time = [272, 187, 51, 32]
+
+[[shot]]
+name = "voice-options"
+lang = "ar"
+look = "evening"
+size = [1012, 264]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [517, 27, 51, 35]
+time = [300, 202, 51, 35]
+
+[[shot]]
+name = "voice-options"
+lang = "en"
+look = "day"
+size = [1012, 264]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [214, 27, 51, 30]
+time = [247, 189, 51, 30]
+
+[[shot]]
+name = "voice-options"
+lang = "en"
+look = "evening"
+size = [1012, 264]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [220, 30, 51, 29]
+time = [252, 206, 51, 29]
+
+[[shot]]
+name = "voice-options"
+lang = "fr"
+look = "day"
+size = [1012, 264]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [257, 27, 51, 30]
+time = [304, 189, 51, 30]
+
+[[shot]]
+name = "voice-options"
+lang = "fr"
+look = "evening"
+size = [1012, 264]
+scale = 2.75
+real = true
+
+[shot.marks]
+switch = [263, 30, 51, 29]
+time = [306, 206, 51, 29]
+
+[[shot]]
+name = "voice-read"
+lang = "ar"
+look = "day"
+size = [667, 203]
+scale = 1.8125
+real = true
+
+[shot.marks]
+models = [60, 20, 260, 45]
+start = [492, 124, 147, 52]
+
+[[shot]]
+name = "voice-read"
+lang = "ar"
+look = "evening"
+size = [667, 203]
+scale = 1.8125
+real = true
+
+[shot.marks]
+models = [36, 20, 273, 45]
+start = [493, 131, 146, 52]
+
+[[shot]]
+name = "voice-read"
+lang = "en"
+look = "day"
+size = [667, 203]
+scale = 1.8125
+real = true
+
+[shot.marks]
+models = [16, 21, 255, 45]
+start = [446, 128, 186, 52]
+
+[[shot]]
+name = "voice-read"
+lang = "en"
+look = "evening"
+size = [667, 203]
+scale = 1.8125
+real = true
+
+[shot.marks]
+models = [16, 15, 268, 45]
+start = [435, 136, 186, 52]
+
+[[shot]]
+name = "voice-read"
+lang = "fr"
+look = "day"
+size = [667, 203]
+scale = 1.8125
+real = true
+
+[shot.marks]
+models = [15, 21, 281, 45]
+start = [364, 128, 268, 52]
+
+[[shot]]
+name = "voice-read"
+lang = "fr"
+look = "evening"
+size = [667, 203]
+scale = 1.8125
+real = true
+
+[shot.marks]
+models = [15, 15, 286, 45]
+start = [355, 136, 266, 52]
+
+[[shot]]
+name = "words-keyboard"
+lang = "ar"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+row = [45, 16, 263, 21]
+
+[[shot]]
+name = "words-keyboard"
+lang = "ar"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+row = [45, 16, 268, 21]
+
+[[shot]]
+name = "words-keyboard"
+lang = "en"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+row = [45, 16, 241, 21]
+
+[[shot]]
+name = "words-keyboard"
+lang = "en"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+row = [45, 16, 251, 21]
+
+[[shot]]
+name = "words-keyboard"
+lang = "fr"
+look = "day"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+row = [45, 16, 290, 21]
+
+[[shot]]
+name = "words-keyboard"
+lang = "fr"
+look = "evening"
+size = [736, 233]
+scale = 2
+real = true
+
+[shot.marks]
+row = [45, 16, 300, 21]
+
+[[shot]]
+name = "words-menu"
+lang = "ar"
+look = "day"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+forget = [96, 48, 147, 46]
+off = [492, 48, 144, 46]
+pause = [253, 48, 227, 46]
+
+[[shot]]
+name = "words-menu"
+lang = "ar"
+look = "evening"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+forget = [96, 48, 147, 46]
+off = [480, 48, 140, 46]
+pause = [253, 48, 218, 46]
+
+[[shot]]
+name = "words-menu"
+lang = "en"
+look = "day"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+forget = [96, 48, 154, 46]
+off = [416, 48, 115, 46]
+pause = [259, 48, 147, 46]
+
+[[shot]]
+name = "words-menu"
+lang = "en"
+look = "evening"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+forget = [96, 48, 156, 46]
+off = [423, 48, 115, 46]
+pause = [262, 48, 154, 46]
+
+[[shot]]
+name = "words-menu"
+lang = "fr"
+look = "day"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+forget = [96, 48, 165, 46]
+off = [427, 48, 202, 46]
+pause = [271, 48, 147, 46]
+
+[[shot]]
+name = "words-menu"
+lang = "fr"
+look = "evening"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+forget = [96, 48, 167, 46]
+off = [437, 48, 209, 46]
+pause = [273, 48, 154, 46]
+
+[[shot]]
+name = "words-menu-button"
+lang = "all"
+look = "day"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+button = [105, 91, 66, 60]
+
+[[shot]]
+name = "words-menu-button"
+lang = "all"
+look = "evening"
+size = [286, 169]
+scale = 1.625
+real = true
+
+[shot.marks]
+button = [105, 91, 66, 60]
+
+[[shot]]
+name = "words-row-endings"
+lang = "ar"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 236, 46]
+row = [87, 39, 489, 64]
+
+[[shot]]
+name = "words-row-endings"
+lang = "ar"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 246, 46]
+row = [87, 39, 505, 64]
+
+[[shot]]
+name = "words-row-endings"
+lang = "en"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 236, 46]
+row = [87, 39, 489, 64]
+
+[[shot]]
+name = "words-row-endings"
+lang = "en"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 246, 46]
+row = [87, 39, 505, 64]
+
+[[shot]]
+name = "words-row-endings"
+lang = "fr"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 236, 46]
+row = [87, 39, 489, 64]
+
+[[shot]]
+name = "words-row-endings"
+lang = "fr"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 246, 46]
+row = [87, 39, 505, 64]
+
+[[shot]]
+name = "words-row-finish"
+lang = "ar"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 110, 46]
+row = [87, 39, 363, 64]
+
+[[shot]]
+name = "words-row-finish"
+lang = "ar"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 112, 46]
+row = [87, 39, 367, 64]
+
+[[shot]]
+name = "words-row-finish"
+lang = "en"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 128, 46]
+row = [87, 39, 331, 64]
+
+[[shot]]
+name = "words-row-finish"
+lang = "en"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 135, 46]
+row = [87, 39, 344, 64]
+
+[[shot]]
+name = "words-row-finish"
+lang = "fr"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 128, 46]
+row = [87, 39, 443, 64]
+
+[[shot]]
+name = "words-row-finish"
+lang = "fr"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 133, 46]
+row = [87, 39, 457, 64]
+
+[[shot]]
+name = "words-row-forget"
+lang = "ar"
+look = "day"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+first = [96, 48, 144, 46]
+row = [87, 39, 466, 64]
+
+[[shot]]
+name = "words-row-forget"
+lang = "ar"
+look = "evening"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+first = [96, 48, 147, 46]
+row = [87, 39, 471, 64]
+
+[[shot]]
+name = "words-row-forget"
+lang = "en"
+look = "day"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+first = [96, 48, 163, 46]
+row = [87, 39, 434, 64]
+
+[[shot]]
+name = "words-row-forget"
+lang = "en"
+look = "evening"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+first = [96, 48, 170, 46]
+row = [87, 39, 448, 64]
+
+[[shot]]
+name = "words-row-forget"
+lang = "fr"
+look = "day"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+first = [96, 48, 163, 46]
+row = [87, 39, 546, 64]
+
+[[shot]]
+name = "words-row-forget"
+lang = "fr"
+look = "evening"
+size = [920, 185]
+scale = 2.5
+real = true
+
+[shot.marks]
+first = [96, 48, 167, 46]
+row = [87, 39, 560, 64]
+
+[[shot]]
+name = "words-row-known"
+lang = "ar"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [80, 48, 305, 46]
+row = [71, 39, 636, 64]
+
+[[shot]]
+name = "words-row-known"
+lang = "ar"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [80, 48, 315, 46]
+row = [71, 39, 652, 64]
+
+[[shot]]
+name = "words-row-known"
+lang = "en"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [80, 48, 305, 46]
+row = [71, 39, 636, 64]
+
+[[shot]]
+name = "words-row-known"
+lang = "en"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [80, 48, 315, 46]
+row = [71, 39, 652, 64]
+
+[[shot]]
+name = "words-row-known"
+lang = "fr"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [80, 48, 305, 46]
+row = [71, 39, 636, 64]
+
+[[shot]]
+name = "words-row-known"
+lang = "fr"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [80, 48, 315, 46]
+row = [71, 39, 652, 64]
+
+[[shot]]
+name = "words-row-lock"
+lang = "ar"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+fill = [425, 42, 226, 40]
+lock = [17, 38, 400, 48]
+
+[[shot]]
+name = "words-row-lock"
+lang = "ar"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+fill = [391, 42, 212, 40]
+lock = [17, 38, 366, 48]
+
+[[shot]]
+name = "words-row-lock"
+lang = "en"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+fill = [547, 42, 160, 40]
+lock = [17, 38, 522, 48]
+
+[[shot]]
+name = "words-row-lock"
+lang = "en"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+fill = [553, 42, 166, 40]
+lock = [17, 38, 528, 48]
+
+[[shot]]
+name = "words-row-lock"
+lang = "fr"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+fill = [429, 42, 272, 40]
+lock = [17, 38, 404, 48]
+
+[[shot]]
+name = "words-row-lock"
+lang = "fr"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+fill = [429, 42, 282, 40]
+lock = [17, 38, 404, 48]
+
+[[shot]]
+name = "words-row-next"
+lang = "ar"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 121, 46]
+row = [87, 39, 372, 64]
+
+[[shot]]
+name = "words-row-next"
+lang = "ar"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 117, 46]
+row = [87, 39, 342, 64]
+
+[[shot]]
+name = "words-row-next"
+lang = "en"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 66, 46]
+row = [87, 39, 303, 64]
+
+[[shot]]
+name = "words-row-next"
+lang = "en"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 66, 46]
+row = [87, 39, 309, 64]
+
+[[shot]]
+name = "words-row-next"
+lang = "fr"
+look = "day"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 71, 46]
+row = [87, 39, 247, 64]
+
+[[shot]]
+name = "words-row-next"
+lang = "fr"
+look = "evening"
+size = [736, 148]
+scale = 2
+real = true
+
+[shot.marks]
+first = [96, 48, 73, 46]
+row = [87, 39, 255, 64]
+
+[[shot]]
+name = "words-settings-folder"
+lang = "ar"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+folder = [491, 29, 45, 45]
+quit = [491, 129, 45, 45]
+
+[[shot]]
+name = "words-settings-folder"
+lang = "ar"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+folder = [491, 29, 45, 45]
+quit = [491, 129, 45, 45]
+
+[[shot]]
+name = "words-settings-folder"
+lang = "en"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+folder = [491, 29, 45, 45]
+quit = [491, 129, 45, 45]
+
+[[shot]]
+name = "words-settings-folder"
+lang = "en"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+folder = [491, 29, 45, 45]
+quit = [491, 129, 45, 45]
+
+[[shot]]
+name = "words-settings-folder"
+lang = "fr"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+folder = [491, 29, 45, 45]
+quit = [491, 129, 45, 45]
+
+[[shot]]
+name = "words-settings-folder"
+lang = "fr"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+folder = [491, 29, 45, 45]
+quit = [491, 129, 45, 45]
+
+[[shot]]
+name = "words-settings-learn"
+lang = "ar"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+learn = [381, 139, 155, 27]
+on = [381, 39, 155, 27]
+
+[[shot]]
+name = "words-settings-learn"
+lang = "ar"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+learn = [371, 134, 165, 37]
+on = [371, 34, 165, 37]
+
+[[shot]]
+name = "words-settings-learn"
+lang = "en"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+learn = [381, 139, 155, 27]
+on = [381, 39, 155, 27]
+
+[[shot]]
+name = "words-settings-learn"
+lang = "en"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+learn = [371, 134, 165, 37]
+on = [371, 34, 165, 37]
+
+[[shot]]
+name = "words-settings-learn"
+lang = "fr"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+learn = [381, 139, 155, 27]
+on = [381, 39, 155, 27]
+
+[[shot]]
+name = "words-settings-learn"
+lang = "fr"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+learn = [371, 134, 165, 37]
+on = [371, 34, 165, 37]
+
+[[shot]]
+name = "words-settings-rows"
+lang = "ar"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+chips = [323, 26, 160, 52]
+endings = [1, 106, 550, 92]
+
+[[shot]]
+name = "words-settings-rows"
+lang = "ar"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+chips = [323, 26, 160, 52]
+endings = [1, 106, 550, 92]
+
+[[shot]]
+name = "words-settings-rows"
+lang = "en"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+chips = [323, 26, 160, 52]
+endings = [1, 106, 550, 92]
+
+[[shot]]
+name = "words-settings-rows"
+lang = "en"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+chips = [323, 26, 160, 52]
+endings = [1, 106, 550, 92]
+
+[[shot]]
+name = "words-settings-rows"
+lang = "fr"
+look = "day"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+chips = [323, 26, 160, 52]
+endings = [1, 106, 550, 92]
+
+[[shot]]
+name = "words-settings-rows"
+lang = "fr"
+look = "evening"
+size = [552, 204]
+scale = 1.5
+real = true
+
+[shot.marks]
+chips = [323, 26, 160, 52]
+endings = [1, 106, 550, 92]
+
+[[shot]]
+name = "words-settings-typed"
+lang = "ar"
+look = "day"
+size = [552, 273]
+scale = 1.5
+real = true
+
+[shot.marks]
+add = [433, 212, 108, 50]
+line = [57, 36, 445, 28]
+
+[[shot]]
+name = "words-settings-typed"
+lang = "ar"
+look = "evening"
+size = [552, 273]
+scale = 1.5
+real = true
+
+[shot.marks]
+add = [436, 212, 105, 50]
+line = [54, 34, 446, 32]
+
+[[shot]]
+name = "words-settings-typed"
+lang = "en"
+look = "day"
+size = [552, 273]
+scale = 1.5
+real = true
+
+[shot.marks]
+add = [448, 212, 93, 50]
+line = [57, 36, 445, 28]
+
+[[shot]]
+name = "words-settings-typed"
+lang = "en"
+look = "evening"
+size = [552, 273]
+scale = 1.5
+real = true
+
+[shot.marks]
+add = [448, 212, 93, 50]
+line = [55, 36, 446, 28]
+
+[[shot]]
+name = "words-settings-typed"
+lang = "fr"
+look = "day"
+size = [552, 273]
+scale = 1.5
+real = true
+
+[shot.marks]
+add = [424, 212, 117, 50]
+line = [57, 36, 445, 28]
+
+[[shot]]
+name = "words-settings-typed"
+lang = "fr"
+look = "evening"
+size = [552, 273]
+scale = 1.5
+real = true
+
+[shot.marks]
+add = [423, 212, 118, 50]
+line = [55, 36, 446, 28]
+
+[[shot]]
+name = "words-settings-words"
+lang = "ar"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "words-settings-words"
+lang = "ar"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 255, 49]
+
+[[shot]]
+name = "words-settings-words"
+lang = "en"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "words-settings-words"
+lang = "en"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "words-settings-words"
+lang = "fr"
+look = "day"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "words-settings-words"
+lang = "fr"
+look = "evening"
+size = [264, 117]
+scale = 1.5
+real = true
+
+[shot.marks]
+line = [0, 58, 264, 49]
+
+[[shot]]
+name = "wrong-banner"
+lang = "ar"
+look = "day"
+size = [736, 88]
+scale = 2
+real = true
+
+[shot.marks]
+ok = [625, 29, 69, 39]
+retry = [495, 29, 121, 39]
+
+[[shot]]
+name = "wrong-banner"
+lang = "ar"
+look = "evening"
+size = [736, 88]
+scale = 2
+real = true
+
+[shot.marks]
+ok = [599, 27, 68, 40]
+retry = [470, 27, 118, 40]
+
+[[shot]]
+name = "wrong-banner"
+lang = "en"
+look = "day"
+size = [736, 88]
+scale = 2
+real = true
+
+[shot.marks]
+ok = [633, 29, 52, 39]
+retry = [526, 29, 97, 39]
+
+[[shot]]
+name = "wrong-banner"
+lang = "en"
+look = "evening"
+size = [736, 88]
+scale = 2
+real = true
+
+[shot.marks]
+ok = [637, 31, 50, 37]
+retry = [532, 31, 97, 37]
+
+[[shot]]
+name = "wrong-banner"
+lang = "fr"
+look = "day"
+size = [736, 88]
+scale = 2
+real = true
+
+[shot.marks]
+ok = [650, 24, 52, 39]
+retry = [537, 24, 104, 39]
+
+[[shot]]
+name = "wrong-banner"
+lang = "fr"
+look = "evening"
+size = [736, 88]
+scale = 2
+real = true
+
+[shot.marks]
+ok = [650, 27, 50, 37]
+retry = [534, 27, 105, 37]
+
+[[shot]]
+name = "wrong-grey"
+lang = "ar"
+look = "day"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+key = [147, 131, 58, 43]
+
+[[shot]]
+name = "wrong-grey"
+lang = "ar"
+look = "evening"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+key = [148, 132, 56, 42]
+
+[[shot]]
+name = "wrong-grey"
+lang = "en"
+look = "day"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+key = [147, 131, 58, 43]
+
+[[shot]]
+name = "wrong-grey"
+lang = "en"
+look = "evening"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+key = [148, 132, 56, 42]
+
+[[shot]]
+name = "wrong-grey"
+lang = "fr"
+look = "day"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+key = [147, 131, 58, 43]
+
+[[shot]]
+name = "wrong-grey"
+lang = "fr"
+look = "evening"
+size = [352, 208]
+scale = 2
+real = true
+
+[shot.marks]
+key = [148, 132, 56, 42]
+
+[[shot]]
+name = "wrong-problems"
+lang = "ar"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+button = [491, 30, 45, 45]
+
+[[shot]]
+name = "wrong-problems"
+lang = "ar"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+button = [491, 30, 45, 45]
+
+[[shot]]
+name = "wrong-problems"
+lang = "en"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+button = [491, 30, 45, 45]
+
+[[shot]]
+name = "wrong-problems"
+lang = "en"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+button = [491, 30, 45, 45]
+
+[[shot]]
+name = "wrong-problems"
+lang = "fr"
+look = "day"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+button = [491, 30, 45, 45]
+
+[[shot]]
+name = "wrong-problems"
+lang = "fr"
+look = "evening"
+size = [552, 105]
+scale = 1.5
+real = true
+
+[shot.marks]
+button = [491, 30, 45, 45]
+
+[[shot]]
+name = "wrong-tray-quit"
+lang = "ar"
+look = "day"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 288]
+quit = [19, 241, 156, 52]
+
+[[shot]]
+name = "wrong-tray-quit"
+lang = "ar"
+look = "evening"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 2, 325, 304]
+quit = [19, 243, 156, 55]
+
+[[shot]]
+name = "wrong-tray-quit"
+lang = "en"
+look = "day"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 288]
+quit = [19, 241, 156, 52]
+
+[[shot]]
+name = "wrong-tray-quit"
+lang = "en"
+look = "evening"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 20, 325, 280]
+quit = [19, 242, 156, 50]
+
+[[shot]]
+name = "wrong-tray-quit"
+lang = "fr"
+look = "day"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 12, 325, 288]
+quit = [19, 241, 156, 52]
+
+[[shot]]
+name = "wrong-tray-quit"
+lang = "fr"
+look = "evening"
+size = [352, 308]
+scale = 2
+real = true
+
+[shot.marks]
+menu = [13, 20, 325, 280]
+quit = [19, 242, 156, 50]

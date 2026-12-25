@@ -167,7 +167,7 @@ mod tests {
     fn values_valid_only_together_are_all_kept() {
         let got = repair(&table(DEFAULTS), table("low = 20\nhigh = 25"), ordered);
         assert_eq!(got.effective, defaults_with("low = 20\nhigh = 25"));
-        assert!(got.rejected.is_empty());
+        assert_eq!(got.rejected, [""; 0]);
     }
 
     #[test]

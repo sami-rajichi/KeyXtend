@@ -71,9 +71,7 @@ fn pinned_qt() -> Result<String, String> {
 /// Writes the build-kind header into `dir`, defining macro `probes` when given, so kx-ui's C++ builds with its
 /// test-only probes or without them.
 pub fn kind_header(dir: &Path, probes: Option<&str>) -> Result<(), String> {
-    let probes = probes
-        .map(|p| format!("#define {p} 1\n"))
-        .unwrap_or_default();
+    let probes = probes.map_or_default(|p| format!("#define {p} 1\n"));
     let text = format!("#pragma once\n{probes}");
     std::fs::write(dir.join(KIND_H), text).map_err(|e| e.to_string())
 }

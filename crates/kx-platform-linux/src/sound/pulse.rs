@@ -78,7 +78,7 @@ impl Os for Service {
     const RATES: RangeInclusive<u32> = Clip::RATES;
 
     fn engine(&self) -> Result<Engine, Fault> {
-        let table = self.0.ok_or(Fault::Failed(PulseError::Invalid as i32))?;
+        let table = self.0.ok_or(Fault(PulseError::Invalid as i32))?;
         open(table, connect(table).map_err(|e| fault(&e))?)
     }
 
@@ -100,7 +100,7 @@ impl Os for Service {
     }
 
     fn play(&self, voice: &Voice, samples: &'static [u8], gain: f32) -> Result<(), Fault> {
-        let gone = Fault::Lost(PulseError::ConnectionTerminated as i32);
+        let gone = Fault(PulseError::ConnectionTerminated as i32);
         voice.play(samples, gain).then_some(()).ok_or(gone)
     }
 
@@ -224,7 +224,7 @@ impl Wake for Unpark {
     }
 }
 
-/// Runs `ask` to its end on this thread; a service that says nothing within the table's wait counts as lost.
+/// Runs `ask` to its end on this thread; a service that says nothing within the table's wait is a fault.
 fn finish<T>(t: &Table, ask: impl Future<Output = Result<T, ClientError>>) -> Result<T, Fault> {
     let waker = Waker::from(Arc::new(Unpark(thread::current())));
     let (mut cx, mut ask, until) = (Context::from_waker(&waker), pin!(ask), deadline(t.wait()));
@@ -234,21 +234,21 @@ fn finish<T>(t: &Table, ask: impl Future<Output = Result<T, ClientError>>) -> Re
         }
         let left = until.saturating_duration_since(Instant::now());
         if left.is_zero() {
-            return Err(Fault::Lost(PulseError::Timeout as i32));
+            return Err(Fault(PulseError::Timeout as i32));
         }
         thread::park_timeout(left);
     }
 }
 
-/// `e` as a fault with its code: a connection that broke may come back, anything else is a failure.
+/// `e` as a fault with its code.
 fn fault(e: &ClientError) -> Fault {
     match e {
-        ClientError::Disconnected => Fault::Lost(PulseError::ConnectionTerminated as i32),
-        ClientError::Io(e) => Fault::Lost(e.raw_os_error().unwrap_or(PulseError::Io as i32)),
-        ClientError::ServerError(e) => Fault::Failed(*e as i32),
-        ClientError::ServerUnavailable => Fault::Failed(PulseError::InvalidServer as i32),
+        ClientError::Disconnected => Fault(PulseError::ConnectionTerminated as i32),
+        ClientError::Io(e) => Fault(e.raw_os_error().unwrap_or(PulseError::Io as i32)),
+        ClientError::ServerError(e) => Fault(*e as i32),
+        ClientError::ServerUnavailable => Fault(PulseError::InvalidServer as i32),
         ClientError::Protocol(_) | ClientError::UnexpectedSequenceNumber => {
-            Fault::Failed(PulseError::Protocol as i32)
+            Fault(PulseError::Protocol as i32)
         }
     }
 }

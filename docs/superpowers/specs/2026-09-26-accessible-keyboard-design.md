@@ -214,7 +214,7 @@ The **shortcuts layer** (owner, 2026-10-23):
 ### 4.4 Modifiers (osk.exe behaviour, decided in round 6)
 
 - Shift, Ctrl, Alt, Win and AltGr: **one click = held**, shown filled with the LED on. **Click again = released.**
-- **Release after next key** (default): a held modifier releases automatically after the next non-modifier key. Setting **"Stay held"**: it stays down until clicked again.
+- **Release after next key** (default): a held modifier releases automatically after the next non-modifier key. With `modifiers = "stay"` under `[keyboard]` in the settings file it stays down until clicked again; the Settings window has no row for it.
 - There is no third "lock" state; the owner found it confusing.
 - **Win alone** (owner, 2026-10-17): clicking Win again with nothing used since it latched (no key, Caps Lock, modifier + click, or a latch latched after it) lets go and sends a lone Win press, so Start opens as with a real key; otherwise it only lets go. The lone press goes out without the other latches, which then let go or stay as after any key. A latch key opts in with `lone` in `board.toml`; never Alt, whose lone press opens the app's menu bar.
 - **Caps Lock** is a simple toggle, labelled "Caps" as in osk.exe so it never looks like Shift ("Verr. Maj" in French, §3.6).

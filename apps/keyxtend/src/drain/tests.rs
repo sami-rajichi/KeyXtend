@@ -2,7 +2,7 @@ use super::*;
 use crate::fakes;
 use crate::hidden::fixture::{self, Bed, Held};
 use kx_module_api::HostOs;
-use kx_platform::ui::{Claim, Command, HiddenCopy, UiError};
+use kx_platform::ui::{Asked as Heard, Claim, HiddenCopy, UiError};
 use kx_ui::Wake;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
@@ -33,7 +33,7 @@ fn a_panic_while_stopping_still_ends_the_ui_once() {
 struct Noted(Sender<()>);
 
 impl Claim for Noted {
-    fn listen(&mut self, _on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError> {
+    fn listen(&mut self, _on: Box<dyn Fn(Heard) + Send>) -> Result<(), UiError> {
         Ok(())
     }
 
@@ -44,7 +44,7 @@ impl Claim for Noted {
 struct Logged(Arc<Mutex<Vec<&'static str>>>);
 
 impl Claim for Logged {
-    fn listen(&mut self, _on: Box<dyn Fn(Command) + Send>) -> Result<(), UiError> {
+    fn listen(&mut self, _on: Box<dyn Fn(Heard) + Send>) -> Result<(), UiError> {
         Ok(())
     }
 

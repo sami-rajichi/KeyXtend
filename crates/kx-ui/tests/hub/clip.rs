@@ -158,7 +158,7 @@ fn a_view_heard_while_closed_is_not_kept() {
     let (bus, _acts, _subs) = heard(&rig);
     bus.publish(&ClipView::new(page(1, vec![row(7, "late")])))
         .unwrap();
-    assert!(rig.wakes().is_empty());
+    assert_eq!(rig.wakes(), []);
     bus.publish(&ClipPanel { open: true }).unwrap();
     assert!(rig.wakes().is_empty(), "no view yet");
     assert_eq!(rig.hub.clip_json(), "null");
@@ -218,7 +218,7 @@ fn a_pad_page_turns_the_open_panel_and_our_list_otherwise() {
     let (bus, acts, _subs) = heard(&rig);
     bus.publish(&ScrollPage { back: true }).unwrap();
     assert_eq!(rig.wakes(), [Wake::Page { back: true }]);
-    assert!(acts.take().is_empty());
+    assert_eq!(acts.take(), []);
     shown(&rig, &bus, &acts, page(1, vec![row(7, "alpha")]));
     bus.publish(&ScrollPage { back: false }).unwrap();
     assert_eq!(acts.take(), [ClipAct::Page { back: false }]);

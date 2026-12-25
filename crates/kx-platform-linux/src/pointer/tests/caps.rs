@@ -40,7 +40,7 @@ fn tablet() -> Caps {
 #[test]
 fn a_bit_set_names_its_codes_lowest_first() {
     assert_eq!(codes(&[0b0000_0011, 0, 0b1000_0000]), [0, 1, 23]);
-    assert!(codes(&[0, 0]).is_empty());
+    assert_eq!(codes(&[0, 0]), []);
 }
 
 #[test]
@@ -118,7 +118,7 @@ fn the_systems_hex_words_name_their_codes_with_the_highest_word_first() {
     assert_eq!(sys_codes("1f0000 0 0 0 0\n", 64).unwrap(), left_to_middle);
     assert_eq!(sys_codes("3", 64).unwrap(), [0, 1]);
     assert_eq!(sys_codes("1 0", 32).unwrap(), [32]);
-    assert!(sys_codes("0\n", 64).unwrap().is_empty());
+    assert_eq!(sys_codes("0\n", 64).unwrap(), []);
     assert_eq!(sys_codes("1z 0", 64), None, "a word that is not hex");
 }
 

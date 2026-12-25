@@ -93,7 +93,7 @@ mod tests {
             (4, "Scroll outline (old)".to_string()),
         ];
         assert_eq!(titled(&windows, &titles()), [2, 3]);
-        assert!(titled(&windows, &[]).is_empty());
+        assert_eq!(titled(&windows, &[]), [0; 0]);
     }
 
     #[test]

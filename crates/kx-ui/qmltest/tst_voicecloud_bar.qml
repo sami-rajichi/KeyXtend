@@ -23,6 +23,8 @@ Item {
     // The keyboard's box the bar is placed by, as the app hands it (JSON, physical pixels).
     readonly property string over: JSON.stringify({ x: 100, y: 600, w: 900, h: 300 })
     readonly property var texts: ({ en: En, fr: Fr, ar: Ar })
+    // The bundled fonts, loaded as the app loads them: a system's own Arabic font may be wider and break a line more.
+    property var bundled: []
 
     Component { id: voiceC; FakeVoice {} }
     Component { id: barC; VoiceBar {} }
@@ -31,6 +33,10 @@ Item {
         name: "voicecloud_bar"
         when: windowShown
 
+        function initTestCase() {
+            root.bundled = Board.loadFonts(root);
+            tryVerify(() => Board.loaded(root.bundled), 5000, "the bundled fonts load");
+        }
         // Any warning fails the test, so the run stays clean.
         function init() {
             failOnWarning(/./);
@@ -154,7 +160,9 @@ Item {
         function test_a_cloud_note_offers_the_local_model_dimmed_with_download_when_none_is_ready(d) {
             const ids = name => buttons(make(name, d.t)).map(b => b.Accessible.id);
             const gear = "voice.gear";
-            compare(ids("cloudNet"), ["voice.again", "voice.local", "voice.download", gear, "voice.close"], "edge 20");
+            const all = ["voice.again", "voice.local", "voice.download", gear, "voice.close"];
+            compare(ids("cloudNet"), all, "edge 20");
+            compare(ids("cloudUnseen"), all, "a box nobody named");
             compare(ids("cloudNoLocal"), ["voice.local", gear, "voice.close"]);
             const ready = make("cloudKey", d.t);
             const use = buttons(ready).find(b => b.Accessible.id === "voice.local");

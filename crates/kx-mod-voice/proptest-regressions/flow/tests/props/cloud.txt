@@ -6,3 +6,4 @@
 # everyone who runs the test benefits from these saved cases.
 cc d6c4f95ef94c3c611fbf5e31c8a3219ae07082b2cadce5efa4187e198d055441 # shrinks to steps = [Key, Talk, Base(Said(Done, false)), Box(true), Write, Box(false), Retry], hidden = false, keep_voice = false
 cc ffcce859de18044fa19be47d7b255108b897ed111e626414842dab6d73a57832 # shrinks to steps = [Key, Talk, Pick(2), Local, Over], hidden = false, keep_voice = false
+cc f94b381b98f7e1c3107bf034edba9d477612d5cd5ca804bd37875ca6d02e9223 # shrinks to steps = [Unseen, Base(Key), Talk, Over], hidden = false, keep_voice = false

@@ -228,7 +228,7 @@ impl LayoutSource for LinuxLayouts {
 
     fn facts(&self, layout: LayoutId) -> LangFacts {
         let found = TABLE.as_ref().zip(self.find(layout));
-        found.map(|(t, n)| t.facts(&n)).unwrap_or_default()
+        found.map_or_default(|(t, n)| t.facts(&n))
     }
 
     fn caps_on(&self) -> bool {

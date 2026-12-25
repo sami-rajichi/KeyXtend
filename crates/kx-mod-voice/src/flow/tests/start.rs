@@ -59,7 +59,7 @@ fn the_debounce_comes_from_the_settings() {
     rig.key();
     rig.speak();
     rig.wait(debounce());
-    assert!(calls(&rig.key()).is_empty());
+    assert_eq!(calls(&rig.key()), []);
     rig.wait(debounce());
     assert_eq!(calls(&rig.key()), [RunCall::Stop]);
 }
@@ -88,7 +88,7 @@ fn no_model_yet_shows_a_note_with_download_and_opens_nothing() {
     let mut rig = Rig::new();
     rig.on(In::Layout(arabic()));
     let out = rig.key();
-    assert!(opened(&out).is_empty());
+    assert_eq!(opened(&out), []);
     assert!(!rig.lit);
     let lang = VoiceLang {
         name: "العربية".into(),
@@ -142,7 +142,7 @@ fn a_model_that_does_not_know_the_language_points_to_the_gear() {
     let mut rig = Rig::new();
     rig.book.0.insert("fr".into(), Err(Lack::Stranger));
     let out = rig.key();
-    assert!(opened(&out).is_empty());
+    assert_eq!(opened(&out), []);
     let want = Some((BarHint::Language(french()), None));
     assert_eq!(note(&rig.shown()), want);
 }
@@ -152,7 +152,7 @@ fn a_picked_file_still_read_says_it_is_being_checked() {
     let mut rig = Rig::new();
     rig.book.0.insert("fr".into(), Err(Lack::Checking));
     let out = rig.key();
-    assert!(opened(&out).is_empty());
+    assert_eq!(opened(&out), []);
     assert_eq!(note(&rig.shown()), Some((BarHint::Checking, None)));
 }
 
@@ -171,7 +171,7 @@ fn a_language_no_listed_model_knows_says_so() {
     let mut rig = Rig::new();
     rig.on(In::Layout(layout("sw", "Kiswahili", false)));
     let out = rig.key();
-    assert!(opened(&out).is_empty());
+    assert_eq!(opened(&out), []);
     let lang = VoiceLang {
         name: "Kiswahili".into(),
         iso: "sw".into(),

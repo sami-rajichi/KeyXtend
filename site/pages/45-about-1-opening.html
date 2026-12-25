@@ -1,0 +1,55 @@
+<!-- About: its opening, how the app keeps to itself, the list, and the page About of the settings. -->
+<section class="page opening" data-page="about" id="{{ $lang }}-about" aria-labelledby="{{ $lang }}-about-name">
+<i class="key" data-section="about"></i>
+<h2 id="{{ $lang }}-about-name">{{ about.name }}</h2>
+<p class="lead">{{ about.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="about-how" id="{{ $lang }}-about-how" aria-labelledby="{{ $lang }}-about-how-name">
+<h2 id="{{ $lang }}-about-how-name">{{ about-how.name }}</h2>
+<p>{{ about-how.own }}</p>
+<p>{{ about-how.folder }}</p>
+<p>{{ about-how.net }}</p>
+</section>
+
+<section class="page flow" data-page="about-list" id="{{ $lang }}-about-list" aria-labelledby="{{ $lang }}-about-list-name">
+<h2 id="{{ $lang }}-about-list-name">{{ about-list.name }}</h2>
+<ol class="ways many">
+<li><a href="#{{ $lang }}-about-page">{{ about-page.name }}</a></li>
+<li><a href="#{{ $lang }}-about-yes">{{ about-yes.name }}</a></li>
+<li><a href="#{{ $lang }}-about-click">{{ about-click.name }}</a></li>
+<li><a href="#{{ $lang }}-about-none">{{ about-none.name }}</a></li>
+<li><a href="#{{ $lang }}-about-where">{{ about-where.name }}</a></li>
+<li><a href="#{{ $lang }}-about-delete">{{ about-delete.name }}</a></li>
+<li><a href="#{{ $lang }}-about-give">{{ about-give.name }}</a></li>
+<li><a href="#{{ $lang }}-about-may">{{ about-may.name }}</a></li>
+<li><a href="#{{ $lang }}-about-thanks">{{ about-thanks.name }}</a></li>
+<li><a href="#{{ $lang }}-about-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-about-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>
+
+<section class="page flow lesson" data-page="about-page" id="{{ $lang }}-about-page" aria-labelledby="{{ $lang }}-about-page-name">
+<div class="what">
+<h2 id="{{ $lang }}-about-page-name">{{ about-page.name }}</h2>
+<p>{{ about-page.what }}</p>
+</div>
+<div class="steps">
+<ol>
+<li data-told="words" link-open="#{{ $lang }}-look-open">{{ about-page.one }}</li>
+</ol>
+<div class="part large">
+<figure class="shot">
+{{ @shot about-page about-page.seen }}
+<b class="spot" data-put="past" data-step="2" data-at="{{ @mark about-page version }}"></b>
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark about-page maker }}"></b>
+</figure>
+<ol start="2">
+<li link-update="#{{ $lang }}-start-update">{{ about-page.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li>{{ about-page.three }}</li>
+</ol>
+</div>
+</section>

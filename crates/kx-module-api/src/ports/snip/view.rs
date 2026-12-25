@@ -69,12 +69,12 @@ listed! {
 listed! {
     /// An answer to the close question.
     pub enum AskKey ("Every answer, in the question's order.") {
-        /// Save the snip first.
-        Save,
-        /// Delete it for good.
-        Drop,
         /// Back to the strip or the editor, as Esc does.
         Back,
+        /// Delete it for good.
+        Drop,
+        /// Save the snip first.
+        Save,
     }
 }
 

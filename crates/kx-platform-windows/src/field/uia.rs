@@ -59,16 +59,18 @@ pub(crate) fn named(el: &IUIAutomationElement) -> Facts {
     }
 }
 
-/// The kind of box `el` is; only a would-be text box gets its caret's range asked whether it is read-only.
-pub(super) fn kind_of(el: &IUIAutomationElement) -> FieldKind {
-    probed(el).0
+/// The kind of box `el` is, `None` when it did not say; only a would-be text box gets its caret's range asked whether it
+/// is read-only.
+pub(super) fn kind_of(el: &IUIAutomationElement) -> Option<FieldKind> {
+    let facts = facts(el);
+    facts.told(probed(el, &facts).0)
 }
 
-/// The kind of `el`, and the caret its read-only probe fetched; only a would-be text box is probed, so a text box
-/// always comes with its caret's answer.
-fn probed(el: &IUIAutomationElement) -> (FieldKind, Option<Found>) {
+/// The kind of `el` by its `facts`, and the caret its read-only probe fetched; only a would-be text box is probed, so a
+/// text box always comes with its caret's answer.
+fn probed(el: &IUIAutomationElement, facts: &Facts) -> (FieldKind, Option<Found>) {
     let mut caret = None;
-    let kind = kind(&facts(el), table(), || {
+    let kind = kind(facts, table(), || {
         let got = caret_of(el);
         let fixed = matches!(&got, Ok(Some(caret)) if read_only_range(&caret.range));
         caret = Some(got);
@@ -232,7 +234,7 @@ fn text_caret(
     el: &IUIAutomationElement,
     by: Instant,
 ) -> Result<(FieldKind, Option<Caret>), FieldError> {
-    let (kind, caret) = probed(el);
+    let (kind, caret) = probed(el, &facts(el));
     if !kind.reads() {
         return Ok((kind, None));
     }

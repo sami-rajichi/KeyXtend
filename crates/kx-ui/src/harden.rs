@@ -19,6 +19,13 @@ pub const DRAW_VARS: [(&str, &str); 3] = [
 /// step-by-step ones can free a new window's children while Qt makes it (ADR-0071).
 pub const GC_VARS: [(&str, &str); 1] = [("QV4_GC_TIMELIMIT", "0")];
 
+/// The QML engine variable the app sets after the clear (ADR-0108): Qt 6.11.2 takes compiled QML only from the program
+/// and its libraries, and reads or writes no `.qmlc` file, which any program of the user could change.
+pub const CACHE_VARS: [(&str, &str); 1] = [("QML_DISK_CACHE", "aot")];
+
+/// The variable that has Qt Quick draw every window without the graphics card (`[ui] software_drawing`).
+pub const SOFTWARE_VARS: [(&str, &str); 1] = [("QT_QUICK_BACKEND", "software")];
+
 /// How many frames may wait to show, read as Qt's Direct3D device is made (`[ui] frame_latency`).
 pub const LATENCY_VAR: &str = "QT_D3D_MAX_FRAME_LATENCY";
 /// "1" turns off Qt's thread that starts frames on the screen's refresh (`[ui] vblank_updates`).

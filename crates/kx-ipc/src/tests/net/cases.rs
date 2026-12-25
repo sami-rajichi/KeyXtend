@@ -278,7 +278,7 @@ pub(super) fn patch(mut bytes: Vec<u8>, at: usize, value: &[u8]) -> Vec<u8> {
 pub(super) fn refused(ask: &NetAsk, err: IpcError) {
     let mut out = Vec::new();
     assert_eq!(ask.write(&mut out), Err(err), "{ask:?}");
-    assert!(out.is_empty());
+    assert_eq!(out, b"");
 }
 
 /// Checks that each `(at, value)` patch of `good` is refused with `err` when read.

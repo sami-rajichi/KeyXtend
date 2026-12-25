@@ -22,7 +22,7 @@ fn the_window_keys_default_to_the_plan_values() {
     let s = UiSettings::from_defaults().unwrap();
     assert_eq!(s.apply_ms, 400);
     assert!(s.hold_ring && s.mode_badge && s.tips);
-    assert!(s.bar_hide.is_empty());
+    assert_eq!(s.bar_hide, []);
     assert_eq!((s.lift_max, s.lift_window_s), (30, 60));
     assert_eq!(
         (s.settings_x, s.settings_y, s.settings_placed),

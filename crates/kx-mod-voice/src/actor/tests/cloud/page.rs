@@ -89,7 +89,7 @@ fn a_removed_key_stops_the_upload_under_way_and_nothing_is_typed() {
     rig.actor.key_do(Do::RemoveKey("groq".into()));
     assert_eq!(rig.fake.cloud.calls().runs[0].state, CloudState::Dropped);
     assert_eq!(sealed(&rig), None);
-    assert!(rig.typed_texts().is_empty());
+    assert_eq!(rig.typed_texts(), [""; 0]);
 }
 
 #[test]

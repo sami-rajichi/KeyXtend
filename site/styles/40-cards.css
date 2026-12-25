@@ -1,0 +1,260 @@
+@media screen {
+  /* The printed cards of the two big keys, and the ring around what has the focus. */
+  .card {
+    display: none;
+  }
+
+  .book .card:not([hidden]) {
+    position: fixed;
+    z-index: 5;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--u));
+    padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(8 * var(--u));
+    border-radius: calc(3 * var(--u));
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) var(--shadow), calc(5 * var(--u)) calc(9 * var(--u)) calc(16 * var(--u)) var(--shadow);
+    font: 400 calc(var(--text) * var(--u)) / 1.45 "IBM Plex Sans";
+  }
+
+  .book [lang="ar"] .card {
+    font-family: "IBM Plex Sans Arabic";
+    font-size: calc(var(--text) * var(--arabic) * var(--u));
+  }
+
+  .card canvas {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: calc(var(--sign) * var(--u));
+  }
+
+  .card :is(h2, p) {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .card h2 {
+    font: 500 calc(24 * var(--u)) / 1.2 "Rubik", "IBM Plex Sans Arabic";
+  }
+
+  .card :is(.files, .more) {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+  }
+
+  /* The line for the reader's own system: a small blue plate, as on its key. */
+  .own:not([hidden]) {
+    align-self: flex-start;
+    width: fit-content;
+    padding: 0 0.5em;
+    border-radius: 0.3em;
+    color: var(--kx-native-light-enter_ink);
+    background: var(--kx-native-light-enter);
+    font-size: 0.85em;
+    font-weight: 500;
+  }
+
+  /* The name with that line beside it, and the sign at the other end. */
+  .card .head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(4 * var(--u)) calc(12 * var(--u));
+    align-items: center;
+    padding-inline-end: calc((var(--sign) + 8) * var(--u));
+  }
+
+  /* A file, as a large key: the first one in the cloth's blue. Its front shows under it, and goes when it is pressed. */
+  .card .get {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: max(var(--target), calc(56 * var(--u)));
+    padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(9 * var(--u));
+    border-radius: calc(7 * var(--u));
+    color: var(--face-ink);
+    background: var(--face);
+    box-shadow: inset 0 calc(-5 * var(--u)) 0 var(--front), inset 0 calc(1 * var(--u)) 0 var(--shine), 0 calc(1 * var(--u)) calc(2 * var(--u)) var(--shadow);
+    line-height: 1.25;
+    text-decoration: none;
+    --face: var(--kx-dolch-light-key);
+    --face-ink: var(--kx-dolch-light-legend);
+  }
+
+  .card .get:first-child {
+    --face: var(--kx-native-light-enter);
+    --face-ink: var(--kx-native-light-enter_ink);
+  }
+
+  .card .get b {
+    font-weight: 500;
+  }
+
+  .card .get small {
+    align-self: flex-start;
+    font-size: 0.8em;
+    overflow-wrap: anywhere;
+  }
+
+  .card .get:active,
+  .card [data-do="copy"]:active {
+    padding-top: calc(8 * var(--u));
+    padding-bottom: calc(6 * var(--u));
+    box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--front), 0 calc(1 * var(--u)) calc(1 * var(--u)) var(--shadow);
+  }
+
+  /* A command: its beginning in two lines, and its Copy key, which keeps its size while it says that it is done. */
+  .card .command {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: calc(6 * var(--u)) calc(10 * var(--u));
+    align-items: center;
+  }
+
+  .card code {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font: calc(13 * var(--u)) / 1.5 var(--code);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .card [data-do="copy"] {
+    display: grid;
+    min-width: calc(84 * var(--u));
+    min-height: max(var(--target), calc(44 * var(--u)));
+    padding: calc(5 * var(--u)) calc(14 * var(--u)) calc(9 * var(--u));
+    border: 0;
+    border-radius: calc(6 * var(--u));
+    color: var(--kx-dolch-light-legend);
+    background: var(--kx-dolch-light-key);
+    box-shadow: inset 0 calc(-4 * var(--u)) 0 var(--front), inset 0 calc(1 * var(--u)) 0 var(--shine), 0 calc(1 * var(--u)) calc(2 * var(--u)) var(--shadow);
+    font: inherit;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .card [data-do="copy"] > span {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+
+  .card [data-do="copy"]:not(.done) > :last-child,
+  .card [data-do="copy"].done > :first-child {
+    visibility: hidden;
+  }
+
+  .card [data-do="whole"] {
+    grid-column: 1 / -1;
+  }
+
+  .card [data-do="whole"][hidden],
+  .card .refused > code {
+    display: none;
+  }
+
+  .card .refused > output {
+    grid-area: 1 / 1;
+  }
+
+  /* That it is done only those who listen need, as the key shows it. */
+  .card .command:not(.refused) > output {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .card :is(p, .foot) > a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  .card .foot {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: calc(40 * var(--u));
+    justify-content: space-between;
+  }
+
+  .card :is(.foot > *, [data-do="whole"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: max(var(--target), calc(44 * var(--u)));
+    margin-inline: calc(-10 * var(--u));
+    padding: 0 calc(10 * var(--u));
+    border: 0;
+    color: inherit;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  /* In a low window the files stand beside what is told of them. */
+  .low .card:not([hidden]) {
+    display: grid;
+    grid-template: "head head" auto "files more" 1fr "foot more" auto / 1fr 1.25fr;
+    gap: calc(8 * var(--u)) calc(28 * var(--u));
+    line-height: 1.35;
+    padding-block: calc(14 * var(--u)) calc(12 * var(--u));
+  }
+
+  .low .card > .head {
+    grid-area: head;
+  }
+
+  .low .card > .files {
+    grid-area: files;
+  }
+
+  .low .card > .more {
+    grid-area: more;
+  }
+
+  .low .card > .foot {
+    grid-area: foot;
+    column-gap: calc(16 * var(--u));
+    align-self: end;
+  }
+
+  /* The field a copy goes through where the browser gives no clipboard. Its letters are large enough that no phone comes
+     nearer for them. */
+  .field {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px;
+  }
+
+  /* A page that gets the focus is only read out; what one can press gets a ring that shows on the desk and on paper. */
+  .book :focus {
+    outline: none;
+  }
+
+  .book :is(a, button):focus-visible {
+    outline: calc(3 * var(--u)) solid var(--ink);
+    outline-offset: calc(2 * var(--u));
+    box-shadow: 0 0 0 calc(2 * var(--u)) var(--paper), 0 0 0 calc(7 * var(--u)) var(--paper);
+    border-radius: calc(6 * var(--u));
+  }
+}

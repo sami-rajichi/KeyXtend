@@ -9,6 +9,7 @@ mod page;
 fn sample() -> KernelSettings {
     KernelSettings {
         disabled: Vec::new(),
+        sign_in: true,
         log_level: LOG_LEVELS[0].to_owned(),
         log_max_mb: MIN_LOG_MB,
         kept_copies: Vec::new(),

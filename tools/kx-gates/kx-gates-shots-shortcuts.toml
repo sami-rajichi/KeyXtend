@@ -1,0 +1,282 @@
+# The scenes of `kx-gates shots` for the book's chapter on shortcuts and Power. `kx-gates-shots-mouse.toml` says how a scene is
+# written. No step clicks a shortcut or Power: a shortcut acts on the program in front, so the pointer only rests there. The
+# layer keeps its page while it is hidden, so a scene that turns it goes on to the first page again.
+
+[[scene]]
+name = "shortcuts-open"
+zoom = "board"
+box = { fit = "keyboard", rim = 0.02 }
+steps = [
+    { key = { id = "shortcuts", on = true, at = [0.5, 0.5] } },
+    { until = { shows = { id = "sc-copy" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "open" },
+    { key = { id = "shortcuts", on = false, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "shortcuts-keyboard"
+about = "The whole keyboard with the first page of shortcuts open"
+moment = { mark = "open" }
+crop = { fit = "keyboard", rim = 0.01, wide = 368 }
+scale = 2
+pointer = "none"
+marks.shortcuts = { id = "shortcuts" }
+marks.side = { all = ["sc-copy", "shortcuts", "layer-next"] }
+
+[[scene]]
+name = "shortcuts-closed"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.01 }
+steps = [
+    { go = { to = { id = "shortcuts" }, at = [0.72, 0.7] } },
+    "still",
+    { mark = "shortcuts" },
+    { go = { to = { id = "power" }, at = [0.72, 0.7] } },
+    "still",
+]
+
+[[scene.shot]]
+name = "shortcuts-key"
+about = "The side block's upper right corner with the pointer on Shortcuts"
+once = true
+moment = { mark = "shortcuts" }
+crop = { at = { id = "shortcuts" }, point = [0.0, 0.0], put = [60, 5], size = [176, 104] }
+scale = 1.625
+marks.shortcuts = { id = "shortcuts" }
+
+[[scene.shot]]
+name = "shortcuts-power-key"
+about = "The side block's lower right corner with the pointer on Power, which nobody clicks"
+once = true
+moment = "end"
+crop = { at = { id = "power" }, point = [0.0, 0.0], put = [60, 18.5], size = [176, 104] }
+scale = 1.625
+marks.power = { id = "power" }
+
+[[scene]]
+name = "shortcuts-pages"
+zoom = "keys"
+box = { fit = "keyboard", rim = 0.01 }
+steps = [
+    { key = { id = "shortcuts", on = true, at = [0.5, 0.5] } },
+    { until = { shows = { id = "sc-copy" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "page-1" },
+    { go = { to = { id = "sc-copy" }, at = [0.72, 0.7] } },
+    "still",
+    { mark = "copy" },
+    { go = { to = { id = "layer-next" }, at = [0.72, 0.7] } },
+    "still",
+    { mark = "next" },
+    { click = { to = { id = "layer-next" }, at = [0.5, 0.5] } },
+    { until = { shows = { id = "sc-switch-app" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "page-2" },
+    { go = { to = { id = "sc-switch-app" }, at = [0.72, 0.7] } },
+    "still",
+    { mark = "switch" },
+    { click = { to = { id = "layer-next" }, at = [0.5, 0.5] } },
+    { until = { shows = { id = "sc-f1" } } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "page-3" },
+    { click = { to = { id = "layer-next" }, at = [0.5, 0.5] } },
+    { until = { shows = { id = "sc-copy" } } },
+    { key = { id = "shortcuts", on = false, at = [0.5, 0.5] } },
+]
+
+[[scene.shot]]
+name = "shortcuts-page-1"
+about = "The side block with the first page of shortcuts"
+once = true
+moment = { mark = "page-1" }
+crop = { at = { id = "sc-copy" }, point = [0.0, 0.0], put = [5.2, 4.7], size = [200, 252] }
+scale = 1.75
+pointer = "none"
+marks.shortcuts = { id = "shortcuts" }
+marks.next = { id = "layer-next" }
+marks.key = { id = "sc-redo" }
+
+# Each row from edge to edge; the keys over and under it lie outside.
+[[scene.shot]]
+name = "shortcuts-page-1-row-1"
+about = "Row 1 of page 1 of the shortcuts"
+once = true
+moment = { mark = "page-1" }
+crop = { at = { id = "sc-copy" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-copy", "sc-paste"] }
+
+[[scene.shot]]
+name = "shortcuts-page-1-row-2"
+about = "Row 2 of page 1 of the shortcuts"
+once = true
+moment = { mark = "page-1" }
+crop = { at = { id = "sc-cut" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-cut", "sc-undo"] }
+
+[[scene.shot]]
+name = "shortcuts-page-1-row-3"
+about = "Row 3 of page 1 of the shortcuts"
+once = true
+moment = { mark = "page-1" }
+crop = { at = { id = "sc-redo" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-redo", "sc-cut-all"] }
+
+[[scene.shot]]
+name = "shortcuts-page-1-row-4"
+about = "Row 4 of page 1 of the shortcuts"
+once = true
+moment = { mark = "page-1" }
+crop = { at = { id = "sc-delete-all" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-delete-all", "sc-save"] }
+
+[[scene.shot]]
+name = "shortcuts-page-1-row-5"
+about = "Row 5 of page 1 of the shortcuts"
+once = true
+moment = { mark = "page-1" }
+crop = { at = { id = "sc-print" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-print", "sc-emoji"] }
+
+[[scene.shot]]
+name = "shortcuts-page-2-row-1"
+about = "Row 1 of page 2 of the shortcuts"
+once = true
+moment = { mark = "page-2" }
+crop = { at = { id = "sc-switch-app" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-switch-app", "sc-show-desktop"] }
+
+[[scene.shot]]
+name = "shortcuts-page-2-row-2"
+about = "Row 2 of page 2 of the shortcuts"
+once = true
+moment = { mark = "page-2" }
+crop = { at = { id = "sc-file-explorer" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-file-explorer", "sc-task-manager"] }
+
+[[scene.shot]]
+name = "shortcuts-page-2-row-3"
+about = "Row 3 of page 2 of the shortcuts"
+once = true
+moment = { mark = "page-2" }
+crop = { at = { id = "sc-close-window" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-close-window", "sc-close-tab"] }
+
+[[scene.shot]]
+name = "shortcuts-page-2-row-4"
+about = "Row 4 of page 2 of the shortcuts"
+once = true
+moment = { mark = "page-2" }
+crop = { at = { id = "sc-reopen-tab" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { all = ["sc-reopen-tab", "sc-zoom-in"] }
+
+[[scene.shot]]
+name = "shortcuts-page-2-row-5"
+about = "Row 5 of page 2 of the shortcuts"
+once = true
+moment = { mark = "page-2" }
+crop = { at = { id = "sc-zoom-out" }, point = [0.0, 0.0], put = [5.2, 3], size = [200, 52] }
+scale = 1.75
+pointer = "none"
+marks.row = { id = "sc-zoom-out" }
+
+[[scene.shot]]
+name = "shortcuts-page-3"
+about = "The side block with the third page, F1 to F12"
+once = true
+moment = { mark = "page-3" }
+crop = { at = { id = "sc-f1" }, point = [0.0, 0.0], put = [5.2, 4.7], size = [200, 252] }
+scale = 1.75
+pointer = "none"
+marks.shortcuts = { id = "shortcuts" }
+marks.next = { id = "layer-next" }
+marks.key = { id = "sc-f5" }
+
+[[scene.shot]]
+name = "shortcuts-copy-key"
+about = "The upper left corner of the first page with the pointer on Copy, which nobody clicks"
+once = true
+moment = { mark = "copy" }
+crop = { at = { id = "sc-copy" }, point = [0.0, 0.0], put = [18.5, 5], size = [176, 104] }
+scale = 1.625
+marks.copy = { id = "sc-copy" }
+marks.paste = { id = "sc-paste" }
+
+[[scene.shot]]
+name = "shortcuts-next"
+about = "The lower right corner of the first page with the pointer on the arrow"
+once = true
+moment = { mark = "next" }
+crop = { at = { id = "layer-next" }, point = [0.0, 0.0], put = [60, 18.5], size = [176, 104] }
+scale = 1.625
+marks.next = { id = "layer-next" }
+
+[[scene.shot]]
+name = "shortcuts-switch-key"
+about = "The upper left corner of the second page with the pointer on Switch app, which nobody clicks"
+once = true
+moment = { mark = "switch" }
+crop = { at = { id = "sc-switch-app" }, point = [0.0, 0.0], put = [18.5, 5], size = [176, 104] }
+scale = 1.625
+marks.switch-app = { id = "sc-switch-app" }
+
+# Each tile that is clicked gets the next number. Save order is lit and never clicked, and Clear takes the numbers off again.
+[[scene]]
+name = "shortcuts-arrange"
+zoom = "tiles"
+box = { at = { window = "window.settings" }, point = [0.0, 0.0], put = [1, 5], size = [799, 609] }
+steps = [
+    { click = { to = { id = "settings" }, at = [0.5, 0.5] } },
+    { until = { shows = { window = "window.settings" } } },
+    { until = { shows = { part = "settings.rail.keyboard" } } },
+    { click = { to = { part = "settings.rail.keyboard" }, at = [0.8, 0.45] } },
+    { until = { shows = { part = "settings.row.keyboard.size" } } },
+    { click = { to = { part = "settings.foot.next" }, at = [0.5, 0.5] } },
+    { until = { shows = { part = "settings.row.keyboard.shortcut_pages" } } },
+    { click = { to = { part = "settings.row.keyboard.shortcut_pages" }, at = [0.93, 0.5] } },
+    { until = { view = "arrange" } },
+    # Copy all, Save and Find.
+    { click = { to = { tile = 6 }, at = [0.5, 0.5] } },
+    { click = { to = { tile = 10 }, at = [0.5, 0.5] } },
+    { click = { to = { tile = 9 }, at = [0.5, 0.5] } },
+    { until = { view = "arranged" } },
+    { go = { to = "park", at = [0.0, 0.0] } },
+    "still",
+    { mark = "arranged" },
+    { click = { to = { foot = "left" }, at = [0.5, 0.5] } },
+]
+
+# Three of the four tiles in a row, so that their names can be read; of the first column only an edge lies in the fade. Arabic
+# tiles begin higher, so there the page fades their upper edge, on which nothing stands.
+[[scene.shot]]
+name = "shortcuts-arrange-tiles"
+about = "Six tiles of the page Arrange shortcuts, three of them numbered, and Save order, which nobody clicks"
+moment = { mark = "arranged" }
+crop = { at = { foot = "right" }, point = [1.0, 1.0], put = [428.4, 304.4], size = [368, 262] }
+scale = 1.5
+pointer = "none"
+marks.first = { tile = 6 }
+marks.save = { foot = "right" }
+cuts = ["first"]

@@ -205,12 +205,12 @@ fn a_line_at_rest_ends_its_connection_too() {
 fn a_service_that_refuses_the_stream_is_a_failure_with_its_code() {
     let (refused, seen) = engine(true);
     let code = PulseError::NoEntity as i32;
-    assert_eq!(refused.err(), Some(Fault::Failed(code)));
+    assert_eq!(refused.err(), Some(Fault(code)));
     assert!(hung_up(&seen), "no connection stays behind");
 }
 
 #[test]
-fn a_service_that_went_away_is_a_loss_so_the_next_play_builds_afresh() {
+fn a_service_that_went_away_fails_the_next_start_and_play_so_they_build_afresh() {
     let (ours, theirs) = UnixStream::pair().expect("a socket pair");
     let (told, seen) = mpsc::channel();
     let cut = theirs.try_clone().expect("a second hold");
@@ -223,7 +223,7 @@ fn a_service_that_went_away_is_a_loss_so_the_next_play_builds_afresh() {
         .expect("it goes away");
     let _ = served.join();
     let started = os.start(&engine);
-    assert!(matches!(started, Err(Fault::Lost(_))), "{started:?}");
+    assert!(started.is_err(), "{started:?}");
     let (samples, until) = (clip(&[1]), Instant::now() + LIMIT);
     while os.play(&voice, samples, 1.0).is_ok() {
         assert!(Instant::now() < until, "a play mid-typing finds out too");

@@ -9,14 +9,15 @@ use kx_module_api::{ModuleId, ModuleState, SettingsChanged};
 use toml::{Table, Value};
 
 impl Kernel {
-    /// Try again: starts a failed module, then, once it runs, every dependent not switched off.
+    /// Try again: starts a failed module, then, once it runs, every dependent not switched off. One whose own thread
+    /// crashed while it ran is stopped first, with its dependents.
     ///
     /// # Errors
     /// `WrongPhase` unless running, `Unknown`, `NotFailed`, or `NotStartable`; nothing starts then.
     pub fn retry(&mut self, id: ModuleId) -> Result<(), KernelError> {
         self.expect(Phase::Running)?;
         let at = self.find(id).ok_or(KernelError::Unknown(id))?;
-        if self.slots[at].state != Failed {
+        if self.slots[at].state != Failed && !self.crashed(at) {
             return Err(KernelError::NotFailed(id));
         }
         if !self.startable(at) {
@@ -27,16 +28,27 @@ impl Kernel {
         Ok(())
     }
 
+    /// True when module `at` started and its own thread crashed since, so it counts as running but does nothing.
+    fn crashed(&self, at: usize) -> bool {
+        let slot = &self.slots[at];
+        slot.state == Active && self.crashed.has(slot.manifest.id)
+    }
+
     /// True when module `at` is not blocked, not switched off and not waiting for a switched-off provider.
     fn startable(&self, at: usize) -> bool {
         let id = self.slots[at].manifest.id;
         !(self.slots[at].blocked || self.is_disabled(id) || self.held_off(at))
     }
 
-    /// Starts failed module `at`, then, once it runs, every dependent not switched off.
+    /// Starts failed module `at`, then, once it runs, every dependent not switched off. A crashed one, which still
+    /// counts as running, is stopped first, with its dependents.
     fn revive(&mut self, at: usize) {
+        let id = self.slots[at].manifest.id;
+        if self.slots[at].state == Active {
+            self.stop_dependents(id);
+            self.stop(at);
+        }
         if self.start_at(at) {
-            let id = self.slots[at].manifest.id;
             self.start_dependents(id, &[Failed, Pending, Stopped]);
         }
     }
@@ -115,11 +127,11 @@ impl Kernel {
     }
 
     /// Brings module `at` onto its new settings: a restart unless its section is live, or Try again once it failed.
-    /// A failed live module is tried again too, as it is not running to re-read its section.
+    /// A failed or crashed live module starts again too, as it is not running to re-read its section.
     fn apply(&mut self, at: usize) {
         let live = self.slots[at].manifest.settings.is_some_and(|s| s.live);
         match self.slots[at].state {
-            Active if !live => self.restart(at),
+            Active if !live || self.crashed(at) => self.restart(at),
             Failed if self.startable(at) && self.waiting_on(at).is_none() => self.revive(at),
             _ => {}
         }

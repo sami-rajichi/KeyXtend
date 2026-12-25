@@ -169,9 +169,7 @@ pub(super) fn read(ctx: &Ctx, launcher: u32, program: &Path) -> Result<Value, St
     let g = &ctx.cfg.g19_product;
     let key =
         site_key(&selection_defaults()?).ok_or("the site's link names no key for its text")?;
-    let ours = (program.file_name())
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
+    let ours = (program.file_name()).map_or_default(|n| n.to_string_lossy().into_owned());
     let windows = addr::windows(&g.browsers)
         .into_iter()
         .map(win::key)

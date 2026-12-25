@@ -63,15 +63,15 @@ fn korean_gets_chips_that_type_a_space_after_the_word() {
     let found = typed(&korean(), "안", TypingMode::default());
     let first = ("안녕하세요".to_owned(), "안녕하세요 ".to_owned());
     assert_eq!(found.first(), Some(&first));
-    assert!(!typed(&korean(), "", TypingMode::default()).is_empty());
+    assert_ne!(typed(&korean(), "", TypingMode::default()), []);
 }
 
 #[test]
 fn chinese_and_japanese_get_no_chips_until_their_input_mode() {
     for bytes in [chinese(), japanese()] {
-        assert!(typed(&bytes, "", TypingMode::default()).is_empty());
+        assert_eq!(typed(&bytes, "", TypingMode::default()), []);
         let pack = Pack::parse(&bytes).unwrap();
-        assert!(
+        assert_eq!(
             guesses(
                 pack.iso(),
                 Some(&pack),
@@ -80,12 +80,12 @@ fn chinese_and_japanese_get_no_chips_until_their_input_mode() {
                 TypingMode::default(),
                 LIMIT,
                 &CFG
-            )
-            .is_empty()
+            ),
+            []
         );
     }
-    assert!(typed(&chinese(), "你", TypingMode::default()).is_empty());
-    assert!(typed(&japanese(), "こ", TypingMode::default()).is_empty());
+    assert_eq!(typed(&chinese(), "你", TypingMode::default()), []);
+    assert_eq!(typed(&japanese(), "こ", TypingMode::default()), []);
 }
 
 #[test]
@@ -180,7 +180,7 @@ fn a_pack_of_another_language_is_ignored() {
         LIMIT,
         &CFG,
     );
-    assert!(found.is_empty());
+    assert_eq!(found, []);
 }
 
 #[test]
@@ -199,7 +199,7 @@ fn chinese_and_japanese_read_no_list() {
                 LIMIT,
                 &CFG,
             );
-            assert!(found.is_empty());
+            assert_eq!(found, []);
         }
         assert_eq!(learned.reads(), 0, "{}", pack.iso());
     }

@@ -1,9 +1,10 @@
 //! The worker program (ADR-0004): `keyxtend-worker media --max-pixels <n>` decodes untrusted images and makes snips'
 //! PNGs, `keyxtend-worker vault` seals and opens backup boxes and reads `KeePass` files, `keyxtend-worker voice` records
 //! the microphone with no network, `keyxtend-worker fetch` downloads model files with no microphone (ADR-0042),
-//! `keyxtend-worker speech-net` sends a dictation to a cloud service with no microphone (ADR-0047), and
+//! `keyxtend-worker speech-net` sends a dictation to a cloud service with no microphone (ADR-0047),
 //! `keyxtend-worker record` records a part of the screen into a video and `keyxtend-worker pick` shows the Save and
-//! folder dialogs, with no network (ADR-0056), for the keyboard at normal rights, over stdin and stdout.
+//! folder dialogs, with no network (ADR-0056), and `keyxtend-worker news` reads which version is the newest (ADR-0111),
+//! for the keyboard at normal rights, over stdin and stdout.
 #![forbid(unsafe_code)]
 
 mod args;
@@ -13,6 +14,7 @@ mod fetch;
 mod fixture;
 mod media;
 mod net;
+mod news;
 mod pick;
 mod record;
 mod riff;
@@ -33,6 +35,8 @@ use std::process::ExitCode;
 const NAME: &str = env!("CARGO_BIN_NAME");
 
 fn main() -> ExitCode {
+    #[cfg(windows)]
+    private_crashes();
     match args::parse(std::env::args_os().skip(1)) {
         Ok(Job::Media { max_pixels }) => media_job(max_pixels),
         Ok(Job::Vault) => vault_job(),
@@ -62,7 +66,21 @@ fn main() -> ExitCode {
             &mut io::stdout().lock(),
             &LiveDialogs,
         )),
+        Ok(Job::News) => exit(news::serve(
+            &mut io::stdin().lock(),
+            &mut io::stdout().lock(),
+            &*client::live(),
+        )),
         Err(e) => fail(&e),
+    }
+}
+
+/// Keeps the sound, texts and passwords of a job out of Windows' crash reports; the job runs on when Windows refuses. On
+/// Linux the worker has this from the app that starts it.
+#[cfg(windows)]
+fn private_crashes() {
+    if let Err(e) = kx_platform_record::crash::keep_private() {
+        eprintln!("{NAME}: {e}");
     }
 }
 

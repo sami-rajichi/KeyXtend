@@ -34,7 +34,7 @@ fn cancel_while_listening_sends_nothing_and_transcribe_anyway_sends_it() {
     let out = rig.bar(BarButton::Cancel);
     assert_eq!(calls(&out), [RunCall::Stop], "the speech stays on the PC");
     assert_eq!(note(&rig.shown()), Some(cancelled()));
-    assert!(uploads(&rig.tell(SpeechNote::Done(done(0)))).is_empty());
+    assert_eq!(uploads(&rig.tell(SpeechNote::Done(done(0)))), []);
     let out = rig.bar(BarButton::Anyway);
     assert_eq!(uploads(&out).len(), 1);
     assert_eq!(rig.mark(), Some(groq_name()));
@@ -83,7 +83,7 @@ fn use_the_local_model_writes_the_held_recording_on_this_pc() {
     let settings = VoiceSettings::from_defaults().unwrap();
     let local = settings.ask(Some(ready("parakeet", "fr").model), None);
     assert_eq!(calls(&out), [RunCall::Again(local)]);
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     assert_eq!((rig.shown(), rig.mark()), (VoiceBar::Transcribing, None));
     let chip = rig.page.as_ref().and_then(|p| p.mark.clone());
     let parakeet = BarMark::Device(Redacted::new("parakeet".into()));
@@ -134,7 +134,7 @@ fn try_again_with_no_cloud_pick_left_writes_with_the_local_model() {
     rig.fail(CloudFault::Rate);
     rig.book.1.clear();
     let out = rig.bar(BarButton::Again);
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     assert!(matches!(calls(&out)[..], [RunCall::Again(_)]));
     assert_eq!(rig.mark(), None);
 }
@@ -144,7 +144,7 @@ fn a_pick_moved_to_another_service_before_stop_sends_to_neither() {
     let mut rig = Rig::cloud();
     rig.listen();
     rig.book.1.insert("fr".into(), custom());
-    assert!(uploads(&rig.hand_over()).is_empty());
+    assert_eq!(uploads(&rig.hand_over()), []);
     let want = cloud_note(CloudWhy::Off, LocalUse::Ready, true);
     assert_eq!(rig.shown(), want);
     let mut out = rig.tick_after(1_000);
@@ -184,7 +184,7 @@ fn a_local_takes_try_again_stays_local_when_the_language_now_picks_the_cloud() {
     rig.dictate("bonjour");
     rig.book.1.insert("fr".into(), groq());
     let out = rig.again();
-    assert!(uploads(&out).is_empty());
+    assert_eq!(uploads(&out), []);
     assert!(matches!(calls(&out)[..], [RunCall::Again(_)]));
 }
 
@@ -200,7 +200,7 @@ fn cancel_while_the_hand_over_is_due_sends_nothing_and_transcribe_anyway_sends_i
         "{out:?}"
     );
     assert_eq!(note(&rig.shown()), Some(cancelled()));
-    assert!(uploads(&rig.tell(SpeechNote::Done(done(0)))).is_empty());
+    assert_eq!(uploads(&rig.tell(SpeechNote::Done(done(0)))), []);
     assert_eq!(uploads(&rig.bar(BarButton::Anyway)).len(), 1);
 }
 
@@ -220,7 +220,7 @@ fn try_again_with_no_cloud_pick_left_before_the_hand_over_writes_locally_once_it
     assert!(uploads(&out).is_empty(), "{out:?}");
     assert!(matches!(calls(&out)[..], [RunCall::Again(_)]), "{out:?}");
     assert_eq!(rig.mark(), None, "the take stays local");
-    assert!(uploads(&rig.tell(SpeechNote::Done(done(0)))).is_empty());
+    assert_eq!(uploads(&rig.tell(SpeechNote::Done(done(0)))), []);
     assert_eq!(
         rig.shown(),
         VoiceBar::Transcribing,

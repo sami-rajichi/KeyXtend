@@ -129,7 +129,7 @@ fn question(copy: &HiddenCopy) -> Notice {
 /// The package folders whose copies the user kept.
 fn kept(kernel: &Kernel) -> Vec<String> {
     let settings = kernel.kernel_settings();
-    settings.map(|s| s.kept_copies).unwrap_or_default()
+    settings.map_or_default(|s| s.kept_copies)
 }
 
 /// Adds `copy`'s package to `kept_copies` through the kernel, which saves it; a package kept already stays once.

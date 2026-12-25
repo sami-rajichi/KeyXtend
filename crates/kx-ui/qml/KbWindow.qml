@@ -8,6 +8,9 @@ import "units.js" as Units
 Window {
     id: win
 
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
+
     // The app's Ui and Keyboard objects, and its QuickFill object, without which no Quick-fill shows.
     required property var ui
     required property var keyboard
@@ -63,6 +66,8 @@ Window {
     signal putAway
     // A press landed on the keyboard, which closes the tray menu; the press still reaches the key.
     signal touched
+    // The keyboard was placed again for a change of the screens, moved or not, so the bubble follows too (Placing).
+    signal screened
 
     readonly property bool running: board !== null
     readonly property bool ready: running && st !== null && lk !== null && cfg !== null && tongue !== null

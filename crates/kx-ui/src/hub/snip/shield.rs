@@ -3,6 +3,7 @@
 
 use super::acts::CAPTURE;
 use crate::hub::Hub;
+use crate::hub::lacks::SHIELD;
 use kx_module_api::ports::{SnipClick, SnipPage, SnipStage};
 
 impl Hub {
@@ -17,7 +18,9 @@ impl Hub {
             return false;
         };
         let held = self.ports.guard.shield(title, true);
-        if let Err(e) = &held {
+        if let Err(e) = held
+            && !self.lacks(e, SHIELD)
+        {
             tracing::warn!(error = %e, window = id, "a Snip window could not be kept out of captures");
         }
         let changed = {

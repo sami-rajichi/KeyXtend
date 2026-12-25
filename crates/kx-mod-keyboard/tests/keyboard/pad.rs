@@ -162,8 +162,8 @@ fn before_the_scroll_module_speaks_the_pad_is_dim_says_so_and_does_nothing() {
         assert_eq!(p.click(dir), FaceReply::default(), "{dir:?}");
     }
     assert_eq!(p.hover(true), FaceReply::default());
-    assert!(p.heard().is_empty());
-    assert!(p.b.rig.fakes.injector.strokes().is_empty());
+    assert_eq!(p.heard(), []);
+    assert_eq!(p.b.rig.fakes.injector.strokes(), []);
 }
 
 #[test]
@@ -203,7 +203,7 @@ fn a_scroll_module_that_stops_dims_the_pad_again_and_its_clicks_do_nothing() {
     assert_eq!(p.dpad(), off(), "no way or speed while off");
     assert_eq!(p.click(Some(Dir::Up)), FaceReply::default());
     assert_eq!(p.click(None), FaceReply::default());
-    assert!(p.heard().is_empty());
+    assert_eq!(p.heard(), []);
 }
 
 #[test]
@@ -249,7 +249,7 @@ fn the_pointer_on_the_pad_asks_for_the_outline_once_per_change() {
     p.hover(false);
     assert_eq!(p.heard(), [Heard::Peek(false)]);
     p.hover(false);
-    assert!(p.heard().is_empty());
+    assert_eq!(p.heard(), []);
 }
 
 /// Plan edge case 15: a scroll module that starts, or starts again, while the pointer rests on the pad outlines.

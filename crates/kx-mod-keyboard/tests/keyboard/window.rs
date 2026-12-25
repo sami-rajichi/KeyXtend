@@ -87,7 +87,7 @@ fn a_move_that_cannot_be_saved_holds_and_shows_the_settings_notice() {
     };
     assert_eq!(r.act(placed(300, 200, &screens)), Ok(want));
     assert_eq!(r.state()["at"], json!({ "x": 300, "y": 200 }), "it stays");
-    assert!(r.host.sink.writes().is_empty());
+    assert_eq!(r.host.sink.writes(), []);
 }
 
 #[test]
@@ -97,7 +97,7 @@ fn the_first_placement_starts_home_and_saves_nothing() {
     let screens = [screen(0, BASE_DPI, true)];
     assert_eq!(r.act(placed(5, 5, &screens)), Ok(STATE));
     assert_eq!(r.state()["at"], at(home(PLATE.into(), &screens)));
-    assert!(r.host.sink.writes().is_empty());
+    assert_eq!(r.host.sink.writes(), []);
 }
 
 #[test]

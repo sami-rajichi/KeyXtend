@@ -23,7 +23,7 @@ mod qt {
     use super::qtfiles::{BRIDGES, DEBUG_QML, MOC, QML};
     use cxx_qt_build::{CxxQtBuilder, QResource, QResources, QmlModule};
     use kx_theme::SOUNDS_PATH;
-    use kx_theme::assets::{Bundle, Bundled, ICON_EXT, SoundFile, bundle, icon_url};
+    use kx_theme::assets::{Bundle, Bundled, ICON_EXT, ICONS_AT, SoundFile, bundle, icon_url};
     use kx_theme::sounds::{Cue, Event, Sounds};
     use std::path::{Path, PathBuf};
 
@@ -61,7 +61,7 @@ mod qt {
     const FILES_ENV: &str = "KX_UI_FILES";
     /// The scheme a resource URL has and a resource file path drops.
     const QRC_SCHEME: &str = "qrc";
-    /// The variable that hands the icons' URL, icon type and font files, as JSON, to the crate.
+    /// The variable that hands the icons' URL, type and folder and the font files, as JSON, to the crate.
     const ASSETS_ENV: &str = "KX_UI_ASSETS";
     /// The Rust file `src/sounds.rs` includes, and the folder of the samples it embeds, under `OUT_DIR`.
     const SOUNDS_RS: &str = "sounds.rs";
@@ -213,10 +213,13 @@ mod qt {
         )
     }
 
-    /// What QML reads from `Ui.assets()`: the URL that serves the icons in their tint, their type and each font's URL.
+    /// What QML reads from `Ui.assets()`: the URL that serves the icons in their tint, their type, the folder of the
+    /// files themselves, for a drawing in its own colours, and each font's URL.
     fn assets_json(base: &str, fonts: &[String]) -> String {
         let fonts: Vec<String> = fonts.iter().map(|f| format!("{base}/{f}")).collect();
-        let value = serde_json::json!({ "icons": icon_url(), "ext": ICON_EXT, "fonts": fonts });
+        let art = format!("{base}/{ICONS_AT}");
+        let value =
+            serde_json::json!({ "icons": icon_url(), "ext": ICON_EXT, "art": art, "fonts": fonts });
         value.to_string()
     }
 }

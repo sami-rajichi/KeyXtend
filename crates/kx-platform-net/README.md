@@ -1,6 +1,6 @@
 # kx-platform-net
 
-Worker-only HTTPS requests (ADR-0004, ADR-0043 decision 8, ADR-0047). The worker's `fetch` job uses it to download a model file, and its `speech-net` job to send a piece of sound to a cloud service; the uiAccess `keyxtend` app must never depend on it (ARCHITECTURE.md invariant 4).
+Worker-only HTTPS requests (ADR-0004, ADR-0043 decision 8, ADR-0047, ADR-0111). The worker's `fetch` job uses it to download a model file, its `speech-net` job to send a piece of sound to a cloud service, and its `news` job to read which version is the newest; the uiAccess `keyxtend` app must never depend on it (ARCHITECTURE.md invariant 4).
 
 The crate builds on every system. The rules (addresses, redirects, ranges, headers, the fault maps) and the scripted fake are pure and tested everywhere; only `WinHttp` calls Windows, and only `TlsHttp` speaks TLS itself (ADR-0102).
 

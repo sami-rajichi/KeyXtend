@@ -26,7 +26,7 @@ fn at_the_start_a_marked_text_is_typed_and_the_clipboard_left_untouched() {
     lend(&mut rig);
     assert_eq!((lent(&rig), rig.fakes.writer.tries()), (vec![false], 0));
     assert_eq!(rig.fakes.clip.takes(), 0, "never read");
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.pastes(), []);
 }
 
 #[test]

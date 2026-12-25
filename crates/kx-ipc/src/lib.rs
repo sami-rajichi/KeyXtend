@@ -1,7 +1,7 @@
 //! The frames between the keyboard and its worker processes, the worker's command words and exit codes, and the backup
-//! box's facts, one copy for both sides (ADR-0004, ADR-0034 decision 5, ADR-0038, ADR-0042, ADR-0047, ADR-0056). A
-//! frame has a fixed header and a payload capped by its kind, and every field is checked before it is trusted or a
-//! buffer is allocated.
+//! box's facts, one copy for both sides (ADR-0004, ADR-0034 decision 5, ADR-0038, ADR-0042, ADR-0047, ADR-0056,
+//! ADR-0111). A frame has a fixed header and a payload capped by its kind, and every field is checked before it is
+//! trusted or a buffer is allocated.
 
 #![forbid(unsafe_code)]
 
@@ -14,11 +14,13 @@ mod frame;
 pub mod gate;
 mod limits;
 mod net;
+mod news;
 mod pick;
 mod record;
 mod reply;
 pub mod rules;
 mod vault;
+mod version;
 mod voice;
 mod wiped;
 mod wire;
@@ -26,8 +28,8 @@ mod wire;
 pub use ask::Ask;
 pub use code::{Codec, Fault, Why};
 pub use command::{
-    CLEAN_EXIT, FETCH_JOB, MAX_PIXELS_FLAG, MEDIA_JOB, NET_JOB, PICK_JOB, RECORD_JOB, REFUSED_EXIT,
-    SOUND_FLAG, VAULT_JOB, VOICE_JOB,
+    CLEAN_EXIT, FETCH_JOB, MAX_PIXELS_FLAG, MEDIA_JOB, NET_JOB, NEWS_JOB, PICK_JOB, RECORD_JOB,
+    REFUSED_EXIT, SOUND_FLAG, VAULT_JOB, VOICE_JOB,
 };
 pub use error::IpcError;
 pub use fetch::ask::FetchAsk;
@@ -49,8 +51,8 @@ pub use limits::{
     HTTPS, LEVEL_HZ, MAX_DEVICES, MAX_HOST_BYTES, MAX_HOSTS, MAX_LANGS, MAX_MODEL_BYTES,
     MAX_NAME_BYTES, MAX_PATH_BYTES, MAX_PERCENT, MAX_PIECES, MAX_RECORD_BYTES, MAX_SOUND_BYTES,
     MAX_SOUND_MS, MAX_SOUND_PIECES, MAX_SPEECH_PIECES, MAX_TAG_BYTES, MAX_TEXT_BYTES,
-    MAX_URL_BYTES, MAX_URLS, MIB, MS_PER_S, PAD_MS, PART_EXT, PIECE_S, RECORD_MAX_S, SAMPLE_BYTES,
-    SHA256_BYTES, SILENCE_STOP_S, SOUND_BYTES_PER_S, SOUND_HZ, STALL_S, THREADS,
+    MAX_URL_BYTES, MAX_URLS, MIB, MS_PER_S, NEWS_BYTES, PAD_MS, PART_EXT, PIECE_S, RECORD_MAX_S,
+    SAMPLE_BYTES, SHA256_BYTES, SILENCE_STOP_S, SOUND_BYTES_PER_S, SOUND_HZ, STALL_S, THREADS,
 };
 pub use limits::{
     MAX_ADMIN, MAX_FIXED, MAX_KEY_BYTES, MAX_NET_REPLY_BYTES, MAX_NET_RUN_TEXT_BYTES,
@@ -63,6 +65,9 @@ pub use net::note::NetNote;
 pub use net::{
     NetCall, NetFault, NetField, NetForm, NetHeader, NetLimits, NetOwn, NetRun, NetShape,
 };
+pub use news::NewsFault;
+pub use news::ask::NewsAsk;
+pub use news::reply::NewsReply;
 pub use pick::FileKind;
 pub use pick::ask::PickAsk;
 pub use pick::reply::PickReply;
@@ -73,6 +78,7 @@ pub use reply::Reply;
 pub use vault::ask::VaultAsk;
 pub use vault::reply::VaultReply;
 pub use vault::{BoxPart, Dropped, KeepassEntry, KeepassField};
+pub use version::AppVersion;
 pub use voice::ask::VoiceAsk;
 pub use voice::note::VoiceNote;
 pub use voice::{Device, DeviceKind, Model, Setup, SoundPiece, Stage, Target, VoiceFault};

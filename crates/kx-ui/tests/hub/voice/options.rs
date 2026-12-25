@@ -259,7 +259,7 @@ fn the_insert_row_is_two_chips_and_its_hint_takes_a_row_of_its_own() {
         (&hint["kind"], &hint["steps"]),
         (&json!("hint"), &json!(null))
     );
-    let line = "Uses the clipboard, then puts yours back; a password box is always typed.";
+    let line = "Uses the clipboard, then puts yours back; a box known to be a password box is always typed.";
     assert_eq!(hint["label"], line);
     let p = page(vec![row("insert", pair(false))]);
     assert_eq!(

@@ -20,9 +20,7 @@ impl FakeClock {
     pub fn advance(&self, by: Duration) {
         let step = |us: u64| Some(Mono::from_us(us).saturating_add(by).as_us());
         // The step always returns `Some`, so the update cannot fail.
-        let _ = self
-            .0
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, step);
+        let _ = self.0.try_update(Ordering::SeqCst, Ordering::SeqCst, step);
     }
 
     /// Jumps the time to `to`, forward or back.

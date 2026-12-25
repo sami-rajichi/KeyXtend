@@ -32,9 +32,7 @@ pub fn rect(el: &IUIAutomationElement) -> Result<RECT, UiaError> {
 #[allow(unsafe_code, reason = "A plain UI Automation read.")]
 pub fn name(el: &IUIAutomationElement) -> String {
     // SAFETY: a plain property read on a live element.
-    unsafe { el.CurrentName() }
-        .map(|b| b.to_string())
-        .unwrap_or_default()
+    unsafe { el.CurrentName() }.map_or_default(|b| b.to_string())
 }
 
 /// The id of the process that shows `el`, or 0.

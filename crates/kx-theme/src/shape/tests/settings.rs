@@ -1,5 +1,5 @@
 //! The Settings window's sizes (`tokens/settings.toml`, design/settings.css and settings-data.js): its frame, header,
-//! app tile, header buttons, body and rail, and the rules they keep.
+//! icon, header buttons, body and rail, the window icon's sides, and the rules they keep.
 
 use super::*;
 
@@ -9,7 +9,7 @@ fn the_settings_window_takes_the_mock_up_sizes() {
     assert_eq!(s.size_px, [880.0, 560.0], "WIN w, h");
     assert_eq!(s.head_px, 46.0, "--hd");
     assert_eq!((s.head_pad_px, s.head_gap_px), ([10.0, 6.0], 6.0), ".wh");
-    assert_eq!(s.app_px, [28.0, 2.0, 17.0], ".appi, .appi .i");
+    assert_eq!(s.app_px, 28.0, ".appi");
     assert_eq!((s.title_px, s.title_weight), (13.5, 600), ".wt b");
     assert_eq!(s.button_px, [36.0, 32.0, 16.0], ".ib, .i");
     assert_eq!(s.body_px, [10.0, 10.0], ".wb gap, padding");
@@ -18,7 +18,8 @@ fn the_settings_window_takes_the_mock_up_sizes() {
         ([212.0, 3.0, 12.0], 12.5),
         "--rail, .rail gap, .rk"
     );
-    assert_eq!(s.icon_px, 64.0, "the taskbar icon, drawn once");
+    assert_eq!(s.icon_px, [16, 22, 24, 32, 48], "each place it shows");
+    assert_eq!(s.large_icon_px, 256, "the largest a system asks for");
     assert_eq!(s.rail_icon_px, [16.0, 10.0], ".rk .i, .rk gap");
     assert_eq!(s.rail_bar_px, [3.0, 16.0], "native .rk.on::after");
 }
@@ -60,7 +61,7 @@ fn the_settings_controls_take_the_mock_up_sizes() {
     let c = load().expect("shape.toml loads").settings.controls;
     assert_eq!(
         (c.step_px, c.well_px),
-        ([42.0, 18.0, 6.0], [116.0, 42.0, 10.0]),
+        ([42.0, 18.0, 6.0], [116.0, 42.0, 10.0, 2.0]),
         ".stp, .val"
     );
     assert_eq!(
@@ -105,7 +106,7 @@ fn the_cards_take_the_mock_up_sizes_and_rows() {
         ".mkb, .mkr"
     );
     assert_eq!(c.lang_key_px, [128.0, 46.0], ".lkc .lkey");
-    assert_eq!((c.line_px, c.line_lines), (11.5, 3), ".tc .tg");
+    assert_eq!((c.line_px, c.line_lines), (11.5, 5), ".tc .tg");
     let widths: Vec<f32> = c
         .mini_rows
         .iter()
@@ -154,7 +155,7 @@ const ODD_CARDS: [(&str, &str, &str); 9] = [
     ),
     ("line_px = 11.5", "line_px = 0.0", "settings.cards.line_px"),
     (
-        "line_lines = 3",
+        "line_lines = 5",
         "line_lines = 0",
         "settings.cards.line_lines",
     ),
@@ -267,11 +268,7 @@ fn an_odd_settings_size_is_refused_with_its_name() {
             "settings.size_px",
         ),
         ("head_px = 46.0", "head_px = -1.0", "settings.head_px"),
-        (
-            "app_px = [28.0, 2.0, 17.0]",
-            "app_px = [28.0, 2.0, 0.0]",
-            "settings.app_px",
-        ),
+        ("app_px = 28.0", "app_px = 0.0", "settings.app_px"),
         (
             "button_px = [36.0, 32.0, 16.0]",
             "button_px = [36.0, 0.0, 16.0]",
@@ -292,7 +289,10 @@ fn an_odd_settings_size_is_refused_with_its_name() {
             "title_px = 13.5\ntitle_weight = 950",
             "settings.title_weight",
         ),
-        ("icon_px = 64.0", "icon_px = 0.0", "settings.icon_px"),
+        ("[16, 22, 24, 32, 48]", "[]", "settings.icon_px"),
+        ("[16, 22, 24, 32, 48]", "[0, 16]", "settings.icon_px"),
+        ("[16, 22, 24, 32, 48]", "[16, 24, 22]", "settings.icon_px"),
+        ("icon_px = 256", "icon_px = 48", "settings.icon_px"),
     ];
     refused(&cases);
 }

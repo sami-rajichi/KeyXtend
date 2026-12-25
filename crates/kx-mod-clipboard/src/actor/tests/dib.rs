@@ -144,6 +144,6 @@ fn a_close_while_the_dib_is_made_stops_the_insert_and_drops_it() {
     rig.send(Msg::Act(ClipAct::Close));
     assert!(matches!(rig.pasting(), Paste::Idle));
     rig.hold_draws(false);
-    assert!(rig.fakes.writer.writes().is_empty());
-    assert!(rig.pastes().is_empty());
+    assert_eq!(rig.fakes.writer.writes(), Vec::<Vec<ClipPart>>::new());
+    assert_eq!(rig.pastes(), []);
 }

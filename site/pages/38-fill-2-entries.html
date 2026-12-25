@@ -1,0 +1,221 @@
+<!-- Quick-fill: the lessons about its entries. -->
+<section class="page flow lesson" data-page="fill-save" id="{{ $lang }}-fill-save" aria-labelledby="{{ $lang }}-fill-save-name">
+<div class="what">
+<h2 id="{{ $lang }}-fill-save-name">{{ fill-save.name }}</h2>
+<p>{{ fill-save.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot fill-key fill-save.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark fill-key fill }}"></b>
+</figure>
+<ol>
+<li>{{ fill-save.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot fill-new fill-save.head }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark fill-new new }}"></b>
+</figure>
+<ol start="2">
+<li>{{ fill-save.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ fill-save.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ fill-save.other-name }}</b> {{ fill-save.other }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="fill-save-2" data-with="fill-save" id="{{ $lang }}-fill-save-2" aria-labelledby="{{ $lang }}-fill-save-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot fill-form fill-save.form }}
+<b class="spot" data-put="inside" data-step="4" data-at="{{ @mark fill-form lines }}"></b>
+<b class="spot" data-put="over" data-step="5" data-at="{{ @mark fill-form save }}"></b>
+</figure>
+<ol start="4">
+<li>{{ fill-save.four }}</li>
+<li>{{ fill-save.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ fill-save.line-name }}</b> {{ fill-save.line }}</p>
+<p><b>{{ note.good }}</b> {{ fill-save.good }}</p>
+<p><b>{{ note.careful }}</b> {{ fill-save.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="fill-make" id="{{ $lang }}-fill-make" aria-labelledby="{{ $lang }}-fill-make-name">
+<div class="what">
+<h2 id="{{ $lang }}-fill-make-name">{{ fill-make.name }}</h2>
+<p>{{ fill-make.what }}</p>
+</div>
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot fill-form fill-save.form }}
+<b class="spot" data-put="over" data-step="1" data-at="{{ @mark fill-form make }}"></b>
+<b class="spot" data-put="over" data-step="2" data-at="{{ @mark fill-form save }}"></b>
+</figure>
+<ol>
+<li>{{ fill-make.one }}</li>
+<li>{{ fill-make.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ fill-make.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ fill-make.have-name }}</b> {{ fill-make.have }}</p>
+<p><b>{{ note.careful }}</b> {{ fill-make.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="fill-login" id="{{ $lang }}-fill-login" aria-labelledby="{{ $lang }}-fill-login-name">
+<div class="what">
+<h2 id="{{ $lang }}-fill-login-name">{{ fill-login.name }}</h2>
+<p>{{ fill-login.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot fill-key fill-save.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark fill-key fill }}"></b>
+</figure>
+<ol>
+<li>{{ fill-login.one }}</li>
+</ol>
+</div>
+<div class="part large airy">
+<figure class="shot">
+{{ @shot fill-row fill-login.row }}
+<b class="spot" data-put="higher" data-step="2" data-at="{{ @mark fill-row both }}"></b>
+</figure>
+<ol start="2">
+<li>{{ fill-login.two }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ fill-login.three }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ fill-login.two-name }}</b> {{ fill-login.two-pages }}</p>
+<p><b>{{ note.careful }}</b> {{ fill-login.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="fill-one" id="{{ $lang }}-fill-one" aria-labelledby="{{ $lang }}-fill-one-name">
+<div class="what">
+<h2 id="{{ $lang }}-fill-one-name">{{ fill-one.name }}</h2>
+<p>{{ fill-one.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot fill-key fill-save.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark fill-key fill }}"></b>
+</figure>
+<ol>
+<li>{{ fill-one.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot fill-row fill-login.row }}
+<b class="spot" data-put="higher" data-step="2" data-at="{{ @mark fill-row open }}"></b>
+</figure>
+<ol start="2">
+<li>{{ fill-one.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot fill-entry fill-one.entry }}
+<b class="spot" data-put="over" data-step="3" data-at="{{ @mark fill-entry insert }}"></b>
+</figure>
+<ol start="3">
+<li>{{ fill-one.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ fill-one.show-name }}</b> {{ fill-one.show }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="fill-find" id="{{ $lang }}-fill-find" aria-labelledby="{{ $lang }}-fill-find-name">
+<div class="what">
+<h2 id="{{ $lang }}-fill-find-name">{{ fill-find.name }}</h2>
+<p>{{ fill-find.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot fill-key fill-save.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark fill-key fill }}"></b>
+</figure>
+<ol>
+<li>{{ fill-find.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot fill-search fill-find.seen }}
+<b class="spot" data-put="above" data-step="2" data-at="{{ @mark fill-search search }}"></b>
+<b class="spot" data-put="over" data-step="3" data-at="{{ @mark fill-search kinds }}"></b>
+</figure>
+<ol start="2">
+<li>{{ fill-find.two }}</li>
+<li>{{ fill-find.three }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ fill-find.labels-name }}</b> {{ fill-find.labels }}</p>
+<p><b>{{ note.careful }}</b> {{ fill-find.careful }}</p>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="fill-change" id="{{ $lang }}-fill-change" aria-labelledby="{{ $lang }}-fill-change-name">
+<div class="what">
+<h2 id="{{ $lang }}-fill-change-name">{{ fill-change.name }}</h2>
+<p>{{ fill-change.what }}</p>
+</div>
+<div class="steps">
+<div class="part large airy">
+<figure class="shot">
+{{ @shot fill-row fill-login.row }}
+<b class="spot" data-put="higher" data-step="1" data-at="{{ @mark fill-row open }}"></b>
+</figure>
+<ol>
+<li>{{ fill-change.one }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot fill-entry fill-one.entry }}
+<b class="spot" data-put="over" data-step="2" data-at="{{ @mark fill-entry edit }}"></b>
+</figure>
+<ol start="2">
+<li>{{ fill-change.three }}</li>
+</ol>
+</div>
+<ol start="3">
+<li data-told="words">{{ fill-change.four }}</li>
+<li data-told="words">{{ fill-change.five }}</li>
+</ol>
+</div>
+<div class="notes">
+<p><b>{{ note.careful }}</b> {{ fill-change.careful }}</p>
+</div>
+</section>

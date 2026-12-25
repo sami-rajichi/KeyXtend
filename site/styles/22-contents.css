@@ -1,0 +1,58 @@
+@media screen {
+  /* What is in the book: two lists, one on each page of the spread. In a small window its rows stay large enough to click,
+     so the lists begin higher and still end above the page's number. */
+  .book .contents {
+    --row: max(var(--target), calc(52 * var(--u)));
+    --gap: max(3px, calc(6 * var(--u)));
+    --head: 54;
+    --first: 127;
+    --last: 628;
+    --list: min(calc(var(--first) * var(--u)), calc(var(--last) * var(--u) + var(--gap) - var(--rows) * (var(--row) + var(--gap))));
+  }
+
+  .book .contents > h2 {
+    top: min(calc(var(--head) * var(--u)), calc(var(--list) - 50 * var(--u)));
+    font-size: calc(33 * var(--u));
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .book .contents > ol {
+    top: var(--list);
+    display: grid;
+    row-gap: var(--gap);
+  }
+
+  .book .contents.spread > ol,
+  .book .contents.spread > .folio {
+    inset-inline-end: calc((var(--page-w) + var(--in)) * var(--u));
+  }
+
+  .book .contents.spread > ol + ol,
+  .book .contents.spread > .folio + .folio {
+    inset-inline: calc((var(--page-w) + var(--in)) * var(--u)) calc(var(--out) * var(--u));
+  }
+
+  .book .contents.spread > .folio + .folio {
+    text-align: end;
+  }
+
+  .book .contents a {
+    display: grid;
+    grid-template-columns: calc(var(--small) * var(--u)) 1fr auto;
+    gap: calc(16 * var(--u));
+    align-items: center;
+    height: var(--row);
+    color: inherit;
+    font-size: 1.12em;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .book .contents a > .no {
+    display: inline;
+    color: var(--soft);
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+  }
+}

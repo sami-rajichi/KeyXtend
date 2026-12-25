@@ -13,9 +13,11 @@ mod focus;
 mod lift;
 mod place;
 mod rig;
+mod scale;
 mod screens;
 mod show;
 mod snip;
+mod task;
 mod wheel;
 
 use kx_platform::ui::WindowGuard;

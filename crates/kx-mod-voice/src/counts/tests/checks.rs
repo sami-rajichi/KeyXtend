@@ -100,7 +100,7 @@ fn a_card_that_failed_mid_run_loses_that_files_result_in_every_language() {
         on(Some("ar"), passed(800)),
     ]);
     assert!(checks.fell(&card("Vulkan0"), &print(1)));
-    assert!(checks.rows().is_empty());
+    assert_eq!(checks.rows(), []);
 }
 
 #[test]

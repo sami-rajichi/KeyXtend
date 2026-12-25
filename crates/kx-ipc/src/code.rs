@@ -1,5 +1,5 @@
 //! One-byte wire codes for the frame kinds, image codecs and failure reasons; code 0 is never used. The voice, fetch,
-//! net, record and pick jobs keep their own codes beside their frames.
+//! net, record, pick and news jobs keep their own codes beside their frames.
 
 mod kind;
 mod lens;

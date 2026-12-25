@@ -2,37 +2,15 @@ use kx_module_api::ports::{PACK_DIR, PACK_INDEX};
 use kx_platform::speech::VOICE_FILES;
 
 use super::*;
+use crate::devtools::stage::StageError;
+use crate::devtools::uiaccess::{self, switch::Refusal};
 use crate::test_support::{TempDir, devtools_config, fake_env, make_dir_link, noise, stage_config};
-
-const TP: &str = "0123456789ABCDEF0123456789ABCDEF01234567";
 
 #[test]
 fn plain_uses_the_shared_name_rule() {
     assert_eq!(plain("slint-kb"), Ok("slint-kb".to_string()));
     assert!(matches!(plain(".."), Err(DevError::BadName(_))));
     assert!(matches!(plain("kb[1]"), Err(DevError::BadName(_))));
-}
-
-#[test]
-fn sign_args_use_the_user_store_and_digest() {
-    let args = sign_args(&devtools_config(), TP, Path::new("kb.exe"));
-    let expected = ["sign", "/s", "My", "/sha1", TP, "/fd", "SHA256", "kb.exe"];
-    assert_eq!(args, expected);
-}
-
-#[test]
-fn only_top_level_exes_are_signed() {
-    let dir = TempDir::new("exes");
-    std::fs::create_dir_all(dir.path().join("sub")).unwrap();
-    for file in ["a.exe", "B.EXE", "c.dll"] {
-        std::fs::write(dir.path().join(file), b"").unwrap();
-    }
-    std::fs::write(dir.path().join("sub").join("d.exe"), b"").unwrap();
-    let found = exes(dir.path()).unwrap();
-    assert_eq!(
-        found,
-        vec![dir.path().join("B.EXE"), dir.path().join("a.exe")]
-    );
 }
 
 #[test]
@@ -51,6 +29,7 @@ fn tls_folder(label: &str, program: &str) -> (TempDir, DevSetup) {
     std::fs::write(dir.path().join("tls").join("x.dll"), b"").unwrap();
     let setup = DevSetup {
         root: dir.path().to_path_buf(),
+        target: dir.path().join("target"),
         config: devtools_config(),
     };
     (dir, setup)
@@ -74,10 +53,11 @@ fn dev_install_holds_an_app_folder_to_the_download_budget() {
     stage.max_mb = 1;
     let dir = TempDir::new("vet-budget");
     let size = usize::try_from(paths::BYTES_PER_MB).unwrap();
-    let program = [stage::bare_image(), noise(size)].concat();
+    let program = [uiaccess::program(false), noise(size)].concat();
     std::fs::write(dir.path().join(stage.program()), program).unwrap();
     let setup = DevSetup {
         root: dir.path().to_path_buf(),
+        target: dir.path().join("target"),
         config: devtools_config(),
     };
     let windows = |_: &str| Some(paths::text(dir.path()));
@@ -91,13 +71,15 @@ fn worker(ui_access: &str) -> Vec<u8> {
     [stage::bare_image(), level.into_bytes()].concat()
 }
 
-/// A folder holding the program, the worker and the engine's floor part, bare images importing nothing, and empty voice
-/// files, with settings rooted there.
+/// A folder holding the program, the worker, the setup helper and the engine's floor part, all importing nothing, and
+/// empty voice files, with settings rooted there.
 fn bare_app(label: &str) -> (TempDir, DevSetup) {
     let (dir, config) = (TempDir::new(label), stage_config());
     let (program, helper) = (config.program(), config.worker_program());
-    std::fs::write(dir.path().join(program), stage::bare_image()).unwrap();
+    std::fs::write(dir.path().join(program), uiaccess::program(false)).unwrap();
     std::fs::write(dir.path().join(helper), worker("false")).unwrap();
+    let setup = config.windows.setup.as_ref().unwrap().program();
+    std::fs::write(dir.path().join(setup), uiaccess::admin_program()).unwrap();
     let floor = &config.windows.engine.as_ref().unwrap().floor;
     std::fs::write(dir.path().join(floor), stage::bare_image()).unwrap();
     let voice = stage::planned(&config)
@@ -110,6 +92,7 @@ fn bare_app(label: &str) -> (TempDir, DevSetup) {
     }
     let setup = DevSetup {
         root: dir.path().to_path_buf(),
+        target: dir.path().join("target"),
         config: devtools_config(),
     };
     (dir, setup)
@@ -136,6 +119,35 @@ fn dev_install_refuses_a_worker_that_asks_for_ui_access() {
 }
 
 #[test]
+fn dev_install_refuses_an_app_folder_that_names_the_pc_that_built_it() {
+    let (dir, setup) = bare_app("vet-leak");
+    let by = stage_config().worker_program();
+    let place = paths::text(dir.path());
+    let program = [worker("false"), place.clone().into_bytes()].concat();
+    std::fs::write(dir.path().join(&by), program).unwrap();
+    let result = vet(dir.path(), &setup, &stage_config(), |_| Some(place.clone()));
+    let refused =
+        matches!(&result, Err(DevError::Stage(StageError::Leak { by: file, .. })) if *file == by);
+    assert!(refused, "{result:?}");
+}
+
+#[test]
+fn dev_install_refuses_a_stage_whose_program_could_not_take_the_switch() {
+    let (dir, setup) = bare_app("vet-switch");
+    let exe = stage_config().program();
+    let windows = |_: &str| Some(paths::text(dir.path()));
+    for (program, why) in [
+        (uiaccess::program(true), Refusal::On),
+        (uiaccess::unpinned(), Refusal::Unpinned),
+    ] {
+        std::fs::write(dir.path().join(&exe), program).unwrap();
+        let result = vet(dir.path(), &setup, &stage_config(), windows);
+        let exe = exe.clone();
+        assert_eq!(result, Err(StageError::UiAccess { exe, why }.into()));
+    }
+}
+
+#[test]
 fn dev_install_refuses_an_app_folder_without_its_word_packs() {
     let (dir, setup) = bare_app("vet-words");
     let windows = |_: &str| Some(paths::text(dir.path()));
@@ -150,7 +162,7 @@ fn dev_install_holds_an_app_folder_to_the_install_limit() {
     let (dir, mut setup) = bare_app("vet-installed");
     setup.config.install_max_mb = 1;
     let zeros = vec![0u8; usize::try_from(paths::BYTES_PER_MB).unwrap()];
-    let program = [stage::bare_image(), zeros].concat();
+    let program = [uiaccess::program(false), zeros].concat();
     std::fs::write(dir.path().join(stage_config().program()), program).unwrap();
     let windows = |_: &str| Some(paths::text(dir.path()));
     let too_big = DevError::TooBig { mb: 2, max: 1 };
@@ -168,7 +180,7 @@ fn dev_install_refuses_any_program_it_would_sign_that_holds_a_gate_flag() {
     let (tool, gate) = (dir.path().join("tool.exe"), dir.path().join("other.exe"));
     std::fs::write(&tool, b"MZ --show").unwrap();
     std::fs::write(&gate, b"MZ --quit").unwrap();
-    let programs = exes(dir.path()).unwrap();
+    let programs = signed::exes(dir.path()).unwrap();
     for flag in flags {
         std::fs::write(&gate, format!("MZ {flag} x")).unwrap();
         let (exe, flag) = (paths::text(&gate), flag.to_string());
@@ -217,16 +229,6 @@ fn a_folder_without_the_app_needs_no_shortcut() {
     let program = stage_config().program();
     let link = link_for(dir.path(), &program, &devtools_config(), fake_env(vec![]));
     assert_eq!(link, Ok(None));
-}
-
-#[test]
-fn a_folder_without_programs_is_refused() {
-    let dir = TempDir::new("no-exe");
-    std::fs::write(dir.path().join("c.dll"), b"").unwrap();
-    assert!(matches!(
-        exes(dir.path()),
-        Err(DevError::Stage(StageError::NoExe(_)))
-    ));
 }
 
 #[test]

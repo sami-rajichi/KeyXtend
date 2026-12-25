@@ -188,5 +188,5 @@ fn the_cases_are_taken_in_turn_from_where_the_warm_up_stopped() {
         ["ar", "en", "fr", "ar"],
         "the measured words go on"
     );
-    assert!(langs(0, 0).is_empty());
+    assert_eq!(langs(0, 0), [""; 0]);
 }

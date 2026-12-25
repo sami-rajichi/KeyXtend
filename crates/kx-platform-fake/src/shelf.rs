@@ -211,9 +211,7 @@ impl SealedShelf for FakeShelf {
         let mut log = lock(&self.log);
         log.enter(ShelfCall::Names)?;
         let blobs = log.folders.get(folder);
-        Ok(blobs
-            .map(|b| b.keys().cloned().collect())
-            .unwrap_or_default())
+        Ok(blobs.map_or_default(|b| b.keys().cloned().collect()))
     }
 
     fn room(&self) -> Result<Room, SealedError> {

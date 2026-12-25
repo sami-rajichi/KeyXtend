@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+mod app;
 mod chips;
 mod clip;
 mod fill;
@@ -12,7 +13,9 @@ mod snip;
 mod tray;
 mod voice;
 mod voicepanel;
+mod words;
 
+pub use app::AppIcons;
 pub use chips::ChipsIcons;
 pub use clip::ClipIcons;
 pub use fill::FillIcons;
@@ -21,8 +24,9 @@ pub use snip::SnipIcons;
 pub use tray::TrayIcons;
 pub use voice::VoiceIcons;
 pub use voicepanel::VoicePanelIcons;
+pub use words::WordsIcons;
 
-/// The top bar's buttons, the resize corner and the bubble.
+/// The top bar's buttons and the resize corner.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct BarIcons {
@@ -42,8 +46,6 @@ pub struct BarIcons {
     pub close: String,
     /// The resize corner.
     pub corner: String,
-    /// The bubble, which brings the keyboard back.
-    pub bubble: String,
 }
 
 /// The D-pad's arrows and its Stop button.
@@ -84,14 +86,6 @@ pub struct PageIcons {
     pub on: String,
 }
 
-/// The notice banner's icon.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct NoticeIcons {
-    /// Before each notice's text.
-    pub icon: String,
-}
-
 /// The shortcuts layer's own keys.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -100,63 +94,12 @@ pub struct LayerIcons {
     pub next: String,
 }
 
-/// The chip lane: its chip kinds as the lane names them, the password note, the menu button and the menu's items.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct WordsIcons {
-    /// An email domain chip.
-    pub domain: String,
-    /// A known email chip.
-    pub email: String,
-    /// An email saved in Quick-fill's notebook, as a chip or a list row.
-    pub saved: String,
-    /// The More chip, which opens the email list.
-    pub more: String,
-    /// The Undo chip, which brings back the word just forgotten.
-    pub undo: String,
-    /// The password box note.
-    pub locked: String,
-    /// The password box's Quick-fill chip.
-    pub fill: String,
-    /// The menu button.
-    pub menu: String,
-    /// Forget a word, and the mark on each chip in forget mode.
-    pub forget: String,
-    /// Pause learning.
-    pub pause: String,
-    /// Resume learning.
-    pub resume: String,
-    /// Suggestions on or off.
-    pub power: String,
-    /// Cancel: ends forget mode, closes the menu or the email list.
-    pub cancel: String,
-}
-
-impl WordsIcons {
-    /// Every name with where it is used, such as `words.menu`.
-    fn named(&self) -> [(&'static str, &str); 13] {
-        [
-            ("words.domain", &self.domain),
-            ("words.email", &self.email),
-            ("words.saved", &self.saved),
-            ("words.more", &self.more),
-            ("words.undo", &self.undo),
-            ("words.locked", &self.locked),
-            ("words.fill", &self.fill),
-            ("words.menu", &self.menu),
-            ("words.forget", &self.forget),
-            ("words.pause", &self.pause),
-            ("words.resume", &self.resume),
-            ("words.power", &self.power),
-            ("words.cancel", &self.cancel),
-        ]
-    }
-}
-
 /// Every icon name, by the part that shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Icons {
+    /// The app's own icon, in its own colours.
+    pub app: AppIcons,
     /// Named keys by board id; a key not listed shows a text label.
     pub keys: BTreeMap<String, String>,
     /// The shortcuts layer's keys by shortcut id; a shortcut not listed shows its name.
@@ -165,7 +108,7 @@ pub struct Icons {
     pub system_key: BTreeMap<String, String>,
     /// The shortcuts layer's Next key.
     pub layer: LayerIcons,
-    /// The top bar, the resize corner and the bubble.
+    /// The top bar and the resize corner.
     pub bar: BarIcons,
     /// The D-pad.
     pub dpad: DpadIcons,
@@ -173,9 +116,7 @@ pub struct Icons {
     pub lang: LangIcons,
     /// Paged lists.
     pub page: PageIcons,
-    /// The notice banner.
-    pub notice: NoticeIcons,
-    /// The tray icon and its menu.
+    /// The tray icon's menu.
     pub tray: TrayIcons,
     /// The chip lane and its menu.
     pub words: WordsIcons,
@@ -206,7 +147,6 @@ impl Icons {
             ("bar.minimise", &b.minimise),
             ("bar.close", &b.close),
             ("bar.corner", &b.corner),
-            ("bar.bubble", &b.bubble),
             ("dpad.up", &d.up),
             ("dpad.right", &d.right),
             ("dpad.left", &d.left),
@@ -218,11 +158,11 @@ impl Icons {
             ("layer.next", &self.layer.next),
             ("page.back", &self.page.back),
             ("page.on", &self.page.on),
-            ("notice.icon", &self.notice.icon),
         ];
         let fixed = fixed.into_iter().chain(self.tray.named());
         let fixed = fixed.map(|(at, v)| (at.to_string(), v.as_str()));
-        let panels = self.words.named().into_iter().chain(self.chips.named());
+        let own = self.app.named().into_iter().chain(self.words.named());
+        let panels = own.chain(self.chips.named());
         let panels = panels.chain(self.clip.named()).chain(self.fill.named());
         let keys = by_id("keys", &self.keys);
         let system = by_id(SYSTEM_GROUP, &self.system_key).filter(|(_, n)| !n.is_empty());
@@ -276,6 +216,7 @@ pub(crate) fn plain(name: &str) -> bool {
 /// with where it is used.
 pub(crate) fn parse(text: &str) -> Result<Icons, String> {
     let icons: Icons = toml::from_str(text).map_err(|e| e.to_string())?;
+    icons.app.check()?;
     let hosts = icons
         .system_key
         .keys()

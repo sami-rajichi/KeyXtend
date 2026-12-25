@@ -69,7 +69,7 @@ fn a_key_shows_its_characters_and_its_dead_accent() {
         ("a", "A", "æ")
     );
     assert_eq!((a.caps.as_str(), a.caps_shift.as_str()), ("A", "a"));
-    assert!(a.dead.is_empty());
+    assert_eq!(a.dead, []);
     let accent = map.chars(BRACKET);
     assert_eq!(accent.base, "^");
     assert!(accent.is_dead(Slot::Base) && !accent.is_dead(Slot::Shift));

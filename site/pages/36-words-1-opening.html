@@ -1,0 +1,43 @@
+<!-- Word suggestions: the opening, how the row of words works, and the list of the lessons. -->
+<section class="page opening" data-page="words" id="{{ $lang }}-words" aria-labelledby="{{ $lang }}-words-name">
+<i class="key" data-section="words"></i>
+<h2 id="{{ $lang }}-words-name">{{ words.name }}</h2>
+<p class="lead">{{ words.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="words-how" id="{{ $lang }}-words-how" aria-labelledby="{{ $lang }}-words-how-name">
+<h2 id="{{ $lang }}-words-how-name">{{ mouse-how.name }}</h2>
+<figure class="shot tagged">
+{{ @shot words-keyboard words-how.seen }}
+<b class="tag" data-at="{{ @mark words-keyboard row }}">{{ $app-module-predict }}</b>
+</figure>
+<p>{{ words-how.how }}</p>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-finish words-how.finish-row }}
+</figure>
+<p>{{ words-how.finish }}</p>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot words-row-next words-how.next-row }}
+</figure>
+<p>{{ words-how.next }}</p>
+</div>
+</section>
+
+<section class="page flow" data-page="words-list" id="{{ $lang }}-words-list" aria-labelledby="{{ $lang }}-words-list-name">
+<h2 id="{{ $lang }}-words-list-name">{{ mouse-list.name }}</h2>
+<ol class="ways">
+<li><a href="#{{ $lang }}-words-finish">{{ words-finish.name }}</a></li>
+<li><a href="#{{ $lang }}-words-emails">{{ words-emails.name }}</a></li>
+<li><a href="#{{ $lang }}-words-forget">{{ words-forget.name }}</a></li>
+<li><a href="#{{ $lang }}-words-pause">{{ words-pause.name }}</a></li>
+<li><a href="#{{ $lang }}-words-password">{{ words-password.name }}</a></li>
+<li><a href="#{{ $lang }}-words-ending">{{ words-ending.name }}</a></li>
+<li><a href="#{{ $lang }}-words-learns">{{ words-learns.name }}</a></li>
+<li><a href="#{{ $lang }}-words-empty">{{ words-empty.name }}</a></li>
+<li><a href="#{{ $lang }}-words-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-words-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>

@@ -116,7 +116,7 @@ fn past_max_entries_the_oldest_unpinned_leaves() {
         [id[0], id[3], id[2]],
         "the oldest is pinned, so it stays"
     );
-    assert!(trim(&mut h, &few).is_empty());
+    assert_eq!(trim(&mut h, &few), []);
 }
 
 #[test]
@@ -209,7 +209,7 @@ fn a_clock_set_back_sweeps_nothing_and_keeps_the_order() {
     h.add(video(&cal.now()));
     let before = h.clone();
     cal.set(date(2026, 10, 20), 9, 0);
-    assert!(sweep(&mut h, cal.now().date, &LIMITS).is_empty());
+    assert_eq!(sweep(&mut h, cal.now().date, &LIMITS), []);
     assert_eq!(h, before);
     let fresh = h.add(copied("b", &cal.now()));
     assert_eq!(h.entries().first().map(|e| e.id), Some(fresh));

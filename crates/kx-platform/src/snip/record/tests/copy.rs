@@ -51,7 +51,7 @@ fn a_copy_runs_a_job_of_its_own_into_a_new_video_and_says_goodbye_once_done() {
         to: path(&to),
     };
     assert_eq!(rig.asks(), [want]);
-    assert!(rig.folder.removes().is_empty());
+    assert_eq!(rig.folder.removes(), []);
 }
 
 #[test]

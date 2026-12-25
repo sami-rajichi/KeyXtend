@@ -31,6 +31,7 @@ mod tests {
             "keyboard",
             "scroll",
             "power",
+            "news",
             "clipboard",
             "predict",
             "vault",

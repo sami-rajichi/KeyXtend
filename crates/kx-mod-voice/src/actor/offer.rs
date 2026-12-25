@@ -21,6 +21,8 @@ pub(super) struct Offer<'a> {
     pub keys: &'a Keys,
     /// The cloud rules, which offer no service in a hidden run (ADR-0037); `None` should the table fail.
     pub cloud: Option<Cloud<'a>>,
+    /// History's rules keep texts.
+    pub texts: bool,
 }
 
 impl Supply for Offer<'_> {
@@ -57,5 +59,9 @@ impl Supply for Offer<'_> {
     fn off(&self, iso: &str) -> Option<String> {
         let waits = self.cloud?.waits(self.settings, iso)?;
         Some(waits.service.id.clone())
+    }
+
+    fn keeps(&self) -> bool {
+        self.texts
     }
 }

@@ -1,0 +1,55 @@
+<!-- Scroll: the lesson done in Settings, the speeds and what stops the pad. -->
+<section class="page flow lesson" data-page="scroll-set" id="{{ $lang }}-scroll-set" aria-labelledby="{{ $lang }}-scroll-set-name">
+<div class="what">
+<h2 id="{{ $lang }}-scroll-set-name">{{ scroll-set.name }}</h2>
+<p>{{ scroll-set.what }}</p>
+</div>
+<div class="steps">
+<div class="part">
+<figure class="shot">
+{{ @shot mouse-settings-key mouse-hold.key }}
+<b class="spot" data-put="key" data-step="1" data-at="{{ @mark mouse-settings-key settings }}"></b>
+</figure>
+<ol>
+<li>{{ mouse-hold.one }}</li>
+</ol>
+</div>
+<div class="part">
+<figure class="shot">
+{{ @shot scroll-settings-scroll scroll-set.line }}
+<b class="spot" data-step="2" data-at="{{ @mark scroll-settings-scroll line }}"></b>
+</figure>
+<ol start="2">
+<li>{{ scroll-set.two }}</li>
+</ol>
+</div>
+<div class="part large">
+<figure class="shot">
+{{ @shot scroll-settings-speeds scroll-set.speeds }}
+<b class="spot" data-put="above" data-step="3" data-at="{{ @mark scroll-settings-speeds slow }}"></b>
+</figure>
+<ol start="3">
+<li>{{ scroll-set.three }}</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="page flow lesson" data-page="scroll-set-2" data-with="scroll-set" id="{{ $lang }}-scroll-set-2" aria-labelledby="{{ $lang }}-scroll-set-name">
+<div class="steps">
+<div class="part large">
+<figure class="shot">
+{{ @shot scroll-settings-stops scroll-set.stops }}
+<b class="spot" data-put="above" data-step="4" data-at="{{ @mark scroll-settings-stops after }}"></b>
+<b class="spot" data-put="switch" data-step="5" data-at="{{ @mark scroll-settings-stops end }}"></b>
+</figure>
+<ol start="4">
+<li>{{ scroll-set.four }}</li>
+<li>{{ scroll-set.five }}</li>
+</ol>
+</div>
+</div>
+<div class="notes">
+<p><b>{{ scroll-set.click-name }}</b> {{ scroll-set.click }}</p>
+</div>
+</section>

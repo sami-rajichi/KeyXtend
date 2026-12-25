@@ -183,7 +183,7 @@ fn os_name_reads(l: &str) -> Vec<&'static str> {
 #[test]
 fn qml_draws_os_names_only_through_the_hubs_cleaning() {
     assert_eq!(os_name_reads("x: r.row.name[0]"), ["row.name"]);
-    assert!(os_name_reads("x: arrow.name").is_empty());
+    assert_eq!(os_name_reads("x: arrow.name"), [""; 0]);
     let mut seen = Vec::new();
     for (file, text) in qml_files() {
         for (n, line) in text.lines().map(code).enumerate() {

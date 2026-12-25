@@ -71,6 +71,7 @@ fn a_page_whose_keys_ties_and_switches_are_settings_passes() {
         fields("side", "page", "under = \"on\""),
         fields("backup", "button", ""),
         fields("keys", "toggles", "keys = [\"copy\", \"cut\"]"),
+        fields("told", "text", "sub = \"about\""),
     ];
     let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
     assert_eq!(checked(&rows), Ok(()));

@@ -5,6 +5,7 @@
     reason = "The tests make, guard and destroy their own hidden windows."
 )]
 
+mod button;
 mod calls;
 mod cross;
 mod entries;

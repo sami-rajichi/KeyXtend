@@ -9,6 +9,9 @@ import "floats.js" as Floats
 Window {
     id: note
 
+    // Its hovers only show, so a pointer that rests ends them (cpp/still.h).
+    readonly property bool hoverEnds: true
+
     // The app's Ui object, the look, fonts, icons and texts, the keyboard size, its widest width in Qt units, and
     // where a pop-up of a given size goes: `spot(w, h)` gives a Qt point or null. It never mirrors (ADR-0020).
     required property var ui
@@ -135,25 +138,21 @@ Window {
     // Closes the shown notice by its main button (`main`) or the other: Yes or No answers one that asks, Try again asks
     // the app to restart what failed, and OK only closes it.
     function answer(main) {
-        if (!shown)
-            return;
-        if (ask)
-            ui.answer(shown.id, main);
-        else if (main)
-            ui.retry(shown.id);
-        else
-            ui.dismiss(shown.id);
-        next();
+        end(id => ask ? ui.answer(id, main) : main ? ui.retry(id) : ui.dismiss(id));
+    }
+    // Closes the shown notice by neither button: the hub answers No for a question, unless it may be skipped.
+    function skip() {
+        end(id => ui.dismiss(id));
     }
     // Answers the shown question with `value`, one of its picks, which stands in for Yes.
     function pick(value) {
+        end(id => ui.pick(id, value));
+    }
+    // Tells the hub by `how` that the shown notice is done: the next one shows in its place, or the banner hides.
+    function end(how) {
         if (!shown)
             return;
-        ui.pick(shown.id, value);
-        next();
-    }
-    // The shown notice is done: the next one shows in its place, or the banner hides.
-    function next() {
+        how(shown.id);
         queue = queue.slice(1);
         if (shown) {
             Qt.callLater(place);
@@ -187,20 +186,19 @@ Window {
         Accessible.role: Accessible.AlertMessage
         Accessible.name: note.shown ? note.shown.text : ""
         Accessible.description: note.more
-        // A key handed to the banner, which never takes focus: Esc answers No, or OK on a plain notice.
-        Keys.onEscapePressed: note.answer(false)
+        // A key handed to the banner, which never takes focus: Esc closes the notice.
+        Keys.onEscapePressed: note.skip()
 
-        Icon {
+        // The app's own icon says whose notice this is.
+        AppIcon {
             id: icon
             anchors.left: parent.left
             anchors.leftMargin: note.side
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -note.under / 2
-            icon: note.lk.icons.notice.icon
-            base: note.res.icons
-            ext: note.res.ext
+            lk: note.lk
+            res: note.res
             px: note.sh.icon_px * note.s
-            tint: note.p.pop_ink
         }
         Column {
             id: words

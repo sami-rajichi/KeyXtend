@@ -210,15 +210,15 @@ mod tests {
     fn the_recorded_walk_names_and_presses_every_key_it_lists() {
         let read = recorded();
         let board = ids(&["esc", "c-0x0029", "c-0x0010", "caps", "c-0x0056", "power"]);
-        assert!(missing(&read, &board).is_empty());
-        assert!(unnamed(&read, &board, &[]).is_empty());
-        assert!(not_invokable(&read, &board).is_empty());
+        assert_eq!(missing(&read, &board), [""; 0]);
+        assert_eq!(unnamed(&read, &board, &[]), [""; 0]);
+        assert_eq!(not_invokable(&read, &board), [""; 0]);
         let want = [
             CharKey::new("c-0x0010", "q", Some("q")),
             CharKey::new("c-0x0056", "\\", Some("\\")),
             CharKey::new("c-0x0029", "`", Some("`")),
         ];
-        assert!(misnamed(&read, &want).is_empty());
+        assert_eq!(misnamed(&read, &want), [""; 0]);
     }
 
     #[test]
@@ -246,8 +246,8 @@ mod tests {
             CharKey::new("c-0x0029", "", None),
             CharKey::new("c-0x0010", "q", Some("q")),
         ];
-        assert!(unnamed(&read, &board, &want).is_empty());
-        assert!(misnamed(&read, &want).is_empty());
+        assert_eq!(unnamed(&read, &board, &want), [""; 0]);
+        assert_eq!(misnamed(&read, &want), [""; 0]);
         let types = [CharKey::new("c-0x0029", "`", Some("`"))];
         assert_eq!(unnamed(&read, &board, &types), ["c-0x0029"]);
     }

@@ -3,6 +3,9 @@ use kx_platform_fake::FakeInstance;
 
 mod blind;
 mod ending;
+mod hanging;
+mod props;
+mod three;
 
 /// Three tries, 7 ms apart, with no wait for an ending copy.
 const REACH: Reach = Reach {
@@ -11,6 +14,11 @@ const REACH: Reach = Reach {
     ending: Duration::ZERO,
     kill_wait: Duration::from_millis(5),
 };
+
+/// Has `claim` listen as a copy that works: it takes each command and answers at once.
+fn answers(claim: &mut Box<dyn Claim>) {
+    claim.listen(Box::new(|a| a.answer.give())).unwrap();
+}
 
 /// Starts a copy in `session` that never waits; it records each pause instead.
 fn run(session: &FakeInstance, command: Command, pauses: &mut Vec<Duration>) -> Start {
@@ -24,7 +32,7 @@ fn the_first_copy_runs_and_holds_the_session() {
     let first = run(&session, Command::Show, &mut pauses);
     assert!(matches!(first, Start::Run { ended: false, .. }));
     assert!(session.claim().is_err(), "the session is held");
-    assert!(pauses.is_empty());
+    assert_eq!(pauses, []);
 }
 
 #[test]
@@ -43,15 +51,15 @@ fn quit_with_no_copy_running_starts_nothing() {
 fn a_later_copy_hands_its_command_over_and_ends() {
     let session = FakeInstance::new();
     let mut claim = session.claim().unwrap();
-    claim.listen(Box::new(|_| {})).unwrap();
-    for command in [Command::Show, Command::Quit] {
+    answers(&mut claim);
+    for command in Command::ALL {
         let mut pauses = Vec::new();
         let later = run(&session.clone(), command, &mut pauses);
         assert!(matches!(later, Start::Done), "{command:?}");
         assert!(pauses.is_empty(), "the first try reached it");
     }
-    assert_eq!(session.sent(), [Command::Show, Command::Quit]);
-    assert_eq!(session.ends(), 0, "a listening copy is never ended");
+    assert_eq!(session.sent(), Command::ALL, "each once");
+    assert_eq!(session.ends(), 0, "a copy that answers is never ended");
 }
 
 #[test]
@@ -62,7 +70,7 @@ fn a_copy_that_never_listens_is_tried_then_given_up() {
     let later = run(&session.clone(), Command::Show, &mut pauses);
     assert!(matches!(later, Start::Unanswered(UiError::NoWindow)));
     assert_eq!(pauses, [REACH.wait; 2], "a pause between each two tries");
-    assert!(session.sent().is_empty());
+    assert_eq!(session.sent(), []);
     assert_eq!(session.ends(), 0, "not quitting, so not ended");
 }
 
@@ -73,7 +81,7 @@ fn a_copy_that_listens_during_the_tries_gets_the_command() {
     let mut pauses = Vec::new();
     let later = start(&session.clone(), Command::Show, REACH, |d| {
         pauses.push(d);
-        claim.listen(Box::new(|_| {})).unwrap();
+        answers(&mut claim);
     });
     assert!(matches!(later, Start::Done));
     assert_eq!(pauses, [REACH.wait], "the second try reached it");
@@ -102,7 +110,7 @@ fn a_copy_that_quits_during_the_tries_leaves_the_session_to_this_one() {
         matches!(later, Start::Run { ended: false, .. }),
         "this copy runs"
     );
-    assert!(session.sent().is_empty());
+    assert_eq!(session.sent(), []);
 }
 
 #[test]

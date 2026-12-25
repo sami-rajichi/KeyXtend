@@ -176,6 +176,22 @@ Item {
             c.visible = false;
         }
 
+        // Drawn in software, Windows hands a window only the clicks on what it painted: a catcher paints one step over
+        // nothing, on its whole screen, or the move's last click would reach the app below. A graphics device needs
+        // none, so there it shows nothing at all; the window itself follows whichever draws these tests.
+        function test_a_catcher_paints_just_enough_to_take_the_click_however_it_is_drawn() {
+            const c = createTemporaryObject(catchC, root, { area: Qt.application.screens[0], uid: "catch", name: "catch" });
+            const steps = color => Math.round(color.a * 255);
+            const devices = [GraphicsInfo.Direct3D11, GraphicsInfo.Direct3D12, GraphicsInfo.OpenGL, GraphicsInfo.Vulkan, GraphicsInfo.Metal];
+            compare(steps(c.paint(GraphicsInfo.Software)), 1, "in software");
+            compare(devices.map(api => steps(c.paint(api))), devices.map(() => 0), "with a graphics device");
+            c.visible = true;
+            const info = c.contentItem.GraphicsInfo;
+            tryVerify(() => info.api !== GraphicsInfo.Unknown, 2000, "it is drawn");
+            compare(steps(c.color), info.api === GraphicsInfo.Software ? 1 : 0, "as it is drawn here, with " + info.api);
+            c.visible = false;
+        }
+
         function test_the_corner_starts_a_resize_once_and_a_catchers_click_that_slips_ends_it_once() {
             const app = make();
             const win = app.face;

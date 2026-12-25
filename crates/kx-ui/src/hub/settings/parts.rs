@@ -78,7 +78,7 @@ fn open(spot: &Spot) -> Option<&Opened> {
 /// read takes its owner's default.
 fn shown(owners: &[OwnerSection], s: &State, opened: &Opened) -> Shown {
     let ui = owners.iter().find(|o| o.owner == crate::ID);
-    let mut values = ui.map(|o| o.values.clone()).unwrap_or_default();
+    let mut values = ui.map_or_default(|o| o.values.clone());
     values.extend(s.pending.over(crate::ID));
     let hidden = values
         .get(BAR_HIDE)

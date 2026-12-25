@@ -12,7 +12,7 @@ use kx_module_api::{Mono, US_PER_S};
 use proptest::prelude::*;
 
 use super::super::fake::{self, Call, Part};
-use super::Queue;
+use super::{Queue, refusal};
 use crate::speaker::{Fault, Warn};
 
 /// What a step asked of the mixer.
@@ -31,6 +31,7 @@ pub(super) struct Faults {
     starts: VecDeque<Fault>,
     masters: VecDeque<Fault>,
     plays: VecDeque<Fault>,
+    voices: VecDeque<Option<Fault>>,
 }
 
 impl Faults {
@@ -42,6 +43,11 @@ impl Faults {
             Queue::Plays => &mut self.plays,
         };
         queue.extend(std::iter::repeat_n(fault, n));
+    }
+
+    /// Queues one refused voice once `after` are made, as the step did in the fake.
+    pub(super) fn refuse(&mut self, after: usize) {
+        self.voices.extend(refusal(after));
     }
 }
 
@@ -59,6 +65,8 @@ struct Engine {
     master: bool,
     /// The mastering voice was made, so an engine gone without one was a failed build.
     mastered: bool,
+    /// A voice was refused as the pools were filled, so the build fails.
+    refused: bool,
     /// One pool per kept clip, filled in order.
     pools: Vec<Vec<Slot>>,
     /// When it started, while it runs.
@@ -86,7 +94,7 @@ struct Trace {
     had_engine: bool,
     /// The kinds warned before the step.
     before: Vec<Warn>,
-    /// How each try to sound the clip ended; a failed start counts as a lost device.
+    /// How each try to sound the clip ended.
     tries: Vec<Result<(), Fault>>,
     /// The tries made before each engine was made.
     builds: Vec<usize>,
@@ -189,6 +197,7 @@ impl Model {
             Call::Start => self.start(),
             Call::Stop => self.stop(),
             Call::Play(n, gain) => self.play(n, gain),
+            Call::NoVoice => self.no_voice(),
             Call::Warn(warn, code) => {
                 prop_assert!(!self.warned.contains(&warn), "{warn:?} warned twice");
                 self.warned.push(warn);
@@ -210,7 +219,7 @@ impl Model {
             "an engine starts for a play, once built"
         );
         match self.faults.starts.pop_front() {
-            Some(fault) => self.trace.tries.push(Err(Fault::Lost(fault.code()))),
+            Some(fault) => self.trace.tries.push(Err(fault)),
             None => engine.since = Some(self.now),
         }
         Ok(())

@@ -1,6 +1,7 @@
 //! The Settings window's sizes (`tokens/settings.toml`, design/settings.css and settings-data.js): its frame, header,
-//! app tile, header buttons, body and rail, the taskbar icon drawn from the tile, the page, its controls and cards.
+//! icon, header buttons, body and rail, the window icon's sides, the page, its controls and cards.
 
+mod about;
 mod cards;
 mod langs;
 mod lists;
@@ -9,6 +10,7 @@ mod parts;
 use serde::{Deserialize, Serialize};
 
 use super::settings_page::{SettingsControls, SettingsPage, bad_size, bad_weight};
+pub use about::SettingsAbout;
 pub use cards::{MiniFill, MiniKey, SettingsCards};
 pub use langs::SettingsLangs;
 pub use lists::SettingsLists;
@@ -30,8 +32,8 @@ pub struct SettingsShape {
     pub head_pad_px: [f32; 2],
     /// The gap between the header's parts.
     pub head_gap_px: f32,
-    /// The app tile: side, how much rounder than a key it is, the gear's size.
-    pub app_px: [f32; 3],
+    /// Settings' icon in the header: its side.
+    pub app_px: f32,
     /// The header line's text size.
     pub title_px: f32,
     /// The header line's weight, and a lit rail button's.
@@ -44,8 +46,10 @@ pub struct SettingsShape {
     pub rail_px: [f32; 3],
     /// A rail button's text size.
     pub rail_text_px: f32,
-    /// The taskbar icon's side, drawn once at the screen's scale; the system scales it from there.
-    pub icon_px: f32,
+    /// The sides of the window's icon at 100 %, smallest first, each drawn at the screen's scale.
+    pub icon_px: Vec<u16>,
+    /// The side, in pixels, of the one for where a system asks for a large one.
+    pub large_icon_px: u16,
     /// A rail button's icon and the gap to its name.
     pub rail_icon_px: [f32; 2],
     /// Native's lit rail button's bar at its start: width, height.
@@ -64,40 +68,42 @@ pub struct SettingsShape {
     pub lists: SettingsLists,
     /// Translate into's band, strip, tip, codes and tags.
     pub langs: SettingsLangs,
+    /// The About page's card.
+    pub about: SettingsAbout,
 }
 
 impl SettingsShape {
     /// Refuses, naming the size: a weight outside 100 to 900, a drawn size of 0 or less, or a gap or padding below 0,
-    /// here, on the page, in a control, on a card, a tile, the preview or a list.
+    /// here, on the page, in a control, on a card, a tile, the preview, a list or the About page.
     pub(super) fn check(&self) -> Result<(), String> {
         self.check_frame()?;
         self.check_fit()?;
+        self.check_icon()?;
         self.page.check()?;
         self.controls.check()?;
         self.cards.check()?;
         self.tiles.check()?;
         self.preview.check()?;
         self.lists.check()?;
-        self.langs.check()
+        self.langs.check()?;
+        self.about.check()
     }
 
     /// The frame's, header's and rail's sizes, as `check` refuses them.
     fn check_frame(&self) -> Result<(), String> {
         bad_weight(&[("settings.title_weight", self.title_weight)])?;
-        let (size, app, button, rail) = (self.size_px, self.app_px, self.button_px, self.rail_px);
+        let (size, button, rail) = (self.size_px, self.button_px, self.rail_px);
         let drawn = [
             ("settings.size_px", size[0]),
             ("settings.size_px", size[1]),
             ("settings.head_px", self.head_px),
-            ("settings.app_px", app[0]),
-            ("settings.app_px", app[2]),
+            ("settings.app_px", self.app_px),
             ("settings.title_px", self.title_px),
             ("settings.button_px", button[0]),
             ("settings.button_px", button[1]),
             ("settings.button_px", button[2]),
             ("settings.rail_px", rail[0]),
             ("settings.rail_text_px", self.rail_text_px),
-            ("settings.icon_px", self.icon_px),
             ("settings.rail_icon_px", self.rail_icon_px[0]),
             ("settings.rail_bar_px", self.rail_bar_px[0]),
             ("settings.rail_bar_px", self.rail_bar_px[1]),
@@ -107,7 +113,6 @@ impl SettingsShape {
             ("settings.head_pad_px", pad[0]),
             ("settings.head_pad_px", pad[1]),
             ("settings.head_gap_px", self.head_gap_px),
-            ("settings.app_px", app[1]),
             ("settings.body_px", body[0]),
             ("settings.body_px", body[1]),
             ("settings.rail_px", rail[1]),
@@ -115,6 +120,19 @@ impl SettingsShape {
             ("settings.rail_icon_px", self.rail_icon_px[1]),
         ];
         bad_size(&drawn, &gaps)
+    }
+
+    /// The window icon's sides, as `check` refuses them: none, a side of 0, or sides that do not rise to the large one.
+    fn check_icon(&self) -> Result<(), String> {
+        let sides = || self.icon_px.iter().copied().chain([self.large_icon_px]);
+        let rising = sides().zip(sides().skip(1)).all(|(a, b)| a < b);
+        if self.icon_px.first().is_some_and(|px| *px > 0) && rising {
+            return Ok(());
+        }
+        let (some, large) = (&self.icon_px, self.large_icon_px);
+        Err(format!(
+            "shape: settings.icon_px {some:?} must rise from above 0 to settings.large_icon_px {large}"
+        ))
     }
 
     /// The least window and the room from the work area's edges, as `check` refuses them: a least size of 0 or less,

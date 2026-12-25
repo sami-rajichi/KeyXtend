@@ -1,0 +1,51 @@
+<!-- Wrong: its opening, how the app tells what happened, the list by what one sees, and the keyboard that is gone. -->
+<section class="page opening" data-page="wrong" id="{{ $lang }}-wrong" aria-labelledby="{{ $lang }}-wrong-name">
+<i class="key" data-section="wrong"></i>
+<h2 id="{{ $lang }}-wrong-name">{{ wrong.name }}</h2>
+<p class="lead">{{ wrong.learn }}</p>
+</section>
+
+<section class="page flow how" data-page="wrong-how" id="{{ $lang }}-wrong-how" aria-labelledby="{{ $lang }}-wrong-how-name">
+<h2 id="{{ $lang }}-wrong-how-name">{{ wrong-how.name }}</h2>
+<div class="part large">
+<figure class="shot">
+{{ @shot wrong-banner wrong-how.seen }}
+</figure>
+<p>{{ wrong-how.line }}</p>
+</div>
+<p>{{ wrong-how.retry }}</p>
+<p>{{ wrong-how.ok }}</p>
+<p>{{ wrong-how.mends }}</p>
+</section>
+
+<section class="page flow" data-page="wrong-list" id="{{ $lang }}-wrong-list" aria-labelledby="{{ $lang }}-wrong-list-name">
+<div class="what">
+<h2 id="{{ $lang }}-wrong-list-name">{{ wrong-list.name }}</h2>
+<p link-tool="#{{ $lang }}-voice-asks">{{ wrong-list.tool }}</p>
+</div>
+<ol class="ways many">
+<li><a href="#{{ $lang }}-wrong-gone">{{ wrong-gone.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-nothing">{{ wrong-nothing.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-letters">{{ wrong-letters.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-mouse">{{ wrong-mouse.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-banners">{{ wrong-banners.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-still">{{ wrong-still.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-open">{{ wrong-open.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-installer">{{ wrong-installer.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-tell">{{ wrong-tell.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-works">{{ mouse-works.name }}</a></li>
+<li><a href="#{{ $lang }}-wrong-asks">{{ mouse-asks.name }}</a></li>
+</ol>
+</section>
+
+<section class="page flow works" data-page="wrong-gone" id="{{ $lang }}-wrong-gone" aria-labelledby="{{ $lang }}-wrong-gone-name">
+<h2 id="{{ $lang }}-wrong-gone-name">{{ wrong-gone.name }}</h2>
+<dl>
+<div><dt>{{ wrong-gone.bubble }}</dt><dd>{{ wrong-gone.bubble-how }}</dd></div>
+<div link-away="#{{ $lang }}-start-away"><dt>{{ wrong-gone.none }}</dt><dd>{{ wrong-gone.none-how }}</dd></div>
+<div link-powers="#{{ $lang }}-start-powers"><dt>{{ wrong-gone.under }}</dt><dd>{{ wrong-gone.under-how }}</dd></div>
+<div link-parts="#{{ $lang }}-look-parts"><dt>{{ wrong-gone.block }}</dt><dd>{{ wrong-gone.block-how }}</dd></div>
+<div link-move="#{{ $lang }}-start-move" link-size="#{{ $lang }}-look-size"><dt>{{ wrong-gone.place }}</dt><dd>{{ wrong-gone.place-how }}</dd></div>
+<div link-auto="#{{ $lang }}-start-auto"><dt>{{ wrong-gone.start }}</dt><dd>{{ wrong-gone.start-how }}</dd></div>
+</dl>
+</section>

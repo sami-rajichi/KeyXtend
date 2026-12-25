@@ -232,8 +232,7 @@ fn report(t: &Typing, count: usize, read_error: Option<&str>, d: &Diff, left_ope
     let note = t
         .stopped
         .as_ref()
-        .map(|s| format!(" (stopped: {s})"))
-        .unwrap_or_default();
+        .map_or_default(|s| format!(" (stopped: {s})"));
     say!(
         "typed {}/{count}{note}; keyboard was on {}",
         t.typed,

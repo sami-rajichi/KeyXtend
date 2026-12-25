@@ -193,7 +193,7 @@ fn heads_of(boundary: &str, texts: &[Text<'_>], file: &File<'_>) -> (Vec<String>
     let heads = texts
         .iter()
         .map(|t| {
-            let kind = t.kind.map(typed).unwrap_or_default();
+            let kind = t.kind.map_or_default(typed);
             format!("{}{kind}{CRLF}{CRLF}", head(&t.name))
         })
         .collect();

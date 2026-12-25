@@ -125,7 +125,7 @@ fn the_clip_key_asks_for_the_panel_types_nothing_and_keeps_the_latches() {
     c.b.rig.tap("shift").unwrap();
     assert_eq!(c.b.rig.tap("clip"), Ok(STATE));
     assert_eq!(c.heard(), [Heard::Open]);
-    assert!(c.strokes().is_empty());
+    assert_eq!(c.strokes(), []);
     assert!(c.on("shift"), "the latches stay");
 }
 
@@ -175,8 +175,8 @@ fn with_the_panel_open_a_letter_goes_to_the_search_and_not_to_the_app() {
     assert_eq!(c.b.rig.press("c-0x0010"), Ok(STATE));
     c.b.rig.tap("c-0x0011").unwrap();
     assert_eq!(c.heard(), [text("q"), text("w")]);
-    assert!(c.strokes().is_empty());
-    assert!(c.b.rig.fakes.shortcuts.sent().is_empty());
+    assert_eq!(c.strokes(), []);
+    assert_eq!(c.b.rig.fakes.shortcuts.sent(), []);
 }
 
 #[test]
@@ -187,7 +187,7 @@ fn with_the_panel_shut_space_backspace_delete_and_letters_type_as_usual() {
     for id in ["space", "bksp", "del", "c-0x0010"] {
         c.b.rig.tap(id).unwrap();
     }
-    assert!(c.heard().is_empty());
+    assert_eq!(c.heard(), []);
     let tap = |code| Stroke::Tap(Scan::new(code));
     assert_eq!(
         c.strokes(),
@@ -209,7 +209,7 @@ fn ctrl_alt_or_win_latched_sends_a_letter_to_the_app_as_usual() {
             "{latch}"
         );
     }
-    assert!(c.heard().is_empty());
+    assert_eq!(c.heard(), []);
 }
 
 #[test]
@@ -252,7 +252,7 @@ fn a_language_list_opened_over_the_panel_takes_its_moves_and_leaves_it_the_rest(
         [Heard::Key(PanelKey::Esc)],
         "then Esc is the panel's"
     );
-    assert!(c.strokes().is_empty());
+    assert_eq!(c.strokes(), []);
 }
 
 #[test]
@@ -270,5 +270,5 @@ fn a_restart_forgets_the_open_panel_until_told_again() {
 fn a_held_letter_with_the_panel_shut_still_repeats() {
     let c = Clip::quiet(None);
     assert_eq!(c.b.rig.press("c-0x0010"), Ok(HELD));
-    assert!(c.heard().is_empty());
+    assert_eq!(c.heard(), []);
 }

@@ -4,6 +4,8 @@
 // Backstop to the workspace lint: each unsafe block still needs its own scoped allow.
 #![deny(unsafe_code)]
 
+#[cfg(windows)]
+pub mod alert;
 pub mod apps;
 pub mod backdrop;
 pub mod calendar;
@@ -11,6 +13,8 @@ pub mod clip;
 pub mod clock;
 #[cfg(windows)]
 pub mod com;
+#[cfg(windows)]
+pub mod crash;
 pub mod dirs;
 pub mod disk;
 #[cfg(windows)]
@@ -34,6 +38,7 @@ pub mod layouts;
 pub mod link;
 #[cfg(windows)]
 pub mod memory;
+mod names;
 #[cfg(windows)]
 pub mod packs;
 pub mod places;
@@ -48,19 +53,21 @@ pub mod selection;
 pub mod session;
 pub mod ships;
 pub mod shortcut;
+pub mod sign;
+pub mod signin;
 #[cfg(windows)]
 pub mod snip;
 #[cfg(windows)]
 pub mod sound;
 pub mod strokes;
 pub mod sysui;
+pub mod task;
 #[cfg(test)]
 #[cfg(windows)]
 mod testlinks;
 pub mod tray;
 #[cfg(windows)]
 pub mod uia;
-#[cfg(windows)]
 pub mod uiaccess;
 #[cfg(windows)]
 pub mod voice;
@@ -69,6 +76,8 @@ pub mod window;
 #[cfg(windows)]
 pub mod worker;
 
+#[cfg(windows)]
+pub use alert::WinAlert;
 #[cfg(windows)]
 pub use apps::WinApps;
 #[cfg(windows)]
@@ -122,6 +131,7 @@ pub use session::WinSessionWatch;
 pub use ships::ships;
 #[cfg(windows)]
 pub use shortcut::WinShortcuts;
+pub use signin::WinSignIn;
 #[cfg(windows)]
 pub use snip::{WinKit, WinMediaOpen, WinScreenFreeze};
 #[cfg(windows)]

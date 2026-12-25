@@ -8,8 +8,8 @@ use kx_module_api::ports::{
 };
 use kx_module_api::{Bus, Redacted};
 use kx_platform_fake::{
-    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSpeaker,
-    FakeSystemLook, FakeTray, FakeWindowGuard,
+    FakeBackdrop, FakeEscWatch, FakeMemory, FakeOpenApps, FakeReveal, FakeScreens, FakeSignIn,
+    FakeSpeaker, FakeSystemLook, FakeTaskButton, FakeTray, FakeWindowGuard,
 };
 use kx_test_support::host::FakeCore;
 use kx_ui::{Hub, UiPorts};
@@ -48,11 +48,13 @@ pub fn fresh(guard: Arc<FakeWindowGuard>) -> Result<Arc<Hub>, String> {
         look: Arc::new(FakeSystemLook::new()),
         backdrop: Arc::new(FakeBackdrop::new()),
         tray: Arc::new(FakeTray::new(1)),
+        task: Arc::new(FakeTaskButton::new()),
         memory: Arc::new(FakeMemory::new()),
         speaker: Arc::new(FakeSpeaker::new()),
         reveal: Arc::new(FakeReveal::new()),
         esc: Arc::new(FakeEscWatch::new()),
         apps: Arc::new(FakeOpenApps::default()),
+        sign_in: Arc::new(FakeSignIn::new()),
     };
     Ok(Hub::new(ports, HostOs::Windows)
         .map_err(|e| e.to_string())?

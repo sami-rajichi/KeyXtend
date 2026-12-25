@@ -276,6 +276,7 @@ pub const fn cloud_why_id(why: &CloudWhy) -> &'static str {
         CloudWhy::Moved => "moved",
         CloudWhy::NoLocal => "no-local",
         CloudWhy::Fault => "fault",
+        CloudWhy::Unseen => "unseen",
         CloudWhy::Unavailable(Unavailable::KeepNothing) => "keep-nothing",
     }
 }

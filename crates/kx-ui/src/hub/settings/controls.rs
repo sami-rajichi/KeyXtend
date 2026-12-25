@@ -70,8 +70,8 @@ struct Choice {
 #[must_use]
 pub(super) fn shown(p: &Parts<'_>) -> Shown {
     match &p.row.control {
-        Control::Switch => {
-            let on = p.values.get(&p.row.key) == Some(&Value::Boolean(true));
+        Control::Switch | Control::Worded { .. } => {
+            let on = p.row.is_on(p.values);
             let value = p.t.text(if on { SET_ON } else { SET_OFF });
             Shown {
                 value,

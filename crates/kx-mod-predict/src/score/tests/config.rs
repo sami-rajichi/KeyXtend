@@ -47,7 +47,7 @@ fn a_refused_setting_gives_no_guess() {
         LIMIT,
         &cfg,
     );
-    assert!(found.is_empty());
+    assert_eq!(found, []);
 }
 
 #[test]

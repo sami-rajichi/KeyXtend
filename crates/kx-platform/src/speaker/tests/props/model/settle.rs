@@ -5,7 +5,7 @@ use crate::ui::Clip;
 use proptest::prelude::*;
 
 use super::{Ask, Model, fits};
-use crate::speaker::{Fault, Warn};
+use crate::speaker::Warn;
 
 impl Model {
     /// Checks the step's calls as a whole, then what holds between steps.
@@ -55,21 +55,19 @@ impl Model {
         Ok(())
     }
 
-    /// One try, and a retry only after a lost device, with one rebuild between; the engine is made at the first play.
+    /// One try, and a retry only after it failed, with one rebuild between; the engine is made at the first play.
     fn tried(&self) -> Result<(), TestCaseError> {
         let t = &self.trace;
-        let lost = |r: &Result<(), Fault>| matches!(r, Err(Fault::Lost(_)));
         let broke = t.broke.map(|(tries, _)| tries);
         let fair = match t.tries.as_slice() {
             [] => broke == Some(0),
-            [only] if lost(only) => broke == Some(1),
-            [_] => broke.is_none(),
-            [first, _] => lost(first) && broke.is_none(),
+            [Err(_)] => broke == Some(1),
+            [Ok(())] | [Err(_), _] => broke.is_none(),
             _ => false,
         };
         prop_assert!(
             fair,
-            "a retry follows a lost device it rebuilt from, and only that: {:?}",
+            "a retry follows a failed try it rebuilt from, and only that: {:?}",
             t.tries
         );
         let first = t.builds.iter().filter(|&&tries| tries == 0).count();
@@ -79,12 +77,8 @@ impl Model {
             "the engine is made at the first play"
         );
         let again = t.builds.len() - first;
-        let after_loss = t.tries.first().is_some_and(lost);
-        prop_assert_eq!(
-            again,
-            usize::from(after_loss),
-            "a lost device rebuilds once"
-        );
+        let failed = t.tries.first().is_some_and(Result::is_err);
+        prop_assert_eq!(again, usize::from(failed), "a failed try rebuilds once");
         Ok(())
     }
 
@@ -96,10 +90,10 @@ impl Model {
             } else {
                 Warn::Rebuild
             };
-            return Some((kind, Some(fault.code())));
+            return Some((kind, Some(fault.0)));
         }
         let fault = self.trace.tries.last().copied()?.err()?;
-        Some((Warn::Play, Some(fault.code())))
+        Some((Warn::Play, Some(fault.0)))
     }
 
     /// A prepare tears the engine down and warns each bad clip's kind once; `made_engine` refuses its builds.

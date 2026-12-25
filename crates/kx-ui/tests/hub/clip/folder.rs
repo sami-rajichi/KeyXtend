@@ -18,7 +18,7 @@ fn open_folder_shows_the_folder_the_app_handed_over() {
     let rig = Rig::new();
     let folder = PathBuf::from(FOLDER);
     assert!(!rig.hub.open_folder(), "none handed over");
-    assert!(rig.reveal.shown().is_empty());
+    assert_eq!(rig.reveal.shown(), Vec::<PathBuf>::new());
     rig.hub.set_clip_folder(folder.clone());
     rig.hub.set_clip_folder(PathBuf::from(r"C:\other"));
     rig.hub.open_folder();

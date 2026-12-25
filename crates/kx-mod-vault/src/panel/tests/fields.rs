@@ -17,7 +17,7 @@ use crate::make::groups;
 fn add_a_field_offers_the_labels_table_paged() {
     let mut r = Rig::sample();
     new(&mut r, EntryKind::Other);
-    assert!(sheet(&r).fields.is_empty());
+    assert_eq!(sheet(&r).fields, []);
     assert_eq!(r.click(button(FillButton::AddField)), Do::Show);
     let first =
         ["full-name", "email", "phone", "address", "city"].map(|id| Label::Table(id.to_owned()));

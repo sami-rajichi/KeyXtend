@@ -2,12 +2,15 @@ use proptest::prelude::*;
 
 use super::*;
 
-/// Where the test file puts its parts: the program headers, the dynamic section and the string table.
+mod versions;
+
+/// Where the test file puts its parts: the program headers, the dynamic section, the string table and the version table.
 const HEADERS: usize = 0x40;
 const PH_LEN: usize = 56;
 const DYNAMIC: usize = 0x100;
 const STRINGS: usize = 0x200;
-const FILE_LEN: usize = 0x300;
+const VERSIONS: usize = 0x300;
+const FILE_LEN: usize = 0x400;
 /// Where the one loaded segment maps the file in memory.
 const BASE: usize = 0x40_0000;
 
@@ -32,8 +35,21 @@ fn segment(b: &mut [u8], index: usize, kind: u32, offset: usize, len: usize) {
     put64(b, at + P_FILESZ_AT, len);
 }
 
+/// The versions a test file asks of each library: the library, then each version's name and flags.
+type Asked<'a> = &'a [(&'a str, &'a [(&'a str, usize)])];
+
 /// A small 64-bit ELF file needing `needed`, with `runpath` and `rpath` lists when given.
 fn elf(needed: &[&str], runpath: Option<&str>, rpath: Option<&str>) -> Vec<u8> {
+    elf_asking(needed, runpath, rpath, &[])
+}
+
+/// The file `elf` makes, with a version table asking `asked`; no table when it asks none.
+fn elf_asking(
+    needed: &[&str],
+    runpath: Option<&str>,
+    rpath: Option<&str>,
+    asked: Asked<'_>,
+) -> Vec<u8> {
     let mut b = vec![0u8; FILE_LEN];
     b[..MAGIC.len()].copy_from_slice(MAGIC);
     b[CLASS_AT] = CLASS_64;
@@ -48,6 +64,10 @@ fn elf(needed: &[&str], runpath: Option<&str>, rpath: Option<&str>) -> Vec<u8> {
     for (tag, text) in named.chain(lists.into_iter().filter_map(|(t, l)| Some((t, l?)))) {
         tags.push((tag, strings.len()));
         strings.extend(text.bytes().chain([0]));
+    }
+    if !asked.is_empty() {
+        tags.push((DT_VERNEED, BASE + VERSIONS));
+        versions::table(&mut b, &mut strings, asked);
     }
     tags.extend([
         (DT_STRTAB, BASE + STRINGS),
@@ -84,6 +104,7 @@ fn needed_libraries_and_both_search_lists_are_read() {
         needed: owned(&["libQt6Core.so.6", "libc.so.6"]),
         runpath: owned(&["$ORIGIN/../lib", "$ORIGIN"]),
         rpath: owned(&["$ORIGIN/x"]),
+        ..Links::default()
     };
     assert_eq!(links(&b), Some(want));
 }
@@ -175,7 +196,8 @@ proptest! {
 
     #[test]
     fn any_changed_byte_reads_without_panicking(at in 0..FILE_LEN, value in any::<u8>()) {
-        let mut b = elf(&["libc.so.6"], Some("$ORIGIN"), Some("$ORIGIN"));
+        let asked: Asked = &[("libc.so.6", &[("GLIBC_2.35", 0), ("GLIBC_2.4", 0)])];
+        let mut b = elf_asking(&["libc.so.6"], Some("$ORIGIN"), Some("$ORIGIN"), asked);
         b[at] = value;
         let _ = links(&b);
     }

@@ -2,9 +2,9 @@
 //! gets, which the actor answers from the models table, the device rule and the folder.
 
 use kx_module_api::ports::{
-    BarButton, CardId, CardUse, FieldChange, Fingerprint, LayoutChanged, Renewal, SessionNote,
-    SpeechAsk, SpeechDone, SpeechModel, SpeechNote, TextAsk, TextDone, VoiceAct, VoiceLevel,
-    VoiceLit, VoicePanel, VoiceView,
+    BarButton, CardId, CardUse, FieldChange, FieldError, Fingerprint, LayoutChanged, Renewal,
+    SessionNote, SpeechAsk, SpeechDone, SpeechModel, SpeechNote, TextAsk, TextDone, VoiceAct,
+    VoiceLevel, VoiceLit, VoicePanel, VoiceView,
 };
 use kx_module_api::{Redacted, Secret};
 
@@ -34,6 +34,8 @@ pub enum In {
     },
     /// The focused box changed (`FieldWatch`).
     Field(FieldChange),
+    /// A look at the focused box got no answer (`FieldRun::look`), so an unnamed one may be a password box.
+    Unseen(FieldError),
     /// A key was typed or a click landed outside our windows, so Undo insert can no longer act.
     Elsewhere,
     /// The session locked, unlocked, slept or woke (`SessionWatch`).
@@ -228,6 +230,11 @@ pub trait Supply {
     /// The service switched Off that `iso`'s pick waits for, which Start names in the Off note (owner, 2026-11-21).
     fn off(&self, _iso: &str) -> Option<String> {
         None
+    }
+
+    /// Whether History keeps a text given to it now: not while it is off, hidden or could not be opened.
+    fn keeps(&self) -> bool {
+        true
     }
 }
 

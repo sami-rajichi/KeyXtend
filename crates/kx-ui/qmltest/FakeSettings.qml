@@ -20,9 +20,13 @@ QtObject {
     property bool capped: false
     property var rooms: []
     property int reads: 0
-    // Each call in order, and the last icon picture handed over.
+    // What the window last said its rows need, as JSON, and whether the view is another one for it, as the hub's is
+    // (off: the window measures the rows of the view served, and nothing comes of it).
+    property string needs: "[]"
+    property bool growing: false
+    // Each call in order, and what the first `dress` sets off as it makes the window (null for nothing).
     property var calls: []
-    property var icon: null
+    property var making: null
 
     signal viewChanged
     signal openAsked
@@ -37,7 +41,26 @@ QtObject {
     // fixture's.
     function view() {
         reads++;
-        return bare ? "null" : JSON.stringify(page || (win && win.view) || Fix.shown[lang].view);
+        return bare ? "null" : JSON.stringify(growing ? paged() : served());
+    }
+    function served() {
+        return page || (win && win.view) || Fix.shown[lang].view;
+    }
+    // The rows that fill the first page of `page`'s, each with the slots it needs, as the hub pages them.
+    function paged() {
+        const v = Object.assign({}, served());
+        let used = 0;
+        v.rows = v.rows.map(r => Object.assign({}, r, JSON.parse(needs).find(n => n.key === r.key && n.owner === r.owner)));
+        v.rows = v.rows.filter(r => (used += r.slots) <= win.pageRows);
+        return v;
+    }
+    function list() {
+        return bare ? "null" : JSON.stringify(served().rows);
+    }
+    function grow(json) {
+        const other = growing && json !== needs;
+        needs = json;
+        return other;
     }
     // Each shipped theme's light and dark picture by id, as the hub hands them over, so a part it leaves out fails here.
     function looks() {
@@ -84,10 +107,16 @@ QtObject {
         note("ask");
         openAsked();
     }
-    function setIcon(title, picture) {
-        note("icon " + title);
-        icon = picture;
+    function dress(scale) {
+        shown("dress " + scale);
+        const made = making;
+        making = null;
+        if (made)
+            made();
         return true;
+    }
+    function undress() {
+        shown("undress");
     }
     function waitMs() {
         const w = wait;

@@ -2,10 +2,10 @@
 
 use crate::{CONTROLS, all, items, lang};
 use kx_module_api::keys::{
-    ALL_KEYS, HIDDEN_RUN, MODULE_FAILED, SETTINGS_RESET, SETTINGS_UNSAVED, TRANSLATE_ASK,
-    TRANSLATE_FAILED, WORDS_MISSING,
+    ALL_KEYS, HIDDEN_RUN, MODULE_FAILED, NEWS_NEWER, SETTINGS_RESET, SETTINGS_UNSAVED,
+    SIMPLE_INSTALLED, SIMPLE_PORTABLE, TRANSLATE_ASK, TRANSLATE_FAILED, WORDS_MISSING,
 };
-use kx_module_api::{ModuleId, Notice, NoticeArg, args};
+use kx_module_api::{ModuleId, Notice, NoticeArg, NoticeAsk, args};
 use kx_ui::i18n::keys::{BADGE_JOIN, LIST_JOIN};
 
 /// Line breaks a quoted TOML key may hold: LF, CR, NEL, and the line and paragraph separators.
@@ -14,6 +14,8 @@ const BREAKS: [char; 5] = ['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}'];
 const C0: char = '\u{7}';
 /// A translate site's name, as the selection module's site table gives it.
 const SITE: &str = "Google Translate";
+/// A newer version, as the new-version look names it.
+const VERSION: &str = "1.2.0";
 
 /// A notice `key` with every argument a notice may carry.
 fn sample(key: &'static str) -> Notice {
@@ -24,6 +26,7 @@ fn sample(key: &'static str) -> Notice {
         (args::LANG, NoticeArg::Text("fr".into())),
         (args::APP, NoticeArg::Text("Claude".into())),
         (args::SITE, NoticeArg::Text(SITE.into())),
+        (args::VERSION, NoticeArg::Text(VERSION.into())),
     ]);
     notice
 }
@@ -59,6 +62,47 @@ fn a_hidden_run_names_the_app_it_was_started_from() {
     let ar = "شُغِّل KeyXtend من داخل Claude، حيث يُخفي Windows ما يحفظه KeyXtend، لذا لن يُحفَظ أي شيء هذه المرة. \
               أنهِ KeyXtend، ثم شغّله من قائمة ابدأ.";
     assert_eq!(lang("ar").notice(&notice), ar);
+}
+
+/// Each note of the simple way and its buttons in `tag`'s words: installed, portable, Got it, Don't show again.
+fn simple_way(tag: &str) -> [String; 4] {
+    let t = lang(tag);
+    let [installed, portable] = [SIMPLE_INSTALLED, SIMPLE_PORTABLE].map(|k| t.notice(&sample(k)));
+    let ask = NoticeAsk::GOT_IT_NO_MORE;
+    [installed, portable, t.text(ask.yes), t.text(ask.no)]
+}
+
+#[test]
+fn the_simple_way_says_what_it_lacks_and_names_the_installers_choice_in_its_words() {
+    let en = [
+        "KeyXtend runs the simple way, so it stays below the Start menu and cannot type into apps run as \
+         administrator. To change this, run the installer again and choose \"Yes, full powers\".",
+        "The portable KeyXtend stays below the Start menu and cannot type into apps run as administrator. To change \
+         this, install KeyXtend and choose \"Yes, full powers\".",
+        "Got it",
+        "Don't show again",
+    ];
+    assert_eq!(simple_way("en"), en);
+    let fr = [
+        "KeyXtend fonctionne de la manière simple\u{a0}: il reste sous le menu Démarrer et ne peut rien saisir dans \
+         les applications lancées en tant qu’administrateur. Pour changer cela, relancez l’installation et \
+         choisissez «\u{a0}Oui, les pleins pouvoirs\u{a0}».",
+        "La version portable de KeyXtend reste sous le menu Démarrer et ne peut rien saisir dans les applications \
+         lancées en tant qu’administrateur. Pour changer cela, installez KeyXtend et choisissez «\u{a0}Oui, les \
+         pleins pouvoirs\u{a0}».",
+        "J’ai compris",
+        "Ne plus afficher",
+    ];
+    assert_eq!(simple_way("fr"), fr);
+    let ar = [
+        "يعمل KeyXtend بالطريقة البسيطة، فيبقى تحت قائمة ابدأ ولا يستطيع الكتابة في التطبيقات التي تعمل كمسؤول. \
+         لتغيير ذلك، شغّل برنامج التثبيت مرة أخرى واختر «نعم، صلاحيات كاملة».",
+        "تبقى نسخة KeyXtend المحمولة تحت قائمة ابدأ ولا تستطيع الكتابة في التطبيقات التي تعمل كمسؤول. لتغيير ذلك، \
+         ثبّت KeyXtend واختر «نعم، صلاحيات كاملة».",
+        "فهمت",
+        "عدم الإظهار مجددًا",
+    ];
+    assert_eq!(simple_way("ar"), ar);
 }
 
 #[test]
@@ -116,6 +160,17 @@ fn every_notice_formats_with_its_arguments_in_every_language() {
             let tag = t.lang().tag;
             assert!(!text.contains(['{', '}']) && text != key, "{tag}: {text}");
         }
+    }
+}
+
+#[test]
+fn a_newer_version_is_named_by_the_app_and_its_numbers() {
+    let notice = sample(NEWS_NEWER);
+    let en = "KeyXtend 1.2.0 is out. You can get it from its download page.";
+    let fr = "KeyXtend 1.2.0 est disponible. Vous le trouverez sur sa page de téléchargement.";
+    let ar = "صدر KeyXtend 1.2.0. يمكنك الحصول عليه من صفحة التنزيل.";
+    for (tag, want) in [("en", en), ("fr", fr), ("ar", ar)] {
+        assert_eq!(lang(tag).notice(&notice), want);
     }
 }
 

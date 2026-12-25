@@ -160,7 +160,7 @@ mod tests {
             CharKey::new("c-0x0011", "w", Some("w")),
         ];
         let (misnamed, missing) = labels(&read, &want);
-        assert!(misnamed.is_empty());
+        assert_eq!(misnamed, [""; 0]);
         assert_eq!(missing, ["c-0x0011"]);
     }
 

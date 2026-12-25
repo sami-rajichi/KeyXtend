@@ -46,7 +46,7 @@ fn an_erasing_word_for_the_line_reaches_the_panel_as_one_key_and_nothing_reaches
     let (q, ears) = searching();
     q.pick(2, "llo ", true);
     assert_eq!(q.heard(), [Heard::Key(chip(2, "llo "))]);
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
     assert!(ears.take().is_empty(), "no Typed");
 }
 
@@ -68,7 +68,7 @@ fn a_word_for_the_clipboards_line_reaches_its_panel_as_one_key() {
     c.b.send(&ClipLine(search("he")));
     c.b.send(&word(1, "ello ", true));
     assert_eq!(c.heard(), [clip::Heard::Key(chip(1, "ello "))]);
-    assert!(c.strokes().is_empty());
+    assert_eq!(c.strokes(), []);
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn a_held_key_ends_before_a_word_for_the_line() {
     q.pick(0, "hi ", true);
     assert_eq!(q.heard(), [Heard::Key(chip(0, "hi "))]);
     assert!(!q.b.rig.tick_in(1_000).holding, "the key no longer repeats");
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.strokes(), []);
 }
 
 #[test]
@@ -144,8 +144,8 @@ fn a_waiting_fill_holds_a_word_for_the_line_back() {
     q.strokes();
     q.aim();
     q.pick(1, "hi ", true);
-    assert!(q.heard().is_empty());
-    assert!(q.strokes().is_empty());
+    assert_eq!(q.heard(), []);
+    assert_eq!(q.strokes(), []);
 }
 
 #[test]
@@ -196,7 +196,7 @@ fn a_word_for_the_app_goes_while_the_aimed_panel_shows_no_line() {
     q.line(PanelLine::None);
     q.pick(0, "hello ", false);
     assert_eq!(q.strokes(), [unicode("hello ")]);
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
 }
 
 #[test]
@@ -205,7 +205,7 @@ fn a_word_for_the_app_goes_as_ever_once_the_aim_left_or_with_no_panel() {
     q.away();
     q.pick(0, "hello ", false);
     assert_eq!(q.strokes(), [unicode("hello ")]);
-    assert!(q.heard().is_empty());
+    assert_eq!(q.heard(), []);
     q.open(false);
     q.pick(0, "bye ", false);
     assert_eq!(q.strokes(), [unicode("bye ")]);

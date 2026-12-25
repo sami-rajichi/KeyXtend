@@ -1,0 +1,20 @@
+<!-- Look: what works and what does not, then the questions. -->
+<section class="page flow works" data-page="look-works" id="{{ $lang }}-look-works" aria-labelledby="{{ $lang }}-look-works-name">
+<h2 id="{{ $lang }}-look-works-name">{{ mouse-works.name }}</h2>
+<dl>
+<div><dt>{{ look-works.small }}</dt><dd><b>{{ works.yes }}</b> {{ look-works.small-how }}</dd></div>
+<div link-parts="#{{ $lang }}-look-parts"><dt>{{ look-works.room }}</dt><dd><b>{{ works.yes }}</b> {{ look-works.room-how }}</dd></div>
+<div><dt>{{ look-works.lost }}</dt><dd><b>{{ works.yes }}</b> {{ look-works.lost-how }}</dd></div>
+<div><dt>{{ look-works.own }}</dt><dd><b>{{ works.no }}</b> {{ look-works.own-how }}</dd></div>
+<div link-auto="#{{ $lang }}-start-auto"><dt>{{ look-works.slow }}</dt><dd><b>{{ works.yes }}</b> {{ look-works.slow-how }}</dd></div>
+</dl>
+</section>
+
+<section class="page flow asks" data-page="look-asks" id="{{ $lang }}-look-asks" aria-labelledby="{{ $lang }}-look-asks-name">
+<h2 id="{{ $lang }}-look-asks-name">{{ mouse-asks.name }}</h2>
+<div><h3>{{ look-asks.save }}</h3><p>{{ look-asks.save-so }}</p></div>
+<div><h3>{{ look-asks.keys }}</h3><p>{{ look-asks.keys-so }}</p></div>
+<div><h3>{{ look-asks.kept }}</h3><p>{{ look-asks.kept-so }}</p></div>
+<div><h3>{{ look-asks.all }}</h3><p>{{ look-asks.all-so }}</p></div>
+<div><h3>{{ look-asks.take }}</h3><p>{{ look-asks.take-so }}</p></div>
+</section>

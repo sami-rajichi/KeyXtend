@@ -178,7 +178,7 @@ impl LinSel {
     /// The screen that holds `r`, else the primary one, whose scale a strip by the keyboard measures with; the default
     /// when none is told.
     fn screen(&self, r: Option<Rect>) -> Screen {
-        let screens = self.x.as_ref().map(areas).unwrap_or_default();
+        let screens = self.x.as_ref().map_or_default(areas);
         near(&screens, r).unwrap_or_default()
     }
 }
