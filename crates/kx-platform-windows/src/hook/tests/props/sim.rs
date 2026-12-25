@@ -199,6 +199,7 @@ impl Sim {
             ours: false,
             id: 0,
             unseen: false,
+            owed: false,
         });
         let tick = self.rig.world.tick.get();
         self.rig.world.last_input.set(Some(tick));
@@ -245,8 +246,13 @@ impl Sim {
         }
     }
 
-    /// Notes what became of the hand's event `act`, if it is one; a lost event stays lost.
+    /// Notes what became of the hand's event `act`, if it is one; a lost event stays lost, and one that is out already
+    /// is not lost when the OS refuses our later let-go at its point.
     fn mark(&mut self, act: PointerAct, fate: Fate) {
+        let mut out = self.apps.iter().chain(&self.stream);
+        if fate == Fate::Lost && matches!(act, PointerAct::Up(..)) && out.any(|ev| ev.act == act) {
+            return;
+        }
         let k = self.made.iter().position(|m| *m == act);
         if let Some(cell) = k.and_then(|k| self.fate.get_mut(k)) {
             *cell = if *cell == Fate::Lost {

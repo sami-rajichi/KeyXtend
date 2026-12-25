@@ -21,6 +21,9 @@ Item {
         name: "settings-well"
         host: root
 
+        // The most a colour may be off its ground, of 1, for no eye to see it: the end of a soft edge.
+        readonly property real unseen: 0.02
+
         // The stepper of row view `r` in language `t` and look `lk`, and its well.
         function stepper(t, lk, r) {
             const res = Board.resOf(lk, uis[t]);
@@ -36,7 +39,7 @@ Item {
                     seen[[r.value, r.range].join("|").replace(/\d+/g, "0")] = r;
             return Object.keys(seen).map(k => seen[k]);
         }
-        // How far the words of `well` draw from its upper and its lower edge, in px, with the faintest edge of a mark.
+        // How far the words of `well` draw from its upper and its lower edge, in px, with the faintest edge of a mark one can see.
         function air(well) {
             const k = Screen.devicePixelRatio;
             const words = well.children[0];
@@ -44,9 +47,10 @@ Item {
             words.opacity = 0;
             const bare = Board.grab(this, root, k);
             const [left, right] = [0, words.width].map(x => Math.round(words.mapToItem(root, x, 0).x * k));
+            const off = (p, q) => Math.max(...["r", "g", "b"].map(c => Math.abs(p[c] - q[c])));
             const drawn = y => {
                 for (let x = left; x < right; x++)
-                    if (!Qt.colorEqual(shot.pixel(x, y), bare.pixel(x, y)))
+                    if (off(shot.pixel(x, y), bare.pixel(x, y)) > unseen)
                         return true;
                 return false;
             };

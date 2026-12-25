@@ -5,7 +5,7 @@ use kx_module_api::ports::{Button, PointerAct};
 use super::super::CFG;
 use super::steps::{ENGINE_AT, Script, Step};
 use super::{
-    End, Gesture, common, in_hand_order, no_press_after_its_release,
+    End, Fate, Gesture, common, in_hand_order, no_press_after_its_release,
     nothing_the_hand_let_go_stays_down, play,
 };
 
@@ -95,4 +95,58 @@ fn a_let_go_sent_with_our_hooks_out_follows_our_own_waiting_press() {
     assert!(no_press_after_its_release(&end), "{:?}", end.apps);
     assert!(nothing_the_hand_let_go_stays_down(&end), "{:?}", end.apps);
     common(&end).unwrap();
+}
+
+/// Our copy of the hand's press passes our hooks by, so the hand's release leaves an Up owed for it. The hand presses
+/// and lets go again before the next turn, so both wait behind our input and the owed Up goes out ahead of them, at the
+/// hand's newest point: that of the second release, which still comes in its turn.
+#[test]
+fn an_owed_up_at_the_point_of_a_waiting_release_is_not_that_release() {
+    let middle = Step::Hand(Gesture::Flip(Button::Middle));
+    let steps = [
+        Step::Plan(Script {
+            on: vec![PointerAct::Move(ENGINE_AT)],
+            ..Script::default()
+        }),
+        Step::Hand(Gesture::Move),
+        Step::Rit,
+        middle.clone(),
+        Step::Rit,
+        Step::Turn,
+        Step::Swallow,
+        Step::Swallow,
+        middle.clone(),
+        middle.clone(),
+        middle,
+    ];
+    let end = play(&steps, false);
+    let second = end.made.last().copied();
+    let ups = end.apps.iter().filter(|ev| Some(ev.act) == second);
+    let owed: Vec<bool> = ups.map(|ev| ev.owed).collect();
+    assert_eq!(owed, [true, false], "the owed Up, then our copy");
+    assert!(in_hand_order(&end), "{:?}", end.apps);
+    assert!(nothing_the_hand_let_go_stays_down(&end), "{:?}", end.apps);
+    common(&end).unwrap();
+}
+
+/// The hand's release passes by itself, then the engine's release presses that button again, so our let-go goes out at
+/// the hand's newest point, that same release's, and the OS refuses it. The hand's release still reached the apps.
+#[test]
+fn a_refused_let_go_at_the_point_of_a_release_does_not_lose_that_release() {
+    let middle = Step::Hand(Gesture::Flip(Button::Middle));
+    let steps = [
+        middle.clone(),
+        middle,
+        Step::Rit,
+        Step::Rit,
+        Step::Plan(Script {
+            release: vec![PointerAct::Down(Button::Middle, ENGINE_AT)],
+            ..Script::default()
+        }),
+        Step::Takes(Some(0)),
+        Step::Release,
+    ];
+    let end = play(&steps, false);
+    assert_eq!(end.fate, [Fate::Kept; 2]);
+    calm(&end);
 }

@@ -50,6 +50,8 @@ struct Ev {
     ours: bool,
     id: u16,
     unseen: bool,
+    /// An Up we owed, sent at the hand's newest point ahead of our copy of the release the hand made there.
+    owed: bool,
 }
 
 /// What became of one of the hand's events.
@@ -128,17 +130,20 @@ fn ours_held(apps: &[Ev]) -> Option<PointerAct> {
         .map(|ev| ev.act)
 }
 
-/// True when the hand's events first reach the apps in the order it made them, each sent by itself or by us. A later
-/// copy, or one of a lost event, is our let-go at the hand's newest point.
+/// True when the hand's events reach the apps in the order it made them, each once, by itself or as our copy. Only our
+/// let-go at the hand's newest point may look like one of them: owed ahead of it, after it, or in place of a lost one.
 fn in_hand_order(end: &End) -> bool {
     let mut seen: Vec<bool> = end.fate.iter().map(|f| *f == Fate::Lost).collect();
     let mut newest = None;
-    for ev in &end.apps {
+    for ev in end.apps.iter().filter(|ev| !ev.owed) {
         let Some(k) = end.made.iter().position(|m| *m == ev.act) else {
             continue;
         };
         if std::mem::replace(&mut seen[k], true) {
-            continue;
+            if ev.ours && matches!(ev.act, PointerAct::Up(..)) {
+                continue;
+            }
+            return false;
         }
         if newest.is_some_and(|n| k < n) {
             return false;

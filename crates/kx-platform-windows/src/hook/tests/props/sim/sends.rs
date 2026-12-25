@@ -1,6 +1,8 @@
 //! Our sends as Windows lands them: the taken part of each batch, a gesture that slips in right after it, and our
 //! hooks going in or out.
 
+use kx_module_api::ports::PointerAct;
+
 use super::super::super::fake::Call;
 use super::super::{Ev, Fate};
 use super::Sim;
@@ -19,11 +21,12 @@ impl Sim {
                         self.mark(*act, if i < took { fate } else { Fate::Lost });
                     }
                     let ours: Vec<_> = self.rig.world.ids.borrow_mut().drain(..took).collect();
-                    let sent = ours.into_iter().map(|(act, id)| Ev {
+                    let sent = ours.into_iter().enumerate().map(|(i, (act, id))| Ev {
                         act,
                         ours: true,
                         id,
                         unseen: false,
+                        owed: owed(&acts, i),
                     });
                     self.land(sent.collect());
                     if let Some(g) = self.slip.take() {
@@ -53,4 +56,11 @@ impl Sim {
             self.stream.extend(sent);
         }
     }
+}
+
+/// True when act `i` of the batch `acts` is an Up we owed that looks like a release still to come in it: owed Ups go
+/// first, all at the hand's newest point.
+fn owed(acts: &[PointerAct], i: usize) -> bool {
+    let ups = acts.iter().take_while(|a| matches!(a, PointerAct::Up(..)));
+    i < ups.count() && acts.iter().skip(i + 1).any(|a| *a == acts[i])
 }

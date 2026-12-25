@@ -4,6 +4,12 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P14 to 23 December](worklog/p14.md), [P13.5 and P15](worklog/p15.md), [P13](worklog/p13.md), [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-25 09:59 — P14: the test of a number's place counts what an eye can see
+GitHub's seventh round was green on Linux and the Mac, and Windows had one red window test of 4,766. There the letters have the soft edge of a real PC, and two pixels beside the line round an Arabic number differed from their ground by less than one hundredth. The test leaves out what no eye sees now, and still fails when the letters touch the line. The control did not change.
+
+## 2026-12-25 08:55 — P14: a rare alarm of the mouse hook's random test was the test's own
+One random run on GitHub said that a release of the hand reached the apps before its press. Replayed step by step, the hook had kept the order: an extra let-go of ours stood at the same point, and the check took it for the hand's. The check now tells them apart, and refuses anything of the hand's that arrives twice; two named tests and millions of random runs hold it. The hook did not change, and the closing report of 1.0 lists the proof for each edge case of the plan.
+
 ## 2026-12-25 07:56 — P14: a feature's status keeps its width, and the move's catcher is tested as each PC draws
 GitHub's Windows ran the window tests to their end for the first time, 4,747 of 4,756 green. In Settings' list of features the words of a status took their width from themselves, so once cut they could stay narrow after the window grew; an unseen copy tells their full width now. The test of the window that catches a move's last click had counted on drawing in software; it checks both ways of drawing on every system.
 
