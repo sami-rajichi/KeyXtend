@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P14 to 23 December](worklog/p14.md), [P13.5 and P15](worklog/p15.md), [P13](worklog/p13.md), [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-25 12:03 — P14: a program without rights cannot use the keyboard's full powers through COM
+The last open point before a signed build was tried with the owner on the signed install. An entry of the person's own named a missing file for a Windows part that the Power key uses. A normal program failed on it, and KeyXtend still opened Windows' own window, so it does not read such entries. The entry stood for half a minute and is gone.
+
 ## 2026-12-25 11:55 — P14: the book shows the installer, and the installer speaks correct Arabic
 The lesson "Install it" has real pictures of the installer in the three languages: the start with Windows, the choice of full powers and the last page. They come from a copy of the installer that shows its pages and installs nothing. Taking them showed that Inno Setup's own Arabic is misspelt on many pages, so our list replaces each message this installer can show, read by a second reviewer. In French the last page no longer tells of icons on the desktop, where we put none; tests hold both.
 
