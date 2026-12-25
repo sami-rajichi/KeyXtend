@@ -121,8 +121,11 @@ listed() { (cd "$home" && find . -path ./data/KeyXtend -prune -o -path ./run -pr
 
 refresh
 install python3 openssl
-# What every Debian and Ubuntu desktop has of the script's needs; Fedora and Arch have theirs from the start.
-case $ID in debian | ubuntu) install wget xz-utils ;; esac
+# What every desktop of the system has of the script's and this check's needs, but its bare image lacks; Arch has it all.
+case $ID in
+debian | ubuntu) install wget xz-utils ;;
+fedora) install util-linux findutils tar xz ;;
+esac
 new_home
 listed >"$work/before"
 serve "$older"

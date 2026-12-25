@@ -54,11 +54,11 @@ No program is perfect, and you should know this before you install it:
 
 [What is different on each system](docs/systems.md) tells the rest.
 
-## What leaves your computer
+## What leaves your PC
 
 Nothing, until you say yes or click. There is no account, and nobody counts what you do.
 
-If you want it to, KeyXtend looks for new versions, downloads a voice model, or opens Google's site with a text you translate. Your voice goes out only if you switch an online service on. What you copy and what you save to fill in is stored encrypted, and opens with your own account; whoever uses your computer while you are signed in can use it too. [SECURITY.md](SECURITY.md#what-leaves-your-pc) has the whole list.
+If you want it to, KeyXtend looks for new versions, downloads a voice model, or opens Google's site with a text you translate. It sends your voice only if you switch an online service on. What you copy and what you save to fill in is stored encrypted, and opens with your own account; whoever uses your computer while you are signed in can use it too. [SECURITY.md](SECURITY.md#what-leaves-your-pc) has the whole list.
 
 ## Take part
 
