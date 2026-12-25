@@ -6,6 +6,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-25
+
 The first version for everyone: a keyboard and a mouse in one, on your screen, all with one click. It is free, for Windows 11 and Linux.
 
 - **Keyboard:** it writes English, French and Arabic into the program you use, finishes your words, and has the usual shortcuts as keys. Three looks, each light and dark.

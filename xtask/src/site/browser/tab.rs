@@ -81,7 +81,8 @@ impl Tab {
         let _ = self.call("Browser.close", &json!({}));
     }
 
-    /// Opens `url` in `room` and waits until all of it is there.
+    /// Opens `url` in `room` and waits until all of it is there. This computer's own lamp, motion and high contrast never
+    /// count.
     pub(in crate::site) fn open(&mut self, url: &str, room: &Room) -> Result<(), String> {
         let size = json!({
             "width": room.wide, "height": room.high, "deviceScaleFactor": room.sharp, "mobile": false,
@@ -97,6 +98,7 @@ impl Tab {
         let wishes = [
             wish("prefers-color-scheme", light),
             wish("prefers-reduced-motion", motion),
+            wish("forced-colors", "none"),
         ];
         self.call("Emulation.setEmulatedMedia", &json!({ "features": wishes }))?;
         self.go(EMPTY)?;

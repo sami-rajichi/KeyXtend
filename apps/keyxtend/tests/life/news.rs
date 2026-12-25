@@ -215,7 +215,7 @@ fn a_copy_without_the_look_and_a_hidden_run_show_none_of_its_rows() {
         let rows = [LOOK_KEY, LOOK_NOW].map(|k| row(&boot.hub, k));
         assert_eq!(rows, [None, None]);
         let view: Value = serde_json::from_str(&boot.hub.settings_view()).unwrap();
-        let version = boot.hub.i18n().about_version(VERSION, true);
+        let version = boot.hub.i18n().about_version(VERSION, VERSION == "0.0.0");
         assert_eq!(view["about"]["said"], version, "the version alone");
     }
 }

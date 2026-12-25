@@ -35,7 +35,7 @@ All of that goes to workers (ADR-0004).
 ## Code map (Cargo workspace, flat `crates/`, folder name = crate name)
 
 ```
-Cargo.toml               virtual workspace; internal crates use version 0.0.0
+Cargo.toml               virtual workspace; every crate carries its one version
 rust-toolchain.toml      pinned stable toolchain
 deny.toml                cargo-deny: licences, advisories, bans, sources
 apps/

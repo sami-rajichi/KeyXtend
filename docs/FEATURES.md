@@ -26,11 +26,11 @@ These are the roadmap phases (`docs/roadmap.md`), in the order they run. Each on
 | P13 | ET66 and Dolch themes, settings window, EN/FR/AR interface | Done (v0.9) |
 | P13.5 | Voice typing models: new and replaced dictation models | Done (v0.9.5) |
 | P15 | macOS, then Linux | Done (v0.9.9) |
-| P14 | Release pipeline and v1.0 | In progress |
+| P14 | Release pipeline and v1.0 | Done (v1.0) |
 
 ## Part 2 — New features after v1.0
 
-F1–F12 were chosen on 2026-09-26 and F13–F16 on 2026-09-27, to be added one by one after v1.0 works well. The product owner can reorder them or add F17 and beyond.
+F1–F12 were chosen on 2026-09-26 and F13–F16 on 2026-09-27, to be added one by one after v1.0 works well. The product owner can reorder them or add F17 and beyond. Part 1 is done, so an item is ready as soon as its needs are.
 
 | # | Feature | What it does | Needs | Size |
 |---|---|---|---|---|

@@ -78,8 +78,9 @@ aside_px = [12.5, 12.0, 2.0]
 [settings.controls]
 # A stepper's or a choice's button (.stp .kc): side and icon; the gap between the stepper's parts.
 step_px = [42.0, 18.0, 6.0]
-# The value's well (.val): least width and height, padding at its sides, and least room round its words' ink.
-well_px = [116.0, 42.0, 10.0, 2.5]
+# The value's well (.val): least width and height, padding at its sides, and least room round the whole pixels of its
+# words' ink.
+well_px = [116.0, 42.0, 10.0, 2.0]
 # The value and its range (.val b, .val small): text sizes; the value's weight.
 value_px = [14.5, 10.5]
 value_weight = 600

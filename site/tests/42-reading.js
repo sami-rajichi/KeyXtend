@@ -155,7 +155,7 @@ test("the outline shows the place one reads once the field is emptied, and when 
   nav.style.height = "";
 });
 
-test("the outline keeps the place one reads in view, and stays where it is under the reader's pointer", ownRooms(READER, BESIDE), async () => {
+test("the outline keeps the place one reads in view, and moves no more than that takes", ownRooms(READER, BESIDE), async () => {
   const { article, nav } = await readingAt("#en-title");
   const { cards, outline } = Book.reading;
   const over = innerHeight - nav.clientHeight;
@@ -172,20 +172,47 @@ test("the outline keeps the place one reads in view, and stays where it is under
       if (seen) same(nav.scrollTop, top, `${high} high, step ${n}: the outline moved for ${card.name}, which was in view`);
     }
   }
-  nav.style.height = "150px";
-  const long = cards.filter(({ chapter, list }) => chapter === "mouse" && !list);
-  outline.at(long[1]);
-  const { scrollTop } = nav;
-  nav.matches = (what) => what === ":hover";
-  for (const card of [long.at(-1), names.at(-1)]) {
-    outline.at(card);
-    same(nav.scrollTop, scrollTop, "the outline under the pointer");
-  }
-  delete nav.matches;
-  outline.at(long.at(-1));
-  holds(isIn(nav, readingMark(nav)) && nav.scrollTop !== scrollTop, "the mark is out of view once the pointer has gone");
   nav.style.height = "";
   holds(article.contains(nav), "the outline left its page");
+});
+
+// Does `run` while `nav` is what the reader pointed at last, with a pointer that `rests` or with a finger, whatever this
+// computer has.
+function pointedAt(nav, rests, run) {
+  Object.defineProperty(RESTS, "matches", { configurable: true, value: rests });
+  nav.matches = (what) => what === ":hover";
+  try {
+    run();
+  } finally {
+    delete RESTS.matches;
+    delete nav.matches;
+  }
+}
+
+test("the outline stays where it is under a pointer that rests, and goes on after a finger", ownRooms(READER, BESIDE), async () => {
+  const { nav } = await readingAt("#en-title");
+  const { cards, outline } = Book.reading;
+  const names = cards.filter(({ list }) => !list);
+  const long = names.filter(({ chapter }) => chapter === "mouse");
+  nav.style.height = "150px";
+  outline.at(long[1]);
+  const { scrollTop } = nav;
+  const follows = (card, when) => {
+    outline.at(card);
+    holds(isIn(nav, readingMark(nav)) && nav.scrollTop !== scrollTop, `the mark of ${card.name} is out of view ${when}`);
+  };
+  pointedAt(nav, true, () => {
+    for (const card of [long.at(-1), names.at(-1)]) {
+      outline.at(card);
+      same(nav.scrollTop, scrollTop, "the outline under the pointer");
+    }
+  });
+  follows(long.at(-1), "once the pointer has gone");
+  outline.at(long[1]);
+  pointedAt(nav, false, () => {
+    for (const card of [long.at(-1), names.at(-1)]) follows(card, "after a finger");
+  });
+  nav.style.height = "";
 });
 
 test("each card leads to its page in the book, and the bar's key back to where one left it", ownRooms(READER, BOTH), async () => {

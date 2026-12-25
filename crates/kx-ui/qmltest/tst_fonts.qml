@@ -40,7 +40,7 @@ TestCase {
         compare(said(Assets.system.filter(f => all.indexOf(f) >= 0)), null);
     }
 
-    // Qt's system and platform plugin names, and whether FreeType draws the text there.
+    // Qt's system and platform plugin names, and whether FreeType draws the text there; Core Text does on macOS alone.
     function test_freetype_follows_the_system_and_platform_data() {
         return [
             { tag: "linux", os: "linux", plugin: "xcb", freetype: true },
@@ -51,9 +51,11 @@ TestCase {
     }
     function test_freetype_follows_the_system_and_platform(row) {
         compare(Fonts.freetype(row.os, row.plugin), row.freetype);
+        compare(Fonts.coreText(row.os), row.os === "osx");
     }
 
     function test_qt_s_own_system_and_platform_are_the_default() {
         compare(Fonts.freetype(), Fonts.freetype(Qt.platform.os, Qt.platform.pluginName));
+        compare(Fonts.coreText(), Fonts.coreText(Qt.platform.os));
     }
 }

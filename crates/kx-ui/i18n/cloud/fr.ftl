@@ -80,7 +80,7 @@ cloud =
        *[other] minutes
     } par mois ; ses pages diffèrent
     .fact-free-no-card = Sans carte bancaire
-    .fact-free-credit = { $credit } de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée
+    .fact-free-credit = { $credit } de crédit sans expiration, sans carte ; rien n’est dit sur la dictée
     .fact-price-free-or = Gratuit dans la limite du quota gratuit, sinon de { $low } à { $high } selon le modèle
     .fact-price-unknown = Inconnu ; cela dépend du service
     .fact-price-plain = { $price }

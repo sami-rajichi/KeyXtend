@@ -4,6 +4,15 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P14 to 23 December](worklog/p14.md), [P13.5 and P15](worklog/p15.md), [P13](worklog/p13.md), [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-25 07:14 — P14: the book's tests hang on no computer's mouse, and a round on GitHub tells everything
+GitHub's Linux ran the book's 514 tests for the first time, and one was red because that machine has no mouse. The test now sets a mouse and a finger itself, and each room of the tests turns the computer's own high contrast off, as two more would have failed there. The window tests run on GitHub after a red step too, so one round shows every fault of a system.
+
+## 2026-12-25 06:15 — P14: a number's place and one line, as a Mac would draw them
+The well of a number in Settings now counts the whole pixels its words cover, so no Arabic mark comes to lie beside the line, on a Mac or with Windows' own letters; English and French stay as they were. AssemblyAI's line about its free credit is shorter in English and French, as wider letters cut it. Both were seen by the Quick tests on GitHub's Mac, and one point for the Mac stands in F20's notes.
+
+## 2026-12-25 05:21 — P14: version 1.0.0
+The workspace carries 1.0.0, so the program, its packages, the release notes and the book's download buttons all name it. The change log has its first dated version, and `docs/FEATURES.md` says that P14 is done. The buttons and the one Linux command were tried from the built page with GitHub's own trial files: every file came byte for byte, and the command installed, started and removed KeyXtend on Ubuntu 22.04, Debian 12 and 13, Fedora 43 and Arch.
+
 ## 2026-12-25 05:03 — P14: the one command's tests run on Ubuntu 26.04
 Ubuntu 26.04 has one program for `sleep` and all the basic tools, which refuses any other name, so the tests' stand-in for a running KeyXtend ended at once. It is a copy of the shell now, which every Linux runs under any name, and it says that it runs before a test goes on; five tests had passed there without a running copy. A wrong file in a test has the size of the real one, so no test hangs on how big the stand-in is.
 

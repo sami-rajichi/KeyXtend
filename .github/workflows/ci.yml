@@ -73,9 +73,12 @@ jobs:
       - run: cargo xtask tidy
       # The made icon files still match their drawings.
       - run: cargo xtask icons --check
-      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
-      - run: cargo test -p kx-ui --test texts --locked
+      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets). These tests
+      # run after a red step too, so one round tells everything.
+      - if: ${{ !cancelled() }}
+        run: cargo test -p kx-ui --test texts --locked
       - name: Qt Quick tests
+        if: ${{ !cancelled() }}
         timeout-minutes: ${{ fromJSON(env.QUICK_MINUTES) }}
         uses: ./.github/actions/quick
         with:
@@ -178,11 +181,14 @@ jobs:
       - run: cargo xtask site --check
       # Its book works: the page's own tests, in the runner's Chrome without a window.
       - run: cargo xtask site test
-      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
-      - run: cargo test -p kx-ui --test texts --locked
+      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets). These tests
+      # run after a red step too, so one round tells everything.
+      - if: ${{ !cancelled() }}
+        run: cargo test -p kx-ui --test texts --locked
         env:
           LD_LIBRARY_PATH: ${{ steps.qt.outputs.libs }}
       - name: Qt Quick tests
+        if: ${{ !cancelled() }}
         timeout-minutes: ${{ fromJSON(env.QUICK_MINUTES) }}
         uses: ./.github/actions/quick
         with:
@@ -310,11 +316,14 @@ jobs:
       - run: DYLD_FRAMEWORK_PATH="$FRAMEWORKS" cargo test --locked --no-fail-fast $PACKAGES
         env:
           FRAMEWORKS: ${{ steps.qt.outputs.libs }}
-      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets).
-      - run: DYLD_FRAMEWORK_PATH="$FRAMEWORKS" cargo test -p kx-ui --test texts --locked
+      # Lays out the bundled fonts and icons where the Qt Quick tests load them (target/tmp/qmltest-assets). These tests
+      # run after a red step too, so one round tells everything.
+      - if: ${{ !cancelled() }}
+        run: DYLD_FRAMEWORK_PATH="$FRAMEWORKS" cargo test -p kx-ui --test texts --locked
         env:
           FRAMEWORKS: ${{ steps.qt.outputs.libs }}
       - name: Qt Quick tests
+        if: ${{ !cancelled() }}
         timeout-minutes: ${{ fromJSON(env.QUICK_MINUTES) }}
         uses: ./.github/actions/quick
         with:

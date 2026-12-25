@@ -14130,15 +14130,15 @@ var views = {
             {
               "id": "free",
               "label": "Free allowance",
-              "said": "Free allowance, $50 of credit that never expires, no card; its page does not say whether it covers dictation",
+              "said": "Free allowance, $50 of credit, no expiry, no card; its page does not say if it covers dictation",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "$50 of credit that never expires, no card; its page does not say whether it covers dictation"
+                    "text": "$50 of credit, no expiry, no card; its page does not say if it covers dictation"
                   }
                 ],
-                "text": "$50 of credit that never expires, no card; its page does not say whether it covers dictation"
+                "text": "$50 of credit, no expiry, no card; its page does not say if it covers dictation"
               },
               "warn": false
             },
@@ -15560,7 +15560,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: $50 of credit that never expires, no card; its page does not say whether it covers dictation",
+              "line": "Free: $50 of credit, no expiry, no card; its page does not say if it covers dictation",
               "marks": [
                 {
                   "id": "warn",
@@ -15864,7 +15864,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Free: $50 of credit that never expires, no card; its page does not say whether it covers dictation",
+              "line": "Free: $50 of credit, no expiry, no card; its page does not say if it covers dictation",
               "marks": [
                 {
                   "id": "warn",
@@ -26905,15 +26905,15 @@ var views = {
             {
               "id": "free",
               "label": "Quota gratuit",
-              "said": "Quota gratuit, 50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée",
+              "said": "Quota gratuit, 50 $ de crédit sans expiration, sans carte ; rien n’est dit sur la dictée",
               "value": {
                 "parts": [
                   {
                     "own": false,
-                    "text": "50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée"
+                    "text": "50 $ de crédit sans expiration, sans carte ; rien n’est dit sur la dictée"
                   }
                 ],
-                "text": "50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée"
+                "text": "50 $ de crédit sans expiration, sans carte ; rien n’est dit sur la dictée"
               },
               "warn": false
             },
@@ -28335,7 +28335,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée",
+              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte ; rien n’est dit sur la dictée",
               "marks": [
                 {
                   "id": "warn",
@@ -28639,7 +28639,7 @@ var views = {
           "off": null,
           "rows": [
             {
-              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte ; sa page ne dit pas s’il couvre la dictée",
+              "line": "Gratuit : 50 $ de crédit sans expiration, sans carte ; rien n’est dit sur la dictée",
               "marks": [
                 {
                   "id": "warn",

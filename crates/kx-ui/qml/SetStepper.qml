@@ -24,6 +24,16 @@ Row {
     readonly property var ends: row.steps
     readonly property real scale: ar ? lk.look.arabic_scale : 1
 
+    // The well's height and where its words of height `tall` start in it, when their ink reaches from `top` to `bottom`:
+    // off the middle only as far as the ink asks for. All in whole pixels, as they are drawn, so the letters stay sharp.
+    function seat(top, bottom, tall) {
+        const [least, room] = [c.well_px[1], c.well_px[3]];
+        const [first, end] = [Math.floor(top), Math.ceil(bottom)];
+        const high = Math.max(least, end - first + 2 * room);
+        const middle = Math.floor((high - tall) / 2);
+        return [high, Math.max(room - first, Math.min(middle, high - room - end))];
+    }
+
     spacing: c.step_px[2]
 
     Step {
@@ -36,15 +46,10 @@ Row {
     // marks of Arabic reach past their lines.
     Rectangle {
         id: well
-        // How far the ink reaches over and under the words' middle, and how far it may.
-        readonly property real over: words.height / 2 - valueInk.top
-        readonly property real under: (range.visible ? rangeInk.bottom : valueInk.bottom) - words.height / 2
-        readonly property real most: height / 2 - st.c.well_px[3]
-        // Off the middle only as far as the ink asks for, by whole pixels so the letters stay sharp.
-        readonly property int shift: Math.round(Math.max(0, over - most) - Math.max(0, under - most))
+        readonly property var seat: st.seat(valueInk.top, (range.visible ? rangeInk : valueInk).bottom, words.height)
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(st.c.well_px[0], words.width + 2 * st.c.well_px[2])
-        height: Math.max(st.c.well_px[1], Math.ceil(over + under + 2 * st.c.well_px[3]))
+        height: seat[0]
         radius: st.lk.look.key_radius_px
         color: st.p.pop_bg
         border.width: st.lk.shape.line.px
@@ -55,8 +60,8 @@ Row {
         Accessible.description: st.row.value
         Column {
             id: words
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: well.shift
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: well.seat[1]
             LongLabel {
                 id: value
                 anchors.horizontalCenter: parent.horizontalCenter

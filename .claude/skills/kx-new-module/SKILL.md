@@ -11,7 +11,7 @@ description: Use when starting a new feature module (kx-mod-*) or a new platform
 
 ## Steps
 1. **Create** `crates/kx-mod-<name>/` with:
-   - `Cargo.toml`: `version = "0.0.0"`, `publish = false`, `license-file.workspace = true`. Dependencies: only `kx-module-api` plus pure utility crates (`serde` for the settings). Dev-dependencies: `kx-platform-fake`, `kx-test-support`, `proptest`.
+   - `Cargo.toml`: `version.workspace = true`, `publish = false`, `license-file.workspace = true`. Dependencies: only `kx-module-api` plus pure utility crates (`serde` for the settings). Dev-dependencies: `kx-platform-fake`, `kx-test-support`, `proptest`.
    - `src/lib.rs`: `#![forbid(unsafe_code)]`, `#![warn(missing_docs)]`, and a `pub struct <Name>Module` that implements `Module`.
    - `src/manifest.rs`: a `static MANIFEST: Manifest` with `id`, `version: env!("CARGO_PKG_VERSION")`, `requires`, `provides`, the **smallest** `capabilities` list that works, `settings: Some(&SPEC)`, and `essential: false` (only the ui, the keyboard and the layouts are essential: the app cannot run without them, so they never switch off).
    - `src/settings.rs`: the settings struct, and `SPEC`, a `SettingsSpec` with `version: 1`, the embedded `defaults.toml`, the `migrations` list, `validate: validate_as::<T>` (`T` is the settings struct), `page: include_str!("../settings-page.toml")` (or `""` when Settings shows no page, as `kx-mod-layouts` does), `live: false` and `offers: None`, as `kx-mod-snip/src/settings.rs` does (ADR-0063).

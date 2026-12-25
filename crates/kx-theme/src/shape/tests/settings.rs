@@ -61,7 +61,7 @@ fn the_settings_controls_take_the_mock_up_sizes() {
     let c = load().expect("shape.toml loads").settings.controls;
     assert_eq!(
         (c.step_px, c.well_px),
-        ([42.0, 18.0, 6.0], [116.0, 42.0, 10.0, 2.5]),
+        ([42.0, 18.0, 6.0], [116.0, 42.0, 10.0, 2.0]),
         ".stp, .val"
     );
     assert_eq!(

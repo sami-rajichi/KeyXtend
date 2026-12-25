@@ -80,7 +80,7 @@ cloud =
        *[other] minutes
     } a month; its pages differ
     .fact-free-no-card = No card needed
-    .fact-free-credit = { $credit } of credit that never expires, no card; its page does not say whether it covers dictation
+    .fact-free-credit = { $credit } of credit, no expiry, no card; its page does not say if it covers dictation
     .fact-price-free-or = Free within { -cloud-free-use }, else { $low } to { $high } by model
     .fact-price-unknown = Unknown; it depends on the service
     .fact-price-plain = { $price }

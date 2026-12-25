@@ -36,8 +36,8 @@ const CARD: [(&str, [&str; 3]); 6] = [
     (
         FACT_FREE,
         [
-            "$50 of credit that never expires, no card; its page does not say whether it covers dictation",
-            "50\u{a0}$ de crédit sans expiration, sans carte\u{a0}; sa page ne dit pas s’il couvre la dictée",
+            "$50 of credit, no expiry, no card; its page does not say if it covers dictation",
+            "50\u{a0}$ de crédit sans expiration, sans carte\u{a0}; rien n’est dit sur la dictée",
             "رصيد دائم بقيمة 50 دولارًا، دون بطاقة دفع، ولا تذكر صفحة الخدمة هل يشمل الإملاء",
         ],
     ),
