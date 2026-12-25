@@ -14,6 +14,7 @@ use kx_platform_fake::{
 };
 use kx_test_support::golden::assert_golden;
 use kx_test_support::host::FakeHost;
+use kx_test_support::paths::native;
 use kx_test_support::tempdir::TempDir;
 use kx_theme::assets::{FontFiles, ICON_EXT, ICONS_AT, bundle, icon_url};
 use kx_ui::i18n::keys::VOICE_PREPARING;
@@ -239,6 +240,12 @@ fn assets() -> String {
 /// `rel` under this crate.
 fn crate_path(rel: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join(rel)
+}
+
+/// The hub's `json` with `path` as Windows writes it, not as `native` gave it: the book's pictures are Windows'.
+pub fn on_windows(json: &str, path: &str) -> String {
+    let quoted = |text: &str| Value::from(text).to_string().trim_matches('"').to_owned();
+    json.replace(&quoted(&native(path)), &quoted(path))
 }
 
 /// Checks fixture `name` against `text`, or writes it when blessing; returns the name.

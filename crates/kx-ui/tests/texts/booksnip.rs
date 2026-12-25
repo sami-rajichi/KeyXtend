@@ -5,12 +5,13 @@
 #[path = "../../../../apps/keyxtend/src/posed/snip/sheets.rs"]
 mod sheets;
 
-use crate::qml::{HEAD, fixture, hub, var};
+use crate::qml::{HEAD, fixture, hub, on_windows, var};
 use kx_module_api::Bus;
 use kx_module_api::ports::{BASE_DPI, BGRX_BYTES, Point, Rect, Shot, SnipPage, SnipView};
 use kx_test_support::host::FakeCore;
+use kx_test_support::paths::native;
 use serde_json::{Map, Value, json};
-use sheets::Under;
+use sheets::{FOLDER, Under};
 use std::sync::Arc;
 use toml::Table;
 
@@ -88,7 +89,7 @@ fn pages() -> Vec<(String, Under)> {
 
 /// The page `name` over `under`.
 fn page(name: &str, under: &Under) -> SnipPage {
-    sheets::page(name, under).unwrap_or_else(|| panic!("no page {name}"))
+    sheets::page(name, under, native).unwrap_or_else(|| panic!("no page {name}"))
 }
 
 /// Every page as the hub writes it, by name, with where the editor opens.
@@ -103,7 +104,8 @@ fn views() -> Value {
         };
         bus.publish(&SnipView::new(page)).expect("the view is sent");
         hub.snip_woken();
-        let view: Value = serde_json::from_str(&hub.snip_json()).expect("snip JSON");
+        let json = on_windows(&hub.snip_json(), FOLDER);
+        let view: Value = serde_json::from_str(&json).expect("snip JSON");
         (name, json!({ "view": view, "editor": under.editor }))
     });
     Value::Object(each.collect::<Map<_, _>>())

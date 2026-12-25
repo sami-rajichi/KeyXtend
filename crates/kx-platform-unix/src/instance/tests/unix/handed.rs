@@ -2,6 +2,7 @@
 //! the end of the process the lock file names, only when it is a copy of ours.
 
 use super::*;
+use crate::instance::handed::Open;
 use kx_platform::ui::{Answer, Claim, Handed, Reply};
 use std::net::Shutdown;
 
@@ -59,6 +60,21 @@ fn a_copy_that_stops_hearing_is_gone_with_or_without_its_answer() {
     }
 }
 
+/// A worker that is just starting holds the running copy's open files, so dropping a stream alone would tell nothing.
+#[test]
+fn a_stream_that_another_program_still_holds_ends_all_the_same() {
+    let (mut copy, running) = UnixStream::pair().unwrap();
+    copy.set_nonblocking(true).unwrap();
+    copy.shutdown(Shutdown::Write).unwrap();
+    let held = running.try_clone().unwrap();
+    let open = Open::default();
+    let answer = open.keep(running);
+    open.close();
+    let mut came = Vec::new();
+    assert_eq!(copy.read_to_end(&mut came).unwrap(), 1, "heard, then ended");
+    drop((held, answer));
+}
+
 /// An older version reads the word and closes the stream, with no byte back.
 #[test]
 fn an_older_version_counts_as_having_taken_the_command_once_it_closed_the_stream() {
@@ -71,8 +87,9 @@ fn an_older_version_counts_as_having_taken_the_command_once_it_closed_the_stream
     let mut word = String::new();
     stream.read_to_string(&mut word).unwrap();
     assert_eq!(word, Command::Settings.name());
-    // As a close, which a child another test starts could hold back for a moment.
-    stream.shutdown(Shutdown::Both).unwrap();
+    // As a close, which a child another test starts could hold back for a moment; macOS refuses `Both` here, as the
+    // sender's half is shut.
+    stream.shutdown(Shutdown::Write).unwrap();
     assert_eq!(handed.reply(), Reply::Taken);
 }
 

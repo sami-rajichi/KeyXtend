@@ -27,6 +27,10 @@ const COMPARED: &str = "cohere-2-nano-q8";
 const NEUTRAL: &str = "custom";
 /// The characters of a key that nobody has: only their dots are drawn.
 const DOTS: u32 = 24;
+/// How this system writes a made-up path, which the pictures show as Windows does: the panel takes only a path of its
+/// own system's kind.
+pub type Place = fn(&str) -> String;
+
 /// The made-up drives and their room.
 const DRIVES: [(&str, u64); 2] = [(r"C:\", 40_000), (r"D:\", 512_000)];
 /// The made-up PC: its processor's real cores, its memory and its card's, and the card's driver.
@@ -78,13 +82,20 @@ impl Words {
     }
 }
 
-/// The view that `shows` names, `rows` to a page of the panel and all of it from `now`; none for another name.
+/// The view that `shows` names, `rows` to a page of the panel and all of it from `now`, its folders at their `place`;
+/// none for another name.
 #[must_use]
-pub fn page(shows: &str, words: &Words, rows: u8, now: LocalTime) -> Option<VoicePage> {
+pub fn page(
+    shows: &str,
+    words: &Words,
+    rows: u8,
+    now: LocalTime,
+    place: Place,
+) -> Option<VoicePage> {
     let bar = bar(shows, words);
     let panel = match bar {
         Some(_) => None,
-        None => Some(panel(shows, words, rows, now)?),
+        None => Some(panel(shows, Booth::new(words, rows, now, place)?)?),
     };
     let listens = matches!(bar, Some(VoiceBar::Listening(_)));
     let best = words.models().first().map(|r| r.short.clone());
@@ -138,12 +149,11 @@ fn bar(shows: &str, words: &Words) -> Option<VoiceBar> {
     }
 }
 
-/// The page of the panel that `shows` names, after the clicks that lead there.
-fn panel(shows: &str, words: &Words, rows: u8, now: LocalTime) -> Option<VoicePanel> {
-    let mut booth = Booth::new(words, rows, now)?;
+/// The page of the panel in `booth` that `shows` names, after the clicks that lead there.
+fn panel(shows: &str, mut booth: Booth<'_>) -> Option<VoicePanel> {
     match shows {
         "home" => {}
-        "ask" | "models" | "file" | "compare" => own_models(&mut booth, shows, words)?,
+        "ask" | "models" | "file" | "compare" => own_models(&mut booth, shows)?,
         "device" => {
             booth.checked()?;
             booth.open(VoiceTab::Device);
@@ -165,7 +175,8 @@ fn panel(shows: &str, words: &Words, rows: u8, now: LocalTime) -> Option<VoicePa
 }
 
 /// Leads `booth` to the page that `shows` names of those about the models on this PC.
-fn own_models(booth: &mut Booth<'_>, shows: &str, words: &Words) -> Option<()> {
+fn own_models(booth: &mut Booth<'_>, shows: &str) -> Option<()> {
+    let words = booth.words;
     let all = words.models();
     match shows {
         "ask" => {

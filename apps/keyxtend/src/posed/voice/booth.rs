@@ -1,7 +1,7 @@
 //! The made-up facts from which the Voice panel draws a picture's page, and the clicks that lead there.
 
 use super::{
-    CARD, CARD_MB, CORES, DRIVER, DRIVES, GAIN, MEMORY_MB, MINUTE_MS, NEUTRAL, READS, Words,
+    CARD, CARD_MB, CORES, DRIVER, DRIVES, GAIN, MEMORY_MB, MINUTE_MS, NEUTRAL, Place, READS, Words,
 };
 use kx_mod_voice::cloud::Cloud;
 use kx_mod_voice::counts::{Checked, Checks, Scores};
@@ -18,12 +18,11 @@ use kx_module_api::ports::{
 };
 use kx_module_api::{Redacted, Zeroizing};
 use std::collections::BTreeSet;
-use std::path::PathBuf;
 
 /// The open panel with what the module would know: a made-up PC with one model in a made-up folder, no text kept, and
 /// cloud services off.
 pub(super) struct Booth<'a> {
-    words: &'a Words,
+    pub(super) words: &'a Words,
     now: LocalTime,
     pub(super) panel: Panel,
     round: u32,
@@ -39,9 +38,9 @@ pub(super) struct Booth<'a> {
 }
 
 impl<'a> Booth<'a> {
-    pub(super) fn new(words: &'a Words, rows: u8, now: LocalTime) -> Option<Self> {
+    pub(super) fn new(words: &'a Words, rows: u8, now: LocalTime, place: Place) -> Option<Self> {
         let mut settings = VoiceSettings::from_defaults().ok()?;
-        settings.models_dir.clone_from(&words.folder);
+        settings.models_dir = place(&words.folder);
         let lang = words.lang();
         let front = LayoutChanged {
             id: LayoutId::new(1),
@@ -50,7 +49,7 @@ impl<'a> Booth<'a> {
             rtl: lang.rtl,
         };
         let drive = |(root, mb): (&str, u64)| Drive {
-            root: Redacted::new(PathBuf::from(root)),
+            root: Redacted::new(place(root).into()),
             name: Redacted::new(root.to_owned()),
             free: mb * MB,
         };

@@ -163,22 +163,49 @@ fn the_settings_must_name_plain_libraries_of_the_family_and_relative_places() {
     assert_eq!(invalid(unnamed), Err(ConfigError::EmptyValue("finder_env")));
 }
 
-/// The real Visual Studio of the PC a Windows build runs on.
+/// The shipped settings' runtime.
+fn shipped() -> Runtime {
+    let json = crate::workspace::metadata_json().unwrap();
+    super::super::load(&json).unwrap().windows.runtime.unwrap()
+}
+
+/// What `runtime`'s finder finds on this PC; `None` when it answers that no such Visual Studio is there.
+#[cfg(windows)]
+fn found(runtime: &Runtime) -> Option<PathBuf> {
+    let nothing = DevError::from(StageError::NoRuntime(String::new()));
+    match runtime.find(|key| std::env::var(key).ok()) {
+        Err(e) if e == nothing => None,
+        found => Some(found.unwrap()),
+    }
+}
+
+/// A PC without Visual Studio 2022, as GitHub's `windows-latest`, has nothing to look at here. The job `stage (Windows
+/// Server 2022)` and the release make the real stage on a machine that has it.
 #[cfg(windows)]
 #[test]
 fn visual_studios_own_finder_leads_to_every_library_that_ships() {
-    let json = crate::workspace::metadata_json().unwrap();
-    let runtime = super::super::load(&json).unwrap().windows.runtime.unwrap();
-    let from = runtime.find(|key| std::env::var(key).ok()).unwrap();
+    let runtime = shipped();
+    let Some(from) = found(&runtime) else {
+        println!("no Visual Studio 2022 is on this PC, so its libraries were not looked at");
+        return;
+    };
     for lib in &runtime.libs {
         assert!(from.join(lib).is_file(), "{lib} in {}", paths::text(&from));
     }
 }
 
+#[cfg(windows)]
+#[test]
+fn the_finder_answers_with_nothing_where_no_such_visual_studio_is() {
+    let mut runtime = shipped();
+    let range = runtime.ask.iter_mut().find(|a| a.starts_with('['));
+    *range.unwrap() = "[1.0,2.0)".into();
+    assert_eq!(found(&runtime), None);
+}
+
 #[test]
 fn the_finder_takes_only_the_visual_studio_whose_terms_we_recorded() {
-    let json = crate::workspace::metadata_json().unwrap();
-    let runtime = super::super::load(&json).unwrap().windows.runtime.unwrap();
+    let runtime = shipped();
     let range = runtime.ask.iter().skip_while(|a| *a != "-version").nth(1);
     assert_eq!(
         range.map(String::as_str),
@@ -189,6 +216,7 @@ fn the_finder_takes_only_the_visual_studio_whose_terms_we_recorded() {
         !runtime.ask.iter().any(|a| a == "-products"),
         "its three editions only"
     );
+    let json = crate::workspace::metadata_json().unwrap();
     let root = crate::workspace::root(&json).unwrap();
     let terms = std::fs::read_to_string(root.join("THIRD_PARTY.md"));
     assert!(terms.unwrap().contains("terms of Visual Studio 2022"));

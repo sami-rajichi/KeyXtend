@@ -6,10 +6,11 @@
 mod sheets;
 
 use crate::now::NOW_MS;
-use crate::qml::{HEAD, LANGS, fixture, hub, var};
+use crate::qml::{HEAD, LANGS, fixture, hub, on_windows, var};
 use kx_module_api::Bus;
 use kx_module_api::ports::{LocalTime, VoicePage, VoiceView};
 use kx_test_support::host::FakeCore;
+use kx_test_support::paths::native;
 use kx_ui::UiSettings;
 use serde_json::{Map, Value};
 use sheets::Words;
@@ -71,7 +72,7 @@ fn words(tag: &str) -> Words {
 /// The page `shows` of `pages` in language `tag`.
 fn page(tag: &str, shows: &str, pages: &BTreeMap<String, u8>) -> VoicePage {
     let now = LocalTime::at(NOW_MS, 0).expect("a time");
-    let page = sheets::page(shows, &words(tag), pages[shows], now);
+    let page = sheets::page(shows, &words(tag), pages[shows], now, native);
     page.unwrap_or_else(|| panic!("no page {shows} in {tag}"))
 }
 
@@ -80,11 +81,12 @@ fn views(tag: &str) -> Value {
     let (hub, _host) = hub(tag);
     let bus = Bus::new(Arc::new(FakeCore::default()));
     let _heard = hub.listen(&bus).expect("the hub listens");
-    let (pages, mut all) = (pages(), Map::new());
+    let (pages, folder, mut all) = (pages(), words(tag).folder, Map::new());
     for name in pages.keys() {
         let view = VoiceView::new(page(tag, name, &pages));
         bus.publish(&view).expect("the view is sent");
-        let read = serde_json::from_str(&hub.voice_json()).expect("panel JSON");
+        let json = on_windows(&hub.voice_json(), &folder);
+        let read = serde_json::from_str(&json).expect("panel JSON");
         all.insert(name.clone(), read);
     }
     Value::Object(all)

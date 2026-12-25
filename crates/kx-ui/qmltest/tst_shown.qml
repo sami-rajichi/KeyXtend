@@ -55,8 +55,8 @@ Item {
             "words-lock": { on: "keyboard", draw: (lk, tag) => row(lk, tag, Words.lanes.locked) },
             "arrange": { on: "settings", draw: (lk, tag) => arrange(lk, tag, []) },
             "arranged": { on: "settings", draw: (lk, tag) => arrange(lk, tag, ticks) },
-            "days": { on: "settings", draw: (lk, tag) => list(lk, tag, "keep_days") },
-            "strip-keys": { on: "settings", draw: (lk, tag) => list(lk, tag, "keys") },
+            "days": { on: "settings", draw: (lk, tag) => list(lk, tag, "days", "keep_days") },
+            "strip-keys": { on: "settings", draw: (lk, tag) => list(lk, tag, "strip-keys", "keys") },
             "endings": { on: "settings", draw: (lk, tag) => page(lk, tag, Lists.views[tag].endings, Book.widths.row) },
             "line": { on: "settings", draw: (lk, tag) => page(lk, tag, Lists.views[tag].typed, Book.widths.row) },
             "typed": { on: "settings", draw: typed },
@@ -99,12 +99,18 @@ Item {
             show(win, v);
             return [win.contentItem, win.contentItem];
         }
-        // The first page of the list with the row `key` in the narrowest window, as the hub pages it by what its words need.
-        function list(lk, tag, key) {
+        // The view `name`: the first page of the list with the row `key` in the narrowest window, as the hub pages it
+        // by what its words need. Where the letters are of another width, it has the rows of the fixture's page.
+        function list(lk, tag, name, key) {
             const [at] = page(lk, tag, Kit.showing(tag, key, false), Book.widths.panel);
             const win = at.Window.window;
             const all = Kit.lists(tag).find(v => !v.advanced && v.rows.some(r => r.key === key));
-            show(win, Kit.split(win, all, win.page.rows)[0]);
+            const pages = Kit.split(win, all, win.page.rows);
+            const view = held[called(name, lk, tag)];
+            const drawn = r => !!view.parts[[names.ids.row, r.owner, r.key].join(".")];
+            if (!placed && view)
+                pages[0].rows = [].concat(...pages.map(p => p.rows)).filter(drawn);
+            show(win, pages[0]);
             return [at, at];
         }
         // The first page of the shortcuts' order, as a new user has it, after a click on each of `ticked`.

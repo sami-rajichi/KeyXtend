@@ -25,12 +25,17 @@ SetCase {
     // The ids whose names say what the made-up lists hold, by how they begin.
     required property var named
 
-    // Only offscreen on Windows are the letters as wide as in the fixture; elsewhere it is held to the names alone.
+    // Only offscreen on Windows are the letters as wide as in the fixture; elsewhere it is held to the names alone, and
+    // a page that the words' widths fill takes the fixture's rows.
     readonly property bool placed: Qt.platform.os === "windows" && Qt.platform.pluginName === "offscreen"
     // How far a side may be from the fixture's, in units: a word is as long as the scale rounds its letters. Offscreen the
     // day look's Latin words stand in its second font; the tool itself reads the places from the screen.
     readonly property real near: 1.5
 
+    // What the fixture calls the view `name` in look `lk` and language `lang`.
+    function called(name, lk, lang) {
+        return [name, [lk.look.id, lk.dark ? "dark" : "light"].join("-"), lang].join(" ");
+    }
     // The box of `o` from the item `from`, to a tenth of a unit.
     function box(from, o, x, w) {
         const at = o.mapToItem(from, x || 0, 0);
@@ -119,7 +124,7 @@ SetCase {
         for (const name of Object.keys(views))
             for (const lk of looks)
                 for (const lang of Kit.langs)
-                    all.push({ tag: [name, [lk.look.id, lk.dark ? "dark" : "light"].join("-"), lang].join(" "), of: views[name], lk: lk, lang: lang });
+                    all.push({ tag: called(name, lk, lang), of: views[name], lk: lk, lang: lang });
         return all;
     }
     function test_each_view_lies_as_the_picture_tool_takes_it_to(data) {

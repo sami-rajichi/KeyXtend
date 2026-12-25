@@ -84,7 +84,8 @@ pub fn follow(
             return;
         }
         let named = pose.voice.as_ref();
-        let shown = named.and_then(|v| sheets::page(&v.shows, &v.words, rows(), now));
+        let shown =
+            named.and_then(|v| sheets::page(&v.shows, &v.words, rows(), now, str::to_owned));
         if named.is_some() && shown.is_none() {
             tracing::warn!("a pose names no page of the bar or the Voice panel");
         }

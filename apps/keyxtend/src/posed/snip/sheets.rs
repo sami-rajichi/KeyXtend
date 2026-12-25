@@ -39,7 +39,7 @@ const THICK: u8 = 1;
 const ARROW: [[f64; 2]; 2] = [[0.78, 0.8], [0.6, 0.5]];
 const STEPS: [[f64; 2]; 2] = [[0.06, 0.24], [0.84, 0.84]];
 /// The folder that nobody has.
-const FOLDER: &str = r"D:\Pictures";
+pub const FOLDER: &str = r"D:\Pictures";
 
 /// What lies under Snip's windows, in the desktop's pixels: the made-up ground as a frozen screen, the part that is taken,
 /// where the editor opens, and what its cover hides.
@@ -73,9 +73,10 @@ pub fn none() -> SnipPage {
     }
 }
 
-/// The page that `shows` names over `under`; none for another name, or for a part that is not on the ground.
+/// The page that `shows` names over `under`; none for another name, or for a part that is not on the ground. `place` is
+/// how this system writes a path, which the pictures show as Windows does: a folder must be of its own system's kind.
 #[must_use]
-pub fn page(shows: &str, under: &Under) -> Option<SnipPage> {
+pub fn page(shows: &str, under: &Under, place: fn(&str) -> String) -> Option<SnipPage> {
     let still = |stage| {
         let screen = FrozenScreen::new(under.screen, under.dpi, under.shot.clone())?;
         Some(SnipPage {
@@ -103,7 +104,7 @@ pub fn page(shows: &str, under: &Under) -> Option<SnipPage> {
         "tools" => live(editor(under, Tool::Pen, drawn(under))?),
         "cover" => live(editor(under, Tool::Cover, vec![covered(under)?])?),
         "panel" => {
-            let folder = FolderPath::new(FOLDER.into()).ok();
+            let folder = FolderPath::new(place(FOLDER).into()).ok();
             let sheet = CaptureSheet {
                 keyboard: SnipKeyboard::Bubble,
                 folder,

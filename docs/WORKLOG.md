@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P14 to 23 December](worklog/p14.md), [P13.5 and P15](worklog/p15.md), [P13](worklog/p13.md), [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-25 03:02 — P14: the tests of the book's pictures pass on Linux too, and a stream ends on a Mac
+The made-up folders of the Voice panel and of Snip are now written as the system writes a path and compared as Windows does, and two Quick tests page Settings by the width of the system's own letters. On a Mac the running copy could leave a later one waiting while a worker started, as macOS refuses to shut both halves of a stream whose other end has shut its own; it shuts only its own half now. The test of Visual Studio's finder ends well on a PC without Visual Studio 2022, as the stage job and the release look at the real libraries.
+
 ## 2026-12-25 02:09 — P14: what the last review found in the installer and the release
 Opened with "Run as administrator", the installer has the running Explorer start KeyXtend and open the agreement's page, so neither gets the administrator's rights; when Explorer cannot, nothing starts, and only who ticked the start reads so. Another folder named on the command line ends the install before anything is written, with a message and an exit code of its own. A first simple install whose last step was blocked no longer reads of a certificate, and a release's draft that holds other files than were made is deleted at once. CI also removes KeyXtend once with the answer "Delete them", on made-up data.
 

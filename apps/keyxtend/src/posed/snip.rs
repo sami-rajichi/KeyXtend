@@ -70,7 +70,7 @@ impl Snip {
             cover: self.cover,
             shot: Shot::new(wide, high, bytes)?,
         };
-        sheets::page(&self.shows, &under)
+        sheets::page(&self.shows, &under, str::to_owned)
     }
 }
 

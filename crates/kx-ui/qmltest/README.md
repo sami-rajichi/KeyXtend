@@ -37,7 +37,8 @@ Offscreen differs from a real display in a few ways the tests allow for:
 `tst_shown.qml` measures what `kx-gates shots` takes pictures of, such as the words over the keys, and holds
 `fixtures/shown.js` to it. After a change of the table's words, a text or a layout it fails and prints each line that is
 not so any more after `SHOWN`: run it offscreen on Windows at scale 1.25 with `-o target/shown.xml,xml`, as only that log
-is UTF-8, and put these lines into the fixture by hand. Elsewhere it holds only the names, as the letters are not as wide.
+is UTF-8, and put these lines into the fixture by hand. Elsewhere it holds only the names, as the letters are not as wide,
+and a page of Settings that its words fill is drawn with the rows that the fixture has.
 
 Four more do the same, each with a fixture of its own; what they show the `texts` test writes from the tool's own made-up
 lists. Run all five before a take, as a run waits for what they hold:

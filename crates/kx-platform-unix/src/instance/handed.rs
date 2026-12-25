@@ -49,8 +49,9 @@ impl Open {
     /// Closes every stream, which tells each later copy that this one stopped hearing.
     pub(super) fn close(&self) {
         for stream in std::mem::take(&mut lock(&self.0).waiting).into_values() {
-            // By name, as a worker that is just starting holds our open files for a moment.
-            let _ = stream.shutdown(Shutdown::Both);
+            // By name, as a worker that is just starting holds our open files for a moment. Our half alone: the later
+            // copy shut its own, after which macOS refuses to shut both and leaves ours open.
+            let _ = stream.shutdown(Shutdown::Write);
         }
     }
 }
