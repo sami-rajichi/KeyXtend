@@ -55,7 +55,7 @@
   - The draft just made is known by its number, as the tag's only one. With none or several the job stops and deletes nothing.
 - **Tampering (release):** a moved tag, or one on a commit beside `main`. Mitigation: the gate stops a mistake, and the drafting job asks again where the tag is.
   - The gate does not stop a person who may push tags. GitHub takes the workflow and the gate from the tagged commit itself, so a commit beside `main` can bring a changed gate, and its files would carry a true proof of origin.
-  - Only a ruleset on who may create, move or delete a `v*` tag stops that. There is none for tags today (Should fix).
+  - Only a ruleset on who may create, move or delete a `v*` tag stops that. It is on since 2026-12-25, for the owner alone.
 - **Tampering (release):** an old draft that a person publishes while a new run replaces it. Mitigation: each draft is asked again right before its deletion. GitHub takes no condition with a deletion, so a moment stays, and the release skill says to publish nothing while a run goes.
 - **Spoofing (release):** a file that says it is ours. Mitigation: `gh attestation verify` tells the workflow, the commit and the tag, and the drafting job asks it for each file first; `SHA256SUMS` alone proves only that a download is whole.
 - **Elevation (release):** a stolen token. Mitigation: the jobs that build or run anything hold a token that can only read. The two that may write run on a tag only, run GitHub's own actions and our short scripts, and build nothing. The token ends with the job, and no release is public before a person publishes it.
@@ -74,7 +74,7 @@ None.
 ### Should fix (tracked issue)
 Add a workflow linter (actionlint or zizmor) to CI later.
 
-Before the first tag, the owner turns on two settings of the repository, which no workflow can: a ruleset that lets nobody else create, move or delete a `v*` tag, and immutable releases, which lock a release's files once it is published.
+Done (2026-12-25), before the first tag: the ruleset "Protect version tags" lets nobody but the owner create, move or delete a `v*` tag, and immutable releases lock a release's files once it is published. No workflow can set either.
 
 ### Accepted (with reason)
 The release's machines stay the same until a person moves them, in all three workflows at once. Do so when GitHub tells the end of one (the announcements of `actions/runner-images`), or when Qt is built with another Visual Studio, whose terms `THIRD_PARTY.md` must hold first. The pull request's trial then proves the new one.

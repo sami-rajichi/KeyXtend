@@ -17,8 +17,9 @@ GitHub builds every file from a version tag into a draft (`.github/workflows/rel
 3. **Tag:** once CI passed on `main` for that commit, push `v<version>` on it. A run can be repeated for 30 days only; after that, tag a new commit.
 4. **The run** stops at any wrong tag, commit or file, and ends in a draft. Publish nothing while it goes.
    - An upload that failed leaves a part of a draft; run it again, which deletes that one first.
+   - When only the draft's own script is at fault, the tag stays: take the run's files, join them with `join.sh` and the fingerprints in its log, and run the mended `draft.sh` in a checkout of the tag, with the owner's yes.
 5. **Check by hand,** with the draft's files:
-   - installer and portable folder on Windows (`kx-windows-manual-test`), `.deb` and folder on Linux;
+   - installer and portable folder on Windows (`kx-windows-manual-test`), each started and typed with from the draft's own file before anything is published; `.deb` and folder on Linux;
    - `gh attestation verify <file> --repo <owner>/<name>`, and the notes.
 6. **Publish in this order,** after the owner saw the draft:
    1. the release;

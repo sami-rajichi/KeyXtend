@@ -1,7 +1,7 @@
 # 120. The release is built by GitHub from a tag, as a draft
 
 - **Date:** 2026-12-24
-- **Status:** Proposed (2026-12-24), from P14 task 26. Completes ADR-0108, ADR-0109, ADR-0111 and ADR-0112, which say what the files are.
+- **Status:** Accepted (2026-12-25), with v1.0.0's own run; from P14 task 26. Completes ADR-0108, ADR-0109, ADR-0111 and ADR-0112, which say what the files are.
 
 ## Context
 
@@ -38,6 +38,7 @@
 - What GitHub's machines bring themselves, such as Visual Studio and Ubuntu's packages, is as new as the day, not pinned.
 - A tag set too early, on a commit whose CI still runs, stops at the gate. The run can be started again once CI passed.
 - The proof stays public even when a draft is thrown away.
+- **v1.0.0's run** built, checked and signed every file, and stopped only at the draft: the script asked for the tag by its short name, which GitHub does not find for a tag with a message of its own. The mended script then made the draft on the owner's PC, from the run's files, after the same checks of fingerprint and proof. The next tag shows the mended step on GitHub.
 - `packaging/release/notes.md` is the text beside the files; its names come from the tables.
 
 ## Alternatives
