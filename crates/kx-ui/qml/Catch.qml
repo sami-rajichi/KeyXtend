@@ -17,8 +17,7 @@ Window {
     title: c.name
     // The smallest alpha Windows counts as painted, one step of a colour's 255.
     readonly property real leastAlpha: 1 / 255
-    // Drawn without the graphics card, Windows hands a window only the clicks on what it painted.
-    color: pad.GraphicsInfo.api === GraphicsInfo.Software ? Qt.rgba(0, 0, 0, leastAlpha) : "transparent"
+    color: paint(pad.GraphicsInfo.api)
     visible: false
     screen: area
     // One pixel short at the top only: a window covering a whole screen looks full-screen, and Windows drops the taskbar.
@@ -26,6 +25,12 @@ Window {
     y: area.virtualY + 1
     width: area.width
     height: area.height - 1
+
+    // Its colour where Qt draws with `api`: see-through, with the least alpha where no graphics card draws, as Windows
+    // then hands a window only the clicks on what it painted.
+    function paint(api) {
+        return Qt.rgba(0, 0, 0, api === GraphicsInfo.Software ? leastAlpha : 0);
+    }
 
     // It acts at let-go, wherever the pointer went (ADR-0024); a double click's second click ends nothing more.
     Act {

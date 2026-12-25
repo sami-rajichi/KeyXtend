@@ -2,6 +2,7 @@
 //! a person's own keyboard and data may be there. No test starts one; their text is read, and the refusal called alone.
 
 use std::collections::BTreeSet;
+#[cfg(any(windows, target_os = "linux"))]
 use std::process::Command;
 
 use super::*;
@@ -41,6 +42,7 @@ const ACTS: [&str; 6] = [
     "mktemp",
 ];
 /// What GitHub sets on its machines, and the value.
+#[cfg(any(windows, target_os = "linux"))]
 const MARK: (&str, &str) = ("GITHUB_ACTIONS", "true");
 
 /// The folder of `system`'s checks.
@@ -79,6 +81,7 @@ fn each_check_that_changes_its_machine_refuses_first() {
 }
 
 /// Whether the refusal, called by the shell `shell` alone, lets a machine go on whose mark is `mark`; what it said else.
+#[cfg(any(windows, target_os = "linux"))]
 fn passes(shell: &mut Command, mark: Option<&str>) -> Result<(), String> {
     let shell = shell.env_remove(MARK.0);
     let out = shell.envs(mark.map(|m| (MARK.0, m))).output().unwrap();

@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P14 to 23 December](worklog/p14.md), [P13.5 and P15](worklog/p15.md), [P13](worklog/p13.md), [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-25 07:56 — P14: a feature's status keeps its width, and the move's catcher is tested as each PC draws
+GitHub's Windows ran the window tests to their end for the first time, 4,747 of 4,756 green. In Settings' list of features the words of a status took their width from themselves, so once cut they could stay narrow after the window grew; an unseen copy tells their full width now. The test of the window that catches a move's last click had counted on drawing in software; it checks both ways of drawing on every system.
+
 ## 2026-12-25 07:14 — P14: the book's tests hang on no computer's mouse, and a round on GitHub tells everything
 GitHub's Linux ran the book's 514 tests for the first time, and one was red because that machine has no mouse. The test now sets a mouse and a finger itself, and each room of the tests turns the computer's own high contrast off, as two more would have failed there. The window tests run on GitHub after a red step too, so one round shows every fault of a system.
 

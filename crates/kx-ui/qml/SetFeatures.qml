@@ -74,6 +74,13 @@ Item {
                     res: fs.res
                     icon: card.f.icon
                 }
+                // The status's words uncut, unseen and unheard: a wrapped text that is held to one line tells only the
+                // width it is cut to, so the drawn one's width would hang on itself.
+                Status {
+                    id: whole
+                    visible: false
+                    text: card.f.note || ""
+                }
                 Column {
                     id: words
                     x: tile.x + tile.width + fs.pg.row_px[2]
@@ -138,16 +145,13 @@ Item {
                                     onStopped: mark.rotation = 0
                                 }
                             }
-                            LongLabel {
+                            Status {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(implicitWidth, words.width - mark.width - stat.spacing - 2 * fs.l.status_px[4])
-                                text: card.f.note || ""
+                                width: Math.min(whole.implicitWidth, words.width - mark.width - stat.spacing - 2 * fs.l.status_px[4])
+                                text: whole.text
                                 wrapMode: Text.Wrap
                                 maximumLineCount: fs.lines(noteM, 2 * fs.l.status_px[3])
                                 elide: Text.ElideRight
-                                font.family: fs.res.fam.ui
-                                font.pixelSize: fs.l.status_px[0] * fs.wordScale
-                                font.weight: fs.l.status_weight
                                 color: fs.bandInk
                             }
                         }
@@ -194,6 +198,12 @@ Item {
                 }
             }
         }
+    }
+    // A status's words in their font.
+    component Status: LongLabel {
+        font.family: fs.res.fam.ui
+        font.pixelSize: fs.l.status_px[0] * fs.wordScale
+        font.weight: fs.l.status_weight
     }
     // A line of the name, of the hint and of the status, unhinted as the labels draw them, which the slot must hold.
     FontMetrics {
