@@ -4,6 +4,9 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P14 to 23 December](worklog/p14.md), [P13.5 and P15](worklog/p15.md), [P13](worklog/p13.md), [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2026-12-25 16:50 — P14: 1.0.0 is built from its tag and installed on the owner's laptop
+GitHub built 1.0.0 from the tag, checked every file and signed its proof of origin, then stopped at the private draft. The script asked for the tag by a name GitHub finds only for tags without a message; it uses the full name now, and the tests' stand-in for GitHub answers as the real one does. The files passed the real download test in three languages and on five Linux systems. The owner removed the test version, opened the installer like any download and had the keyboard back in 21 seconds, with full powers and all their data.
+
 ## 2026-12-25 12:03 — P14: a program without rights cannot use the keyboard's full powers through COM
 The last open point before a signed build was tried with the owner on the signed install. An entry of the person's own named a missing file for a Windows part that the Power key uses. A normal program failed on it, and KeyXtend still opened Windows' own window, so it does not read such entries. The entry stood for half a minute and is gone.
 

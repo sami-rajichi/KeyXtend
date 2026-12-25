@@ -12,9 +12,10 @@ here=$(cd "$(dirname "$0")" && pwd)
 page=${1:?give the page folder}
 title=$(head -n 1 <<<"${NOTES:?give the notes}")
 
-# A tag that moved while the files were made would put them beside another source.
+# A tag that moved while the files were made would put them beside another source. GitHub finds a tag with a message of its
+# own only under its full name.
 commit=$(git rev-parse 'HEAD^{commit}')
-now=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$TAG" --jq .sha)
+now=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
 [ "$now" = "$commit" ] || fail "$TAG moved from $commit to $now"
 # Each file needs this workflow's own proof for this very tag and commit; the job before signed them.
 for file in "$page"/*; do

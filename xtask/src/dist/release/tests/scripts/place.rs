@@ -17,7 +17,7 @@ case "$*" in
 *DELETE*) ;;
 *'attestation verify'*) [ ! -e "$FAKE/unsigned" ] ;;
 *'--jq .draft') cat "$FAKE/still" ;;
-*commits/tags/*) cat "$FAKE/commit" ;;
+*commits/refs/tags/*) cat "$FAKE/commit" ;;
 *workflows/*) cat "$FAKE/ran" ;;
 *'select(.draft | not)'*) cat "$FAKE/published" ;;
 *'select(.draft) | .id'*) cat "$FAKE/drafts" ;;
