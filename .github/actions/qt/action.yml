@@ -72,7 +72,7 @@ runs:
     # From Python 3.14 on, aqtinstall tells Qt 6.11.2's archives from zip files; an older one may take one for the other.
     - id: python
       if: inputs.fresh == 'true'
-      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: 3.14.11
         update-environment: false
