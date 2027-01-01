@@ -4,6 +4,12 @@ Newest first. One entry per implemented feature or fixed issue: a timestamp plus
 
 Older entries: [P14 to 23 December](worklog/p14.md), [P13.5 and P15](worklog/p15.md), [P13](worklog/p13.md), [P11 to P12](worklog/p11-p12.md), [P8 to P10](worklog/p8-p10.md), [P4 to P7](worklog/p4-p7.md) and [P0 to P3](worklog/p0-p3.md).
 
+## 2027-01-01 13:10 — P14: the Linux version's D-Bus library is the mended one
+Four advisories of the last days of December name zbus 6.6.0 and zgvariant 2.0.0: a message can cut a program off from D-Bus, use up its memory or stop it. Only the Linux version has them, and none gives away data. The lock file takes zbus 6.12.0 and zgvariant 2.1.0, with two small new parts by the same makers, zocket and zoter, both MIT. `cargo deny` and `cargo audit` pass again.
+
+## 2027-01-01 12:25 — P14: a privacy policy of its own, as winget asked
+A moderator of winget asked for the public address of a privacy policy, because KeyXtend can record the screen. The facts stood in SECURITY.md and in the guidebook; `PRIVACY.md` now says them on one page, with the times from the defaults, and leads to the whole list. The listing's template names it for every later version, and tests hold both. The program did not change.
+
 ## 2026-12-25 17:20 — P14: KeyXtend 1.0.0 and its website are public
 The release is published and locked, and the guidebook stands at its public address with the film, linked from the project. Every download was tried there in three languages, and the one command on five Linux systems, without a fault. The portable zip was started by the owner and works; that check came only after publishing, so the release skill names it before it now.
 

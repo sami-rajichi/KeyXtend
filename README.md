@@ -58,7 +58,7 @@ No program is perfect. Please know this before you install it:
 
 Nothing, until you say yes or click. There is no account, and nobody counts what you do.
 
-If you want it to, KeyXtend looks for new versions, downloads a voice model, or opens Google's site with a text you translate. It sends your voice only if you switch an online service on. [SECURITY.md](SECURITY.md#what-leaves-your-pc) has the whole list.
+If you want it to, KeyXtend looks for new versions, downloads a voice model, or opens Google's site with a text you translate. It sends your voice only if you switch an online service on. [SECURITY.md](SECURITY.md#what-leaves-your-pc) has the whole list, and the [privacy policy](PRIVACY.md) says on one page what is kept, for how long, and how to delete it.
 
 What you copy and what you save to fill in is stored encrypted, and opens with your own account. Whoever uses your computer while you are signed in can use it too. [This part](SECURITY.md#what-we-promise) says when that protects less.
 

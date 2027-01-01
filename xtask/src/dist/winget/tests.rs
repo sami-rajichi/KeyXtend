@@ -164,6 +164,7 @@ fn the_default_locale_names_the_maker_and_the_pages() {
         "Author: \"Sami Rajichi\"",
         "PackageName: \"KeyXtend\"",
         "PublisherUrl: \"https://github.com/sami-rajichi\"",
+        "PrivacyUrl: \"https://github.com/sami-rajichi/KeyXtend/blob/main/PRIVACY.md\"",
         "PackageUrl: \"https://github.com/sami-rajichi/KeyXtend\"",
         "Moniker: \"keyxtend\"",
         "ReleaseNotesUrl: \"https://github.com/sami-rajichi/KeyXtend/releases/tag/v0.9.11-test\"",

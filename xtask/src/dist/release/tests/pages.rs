@@ -8,10 +8,11 @@ use super::*;
 /// The page people meet first.
 const README: &str = "README.md";
 /// The pages whose links are held.
-const PAGES: [&str; 6] = [
+const PAGES: [&str; 7] = [
     README,
     "CHANGELOG.md",
     "CONTRIBUTING.md",
+    "PRIVACY.md",
     "SECURITY.md",
     "docs/details.md",
     "docs/systems.md",

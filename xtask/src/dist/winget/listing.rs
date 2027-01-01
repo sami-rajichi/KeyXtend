@@ -36,8 +36,9 @@ pub(crate) struct Listing {
     pub out: String,
     pub root: String,
     pub files: Files,
-    /// A release's page, after the repository's address.
+    /// A release's page and the privacy policy's, each after the repository's address.
     pub release: String,
+    pub privacy: String,
     /// winget's name of each processor list of the installer.
     pub arch: BTreeMap<String, String>,
     pub most_tags: usize,
