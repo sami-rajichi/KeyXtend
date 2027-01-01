@@ -6,6 +6,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- On Linux, a mended D-Bus library: another program's message can no longer cut KeyXtend off from the system or use up its memory (RUSTSEC-2026-0724, -0740, -0751 and -0752).
 - A [privacy policy](PRIVACY.md) says on one page what KeyXtend keeps, for how long, what can leave your computer, and how to delete it.
 
 ## [1.0.0] - 2026-12-25
