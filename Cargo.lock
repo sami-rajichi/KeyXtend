@@ -184,9 +184,9 @@ dependencies = [
 
 [[package]]
 name = "async-io"
-version = "2.6.0"
+version = "2.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "456b8a8feb6f42d237746d4b3e9a178494627745c3c56c6ea55d92ba50d026fc"
+checksum = "a2e652d45e3db18e801f4895dee115f87caeffee0b3b991606756c2c8a950087"
 dependencies = [
  "autocfg",
  "cfg-if",
@@ -197,7 +197,7 @@ dependencies = [
  "polling",
  "rustix",
  "slab",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -1270,7 +1270,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54f0d287c53ffd184d04d8677f590f4ac5379785529e5e08b1c8083acdd5c198"
 dependencies = [
  "memchr",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
 ]
 
 [[package]]
@@ -1706,7 +1706,7 @@ dependencies = [
  "jni-sys 0.4.1",
  "log",
  "simd_cesu8",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "walkdir",
  "windows-link 0.2.1",
 ]
@@ -1811,7 +1811,7 @@ dependencies = [
  "secrecy",
  "serde",
  "sha2",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "twofish",
  "uuid",
  "zeroize",
@@ -1893,7 +1893,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "transcribe-cpp",
  "zeroize",
@@ -1921,7 +1921,7 @@ dependencies = [
  "kx-platform-fake",
  "kx-test-support",
  "proptest",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "zeroize",
 ]
 
@@ -1966,7 +1966,7 @@ name = "kx-ipc"
 version = "1.0.0"
 dependencies = [
  "proptest",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "zeroize",
 ]
 
@@ -1981,7 +1981,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
  "tracing-subscriber",
@@ -1997,7 +1997,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2012,7 +2012,7 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2026,7 +2026,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2079,7 +2079,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2107,7 +2107,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2135,7 +2135,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2150,7 +2150,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2165,7 +2165,7 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "unicode-segmentation",
  "zeroize",
@@ -2182,7 +2182,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2196,7 +2196,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
 ]
 
@@ -2221,7 +2221,7 @@ dependencies = [
  "rustix",
  "serde",
  "sha2",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
  "wayland-client",
@@ -2264,7 +2264,7 @@ dependencies = [
  "kx-ipc",
  "rustls",
  "rustls-platform-verifier",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "windows",
  "zeroize",
 ]
@@ -2276,7 +2276,7 @@ dependencies = [
  "cpal",
  "kx-ipc",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "windows",
 ]
@@ -2293,7 +2293,7 @@ dependencies = [
  "proptest",
  "rustix",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
 ]
@@ -2312,7 +2312,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
  "windows",
@@ -2327,7 +2327,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "windows",
 ]
@@ -2342,7 +2342,7 @@ dependencies = [
  "kx-test-support",
  "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "windows",
 ]
@@ -2363,7 +2363,7 @@ dependencies = [
  "kx-module-api",
  "kx-settings",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
 ]
 
@@ -2377,7 +2377,7 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
 ]
 
@@ -2402,7 +2402,7 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "toml 1.1.6+spec-1.1.0",
  "tracing",
  "unic-langid",
@@ -2422,9 +2422,9 @@ checksum = "34b357333733e8260735ba5894eb928c02ecc69c78715f01a8019e7fa7f2db4c"
 
 [[package]]
 name = "libc"
-version = "0.2.191"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libm"
@@ -3472,9 +3472,9 @@ dependencies = [
 
 [[package]]
 name = "rustix"
-version = "1.1.6"
+version = "1.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
+checksum = "78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51"
 dependencies = [
  "bitflags",
  "errno",
@@ -4004,11 +4004,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.21"
+version = "2.0.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+checksum = "e72bd5725cd8a3a56d81a92de131c7ee547b4197a9936e3002faa58f2ab4fbf9"
 dependencies = [
- "thiserror-impl 2.0.21",
+ "thiserror-impl 2.0.30",
 ]
 
 [[package]]
@@ -4024,13 +4024,14 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.21"
+version = "2.0.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+checksum = "8ae202eebd806adbad2b4f062a93543f8994f95f6fb710b3a6a57b4b1a3f6b38"
 dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.6",
+ "unicode-ident",
 ]
 
 [[package]]
@@ -4157,9 +4158,9 @@ checksum = "7d56353a2a665ad0f41a421187180aab746c8c325620617ad883a99a1cbe66d2"
 
 [[package]]
 name = "tracing"
-version = "0.1.44"
+version = "0.1.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
+checksum = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"
 dependencies = [
  "pin-project-lite",
  "tracing-attributes",
@@ -4188,9 +4189,9 @@ dependencies = [
 
 [[package]]
 name = "tracing-subscriber"
-version = "0.3.23"
+version = "0.3.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb7f578e5945fb242538965c2d0b04418d38ec25c79d160cd279bf0731c8d319"
+checksum = "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213"
 dependencies = [
  "sharded-slab",
  "thread_local",
@@ -4204,7 +4205,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed958c9cb5e615db6d234747d45c02d20dafd7f61a67a89fde9c4cba4523ebba"
 dependencies = [
  "log",
- "thiserror 2.0.21",
+ "thiserror 2.0.30",
  "transcribe-cpp-sys",
  "transcribe-cpp-types",
 ]
