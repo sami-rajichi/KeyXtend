@@ -115,10 +115,12 @@ pub(super) fn locale(
     v.end(doc, kind)
 }
 
-/// The maker, their page, the product and its page.
+/// The maker, their page, the privacy policy, the product and its page.
 fn maker(doc: &mut Doc, v: &Values) -> Result<(), String> {
     doc.text("Publisher", v.maker)?;
     doc.text("PublisherUrl", v.maker_page)?;
+    let privacy = format!("{}/{}", v.repository, v.listing.privacy);
+    doc.text("PrivacyUrl", &privacy)?;
     doc.text("Author", v.maker)?;
     doc.text("PackageName", v.product)?;
     doc.text("PackageUrl", v.repository)

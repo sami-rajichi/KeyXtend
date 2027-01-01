@@ -19,6 +19,8 @@ root = "manifests"
 files = { version = "{id}.yaml", installer = "{id}.installer.yaml", locale = "{id}.locale.{locale}.yaml" }
 # A release's page on GitHub, after the repository's address, with `{tag}`.
 release = "releases/tag/{tag}"
+# The privacy policy, after the repository's address; winget asks for it (its policy 1.5.1), always as it is now.
+privacy = "blob/main/PRIVACY.md"
 # winget's name for each processor list of the installer (`[workspace.metadata.dist.windows] arch`).
 arch = { x64os = "x64" }
 # The most search words a locale takes, and the id's parts between dots: how many, and each one's most characters.
@@ -55,6 +57,7 @@ Moniker = [1, 40]
 Tags = [1, 40]
 ProductCode = [1, 255]
 PublisherUrl = [1, 2048]
+PrivacyUrl = [1, 2048]
 PackageUrl = [1, 2048]
 LicenseUrl = [1, 2048]
 ReleaseNotesUrl = [1, 2048]
